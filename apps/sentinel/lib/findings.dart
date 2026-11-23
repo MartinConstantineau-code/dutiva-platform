@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'ui.dart';
+import 'vigil.dart';
 import 'workspace.dart';
 
 bool _open(String status) => const {'new', 'acknowledged', 'reopened'}.contains(status);
@@ -33,6 +34,7 @@ class FindingsScreen extends StatelessWidget {
           if (!_open(f.status)) f,
       ];
       return SentinelPage(
+        actions: [VigilButton(workspace: workspace)],
         title: context.t(SentinelCommon.findings),
         children: [
           Quiet(context.t(SentinelFindings.intro)),

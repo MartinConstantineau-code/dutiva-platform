@@ -17,6 +17,7 @@ import 'core_port.dart';
 import 'findings.dart';
 import 'settings.dart';
 import 'ui.dart';
+import 'vigil.dart';
 import 'workspace.dart';
 
 class WatchScreen extends StatefulWidget {
@@ -92,6 +93,7 @@ class _WatchScreenState extends State<WatchScreen> {
     return SentinelPage(
       title: w.active?.name ?? context.t(SentinelCommon.watch),
       actions: [
+        VigilButton(workspace: w),
         IconButton(
           key: const ValueKey('open-settings'),
           tooltip: context.t(SentinelCommon.settings),

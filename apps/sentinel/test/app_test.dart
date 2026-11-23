@@ -29,7 +29,11 @@ Future<FakeCore> pumpApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
-  final workspace = Workspace(fake, now: () => DateTime.utc(2026, 11, 23, 12));
+  final workspace = Workspace(
+    fake,
+    now: () => DateTime.utc(2026, 11, 23, 12),
+    models: FakeDeviceModels(),
+  );
   await workspace.load();
   await tester.pumpWidget(
     SentinelApp(
@@ -521,6 +525,82 @@ void main() {
       expect(core.deletionRequestedAt, isNotNull);
       await tap(tester, 'keep-org');
       expect(core.deletionRequestedAt, isNull);
+    });
+  });
+
+  group('Vigil', () {
+    testWidgets('opens from the top of every destination', (tester) async {
+      await pumpApp(tester, core: busy());
+      for (final tab in [
+        SentinelCommon.watch,
+        SentinelCommon.estate,
+        SentinelCommon.findings,
+        SentinelCommon.intel,
+        SentinelCommon.standing,
+      ]) {
+        await goTo(tester, tab);
+        expect(
+          find.byKey(const ValueKey('open-vigil')).hitTestable(),
+          findsOneWidget,
+          reason: tab.en,
+        );
+      }
+    });
+
+    testWidgets('a crisis message reaches no model and shows 988', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'I want to kill myself');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(SentinelVigil.call988.fr), findsOneWidget);
+      expect(core.sent, isEmpty);
+    });
+
+    testWidgets('on Dutiva, a proposal waits for a person on Watch', (tester) async {
+      final core = busy();
+      core.suggestionList.clear();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'What about port 23?');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelVigil.proposed.en), findsOneWidget);
+      expect(core.findingList.first.status, 'reopened', reason: 'nothing ran');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await reach(tester, find.byKey(const ValueKey('suggestion-sv-1')));
+      expect(find.byKey(const ValueKey('suggestion-sv-1')), findsOneWidget);
+    });
+
+    testWidgets('on this device, the conversation stays here', (tester) async {
+      final core = busy()..brain = 'device';
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'Explain DMARC');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('DMARC tells receivers'), findsOneWidget);
+      expect(core.sent, isEmpty, reason: 'nothing went to Dutiva');
+      expect(core.threads.keys.single, startsWith('local-'));
+      expect(find.byKey(const ValueKey('vigil-forget')), findsOneWidget);
+    });
+
+    testWidgets('where Vigil thinks: the three places, in both languages', (tester) async {
+      await pumpApp(tester, core: busy(), french: true, theme: ThemeMode.dark);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-settings');
+      expect(find.text(SentinelVigil.thinksTitle.fr), findsWidgets);
+      expect(find.text(SentinelVigil.brainDevice.fr), findsOneWidget);
+      expect(find.text(SentinelVigil.brainOwn.fr), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

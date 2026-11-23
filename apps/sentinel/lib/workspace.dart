@@ -10,6 +10,7 @@ import 'package:dutiva_l10n/sentinel.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'device_model.dart';
 
 /// Where the person is.
 enum Stage {
@@ -35,9 +36,12 @@ String dayOf([DateTime? now]) {
 
 /// One person's view of the estate.
 class Workspace extends ChangeNotifier {
-  Workspace(this.core, {this.now});
+  Workspace(this.core, {this.now, this.models = const PlatformDeviceModels()});
 
   final CorePort core;
+
+  /// The models this device can run for Vigil.
+  final DeviceModels models;
 
   /// The clock, for a test; the device's otherwise.
   final DateTime Function()? now;

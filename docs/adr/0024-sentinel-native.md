@@ -1,8 +1,10 @@
 # ADR-0024: Dutiva Sentinel, native and self-serve, with Vigil
 
-**Status:** Accepted (2026-11-23). To be built over an in-memory fake, as
-Press and Ops are; its Supabase project waits on a paid Supabase plan
-(the free plan's two projects are HR's and Invest's).
+**Status:** Accepted (2026-11-23). Steps 1–5 built on 2026-11-23 over an
+in-memory fake, as Press and Ops are: the backend tested on a local
+Postgres and in Deno, the core and both bindings, `apps/sentinel` with
+Vigil. Its Supabase project waits on a paid Supabase plan (the free
+plan's two projects are HR's and Invest's); step 6 is that project, live.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Sentinel: `apps/sentinel`, `dutiva-core`'s

@@ -29,8 +29,16 @@ is safe, and nothing in the app changes anything outside Sentinel.
   says so and offers Use it here (`takeOverVault`).
 - **Five destinations**: Watch, Estate, Findings, Intel, Standing. A
   bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
-  on wide windows; each tab keeps its own stack. Vigil joins at the top of
-  every page with ADR-0024's step 5; Settings opens from Watch.
+  on wide windows; each tab keeps its own stack. **Vigil** opens from the
+  button at the top of every page; Settings opens from Watch.
+- **Vigil**: its conversations (those kept on this device marked so, and
+  forgettable), a conversation, and **Where Vigil thinks** (`dutiva`,
+  this device, or the member's own model, with the shared widgets of
+  `dutiva_device_ai`). A crisis message reaches no model: the core's fixed
+  reply and a card to call 988 (911 when someone else is in danger). On
+  `dutiva`, what Vigil proposes waits on Watch's review inbox; nothing runs
+  from the conversation. A model on this device sees only Vigil's rules and
+  the conversation, never the estate.
 - **Watch**: the latest posture mark and its band (a status colour from
   the tokens, always with its word), the change since the mark before,
   what changed in a day, what lapses soon, assets not yet proven, the
@@ -95,7 +103,9 @@ French, light and dark; the door; Watch's mark, queue, inbox and run;
 proving a domain; a member refused a wider probe policy and a probing
 check; triage that never offers `resolved`; risk-accepts; Intel's order;
 the ledger and assessments; attestations; settings, the team, the scan
-ceiling, the last owner and deleting the organization.
+ceiling, the last owner and deleting the organization; Vigil on every
+page, a crisis message reaching no model, a proposal waiting on Watch, a
+conversation kept on this device, and where Vigil thinks.
 `packages/dutiva_l10n/test/sentinel_test.dart` checks the catalogue: both
 languages, the same placeholders, no emoji, no unhedged claim, and words
 for every refusal the core names.

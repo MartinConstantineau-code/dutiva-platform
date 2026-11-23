@@ -77,6 +77,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/sentinel/findings.dart',
   'packages/dutiva_l10n/lib/src/sentinel/standing.dart',
   'packages/dutiva_l10n/lib/src/sentinel/rules.dart',
+  'packages/dutiva_l10n/lib/src/sentinel/vigil.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.

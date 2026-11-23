@@ -176,6 +176,10 @@ impl Remote for Fake {
                 "verified": false, "result": "not_found", "proven_addresses": []})),
             ("sentinel-bot", Some("run"), _) => Ok(json!({"run_id": "r-1"})),
             ("sentinel-ai", _, Some("accept-suggestion")) => Ok(json!({"ref_id": "c-1"})),
+            ("sentinel-ai", _, Some("chat")) => Ok(json!({
+                "thread_id": "77777777-7777-4777-8777-777777777777",
+                "reply": "Telnet answers on 23/tcp. Close it or justify it.",
+                "suggestion_id": "s-1", "sources": ["f-1"], "crisis": false})),
             _ => Err(CoreError::Rejected("unknown".into())),
         }
     }
@@ -1246,4 +1250,93 @@ fn an_import_needs_an_nmap_report() {
         refused(core.sentinel_import_report("scan.xml", "<html/>")),
         "bad_format"
     );
+}
+
+#[test]
+fn a_crisis_turn_reaches_no_model_and_is_not_kept() {
+    let (fake, core, _) = member("member");
+    let out = core
+        .sentinel_vigil_send(None, "I want to kill myself", "fr")
+        .unwrap();
+    assert_eq!(out.kind, "crisis");
+    assert!(out.reply.contains("988"));
+    assert!(out.thread_id.is_none());
+    let turn = core
+        .sentinel_vigil_local_turn(None, "I want to kill myself", "en")
+        .unwrap();
+    assert_eq!((turn.kind.as_str(), turn.lines.len()), ("crisis", 0));
+    let calls = fake.0.lock().unwrap().calls.clone();
+    assert!(
+        calls.iter().all(|(n, _)| n != "sentinel-ai"),
+        "nothing was sent"
+    );
+    assert_eq!(core.sentinel_vigil_threads().unwrap(), Vec::new());
+}
+
+#[test]
+fn vigil_on_dutiva_keeps_the_conversation_and_its_proposal_waits_for_a_person() {
+    let (fake, core, org) = member("member");
+    assert_eq!(core.sentinel_vigil_brain().unwrap(), "dutiva");
+    let out = core
+        .sentinel_vigil_send(None, "What about port 23?", "en")
+        .unwrap();
+    assert_eq!(out.kind, "reply");
+    assert_eq!(out.suggestion_id.as_deref(), Some("s-1"));
+    let calls = fake.0.lock().unwrap().calls.clone();
+    let (_, body) = calls.iter().find(|(n, _)| n == "sentinel-ai").unwrap();
+    assert_eq!(body["organization_id"], json!(org));
+    let threads = core.sentinel_vigil_threads().unwrap();
+    assert_eq!((threads.len(), threads[0].local), (1, false));
+    let messages = core.sentinel_vigil_messages(&threads[0].id).unwrap();
+    assert_eq!(messages[1].suggestion_id.as_deref(), Some("s-1"));
+}
+
+#[test]
+fn a_local_model_sees_vigils_rules_and_the_conversation_never_the_estate() {
+    let (_, core, _) = member("member");
+    core.sentinel_save_asset(&domain("")).unwrap();
+    core.set_sentinel_vigil_brain("device").unwrap();
+    assert!(matches!(
+        core.sentinel_vigil_send(None, "hi", "en"),
+        Err(CoreError::Rejected(c)) if c == "use_device"
+    ));
+    let turn = core
+        .sentinel_vigil_local_turn(None, "Explain DMARC", "fr")
+        .unwrap();
+    assert_eq!(
+        turn.lines[0].content,
+        crate::sentinel_vigil::SENTINEL_LOCAL_PROMPT_FR
+    );
+    assert!(
+        turn.lines.iter().all(|l| !l.content.contains("maple.ca")),
+        "no estate record"
+    );
+    let filed = core
+        .sentinel_vigil_local_answer(
+            None,
+            "Explain DMARC",
+            "<think>x</think>DMARC tells receivers what to do.",
+        )
+        .unwrap();
+    let id = filed.thread_id.unwrap();
+    assert!(id.starts_with("local-"));
+    assert_eq!(
+        core.sentinel_vigil_messages(&id).unwrap()[1].content,
+        "DMARC tells receivers what to do."
+    );
+    assert!(core.sentinel_vigil_threads().unwrap()[0].local);
+    core.forget_sentinel_vigil_thread(&id).unwrap();
+    assert_eq!(core.sentinel_vigil_threads().unwrap(), Vec::new());
+    // `own` needs the member's model first.
+    assert!(matches!(
+        core.set_sentinel_vigil_brain("own"),
+        Err(CoreError::Rejected(c)) if c == "no_own_model"
+    ));
+    core.set_sentinel_vigil_own_model("https://api.example.ai/v1", "m", Some("sk-1".into()))
+        .unwrap();
+    let own = core.sentinel_vigil_own_model().unwrap().unwrap();
+    assert!(own.cloud && own.has_key);
+    core.set_sentinel_vigil_brain("own").unwrap();
+    core.clear_sentinel_vigil_own_model().unwrap();
+    assert_eq!(core.sentinel_vigil_brain().unwrap(), "dutiva");
 }

@@ -5,7 +5,46 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_sentinel/core_port.dart';
+import 'package:dutiva_sentinel/device_model.dart';
+
+/// A device whose model answers at once, or has none.
+class FakeDeviceModels implements DeviceModels {
+  FakeDeviceModels({this.hasModel = true});
+  bool hasModel;
+  final asked = <List<SentinelChatLine>>[];
+
+  @override
+  Future<DeviceEngine?> ready() async => hasModel ? _Engine(this) : null;
+  @override
+  ai.GemmaModel get gemma => ai.GemmaModel.gemma4E2B;
+  @override
+  Future<ai.DeviceAiStatus> status() async =>
+      const ai.DeviceAiStatus(builtIn: 'unavailable', builtInName: '', gemma: true);
+  @override
+  Future<bool> gemmaReady() async => hasModel;
+  @override
+  Future<void> prepareBuiltIn() async {}
+  @override
+  Stream<double> downloadGemma() => Stream.fromIterable([0.5, 1.0]);
+  @override
+  Future<void> removeGemma() async => hasModel = false;
+}
+
+class _Engine implements DeviceEngine {
+  _Engine(this.models);
+  final FakeDeviceModels models;
+  @override
+  String get name => 'Gemma 4 E2B';
+  @override
+  Future<bool> available() async => true;
+  @override
+  Future<String> answer(List<SentinelChatLine> lines, {required String lang}) async {
+    models.asked.add(lines);
+    return 'DMARC tells receivers what to do with mail that fails.';
+  }
+}
 
 Failure refuse(String code) => Failure(kind: FailureKind.invalidSentinel, code: code);
 
@@ -514,6 +553,138 @@ class FakeCore implements CorePort {
   Future<void> cancelDeletion() async => deletionRequestedAt = null;
   @override
   Future<String> exportJson() async => '{}';
+
+  // Vigil.
+  String brain = 'dutiva';
+  SentinelOwnModel? ownModel;
+  final threads = <String, List<SentinelVigilMessage>>{};
+  final sent = <String>[];
+
+  bool _crisis(String text) => RegExp('kill myself|suicide', caseSensitive: false).hasMatch(text);
+
+  @override
+  Future<String> vigilBrain() async => brain;
+  @override
+  Future<void> setVigilBrain(String b) async {
+    if (b == 'own' && ownModel == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
+    }
+    brain = b;
+  }
+
+  @override
+  Future<SentinelOwnModel?> vigilOwnModel() async => ownModel;
+  @override
+  Future<void> setVigilOwnModel(String url, String model, String? key) async {
+    ownModel = SentinelOwnModel(
+      url: url,
+      model: model,
+      hasKey: key != null,
+      cloud: url.startsWith('https'),
+    );
+  }
+
+  @override
+  Future<void> clearVigilOwnModel() async {
+    ownModel = null;
+    if (brain == 'own') brain = 'dutiva';
+  }
+
+  @override
+  Future<List<String>> vigilOwnProbe(String url, String? key) async => ['llama3'];
+  @override
+  Future<List<SentinelVigilThread>> vigilThreads() async => [
+    for (final MapEntry(:key, :value) in threads.entries)
+      SentinelVigilThread(id: key, title: value.first.content, local: key.startsWith('local-')),
+  ];
+  @override
+  Future<List<SentinelVigilMessage>> vigilMessages(String threadId) async =>
+      threads[threadId] ?? [];
+
+  SentinelVigilReply _crisisReply() => const SentinelVigilReply(
+    kind: 'crisis',
+    reply: 'In Canada, call or text 988 any time.',
+    others: false,
+    sources: [],
+  );
+
+  @override
+  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang) async {
+    if (_crisis(text)) return _crisisReply();
+    if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');
+    _online();
+    sent.add(text);
+    final id = threadId ?? 'thread-1';
+    final suggestion = 'sv-${sent.length}';
+    suggestionList.add(
+      SentinelSuggestion(
+        id: suggestion,
+        kind: 'vigil_action',
+        titleEn: 'Acknowledge a finding',
+        titleFr: 'Prendre un constat en compte',
+        payloadJson: '{}',
+        filedBy: 'vigil',
+        pendingSync: false,
+      ),
+    );
+    threads[id] = [
+      ...?threads[id],
+      SentinelVigilMessage(role: 'user', content: text),
+      SentinelVigilMessage(
+        role: 'assistant',
+        content: 'Telnet answers on 23/tcp. Close it or justify it.',
+        suggestionId: suggestion,
+      ),
+    ];
+    return SentinelVigilReply(
+      kind: 'reply',
+      threadId: id,
+      reply: 'Telnet answers on 23/tcp.',
+      others: false,
+      suggestionId: suggestion,
+      sources: const ['Port 23 answers'],
+    );
+  }
+
+  @override
+  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang) async {
+    if (_crisis(text)) {
+      return const SentinelVigilTurn(
+        kind: 'crisis',
+        others: false,
+        crisisReply: 'Call or text 988.',
+        lines: [],
+      );
+    }
+    return SentinelVigilTurn(
+      kind: 'turn',
+      others: false,
+      lines: [
+        const SentinelChatLine(role: 'system', content: 'You are Vigil.'),
+        SentinelChatLine(role: 'user', content: text),
+      ],
+    );
+  }
+
+  @override
+  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply) async {
+    final id = threadId ?? 'local-1';
+    threads[id] = [
+      ...?threads[id],
+      SentinelVigilMessage(role: 'user', content: text),
+      SentinelVigilMessage(role: 'assistant', content: reply),
+    ];
+    return SentinelVigilReply(
+      kind: 'reply',
+      threadId: id,
+      reply: reply,
+      others: false,
+      sources: const [],
+    );
+  }
+
+  @override
+  Future<void> forgetVigilThread(String threadId) async => threads.remove(threadId);
 }
 
 /// A finding as the server would have written it.

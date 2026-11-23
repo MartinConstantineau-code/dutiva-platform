@@ -651,6 +651,11 @@ pub(crate) enum Kind {
     ProbeRun,
     Import,
     Suggestion,
+    /// A conversation with Vigil on `dutiva`, kept here to read offline;
+    /// never sent (the server keeps its own).
+    VigilThread,
+    /// A conversation with Vigil on `device` or `own`: on this device only.
+    VigilLocal,
 }
 
 /// How a queued change leaves the device: an upsert on a conflict key, an
@@ -704,6 +709,8 @@ impl Kind {
             Self::ProbeRun => "probe_run",
             Self::Import => "import",
             Self::Suggestion => "suggestion",
+            Self::VigilThread => "vigil_thread",
+            Self::VigilLocal => "vigil_local",
         }
     }
 
@@ -726,6 +733,9 @@ impl Kind {
             Self::ProbeRun => "sentinel_probe_runs",
             Self::Import => "sentinel_imports",
             Self::Suggestion => "sentinel_suggestions",
+            // Kept here only: not in `ALL`, so never read from or sent to a
+            // table.
+            Self::VigilThread | Self::VigilLocal => "",
         }
     }
 
@@ -1395,7 +1405,7 @@ impl Store {
             .collect()
     }
 
-    fn sentinel_forget(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+    pub(crate) fn sentinel_forget(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM sentinel_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
             params![kind.code(), org, id],

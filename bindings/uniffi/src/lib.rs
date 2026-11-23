@@ -3311,6 +3311,114 @@ impl DutivaCore {
     pub fn sentinel_export_json(&self) -> Result<String> {
         Ok(self.0.sentinel_export_json()?)
     }
+
+    /// Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+    pub fn sentinel_vigil_brain(&self) -> Result<String> {
+        Ok(self.0.sentinel_vigil_brain()?)
+    }
+
+    /// Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+    pub fn set_sentinel_vigil_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_sentinel_vigil_brain(&brain)?)
+    }
+
+    /// The member's own model, if set.
+    pub fn sentinel_vigil_own_model(&self) -> Result<Option<SentinelOwnModel>> {
+        Ok(self
+            .0
+            .sentinel_vigil_own_model()?
+            .map(sentinel_own_model_out))
+    }
+
+    /// Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+    pub fn set_sentinel_vigil_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.set_sentinel_vigil_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+    pub fn clear_sentinel_vigil_own_model(&self) -> Result<()> {
+        Ok(self.0.clear_sentinel_vigil_own_model()?)
+    }
+
+    /// The models an own address offers (for "Find it for me").
+    pub fn sentinel_vigil_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>> {
+        Ok(self.0.sentinel_vigil_own_probe(&url, key)?)
+    }
+
+    /// The member's conversations with Vigil in the active organization, newest first (offline).
+    pub fn sentinel_vigil_threads(&self) -> Result<Vec<SentinelVigilThread>> {
+        Ok(self
+            .0
+            .sentinel_vigil_threads()?
+            .into_iter()
+            .map(sentinel_vigil_thread_out)
+            .collect())
+    }
+
+    /// A conversation's messages (offline).
+    pub fn sentinel_vigil_messages(&self, thread_id: String) -> Result<Vec<SentinelVigilMessage>> {
+        Ok(self
+            .0
+            .sentinel_vigil_messages(&thread_id)?
+            .into_iter()
+            .map(sentinel_vigil_message_out)
+            .collect())
+    }
+
+    /// Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+    pub fn sentinel_vigil_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<SentinelVigilReply> {
+        Ok(sentinel_vigil_reply_out(self.0.sentinel_vigil_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+    pub fn sentinel_vigil_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<SentinelVigilTurn> {
+        Ok(sentinel_vigil_turn_out(self.0.sentinel_vigil_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// Files a reply from this device's model (or the member's own) in the conversation kept here.
+    pub fn sentinel_vigil_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<SentinelVigilReply> {
+        Ok(sentinel_vigil_reply_out(
+            self.0
+                .sentinel_vigil_local_answer(thread_id.as_deref(), &text, &reply)?,
+        ))
+    }
+
+    /// Forgets a conversation kept on this device only.
+    pub fn forget_sentinel_vigil_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_sentinel_vigil_thread(&thread_id)?)
+    }
     // ------------------------------------------- Sentinel (ADR-0024) end
 
     /// Press's door (online): claims any waiting invitation, then reads the
@@ -13489,6 +13597,144 @@ fn sentinel_watch_summary_out(
         unverified_assets: x.unverified_assets,
         last_run_at: x.last_run_at,
         heartbeat_late: x.heartbeat_late,
+    }
+}
+
+/// The member's own model, as kept (the key never leaves the vault through this view).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it, under its terms.
+    pub cloud: bool,
+}
+
+fn sentinel_own_model_out(x: dutiva_core::sentinel_vigil::SentinelOwnModel) -> SentinelOwnModel {
+    SentinelOwnModel {
+        url: x.url,
+        model: x.model,
+        has_key: x.has_key,
+        cloud: x.cloud,
+    }
+}
+
+/// One conversation with Vigil.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelVigilThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only (a `device` or `own` conversation).
+    pub local: bool,
+}
+
+fn sentinel_vigil_thread_out(
+    x: dutiva_core::sentinel_vigil::SentinelVigilThread,
+) -> SentinelVigilThread {
+    SentinelVigilThread {
+        id: x.id,
+        title: x.title,
+        updated_at: x.updated_at,
+        local: x.local,
+    }
+}
+
+/// One message in a conversation.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelVigilMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+    /// The review-queue item an assistant turn proposed, if any.
+    pub suggestion_id: Option<String>,
+}
+
+fn sentinel_vigil_message_out(
+    x: dutiva_core::sentinel_vigil::SentinelVigilMessage,
+) -> SentinelVigilMessage {
+    SentinelVigilMessage {
+        role: x.role,
+        content: x.content,
+        at: x.at,
+        suggestion_id: x.suggestion_id,
+    }
+}
+
+/// What a send gave back.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelVigilReply {
+    /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// Vigil's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// The action Vigil proposed, waiting in the review queue, if any.
+    pub suggestion_id: Option<String>,
+    /// What its answer stood on, as the server named it.
+    pub sources: Vec<String>,
+}
+
+fn sentinel_vigil_reply_out(
+    x: dutiva_core::sentinel_vigil::SentinelVigilReply,
+) -> SentinelVigilReply {
+    SentinelVigilReply {
+        kind: x.kind,
+        thread_id: x.thread_id,
+        reply: x.reply,
+        others: x.others,
+        suggestion_id: x.suggestion_id,
+        sources: x.sources,
+    }
+}
+
+/// One line of a turn for a model on this device or the member's own.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+fn sentinel_chat_line_out(x: dutiva_core::sentinel_vigil::SentinelChatLine) -> SentinelChatLine {
+    SentinelChatLine {
+        role: x.role,
+        content: x.content,
+    }
+}
+
+/// A turn to run on this device's model.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SentinelVigilTurn {
+    /// `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<SentinelChatLine>,
+}
+
+fn sentinel_vigil_turn_out(x: dutiva_core::sentinel_vigil::SentinelVigilTurn) -> SentinelVigilTurn {
+    SentinelVigilTurn {
+        kind: x.kind,
+        others: x.others,
+        crisis_reply: x.crisis_reply,
+        lines: x.lines.into_iter().map(sentinel_chat_line_out).collect(),
     }
 }
 

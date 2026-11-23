@@ -2270,6 +2270,506 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func notes() throws  -> NotesInbox
     
     /**
+     * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+     */
+    func opsAccountBalance(accountId: String) throws  -> String
+    
+    /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+    func opsAccountBalances() throws  -> [OpsAccountBalance]
+    
+    /**
+     * The accounts, by name (offline).
+     */
+    func opsAccounts() throws  -> [OpsAccount]
+    
+    /**
+     * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+     */
+    func opsActivatePlan(id: String, start: String) throws  -> [String]
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    func opsActiveMembership() throws  -> OpsMembership?
+    
+    /**
+     * The organization's activities, latest first (offline).
+     */
+    func opsActivities() throws  -> [OpsActivity]
+    
+    /**
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
+     */
+    func opsAddDocumentVersion(documentId: String, storagePath: String, content: String) throws  -> String
+    
+    /**
+     * The approvals, pending first, then newest (offline).
+     */
+    func opsApprovals() throws  -> [OpsApproval]
+    
+    /**
+     * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+     */
+    func opsAuditEvents() throws  -> [OpsAuditEvent]
+    
+    /**
+     * The capital calls, by due day (offline).
+     */
+    func opsCapitalCalls() throws  -> [OpsCapitalCall]
+    
+    /**
+     * The commitments, each with `called` the exact sum of its received calls (offline).
+     */
+    func opsCommitments() throws  -> [OpsCommitment]
+    
+    /**
+     * The organization's comms drafts, newest first (offline).
+     */
+    func opsCommsDrafts() throws  -> [OpsCommsDraft]
+    
+    /**
+     * The organization's comms log, latest first (offline).
+     */
+    func opsCommsLog() throws  -> [OpsCommsLog]
+    
+    /**
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     */
+    func opsCommsMailto(id: String, lang: String) throws  -> String
+    
+    /**
+     * The organization's companies, by name (offline).
+     */
+    func opsCompanies() throws  -> [OpsCompany]
+    
+    /**
+     * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+     */
+    func opsContacts() throws  -> [OpsContact]
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    func opsCreateOrganization(name: String) throws  -> OpsDoor
+    
+    /**
+     * The deals, newest first (offline).
+     */
+    func opsDeals() throws  -> [OpsDeal]
+    
+    /**
+     * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+     */
+    func opsDecideApproval(id: String, approve: Bool, note: String) throws 
+    
+    /**
+     * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+     */
+    func opsDeleteRecord(kind: String, id: String) throws 
+    
+    /**
+     * Other documents with the same content as this one (a warning; never merged).
+     */
+    func opsDocumentDuplicates(id: String) throws  -> [String]
+    
+    /**
+     * The links from documents to records (offline).
+     */
+    func opsDocumentLinks() throws  -> [OpsDocumentLink]
+    
+    /**
+     * A document's versions, by number (offline).
+     */
+    func opsDocumentVersions(documentId: String) throws  -> [OpsDocumentVersion]
+    
+    /**
+     * The documents, the latest changed first (offline).
+     */
+    func opsDocuments() throws  -> [OpsDocument]
+    
+    /**
+     * The documents linked to a record (offline): records surface their documents by link.
+     */
+    func opsDocumentsFor(entityType: String, entityId: String) throws  -> [OpsDocument]
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+     */
+    func opsDoor() throws  -> OpsDoor
+    
+    /**
+     * The entities, by legal name (offline).
+     */
+    func opsEntities() throws  -> [OpsEntity]
+    
+    /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+    func opsExport(lang: String) throws  -> String
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+    func opsExportCsv() throws  -> [OpsExportFile]
+    
+    /**
+     * The filings, by due day (offline).
+     */
+    func opsFilings() throws  -> [OpsFiling]
+    
+    /**
+     * The decision journal, latest first (offline).
+     */
+    func opsFinanceDecisions() throws  -> [OpsFinanceDecision]
+    
+    /**
+     * The governance decisions, latest first (offline).
+     */
+    func opsGovDecisions() throws  -> [OpsGovDecision]
+    
+    /**
+     * The minute book, latest first (offline).
+     */
+    func opsGovRecords() throws  -> [OpsGovRecord]
+    
+    /**
+     * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+     */
+    func opsHelmProposals() throws  -> [OpsHelmProposal]
+    
+    /**
+     * The holdings (offline).
+     */
+    func opsHoldings() throws  -> [OpsHolding]
+    
+    /**
+     * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+     */
+    func opsHome(now: String) throws  -> OpsHome
+    
+    /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+    func opsInvitationMailto(email: String, role: String, lang: String) throws  -> String
+    
+    /**
+     * The active organization's open invitations (online; owners and admins).
+     */
+    func opsInvitations() throws  -> [OpsInvitation]
+    
+    /**
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
+     */
+    func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?) throws  -> String
+    
+    /**
+     * The knowledge entries, by title (offline).
+     */
+    func opsKnowledge() throws  -> [OpsKnowledgeEntry]
+    
+    /**
+     * Leaves the active organization (online; an expired member may too); its records leave this device.
+     */
+    func opsLeaveOrganization() throws  -> OpsDoor
+    
+    /**
+     * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+     */
+    func opsMarkFilingFiled(id: String, on: String?) throws 
+    
+    /**
+     * Marks a knowledge entry reviewed now (offline, queued).
+     */
+    func opsMarkKnowledgeReviewed(id: String) throws 
+    
+    /**
+     * Marks a notification read (offline, queued).
+     */
+    func opsMarkNotificationRead(id: String) throws 
+    
+    /**
+     * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+     */
+    func opsMemberships() throws  -> [OpsMembership]
+    
+    /**
+     * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+     */
+    func opsMergeContact(from: String, into: String) throws 
+    
+    /**
+     * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+     */
+    func opsMovePlanStep(id: String, position: UInt32) throws 
+    
+    /**
+     * The movements, latest booked first (offline).
+     */
+    func opsMovements() throws  -> [OpsMovement]
+    
+    /**
+     * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+     */
+    func opsMyMemberId() throws  -> String?
+    
+    /**
+     * The member's notifications, newest first (offline).
+     */
+    func opsNotifications() throws  -> [OpsNotification]
+    
+    /**
+     * The directors and officers (offline): serving ones first.
+     */
+    func opsOfficers() throws  -> [OpsOfficer]
+    
+    /**
+     * The organization's opportunities, newest first (offline).
+     */
+    func opsOpportunities() throws  -> [OpsOpportunity]
+    
+    /**
+     * The parties, by name (offline).
+     */
+    func opsParties() throws  -> [OpsParty]
+    
+    /**
+     * A plan's steps, in order (offline).
+     */
+    func opsPlanSteps(planId: String) throws  -> [OpsPlanStep]
+    
+    /**
+     * The plans, newest first (offline).
+     */
+    func opsPlans() throws  -> [OpsPlan]
+    
+    /**
+     * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+     */
+    func opsRecordCommsSent(id: String, at: String?) throws 
+    
+    /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+    func opsRecordKinds() throws  -> [OpsRecordKind]
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+    func opsRecordTitle(table: String, id: String) throws  -> String?
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+    func opsRecordsOf(table: String) throws  -> [OpsRecordRef]
+    
+    /**
+     * Removes someone from the active organization (online; owners and admins; the last owner stays).
+     */
+    func opsRemoveMember(userId: String) throws 
+    
+    /**
+     * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+     */
+    func opsRequestApproval(subjectType: String, subjectId: String, note: String) throws  -> String
+    
+    /**
+     * Saves an account (offline, queued); its currency is fixed once it has movements.
+     */
+    func opsSaveAccount(a: OpsAccount) throws  -> String
+    
+    /**
+     * Logs an activity (offline, queued); its links must be stored here.
+     */
+    func opsSaveActivity(a: OpsActivity) throws  -> String
+    
+    /**
+     * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+     */
+    func opsSaveCapitalCall(c: OpsCapitalCall) throws  -> String
+    
+    /**
+     * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+     */
+    func opsSaveCommitment(c: OpsCommitment) throws  -> String
+    
+    /**
+     * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+     */
+    func opsSaveCommsDraft(d: OpsCommsDraft) throws  -> String
+    
+    /**
+     * Logs a correspondence (offline, queued).
+     */
+    func opsSaveCommsLog(l: OpsCommsLog) throws  -> String
+    
+    /**
+     * Saves a company (offline, queued).
+     */
+    func opsSaveCompany(c: OpsCompany) throws  -> String
+    
+    /**
+     * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+     */
+    func opsSaveContact(c: OpsContact) throws  -> String
+    
+    /**
+     * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+     */
+    func opsSaveDeal(d: OpsDeal) throws  -> String
+    
+    /**
+     * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+     */
+    func opsSaveDocument(d: OpsDocument) throws  -> String
+    
+    /**
+     * Links a document to a record (offline, queued), once.
+     */
+    func opsSaveDocumentLink(l: OpsDocumentLink) throws  -> String
+    
+    /**
+     * Saves an entity (offline, queued); its parent never makes a cycle.
+     */
+    func opsSaveEntity(e: OpsEntity) throws  -> String
+    
+    /**
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
+     */
+    func opsSaveFiling(f: OpsFiling) throws  -> String
+    
+    /**
+     * Writes a decision journal entry (offline, queued), in the member's own words.
+     */
+    func opsSaveFinanceDecision(d: OpsFinanceDecision) throws  -> String
+    
+    /**
+     * Saves a governance decision (offline, queued).
+     */
+    func opsSaveGovDecision(d: OpsGovDecision) throws  -> String
+    
+    /**
+     * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+     */
+    func opsSaveGovRecord(r: OpsGovRecord) throws  -> String
+    
+    /**
+     * Saves a holding (offline, queued); its position's amounts exact.
+     */
+    func opsSaveHolding(h: OpsHolding) throws  -> String
+    
+    /**
+     * Saves a knowledge entry (offline, queued); nothing returns to draft.
+     */
+    func opsSaveKnowledge(k: OpsKnowledgeEntry) throws  -> String
+    
+    /**
+     * Books a movement (offline, queued): signed, never zero, in its account's currency.
+     */
+    func opsSaveMovement(m: OpsMovement) throws  -> String
+    
+    /**
+     * Saves a director or officer (offline, queued); a resignation is not before the appointment.
+     */
+    func opsSaveOfficer(o: OpsOfficer) throws  -> String
+    
+    /**
+     * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+     */
+    func opsSaveOpportunity(o: OpsOpportunity) throws  -> String
+    
+    /**
+     * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+     */
+    func opsSaveParty(p: OpsParty) throws  -> String
+    
+    /**
+     * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+     */
+    func opsSavePlan(p: OpsPlan) throws  -> String
+    
+    /**
+     * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+     */
+    func opsSavePlanStep(s: OpsPlanStep) throws  -> String
+    
+    /**
+     * Saves a shareholding (offline, queued); the count is exact.
+     */
+    func opsSaveShareholder(h: OpsShareholder) throws  -> String
+    
+    /**
+     * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+     */
+    func opsSaveTask(t: OpsTask) throws  -> String
+    
+    /**
+     * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+     */
+    func opsSaveWorkflow(w: OpsWorkflow) throws  -> String
+    
+    /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+    func opsSetDisplayName(name: String) throws 
+    
+    /**
+     * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+     */
+    func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?) throws 
+    
+    /**
+     * Moves a task to another status (offline, queued), as a save would.
+     */
+    func opsSetTaskStatus(id: String, status: String) throws 
+    
+    /**
+     * The shareholders, largest holding first (offline).
+     */
+    func opsShareholders() throws  -> [OpsShareholder]
+    
+    /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+    func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: String?) throws  -> String
+    
+    /**
+     * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+     */
+    func opsTasks() throws  -> [OpsTask]
+    
+    /**
+     * The active organization's team, by role then joining (offline).
+     */
+    func opsTeam() throws  -> [OpsTeamMember]
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+    func opsUnfileFiling(id: String) throws 
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+    func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?) throws 
+    
+    /**
+     * Withdraws an open invitation (online; owners and admins).
+     */
+    func opsWithdrawInvitation(id: String) throws 
+    
+    /**
+     * The workflows' latest runs, newest first, as the server wrote them.
+     */
+    func opsWorkflowRuns() throws  -> [OpsWorkflowRun]
+    
+    /**
+     * The workflows, by title (offline).
+     */
+    func opsWorkflows() throws  -> [OpsWorkflow]
+    
+    /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
      * # Errors
@@ -2985,286 +3485,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func sendNote(threadId: String, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
-     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
-     */
-    func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String) throws  -> String
-    
-    /**
-     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
-     */
-    func sentinelAcceptSuggestion(id: String) throws  -> String?
-    
-    /**
-     * The organization the member works in: the one chosen, else the first.
-     */
-    func sentinelActiveMembership() throws  -> SentinelMembership?
-    
-    /**
-     * An asset's address proofs (offline).
-     */
-    func sentinelAddressProofs(assetId: String) throws  -> [SentinelAddressProof]
-    
-    /**
-     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
-     */
-    func sentinelArchiveAsset(id: String, archived: Bool) throws 
-    
-    /**
-     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
-     */
-    func sentinelAssessControl(controlId: String, status: String, note: String) throws 
-    
-    /**
-     * One asset (offline).
-     */
-    func sentinelAsset(id: String) throws  -> SentinelAsset
-    
-    /**
-     * The register (offline): by kind, then identifier; archived assets only when asked for.
-     */
-    func sentinelAssets(includeArchived: Bool) throws  -> [SentinelAsset]
-    
-    /**
-     * The attestations (offline): soonest to lapse first.
-     */
-    func sentinelAttestations() throws  -> [SentinelAttestation]
-    
-    /**
-     * Takes back a deletion request (online).
-     */
-    func sentinelCancelDeletion() throws 
-    
-    /**
-     * The assets a check reaches now (offline).
-     */
-    func sentinelCheckTargets(checkId: String) throws  -> [SentinelAsset]
-    
-    /**
-     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
-     */
-    func sentinelCheckVerification(assetId: String) throws  -> SentinelVerifyOutcome
-    
-    /**
-     * The checks (offline): by kind, then title.
-     */
-    func sentinelChecks() throws  -> [SentinelCheck]
-    
-    /**
-     * A framework's controls with the organization's state (offline), in the catalogue's order.
-     */
-    func sentinelControls(framework: String) throws  -> [SentinelControl]
-    
-    /**
-     * Creates the member's organization (self-serve); they are its owner and work in it.
-     */
-    func sentinelCreateOrganization(name: String) throws  -> SentinelDoor
-    
-    /**
-     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
-     */
-    func sentinelDeleteAsset(id: String) throws 
-    
-    /**
-     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
-     */
-    func sentinelDeleteAttestation(id: String) throws 
-    
-    /**
-     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
-     */
-    func sentinelDeleteCheck(id: String) throws 
-    
-    /**
-     * Removes a watch item (offline, queued).
-     */
-    func sentinelDeleteWatchItem(id: String) throws 
-    
-    /**
-     * Dismisses a suggestion (offline, queued).
-     */
-    func sentinelDismissSuggestion(id: String) throws 
-    
-    /**
-     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
-     */
-    func sentinelDoor() throws  -> SentinelDoor
-    
-    /**
-     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
-     */
-    func sentinelExportJson() throws  -> String
-    
-    /**
-     * One finding (offline).
-     */
-    func sentinelFinding(id: String) throws  -> SentinelFinding
-    
-    /**
-     * A finding's history, oldest first (offline).
-     */
-    func sentinelFindingEvents(findingId: String) throws  -> [SentinelFindingEvent]
-    
-    /**
-     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
-     */
-    func sentinelFindings() throws  -> [SentinelFinding]
-    
-    /**
-     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
-     */
-    func sentinelGate(assetId: String, checkKind: String) throws  -> SentinelGate
-    
-    /**
-     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
-     */
-    func sentinelImportReport(fileName: String, content: String) throws  -> SentinelImport
-    
-    /**
-     * The imported reports, newest first (offline).
-     */
-    func sentinelImports() throws  -> [SentinelImport]
-    
-    /**
-     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
-     */
-    func sentinelIntel() throws  -> [SentinelIntelItem]
-    
-    /**
-     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
-     */
-    func sentinelInvite(email: String, role: String) throws 
-    
-    /**
-     * The invitations waiting to be claimed (online): an owner's or admin's view.
-     */
-    func sentinelInvites() throws  -> [SentinelInvite]
-    
-    /**
-     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
-     */
-    func sentinelLeaveOrganization() throws  -> SentinelDoor
-    
-    /**
-     * The organizations this member belongs to, as last read (offline).
-     */
-    func sentinelMemberships() throws  -> [SentinelMembership]
-    
-    /**
-     * The posture marks, newest first (offline): the Standing curve.
-     */
-    func sentinelPostureMarks() throws  -> [SentinelPostureMark]
-    
-    /**
-     * The probe log, newest first (offline): an asset's, or all.
-     */
-    func sentinelProbeRuns(assetId: String?) throws  -> [SentinelProbeRun]
-    
-    /**
-     * Removes a member (online).
-     */
-    func sentinelRemoveMember(userId: String) throws 
-    
-    /**
-     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
-     */
-    func sentinelRequestDeletion(typedName: String) throws 
-    
-    /**
-     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
-     */
-    func sentinelRevokeRiskAccept(id: String) throws 
-    
-    /**
-     * The organization's risk-accepts, newest first (offline).
-     */
-    func sentinelRiskAccepts() throws  -> [SentinelRiskAccept]
-    
-    /**
-     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
-     */
-    func sentinelRunChecks() throws  -> String?
-    
-    /**
-     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
-     */
-    func sentinelSaveAsset(a: SentinelAsset) throws  -> String
-    
-    /**
-     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
-     */
-    func sentinelSaveAttestation(a: SentinelAttestation) throws  -> String
-    
-    /**
-     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
-     */
-    func sentinelSaveCheck(c: SentinelCheck) throws  -> String
-    
-    /**
-     * Adds or edits a watch item (offline, queued); a lookalike watch keeps the domain's canonical form, each value once per kind.
-     */
-    func sentinelSaveWatchItem(w: SentinelWatchItem) throws  -> String
-    
-    /**
-     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
-     */
-    func sentinelSetRole(userId: String, role: String) throws 
-    
-    /**
-     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
-     */
-    func sentinelSetScanCeiling(tier: UInt32) throws 
-    
-    /**
-     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
-     */
-    func sentinelStartVerification(assetId: String, method: String) throws  -> SentinelChallenge
-    
-    /**
-     * The review queue, newest first (offline): pending items only.
-     */
-    func sentinelSuggestions() throws  -> [SentinelSuggestion]
-    
-    /**
-     * The sweep's runs, newest first (offline).
-     */
-    func sentinelSweepRuns() throws  -> [SentinelSweepRun]
-    
-    /**
-     * The team (online): every member with their email and role.
-     */
-    func sentinelTeam() throws  -> [SentinelTeamMember]
-    
-    /**
-     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
-     */
-    func sentinelTriage(id: String, status: String, note: String) throws 
-    
-    /**
-     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
-     */
-    func sentinelTriageQueue() throws  -> [SentinelFinding]
-    
-    /**
-     * An asset's verification challenges, newest first (offline).
-     */
-    func sentinelVerifications(assetId: String) throws  -> [SentinelVerification]
-    
-    /**
-     * The watch list (offline): by kind, then value.
-     */
-    func sentinelWatchItems() throws  -> [SentinelWatchItem]
-    
-    /**
-     * What Watch shows at `now` (RFC 3339), from the stored rows only.
-     */
-    func sentinelWatchSummary(now: String) throws  -> SentinelWatchSummary
-    
-    /**
-     * Withdraws an invitation (online).
-     */
-    func sentinelWithdrawInvite(id: String) throws 
-    
-    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -3395,6 +3615,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMoneyFeeling(day: String, feeling: String) throws  -> Steady
     
     /**
+     * Works in another of the member's organizations.
+     */
+    func setOpsActiveOrganization(organizationId: String) throws 
+    
+    /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
      *
@@ -3445,11 +3670,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps the member's own model (its key, if typed, stays in the vault).
      */
     func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
-    
-    /**
-     * Works in another of the member's organizations.
-     */
-    func setSentinelActiveOrganization(organizationId: String) throws 
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -3933,12 +4153,12 @@ public static func openHr(dbPath: String, key: Data, supabaseUrl: String, anonKe
 }
     
     /**
-     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
+     * Opens Dutiva Ops (ADR-0023): its organizations and their records.
      */
-public static func openPress(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+public static func openOps(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -3948,12 +4168,12 @@ public static func openPress(dbPath: String, key: Data, supabaseUrl: String, ano
 }
     
     /**
-     * Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
      */
-public static func openSentinel(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+public static func openPress(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_sentinel(
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -7044,6 +7264,1279 @@ open func notes()throws  -> NotesInbox  {
 }
     
     /**
+     * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+     */
+open func opsAccountBalance(accountId: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balance(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(accountId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+open func opsAccountBalances()throws  -> [OpsAccountBalance]  {
+    return try  FfiConverterSequenceTypeOpsAccountBalance.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balances(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The accounts, by name (offline).
+     */
+open func opsAccounts()throws  -> [OpsAccount]  {
+    return try  FfiConverterSequenceTypeOpsAccount.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_accounts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+     */
+open func opsActivatePlan(id: String, start: String)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activate_plan(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(start),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+open func opsActiveMembership()throws  -> OpsMembership?  {
+    return try  FfiConverterOptionTypeOpsMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_active_membership(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's activities, latest first (offline).
+     */
+open func opsActivities()throws  -> [OpsActivity]  {
+    return try  FfiConverterSequenceTypeOpsActivity.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activities(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
+     */
+open func opsAddDocumentVersion(documentId: String, storagePath: String, content: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_add_document_version(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(documentId),
+        FfiConverterString.lower(storagePath),
+        FfiConverterString.lower(content),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The approvals, pending first, then newest (offline).
+     */
+open func opsApprovals()throws  -> [OpsApproval]  {
+    return try  FfiConverterSequenceTypeOpsApproval.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_approvals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+     */
+open func opsAuditEvents()throws  -> [OpsAuditEvent]  {
+    return try  FfiConverterSequenceTypeOpsAuditEvent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_audit_events(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The capital calls, by due day (offline).
+     */
+open func opsCapitalCalls()throws  -> [OpsCapitalCall]  {
+    return try  FfiConverterSequenceTypeOpsCapitalCall.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The commitments, each with `called` the exact sum of its received calls (offline).
+     */
+open func opsCommitments()throws  -> [OpsCommitment]  {
+    return try  FfiConverterSequenceTypeOpsCommitment.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_commitments(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's comms drafts, newest first (offline).
+     */
+open func opsCommsDrafts()throws  -> [OpsCommsDraft]  {
+    return try  FfiConverterSequenceTypeOpsCommsDraft.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_drafts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's comms log, latest first (offline).
+     */
+open func opsCommsLog()throws  -> [OpsCommsLog]  {
+    return try  FfiConverterSequenceTypeOpsCommsLog.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_log(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     */
+open func opsCommsMailto(id: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's companies, by name (offline).
+     */
+open func opsCompanies()throws  -> [OpsCompany]  {
+    return try  FfiConverterSequenceTypeOpsCompany.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_companies(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+     */
+open func opsContacts()throws  -> [OpsContact]  {
+    return try  FfiConverterSequenceTypeOpsContact.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_contacts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+open func opsCreateOrganization(name: String)throws  -> OpsDoor  {
+    return try  FfiConverterTypeOpsDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_create_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The deals, newest first (offline).
+     */
+open func opsDeals()throws  -> [OpsDeal]  {
+    return try  FfiConverterSequenceTypeOpsDeal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_deals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+     */
+open func opsDecideApproval(id: String, approve: Bool, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_decide_approval(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(approve),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+     */
+open func opsDeleteRecord(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Other documents with the same content as this one (a warning; never merged).
+     */
+open func opsDocumentDuplicates(id: String)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_duplicates(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The links from documents to records (offline).
+     */
+open func opsDocumentLinks()throws  -> [OpsDocumentLink]  {
+    return try  FfiConverterSequenceTypeOpsDocumentLink.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_links(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A document's versions, by number (offline).
+     */
+open func opsDocumentVersions(documentId: String)throws  -> [OpsDocumentVersion]  {
+    return try  FfiConverterSequenceTypeOpsDocumentVersion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_versions(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(documentId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The documents, the latest changed first (offline).
+     */
+open func opsDocuments()throws  -> [OpsDocument]  {
+    return try  FfiConverterSequenceTypeOpsDocument.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The documents linked to a record (offline): records surface their documents by link.
+     */
+open func opsDocumentsFor(entityType: String, entityId: String)throws  -> [OpsDocument]  {
+    return try  FfiConverterSequenceTypeOpsDocument.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents_for(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(entityType),
+        FfiConverterString.lower(entityId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+     */
+open func opsDoor()throws  -> OpsDoor  {
+    return try  FfiConverterTypeOpsDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_door(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The entities, by legal name (offline).
+     */
+open func opsEntities()throws  -> [OpsEntity]  {
+    return try  FfiConverterSequenceTypeOpsEntity.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_entities(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+open func opsExport(lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+open func opsExportCsv()throws  -> [OpsExportFile]  {
+    return try  FfiConverterSequenceTypeOpsExportFile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export_csv(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The filings, by due day (offline).
+     */
+open func opsFilings()throws  -> [OpsFiling]  {
+    return try  FfiConverterSequenceTypeOpsFiling.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_filings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The decision journal, latest first (offline).
+     */
+open func opsFinanceDecisions()throws  -> [OpsFinanceDecision]  {
+    return try  FfiConverterSequenceTypeOpsFinanceDecision.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_finance_decisions(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The governance decisions, latest first (offline).
+     */
+open func opsGovDecisions()throws  -> [OpsGovDecision]  {
+    return try  FfiConverterSequenceTypeOpsGovDecision.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_decisions(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The minute book, latest first (offline).
+     */
+open func opsGovRecords()throws  -> [OpsGovRecord]  {
+    return try  FfiConverterSequenceTypeOpsGovRecord.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_records(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+     */
+open func opsHelmProposals()throws  -> [OpsHelmProposal]  {
+    return try  FfiConverterSequenceTypeOpsHelmProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The holdings (offline).
+     */
+open func opsHoldings()throws  -> [OpsHolding]  {
+    return try  FfiConverterSequenceTypeOpsHolding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_holdings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+     */
+open func opsHome(now: String)throws  -> OpsHome  {
+    return try  FfiConverterTypeOpsHome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_home(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+open func opsInvitationMailto(email: String, role: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitation_mailto(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The active organization's open invitations (online; owners and admins).
+     */
+open func opsInvitations()throws  -> [OpsInvitation]  {
+    return try  FfiConverterSequenceTypeOpsInvitation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
+     */
+open func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),
+        FfiConverterSequenceString.lower(modules),
+        FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The knowledge entries, by title (offline).
+     */
+open func opsKnowledge()throws  -> [OpsKnowledgeEntry]  {
+    return try  FfiConverterSequenceTypeOpsKnowledgeEntry.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_knowledge(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Leaves the active organization (online; an expired member may too); its records leave this device.
+     */
+open func opsLeaveOrganization()throws  -> OpsDoor  {
+    return try  FfiConverterTypeOpsDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+     */
+open func opsMarkFilingFiled(id: String, on: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_filing_filed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(on),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Marks a knowledge entry reviewed now (offline, queued).
+     */
+open func opsMarkKnowledgeReviewed(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_knowledge_reviewed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Marks a notification read (offline, queued).
+     */
+open func opsMarkNotificationRead(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_notification_read(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+     */
+open func opsMemberships()throws  -> [OpsMembership]  {
+    return try  FfiConverterSequenceTypeOpsMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_memberships(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+     */
+open func opsMergeContact(from: String, into: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_merge_contact(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(from),
+        FfiConverterString.lower(into),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+     */
+open func opsMovePlanStep(id: String, position: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_move_plan_step(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(position),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The movements, latest booked first (offline).
+     */
+open func opsMovements()throws  -> [OpsMovement]  {
+    return try  FfiConverterSequenceTypeOpsMovement.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_movements(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+     */
+open func opsMyMemberId()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_my_member_id(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's notifications, newest first (offline).
+     */
+open func opsNotifications()throws  -> [OpsNotification]  {
+    return try  FfiConverterSequenceTypeOpsNotification.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_notifications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The directors and officers (offline): serving ones first.
+     */
+open func opsOfficers()throws  -> [OpsOfficer]  {
+    return try  FfiConverterSequenceTypeOpsOfficer.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_officers(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's opportunities, newest first (offline).
+     */
+open func opsOpportunities()throws  -> [OpsOpportunity]  {
+    return try  FfiConverterSequenceTypeOpsOpportunity.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_opportunities(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The parties, by name (offline).
+     */
+open func opsParties()throws  -> [OpsParty]  {
+    return try  FfiConverterSequenceTypeOpsParty.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_parties(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A plan's steps, in order (offline).
+     */
+open func opsPlanSteps(planId: String)throws  -> [OpsPlanStep]  {
+    return try  FfiConverterSequenceTypeOpsPlanStep.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plan_steps(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(planId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The plans, newest first (offline).
+     */
+open func opsPlans()throws  -> [OpsPlan]  {
+    return try  FfiConverterSequenceTypeOpsPlan.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plans(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+     */
+open func opsRecordCommsSent(id: String, at: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_comms_sent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(at),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+open func opsRecordKinds()throws  -> [OpsRecordKind]  {
+    return try  FfiConverterSequenceTypeOpsRecordKind.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_kinds(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+open func opsRecordTitle(table: String, id: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_title(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(table),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+open func opsRecordsOf(table: String)throws  -> [OpsRecordRef]  {
+    return try  FfiConverterSequenceTypeOpsRecordRef.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_records_of(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(table),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Removes someone from the active organization (online; owners and admins; the last owner stays).
+     */
+open func opsRemoveMember(userId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_remove_member(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+     */
+open func opsRequestApproval(subjectType: String, subjectId: String, note: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_request_approval(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(subjectType),
+        FfiConverterString.lower(subjectId),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves an account (offline, queued); its currency is fixed once it has movements.
+     */
+open func opsSaveAccount(a: OpsAccount)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_account(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsAccount_lower(a),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Logs an activity (offline, queued); its links must be stored here.
+     */
+open func opsSaveActivity(a: OpsActivity)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_activity(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsActivity_lower(a),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+     */
+open func opsSaveCapitalCall(c: OpsCapitalCall)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_capital_call(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsCapitalCall_lower(c),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+     */
+open func opsSaveCommitment(c: OpsCommitment)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_commitment(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsCommitment_lower(c),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+     */
+open func opsSaveCommsDraft(d: OpsCommsDraft)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsCommsDraft_lower(d),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Logs a correspondence (offline, queued).
+     */
+open func opsSaveCommsLog(l: OpsCommsLog)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_log(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsCommsLog_lower(l),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a company (offline, queued).
+     */
+open func opsSaveCompany(c: OpsCompany)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_company(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsCompany_lower(c),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+     */
+open func opsSaveContact(c: OpsContact)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_contact(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsContact_lower(c),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+     */
+open func opsSaveDeal(d: OpsDeal)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_deal(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsDeal_lower(d),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+     */
+open func opsSaveDocument(d: OpsDocument)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsDocument_lower(d),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Links a document to a record (offline, queued), once.
+     */
+open func opsSaveDocumentLink(l: OpsDocumentLink)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document_link(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsDocumentLink_lower(l),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves an entity (offline, queued); its parent never makes a cycle.
+     */
+open func opsSaveEntity(e: OpsEntity)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_entity(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsEntity_lower(e),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
+     */
+open func opsSaveFiling(f: OpsFiling)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_filing(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsFiling_lower(f),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Writes a decision journal entry (offline, queued), in the member's own words.
+     */
+open func opsSaveFinanceDecision(d: OpsFinanceDecision)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_finance_decision(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsFinanceDecision_lower(d),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a governance decision (offline, queued).
+     */
+open func opsSaveGovDecision(d: OpsGovDecision)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_decision(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsGovDecision_lower(d),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+     */
+open func opsSaveGovRecord(r: OpsGovRecord)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_record(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsGovRecord_lower(r),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a holding (offline, queued); its position's amounts exact.
+     */
+open func opsSaveHolding(h: OpsHolding)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_holding(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsHolding_lower(h),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a knowledge entry (offline, queued); nothing returns to draft.
+     */
+open func opsSaveKnowledge(k: OpsKnowledgeEntry)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_knowledge(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsKnowledgeEntry_lower(k),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Books a movement (offline, queued): signed, never zero, in its account's currency.
+     */
+open func opsSaveMovement(m: OpsMovement)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_movement(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsMovement_lower(m),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a director or officer (offline, queued); a resignation is not before the appointment.
+     */
+open func opsSaveOfficer(o: OpsOfficer)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_officer(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsOfficer_lower(o),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+     */
+open func opsSaveOpportunity(o: OpsOpportunity)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_opportunity(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsOpportunity_lower(o),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+     */
+open func opsSaveParty(p: OpsParty)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_party(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsParty_lower(p),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+     */
+open func opsSavePlan(p: OpsPlan)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsPlan_lower(p),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+     */
+open func opsSavePlanStep(s: OpsPlanStep)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan_step(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsPlanStep_lower(s),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a shareholding (offline, queued); the count is exact.
+     */
+open func opsSaveShareholder(h: OpsShareholder)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_shareholder(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsShareholder_lower(h),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+     */
+open func opsSaveTask(t: OpsTask)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_task(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsTask_lower(t),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+     */
+open func opsSaveWorkflow(w: OpsWorkflow)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_workflow(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeOpsWorkflow_lower(w),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+open func opsSetDisplayName(name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+     */
+open func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),
+        FfiConverterString.lower(role),
+        FfiConverterSequenceString.lower(modules),
+        FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Moves a task to another status (offline, queued), as a save would.
+     */
+open func opsSetTaskStatus(id: String, status: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_task_status(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(status),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The shareholders, largest holding first (offline).
+     */
+open func opsShareholders()throws  -> [OpsShareholder]  {
+    return try  FfiConverterSequenceTypeOpsShareholder.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_shareholders(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+open func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_start_workflow(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(workflowId),
+        FfiConverterOptionString.lower(subjectType),
+        FfiConverterOptionString.lower(subjectId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+     */
+open func opsTasks()throws  -> [OpsTask]  {
+    return try  FfiConverterSequenceTypeOpsTask.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_tasks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The active organization's team, by role then joining (offline).
+     */
+open func opsTeam()throws  -> [OpsTeamMember]  {
+    return try  FfiConverterSequenceTypeOpsTeamMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_team(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+open func opsUnfileFiling(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_unfile_filing(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+open func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_update_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(name),
+        FfiConverterOptionString.lower(legalName),
+        FfiConverterOptionString.lower(country),
+        FfiConverterOptionString.lower(defaultLocale),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Withdraws an open invitation (online; owners and admins).
+     */
+open func opsWithdrawInvitation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_withdraw_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The workflows' latest runs, newest first, as the server wrote them.
+     */
+open func opsWorkflowRuns()throws  -> [OpsWorkflowRun]  {
+    return try  FfiConverterSequenceTypeOpsWorkflowRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflow_runs(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The workflows, by title (offline).
+     */
+open func opsWorkflows()throws  -> [OpsWorkflow]  {
+    return try  FfiConverterSequenceTypeOpsWorkflow.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflows(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
      * # Errors
@@ -8682,710 +10175,6 @@ open func sendNote(threadId: String, body: String, mediaPath: String?)throws  ->
 }
     
     /**
-     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
-     */
-open func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_risk(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(findingId),
-        FfiConverterString.lower(reason),
-        FfiConverterString.lower(expiresAt),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
-     */
-open func sentinelAcceptSuggestion(id: String)throws  -> String?  {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_suggestion(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The organization the member works in: the one chosen, else the first.
-     */
-open func sentinelActiveMembership()throws  -> SentinelMembership?  {
-    return try  FfiConverterOptionTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_active_membership(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * An asset's address proofs (offline).
-     */
-open func sentinelAddressProofs(assetId: String)throws  -> [SentinelAddressProof]  {
-    return try  FfiConverterSequenceTypeSentinelAddressProof.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_address_proofs(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(assetId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
-     */
-open func sentinelArchiveAsset(id: String, archived: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_archive_asset(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterBool.lower(archived),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
-     */
-open func sentinelAssessControl(controlId: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assess_control(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(controlId),
-        FfiConverterString.lower(status),
-        FfiConverterString.lower(note),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * One asset (offline).
-     */
-open func sentinelAsset(id: String)throws  -> SentinelAsset  {
-    return try  FfiConverterTypeSentinelAsset_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_asset(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The register (offline): by kind, then identifier; archived assets only when asked for.
-     */
-open func sentinelAssets(includeArchived: Bool)throws  -> [SentinelAsset]  {
-    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assets(
-            self.uniffiCloneHandle(),
-        FfiConverterBool.lower(includeArchived),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The attestations (offline): soonest to lapse first.
-     */
-open func sentinelAttestations()throws  -> [SentinelAttestation]  {
-    return try  FfiConverterSequenceTypeSentinelAttestation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_attestations(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Takes back a deletion request (online).
-     */
-open func sentinelCancelDeletion()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_cancel_deletion(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The assets a check reaches now (offline).
-     */
-open func sentinelCheckTargets(checkId: String)throws  -> [SentinelAsset]  {
-    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_targets(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(checkId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
-     */
-open func sentinelCheckVerification(assetId: String)throws  -> SentinelVerifyOutcome  {
-    return try  FfiConverterTypeSentinelVerifyOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_verification(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(assetId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The checks (offline): by kind, then title.
-     */
-open func sentinelChecks()throws  -> [SentinelCheck]  {
-    return try  FfiConverterSequenceTypeSentinelCheck.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_checks(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * A framework's controls with the organization's state (offline), in the catalogue's order.
-     */
-open func sentinelControls(framework: String)throws  -> [SentinelControl]  {
-    return try  FfiConverterSequenceTypeSentinelControl.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_controls(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(framework),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Creates the member's organization (self-serve); they are its owner and work in it.
-     */
-open func sentinelCreateOrganization(name: String)throws  -> SentinelDoor  {
-    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_create_organization(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(name),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
-     */
-open func sentinelDeleteAsset(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_asset(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
-     */
-open func sentinelDeleteAttestation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_attestation(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
-     */
-open func sentinelDeleteCheck(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_check(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Removes a watch item (offline, queued).
-     */
-open func sentinelDeleteWatchItem(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_watch_item(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Dismisses a suggestion (offline, queued).
-     */
-open func sentinelDismissSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_dismiss_suggestion(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
-     */
-open func sentinelDoor()throws  -> SentinelDoor  {
-    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_door(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
-     */
-open func sentinelExportJson()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_export_json(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * One finding (offline).
-     */
-open func sentinelFinding(id: String)throws  -> SentinelFinding  {
-    return try  FfiConverterTypeSentinelFinding_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * A finding's history, oldest first (offline).
-     */
-open func sentinelFindingEvents(findingId: String)throws  -> [SentinelFindingEvent]  {
-    return try  FfiConverterSequenceTypeSentinelFindingEvent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding_events(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(findingId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
-     */
-open func sentinelFindings()throws  -> [SentinelFinding]  {
-    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_findings(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
-     */
-open func sentinelGate(assetId: String, checkKind: String)throws  -> SentinelGate  {
-    return try  FfiConverterTypeSentinelGate_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_gate(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(assetId),
-        FfiConverterString.lower(checkKind),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
-     */
-open func sentinelImportReport(fileName: String, content: String)throws  -> SentinelImport  {
-    return try  FfiConverterTypeSentinelImport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_import_report(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(fileName),
-        FfiConverterString.lower(content),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The imported reports, newest first (offline).
-     */
-open func sentinelImports()throws  -> [SentinelImport]  {
-    return try  FfiConverterSequenceTypeSentinelImport.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_imports(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
-     */
-open func sentinelIntel()throws  -> [SentinelIntelItem]  {
-    return try  FfiConverterSequenceTypeSentinelIntelItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_intel(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
-     */
-open func sentinelInvite(email: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invite(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(email),
-        FfiConverterString.lower(role),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The invitations waiting to be claimed (online): an owner's or admin's view.
-     */
-open func sentinelInvites()throws  -> [SentinelInvite]  {
-    return try  FfiConverterSequenceTypeSentinelInvite.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invites(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
-     */
-open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
-    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_leave_organization(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The organizations this member belongs to, as last read (offline).
-     */
-open func sentinelMemberships()throws  -> [SentinelMembership]  {
-    return try  FfiConverterSequenceTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memberships(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The posture marks, newest first (offline): the Standing curve.
-     */
-open func sentinelPostureMarks()throws  -> [SentinelPostureMark]  {
-    return try  FfiConverterSequenceTypeSentinelPostureMark.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_posture_marks(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The probe log, newest first (offline): an asset's, or all.
-     */
-open func sentinelProbeRuns(assetId: String?)throws  -> [SentinelProbeRun]  {
-    return try  FfiConverterSequenceTypeSentinelProbeRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_probe_runs(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(assetId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Removes a member (online).
-     */
-open func sentinelRemoveMember(userId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_remove_member(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(userId),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
-     */
-open func sentinelRequestDeletion(typedName: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_request_deletion(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(typedName),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
-     */
-open func sentinelRevokeRiskAccept(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_revoke_risk_accept(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The organization's risk-accepts, newest first (offline).
-     */
-open func sentinelRiskAccepts()throws  -> [SentinelRiskAccept]  {
-    return try  FfiConverterSequenceTypeSentinelRiskAccept.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_risk_accepts(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
-     */
-open func sentinelRunChecks()throws  -> String?  {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_run_checks(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
-     */
-open func sentinelSaveAsset(a: SentinelAsset)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_asset(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeSentinelAsset_lower(a),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
-     */
-open func sentinelSaveAttestation(a: SentinelAttestation)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_attestation(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeSentinelAttestation_lower(a),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
-     */
-open func sentinelSaveCheck(c: SentinelCheck)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_check(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeSentinelCheck_lower(c),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Adds or edits a watch item (offline, queued); a lookalike watch keeps the domain's canonical form, each value once per kind.
-     */
-open func sentinelSaveWatchItem(w: SentinelWatchItem)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeSentinelWatchItem_lower(w),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
-     */
-open func sentinelSetRole(userId: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_role(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(userId),
-        FfiConverterString.lower(role),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
-     */
-open func sentinelSetScanCeiling(tier: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_scan_ceiling(
-            self.uniffiCloneHandle(),
-        FfiConverterUInt32.lower(tier),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
-     */
-open func sentinelStartVerification(assetId: String, method: String)throws  -> SentinelChallenge  {
-    return try  FfiConverterTypeSentinelChallenge_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_start_verification(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(assetId),
-        FfiConverterString.lower(method),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The review queue, newest first (offline): pending items only.
-     */
-open func sentinelSuggestions()throws  -> [SentinelSuggestion]  {
-    return try  FfiConverterSequenceTypeSentinelSuggestion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_suggestions(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The sweep's runs, newest first (offline).
-     */
-open func sentinelSweepRuns()throws  -> [SentinelSweepRun]  {
-    return try  FfiConverterSequenceTypeSentinelSweepRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_sweep_runs(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The team (online): every member with their email and role.
-     */
-open func sentinelTeam()throws  -> [SentinelTeamMember]  {
-    return try  FfiConverterSequenceTypeSentinelTeamMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_team(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
-     */
-open func sentinelTriage(id: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterString.lower(status),
-        FfiConverterString.lower(note),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
-     */
-open func sentinelTriageQueue()throws  -> [SentinelFinding]  {
-    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage_queue(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * An asset's verification challenges, newest first (offline).
-     */
-open func sentinelVerifications(assetId: String)throws  -> [SentinelVerification]  {
-    return try  FfiConverterSequenceTypeSentinelVerification.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_verifications(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(assetId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The watch list (offline): by kind, then value.
-     */
-open func sentinelWatchItems()throws  -> [SentinelWatchItem]  {
-    return try  FfiConverterSequenceTypeSentinelWatchItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_items(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * What Watch shows at `now` (RFC 3339), from the stored rows only.
-     */
-open func sentinelWatchSummary(now: String)throws  -> SentinelWatchSummary  {
-    return try  FfiConverterTypeSentinelWatchSummary_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_summary(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(now),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Withdraws an invitation (online).
-     */
-open func sentinelWithdrawInvite(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_withdraw_invite(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -9653,6 +10442,18 @@ open func setMoneyFeeling(day: String, feeling: String)throws  -> Steady  {
 }
     
     /**
+     * Works in another of the member's organizations.
+     */
+open func setOpsActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_active_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
      *
@@ -9760,18 +10561,6 @@ open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws 
         FfiConverterString.lower(url),
         FfiConverterString.lower(model),
         FfiConverterOptionString.lower(key),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Works in another of the member's organizations.
-     */
-open func setSentinelActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(organizationId),uniffiCallStatus
     )
 }
 }
@@ -29201,6 +29990,6143 @@ public func FfiConverterTypeNotesInbox_lower(_ value: NotesInbox) -> RustBuffer 
 
 
 /**
+ * An account (`finance_accounts`).
+ */
+public struct OpsAccount: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity it belongs to.
+     */
+    public var entityId: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `bank`, `credit`, `investment`, `cash`.
+     */
+    public var kind: String
+    /**
+     * Its currency (ISO 4217).
+     */
+    public var currency: String
+    /**
+     * Where it is held.
+     */
+    public var institution: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity it belongs to.
+         */entityId: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `bank`, `credit`, `investment`, `cash`.
+         */kind: String, 
+        /**
+         * Its currency (ISO 4217).
+         */currency: String, 
+        /**
+         * Where it is held.
+         */institution: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.name = name
+        self.kind = kind
+        self.currency = currency
+        self.institution = institution
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsAccount: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsAccount: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsAccount {
+        return
+            try OpsAccount(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                institution: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsAccount, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterString.write(value.institution, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccount_lift(_ buf: RustBuffer) throws -> OpsAccount {
+    return try FfiConverterTypeOpsAccount.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccount_lower(_ value: OpsAccount) -> RustBuffer {
+    return FfiConverterTypeOpsAccount.lower(value)
+}
+
+
+/**
+ * An account's balance: the exact sum of its recorded movements.
+ */
+public struct OpsAccountBalance: Equatable, Hashable {
+    /**
+     * The account.
+     */
+    public var accountId: String
+    /**
+     * The sum, exact decimal text (`1234.50`, `-0.30`).
+     */
+    public var balance: String
+    /**
+     * Its currency (ISO 4217).
+     */
+    public var currency: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The account.
+         */accountId: String, 
+        /**
+         * The sum, exact decimal text (`1234.50`, `-0.30`).
+         */balance: String, 
+        /**
+         * Its currency (ISO 4217).
+         */currency: String) {
+        self.accountId = accountId
+        self.balance = balance
+        self.currency = currency
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsAccountBalance: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsAccountBalance: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsAccountBalance {
+        return
+            try OpsAccountBalance(
+                accountId: FfiConverterString.read(from: &buf), 
+                balance: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsAccountBalance, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.balance, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccountBalance_lift(_ buf: RustBuffer) throws -> OpsAccountBalance {
+    return try FfiConverterTypeOpsAccountBalance.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccountBalance_lower(_ value: OpsAccountBalance) -> RustBuffer {
+    return FfiConverterTypeOpsAccountBalance.lower(value)
+}
+
+
+/**
+ * An activity (`crm_activities`): what happened, logged.
+ */
+public struct OpsActivity: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The contact it was with.
+     */
+    public var contactId: String?
+    /**
+     * The company it was with.
+     */
+    public var companyId: String?
+    /**
+     * The opportunity it was about.
+     */
+    public var opportunityId: String?
+    /**
+     * `note`, `call`, `meeting`, `email`.
+     */
+    public var kind: String
+    /**
+     * What happened, in English.
+     */
+    public var bodyEn: String
+    /**
+     * What happened, in French.
+     */
+    public var bodyFr: String
+    /**
+     * When it happened (RFC 3339; now when blank).
+     */
+    public var occurredAt: String?
+    /**
+     * Who logged it (the member, when blank).
+     */
+    public var authorMemberId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The contact it was with.
+         */contactId: String?, 
+        /**
+         * The company it was with.
+         */companyId: String?, 
+        /**
+         * The opportunity it was about.
+         */opportunityId: String?, 
+        /**
+         * `note`, `call`, `meeting`, `email`.
+         */kind: String, 
+        /**
+         * What happened, in English.
+         */bodyEn: String, 
+        /**
+         * What happened, in French.
+         */bodyFr: String, 
+        /**
+         * When it happened (RFC 3339; now when blank).
+         */occurredAt: String?, 
+        /**
+         * Who logged it (the member, when blank).
+         */authorMemberId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.contactId = contactId
+        self.companyId = companyId
+        self.opportunityId = opportunityId
+        self.kind = kind
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.occurredAt = occurredAt
+        self.authorMemberId = authorMemberId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsActivity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsActivity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsActivity {
+        return
+            try OpsActivity(
+                id: FfiConverterString.read(from: &buf), 
+                contactId: FfiConverterOptionString.read(from: &buf), 
+                companyId: FfiConverterOptionString.read(from: &buf), 
+                opportunityId: FfiConverterOptionString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                occurredAt: FfiConverterOptionString.read(from: &buf), 
+                authorMemberId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsActivity, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.contactId, into: &buf)
+        FfiConverterOptionString.write(value.companyId, into: &buf)
+        FfiConverterOptionString.write(value.opportunityId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterOptionString.write(value.occurredAt, into: &buf)
+        FfiConverterOptionString.write(value.authorMemberId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsActivity_lift(_ buf: RustBuffer) throws -> OpsActivity {
+    return try FfiConverterTypeOpsActivity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsActivity_lower(_ value: OpsActivity) -> RustBuffer {
+    return FfiConverterTypeOpsActivity.lower(value)
+}
+
+
+/**
+ * An approval (`approvals`): the one path for the whole app.
+ */
+public struct OpsApproval: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The subject's table (`OPS_APPROVAL_SUBJECTS`).
+     */
+    public var subjectType: String
+    /**
+     * The subject's id.
+     */
+    public var subjectId: String
+    /**
+     * Who asked (a team member's id).
+     */
+    public var requestedByMemberId: String?
+    /**
+     * `pending`, `approved`, `rejected`.
+     */
+    public var status: String
+    /**
+     * Who decided.
+     */
+    public var decidedByMemberId: String?
+    /**
+     * When.
+     */
+    public var decidedAt: String?
+    /**
+     * The request's or the decision's note.
+     */
+    public var note: String
+    /**
+     * When it was asked.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The subject's table (`OPS_APPROVAL_SUBJECTS`).
+         */subjectType: String, 
+        /**
+         * The subject's id.
+         */subjectId: String, 
+        /**
+         * Who asked (a team member's id).
+         */requestedByMemberId: String?, 
+        /**
+         * `pending`, `approved`, `rejected`.
+         */status: String, 
+        /**
+         * Who decided.
+         */decidedByMemberId: String?, 
+        /**
+         * When.
+         */decidedAt: String?, 
+        /**
+         * The request's or the decision's note.
+         */note: String, 
+        /**
+         * When it was asked.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.subjectType = subjectType
+        self.subjectId = subjectId
+        self.requestedByMemberId = requestedByMemberId
+        self.status = status
+        self.decidedByMemberId = decidedByMemberId
+        self.decidedAt = decidedAt
+        self.note = note
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsApproval: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsApproval: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsApproval {
+        return
+            try OpsApproval(
+                id: FfiConverterString.read(from: &buf), 
+                subjectType: FfiConverterString.read(from: &buf), 
+                subjectId: FfiConverterString.read(from: &buf), 
+                requestedByMemberId: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                decidedByMemberId: FfiConverterOptionString.read(from: &buf), 
+                decidedAt: FfiConverterOptionString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsApproval, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.subjectType, into: &buf)
+        FfiConverterString.write(value.subjectId, into: &buf)
+        FfiConverterOptionString.write(value.requestedByMemberId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.decidedByMemberId, into: &buf)
+        FfiConverterOptionString.write(value.decidedAt, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsApproval_lift(_ buf: RustBuffer) throws -> OpsApproval {
+    return try FfiConverterTypeOpsApproval.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsApproval_lower(_ value: OpsApproval) -> RustBuffer {
+    return FfiConverterTypeOpsApproval.lower(value)
+}
+
+
+/**
+ * One entry of the organization's audit trail (owners and admins).
+ */
+public struct OpsAuditEvent: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Who did it (an account id), if known.
+     */
+    public var actorUserId: String?
+    /**
+     * `insert`, `update`, `delete` or `export`.
+     */
+    public var action: String
+    /**
+     * The table it touched.
+     */
+    public var entityType: String
+    /**
+     * The row it touched.
+     */
+    public var entityId: String?
+    /**
+     * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+     */
+    public var detail: String
+    /**
+     * When.
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Who did it (an account id), if known.
+         */actorUserId: String?, 
+        /**
+         * `insert`, `update`, `delete` or `export`.
+         */action: String, 
+        /**
+         * The table it touched.
+         */entityType: String, 
+        /**
+         * The row it touched.
+         */entityId: String?, 
+        /**
+         * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+         */detail: String, 
+        /**
+         * When.
+         */createdAt: String?) {
+        self.id = id
+        self.actorUserId = actorUserId
+        self.action = action
+        self.entityType = entityType
+        self.entityId = entityId
+        self.detail = detail
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsAuditEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsAuditEvent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsAuditEvent {
+        return
+            try OpsAuditEvent(
+                id: FfiConverterString.read(from: &buf), 
+                actorUserId: FfiConverterOptionString.read(from: &buf), 
+                action: FfiConverterString.read(from: &buf), 
+                entityType: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterOptionString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsAuditEvent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.actorUserId, into: &buf)
+        FfiConverterString.write(value.action, into: &buf)
+        FfiConverterString.write(value.entityType, into: &buf)
+        FfiConverterOptionString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAuditEvent_lift(_ buf: RustBuffer) throws -> OpsAuditEvent {
+    return try FfiConverterTypeOpsAuditEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAuditEvent_lower(_ value: OpsAuditEvent) -> RustBuffer {
+    return FfiConverterTypeOpsAuditEvent.lower(value)
+}
+
+
+/**
+ * A capital call (`finance_capital_calls`), in its commitment's currency.
+ */
+public struct OpsCapitalCall: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The commitment called.
+     */
+    public var commitmentId: String
+    /**
+     * `scheduled`, `notified`, `received`, `cancelled`.
+     */
+    public var status: String
+    /**
+     * How much, exact, more than zero.
+     */
+    public var amount: String
+    /**
+     * The commitment's currency (blank: the commitment's).
+     */
+    public var currency: String
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    public var dueDate: String
+    /**
+     * Its reference.
+     */
+    public var reference: String
+    /**
+     * The day it was received (set exactly when received).
+     */
+    public var receivedAt: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The commitment called.
+         */commitmentId: String, 
+        /**
+         * `scheduled`, `notified`, `received`, `cancelled`.
+         */status: String, 
+        /**
+         * How much, exact, more than zero.
+         */amount: String, 
+        /**
+         * The commitment's currency (blank: the commitment's).
+         */currency: String, 
+        /**
+         * When it is due (`YYYY-MM-DD`).
+         */dueDate: String, 
+        /**
+         * Its reference.
+         */reference: String, 
+        /**
+         * The day it was received (set exactly when received).
+         */receivedAt: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.commitmentId = commitmentId
+        self.status = status
+        self.amount = amount
+        self.currency = currency
+        self.dueDate = dueDate
+        self.reference = reference
+        self.receivedAt = receivedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsCapitalCall: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsCapitalCall: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsCapitalCall {
+        return
+            try OpsCapitalCall(
+                id: FfiConverterString.read(from: &buf), 
+                commitmentId: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                amount: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                dueDate: FfiConverterString.read(from: &buf), 
+                reference: FfiConverterString.read(from: &buf), 
+                receivedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsCapitalCall, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.commitmentId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.amount, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterString.write(value.dueDate, into: &buf)
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterOptionString.write(value.receivedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCapitalCall_lift(_ buf: RustBuffer) throws -> OpsCapitalCall {
+    return try FfiConverterTypeOpsCapitalCall.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCapitalCall_lower(_ value: OpsCapitalCall) -> RustBuffer {
+    return FfiConverterTypeOpsCapitalCall.lower(value)
+}
+
+
+/**
+ * A commitment (`finance_commitments`): a party's promise of capital.
+ */
+public struct OpsCommitment: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The party committing.
+     */
+    public var partyId: String
+    /**
+     * The entity committed to.
+     */
+    public var entityId: String
+    /**
+     * How much, exact.
+     */
+    public var committed: String
+    /**
+     * How much has been received: the sum of its received calls, never typed.
+     */
+    public var called: String
+    /**
+     * The currency.
+     */
+    public var currency: String
+    /**
+     * The next call's day.
+     */
+    public var nextCallDate: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The party committing.
+         */partyId: String, 
+        /**
+         * The entity committed to.
+         */entityId: String, 
+        /**
+         * How much, exact.
+         */committed: String, 
+        /**
+         * How much has been received: the sum of its received calls, never typed.
+         */called: String, 
+        /**
+         * The currency.
+         */currency: String, 
+        /**
+         * The next call's day.
+         */nextCallDate: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.partyId = partyId
+        self.entityId = entityId
+        self.committed = committed
+        self.called = called
+        self.currency = currency
+        self.nextCallDate = nextCallDate
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsCommitment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsCommitment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsCommitment {
+        return
+            try OpsCommitment(
+                id: FfiConverterString.read(from: &buf), 
+                partyId: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                committed: FfiConverterString.read(from: &buf), 
+                called: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                nextCallDate: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsCommitment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.partyId, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.committed, into: &buf)
+        FfiConverterString.write(value.called, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterOptionString.write(value.nextCallDate, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommitment_lift(_ buf: RustBuffer) throws -> OpsCommitment {
+    return try FfiConverterTypeOpsCommitment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommitment_lower(_ value: OpsCommitment) -> RustBuffer {
+    return FfiConverterTypeOpsCommitment.lower(value)
+}
+
+
+/**
+ * A correspondence draft (`comms_drafts`): drafted here, sent by a person.
+ */
+public struct OpsCommsDraft: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `email`, `letter`, `message`, `call`, `other`.
+     */
+    public var channel: String
+    /**
+     * Its subject.
+     */
+    public var subject: String
+    /**
+     * Its words in English.
+     */
+    public var bodyEn: String
+    /**
+     * Its words in French.
+     */
+    public var bodyFr: String
+    /**
+     * Who it is for: one email address, or blank (the person picks in their own mail).
+     */
+    public var toAddress: String
+    /**
+     * `draft`, `approved`, `sent_recorded`, `dismissed`.
+     */
+    public var status: String
+    /**
+     * When a member recorded that it went out.
+     */
+    public var recordedAt: String?
+    /**
+     * Who drafted it.
+     */
+    public var authorMemberId: String?
+    /**
+     * `manual` or `helm`.
+     */
+    public var origin: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `email`, `letter`, `message`, `call`, `other`.
+         */channel: String, 
+        /**
+         * Its subject.
+         */subject: String, 
+        /**
+         * Its words in English.
+         */bodyEn: String, 
+        /**
+         * Its words in French.
+         */bodyFr: String, 
+        /**
+         * Who it is for: one email address, or blank (the person picks in their own mail).
+         */toAddress: String, 
+        /**
+         * `draft`, `approved`, `sent_recorded`, `dismissed`.
+         */status: String, 
+        /**
+         * When a member recorded that it went out.
+         */recordedAt: String?, 
+        /**
+         * Who drafted it.
+         */authorMemberId: String?, 
+        /**
+         * `manual` or `helm`.
+         */origin: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.channel = channel
+        self.subject = subject
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.toAddress = toAddress
+        self.status = status
+        self.recordedAt = recordedAt
+        self.authorMemberId = authorMemberId
+        self.origin = origin
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsCommsDraft: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsCommsDraft {
+        return
+            try OpsCommsDraft(
+                id: FfiConverterString.read(from: &buf), 
+                channel: FfiConverterString.read(from: &buf), 
+                subject: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                toAddress: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                recordedAt: FfiConverterOptionString.read(from: &buf), 
+                authorMemberId: FfiConverterOptionString.read(from: &buf), 
+                origin: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsCommsDraft, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.channel, into: &buf)
+        FfiConverterString.write(value.subject, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.toAddress, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.recordedAt, into: &buf)
+        FfiConverterOptionString.write(value.authorMemberId, into: &buf)
+        FfiConverterString.write(value.origin, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommsDraft_lift(_ buf: RustBuffer) throws -> OpsCommsDraft {
+    return try FfiConverterTypeOpsCommsDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommsDraft_lower(_ value: OpsCommsDraft) -> RustBuffer {
+    return FfiConverterTypeOpsCommsDraft.lower(value)
+}
+
+
+/**
+ * A logged correspondence (`comms_log`).
+ */
+public struct OpsCommsLog: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `email`, `letter`, `message`, `call`, `other`.
+     */
+    public var channel: String
+    /**
+     * `inbound` or `outbound`.
+     */
+    public var direction: String
+    /**
+     * Who it was with.
+     */
+    public var counterparty: String
+    /**
+     * When it happened (RFC 3339; now when blank).
+     */
+    public var occurredAt: String?
+    /**
+     * What it said, in English.
+     */
+    public var summaryEn: String
+    /**
+     * What it said, in French.
+     */
+    public var summaryFr: String
+    /**
+     * Who logged it.
+     */
+    public var loggedByMemberId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `email`, `letter`, `message`, `call`, `other`.
+         */channel: String, 
+        /**
+         * `inbound` or `outbound`.
+         */direction: String, 
+        /**
+         * Who it was with.
+         */counterparty: String, 
+        /**
+         * When it happened (RFC 3339; now when blank).
+         */occurredAt: String?, 
+        /**
+         * What it said, in English.
+         */summaryEn: String, 
+        /**
+         * What it said, in French.
+         */summaryFr: String, 
+        /**
+         * Who logged it.
+         */loggedByMemberId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.channel = channel
+        self.direction = direction
+        self.counterparty = counterparty
+        self.occurredAt = occurredAt
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.loggedByMemberId = loggedByMemberId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsCommsLog: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsCommsLog: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsCommsLog {
+        return
+            try OpsCommsLog(
+                id: FfiConverterString.read(from: &buf), 
+                channel: FfiConverterString.read(from: &buf), 
+                direction: FfiConverterString.read(from: &buf), 
+                counterparty: FfiConverterString.read(from: &buf), 
+                occurredAt: FfiConverterOptionString.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                loggedByMemberId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsCommsLog, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.channel, into: &buf)
+        FfiConverterString.write(value.direction, into: &buf)
+        FfiConverterString.write(value.counterparty, into: &buf)
+        FfiConverterOptionString.write(value.occurredAt, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterOptionString.write(value.loggedByMemberId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommsLog_lift(_ buf: RustBuffer) throws -> OpsCommsLog {
+    return try FfiConverterTypeOpsCommsLog.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCommsLog_lower(_ value: OpsCommsLog) -> RustBuffer {
+    return FfiConverterTypeOpsCommsLog.lower(value)
+}
+
+
+/**
+ * A company (`crm_companies`).
+ */
+public struct OpsCompany: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * Its web domain.
+     */
+    public var domain: String
+    /**
+     * `prospect`, `customer`, `partner`, `vendor`.
+     */
+    public var kind: String
+    /**
+     * Notes in English.
+     */
+    public var notesEn: String
+    /**
+     * Notes in French.
+     */
+    public var notesFr: String
+    /**
+     * When it was made (RFC 3339).
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * Its web domain.
+         */domain: String, 
+        /**
+         * `prospect`, `customer`, `partner`, `vendor`.
+         */kind: String, 
+        /**
+         * Notes in English.
+         */notesEn: String, 
+        /**
+         * Notes in French.
+         */notesFr: String, 
+        /**
+         * When it was made (RFC 3339).
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.domain = domain
+        self.kind = kind
+        self.notesEn = notesEn
+        self.notesFr = notesFr
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsCompany: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsCompany: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsCompany {
+        return
+            try OpsCompany(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                domain: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                notesEn: FfiConverterString.read(from: &buf), 
+                notesFr: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsCompany, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.domain, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.notesEn, into: &buf)
+        FfiConverterString.write(value.notesFr, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCompany_lift(_ buf: RustBuffer) throws -> OpsCompany {
+    return try FfiConverterTypeOpsCompany.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsCompany_lower(_ value: OpsCompany) -> RustBuffer {
+    return FfiConverterTypeOpsCompany.lower(value)
+}
+
+
+/**
+ * A contact (`crm_contacts`).
+ */
+public struct OpsContact: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Their company.
+     */
+    public var companyId: String?
+    /**
+     * Their name.
+     */
+    public var name: String
+    /**
+     * Their email.
+     */
+    public var email: String
+    /**
+     * Their phone.
+     */
+    public var phone: String
+    /**
+     * Their title.
+     */
+    public var title: String
+    /**
+     * Their identity, made by the core (never typed).
+     */
+    public var dedupeKey: String
+    /**
+     * The contact this one was merged into, if it was.
+     */
+    public var mergedIntoId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Their company.
+         */companyId: String?, 
+        /**
+         * Their name.
+         */name: String, 
+        /**
+         * Their email.
+         */email: String, 
+        /**
+         * Their phone.
+         */phone: String, 
+        /**
+         * Their title.
+         */title: String, 
+        /**
+         * Their identity, made by the core (never typed).
+         */dedupeKey: String, 
+        /**
+         * The contact this one was merged into, if it was.
+         */mergedIntoId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.companyId = companyId
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.title = title
+        self.dedupeKey = dedupeKey
+        self.mergedIntoId = mergedIntoId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsContact: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsContact: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsContact {
+        return
+            try OpsContact(
+                id: FfiConverterString.read(from: &buf), 
+                companyId: FfiConverterOptionString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                phone: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                dedupeKey: FfiConverterString.read(from: &buf), 
+                mergedIntoId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsContact, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.companyId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.phone, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.dedupeKey, into: &buf)
+        FfiConverterOptionString.write(value.mergedIntoId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsContact_lift(_ buf: RustBuffer) throws -> OpsContact {
+    return try FfiConverterTypeOpsContact.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsContact_lower(_ value: OpsContact) -> RustBuffer {
+    return FfiConverterTypeOpsContact.lower(value)
+}
+
+
+/**
+ * A deal (`finance_deals`).
+ */
+public struct OpsDeal: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity it is for.
+     */
+    public var entityId: String
+    /**
+     * What it is.
+     */
+    public var title: String
+    /**
+     * `acquisition`, `investment`, `divestiture`, `financing`, `other`.
+     */
+    public var kind: String
+    /**
+     * `sourcing`, `diligence`, `negotiation`, `agreement`, `closed`, `passed`.
+     */
+    public var stage: String
+    /**
+     * The other side.
+     */
+    public var counterpartyPartyId: String?
+    /**
+     * Its value, exact.
+     */
+    public var value: String?
+    /**
+     * The value's currency.
+     */
+    public var currency: String
+    /**
+     * When it is meant to close.
+     */
+    public var targetDate: String?
+    /**
+     * Who owns it.
+     */
+    public var ownerMemberId: String?
+    /**
+     * Notes in English.
+     */
+    public var notesEn: String
+    /**
+     * Notes in French.
+     */
+    public var notesFr: String
+    /**
+     * The holding its close produced.
+     */
+    public var holdingId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity it is for.
+         */entityId: String, 
+        /**
+         * What it is.
+         */title: String, 
+        /**
+         * `acquisition`, `investment`, `divestiture`, `financing`, `other`.
+         */kind: String, 
+        /**
+         * `sourcing`, `diligence`, `negotiation`, `agreement`, `closed`, `passed`.
+         */stage: String, 
+        /**
+         * The other side.
+         */counterpartyPartyId: String?, 
+        /**
+         * Its value, exact.
+         */value: String?, 
+        /**
+         * The value's currency.
+         */currency: String, 
+        /**
+         * When it is meant to close.
+         */targetDate: String?, 
+        /**
+         * Who owns it.
+         */ownerMemberId: String?, 
+        /**
+         * Notes in English.
+         */notesEn: String, 
+        /**
+         * Notes in French.
+         */notesFr: String, 
+        /**
+         * The holding its close produced.
+         */holdingId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.title = title
+        self.kind = kind
+        self.stage = stage
+        self.counterpartyPartyId = counterpartyPartyId
+        self.value = value
+        self.currency = currency
+        self.targetDate = targetDate
+        self.ownerMemberId = ownerMemberId
+        self.notesEn = notesEn
+        self.notesFr = notesFr
+        self.holdingId = holdingId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsDeal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsDeal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsDeal {
+        return
+            try OpsDeal(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                stage: FfiConverterString.read(from: &buf), 
+                counterpartyPartyId: FfiConverterOptionString.read(from: &buf), 
+                value: FfiConverterOptionString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                targetDate: FfiConverterOptionString.read(from: &buf), 
+                ownerMemberId: FfiConverterOptionString.read(from: &buf), 
+                notesEn: FfiConverterString.read(from: &buf), 
+                notesFr: FfiConverterString.read(from: &buf), 
+                holdingId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsDeal, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.stage, into: &buf)
+        FfiConverterOptionString.write(value.counterpartyPartyId, into: &buf)
+        FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterOptionString.write(value.targetDate, into: &buf)
+        FfiConverterOptionString.write(value.ownerMemberId, into: &buf)
+        FfiConverterString.write(value.notesEn, into: &buf)
+        FfiConverterString.write(value.notesFr, into: &buf)
+        FfiConverterOptionString.write(value.holdingId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDeal_lift(_ buf: RustBuffer) throws -> OpsDeal {
+    return try FfiConverterTypeOpsDeal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDeal_lower(_ value: OpsDeal) -> RustBuffer {
+    return FfiConverterTypeOpsDeal.lower(value)
+}
+
+
+/**
+ * A document (`documents`).
+ */
+public struct OpsDocument: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * Its folder (`/`, `/contracts/2026`).
+     */
+    public var folderPath: String
+    /**
+     * Its tags.
+     */
+    public var tags: [String]
+    /**
+     * What kind of document it is (free text, `other` when blank).
+     */
+    public var kind: String
+    /**
+     * `draft`, `active`, `archived`.
+     */
+    public var status: String
+    /**
+     * Its current version (set by adding one).
+     */
+    public var currentVersionId: String?
+    /**
+     * Its current version's content hash.
+     */
+    public var contentHash: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * When it last changed.
+     */
+    public var updatedAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * Its folder (`/`, `/contracts/2026`).
+         */folderPath: String, 
+        /**
+         * Its tags.
+         */tags: [String], 
+        /**
+         * What kind of document it is (free text, `other` when blank).
+         */kind: String, 
+        /**
+         * `draft`, `active`, `archived`.
+         */status: String, 
+        /**
+         * Its current version (set by adding one).
+         */currentVersionId: String?, 
+        /**
+         * Its current version's content hash.
+         */contentHash: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * When it last changed.
+         */updatedAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.folderPath = folderPath
+        self.tags = tags
+        self.kind = kind
+        self.status = status
+        self.currentVersionId = currentVersionId
+        self.contentHash = contentHash
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsDocument: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsDocument: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsDocument {
+        return
+            try OpsDocument(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                folderPath: FfiConverterString.read(from: &buf), 
+                tags: FfiConverterSequenceString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                currentVersionId: FfiConverterOptionString.read(from: &buf), 
+                contentHash: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsDocument, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.folderPath, into: &buf)
+        FfiConverterSequenceString.write(value.tags, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.currentVersionId, into: &buf)
+        FfiConverterOptionString.write(value.contentHash, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocument_lift(_ buf: RustBuffer) throws -> OpsDocument {
+    return try FfiConverterTypeOpsDocument.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocument_lower(_ value: OpsDocument) -> RustBuffer {
+    return FfiConverterTypeOpsDocument.lower(value)
+}
+
+
+/**
+ * A link from a document to a record (`document_links`).
+ */
+public struct OpsDocumentLink: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The document.
+     */
+    public var documentId: String
+    /**
+     * The record's table (`OPS_LINKABLE`).
+     */
+    public var entityType: String
+    /**
+     * The record's id.
+     */
+    public var entityId: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The document.
+         */documentId: String, 
+        /**
+         * The record's table (`OPS_LINKABLE`).
+         */entityType: String, 
+        /**
+         * The record's id.
+         */entityId: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.documentId = documentId
+        self.entityType = entityType
+        self.entityId = entityId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsDocumentLink: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsDocumentLink: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsDocumentLink {
+        return
+            try OpsDocumentLink(
+                id: FfiConverterString.read(from: &buf), 
+                documentId: FfiConverterString.read(from: &buf), 
+                entityType: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsDocumentLink, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.documentId, into: &buf)
+        FfiConverterString.write(value.entityType, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocumentLink_lift(_ buf: RustBuffer) throws -> OpsDocumentLink {
+    return try FfiConverterTypeOpsDocumentLink.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocumentLink_lower(_ value: OpsDocumentLink) -> RustBuffer {
+    return FfiConverterTypeOpsDocumentLink.lower(value)
+}
+
+
+/**
+ * A document's version (`document_versions`): immutable.
+ */
+public struct OpsDocumentVersion: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its document.
+     */
+    public var documentId: String
+    /**
+     * Its number, from 1.
+     */
+    public var versionNo: UInt32
+    /**
+     * Where its file lives (or will).
+     */
+    public var storagePath: String
+    /**
+     * Its text (blank for a file), at most 1 MiB of UTF-8.
+     */
+    public var content: String
+    /**
+     * The SHA-256 of its content, hex.
+     */
+    public var contentHash: String?
+    /**
+     * Who added it.
+     */
+    public var authorMemberId: String?
+    /**
+     * When.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its document.
+         */documentId: String, 
+        /**
+         * Its number, from 1.
+         */versionNo: UInt32, 
+        /**
+         * Where its file lives (or will).
+         */storagePath: String, 
+        /**
+         * Its text (blank for a file), at most 1 MiB of UTF-8.
+         */content: String, 
+        /**
+         * The SHA-256 of its content, hex.
+         */contentHash: String?, 
+        /**
+         * Who added it.
+         */authorMemberId: String?, 
+        /**
+         * When.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.documentId = documentId
+        self.versionNo = versionNo
+        self.storagePath = storagePath
+        self.content = content
+        self.contentHash = contentHash
+        self.authorMemberId = authorMemberId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsDocumentVersion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsDocumentVersion {
+        return
+            try OpsDocumentVersion(
+                id: FfiConverterString.read(from: &buf), 
+                documentId: FfiConverterString.read(from: &buf), 
+                versionNo: FfiConverterUInt32.read(from: &buf), 
+                storagePath: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                contentHash: FfiConverterOptionString.read(from: &buf), 
+                authorMemberId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsDocumentVersion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.documentId, into: &buf)
+        FfiConverterUInt32.write(value.versionNo, into: &buf)
+        FfiConverterString.write(value.storagePath, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.contentHash, into: &buf)
+        FfiConverterOptionString.write(value.authorMemberId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocumentVersion_lift(_ buf: RustBuffer) throws -> OpsDocumentVersion {
+    return try FfiConverterTypeOpsDocumentVersion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDocumentVersion_lower(_ value: OpsDocumentVersion) -> RustBuffer {
+    return FfiConverterTypeOpsDocumentVersion.lower(value)
+}
+
+
+/**
+ * Where Ops's door leaves the member.
+ */
+public struct OpsDoor: Equatable, Hashable {
+    /**
+     * Signed in, in no organization yet: they create one.
+     */
+    public var needsOrganization: Bool
+    /**
+     * The organizations they belong to (an expired one flagged).
+     */
+    public var memberships: [OpsMembership]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Signed in, in no organization yet: they create one.
+         */needsOrganization: Bool, 
+        /**
+         * The organizations they belong to (an expired one flagged).
+         */memberships: [OpsMembership]) {
+        self.needsOrganization = needsOrganization
+        self.memberships = memberships
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsDoor: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsDoor: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsDoor {
+        return
+            try OpsDoor(
+                needsOrganization: FfiConverterBool.read(from: &buf), 
+                memberships: FfiConverterSequenceTypeOpsMembership.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsDoor, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.needsOrganization, into: &buf)
+        FfiConverterSequenceTypeOpsMembership.write(value.memberships, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDoor_lift(_ buf: RustBuffer) throws -> OpsDoor {
+    return try FfiConverterTypeOpsDoor.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsDoor_lower(_ value: OpsDoor) -> RustBuffer {
+    return FfiConverterTypeOpsDoor.lower(value)
+}
+
+
+/**
+ * An entity (`finance_entities`), reached by finance or governance.
+ */
+public struct OpsEntity: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its legal name.
+     */
+    public var legalName: String
+    /**
+     * `corp`, `trust`, `partnership`, `other`.
+     */
+    public var legalForm: String
+    /**
+     * Where it is constituted.
+     */
+    public var jurisdiction: String
+    /**
+     * The entity that holds it.
+     */
+    public var parentEntityId: String?
+    /**
+     * How much of it the parent holds (0 to 100).
+     */
+    public var ownershipPct: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its legal name.
+         */legalName: String, 
+        /**
+         * `corp`, `trust`, `partnership`, `other`.
+         */legalForm: String, 
+        /**
+         * Where it is constituted.
+         */jurisdiction: String, 
+        /**
+         * The entity that holds it.
+         */parentEntityId: String?, 
+        /**
+         * How much of it the parent holds (0 to 100).
+         */ownershipPct: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.legalName = legalName
+        self.legalForm = legalForm
+        self.jurisdiction = jurisdiction
+        self.parentEntityId = parentEntityId
+        self.ownershipPct = ownershipPct
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsEntity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsEntity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsEntity {
+        return
+            try OpsEntity(
+                id: FfiConverterString.read(from: &buf), 
+                legalName: FfiConverterString.read(from: &buf), 
+                legalForm: FfiConverterString.read(from: &buf), 
+                jurisdiction: FfiConverterString.read(from: &buf), 
+                parentEntityId: FfiConverterOptionString.read(from: &buf), 
+                ownershipPct: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsEntity, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.legalName, into: &buf)
+        FfiConverterString.write(value.legalForm, into: &buf)
+        FfiConverterString.write(value.jurisdiction, into: &buf)
+        FfiConverterOptionString.write(value.parentEntityId, into: &buf)
+        FfiConverterOptionString.write(value.ownershipPct, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsEntity_lift(_ buf: RustBuffer) throws -> OpsEntity {
+    return try FfiConverterTypeOpsEntity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsEntity_lower(_ value: OpsEntity) -> RustBuffer {
+    return FfiConverterTypeOpsEntity.lower(value)
+}
+
+
+/**
+ * A file an export made, ready to share.
+ */
+public struct OpsExportFile: Equatable, Hashable {
+    /**
+     * Its name (`crm_companies.csv`).
+     */
+    public var name: String
+    /**
+     * Its media type (`text/csv`).
+     */
+    public var mime: String
+    /**
+     * Its text.
+     */
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its name (`crm_companies.csv`).
+         */name: String, 
+        /**
+         * Its media type (`text/csv`).
+         */mime: String, 
+        /**
+         * Its text.
+         */text: String) {
+        self.name = name
+        self.mime = mime
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsExportFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsExportFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsExportFile {
+        return
+            try OpsExportFile(
+                name: FfiConverterString.read(from: &buf), 
+                mime: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsExportFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.mime, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsExportFile_lift(_ buf: RustBuffer) throws -> OpsExportFile {
+    return try FfiConverterTypeOpsExportFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsExportFile_lower(_ value: OpsExportFile) -> RustBuffer {
+    return FfiConverterTypeOpsExportFile.lower(value)
+}
+
+
+/**
+ * A filing (`gov_filings`).
+ */
+public struct OpsFiling: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity.
+     */
+    public var entityId: String
+    /**
+     * What it is (an annual return, a T2…).
+     */
+    public var kind: String
+    /**
+     * Where it is filed.
+     */
+    public var jurisdiction: String
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    public var dueAt: String
+    /**
+     * When a member recorded it filed.
+     */
+    public var filedAt: String?
+    /**
+     * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
+     */
+    public var status: String
+    /**
+     * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+     */
+    public var displayStatus: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity.
+         */entityId: String, 
+        /**
+         * What it is (an annual return, a T2…).
+         */kind: String, 
+        /**
+         * Where it is filed.
+         */jurisdiction: String, 
+        /**
+         * When it is due (`YYYY-MM-DD`).
+         */dueAt: String, 
+        /**
+         * When a member recorded it filed.
+         */filedAt: String?, 
+        /**
+         * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
+         */status: String, 
+        /**
+         * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+         */displayStatus: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.kind = kind
+        self.jurisdiction = jurisdiction
+        self.dueAt = dueAt
+        self.filedAt = filedAt
+        self.status = status
+        self.displayStatus = displayStatus
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsFiling: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsFiling: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsFiling {
+        return
+            try OpsFiling(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                jurisdiction: FfiConverterString.read(from: &buf), 
+                dueAt: FfiConverterString.read(from: &buf), 
+                filedAt: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                displayStatus: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsFiling, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.dueAt, into: &buf)
+        FfiConverterOptionString.write(value.filedAt, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.displayStatus, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsFiling_lift(_ buf: RustBuffer) throws -> OpsFiling {
+    return try FfiConverterTypeOpsFiling.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsFiling_lower(_ value: OpsFiling) -> RustBuffer {
+    return FfiConverterTypeOpsFiling.lower(value)
+}
+
+
+/**
+ * A decision journal entry (`finance_decisions`).
+ */
+public struct OpsFinanceDecision: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity it concerns.
+     */
+    public var entityId: String?
+    /**
+     * The deal it concerns.
+     */
+    public var dealId: String?
+    /**
+     * What was decided.
+     */
+    public var title: String
+    /**
+     * Why, in English.
+     */
+    public var bodyEn: String
+    /**
+     * Why, in French.
+     */
+    public var bodyFr: String
+    /**
+     * The day it was decided (today when blank).
+     */
+    public var decidedAt: String?
+    /**
+     * Who wrote it.
+     */
+    public var authorMemberId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity it concerns.
+         */entityId: String?, 
+        /**
+         * The deal it concerns.
+         */dealId: String?, 
+        /**
+         * What was decided.
+         */title: String, 
+        /**
+         * Why, in English.
+         */bodyEn: String, 
+        /**
+         * Why, in French.
+         */bodyFr: String, 
+        /**
+         * The day it was decided (today when blank).
+         */decidedAt: String?, 
+        /**
+         * Who wrote it.
+         */authorMemberId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.dealId = dealId
+        self.title = title
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.decidedAt = decidedAt
+        self.authorMemberId = authorMemberId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsFinanceDecision: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsFinanceDecision: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsFinanceDecision {
+        return
+            try OpsFinanceDecision(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterOptionString.read(from: &buf), 
+                dealId: FfiConverterOptionString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                decidedAt: FfiConverterOptionString.read(from: &buf), 
+                authorMemberId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsFinanceDecision, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.entityId, into: &buf)
+        FfiConverterOptionString.write(value.dealId, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterOptionString.write(value.decidedAt, into: &buf)
+        FfiConverterOptionString.write(value.authorMemberId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsFinanceDecision_lift(_ buf: RustBuffer) throws -> OpsFinanceDecision {
+    return try FfiConverterTypeOpsFinanceDecision.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsFinanceDecision_lower(_ value: OpsFinanceDecision) -> RustBuffer {
+    return FfiConverterTypeOpsFinanceDecision.lower(value)
+}
+
+
+/**
+ * A governance decision (`gov_decisions`).
+ */
+public struct OpsGovDecision: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity.
+     */
+    public var entityId: String
+    /**
+     * What was decided.
+     */
+    public var title: String
+    /**
+     * The day (today when blank).
+     */
+    public var decidedAt: String?
+    /**
+     * The resolution in English.
+     */
+    public var resolutionEn: String
+    /**
+     * The resolution in French.
+     */
+    public var resolutionFr: String
+    /**
+     * The record that minutes it.
+     */
+    public var recordId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity.
+         */entityId: String, 
+        /**
+         * What was decided.
+         */title: String, 
+        /**
+         * The day (today when blank).
+         */decidedAt: String?, 
+        /**
+         * The resolution in English.
+         */resolutionEn: String, 
+        /**
+         * The resolution in French.
+         */resolutionFr: String, 
+        /**
+         * The record that minutes it.
+         */recordId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.title = title
+        self.decidedAt = decidedAt
+        self.resolutionEn = resolutionEn
+        self.resolutionFr = resolutionFr
+        self.recordId = recordId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsGovDecision: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsGovDecision: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsGovDecision {
+        return
+            try OpsGovDecision(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                decidedAt: FfiConverterOptionString.read(from: &buf), 
+                resolutionEn: FfiConverterString.read(from: &buf), 
+                resolutionFr: FfiConverterString.read(from: &buf), 
+                recordId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsGovDecision, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.decidedAt, into: &buf)
+        FfiConverterString.write(value.resolutionEn, into: &buf)
+        FfiConverterString.write(value.resolutionFr, into: &buf)
+        FfiConverterOptionString.write(value.recordId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsGovDecision_lift(_ buf: RustBuffer) throws -> OpsGovDecision {
+    return try FfiConverterTypeOpsGovDecision.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsGovDecision_lower(_ value: OpsGovDecision) -> RustBuffer {
+    return FfiConverterTypeOpsGovDecision.lower(value)
+}
+
+
+/**
+ * A minute-book record (`gov_records`).
+ */
+public struct OpsGovRecord: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity.
+     */
+    public var entityId: String
+    /**
+     * `minutes`, `resolution`, `register`, `filing`.
+     */
+    public var kind: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * Its day (today when blank).
+     */
+    public var recordDate: String?
+    /**
+     * The document that holds it.
+     */
+    public var documentId: String?
+    /**
+     * `draft`, `final`, `archived`.
+     */
+    public var status: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity.
+         */entityId: String, 
+        /**
+         * `minutes`, `resolution`, `register`, `filing`.
+         */kind: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * Its day (today when blank).
+         */recordDate: String?, 
+        /**
+         * The document that holds it.
+         */documentId: String?, 
+        /**
+         * `draft`, `final`, `archived`.
+         */status: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.kind = kind
+        self.title = title
+        self.recordDate = recordDate
+        self.documentId = documentId
+        self.status = status
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsGovRecord: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsGovRecord: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsGovRecord {
+        return
+            try OpsGovRecord(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                recordDate: FfiConverterOptionString.read(from: &buf), 
+                documentId: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsGovRecord, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.recordDate, into: &buf)
+        FfiConverterOptionString.write(value.documentId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsGovRecord_lift(_ buf: RustBuffer) throws -> OpsGovRecord {
+    return try FfiConverterTypeOpsGovRecord.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsGovRecord_lower(_ value: OpsGovRecord) -> RustBuffer {
+    return FfiConverterTypeOpsGovRecord.lower(value)
+}
+
+
+/**
+ * A proposal Helm filed (read here; settled through Helm, build step 5).
+ */
+public struct OpsHelmProposal: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The member it is for; none for an organization-wide one.
+     */
+    public var memberId: String?
+    /**
+     * The tool it would run.
+     */
+    public var toolId: String
+    /**
+     * What it would do, in English.
+     */
+    public var summaryEn: String
+    /**
+     * What it would do, in French.
+     */
+    public var summaryFr: String
+    /**
+     * `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
+     */
+    public var status: String
+    /**
+     * `chat` or `sweep`.
+     */
+    public var origin: String
+    /**
+     * When it was filed.
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The member it is for; none for an organization-wide one.
+         */memberId: String?, 
+        /**
+         * The tool it would run.
+         */toolId: String, 
+        /**
+         * What it would do, in English.
+         */summaryEn: String, 
+        /**
+         * What it would do, in French.
+         */summaryFr: String, 
+        /**
+         * `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
+         */status: String, 
+        /**
+         * `chat` or `sweep`.
+         */origin: String, 
+        /**
+         * When it was filed.
+         */createdAt: String?) {
+        self.id = id
+        self.memberId = memberId
+        self.toolId = toolId
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.status = status
+        self.origin = origin
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmProposal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmProposal {
+        return
+            try OpsHelmProposal(
+                id: FfiConverterString.read(from: &buf), 
+                memberId: FfiConverterOptionString.read(from: &buf), 
+                toolId: FfiConverterString.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                origin: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmProposal, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.memberId, into: &buf)
+        FfiConverterString.write(value.toolId, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.origin, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmProposal_lift(_ buf: RustBuffer) throws -> OpsHelmProposal {
+    return try FfiConverterTypeOpsHelmProposal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmProposal_lower(_ value: OpsHelmProposal) -> RustBuffer {
+    return FfiConverterTypeOpsHelmProposal.lower(value)
+}
+
+
+/**
+ * A holding (`finance_holdings`): what an entity holds; its position's amounts are exact decimals.
+ */
+public struct OpsHolding: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity holding it.
+     */
+    public var entityId: String
+    /**
+     * Who it is held in or with.
+     */
+    public var partyId: String?
+    /**
+     * `equity`, `debt`, `fund`, `property`, `other`.
+     */
+    public var kind: String
+    /**
+     * How many units (four places at most).
+     */
+    public var quantity: String?
+    /**
+     * What it cost, exact.
+     */
+    public var cost: String?
+    /**
+     * What it is worth, exact, as of `as_of`.
+     */
+    public var value: String?
+    /**
+     * The cost's and value's currency.
+     */
+    public var currency: String
+    /**
+     * The day the value was read.
+     */
+    public var asOf: String?
+    /**
+     * The deal that produced it.
+     */
+    public var sourceDealId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity holding it.
+         */entityId: String, 
+        /**
+         * Who it is held in or with.
+         */partyId: String?, 
+        /**
+         * `equity`, `debt`, `fund`, `property`, `other`.
+         */kind: String, 
+        /**
+         * How many units (four places at most).
+         */quantity: String?, 
+        /**
+         * What it cost, exact.
+         */cost: String?, 
+        /**
+         * What it is worth, exact, as of `as_of`.
+         */value: String?, 
+        /**
+         * The cost's and value's currency.
+         */currency: String, 
+        /**
+         * The day the value was read.
+         */asOf: String?, 
+        /**
+         * The deal that produced it.
+         */sourceDealId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.partyId = partyId
+        self.kind = kind
+        self.quantity = quantity
+        self.cost = cost
+        self.value = value
+        self.currency = currency
+        self.asOf = asOf
+        self.sourceDealId = sourceDealId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHolding: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHolding: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHolding {
+        return
+            try OpsHolding(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                partyId: FfiConverterOptionString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                quantity: FfiConverterOptionString.read(from: &buf), 
+                cost: FfiConverterOptionString.read(from: &buf), 
+                value: FfiConverterOptionString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                asOf: FfiConverterOptionString.read(from: &buf), 
+                sourceDealId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHolding, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterOptionString.write(value.partyId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.quantity, into: &buf)
+        FfiConverterOptionString.write(value.cost, into: &buf)
+        FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterOptionString.write(value.asOf, into: &buf)
+        FfiConverterOptionString.write(value.sourceDealId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHolding_lift(_ buf: RustBuffer) throws -> OpsHolding {
+    return try FfiConverterTypeOpsHolding.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHolding_lower(_ value: OpsHolding) -> RustBuffer {
+    return FfiConverterTypeOpsHolding.lower(value)
+}
+
+
+/**
+ * Home, the first screen: from stored rows only, within the member's reach.
+ */
+public struct OpsHome: Equatable, Hashable {
+    /**
+     * The member's tasks due today and not yet late.
+     */
+    public var tasksDueToday: [OpsTask]
+    /**
+     * The member's tasks past due and still open.
+     */
+    public var tasksOverdue: [OpsTask]
+    /**
+     * Approvals pending that this member may decide.
+     */
+    public var approvalsWaiting: [OpsApproval]
+    /**
+     * Opportunities not yet won or lost.
+     */
+    public var openOpportunities: [OpsOpportunity]
+    /**
+     * Documents and knowledge entries changed most recently (ten).
+     */
+    public var recentRecords: [OpsRecentItem]
+    /**
+     * Filings not yet filed, due within 30 days or already late.
+     */
+    public var upcomingFilings: [OpsFiling]
+    /**
+     * Notifications not yet read.
+     */
+    public var unreadNotifications: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The member's tasks due today and not yet late.
+         */tasksDueToday: [OpsTask], 
+        /**
+         * The member's tasks past due and still open.
+         */tasksOverdue: [OpsTask], 
+        /**
+         * Approvals pending that this member may decide.
+         */approvalsWaiting: [OpsApproval], 
+        /**
+         * Opportunities not yet won or lost.
+         */openOpportunities: [OpsOpportunity], 
+        /**
+         * Documents and knowledge entries changed most recently (ten).
+         */recentRecords: [OpsRecentItem], 
+        /**
+         * Filings not yet filed, due within 30 days or already late.
+         */upcomingFilings: [OpsFiling], 
+        /**
+         * Notifications not yet read.
+         */unreadNotifications: UInt32) {
+        self.tasksDueToday = tasksDueToday
+        self.tasksOverdue = tasksOverdue
+        self.approvalsWaiting = approvalsWaiting
+        self.openOpportunities = openOpportunities
+        self.recentRecords = recentRecords
+        self.upcomingFilings = upcomingFilings
+        self.unreadNotifications = unreadNotifications
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHome {
+        return
+            try OpsHome(
+                tasksDueToday: FfiConverterSequenceTypeOpsTask.read(from: &buf), 
+                tasksOverdue: FfiConverterSequenceTypeOpsTask.read(from: &buf), 
+                approvalsWaiting: FfiConverterSequenceTypeOpsApproval.read(from: &buf), 
+                openOpportunities: FfiConverterSequenceTypeOpsOpportunity.read(from: &buf), 
+                recentRecords: FfiConverterSequenceTypeOpsRecentItem.read(from: &buf), 
+                upcomingFilings: FfiConverterSequenceTypeOpsFiling.read(from: &buf), 
+                unreadNotifications: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHome, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeOpsTask.write(value.tasksDueToday, into: &buf)
+        FfiConverterSequenceTypeOpsTask.write(value.tasksOverdue, into: &buf)
+        FfiConverterSequenceTypeOpsApproval.write(value.approvalsWaiting, into: &buf)
+        FfiConverterSequenceTypeOpsOpportunity.write(value.openOpportunities, into: &buf)
+        FfiConverterSequenceTypeOpsRecentItem.write(value.recentRecords, into: &buf)
+        FfiConverterSequenceTypeOpsFiling.write(value.upcomingFilings, into: &buf)
+        FfiConverterUInt32.write(value.unreadNotifications, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHome_lift(_ buf: RustBuffer) throws -> OpsHome {
+    return try FfiConverterTypeOpsHome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHome_lower(_ value: OpsHome) -> RustBuffer {
+    return FfiConverterTypeOpsHome.lower(value)
+}
+
+
+/**
+ * An invitation to the active organization, waiting to be claimed.
+ */
+public struct OpsInvitation: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The address invited (lower-cased).
+     */
+    public var email: String
+    /**
+     * The role it gives.
+     */
+    public var role: String
+    /**
+     * A consultant's modules.
+     */
+    public var grantedModules: [String]
+    /**
+     * The membership's window once claimed.
+     */
+    public var accessExpiresAt: String?
+    /**
+     * When the invitation itself lapses.
+     */
+    public var expiresAt: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The address invited (lower-cased).
+         */email: String, 
+        /**
+         * The role it gives.
+         */role: String, 
+        /**
+         * A consultant's modules.
+         */grantedModules: [String], 
+        /**
+         * The membership's window once claimed.
+         */accessExpiresAt: String?, 
+        /**
+         * When the invitation itself lapses.
+         */expiresAt: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?) {
+        self.id = id
+        self.email = email
+        self.role = role
+        self.grantedModules = grantedModules
+        self.accessExpiresAt = accessExpiresAt
+        self.expiresAt = expiresAt
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsInvitation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsInvitation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsInvitation {
+        return
+            try OpsInvitation(
+                id: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                grantedModules: FfiConverterSequenceString.read(from: &buf), 
+                accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsInvitation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterSequenceString.write(value.grantedModules, into: &buf)
+        FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsInvitation_lift(_ buf: RustBuffer) throws -> OpsInvitation {
+    return try FfiConverterTypeOpsInvitation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsInvitation_lower(_ value: OpsInvitation) -> RustBuffer {
+    return FfiConverterTypeOpsInvitation.lower(value)
+}
+
+
+/**
+ * A knowledge entry (`knowledge_entries`).
+ */
+public struct OpsKnowledgeEntry: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * `sop`, `reference`, `note`.
+     */
+    public var kind: String
+    /**
+     * Its text in English.
+     */
+    public var bodyEn: String
+    /**
+     * Its text in French.
+     */
+    public var bodyFr: String
+    /**
+     * Its tags.
+     */
+    public var tags: [String]
+    /**
+     * When a person last reviewed it.
+     */
+    public var reviewedAt: String?
+    /**
+     * `draft`, `active`, `archived`.
+     */
+    public var status: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * When it last changed.
+     */
+    public var updatedAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * `sop`, `reference`, `note`.
+         */kind: String, 
+        /**
+         * Its text in English.
+         */bodyEn: String, 
+        /**
+         * Its text in French.
+         */bodyFr: String, 
+        /**
+         * Its tags.
+         */tags: [String], 
+        /**
+         * When a person last reviewed it.
+         */reviewedAt: String?, 
+        /**
+         * `draft`, `active`, `archived`.
+         */status: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * When it last changed.
+         */updatedAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.kind = kind
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.tags = tags
+        self.reviewedAt = reviewedAt
+        self.status = status
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsKnowledgeEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsKnowledgeEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsKnowledgeEntry {
+        return
+            try OpsKnowledgeEntry(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                tags: FfiConverterSequenceString.read(from: &buf), 
+                reviewedAt: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsKnowledgeEntry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterSequenceString.write(value.tags, into: &buf)
+        FfiConverterOptionString.write(value.reviewedAt, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsKnowledgeEntry_lift(_ buf: RustBuffer) throws -> OpsKnowledgeEntry {
+    return try FfiConverterTypeOpsKnowledgeEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsKnowledgeEntry_lower(_ value: OpsKnowledgeEntry) -> RustBuffer {
+    return FfiConverterTypeOpsKnowledgeEntry.lower(value)
+}
+
+
+/**
+ * One of the member's organizations, as the door last read it.
+ */
+public struct OpsMembership: Equatable, Hashable {
+    /**
+     * The organization's id.
+     */
+    public var organizationId: String
+    /**
+     * The member's own id there (`organization_members.id`): what an assignee or an author names.
+     */
+    public var memberId: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * Its legal name (blank when not given, or for an expired member).
+     */
+    public var legalName: String
+    /**
+     * Its country, two letters (`CA`).
+     */
+    public var country: String
+    /**
+     * The language it works in by default (`en`, `fr`).
+     */
+    public var defaultLocale: String
+    /**
+     * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
+     */
+    public var role: String
+    /**
+     * A consultant's modules; empty for every other role.
+     */
+    public var grantedModules: [String]
+    /**
+     * When the member's access ends (RFC 3339), if it does.
+     */
+    public var accessExpiresAt: String?
+    /**
+     * The server's flag: the window had passed when the door read it.
+     */
+    public var expired: Bool
+    /**
+     * Whether this member manages the team (owner or admin, not expired).
+     */
+    public var manages: Bool
+    /**
+     * The modules this member reads.
+     */
+    public var modulesRead: [String]
+    /**
+     * The modules this member writes.
+     */
+    public var modulesWritten: [String]
+    /**
+     * The modules this member deletes in.
+     */
+    public var modulesDeleted: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The organization's id.
+         */organizationId: String, 
+        /**
+         * The member's own id there (`organization_members.id`): what an assignee or an author names.
+         */memberId: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * Its legal name (blank when not given, or for an expired member).
+         */legalName: String, 
+        /**
+         * Its country, two letters (`CA`).
+         */country: String, 
+        /**
+         * The language it works in by default (`en`, `fr`).
+         */defaultLocale: String, 
+        /**
+         * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
+         */role: String, 
+        /**
+         * A consultant's modules; empty for every other role.
+         */grantedModules: [String], 
+        /**
+         * When the member's access ends (RFC 3339), if it does.
+         */accessExpiresAt: String?, 
+        /**
+         * The server's flag: the window had passed when the door read it.
+         */expired: Bool, 
+        /**
+         * Whether this member manages the team (owner or admin, not expired).
+         */manages: Bool, 
+        /**
+         * The modules this member reads.
+         */modulesRead: [String], 
+        /**
+         * The modules this member writes.
+         */modulesWritten: [String], 
+        /**
+         * The modules this member deletes in.
+         */modulesDeleted: [String]) {
+        self.organizationId = organizationId
+        self.memberId = memberId
+        self.name = name
+        self.legalName = legalName
+        self.country = country
+        self.defaultLocale = defaultLocale
+        self.role = role
+        self.grantedModules = grantedModules
+        self.accessExpiresAt = accessExpiresAt
+        self.expired = expired
+        self.manages = manages
+        self.modulesRead = modulesRead
+        self.modulesWritten = modulesWritten
+        self.modulesDeleted = modulesDeleted
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsMembership: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsMembership: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsMembership {
+        return
+            try OpsMembership(
+                organizationId: FfiConverterString.read(from: &buf), 
+                memberId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                legalName: FfiConverterString.read(from: &buf), 
+                country: FfiConverterString.read(from: &buf), 
+                defaultLocale: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                grantedModules: FfiConverterSequenceString.read(from: &buf), 
+                accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
+                expired: FfiConverterBool.read(from: &buf), 
+                manages: FfiConverterBool.read(from: &buf), 
+                modulesRead: FfiConverterSequenceString.read(from: &buf), 
+                modulesWritten: FfiConverterSequenceString.read(from: &buf), 
+                modulesDeleted: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsMembership, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.memberId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.legalName, into: &buf)
+        FfiConverterString.write(value.country, into: &buf)
+        FfiConverterString.write(value.defaultLocale, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterSequenceString.write(value.grantedModules, into: &buf)
+        FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
+        FfiConverterBool.write(value.expired, into: &buf)
+        FfiConverterBool.write(value.manages, into: &buf)
+        FfiConverterSequenceString.write(value.modulesRead, into: &buf)
+        FfiConverterSequenceString.write(value.modulesWritten, into: &buf)
+        FfiConverterSequenceString.write(value.modulesDeleted, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsMembership_lift(_ buf: RustBuffer) throws -> OpsMembership {
+    return try FfiConverterTypeOpsMembership.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsMembership_lower(_ value: OpsMembership) -> RustBuffer {
+    return FfiConverterTypeOpsMembership.lower(value)
+}
+
+
+/**
+ * A movement on an account (`finance_movements`): signed, in the account's currency.
+ */
+public struct OpsMovement: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The account.
+     */
+    public var accountId: String
+    /**
+     * The amount, an exact signed decimal (`-120.50`), never zero.
+     */
+    public var amount: String
+    /**
+     * The account's currency (blank: the account's).
+     */
+    public var currency: String
+    /**
+     * `deposit`, `withdrawal`, `transfer`, `fee`, `interest`, `contribution`, `distribution`, `other`.
+     */
+    public var kind: String
+    /**
+     * The day it was booked (`YYYY-MM-DD`; today when blank).
+     */
+    public var bookedAt: String?
+    /**
+     * A memo.
+     */
+    public var memo: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The account.
+         */accountId: String, 
+        /**
+         * The amount, an exact signed decimal (`-120.50`), never zero.
+         */amount: String, 
+        /**
+         * The account's currency (blank: the account's).
+         */currency: String, 
+        /**
+         * `deposit`, `withdrawal`, `transfer`, `fee`, `interest`, `contribution`, `distribution`, `other`.
+         */kind: String, 
+        /**
+         * The day it was booked (`YYYY-MM-DD`; today when blank).
+         */bookedAt: String?, 
+        /**
+         * A memo.
+         */memo: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.accountId = accountId
+        self.amount = amount
+        self.currency = currency
+        self.kind = kind
+        self.bookedAt = bookedAt
+        self.memo = memo
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsMovement: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsMovement: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsMovement {
+        return
+            try OpsMovement(
+                id: FfiConverterString.read(from: &buf), 
+                accountId: FfiConverterString.read(from: &buf), 
+                amount: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                bookedAt: FfiConverterOptionString.read(from: &buf), 
+                memo: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsMovement, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.amount, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.bookedAt, into: &buf)
+        FfiConverterString.write(value.memo, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsMovement_lift(_ buf: RustBuffer) throws -> OpsMovement {
+    return try FfiConverterTypeOpsMovement.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsMovement_lower(_ value: OpsMovement) -> RustBuffer {
+    return FfiConverterTypeOpsMovement.lower(value)
+}
+
+
+/**
+ * An in-app notification, written by the server in both languages.
+ */
+public struct OpsNotification: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * What it is about (the server's kind).
+     */
+    public var kind: String
+    /**
+     * Its title in English.
+     */
+    public var titleEn: String
+    /**
+     * Its title in French.
+     */
+    public var titleFr: String
+    /**
+     * Its body in English.
+     */
+    public var bodyEn: String
+    /**
+     * Its body in French.
+     */
+    public var bodyFr: String
+    /**
+     * Where in the app it leads.
+     */
+    public var routeLink: String
+    /**
+     * When the member read it.
+     */
+    public var readAt: String?
+    /**
+     * When it was written.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * What it is about (the server's kind).
+         */kind: String, 
+        /**
+         * Its title in English.
+         */titleEn: String, 
+        /**
+         * Its title in French.
+         */titleFr: String, 
+        /**
+         * Its body in English.
+         */bodyEn: String, 
+        /**
+         * Its body in French.
+         */bodyFr: String, 
+        /**
+         * Where in the app it leads.
+         */routeLink: String, 
+        /**
+         * When the member read it.
+         */readAt: String?, 
+        /**
+         * When it was written.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.routeLink = routeLink
+        self.readAt = readAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsNotification: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsNotification: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsNotification {
+        return
+            try OpsNotification(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                routeLink: FfiConverterString.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsNotification, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.routeLink, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsNotification_lift(_ buf: RustBuffer) throws -> OpsNotification {
+    return try FfiConverterTypeOpsNotification.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsNotification_lower(_ value: OpsNotification) -> RustBuffer {
+    return FfiConverterTypeOpsNotification.lower(value)
+}
+
+
+/**
+ * A director or officer (`gov_officers`).
+ */
+public struct OpsOfficer: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity.
+     */
+    public var entityId: String
+    /**
+     * The person or company (a party).
+     */
+    public var partyId: String
+    /**
+     * `director` or `officer`.
+     */
+    public var role: String
+    /**
+     * Their title.
+     */
+    public var title: String
+    /**
+     * Appointed on.
+     */
+    public var appointedAt: String?
+    /**
+     * Resigned on.
+     */
+    public var resignedAt: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity.
+         */entityId: String, 
+        /**
+         * The person or company (a party).
+         */partyId: String, 
+        /**
+         * `director` or `officer`.
+         */role: String, 
+        /**
+         * Their title.
+         */title: String, 
+        /**
+         * Appointed on.
+         */appointedAt: String?, 
+        /**
+         * Resigned on.
+         */resignedAt: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.partyId = partyId
+        self.role = role
+        self.title = title
+        self.appointedAt = appointedAt
+        self.resignedAt = resignedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsOfficer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsOfficer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsOfficer {
+        return
+            try OpsOfficer(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                partyId: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                appointedAt: FfiConverterOptionString.read(from: &buf), 
+                resignedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsOfficer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.partyId, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.appointedAt, into: &buf)
+        FfiConverterOptionString.write(value.resignedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOfficer_lift(_ buf: RustBuffer) throws -> OpsOfficer {
+    return try FfiConverterTypeOpsOfficer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOfficer_lower(_ value: OpsOfficer) -> RustBuffer {
+    return FfiConverterTypeOpsOfficer.lower(value)
+}
+
+
+/**
+ * An opportunity (`crm_opportunities`).
+ */
+public struct OpsOpportunity: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The company it is pursued with (required).
+     */
+    public var companyId: String
+    /**
+     * What it is.
+     */
+    public var title: String
+    /**
+     * `lead`, `qualified`, `proposal`, `won`, `lost`.
+     */
+    public var stage: String
+    /**
+     * Its value, an exact decimal (`25000.00`), if known.
+     */
+    public var value: String?
+    /**
+     * The value's currency (ISO 4217).
+     */
+    public var currency: String
+    /**
+     * When it is expected to close (`YYYY-MM-DD`).
+     */
+    public var expectedClose: String?
+    /**
+     * Who owns it (a team member's id).
+     */
+    public var ownerMemberId: String?
+    /**
+     * When it was won or lost (set by the core).
+     */
+    public var closedAt: String?
+    /**
+     * Why it was lost (only when lost).
+     */
+    public var lostReason: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The company it is pursued with (required).
+         */companyId: String, 
+        /**
+         * What it is.
+         */title: String, 
+        /**
+         * `lead`, `qualified`, `proposal`, `won`, `lost`.
+         */stage: String, 
+        /**
+         * Its value, an exact decimal (`25000.00`), if known.
+         */value: String?, 
+        /**
+         * The value's currency (ISO 4217).
+         */currency: String, 
+        /**
+         * When it is expected to close (`YYYY-MM-DD`).
+         */expectedClose: String?, 
+        /**
+         * Who owns it (a team member's id).
+         */ownerMemberId: String?, 
+        /**
+         * When it was won or lost (set by the core).
+         */closedAt: String?, 
+        /**
+         * Why it was lost (only when lost).
+         */lostReason: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.companyId = companyId
+        self.title = title
+        self.stage = stage
+        self.value = value
+        self.currency = currency
+        self.expectedClose = expectedClose
+        self.ownerMemberId = ownerMemberId
+        self.closedAt = closedAt
+        self.lostReason = lostReason
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsOpportunity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsOpportunity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsOpportunity {
+        return
+            try OpsOpportunity(
+                id: FfiConverterString.read(from: &buf), 
+                companyId: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                stage: FfiConverterString.read(from: &buf), 
+                value: FfiConverterOptionString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                expectedClose: FfiConverterOptionString.read(from: &buf), 
+                ownerMemberId: FfiConverterOptionString.read(from: &buf), 
+                closedAt: FfiConverterOptionString.read(from: &buf), 
+                lostReason: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsOpportunity, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.companyId, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.stage, into: &buf)
+        FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterOptionString.write(value.expectedClose, into: &buf)
+        FfiConverterOptionString.write(value.ownerMemberId, into: &buf)
+        FfiConverterOptionString.write(value.closedAt, into: &buf)
+        FfiConverterOptionString.write(value.lostReason, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOpportunity_lift(_ buf: RustBuffer) throws -> OpsOpportunity {
+    return try FfiConverterTypeOpsOpportunity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOpportunity_lower(_ value: OpsOpportunity) -> RustBuffer {
+    return FfiConverterTypeOpsOpportunity.lower(value)
+}
+
+
+/**
+ * A party (`finance_parties`): a counterparty, investor, lender or vendor.
+ */
+public struct OpsParty: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `contact`, `company`, `investor`, `lender`, `vendor`.
+     */
+    public var partyType: String
+    /**
+     * Who to reach there.
+     */
+    public var contactName: String
+    /**
+     * Their email.
+     */
+    public var contactEmail: String
+    /**
+     * Their phone.
+     */
+    public var contactPhone: String
+    /**
+     * The CRM company it is (a soft link).
+     */
+    public var crmCompanyId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `contact`, `company`, `investor`, `lender`, `vendor`.
+         */partyType: String, 
+        /**
+         * Who to reach there.
+         */contactName: String, 
+        /**
+         * Their email.
+         */contactEmail: String, 
+        /**
+         * Their phone.
+         */contactPhone: String, 
+        /**
+         * The CRM company it is (a soft link).
+         */crmCompanyId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.partyType = partyType
+        self.contactName = contactName
+        self.contactEmail = contactEmail
+        self.contactPhone = contactPhone
+        self.crmCompanyId = crmCompanyId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsParty: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsParty: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsParty {
+        return
+            try OpsParty(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                partyType: FfiConverterString.read(from: &buf), 
+                contactName: FfiConverterString.read(from: &buf), 
+                contactEmail: FfiConverterString.read(from: &buf), 
+                contactPhone: FfiConverterString.read(from: &buf), 
+                crmCompanyId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsParty, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.partyType, into: &buf)
+        FfiConverterString.write(value.contactName, into: &buf)
+        FfiConverterString.write(value.contactEmail, into: &buf)
+        FfiConverterString.write(value.contactPhone, into: &buf)
+        FfiConverterOptionString.write(value.crmCompanyId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsParty_lift(_ buf: RustBuffer) throws -> OpsParty {
+    return try FfiConverterTypeOpsParty.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsParty_lower(_ value: OpsParty) -> RustBuffer {
+    return FfiConverterTypeOpsParty.lower(value)
+}
+
+
+/**
+ * A plan (`plans`).
+ */
+public struct OpsPlan: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What it is.
+     */
+    public var title: String
+    /**
+     * `draft`, `proposed`, `active`, `completed`, `archived`.
+     */
+    public var status: String
+    /**
+     * `manual` or `helm`.
+     */
+    public var origin: String
+    /**
+     * When it was activated.
+     */
+    public var activatedAt: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * What it is.
+         */title: String, 
+        /**
+         * `draft`, `proposed`, `active`, `completed`, `archived`.
+         */status: String, 
+        /**
+         * `manual` or `helm`.
+         */origin: String, 
+        /**
+         * When it was activated.
+         */activatedAt: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.status = status
+        self.origin = origin
+        self.activatedAt = activatedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsPlan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsPlan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsPlan {
+        return
+            try OpsPlan(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                origin: FfiConverterString.read(from: &buf), 
+                activatedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsPlan, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.origin, into: &buf)
+        FfiConverterOptionString.write(value.activatedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsPlan_lift(_ buf: RustBuffer) throws -> OpsPlan {
+    return try FfiConverterTypeOpsPlan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsPlan_lower(_ value: OpsPlan) -> RustBuffer {
+    return FfiConverterTypeOpsPlan.lower(value)
+}
+
+
+/**
+ * One step of a plan (`plan_steps`).
+ */
+public struct OpsPlanStep: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its plan.
+     */
+    public var planId: String
+    /**
+     * Its place, from 1 (0 for a new step: after the last).
+     */
+    public var position: UInt32
+    /**
+     * What to do.
+     */
+    public var title: String
+    /**
+     * Days after the plan starts that it is due (0 to 3650).
+     */
+    public var offsetDays: UInt32
+    /**
+     * Who does it by default.
+     */
+    public var defaultAssigneeMemberId: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its plan.
+         */planId: String, 
+        /**
+         * Its place, from 1 (0 for a new step: after the last).
+         */position: UInt32, 
+        /**
+         * What to do.
+         */title: String, 
+        /**
+         * Days after the plan starts that it is due (0 to 3650).
+         */offsetDays: UInt32, 
+        /**
+         * Who does it by default.
+         */defaultAssigneeMemberId: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.planId = planId
+        self.position = position
+        self.title = title
+        self.offsetDays = offsetDays
+        self.defaultAssigneeMemberId = defaultAssigneeMemberId
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsPlanStep: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsPlanStep: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsPlanStep {
+        return
+            try OpsPlanStep(
+                id: FfiConverterString.read(from: &buf), 
+                planId: FfiConverterString.read(from: &buf), 
+                position: FfiConverterUInt32.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                offsetDays: FfiConverterUInt32.read(from: &buf), 
+                defaultAssigneeMemberId: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsPlanStep, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.planId, into: &buf)
+        FfiConverterUInt32.write(value.position, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterUInt32.write(value.offsetDays, into: &buf)
+        FfiConverterOptionString.write(value.defaultAssigneeMemberId, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsPlanStep_lift(_ buf: RustBuffer) throws -> OpsPlanStep {
+    return try FfiConverterTypeOpsPlanStep.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsPlanStep_lower(_ value: OpsPlanStep) -> RustBuffer {
+    return FfiConverterTypeOpsPlanStep.lower(value)
+}
+
+
+/**
+ * One recently changed record, for Home.
+ */
+public struct OpsRecentItem: Equatable, Hashable {
+    /**
+     * `document` or `knowledge`.
+     */
+    public var kind: String
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * When it last changed (or was made).
+     */
+    public var at: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `document` or `knowledge`.
+         */kind: String, 
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * When it last changed (or was made).
+         */at: String) {
+        self.kind = kind
+        self.id = id
+        self.title = title
+        self.at = at
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsRecentItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsRecentItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsRecentItem {
+        return
+            try OpsRecentItem(
+                kind: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                at: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsRecentItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.at, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecentItem_lift(_ buf: RustBuffer) throws -> OpsRecentItem {
+    return try FfiConverterTypeOpsRecentItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecentItem_lower(_ value: OpsRecentItem) -> RustBuffer {
+    return FfiConverterTypeOpsRecentItem.lower(value)
+}
+
+
+/**
+ * A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+ */
+public struct OpsRecordKind: Equatable, Hashable {
+    /**
+     * The core's code (`company`, `filing`): what a delete names.
+     */
+    public var kind: String
+    /**
+     * The server's table (`crm_companies`): what a link or an approval names.
+     */
+    public var table: String
+    /**
+     * The modules that reach it (an entity and a party: finance or governance).
+     */
+    public var modules: [String]
+    /**
+     * Whether a document may be linked to it (`document_links`).
+     */
+    public var linkable: Bool
+    /**
+     * Whether an approval may be asked of it (`approvals`).
+     */
+    public var approvable: Bool
+    /**
+     * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+     */
+    public var reach: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The core's code (`company`, `filing`): what a delete names.
+         */kind: String, 
+        /**
+         * The server's table (`crm_companies`): what a link or an approval names.
+         */table: String, 
+        /**
+         * The modules that reach it (an entity and a party: finance or governance).
+         */modules: [String], 
+        /**
+         * Whether a document may be linked to it (`document_links`).
+         */linkable: Bool, 
+        /**
+         * Whether an approval may be asked of it (`approvals`).
+         */approvable: Bool, 
+        /**
+         * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+         */reach: [String]) {
+        self.kind = kind
+        self.table = table
+        self.modules = modules
+        self.linkable = linkable
+        self.approvable = approvable
+        self.reach = reach
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsRecordKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsRecordKind: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsRecordKind {
+        return
+            try OpsRecordKind(
+                kind: FfiConverterString.read(from: &buf), 
+                table: FfiConverterString.read(from: &buf), 
+                modules: FfiConverterSequenceString.read(from: &buf), 
+                linkable: FfiConverterBool.read(from: &buf), 
+                approvable: FfiConverterBool.read(from: &buf), 
+                reach: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsRecordKind, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.table, into: &buf)
+        FfiConverterSequenceString.write(value.modules, into: &buf)
+        FfiConverterBool.write(value.linkable, into: &buf)
+        FfiConverterBool.write(value.approvable, into: &buf)
+        FfiConverterSequenceString.write(value.reach, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordKind_lift(_ buf: RustBuffer) throws -> OpsRecordKind {
+    return try FfiConverterTypeOpsRecordKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordKind_lower(_ value: OpsRecordKind) -> RustBuffer {
+    return FfiConverterTypeOpsRecordKind.lower(value)
+}
+
+
+/**
+ * A stored record by its id and what a person would call it.
+ */
+public struct OpsRecordRef: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its title (a name, a subject, a party's name, an amount with its currency).
+     */
+    public var title: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its title (a name, a subject, a party's name, an amount with its currency).
+         */title: String) {
+        self.id = id
+        self.title = title
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsRecordRef: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsRecordRef: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsRecordRef {
+        return
+            try OpsRecordRef(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsRecordRef, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordRef_lift(_ buf: RustBuffer) throws -> OpsRecordRef {
+    return try FfiConverterTypeOpsRecordRef.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordRef_lower(_ value: OpsRecordRef) -> RustBuffer {
+    return FfiConverterTypeOpsRecordRef.lower(value)
+}
+
+
+/**
+ * A shareholding (`gov_shareholders`).
+ */
+public struct OpsShareholder: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The entity.
+     */
+    public var entityId: String
+    /**
+     * The holder (a party).
+     */
+    public var partyId: String
+    /**
+     * The class (`common` when blank).
+     */
+    public var shareClass: String
+    /**
+     * How many shares, exact (four places at most).
+     */
+    public var shareCount: String
+    /**
+     * The share of the entity (0 to 100).
+     */
+    public var ownershipPct: String?
+    /**
+     * As of (today when blank).
+     */
+    public var asOf: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The entity.
+         */entityId: String, 
+        /**
+         * The holder (a party).
+         */partyId: String, 
+        /**
+         * The class (`common` when blank).
+         */shareClass: String, 
+        /**
+         * How many shares, exact (four places at most).
+         */shareCount: String, 
+        /**
+         * The share of the entity (0 to 100).
+         */ownershipPct: String?, 
+        /**
+         * As of (today when blank).
+         */asOf: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.entityId = entityId
+        self.partyId = partyId
+        self.shareClass = shareClass
+        self.shareCount = shareCount
+        self.ownershipPct = ownershipPct
+        self.asOf = asOf
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsShareholder: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsShareholder: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsShareholder {
+        return
+            try OpsShareholder(
+                id: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                partyId: FfiConverterString.read(from: &buf), 
+                shareClass: FfiConverterString.read(from: &buf), 
+                shareCount: FfiConverterString.read(from: &buf), 
+                ownershipPct: FfiConverterOptionString.read(from: &buf), 
+                asOf: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsShareholder, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.partyId, into: &buf)
+        FfiConverterString.write(value.shareClass, into: &buf)
+        FfiConverterString.write(value.shareCount, into: &buf)
+        FfiConverterOptionString.write(value.ownershipPct, into: &buf)
+        FfiConverterOptionString.write(value.asOf, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsShareholder_lift(_ buf: RustBuffer) throws -> OpsShareholder {
+    return try FfiConverterTypeOpsShareholder.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsShareholder_lower(_ value: OpsShareholder) -> RustBuffer {
+    return FfiConverterTypeOpsShareholder.lower(value)
+}
+
+
+/**
+ * A task (`tasks`).
+ */
+public struct OpsTask: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What to do.
+     */
+    public var title: String
+    /**
+     * Who does it (a team member's id).
+     */
+    public var assigneeMemberId: String?
+    /**
+     * When it is due (RFC 3339).
+     */
+    public var dueAt: String?
+    /**
+     * `open`, `in_progress`, `blocked`, `done`, `cancelled`.
+     */
+    public var status: String
+    /**
+     * `low`, `normal`, `high`, `urgent`.
+     */
+    public var priority: String
+    /**
+     * Where it came from: `plan_step`, `workflow_run`, `filing`.
+     */
+    public var sourceType: String?
+    /**
+     * The row it came from.
+     */
+    public var sourceId: String?
+    /**
+     * It recurs every this many units (none: once).
+     */
+    public var recurrenceEvery: UInt32?
+    /**
+     * `day`, `week`, `month`, `year`.
+     */
+    public var recurrenceUnit: String
+    /**
+     * The last day it recurs (`YYYY-MM-DD`).
+     */
+    public var recurrenceUntil: String?
+    /**
+     * Due before now and still open (derived on read, never stored).
+     */
+    public var overdue: Bool
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * What to do.
+         */title: String, 
+        /**
+         * Who does it (a team member's id).
+         */assigneeMemberId: String?, 
+        /**
+         * When it is due (RFC 3339).
+         */dueAt: String?, 
+        /**
+         * `open`, `in_progress`, `blocked`, `done`, `cancelled`.
+         */status: String, 
+        /**
+         * `low`, `normal`, `high`, `urgent`.
+         */priority: String, 
+        /**
+         * Where it came from: `plan_step`, `workflow_run`, `filing`.
+         */sourceType: String?, 
+        /**
+         * The row it came from.
+         */sourceId: String?, 
+        /**
+         * It recurs every this many units (none: once).
+         */recurrenceEvery: UInt32?, 
+        /**
+         * `day`, `week`, `month`, `year`.
+         */recurrenceUnit: String, 
+        /**
+         * The last day it recurs (`YYYY-MM-DD`).
+         */recurrenceUntil: String?, 
+        /**
+         * Due before now and still open (derived on read, never stored).
+         */overdue: Bool, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.assigneeMemberId = assigneeMemberId
+        self.dueAt = dueAt
+        self.status = status
+        self.priority = priority
+        self.sourceType = sourceType
+        self.sourceId = sourceId
+        self.recurrenceEvery = recurrenceEvery
+        self.recurrenceUnit = recurrenceUnit
+        self.recurrenceUntil = recurrenceUntil
+        self.overdue = overdue
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsTask: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsTask: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsTask {
+        return
+            try OpsTask(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                assigneeMemberId: FfiConverterOptionString.read(from: &buf), 
+                dueAt: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                priority: FfiConverterString.read(from: &buf), 
+                sourceType: FfiConverterOptionString.read(from: &buf), 
+                sourceId: FfiConverterOptionString.read(from: &buf), 
+                recurrenceEvery: FfiConverterOptionUInt32.read(from: &buf), 
+                recurrenceUnit: FfiConverterString.read(from: &buf), 
+                recurrenceUntil: FfiConverterOptionString.read(from: &buf), 
+                overdue: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsTask, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.assigneeMemberId, into: &buf)
+        FfiConverterOptionString.write(value.dueAt, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.priority, into: &buf)
+        FfiConverterOptionString.write(value.sourceType, into: &buf)
+        FfiConverterOptionString.write(value.sourceId, into: &buf)
+        FfiConverterOptionUInt32.write(value.recurrenceEvery, into: &buf)
+        FfiConverterString.write(value.recurrenceUnit, into: &buf)
+        FfiConverterOptionString.write(value.recurrenceUntil, into: &buf)
+        FfiConverterBool.write(value.overdue, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsTask_lift(_ buf: RustBuffer) throws -> OpsTask {
+    return try FfiConverterTypeOpsTask.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsTask_lower(_ value: OpsTask) -> RustBuffer {
+    return FfiConverterTypeOpsTask.lower(value)
+}
+
+
+/**
+ * A member of the active organization's team, as the last sync read it.
+ */
+public struct OpsTeamMember: Equatable, Hashable {
+    /**
+     * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+     */
+    public var id: String
+    /**
+     * The person's account id: what the team's calls name.
+     */
+    public var userId: String
+    /**
+     * The address they sign in with.
+     */
+    public var email: String
+    /**
+     * The name they give themselves (blank when not given).
+     */
+    public var displayName: String
+    /**
+     * Their role.
+     */
+    public var role: String
+    /**
+     * A consultant's modules.
+     */
+    public var grantedModules: [String]
+    /**
+     * When their access ends, if it does.
+     */
+    public var accessExpiresAt: String?
+    /**
+     * When they joined.
+     */
+    public var joinedAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+         */id: String, 
+        /**
+         * The person's account id: what the team's calls name.
+         */userId: String, 
+        /**
+         * The address they sign in with.
+         */email: String, 
+        /**
+         * The name they give themselves (blank when not given).
+         */displayName: String, 
+        /**
+         * Their role.
+         */role: String, 
+        /**
+         * A consultant's modules.
+         */grantedModules: [String], 
+        /**
+         * When their access ends, if it does.
+         */accessExpiresAt: String?, 
+        /**
+         * When they joined.
+         */joinedAt: String?) {
+        self.id = id
+        self.userId = userId
+        self.email = email
+        self.displayName = displayName
+        self.role = role
+        self.grantedModules = grantedModules
+        self.accessExpiresAt = accessExpiresAt
+        self.joinedAt = joinedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsTeamMember: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsTeamMember {
+        return
+            try OpsTeamMember(
+                id: FfiConverterString.read(from: &buf), 
+                userId: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                displayName: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                grantedModules: FfiConverterSequenceString.read(from: &buf), 
+                accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
+                joinedAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsTeamMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.userId, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.displayName, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterSequenceString.write(value.grantedModules, into: &buf)
+        FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
+        FfiConverterOptionString.write(value.joinedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsTeamMember_lift(_ buf: RustBuffer) throws -> OpsTeamMember {
+    return try FfiConverterTypeOpsTeamMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsTeamMember_lower(_ value: OpsTeamMember) -> RustBuffer {
+    return FfiConverterTypeOpsTeamMember.lower(value)
+}
+
+
+/**
+ * A workflow (`workflows`): steps that recur.
+ */
+public struct OpsWorkflow: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What it is.
+     */
+    public var title: String
+    /**
+     * Its steps' titles, in order.
+     */
+    public var steps: [String]
+    /**
+     * It recurs every this many units (none: by hand only).
+     */
+    public var recurrenceEvery: UInt32?
+    /**
+     * `day`, `week`, `month`, `year`.
+     */
+    public var recurrenceUnit: String
+    /**
+     * The last day it recurs.
+     */
+    public var recurrenceUntil: String?
+    /**
+     * Whether it fires.
+     */
+    public var active: Bool
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * What it is.
+         */title: String, 
+        /**
+         * Its steps' titles, in order.
+         */steps: [String], 
+        /**
+         * It recurs every this many units (none: by hand only).
+         */recurrenceEvery: UInt32?, 
+        /**
+         * `day`, `week`, `month`, `year`.
+         */recurrenceUnit: String, 
+        /**
+         * The last day it recurs.
+         */recurrenceUntil: String?, 
+        /**
+         * Whether it fires.
+         */active: Bool, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.steps = steps
+        self.recurrenceEvery = recurrenceEvery
+        self.recurrenceUnit = recurrenceUnit
+        self.recurrenceUntil = recurrenceUntil
+        self.active = active
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsWorkflow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsWorkflow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsWorkflow {
+        return
+            try OpsWorkflow(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                steps: FfiConverterSequenceString.read(from: &buf), 
+                recurrenceEvery: FfiConverterOptionUInt32.read(from: &buf), 
+                recurrenceUnit: FfiConverterString.read(from: &buf), 
+                recurrenceUntil: FfiConverterOptionString.read(from: &buf), 
+                active: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsWorkflow, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterSequenceString.write(value.steps, into: &buf)
+        FfiConverterOptionUInt32.write(value.recurrenceEvery, into: &buf)
+        FfiConverterString.write(value.recurrenceUnit, into: &buf)
+        FfiConverterOptionString.write(value.recurrenceUntil, into: &buf)
+        FfiConverterBool.write(value.active, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsWorkflow_lift(_ buf: RustBuffer) throws -> OpsWorkflow {
+    return try FfiConverterTypeOpsWorkflow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsWorkflow_lower(_ value: OpsWorkflow) -> RustBuffer {
+    return FfiConverterTypeOpsWorkflow.lower(value)
+}
+
+
+/**
+ * One firing of a workflow (`workflow_runs`), written by the server.
+ */
+public struct OpsWorkflowRun: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its workflow.
+     */
+    public var workflowId: String
+    /**
+     * When it fired.
+     */
+    public var firedAt: String?
+    /**
+     * `running`, `done`, `failed`.
+     */
+    public var status: String
+    /**
+     * A failed run's error.
+     */
+    public var error: String?
+    /**
+     * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+     */
+    public var subjectType: String?
+    /**
+     * …and its row.
+     */
+    public var subjectId: String?
+    /**
+     * Who started it (an account id); none for the sweep.
+     */
+    public var createdBy: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its workflow.
+         */workflowId: String, 
+        /**
+         * When it fired.
+         */firedAt: String?, 
+        /**
+         * `running`, `done`, `failed`.
+         */status: String, 
+        /**
+         * A failed run's error.
+         */error: String?, 
+        /**
+         * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+         */subjectType: String?, 
+        /**
+         * …and its row.
+         */subjectId: String?, 
+        /**
+         * Who started it (an account id); none for the sweep.
+         */createdBy: String?) {
+        self.id = id
+        self.workflowId = workflowId
+        self.firedAt = firedAt
+        self.status = status
+        self.error = error
+        self.subjectType = subjectType
+        self.subjectId = subjectId
+        self.createdBy = createdBy
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsWorkflowRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsWorkflowRun {
+        return
+            try OpsWorkflowRun(
+                id: FfiConverterString.read(from: &buf), 
+                workflowId: FfiConverterString.read(from: &buf), 
+                firedAt: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                error: FfiConverterOptionString.read(from: &buf), 
+                subjectType: FfiConverterOptionString.read(from: &buf), 
+                subjectId: FfiConverterOptionString.read(from: &buf), 
+                createdBy: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsWorkflowRun, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.workflowId, into: &buf)
+        FfiConverterOptionString.write(value.firedAt, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.error, into: &buf)
+        FfiConverterOptionString.write(value.subjectType, into: &buf)
+        FfiConverterOptionString.write(value.subjectId, into: &buf)
+        FfiConverterOptionString.write(value.createdBy, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsWorkflowRun_lift(_ buf: RustBuffer) throws -> OpsWorkflowRun {
+    return try FfiConverterTypeOpsWorkflowRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsWorkflowRun_lower(_ value: OpsWorkflowRun) -> RustBuffer {
+    return FfiConverterTypeOpsWorkflowRun.lower(value)
+}
+
+
+/**
  * One thing the daily check found overnight, in the holder's language.
  */
 public struct OvernightItem: Equatable, Hashable {
@@ -35174,3739 +42100,6 @@ public func FfiConverterTypeScenario_lower(_ value: Scenario) -> RustBuffer {
 
 
 /**
- * An address proof (`sentinel_address_proofs`), read only.
- */
-public struct SentinelAddressProof: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The asset whose challenge answered.
-     */
-    public var assetId: String
-    /**
-     * The address that answered (`203.0.113.7`).
-     */
-    public var address: String
-    /**
-     * When.
-     */
-    public var provenAt: String?
-    /**
-     * When it lapses (30 days on).
-     */
-    public var expiresAt: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The asset whose challenge answered.
-         */assetId: String, 
-        /**
-         * The address that answered (`203.0.113.7`).
-         */address: String, 
-        /**
-         * When.
-         */provenAt: String?, 
-        /**
-         * When it lapses (30 days on).
-         */expiresAt: String?) {
-        self.id = id
-        self.assetId = assetId
-        self.address = address
-        self.provenAt = provenAt
-        self.expiresAt = expiresAt
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelAddressProof: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelAddressProof: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAddressProof {
-        return
-            try SentinelAddressProof(
-                id: FfiConverterString.read(from: &buf), 
-                assetId: FfiConverterString.read(from: &buf), 
-                address: FfiConverterString.read(from: &buf), 
-                provenAt: FfiConverterOptionString.read(from: &buf), 
-                expiresAt: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelAddressProof, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.assetId, into: &buf)
-        FfiConverterString.write(value.address, into: &buf)
-        FfiConverterOptionString.write(value.provenAt, into: &buf)
-        FfiConverterOptionString.write(value.expiresAt, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAddressProof_lift(_ buf: RustBuffer) throws -> SentinelAddressProof {
-    return try FfiConverterTypeSentinelAddressProof.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAddressProof_lower(_ value: SentinelAddressProof) -> RustBuffer {
-    return FfiConverterTypeSentinelAddressProof.lower(value)
-}
-
-
-/**
- * An asset in the register (`sentinel_assets`).
- */
-public struct SentinelAsset: Equatable, Hashable {
-    /**
-     * Its id (empty for a new one).
-     */
-    public var id: String
-    /**
-     * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
-     */
-    public var kind: String
-    /**
-     * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
-     */
-    public var identifier: String
-    /**
-     * The server's: `unverified`, `pending`, `verified`.
-     */
-    public var verification: String
-    /**
-     * The server's: `dns_txt` or `file_challenge`, once verified.
-     */
-    public var verificationMethod: String?
-    /**
-     * The server's: when it was verified.
-     */
-    public var verifiedAt: String?
-    /**
-     * `standard`, `high`, `crown_jewel`.
-     */
-    public var criticality: String
-    /**
-     * The declared stack.
-     */
-    public var stack: [SentinelStackItem]
-    /**
-     * The probe policy's tier: 0, 1 or 2.
-     */
-    public var probeMaxTier: UInt32
-    /**
-     * The probe policy's ports (tier 2 connects to these only).
-     */
-    public var probePorts: [UInt32]
-    /**
-     * Declared not publicly reachable: never probed.
-     */
-    public var `internal`: Bool
-    /**
-     * Its tags.
-     */
-    public var tags: [String]
-    /**
-     * A note.
-     */
-    public var note: String
-    /**
-     * `manual` or `import`.
-     */
-    public var source: String
-    /**
-     * When it was archived, if it was.
-     */
-    public var archivedAt: String?
-    /**
-     * When it was registered.
-     */
-    public var createdAt: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id (empty for a new one).
-         */id: String, 
-        /**
-         * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
-         */kind: String, 
-        /**
-         * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
-         */identifier: String, 
-        /**
-         * The server's: `unverified`, `pending`, `verified`.
-         */verification: String, 
-        /**
-         * The server's: `dns_txt` or `file_challenge`, once verified.
-         */verificationMethod: String?, 
-        /**
-         * The server's: when it was verified.
-         */verifiedAt: String?, 
-        /**
-         * `standard`, `high`, `crown_jewel`.
-         */criticality: String, 
-        /**
-         * The declared stack.
-         */stack: [SentinelStackItem], 
-        /**
-         * The probe policy's tier: 0, 1 or 2.
-         */probeMaxTier: UInt32, 
-        /**
-         * The probe policy's ports (tier 2 connects to these only).
-         */probePorts: [UInt32], 
-        /**
-         * Declared not publicly reachable: never probed.
-         */`internal`: Bool, 
-        /**
-         * Its tags.
-         */tags: [String], 
-        /**
-         * A note.
-         */note: String, 
-        /**
-         * `manual` or `import`.
-         */source: String, 
-        /**
-         * When it was archived, if it was.
-         */archivedAt: String?, 
-        /**
-         * When it was registered.
-         */createdAt: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.kind = kind
-        self.identifier = identifier
-        self.verification = verification
-        self.verificationMethod = verificationMethod
-        self.verifiedAt = verifiedAt
-        self.criticality = criticality
-        self.stack = stack
-        self.probeMaxTier = probeMaxTier
-        self.probePorts = probePorts
-        self.`internal` = `internal`
-        self.tags = tags
-        self.note = note
-        self.source = source
-        self.archivedAt = archivedAt
-        self.createdAt = createdAt
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelAsset: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelAsset: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAsset {
-        return
-            try SentinelAsset(
-                id: FfiConverterString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                identifier: FfiConverterString.read(from: &buf), 
-                verification: FfiConverterString.read(from: &buf), 
-                verificationMethod: FfiConverterOptionString.read(from: &buf), 
-                verifiedAt: FfiConverterOptionString.read(from: &buf), 
-                criticality: FfiConverterString.read(from: &buf), 
-                stack: FfiConverterSequenceTypeSentinelStackItem.read(from: &buf), 
-                probeMaxTier: FfiConverterUInt32.read(from: &buf), 
-                probePorts: FfiConverterSequenceUInt32.read(from: &buf), 
-                internal: FfiConverterBool.read(from: &buf), 
-                tags: FfiConverterSequenceString.read(from: &buf), 
-                note: FfiConverterString.read(from: &buf), 
-                source: FfiConverterString.read(from: &buf), 
-                archivedAt: FfiConverterOptionString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelAsset, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.identifier, into: &buf)
-        FfiConverterString.write(value.verification, into: &buf)
-        FfiConverterOptionString.write(value.verificationMethod, into: &buf)
-        FfiConverterOptionString.write(value.verifiedAt, into: &buf)
-        FfiConverterString.write(value.criticality, into: &buf)
-        FfiConverterSequenceTypeSentinelStackItem.write(value.stack, into: &buf)
-        FfiConverterUInt32.write(value.probeMaxTier, into: &buf)
-        FfiConverterSequenceUInt32.write(value.probePorts, into: &buf)
-        FfiConverterBool.write(value.`internal`, into: &buf)
-        FfiConverterSequenceString.write(value.tags, into: &buf)
-        FfiConverterString.write(value.note, into: &buf)
-        FfiConverterString.write(value.source, into: &buf)
-        FfiConverterOptionString.write(value.archivedAt, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAsset_lift(_ buf: RustBuffer) throws -> SentinelAsset {
-    return try FfiConverterTypeSentinelAsset.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAsset_lower(_ value: SentinelAsset) -> RustBuffer {
-    return FfiConverterTypeSentinelAsset.lower(value)
-}
-
-
-/**
- * An attestation (`sentinel_attestations`).
- */
-public struct SentinelAttestation: Equatable, Hashable {
-    /**
-     * Its id (empty for a new one).
-     */
-    public var id: String
-    /**
-     * The asset it is about, if any.
-     */
-    public var assetId: String?
-    /**
-     * What it is about otherwise (`Google Workspace`).
-     */
-    public var subject: String
-    /**
-     * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
-     */
-    public var claim: String
-    /**
-     * Until when it holds (at most 90 days on).
-     */
-    public var attestedUntil: String?
-    /**
-     * A note.
-     */
-    public var note: String
-    /**
-     * When it was written.
-     */
-    public var createdAt: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id (empty for a new one).
-         */id: String, 
-        /**
-         * The asset it is about, if any.
-         */assetId: String?, 
-        /**
-         * What it is about otherwise (`Google Workspace`).
-         */subject: String, 
-        /**
-         * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
-         */claim: String, 
-        /**
-         * Until when it holds (at most 90 days on).
-         */attestedUntil: String?, 
-        /**
-         * A note.
-         */note: String, 
-        /**
-         * When it was written.
-         */createdAt: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.assetId = assetId
-        self.subject = subject
-        self.claim = claim
-        self.attestedUntil = attestedUntil
-        self.note = note
-        self.createdAt = createdAt
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelAttestation: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelAttestation: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAttestation {
-        return
-            try SentinelAttestation(
-                id: FfiConverterString.read(from: &buf), 
-                assetId: FfiConverterOptionString.read(from: &buf), 
-                subject: FfiConverterString.read(from: &buf), 
-                claim: FfiConverterString.read(from: &buf), 
-                attestedUntil: FfiConverterOptionString.read(from: &buf), 
-                note: FfiConverterString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelAttestation, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterOptionString.write(value.assetId, into: &buf)
-        FfiConverterString.write(value.subject, into: &buf)
-        FfiConverterString.write(value.claim, into: &buf)
-        FfiConverterOptionString.write(value.attestedUntil, into: &buf)
-        FfiConverterString.write(value.note, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAttestation_lift(_ buf: RustBuffer) throws -> SentinelAttestation {
-    return try FfiConverterTypeSentinelAttestation.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelAttestation_lower(_ value: SentinelAttestation) -> RustBuffer {
-    return FfiConverterTypeSentinelAttestation.lower(value)
-}
-
-
-/**
- * A challenge to publish, as `sentinel_start_verification` minted it.
- */
-public struct SentinelChallenge: Equatable, Hashable {
-    /**
-     * The challenge's id.
-     */
-    public var verificationId: String
-    /**
-     * The token.
-     */
-    public var token: String
-    /**
-     * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
-     */
-    public var recordName: String?
-    /**
-     * For `dns_txt`: its value (`sentinel-verification=<token>`).
-     */
-    public var recordValue: String?
-    /**
-     * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
-     */
-    public var filePath: String?
-    /**
-     * When it lapses (48 hours on).
-     */
-    public var expiresAt: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The challenge's id.
-         */verificationId: String, 
-        /**
-         * The token.
-         */token: String, 
-        /**
-         * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
-         */recordName: String?, 
-        /**
-         * For `dns_txt`: its value (`sentinel-verification=<token>`).
-         */recordValue: String?, 
-        /**
-         * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
-         */filePath: String?, 
-        /**
-         * When it lapses (48 hours on).
-         */expiresAt: String?) {
-        self.verificationId = verificationId
-        self.token = token
-        self.recordName = recordName
-        self.recordValue = recordValue
-        self.filePath = filePath
-        self.expiresAt = expiresAt
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelChallenge: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelChallenge: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelChallenge {
-        return
-            try SentinelChallenge(
-                verificationId: FfiConverterString.read(from: &buf), 
-                token: FfiConverterString.read(from: &buf), 
-                recordName: FfiConverterOptionString.read(from: &buf), 
-                recordValue: FfiConverterOptionString.read(from: &buf), 
-                filePath: FfiConverterOptionString.read(from: &buf), 
-                expiresAt: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelChallenge, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.verificationId, into: &buf)
-        FfiConverterString.write(value.token, into: &buf)
-        FfiConverterOptionString.write(value.recordName, into: &buf)
-        FfiConverterOptionString.write(value.recordValue, into: &buf)
-        FfiConverterOptionString.write(value.filePath, into: &buf)
-        FfiConverterOptionString.write(value.expiresAt, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelChallenge_lift(_ buf: RustBuffer) throws -> SentinelChallenge {
-    return try FfiConverterTypeSentinelChallenge.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelChallenge_lower(_ value: SentinelChallenge) -> RustBuffer {
-    return FfiConverterTypeSentinelChallenge.lower(value)
-}
-
-
-/**
- * A scheduled check (`sentinel_checks`).
- */
-public struct SentinelCheck: Equatable, Hashable {
-    /**
-     * Its id (empty for a new one).
-     */
-    public var id: String
-    /**
-     * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
-     */
-    public var kind: String
-    /**
-     * What it is called.
-     */
-    public var title: String
-    /**
-     * What it looks at.
-     */
-    public var scope: SentinelScope
-    /**
-     * Its thresholds.
-     */
-    public var params: SentinelCheckParams
-    /**
-     * A floor its misses never rank below, if any.
-     */
-    public var severity: String?
-    /**
-     * Whether the sweep runs it.
-     */
-    public var enabled: Bool
-    /**
-     * `manual`, `daily`, `weekly`.
-     */
-    public var cadence: String
-    /**
-     * Where it came from: `tpl:*`, `ai-draft` or empty.
-     */
-    public var template: String
-    /**
-     * The server's: when it last ran.
-     */
-    public var lastEvaluatedAt: String?
-    /**
-     * When it was written.
-     */
-    public var createdAt: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id (empty for a new one).
-         */id: String, 
-        /**
-         * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
-         */kind: String, 
-        /**
-         * What it is called.
-         */title: String, 
-        /**
-         * What it looks at.
-         */scope: SentinelScope, 
-        /**
-         * Its thresholds.
-         */params: SentinelCheckParams, 
-        /**
-         * A floor its misses never rank below, if any.
-         */severity: String?, 
-        /**
-         * Whether the sweep runs it.
-         */enabled: Bool, 
-        /**
-         * `manual`, `daily`, `weekly`.
-         */cadence: String, 
-        /**
-         * Where it came from: `tpl:*`, `ai-draft` or empty.
-         */template: String, 
-        /**
-         * The server's: when it last ran.
-         */lastEvaluatedAt: String?, 
-        /**
-         * When it was written.
-         */createdAt: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.kind = kind
-        self.title = title
-        self.scope = scope
-        self.params = params
-        self.severity = severity
-        self.enabled = enabled
-        self.cadence = cadence
-        self.template = template
-        self.lastEvaluatedAt = lastEvaluatedAt
-        self.createdAt = createdAt
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelCheck: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelCheck: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelCheck {
-        return
-            try SentinelCheck(
-                id: FfiConverterString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                title: FfiConverterString.read(from: &buf), 
-                scope: FfiConverterTypeSentinelScope.read(from: &buf), 
-                params: FfiConverterTypeSentinelCheckParams.read(from: &buf), 
-                severity: FfiConverterOptionString.read(from: &buf), 
-                enabled: FfiConverterBool.read(from: &buf), 
-                cadence: FfiConverterString.read(from: &buf), 
-                template: FfiConverterString.read(from: &buf), 
-                lastEvaluatedAt: FfiConverterOptionString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelCheck, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.title, into: &buf)
-        FfiConverterTypeSentinelScope.write(value.scope, into: &buf)
-        FfiConverterTypeSentinelCheckParams.write(value.params, into: &buf)
-        FfiConverterOptionString.write(value.severity, into: &buf)
-        FfiConverterBool.write(value.enabled, into: &buf)
-        FfiConverterString.write(value.cadence, into: &buf)
-        FfiConverterString.write(value.template, into: &buf)
-        FfiConverterOptionString.write(value.lastEvaluatedAt, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelCheck_lift(_ buf: RustBuffer) throws -> SentinelCheck {
-    return try FfiConverterTypeSentinelCheck.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelCheck_lower(_ value: SentinelCheck) -> RustBuffer {
-    return FfiConverterTypeSentinelCheck.lower(value)
-}
-
-
-/**
- * A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
- */
-public struct SentinelCheckParams: Equatable, Hashable {
-    /**
-     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
-     */
-    public var assert: String
-    /**
-     * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
-     */
-    public var expected: [String]
-    /**
-     * `tls_cert`: warn this many days before expiry (default 30).
-     */
-    public var daysToExpiry: UInt32?
-    /**
-     * `tls_cert`: a change of issuer is a finding.
-     */
-    public var issuerChanged: Bool
-    /**
-     * `http_surface`: the headers that must be sent.
-     */
-    public var requireHeaders: [String]
-    /**
-     * `http_surface`: plain HTTP must redirect to HTTPS.
-     */
-    public var httpsRedirect: Bool
-    /**
-     * `http_surface`: the server must not name its software.
-     */
-    public var noServerLeak: Bool
-    /**
-     * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
-     */
-    public var forbiddenPaths: [String]
-    /**
-     * `port_surface`: the ports meant to answer.
-     */
-    public var allowedPorts: [UInt32]
-    /**
-     * `vuln_match`: the least severity that files (default `medium`).
-     */
-    public var minSeverity: String
-    /**
-     * `vuln_match`: only actively exploited vulnerabilities (KEV).
-     */
-    public var kevOnly: Bool
-    /**
-     * `vuln_match`: these ecosystems only (empty: all).
-     */
-    public var ecosystems: [String]
-    /**
-     * `hygiene` with `patch_window`: the longest a device goes unpatched.
-     */
-    public var maxPatchAgeDays: UInt32?
-    /**
-     * `attestation_due`: the claims to keep current.
-     */
-    public var claims: [String]
-    /**
-     * `attestation_due`: warn this many days before a claim lapses.
-     */
-    public var warnDays: UInt32?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
-         */assert: String, 
-        /**
-         * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
-         */expected: [String], 
-        /**
-         * `tls_cert`: warn this many days before expiry (default 30).
-         */daysToExpiry: UInt32?, 
-        /**
-         * `tls_cert`: a change of issuer is a finding.
-         */issuerChanged: Bool, 
-        /**
-         * `http_surface`: the headers that must be sent.
-         */requireHeaders: [String], 
-        /**
-         * `http_surface`: plain HTTP must redirect to HTTPS.
-         */httpsRedirect: Bool, 
-        /**
-         * `http_surface`: the server must not name its software.
-         */noServerLeak: Bool, 
-        /**
-         * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
-         */forbiddenPaths: [String], 
-        /**
-         * `port_surface`: the ports meant to answer.
-         */allowedPorts: [UInt32], 
-        /**
-         * `vuln_match`: the least severity that files (default `medium`).
-         */minSeverity: String, 
-        /**
-         * `vuln_match`: only actively exploited vulnerabilities (KEV).
-         */kevOnly: Bool, 
-        /**
-         * `vuln_match`: these ecosystems only (empty: all).
-         */ecosystems: [String], 
-        /**
-         * `hygiene` with `patch_window`: the longest a device goes unpatched.
-         */maxPatchAgeDays: UInt32?, 
-        /**
-         * `attestation_due`: the claims to keep current.
-         */claims: [String], 
-        /**
-         * `attestation_due`: warn this many days before a claim lapses.
-         */warnDays: UInt32?) {
-        self.assert = assert
-        self.expected = expected
-        self.daysToExpiry = daysToExpiry
-        self.issuerChanged = issuerChanged
-        self.requireHeaders = requireHeaders
-        self.httpsRedirect = httpsRedirect
-        self.noServerLeak = noServerLeak
-        self.forbiddenPaths = forbiddenPaths
-        self.allowedPorts = allowedPorts
-        self.minSeverity = minSeverity
-        self.kevOnly = kevOnly
-        self.ecosystems = ecosystems
-        self.maxPatchAgeDays = maxPatchAgeDays
-        self.claims = claims
-        self.warnDays = warnDays
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelCheckParams: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelCheckParams: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelCheckParams {
-        return
-            try SentinelCheckParams(
-                assert: FfiConverterString.read(from: &buf), 
-                expected: FfiConverterSequenceString.read(from: &buf), 
-                daysToExpiry: FfiConverterOptionUInt32.read(from: &buf), 
-                issuerChanged: FfiConverterBool.read(from: &buf), 
-                requireHeaders: FfiConverterSequenceString.read(from: &buf), 
-                httpsRedirect: FfiConverterBool.read(from: &buf), 
-                noServerLeak: FfiConverterBool.read(from: &buf), 
-                forbiddenPaths: FfiConverterSequenceString.read(from: &buf), 
-                allowedPorts: FfiConverterSequenceUInt32.read(from: &buf), 
-                minSeverity: FfiConverterString.read(from: &buf), 
-                kevOnly: FfiConverterBool.read(from: &buf), 
-                ecosystems: FfiConverterSequenceString.read(from: &buf), 
-                maxPatchAgeDays: FfiConverterOptionUInt32.read(from: &buf), 
-                claims: FfiConverterSequenceString.read(from: &buf), 
-                warnDays: FfiConverterOptionUInt32.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelCheckParams, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.assert, into: &buf)
-        FfiConverterSequenceString.write(value.expected, into: &buf)
-        FfiConverterOptionUInt32.write(value.daysToExpiry, into: &buf)
-        FfiConverterBool.write(value.issuerChanged, into: &buf)
-        FfiConverterSequenceString.write(value.requireHeaders, into: &buf)
-        FfiConverterBool.write(value.httpsRedirect, into: &buf)
-        FfiConverterBool.write(value.noServerLeak, into: &buf)
-        FfiConverterSequenceString.write(value.forbiddenPaths, into: &buf)
-        FfiConverterSequenceUInt32.write(value.allowedPorts, into: &buf)
-        FfiConverterString.write(value.minSeverity, into: &buf)
-        FfiConverterBool.write(value.kevOnly, into: &buf)
-        FfiConverterSequenceString.write(value.ecosystems, into: &buf)
-        FfiConverterOptionUInt32.write(value.maxPatchAgeDays, into: &buf)
-        FfiConverterSequenceString.write(value.claims, into: &buf)
-        FfiConverterOptionUInt32.write(value.warnDays, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelCheckParams_lift(_ buf: RustBuffer) throws -> SentinelCheckParams {
-    return try FfiConverterTypeSentinelCheckParams.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelCheckParams_lower(_ value: SentinelCheckParams) -> RustBuffer {
-    return FfiConverterTypeSentinelCheckParams.lower(value)
-}
-
-
-/**
- * A control of the shared catalogue, with the organization's state.
- */
-public struct SentinelControl: Equatable, Hashable {
-    /**
-     * The control's id.
-     */
-    public var id: String
-    /**
-     * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
-     */
-    public var framework: String
-    /**
-     * Its code (`BC.5`).
-     */
-    public var code: String
-    /**
-     * Its pillar.
-     */
-    public var pillar: String
-    /**
-     * Its title in English.
-     */
-    public var titleEn: String
-    /**
-     * Its title in French.
-     */
-    public var titleFr: String
-    /**
-     * What it asks, in English.
-     */
-    public var bodyEn: String
-    /**
-     * What it asks, in French.
-     */
-    public var bodyFr: String
-    /**
-     * What closes it: `check:<kind>`, `attestation:<claim>`.
-     */
-    public var evidenceKinds: [String]
-    /**
-     * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
-     */
-    public var status: String
-    /**
-     * Whose: `sweep` or `user`.
-     */
-    public var assessedBy: String
-    /**
-     * When it was assessed.
-     */
-    public var assessedAt: String?
-    /**
-     * The assessment's note.
-     */
-    public var note: String
-    /**
-     * How many pieces of evidence the sweep filed.
-     */
-    public var evidenceCount: UInt32
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The control's id.
-         */id: String, 
-        /**
-         * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
-         */framework: String, 
-        /**
-         * Its code (`BC.5`).
-         */code: String, 
-        /**
-         * Its pillar.
-         */pillar: String, 
-        /**
-         * Its title in English.
-         */titleEn: String, 
-        /**
-         * Its title in French.
-         */titleFr: String, 
-        /**
-         * What it asks, in English.
-         */bodyEn: String, 
-        /**
-         * What it asks, in French.
-         */bodyFr: String, 
-        /**
-         * What closes it: `check:<kind>`, `attestation:<claim>`.
-         */evidenceKinds: [String], 
-        /**
-         * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
-         */status: String, 
-        /**
-         * Whose: `sweep` or `user`.
-         */assessedBy: String, 
-        /**
-         * When it was assessed.
-         */assessedAt: String?, 
-        /**
-         * The assessment's note.
-         */note: String, 
-        /**
-         * How many pieces of evidence the sweep filed.
-         */evidenceCount: UInt32, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.framework = framework
-        self.code = code
-        self.pillar = pillar
-        self.titleEn = titleEn
-        self.titleFr = titleFr
-        self.bodyEn = bodyEn
-        self.bodyFr = bodyFr
-        self.evidenceKinds = evidenceKinds
-        self.status = status
-        self.assessedBy = assessedBy
-        self.assessedAt = assessedAt
-        self.note = note
-        self.evidenceCount = evidenceCount
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelControl: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelControl: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelControl {
-        return
-            try SentinelControl(
-                id: FfiConverterString.read(from: &buf), 
-                framework: FfiConverterString.read(from: &buf), 
-                code: FfiConverterString.read(from: &buf), 
-                pillar: FfiConverterString.read(from: &buf), 
-                titleEn: FfiConverterString.read(from: &buf), 
-                titleFr: FfiConverterString.read(from: &buf), 
-                bodyEn: FfiConverterString.read(from: &buf), 
-                bodyFr: FfiConverterString.read(from: &buf), 
-                evidenceKinds: FfiConverterSequenceString.read(from: &buf), 
-                status: FfiConverterString.read(from: &buf), 
-                assessedBy: FfiConverterString.read(from: &buf), 
-                assessedAt: FfiConverterOptionString.read(from: &buf), 
-                note: FfiConverterString.read(from: &buf), 
-                evidenceCount: FfiConverterUInt32.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelControl, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.framework, into: &buf)
-        FfiConverterString.write(value.code, into: &buf)
-        FfiConverterString.write(value.pillar, into: &buf)
-        FfiConverterString.write(value.titleEn, into: &buf)
-        FfiConverterString.write(value.titleFr, into: &buf)
-        FfiConverterString.write(value.bodyEn, into: &buf)
-        FfiConverterString.write(value.bodyFr, into: &buf)
-        FfiConverterSequenceString.write(value.evidenceKinds, into: &buf)
-        FfiConverterString.write(value.status, into: &buf)
-        FfiConverterString.write(value.assessedBy, into: &buf)
-        FfiConverterOptionString.write(value.assessedAt, into: &buf)
-        FfiConverterString.write(value.note, into: &buf)
-        FfiConverterUInt32.write(value.evidenceCount, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelControl_lift(_ buf: RustBuffer) throws -> SentinelControl {
-    return try FfiConverterTypeSentinelControl.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelControl_lower(_ value: SentinelControl) -> RustBuffer {
-    return FfiConverterTypeSentinelControl.lower(value)
-}
-
-
-/**
- * Where the door leaves the member.
- */
-public struct SentinelDoor: Equatable, Hashable {
-    /**
-     * Signed in, in no organization yet.
-     */
-    public var needsOrganization: Bool
-    /**
-     * The organizations they belong to.
-     */
-    public var memberships: [SentinelMembership]
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Signed in, in no organization yet.
-         */needsOrganization: Bool, 
-        /**
-         * The organizations they belong to.
-         */memberships: [SentinelMembership]) {
-        self.needsOrganization = needsOrganization
-        self.memberships = memberships
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelDoor: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelDoor: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelDoor {
-        return
-            try SentinelDoor(
-                needsOrganization: FfiConverterBool.read(from: &buf), 
-                memberships: FfiConverterSequenceTypeSentinelMembership.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelDoor, into buf: inout [UInt8]) {
-        FfiConverterBool.write(value.needsOrganization, into: &buf)
-        FfiConverterSequenceTypeSentinelMembership.write(value.memberships, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelDoor_lift(_ buf: RustBuffer) throws -> SentinelDoor {
-    return try FfiConverterTypeSentinelDoor.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelDoor_lower(_ value: SentinelDoor) -> RustBuffer {
-    return FfiConverterTypeSentinelDoor.lower(value)
-}
-
-
-/**
- * A finding (`sentinel_findings`): the server's, triaged by a person.
- */
-public struct SentinelFinding: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The asset it is about; none for an organization-wide finding.
-     */
-    public var assetId: String?
-    /**
-     * The check that found it, if one did.
-     */
-    public var checkId: String?
-    /**
-     * The intel item it matches, if any.
-     */
-    public var intelId: String?
-    /**
-     * The check kind, or `import`, `insight`, `control`, `alert`.
-     */
-    public var kind: String
-    /**
-     * `critical`, `high`, `medium`, `low`, `info`: the server's.
-     */
-    public var severity: String
-    /**
-     * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
-     */
-    public var status: String
-    /**
-     * Its title in English.
-     */
-    public var titleEn: String
-    /**
-     * Its title in French.
-     */
-    public var titleFr: String
-    /**
-     * Its body in English.
-     */
-    public var bodyEn: String
-    /**
-     * Its body in French.
-     */
-    public var bodyFr: String
-    /**
-     * What was observed.
-     */
-    public var observed: String
-    /**
-     * What was expected.
-     */
-    public var expected: String
-    /**
-     * The evidence line in English.
-     */
-    public var lineEn: String
-    /**
-     * The evidence line in French.
-     */
-    public var lineFr: String
-    /**
-     * The probe run behind it, if any.
-     */
-    public var probeRunId: String?
-    /**
-     * When it was first seen in this cycle.
-     */
-    public var firstSeenAt: String?
-    /**
-     * When it was last seen.
-     */
-    public var lastSeenAt: String?
-    /**
-     * When a passing check resolved it.
-     */
-    public var resolvedAt: String?
-    /**
-     * When it was dismissed.
-     */
-    public var dismissedAt: String?
-    /**
-     * The triage note.
-     */
-    public var triageNote: String
-    /**
-     * When it was last triaged.
-     */
-    public var triagedAt: String?
-    /**
-     * The risk-accept holding it, if any.
-     */
-    public var riskAcceptId: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The asset it is about; none for an organization-wide finding.
-         */assetId: String?, 
-        /**
-         * The check that found it, if one did.
-         */checkId: String?, 
-        /**
-         * The intel item it matches, if any.
-         */intelId: String?, 
-        /**
-         * The check kind, or `import`, `insight`, `control`, `alert`.
-         */kind: String, 
-        /**
-         * `critical`, `high`, `medium`, `low`, `info`: the server's.
-         */severity: String, 
-        /**
-         * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
-         */status: String, 
-        /**
-         * Its title in English.
-         */titleEn: String, 
-        /**
-         * Its title in French.
-         */titleFr: String, 
-        /**
-         * Its body in English.
-         */bodyEn: String, 
-        /**
-         * Its body in French.
-         */bodyFr: String, 
-        /**
-         * What was observed.
-         */observed: String, 
-        /**
-         * What was expected.
-         */expected: String, 
-        /**
-         * The evidence line in English.
-         */lineEn: String, 
-        /**
-         * The evidence line in French.
-         */lineFr: String, 
-        /**
-         * The probe run behind it, if any.
-         */probeRunId: String?, 
-        /**
-         * When it was first seen in this cycle.
-         */firstSeenAt: String?, 
-        /**
-         * When it was last seen.
-         */lastSeenAt: String?, 
-        /**
-         * When a passing check resolved it.
-         */resolvedAt: String?, 
-        /**
-         * When it was dismissed.
-         */dismissedAt: String?, 
-        /**
-         * The triage note.
-         */triageNote: String, 
-        /**
-         * When it was last triaged.
-         */triagedAt: String?, 
-        /**
-         * The risk-accept holding it, if any.
-         */riskAcceptId: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.assetId = assetId
-        self.checkId = checkId
-        self.intelId = intelId
-        self.kind = kind
-        self.severity = severity
-        self.status = status
-        self.titleEn = titleEn
-        self.titleFr = titleFr
-        self.bodyEn = bodyEn
-        self.bodyFr = bodyFr
-        self.observed = observed
-        self.expected = expected
-        self.lineEn = lineEn
-        self.lineFr = lineFr
-        self.probeRunId = probeRunId
-        self.firstSeenAt = firstSeenAt
-        self.lastSeenAt = lastSeenAt
-        self.resolvedAt = resolvedAt
-        self.dismissedAt = dismissedAt
-        self.triageNote = triageNote
-        self.triagedAt = triagedAt
-        self.riskAcceptId = riskAcceptId
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelFinding: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelFinding: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelFinding {
-        return
-            try SentinelFinding(
-                id: FfiConverterString.read(from: &buf), 
-                assetId: FfiConverterOptionString.read(from: &buf), 
-                checkId: FfiConverterOptionString.read(from: &buf), 
-                intelId: FfiConverterOptionString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                severity: FfiConverterString.read(from: &buf), 
-                status: FfiConverterString.read(from: &buf), 
-                titleEn: FfiConverterString.read(from: &buf), 
-                titleFr: FfiConverterString.read(from: &buf), 
-                bodyEn: FfiConverterString.read(from: &buf), 
-                bodyFr: FfiConverterString.read(from: &buf), 
-                observed: FfiConverterString.read(from: &buf), 
-                expected: FfiConverterString.read(from: &buf), 
-                lineEn: FfiConverterString.read(from: &buf), 
-                lineFr: FfiConverterString.read(from: &buf), 
-                probeRunId: FfiConverterOptionString.read(from: &buf), 
-                firstSeenAt: FfiConverterOptionString.read(from: &buf), 
-                lastSeenAt: FfiConverterOptionString.read(from: &buf), 
-                resolvedAt: FfiConverterOptionString.read(from: &buf), 
-                dismissedAt: FfiConverterOptionString.read(from: &buf), 
-                triageNote: FfiConverterString.read(from: &buf), 
-                triagedAt: FfiConverterOptionString.read(from: &buf), 
-                riskAcceptId: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelFinding, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterOptionString.write(value.assetId, into: &buf)
-        FfiConverterOptionString.write(value.checkId, into: &buf)
-        FfiConverterOptionString.write(value.intelId, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.severity, into: &buf)
-        FfiConverterString.write(value.status, into: &buf)
-        FfiConverterString.write(value.titleEn, into: &buf)
-        FfiConverterString.write(value.titleFr, into: &buf)
-        FfiConverterString.write(value.bodyEn, into: &buf)
-        FfiConverterString.write(value.bodyFr, into: &buf)
-        FfiConverterString.write(value.observed, into: &buf)
-        FfiConverterString.write(value.expected, into: &buf)
-        FfiConverterString.write(value.lineEn, into: &buf)
-        FfiConverterString.write(value.lineFr, into: &buf)
-        FfiConverterOptionString.write(value.probeRunId, into: &buf)
-        FfiConverterOptionString.write(value.firstSeenAt, into: &buf)
-        FfiConverterOptionString.write(value.lastSeenAt, into: &buf)
-        FfiConverterOptionString.write(value.resolvedAt, into: &buf)
-        FfiConverterOptionString.write(value.dismissedAt, into: &buf)
-        FfiConverterString.write(value.triageNote, into: &buf)
-        FfiConverterOptionString.write(value.triagedAt, into: &buf)
-        FfiConverterOptionString.write(value.riskAcceptId, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelFinding_lift(_ buf: RustBuffer) throws -> SentinelFinding {
-    return try FfiConverterTypeSentinelFinding.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelFinding_lower(_ value: SentinelFinding) -> RustBuffer {
-    return FfiConverterTypeSentinelFinding.lower(value)
-}
-
-
-/**
- * A line of a finding's history (`sentinel_finding_events`).
- */
-public struct SentinelFindingEvent: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The finding.
-     */
-    public var findingId: String
-    /**
-     * When.
-     */
-    public var at: String?
-    /**
-     * From this status (none when it was filed).
-     */
-    public var fromStatus: String?
-    /**
-     * To this one.
-     */
-    public var toStatus: String
-    /**
-     * `sweep` or `user`.
-     */
-    public var actor: String
-    /**
-     * The note, or `risk_accepted`.
-     */
-    public var note: String
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The finding.
-         */findingId: String, 
-        /**
-         * When.
-         */at: String?, 
-        /**
-         * From this status (none when it was filed).
-         */fromStatus: String?, 
-        /**
-         * To this one.
-         */toStatus: String, 
-        /**
-         * `sweep` or `user`.
-         */actor: String, 
-        /**
-         * The note, or `risk_accepted`.
-         */note: String) {
-        self.id = id
-        self.findingId = findingId
-        self.at = at
-        self.fromStatus = fromStatus
-        self.toStatus = toStatus
-        self.actor = actor
-        self.note = note
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelFindingEvent: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelFindingEvent: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelFindingEvent {
-        return
-            try SentinelFindingEvent(
-                id: FfiConverterString.read(from: &buf), 
-                findingId: FfiConverterString.read(from: &buf), 
-                at: FfiConverterOptionString.read(from: &buf), 
-                fromStatus: FfiConverterOptionString.read(from: &buf), 
-                toStatus: FfiConverterString.read(from: &buf), 
-                actor: FfiConverterString.read(from: &buf), 
-                note: FfiConverterString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelFindingEvent, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.findingId, into: &buf)
-        FfiConverterOptionString.write(value.at, into: &buf)
-        FfiConverterOptionString.write(value.fromStatus, into: &buf)
-        FfiConverterString.write(value.toStatus, into: &buf)
-        FfiConverterString.write(value.actor, into: &buf)
-        FfiConverterString.write(value.note, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelFindingEvent_lift(_ buf: RustBuffer) throws -> SentinelFindingEvent {
-    return try FfiConverterTypeSentinelFindingEvent.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelFindingEvent_lower(_ value: SentinelFindingEvent) -> RustBuffer {
-    return FfiConverterTypeSentinelFindingEvent.lower(value)
-}
-
-
-/**
- * The probe gate's answer for one check on one asset.
- */
-public struct SentinelGate: Equatable, Hashable {
-    /**
-     * Whether the probe may run.
-     */
-    public var allowed: Bool
-    /**
-     * The tier the check needs.
-     */
-    public var tier: UInt32
-    /**
-     * The tier the asset and the organization allow.
-     */
-    public var allowedTier: UInt32
-    /**
-     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
-     */
-    public var reason: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Whether the probe may run.
-         */allowed: Bool, 
-        /**
-         * The tier the check needs.
-         */tier: UInt32, 
-        /**
-         * The tier the asset and the organization allow.
-         */allowedTier: UInt32, 
-        /**
-         * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
-         */reason: String?) {
-        self.allowed = allowed
-        self.tier = tier
-        self.allowedTier = allowedTier
-        self.reason = reason
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelGate: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelGate: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelGate {
-        return
-            try SentinelGate(
-                allowed: FfiConverterBool.read(from: &buf), 
-                tier: FfiConverterUInt32.read(from: &buf), 
-                allowedTier: FfiConverterUInt32.read(from: &buf), 
-                reason: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelGate, into buf: inout [UInt8]) {
-        FfiConverterBool.write(value.allowed, into: &buf)
-        FfiConverterUInt32.write(value.tier, into: &buf)
-        FfiConverterUInt32.write(value.allowedTier, into: &buf)
-        FfiConverterOptionString.write(value.reason, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelGate_lift(_ buf: RustBuffer) throws -> SentinelGate {
-    return try FfiConverterTypeSentinelGate.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelGate_lower(_ value: SentinelGate) -> RustBuffer {
-    return FfiConverterTypeSentinelGate.lower(value)
-}
-
-
-/**
- * An imported scan report (`sentinel_imports`), the server's.
- */
-public struct SentinelImport: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * `nmap_xml`.
-     */
-    public var format: String
-    /**
-     * The file's name.
-     */
-    public var fileName: String
-    /**
-     * `ok` or `failed`.
-     */
-    public var status: String
-    /**
-     * Hosts it held.
-     */
-    public var hosts: UInt32
-    /**
-     * Open ports it held.
-     */
-    public var ports: UInt32
-    /**
-     * Findings it filed or touched.
-     */
-    public var findings: UInt32
-    /**
-     * Its parse errors, if it failed.
-     */
-    public var errors: [String]
-    /**
-     * When.
-     */
-    public var createdAt: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * `nmap_xml`.
-         */format: String, 
-        /**
-         * The file's name.
-         */fileName: String, 
-        /**
-         * `ok` or `failed`.
-         */status: String, 
-        /**
-         * Hosts it held.
-         */hosts: UInt32, 
-        /**
-         * Open ports it held.
-         */ports: UInt32, 
-        /**
-         * Findings it filed or touched.
-         */findings: UInt32, 
-        /**
-         * Its parse errors, if it failed.
-         */errors: [String], 
-        /**
-         * When.
-         */createdAt: String?) {
-        self.id = id
-        self.format = format
-        self.fileName = fileName
-        self.status = status
-        self.hosts = hosts
-        self.ports = ports
-        self.findings = findings
-        self.errors = errors
-        self.createdAt = createdAt
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelImport: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelImport: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelImport {
-        return
-            try SentinelImport(
-                id: FfiConverterString.read(from: &buf), 
-                format: FfiConverterString.read(from: &buf), 
-                fileName: FfiConverterString.read(from: &buf), 
-                status: FfiConverterString.read(from: &buf), 
-                hosts: FfiConverterUInt32.read(from: &buf), 
-                ports: FfiConverterUInt32.read(from: &buf), 
-                findings: FfiConverterUInt32.read(from: &buf), 
-                errors: FfiConverterSequenceString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelImport, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.format, into: &buf)
-        FfiConverterString.write(value.fileName, into: &buf)
-        FfiConverterString.write(value.status, into: &buf)
-        FfiConverterUInt32.write(value.hosts, into: &buf)
-        FfiConverterUInt32.write(value.ports, into: &buf)
-        FfiConverterUInt32.write(value.findings, into: &buf)
-        FfiConverterSequenceString.write(value.errors, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelImport_lift(_ buf: RustBuffer) throws -> SentinelImport {
-    return try FfiConverterTypeSentinelImport.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelImport_lower(_ value: SentinelImport) -> RustBuffer {
-    return FfiConverterTypeSentinelImport.lower(value)
-}
-
-
-/**
- * An item of the shared intel feed (`sentinel_intel`).
- */
-public struct SentinelIntelItem: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * `nvd`, `kev`, `ghsa`, `advisory`.
-     */
-    public var source: String
-    /**
-     * Its identifier there (`CVE-2026-0001`).
-     */
-    public var externalId: String
-    /**
-     * `cve`, `kev`, `advisory`.
-     */
-    public var kind: String
-    /**
-     * Its severity.
-     */
-    public var severity: String
-    /**
-     * Its CVSS score as published (`9.8`), if any.
-     */
-    public var cvss: String?
-    /**
-     * Known to be exploited.
-     */
-    public var exploited: Bool
-    /**
-     * When it was published.
-     */
-    public var publishedAt: String?
-    /**
-     * Where it is described.
-     */
-    public var url: String
-    /**
-     * Its title in English.
-     */
-    public var titleEn: String
-    /**
-     * Its title in French (empty when the feed has none).
-     */
-    public var titleFr: String
-    /**
-     * Its summary, as the feed wrote it.
-     */
-    public var summary: String
-    /**
-     * The assets whose open findings cite it: the estate's relevance.
-     */
-    public var matchedAssetIds: [String]
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * `nvd`, `kev`, `ghsa`, `advisory`.
-         */source: String, 
-        /**
-         * Its identifier there (`CVE-2026-0001`).
-         */externalId: String, 
-        /**
-         * `cve`, `kev`, `advisory`.
-         */kind: String, 
-        /**
-         * Its severity.
-         */severity: String, 
-        /**
-         * Its CVSS score as published (`9.8`), if any.
-         */cvss: String?, 
-        /**
-         * Known to be exploited.
-         */exploited: Bool, 
-        /**
-         * When it was published.
-         */publishedAt: String?, 
-        /**
-         * Where it is described.
-         */url: String, 
-        /**
-         * Its title in English.
-         */titleEn: String, 
-        /**
-         * Its title in French (empty when the feed has none).
-         */titleFr: String, 
-        /**
-         * Its summary, as the feed wrote it.
-         */summary: String, 
-        /**
-         * The assets whose open findings cite it: the estate's relevance.
-         */matchedAssetIds: [String]) {
-        self.id = id
-        self.source = source
-        self.externalId = externalId
-        self.kind = kind
-        self.severity = severity
-        self.cvss = cvss
-        self.exploited = exploited
-        self.publishedAt = publishedAt
-        self.url = url
-        self.titleEn = titleEn
-        self.titleFr = titleFr
-        self.summary = summary
-        self.matchedAssetIds = matchedAssetIds
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelIntelItem: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelIntelItem: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelIntelItem {
-        return
-            try SentinelIntelItem(
-                id: FfiConverterString.read(from: &buf), 
-                source: FfiConverterString.read(from: &buf), 
-                externalId: FfiConverterString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                severity: FfiConverterString.read(from: &buf), 
-                cvss: FfiConverterOptionString.read(from: &buf), 
-                exploited: FfiConverterBool.read(from: &buf), 
-                publishedAt: FfiConverterOptionString.read(from: &buf), 
-                url: FfiConverterString.read(from: &buf), 
-                titleEn: FfiConverterString.read(from: &buf), 
-                titleFr: FfiConverterString.read(from: &buf), 
-                summary: FfiConverterString.read(from: &buf), 
-                matchedAssetIds: FfiConverterSequenceString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelIntelItem, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.source, into: &buf)
-        FfiConverterString.write(value.externalId, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.severity, into: &buf)
-        FfiConverterOptionString.write(value.cvss, into: &buf)
-        FfiConverterBool.write(value.exploited, into: &buf)
-        FfiConverterOptionString.write(value.publishedAt, into: &buf)
-        FfiConverterString.write(value.url, into: &buf)
-        FfiConverterString.write(value.titleEn, into: &buf)
-        FfiConverterString.write(value.titleFr, into: &buf)
-        FfiConverterString.write(value.summary, into: &buf)
-        FfiConverterSequenceString.write(value.matchedAssetIds, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelIntelItem_lift(_ buf: RustBuffer) throws -> SentinelIntelItem {
-    return try FfiConverterTypeSentinelIntelItem.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelIntelItem_lower(_ value: SentinelIntelItem) -> RustBuffer {
-    return FfiConverterTypeSentinelIntelItem.lower(value)
-}
-
-
-/**
- * An invitation waiting to be claimed.
- */
-public struct SentinelInvite: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * Who it is for.
-     */
-    public var email: String
-    /**
-     * `admin` or `member`.
-     */
-    public var role: String
-    /**
-     * When it lapses.
-     */
-    public var expiresAt: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * Who it is for.
-         */email: String, 
-        /**
-         * `admin` or `member`.
-         */role: String, 
-        /**
-         * When it lapses.
-         */expiresAt: String?) {
-        self.id = id
-        self.email = email
-        self.role = role
-        self.expiresAt = expiresAt
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelInvite: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelInvite: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelInvite {
-        return
-            try SentinelInvite(
-                id: FfiConverterString.read(from: &buf), 
-                email: FfiConverterString.read(from: &buf), 
-                role: FfiConverterString.read(from: &buf), 
-                expiresAt: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelInvite, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.email, into: &buf)
-        FfiConverterString.write(value.role, into: &buf)
-        FfiConverterOptionString.write(value.expiresAt, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelInvite_lift(_ buf: RustBuffer) throws -> SentinelInvite {
-    return try FfiConverterTypeSentinelInvite.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelInvite_lower(_ value: SentinelInvite) -> RustBuffer {
-    return FfiConverterTypeSentinelInvite.lower(value)
-}
-
-
-/**
- * One of the member's organizations, as last read.
- */
-public struct SentinelMembership: Equatable, Hashable {
-    /**
-     * The organization's id.
-     */
-    public var organizationId: String
-    /**
-     * Its name.
-     */
-    public var name: String
-    /**
-     * `owner`, `admin` or `member`.
-     */
-    public var role: String
-    /**
-     * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
-     */
-    public var scanMaxTier: UInt32
-    /**
-     * When an owner asked to delete it (it goes 30 days on), if they did.
-     */
-    public var deletionRequestedAt: String?
-    /**
-     * Whether this member is an owner or admin.
-     */
-    public var manages: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The organization's id.
-         */organizationId: String, 
-        /**
-         * Its name.
-         */name: String, 
-        /**
-         * `owner`, `admin` or `member`.
-         */role: String, 
-        /**
-         * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
-         */scanMaxTier: UInt32, 
-        /**
-         * When an owner asked to delete it (it goes 30 days on), if they did.
-         */deletionRequestedAt: String?, 
-        /**
-         * Whether this member is an owner or admin.
-         */manages: Bool) {
-        self.organizationId = organizationId
-        self.name = name
-        self.role = role
-        self.scanMaxTier = scanMaxTier
-        self.deletionRequestedAt = deletionRequestedAt
-        self.manages = manages
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelMembership: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelMembership: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelMembership {
-        return
-            try SentinelMembership(
-                organizationId: FfiConverterString.read(from: &buf), 
-                name: FfiConverterString.read(from: &buf), 
-                role: FfiConverterString.read(from: &buf), 
-                scanMaxTier: FfiConverterUInt32.read(from: &buf), 
-                deletionRequestedAt: FfiConverterOptionString.read(from: &buf), 
-                manages: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelMembership, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.organizationId, into: &buf)
-        FfiConverterString.write(value.name, into: &buf)
-        FfiConverterString.write(value.role, into: &buf)
-        FfiConverterUInt32.write(value.scanMaxTier, into: &buf)
-        FfiConverterOptionString.write(value.deletionRequestedAt, into: &buf)
-        FfiConverterBool.write(value.manages, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelMembership_lift(_ buf: RustBuffer) throws -> SentinelMembership {
-    return try FfiConverterTypeSentinelMembership.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelMembership_lower(_ value: SentinelMembership) -> RustBuffer {
-    return FfiConverterTypeSentinelMembership.lower(value)
-}
-
-
-/**
- * A day's posture mark (`sentinel_posture_marks`), the server's.
- */
-public struct SentinelPostureMark: Equatable, Hashable {
-    /**
-     * The day (`YYYY-MM-DD`).
-     */
-    public var markDate: String
-    /**
-     * The score, 0–100.
-     */
-    public var score: UInt32
-    /**
-     * `strong`, `guarded`, `exposed`, `critical`.
-     */
-    public var band: String
-    /**
-     * The exposure component, 0–100.
-     */
-    public var exposure: UInt32
-    /**
-     * The vulnerabilities component.
-     */
-    public var vulnerabilities: UInt32
-    /**
-     * The hygiene component.
-     */
-    public var hygiene: UInt32
-    /**
-     * The compliance component.
-     */
-    public var compliance: UInt32
-    /**
-     * Open critical findings it was computed from.
-     */
-    public var critical: UInt32
-    /**
-     * Open high ones.
-     */
-    public var high: UInt32
-    /**
-     * Open medium ones.
-     */
-    public var medium: UInt32
-    /**
-     * Open low ones.
-     */
-    public var low: UInt32
-    /**
-     * Open info ones.
-     */
-    public var info: UInt32
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The day (`YYYY-MM-DD`).
-         */markDate: String, 
-        /**
-         * The score, 0–100.
-         */score: UInt32, 
-        /**
-         * `strong`, `guarded`, `exposed`, `critical`.
-         */band: String, 
-        /**
-         * The exposure component, 0–100.
-         */exposure: UInt32, 
-        /**
-         * The vulnerabilities component.
-         */vulnerabilities: UInt32, 
-        /**
-         * The hygiene component.
-         */hygiene: UInt32, 
-        /**
-         * The compliance component.
-         */compliance: UInt32, 
-        /**
-         * Open critical findings it was computed from.
-         */critical: UInt32, 
-        /**
-         * Open high ones.
-         */high: UInt32, 
-        /**
-         * Open medium ones.
-         */medium: UInt32, 
-        /**
-         * Open low ones.
-         */low: UInt32, 
-        /**
-         * Open info ones.
-         */info: UInt32) {
-        self.markDate = markDate
-        self.score = score
-        self.band = band
-        self.exposure = exposure
-        self.vulnerabilities = vulnerabilities
-        self.hygiene = hygiene
-        self.compliance = compliance
-        self.critical = critical
-        self.high = high
-        self.medium = medium
-        self.low = low
-        self.info = info
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelPostureMark: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelPostureMark: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelPostureMark {
-        return
-            try SentinelPostureMark(
-                markDate: FfiConverterString.read(from: &buf), 
-                score: FfiConverterUInt32.read(from: &buf), 
-                band: FfiConverterString.read(from: &buf), 
-                exposure: FfiConverterUInt32.read(from: &buf), 
-                vulnerabilities: FfiConverterUInt32.read(from: &buf), 
-                hygiene: FfiConverterUInt32.read(from: &buf), 
-                compliance: FfiConverterUInt32.read(from: &buf), 
-                critical: FfiConverterUInt32.read(from: &buf), 
-                high: FfiConverterUInt32.read(from: &buf), 
-                medium: FfiConverterUInt32.read(from: &buf), 
-                low: FfiConverterUInt32.read(from: &buf), 
-                info: FfiConverterUInt32.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelPostureMark, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.markDate, into: &buf)
-        FfiConverterUInt32.write(value.score, into: &buf)
-        FfiConverterString.write(value.band, into: &buf)
-        FfiConverterUInt32.write(value.exposure, into: &buf)
-        FfiConverterUInt32.write(value.vulnerabilities, into: &buf)
-        FfiConverterUInt32.write(value.hygiene, into: &buf)
-        FfiConverterUInt32.write(value.compliance, into: &buf)
-        FfiConverterUInt32.write(value.critical, into: &buf)
-        FfiConverterUInt32.write(value.high, into: &buf)
-        FfiConverterUInt32.write(value.medium, into: &buf)
-        FfiConverterUInt32.write(value.low, into: &buf)
-        FfiConverterUInt32.write(value.info, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelPostureMark_lift(_ buf: RustBuffer) throws -> SentinelPostureMark {
-    return try FfiConverterTypeSentinelPostureMark.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelPostureMark_lower(_ value: SentinelPostureMark) -> RustBuffer {
-    return FfiConverterTypeSentinelPostureMark.lower(value)
-}
-
-
-/**
- * A line of the probe log (`sentinel_probe_runs`), the server's.
- */
-public struct SentinelProbeRun: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The check it served, if any.
-     */
-    public var checkId: String?
-    /**
-     * The asset.
-     */
-    public var assetId: String
-    /**
-     * Its tier.
-     */
-    public var tier: UInt32
-    /**
-     * The asset's identifier as stored.
-     */
-    public var target: String
-    /**
-     * What was contacted (none on a refusal).
-     */
-    public var addresses: [String]
-    /**
-     * The ports tried.
-     */
-    public var ports: [UInt32]
-    /**
-     * `sweep` or `user`.
-     */
-    public var actor: String
-    /**
-     * `ok`, `partial`, `failed`, `refused`.
-     */
-    public var status: String
-    /**
-     * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
-     */
-    public var reason: String?
-    /**
-     * When.
-     */
-    public var ranAt: String?
-    /**
-     * How long it took.
-     */
-    public var durationMs: UInt32?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The check it served, if any.
-         */checkId: String?, 
-        /**
-         * The asset.
-         */assetId: String, 
-        /**
-         * Its tier.
-         */tier: UInt32, 
-        /**
-         * The asset's identifier as stored.
-         */target: String, 
-        /**
-         * What was contacted (none on a refusal).
-         */addresses: [String], 
-        /**
-         * The ports tried.
-         */ports: [UInt32], 
-        /**
-         * `sweep` or `user`.
-         */actor: String, 
-        /**
-         * `ok`, `partial`, `failed`, `refused`.
-         */status: String, 
-        /**
-         * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
-         */reason: String?, 
-        /**
-         * When.
-         */ranAt: String?, 
-        /**
-         * How long it took.
-         */durationMs: UInt32?) {
-        self.id = id
-        self.checkId = checkId
-        self.assetId = assetId
-        self.tier = tier
-        self.target = target
-        self.addresses = addresses
-        self.ports = ports
-        self.actor = actor
-        self.status = status
-        self.reason = reason
-        self.ranAt = ranAt
-        self.durationMs = durationMs
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelProbeRun: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelProbeRun: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelProbeRun {
-        return
-            try SentinelProbeRun(
-                id: FfiConverterString.read(from: &buf), 
-                checkId: FfiConverterOptionString.read(from: &buf), 
-                assetId: FfiConverterString.read(from: &buf), 
-                tier: FfiConverterUInt32.read(from: &buf), 
-                target: FfiConverterString.read(from: &buf), 
-                addresses: FfiConverterSequenceString.read(from: &buf), 
-                ports: FfiConverterSequenceUInt32.read(from: &buf), 
-                actor: FfiConverterString.read(from: &buf), 
-                status: FfiConverterString.read(from: &buf), 
-                reason: FfiConverterOptionString.read(from: &buf), 
-                ranAt: FfiConverterOptionString.read(from: &buf), 
-                durationMs: FfiConverterOptionUInt32.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelProbeRun, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterOptionString.write(value.checkId, into: &buf)
-        FfiConverterString.write(value.assetId, into: &buf)
-        FfiConverterUInt32.write(value.tier, into: &buf)
-        FfiConverterString.write(value.target, into: &buf)
-        FfiConverterSequenceString.write(value.addresses, into: &buf)
-        FfiConverterSequenceUInt32.write(value.ports, into: &buf)
-        FfiConverterString.write(value.actor, into: &buf)
-        FfiConverterString.write(value.status, into: &buf)
-        FfiConverterOptionString.write(value.reason, into: &buf)
-        FfiConverterOptionString.write(value.ranAt, into: &buf)
-        FfiConverterOptionUInt32.write(value.durationMs, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelProbeRun_lift(_ buf: RustBuffer) throws -> SentinelProbeRun {
-    return try FfiConverterTypeSentinelProbeRun.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelProbeRun_lower(_ value: SentinelProbeRun) -> RustBuffer {
-    return FfiConverterTypeSentinelProbeRun.lower(value)
-}
-
-
-/**
- * A risk-accept (`sentinel_risk_accepts`).
- */
-public struct SentinelRiskAccept: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The finding it holds.
-     */
-    public var findingId: String
-    /**
-     * Why.
-     */
-    public var reason: String
-    /**
-     * When it lapses.
-     */
-    public var expiresAt: String?
-    /**
-     * When an admin revoked it.
-     */
-    public var revokedAt: String?
-    /**
-     * When it was filed.
-     */
-    public var createdAt: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The finding it holds.
-         */findingId: String, 
-        /**
-         * Why.
-         */reason: String, 
-        /**
-         * When it lapses.
-         */expiresAt: String?, 
-        /**
-         * When an admin revoked it.
-         */revokedAt: String?, 
-        /**
-         * When it was filed.
-         */createdAt: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.findingId = findingId
-        self.reason = reason
-        self.expiresAt = expiresAt
-        self.revokedAt = revokedAt
-        self.createdAt = createdAt
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelRiskAccept: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelRiskAccept: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelRiskAccept {
-        return
-            try SentinelRiskAccept(
-                id: FfiConverterString.read(from: &buf), 
-                findingId: FfiConverterString.read(from: &buf), 
-                reason: FfiConverterString.read(from: &buf), 
-                expiresAt: FfiConverterOptionString.read(from: &buf), 
-                revokedAt: FfiConverterOptionString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelRiskAccept, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.findingId, into: &buf)
-        FfiConverterString.write(value.reason, into: &buf)
-        FfiConverterOptionString.write(value.expiresAt, into: &buf)
-        FfiConverterOptionString.write(value.revokedAt, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelRiskAccept_lift(_ buf: RustBuffer) throws -> SentinelRiskAccept {
-    return try FfiConverterTypeSentinelRiskAccept.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelRiskAccept_lower(_ value: SentinelRiskAccept) -> RustBuffer {
-    return FfiConverterTypeSentinelRiskAccept.lower(value)
-}
-
-
-/**
- * What a check looks at: assets by id, by kind or by tag. Empty: idle.
- */
-public struct SentinelScope: Equatable, Hashable {
-    /**
-     * These assets.
-     */
-    public var assetIds: [String]
-    /**
-     * Every asset of these kinds.
-     */
-    public var kinds: [String]
-    /**
-     * Every asset with one of these tags.
-     */
-    public var tags: [String]
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * These assets.
-         */assetIds: [String], 
-        /**
-         * Every asset of these kinds.
-         */kinds: [String], 
-        /**
-         * Every asset with one of these tags.
-         */tags: [String]) {
-        self.assetIds = assetIds
-        self.kinds = kinds
-        self.tags = tags
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelScope: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelScope: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelScope {
-        return
-            try SentinelScope(
-                assetIds: FfiConverterSequenceString.read(from: &buf), 
-                kinds: FfiConverterSequenceString.read(from: &buf), 
-                tags: FfiConverterSequenceString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelScope, into buf: inout [UInt8]) {
-        FfiConverterSequenceString.write(value.assetIds, into: &buf)
-        FfiConverterSequenceString.write(value.kinds, into: &buf)
-        FfiConverterSequenceString.write(value.tags, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelScope_lift(_ buf: RustBuffer) throws -> SentinelScope {
-    return try FfiConverterTypeSentinelScope.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelScope_lower(_ value: SentinelScope) -> RustBuffer {
-    return FfiConverterTypeSentinelScope.lower(value)
-}
-
-
-/**
- * One item of an asset's declared stack, for vulnerability matching.
- */
-public struct SentinelStackItem: Equatable, Hashable {
-    /**
-     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
-     */
-    public var ecosystem: String
-    /**
-     * The package or product name.
-     */
-    public var name: String
-    /**
-     * Its version, if declared.
-     */
-    public var version: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
-         */ecosystem: String, 
-        /**
-         * The package or product name.
-         */name: String, 
-        /**
-         * Its version, if declared.
-         */version: String?) {
-        self.ecosystem = ecosystem
-        self.name = name
-        self.version = version
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelStackItem: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelStackItem: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelStackItem {
-        return
-            try SentinelStackItem(
-                ecosystem: FfiConverterString.read(from: &buf), 
-                name: FfiConverterString.read(from: &buf), 
-                version: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelStackItem, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.ecosystem, into: &buf)
-        FfiConverterString.write(value.name, into: &buf)
-        FfiConverterOptionString.write(value.version, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelStackItem_lift(_ buf: RustBuffer) throws -> SentinelStackItem {
-    return try FfiConverterTypeSentinelStackItem.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelStackItem_lower(_ value: SentinelStackItem) -> RustBuffer {
-    return FfiConverterTypeSentinelStackItem.lower(value)
-}
-
-
-/**
- * An item of the review queue (`sentinel_suggestions`).
- */
-public struct SentinelSuggestion: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
-     */
-    public var kind: String
-    /**
-     * Its title in English.
-     */
-    public var titleEn: String
-    /**
-     * Its title in French.
-     */
-    public var titleFr: String
-    /**
-     * What accepting it would write, as JSON (camelCase).
-     */
-    public var payloadJson: String
-    /**
-     * `sweep` or `vigil`.
-     */
-    public var filedBy: String
-    /**
-     * When it was filed.
-     */
-    public var createdAt: String?
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
-         */kind: String, 
-        /**
-         * Its title in English.
-         */titleEn: String, 
-        /**
-         * Its title in French.
-         */titleFr: String, 
-        /**
-         * What accepting it would write, as JSON (camelCase).
-         */payloadJson: String, 
-        /**
-         * `sweep` or `vigil`.
-         */filedBy: String, 
-        /**
-         * When it was filed.
-         */createdAt: String?, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.kind = kind
-        self.titleEn = titleEn
-        self.titleFr = titleFr
-        self.payloadJson = payloadJson
-        self.filedBy = filedBy
-        self.createdAt = createdAt
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelSuggestion: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelSuggestion: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelSuggestion {
-        return
-            try SentinelSuggestion(
-                id: FfiConverterString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                titleEn: FfiConverterString.read(from: &buf), 
-                titleFr: FfiConverterString.read(from: &buf), 
-                payloadJson: FfiConverterString.read(from: &buf), 
-                filedBy: FfiConverterString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelSuggestion, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.titleEn, into: &buf)
-        FfiConverterString.write(value.titleFr, into: &buf)
-        FfiConverterString.write(value.payloadJson, into: &buf)
-        FfiConverterString.write(value.filedBy, into: &buf)
-        FfiConverterOptionString.write(value.createdAt, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelSuggestion_lift(_ buf: RustBuffer) throws -> SentinelSuggestion {
-    return try FfiConverterTypeSentinelSuggestion.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelSuggestion_lower(_ value: SentinelSuggestion) -> RustBuffer {
-    return FfiConverterTypeSentinelSuggestion.lower(value)
-}
-
-
-/**
- * A sweep run (`sentinel_sweep_runs`), the server's.
- */
-public struct SentinelSweepRun: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * `schedule` or `manual`.
-     */
-    public var trigger: String
-    /**
-     * When it started.
-     */
-    public var startedAt: String?
-    /**
-     * How many checks it evaluated.
-     */
-    public var checksEvaluated: UInt32
-    /**
-     * Findings it filed new.
-     */
-    public var findingsNew: UInt32
-    /**
-     * Findings a passing check resolved.
-     */
-    public var findingsResolved: UInt32
-    /**
-     * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
-     */
-    public var warnings: [String]
-    /**
-     * How long it took.
-     */
-    public var durationMs: UInt32?
-    /**
-     * `ok`, `partial`, `failed`.
-     */
-    public var status: String
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * `schedule` or `manual`.
-         */trigger: String, 
-        /**
-         * When it started.
-         */startedAt: String?, 
-        /**
-         * How many checks it evaluated.
-         */checksEvaluated: UInt32, 
-        /**
-         * Findings it filed new.
-         */findingsNew: UInt32, 
-        /**
-         * Findings a passing check resolved.
-         */findingsResolved: UInt32, 
-        /**
-         * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
-         */warnings: [String], 
-        /**
-         * How long it took.
-         */durationMs: UInt32?, 
-        /**
-         * `ok`, `partial`, `failed`.
-         */status: String) {
-        self.id = id
-        self.trigger = trigger
-        self.startedAt = startedAt
-        self.checksEvaluated = checksEvaluated
-        self.findingsNew = findingsNew
-        self.findingsResolved = findingsResolved
-        self.warnings = warnings
-        self.durationMs = durationMs
-        self.status = status
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelSweepRun: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelSweepRun: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelSweepRun {
-        return
-            try SentinelSweepRun(
-                id: FfiConverterString.read(from: &buf), 
-                trigger: FfiConverterString.read(from: &buf), 
-                startedAt: FfiConverterOptionString.read(from: &buf), 
-                checksEvaluated: FfiConverterUInt32.read(from: &buf), 
-                findingsNew: FfiConverterUInt32.read(from: &buf), 
-                findingsResolved: FfiConverterUInt32.read(from: &buf), 
-                warnings: FfiConverterSequenceString.read(from: &buf), 
-                durationMs: FfiConverterOptionUInt32.read(from: &buf), 
-                status: FfiConverterString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelSweepRun, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.trigger, into: &buf)
-        FfiConverterOptionString.write(value.startedAt, into: &buf)
-        FfiConverterUInt32.write(value.checksEvaluated, into: &buf)
-        FfiConverterUInt32.write(value.findingsNew, into: &buf)
-        FfiConverterUInt32.write(value.findingsResolved, into: &buf)
-        FfiConverterSequenceString.write(value.warnings, into: &buf)
-        FfiConverterOptionUInt32.write(value.durationMs, into: &buf)
-        FfiConverterString.write(value.status, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelSweepRun_lift(_ buf: RustBuffer) throws -> SentinelSweepRun {
-    return try FfiConverterTypeSentinelSweepRun.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelSweepRun_lower(_ value: SentinelSweepRun) -> RustBuffer {
-    return FfiConverterTypeSentinelSweepRun.lower(value)
-}
-
-
-/**
- * A member of the organization's team.
- */
-public struct SentinelTeamMember: Equatable, Hashable {
-    /**
-     * Their account.
-     */
-    public var userId: String
-    /**
-     * Their email.
-     */
-    public var email: String
-    /**
-     * `owner`, `admin`, `member`.
-     */
-    public var role: String
-    /**
-     * When they joined.
-     */
-    public var joinedAt: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Their account.
-         */userId: String, 
-        /**
-         * Their email.
-         */email: String, 
-        /**
-         * `owner`, `admin`, `member`.
-         */role: String, 
-        /**
-         * When they joined.
-         */joinedAt: String?) {
-        self.userId = userId
-        self.email = email
-        self.role = role
-        self.joinedAt = joinedAt
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelTeamMember: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelTeamMember: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelTeamMember {
-        return
-            try SentinelTeamMember(
-                userId: FfiConverterString.read(from: &buf), 
-                email: FfiConverterString.read(from: &buf), 
-                role: FfiConverterString.read(from: &buf), 
-                joinedAt: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelTeamMember, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.userId, into: &buf)
-        FfiConverterString.write(value.email, into: &buf)
-        FfiConverterString.write(value.role, into: &buf)
-        FfiConverterOptionString.write(value.joinedAt, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelTeamMember_lift(_ buf: RustBuffer) throws -> SentinelTeamMember {
-    return try FfiConverterTypeSentinelTeamMember.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelTeamMember_lower(_ value: SentinelTeamMember) -> RustBuffer {
-    return FfiConverterTypeSentinelTeamMember.lower(value)
-}
-
-
-/**
- * A verification challenge (`sentinel_verifications`), read only.
- */
-public struct SentinelVerification: Equatable, Hashable {
-    /**
-     * Its id.
-     */
-    public var id: String
-    /**
-     * The asset it proves.
-     */
-    public var assetId: String
-    /**
-     * `dns_txt` or `file_challenge`.
-     */
-    public var method: String
-    /**
-     * The token to publish.
-     */
-    public var token: String
-    /**
-     * When it was minted.
-     */
-    public var issuedAt: String?
-    /**
-     * When it lapses.
-     */
-    public var expiresAt: String?
-    /**
-     * When the server found it, if it did.
-     */
-    public var verifiedAt: String?
-    /**
-     * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
-     */
-    public var lastResult: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id.
-         */id: String, 
-        /**
-         * The asset it proves.
-         */assetId: String, 
-        /**
-         * `dns_txt` or `file_challenge`.
-         */method: String, 
-        /**
-         * The token to publish.
-         */token: String, 
-        /**
-         * When it was minted.
-         */issuedAt: String?, 
-        /**
-         * When it lapses.
-         */expiresAt: String?, 
-        /**
-         * When the server found it, if it did.
-         */verifiedAt: String?, 
-        /**
-         * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
-         */lastResult: String?) {
-        self.id = id
-        self.assetId = assetId
-        self.method = method
-        self.token = token
-        self.issuedAt = issuedAt
-        self.expiresAt = expiresAt
-        self.verifiedAt = verifiedAt
-        self.lastResult = lastResult
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelVerification: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelVerification: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVerification {
-        return
-            try SentinelVerification(
-                id: FfiConverterString.read(from: &buf), 
-                assetId: FfiConverterString.read(from: &buf), 
-                method: FfiConverterString.read(from: &buf), 
-                token: FfiConverterString.read(from: &buf), 
-                issuedAt: FfiConverterOptionString.read(from: &buf), 
-                expiresAt: FfiConverterOptionString.read(from: &buf), 
-                verifiedAt: FfiConverterOptionString.read(from: &buf), 
-                lastResult: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelVerification, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.assetId, into: &buf)
-        FfiConverterString.write(value.method, into: &buf)
-        FfiConverterString.write(value.token, into: &buf)
-        FfiConverterOptionString.write(value.issuedAt, into: &buf)
-        FfiConverterOptionString.write(value.expiresAt, into: &buf)
-        FfiConverterOptionString.write(value.verifiedAt, into: &buf)
-        FfiConverterOptionString.write(value.lastResult, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelVerification_lift(_ buf: RustBuffer) throws -> SentinelVerification {
-    return try FfiConverterTypeSentinelVerification.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelVerification_lower(_ value: SentinelVerification) -> RustBuffer {
-    return FfiConverterTypeSentinelVerification.lower(value)
-}
-
-
-/**
- * What a verification check found.
- */
-public struct SentinelVerifyOutcome: Equatable, Hashable {
-    /**
-     * Whether the asset is now verified.
-     */
-    public var verified: Bool
-    /**
-     * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
-     */
-    public var result: String?
-    /**
-     * The addresses proven by a file challenge.
-     */
-    public var provenAddresses: [String]
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Whether the asset is now verified.
-         */verified: Bool, 
-        /**
-         * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
-         */result: String?, 
-        /**
-         * The addresses proven by a file challenge.
-         */provenAddresses: [String]) {
-        self.verified = verified
-        self.result = result
-        self.provenAddresses = provenAddresses
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelVerifyOutcome: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelVerifyOutcome: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVerifyOutcome {
-        return
-            try SentinelVerifyOutcome(
-                verified: FfiConverterBool.read(from: &buf), 
-                result: FfiConverterOptionString.read(from: &buf), 
-                provenAddresses: FfiConverterSequenceString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelVerifyOutcome, into buf: inout [UInt8]) {
-        FfiConverterBool.write(value.verified, into: &buf)
-        FfiConverterOptionString.write(value.result, into: &buf)
-        FfiConverterSequenceString.write(value.provenAddresses, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelVerifyOutcome_lift(_ buf: RustBuffer) throws -> SentinelVerifyOutcome {
-    return try FfiConverterTypeSentinelVerifyOutcome.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelVerifyOutcome_lower(_ value: SentinelVerifyOutcome) -> RustBuffer {
-    return FfiConverterTypeSentinelVerifyOutcome.lower(value)
-}
-
-
-/**
- * A watch item (`sentinel_watch`).
- */
-public struct SentinelWatchItem: Equatable, Hashable {
-    /**
-     * Its id (empty for a new one).
-     */
-    public var id: String
-    /**
-     * `product`, `vendor`, `keyword`, `domain_lookalike`.
-     */
-    public var kind: String
-    /**
-     * What is watched.
-     */
-    public var value: String
-    /**
-     * The least severity that files.
-     */
-    public var minSeverity: String
-    /**
-     * Changed here and not yet accepted by the server.
-     */
-    public var pendingSync: Bool
-    /**
-     * The server's refusal code, if any.
-     */
-    public var syncError: String?
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Its id (empty for a new one).
-         */id: String, 
-        /**
-         * `product`, `vendor`, `keyword`, `domain_lookalike`.
-         */kind: String, 
-        /**
-         * What is watched.
-         */value: String, 
-        /**
-         * The least severity that files.
-         */minSeverity: String, 
-        /**
-         * Changed here and not yet accepted by the server.
-         */pendingSync: Bool, 
-        /**
-         * The server's refusal code, if any.
-         */syncError: String?) {
-        self.id = id
-        self.kind = kind
-        self.value = value
-        self.minSeverity = minSeverity
-        self.pendingSync = pendingSync
-        self.syncError = syncError
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelWatchItem: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelWatchItem: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelWatchItem {
-        return
-            try SentinelWatchItem(
-                id: FfiConverterString.read(from: &buf), 
-                kind: FfiConverterString.read(from: &buf), 
-                value: FfiConverterString.read(from: &buf), 
-                minSeverity: FfiConverterString.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf), 
-                syncError: FfiConverterOptionString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelWatchItem, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.id, into: &buf)
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterString.write(value.value, into: &buf)
-        FfiConverterString.write(value.minSeverity, into: &buf)
-        FfiConverterBool.write(value.pendingSync, into: &buf)
-        FfiConverterOptionString.write(value.syncError, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelWatchItem_lift(_ buf: RustBuffer) throws -> SentinelWatchItem {
-    return try FfiConverterTypeSentinelWatchItem.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelWatchItem_lower(_ value: SentinelWatchItem) -> RustBuffer {
-    return FfiConverterTypeSentinelWatchItem.lower(value)
-}
-
-
-/**
- * What Watch shows, from the stored rows only.
- */
-public struct SentinelWatchSummary: Equatable, Hashable {
-    /**
-     * The latest posture mark, if the sweep has written one.
-     */
-    public var mark: SentinelPostureMark?
-    /**
-     * The mark before it, for the change.
-     */
-    public var previousScore: UInt32?
-    /**
-     * Open findings (new, acknowledged, reopened) by severity, worst first.
-     */
-    public var openBySeverity: [UInt32]
-    /**
-     * Findings first seen in the last 24 hours.
-     */
-    public var newToday: UInt32
-    /**
-     * Findings reopened and still open.
-     */
-    public var reopened: UInt32
-    /**
-     * Findings a passing check resolved in the last 24 hours.
-     */
-    public var resolvedToday: UInt32
-    /**
-     * Attestations within 14 days of their end.
-     */
-    public var attestationsExpiring: UInt32
-    /**
-     * Risk-accepts within 14 days of their end.
-     */
-    public var riskAcceptsExpiring: UInt32
-    /**
-     * Items waiting in the review queue.
-     */
-    public var pendingSuggestions: UInt32
-    /**
-     * Assets registered and not yet verified.
-     */
-    public var unverifiedAssets: UInt32
-    /**
-     * When the last sweep ran.
-     */
-    public var lastRunAt: String?
-    /**
-     * No sweep in 26 hours (or none yet): the heartbeat is late.
-     */
-    public var heartbeatLate: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The latest posture mark, if the sweep has written one.
-         */mark: SentinelPostureMark?, 
-        /**
-         * The mark before it, for the change.
-         */previousScore: UInt32?, 
-        /**
-         * Open findings (new, acknowledged, reopened) by severity, worst first.
-         */openBySeverity: [UInt32], 
-        /**
-         * Findings first seen in the last 24 hours.
-         */newToday: UInt32, 
-        /**
-         * Findings reopened and still open.
-         */reopened: UInt32, 
-        /**
-         * Findings a passing check resolved in the last 24 hours.
-         */resolvedToday: UInt32, 
-        /**
-         * Attestations within 14 days of their end.
-         */attestationsExpiring: UInt32, 
-        /**
-         * Risk-accepts within 14 days of their end.
-         */riskAcceptsExpiring: UInt32, 
-        /**
-         * Items waiting in the review queue.
-         */pendingSuggestions: UInt32, 
-        /**
-         * Assets registered and not yet verified.
-         */unverifiedAssets: UInt32, 
-        /**
-         * When the last sweep ran.
-         */lastRunAt: String?, 
-        /**
-         * No sweep in 26 hours (or none yet): the heartbeat is late.
-         */heartbeatLate: Bool) {
-        self.mark = mark
-        self.previousScore = previousScore
-        self.openBySeverity = openBySeverity
-        self.newToday = newToday
-        self.reopened = reopened
-        self.resolvedToday = resolvedToday
-        self.attestationsExpiring = attestationsExpiring
-        self.riskAcceptsExpiring = riskAcceptsExpiring
-        self.pendingSuggestions = pendingSuggestions
-        self.unverifiedAssets = unverifiedAssets
-        self.lastRunAt = lastRunAt
-        self.heartbeatLate = heartbeatLate
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension SentinelWatchSummary: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelWatchSummary {
-        return
-            try SentinelWatchSummary(
-                mark: FfiConverterOptionTypeSentinelPostureMark.read(from: &buf), 
-                previousScore: FfiConverterOptionUInt32.read(from: &buf), 
-                openBySeverity: FfiConverterSequenceUInt32.read(from: &buf), 
-                newToday: FfiConverterUInt32.read(from: &buf), 
-                reopened: FfiConverterUInt32.read(from: &buf), 
-                resolvedToday: FfiConverterUInt32.read(from: &buf), 
-                attestationsExpiring: FfiConverterUInt32.read(from: &buf), 
-                riskAcceptsExpiring: FfiConverterUInt32.read(from: &buf), 
-                pendingSuggestions: FfiConverterUInt32.read(from: &buf), 
-                unverifiedAssets: FfiConverterUInt32.read(from: &buf), 
-                lastRunAt: FfiConverterOptionString.read(from: &buf), 
-                heartbeatLate: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: SentinelWatchSummary, into buf: inout [UInt8]) {
-        FfiConverterOptionTypeSentinelPostureMark.write(value.mark, into: &buf)
-        FfiConverterOptionUInt32.write(value.previousScore, into: &buf)
-        FfiConverterSequenceUInt32.write(value.openBySeverity, into: &buf)
-        FfiConverterUInt32.write(value.newToday, into: &buf)
-        FfiConverterUInt32.write(value.reopened, into: &buf)
-        FfiConverterUInt32.write(value.resolvedToday, into: &buf)
-        FfiConverterUInt32.write(value.attestationsExpiring, into: &buf)
-        FfiConverterUInt32.write(value.riskAcceptsExpiring, into: &buf)
-        FfiConverterUInt32.write(value.pendingSuggestions, into: &buf)
-        FfiConverterUInt32.write(value.unverifiedAssets, into: &buf)
-        FfiConverterOptionString.write(value.lastRunAt, into: &buf)
-        FfiConverterBool.write(value.heartbeatLate, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelWatchSummary_lift(_ buf: RustBuffer) throws -> SentinelWatchSummary {
-    return try FfiConverterTypeSentinelWatchSummary.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeSentinelWatchSummary_lower(_ value: SentinelWatchSummary) -> RustBuffer {
-    return FfiConverterTypeSentinelWatchSummary.lower(value)
-}
-
-
-/**
  * What the app reports when a call starts, for the call's language
  * (a voice is an id such as `june@1`; empty means none).
  */
@@ -41011,9 +44204,9 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidPress(code: String
     )
     /**
-     * A Sentinel change its rules refuse; `code` names the rule.
+     * An Ops change its rules refuse; `code` names the rule.
      */
-    case InvalidSentinel(code: String
+    case InvalidOps(code: String
     )
     /**
      * The key did not open the database.
@@ -41101,7 +44294,7 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 15: return .InvalidPress(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 16: return .InvalidSentinel(
+        case 16: return .InvalidOps(
             code: try FfiConverterString.read(from: &buf)
             )
         case 17: return .StoreLocked
@@ -41195,7 +44388,7 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidSentinel(code):
+        case let .InvalidOps(code):
             writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
@@ -42353,6 +45546,30 @@ fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeOpsMembership: FfiConverterRustBuffer {
+    typealias SwiftType = OpsMembership?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeOpsMembership.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeOpsMembership.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeOwnModel: FfiConverterRustBuffer {
     typealias SwiftType = OwnModel?
 
@@ -42465,54 +45682,6 @@ fileprivate struct FfiConverterOptionTypePressPaigeAction: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePressPaigeAction.read(from: &buf)
-        default: throw UniffiInternalError.unexpectedOptionalTag
-        }
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterOptionTypeSentinelMembership: FfiConverterRustBuffer {
-    typealias SwiftType = SentinelMembership?
-
-    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
-        guard let value = value else {
-            writeInt(&buf, Int8(0))
-            return
-        }
-        writeInt(&buf, Int8(1))
-        FfiConverterTypeSentinelMembership.write(value, into: &buf)
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
-        switch try readInt(&buf) as Int8 {
-        case 0: return nil
-        case 1: return try FfiConverterTypeSentinelMembership.read(from: &buf)
-        default: throw UniffiInternalError.unexpectedOptionalTag
-        }
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterOptionTypeSentinelPostureMark: FfiConverterRustBuffer {
-    typealias SwiftType = SentinelPostureMark?
-
-    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
-        guard let value = value else {
-            writeInt(&buf, Int8(0))
-            return
-        }
-        writeInt(&buf, Int8(1))
-        FfiConverterTypeSentinelPostureMark.write(value, into: &buf)
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
-        switch try readInt(&buf) as Int8 {
-        case 0: return nil
-        case 1: return try FfiConverterTypeSentinelPostureMark.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -45469,6 +48638,1031 @@ fileprivate struct FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOpsAccount: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsAccount]
+
+    public static func write(_ value: [OpsAccount], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsAccount.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsAccount] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsAccount]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsAccount.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsAccountBalance: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsAccountBalance]
+
+    public static func write(_ value: [OpsAccountBalance], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsAccountBalance.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsAccountBalance] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsAccountBalance]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsAccountBalance.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsActivity: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsActivity]
+
+    public static func write(_ value: [OpsActivity], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsActivity.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsActivity] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsActivity]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsActivity.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsApproval: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsApproval]
+
+    public static func write(_ value: [OpsApproval], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsApproval.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsApproval] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsApproval]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsApproval.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsAuditEvent: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsAuditEvent]
+
+    public static func write(_ value: [OpsAuditEvent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsAuditEvent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsAuditEvent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsAuditEvent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsAuditEvent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsCapitalCall: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsCapitalCall]
+
+    public static func write(_ value: [OpsCapitalCall], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsCapitalCall.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsCapitalCall] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsCapitalCall]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsCapitalCall.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsCommitment: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsCommitment]
+
+    public static func write(_ value: [OpsCommitment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsCommitment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsCommitment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsCommitment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsCommitment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsCommsDraft: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsCommsDraft]
+
+    public static func write(_ value: [OpsCommsDraft], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsCommsDraft.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsCommsDraft] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsCommsDraft]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsCommsDraft.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsCommsLog: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsCommsLog]
+
+    public static func write(_ value: [OpsCommsLog], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsCommsLog.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsCommsLog] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsCommsLog]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsCommsLog.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsCompany: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsCompany]
+
+    public static func write(_ value: [OpsCompany], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsCompany.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsCompany] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsCompany]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsCompany.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsContact: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsContact]
+
+    public static func write(_ value: [OpsContact], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsContact.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsContact] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsContact]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsContact.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsDeal: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsDeal]
+
+    public static func write(_ value: [OpsDeal], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsDeal.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsDeal] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsDeal]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsDeal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsDocument: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsDocument]
+
+    public static func write(_ value: [OpsDocument], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsDocument.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsDocument] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsDocument]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsDocument.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsDocumentLink: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsDocumentLink]
+
+    public static func write(_ value: [OpsDocumentLink], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsDocumentLink.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsDocumentLink] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsDocumentLink]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsDocumentLink.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsDocumentVersion: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsDocumentVersion]
+
+    public static func write(_ value: [OpsDocumentVersion], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsDocumentVersion.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsDocumentVersion] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsDocumentVersion]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsDocumentVersion.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsEntity: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsEntity]
+
+    public static func write(_ value: [OpsEntity], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsEntity.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsEntity] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsEntity]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsEntity.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsExportFile: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsExportFile]
+
+    public static func write(_ value: [OpsExportFile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsExportFile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsExportFile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsExportFile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsExportFile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsFiling: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsFiling]
+
+    public static func write(_ value: [OpsFiling], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsFiling.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsFiling] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsFiling]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsFiling.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsFinanceDecision: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsFinanceDecision]
+
+    public static func write(_ value: [OpsFinanceDecision], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsFinanceDecision.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsFinanceDecision] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsFinanceDecision]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsFinanceDecision.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsGovDecision: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsGovDecision]
+
+    public static func write(_ value: [OpsGovDecision], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsGovDecision.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsGovDecision] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsGovDecision]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsGovDecision.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsGovRecord: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsGovRecord]
+
+    public static func write(_ value: [OpsGovRecord], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsGovRecord.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsGovRecord] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsGovRecord]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsGovRecord.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmProposal]
+
+    public static func write(_ value: [OpsHelmProposal], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmProposal.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmProposal] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmProposal]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHolding: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHolding]
+
+    public static func write(_ value: [OpsHolding], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHolding.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHolding] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHolding]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHolding.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsInvitation: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsInvitation]
+
+    public static func write(_ value: [OpsInvitation], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsInvitation.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsInvitation] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsInvitation]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsInvitation.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsKnowledgeEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsKnowledgeEntry]
+
+    public static func write(_ value: [OpsKnowledgeEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsKnowledgeEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsKnowledgeEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsKnowledgeEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsKnowledgeEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsMembership: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsMembership]
+
+    public static func write(_ value: [OpsMembership], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsMembership.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsMembership] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsMembership]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsMembership.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsMovement: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsMovement]
+
+    public static func write(_ value: [OpsMovement], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsMovement.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsMovement] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsMovement]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsMovement.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsNotification: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsNotification]
+
+    public static func write(_ value: [OpsNotification], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsNotification.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsNotification] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsNotification]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsNotification.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsOfficer: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsOfficer]
+
+    public static func write(_ value: [OpsOfficer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsOfficer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsOfficer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsOfficer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsOfficer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsOpportunity: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsOpportunity]
+
+    public static func write(_ value: [OpsOpportunity], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsOpportunity.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsOpportunity] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsOpportunity]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsOpportunity.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsParty: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsParty]
+
+    public static func write(_ value: [OpsParty], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsParty.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsParty] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsParty]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsParty.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsPlan: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsPlan]
+
+    public static func write(_ value: [OpsPlan], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsPlan.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsPlan] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsPlan]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsPlan.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsPlanStep: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsPlanStep]
+
+    public static func write(_ value: [OpsPlanStep], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsPlanStep.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsPlanStep] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsPlanStep]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsPlanStep.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsRecentItem: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsRecentItem]
+
+    public static func write(_ value: [OpsRecentItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsRecentItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsRecentItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsRecentItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsRecentItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsRecordKind: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsRecordKind]
+
+    public static func write(_ value: [OpsRecordKind], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsRecordKind.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsRecordKind] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsRecordKind]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsRecordKind.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsRecordRef: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsRecordRef]
+
+    public static func write(_ value: [OpsRecordRef], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsRecordRef.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsRecordRef] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsRecordRef]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsRecordRef.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsShareholder: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsShareholder]
+
+    public static func write(_ value: [OpsShareholder], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsShareholder.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsShareholder] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsShareholder]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsShareholder.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsTask: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsTask]
+
+    public static func write(_ value: [OpsTask], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsTask.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsTask] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsTask]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsTask.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsTeamMember: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsTeamMember]
+
+    public static func write(_ value: [OpsTeamMember], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsTeamMember.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsTeamMember] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsTeamMember]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsTeamMember.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsWorkflow: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsWorkflow]
+
+    public static func write(_ value: [OpsWorkflow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsWorkflow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsWorkflow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsWorkflow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsWorkflow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsWorkflowRun: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsWorkflowRun]
+
+    public static func write(_ value: [OpsWorkflowRun], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsWorkflowRun.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsWorkflowRun] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsWorkflowRun]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsWorkflowRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer {
     typealias SwiftType = [OvernightItem]
 
@@ -46444,506 +50638,6 @@ fileprivate struct FfiConverterSequenceTypeScenario: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeSentinelAddressProof: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelAddressProof]
-
-    public static func write(_ value: [SentinelAddressProof], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelAddressProof.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAddressProof] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelAddressProof]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelAddressProof.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelAsset: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelAsset]
-
-    public static func write(_ value: [SentinelAsset], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelAsset.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAsset] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelAsset]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelAsset.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelAttestation: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelAttestation]
-
-    public static func write(_ value: [SentinelAttestation], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelAttestation.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAttestation] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelAttestation]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelAttestation.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelCheck: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelCheck]
-
-    public static func write(_ value: [SentinelCheck], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelCheck.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelCheck] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelCheck]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelCheck.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelControl: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelControl]
-
-    public static func write(_ value: [SentinelControl], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelControl.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelControl] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelControl]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelControl.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelFinding: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelFinding]
-
-    public static func write(_ value: [SentinelFinding], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelFinding.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelFinding] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelFinding]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelFinding.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelFindingEvent: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelFindingEvent]
-
-    public static func write(_ value: [SentinelFindingEvent], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelFindingEvent.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelFindingEvent] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelFindingEvent]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelFindingEvent.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelImport: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelImport]
-
-    public static func write(_ value: [SentinelImport], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelImport.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelImport] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelImport]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelImport.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelIntelItem: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelIntelItem]
-
-    public static func write(_ value: [SentinelIntelItem], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelIntelItem.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelIntelItem] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelIntelItem]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelIntelItem.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelInvite: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelInvite]
-
-    public static func write(_ value: [SentinelInvite], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelInvite.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelInvite] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelInvite]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelInvite.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelMembership: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelMembership]
-
-    public static func write(_ value: [SentinelMembership], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelMembership.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelMembership] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelMembership]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelMembership.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelPostureMark: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelPostureMark]
-
-    public static func write(_ value: [SentinelPostureMark], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelPostureMark.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelPostureMark] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelPostureMark]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelPostureMark.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelProbeRun: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelProbeRun]
-
-    public static func write(_ value: [SentinelProbeRun], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelProbeRun.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelProbeRun] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelProbeRun]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelProbeRun.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelRiskAccept: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelRiskAccept]
-
-    public static func write(_ value: [SentinelRiskAccept], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelRiskAccept.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelRiskAccept] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelRiskAccept]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelRiskAccept.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelStackItem: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelStackItem]
-
-    public static func write(_ value: [SentinelStackItem], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelStackItem.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelStackItem] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelStackItem]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelStackItem.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelSuggestion: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelSuggestion]
-
-    public static func write(_ value: [SentinelSuggestion], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelSuggestion.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelSuggestion] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelSuggestion]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelSuggestion.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelSweepRun: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelSweepRun]
-
-    public static func write(_ value: [SentinelSweepRun], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelSweepRun.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelSweepRun] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelSweepRun]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelSweepRun.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelTeamMember: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelTeamMember]
-
-    public static func write(_ value: [SentinelTeamMember], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelTeamMember.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelTeamMember] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelTeamMember]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelTeamMember.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelVerification: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelVerification]
-
-    public static func write(_ value: [SentinelVerification], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelVerification.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelVerification] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelVerification]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelVerification.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterSequenceTypeSentinelWatchItem: FfiConverterRustBuffer {
-    typealias SwiftType = [SentinelWatchItem]
-
-    public static func write(_ value: [SentinelWatchItem], into buf: inout [UInt8]) {
-        let len = Int32(value.count)
-        writeInt(&buf, len)
-        for item in value {
-            FfiConverterTypeSentinelWatchItem.write(item, into: &buf)
-        }
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelWatchItem] {
-        let len: Int32 = try readInt(&buf)
-        var seq = [SentinelWatchItem]()
-        seq.reserveCapacity(Int(len))
-        for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeSentinelWatchItem.read(from: &buf))
-        }
-        return seq
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
 fileprivate struct FfiConverterSequenceTypeStressLeg: FfiConverterRustBuffer {
     typealias SwiftType = [StressLeg]
 
@@ -47510,63 +51204,6 @@ public func ownModelSuggestions() -> [String]  {
     )
 })
 }
-/**
- * Whether a probe may contact this address (public unicast only).
- */
-public func sentinelAddressPublic(address: String) -> Bool  {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_sentinel_address_public(
-        FfiConverterString.lower(address),uniffiCallStatus
-    )
-})
-}
-/**
- * An asset's identifier in the canonical form the server keeps (ADR-0024).
- */
-public func sentinelCanonicalIdentifier(kind: String, input: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_sentinel_canonical_identifier(
-        FfiConverterString.lower(kind),
-        FfiConverterString.lower(input),uniffiCallStatus
-    )
-})
-}
-/**
- * A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
- */
-public func sentinelCheckTier(kind: String) -> UInt32  {
-    return try!  FfiConverterUInt32.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_sentinel_check_tier(
-        FfiConverterString.lower(kind),uniffiCallStatus
-    )
-})
-}
-/**
- * The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
- */
-public func sentinelPostureBand(score: UInt32) -> String  {
-    return try!  FfiConverterString.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_sentinel_posture_band(
-        FfiConverterUInt32.lower(score),uniffiCallStatus
-    )
-})
-}
-/**
- * Whether a person may move a finding from `from` to `to`.
- */
-public func sentinelTriageAllowed(from: String, to: String) -> Bool  {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_sentinel_triage_allowed(
-        FfiConverterString.lower(from),
-        FfiConverterString.lower(to),uniffiCallStatus
-    )
-})
-}
 public func thinkSource(signal: CrisisSignal, deviceOk: Bool, online: Bool) -> ThinkSource  {
     return try!  FfiConverterTypeThinkSource_lift(try! rustCall() {
         uniffiCallStatus in
@@ -47776,21 +51413,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_own_model_suggestions() != 46482) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_func_sentinel_address_public() != 47426) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_func_sentinel_canonical_identifier() != 15510) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_func_sentinel_check_tier() != 50288) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_func_sentinel_posture_band() != 21861) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_func_sentinel_triage_allowed() != 31379) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_think_source() != 3643) {
@@ -48438,6 +52060,306 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() != 13149) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance() != 63534) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balances() != 58659) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts() != 52995) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activate_plan() != 63694) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_active_membership() != 1301) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities() != 64169) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() != 19470) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() != 42150) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events() != 51866) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls() != 45039) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments() != 6867) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_drafts() != 13591) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log() != 57371) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() != 23333) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies() != 3807) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_contacts() != 46546) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_create_organization() != 14467) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_deals() != 29861) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval() != 27064) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() != 58848) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_duplicates() != 50567) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_links() != 42773) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_versions() != 4450) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents() != 49829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents_for() != 21678) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_door() != 62433) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities() != 43450) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export() != 25467) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export_csv() != 59764) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings() != 53795) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_finance_decisions() != 18901) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_decisions() != 551) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records() != 25080) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals() != 25006) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings() != 58587) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home() != 47158) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitation_mailto() != 33628) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations() != 59358) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() != 4205) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge() != 18421) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_leave_organization() != 29920) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_filing_filed() != 31892) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_knowledge_reviewed() != 4990) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_notification_read() != 11034) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_memberships() != 1888) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_merge_contact() != 30355) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_move_plan_step() != 20091) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_movements() != 59854) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_my_member_id() != 63752) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_notifications() != 21679) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_officers() != 39497) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_opportunities() != 30368) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_parties() != 5179) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plan_steps() != 60487) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plans() != 28238) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent() != 6927) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_kinds() != 1774) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_title() != 63752) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_records_of() != 742) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member() != 23788) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_request_approval() != 37228) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_account() != 34969) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_activity() != 65363) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_capital_call() != 30264) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_commitment() != 36054) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_draft() != 12197) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_log() != 45426) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_company() != 13920) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_contact() != 11711) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_deal() != 24425) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document() != 20142) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document_link() != 51688) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity() != 30856) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() != 21101) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision() != 13818) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_decision() != 32937) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_record() != 23292) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_holding() != 54910) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_knowledge() != 9540) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_movement() != 64644) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_officer() != 8919) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_opportunity() != 61352) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_party() != 10197) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan() != 6556) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan_step() != 28817) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_shareholder() != 50675) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_task() != 10078) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() != 19621) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name() != 31950) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role() != 15784) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_task_status() != 16730) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders() != 19305) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_start_workflow() != 1409) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks() != 47385) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team() != 51327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_unfile_filing() != 52737) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_update_organization() != 59983) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation() != 35269) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflow_runs() != 48890) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflows() != 33282) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() != 45544) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -48780,174 +52702,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() != 52527) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_risk() != 60039) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_suggestion() != 7495) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_active_membership() != 54240) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs() != 14458) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset() != 54843) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control() != 30099) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_asset() != 25459) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assets() != 20633) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_attestations() != 43044) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_cancel_deletion() != 22707) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_targets() != 2326) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_verification() != 33836) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_checks() != 45687) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_controls() != 36023) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_create_organization() != 10237) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_asset() != 26633) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_attestation() != 33722) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_check() != 54250) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_watch_item() != 19976) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_dismiss_suggestion() != 56734) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_door() != 36071) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_export_json() != 25963) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding() != 395) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding_events() != 38830) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_findings() != 32694) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_gate() != 50784) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_import_report() != 3815) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_imports() != 29770) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_intel() != 46616) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invite() != 15150) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invites() != 32734) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_leave_organization() != 6695) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memberships() != 7055) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_posture_marks() != 28289) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_probe_runs() != 64617) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_remove_member() != 41800) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_request_deletion() != 49538) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_revoke_risk_accept() != 49537) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_risk_accepts() != 22513) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_run_checks() != 16244) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_asset() != 49610) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_attestation() != 15062) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_check() != 36079) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item() != 60790) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role() != 14615) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_scan_ceiling() != 6770) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_start_verification() != 33357) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_suggestions() != 45320) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_sweep_runs() != 38500) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_team() != 21966) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage() != 18668) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage_queue() != 15389) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_verifications() != 50745) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_items() != 37475) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_summary() != 45321) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_withdraw_invite() != 238) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() != 51600) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -48999,6 +52753,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() != 9974) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization() != 27266) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() != 21218) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -49018,9 +52775,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization() != 29110) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() != 21537) {
@@ -49293,10 +53047,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() != 16377) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() != 49207) {
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops() != 24954) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel() != 64879) {
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() != 49207) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() != 47124) {

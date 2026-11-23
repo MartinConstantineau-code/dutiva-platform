@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'ui.dart';
+import 'vigil.dart';
 import 'workspace.dart';
 
 final _emptyParams = SentinelCheckParams(
@@ -87,6 +88,7 @@ class _EstateScreenState extends State<EstateScreen> {
           if (_archived || a.archivedAt == null) a,
       ];
       return SentinelPage(
+        actions: [VigilButton(workspace: widget.workspace)],
         title: context.t(SentinelCommon.estate),
         children: [
           Quiet(context.t(SentinelEstate.intro)),

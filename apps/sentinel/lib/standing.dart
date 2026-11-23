@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'ui.dart';
+import 'vigil.dart';
 import 'workspace.dart';
 
 class StandingScreen extends StatefulWidget {
@@ -50,6 +51,7 @@ class _StandingScreenState extends State<StandingScreen> {
     final marks = w.marks.take(30).toList().reversed.toList();
     final latest = w.marks.firstOrNull;
     return SentinelPage(
+      actions: [VigilButton(workspace: w)],
       title: context.t(SentinelCommon.standing),
       children: [
         Quiet(context.t(SentinelStanding.intro)),

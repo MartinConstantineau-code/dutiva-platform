@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
 import 'ui.dart';
+import 'vigil.dart';
 import 'workspace.dart';
 
 class IntelScreen extends StatelessWidget {
@@ -32,6 +33,7 @@ class IntelScreen extends StatelessWidget {
           if (i.matchedAssetIds.isEmpty) i,
       ];
       return SentinelPage(
+        actions: [VigilButton(workspace: workspace)],
         title: context.t(SentinelCommon.intel),
         children: [
           Quiet(context.t(SentinelFindings.intelIntro)),

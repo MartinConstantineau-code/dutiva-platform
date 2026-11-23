@@ -15,6 +15,9 @@ dependencies:
     path: ../../packages/dutiva_access
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
+  # The models on this device for Vigil's `device` (ADR-0018).
+  dutiva_device_ai:
+    path: ../../packages/dutiva_device_ai
   dutiva_design:
     path: ../../packages/dutiva_design
   dutiva_l10n:

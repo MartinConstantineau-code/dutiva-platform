@@ -25,10 +25,12 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         SentinelFinding,
         SentinelFindingEvent,
         SentinelGate,
+        SentinelChatLine,
         SentinelImport,
         SentinelIntelItem,
         SentinelInvite,
         SentinelMembership,
+        SentinelOwnModel,
         SentinelPostureMark,
         SentinelProbeRun,
         SentinelRiskAccept,
@@ -38,6 +40,10 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         SentinelSweepRun,
         SentinelTeamMember,
         SentinelVerification,
+        SentinelVigilMessage,
+        SentinelVigilReply,
+        SentinelVigilThread,
+        SentinelVigilTurn,
         SentinelVerifyOutcome,
         SentinelWatchItem,
         SentinelWatchSummary,
@@ -120,6 +126,20 @@ abstract interface class CorePort {
   Future<void> requestDeletion(String typedName);
   Future<void> cancelDeletion();
   Future<String> exportJson();
+
+  // Vigil (ADR-0018, ADR-0024 decision 5): the core builds every turn.
+  Future<String> vigilBrain();
+  Future<void> setVigilBrain(String brain);
+  Future<SentinelOwnModel?> vigilOwnModel();
+  Future<void> setVigilOwnModel(String url, String model, String? key);
+  Future<void> clearVigilOwnModel();
+  Future<List<String>> vigilOwnProbe(String url, String? key);
+  Future<List<SentinelVigilThread>> vigilThreads();
+  Future<List<SentinelVigilMessage>> vigilMessages(String threadId);
+  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang);
+  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang);
+  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply);
+  Future<void> forgetVigilThread(String threadId);
 }
 
 class BridgeCore implements CorePort {
@@ -272,4 +292,36 @@ class BridgeCore implements CorePort {
   Future<void> cancelDeletion() => _core.sentinelCancelDeletion();
   @override
   Future<String> exportJson() => _core.sentinelExportJson();
+
+  @override
+  Future<String> vigilBrain() => _core.sentinelVigilBrain();
+  @override
+  Future<void> setVigilBrain(String brain) => _core.setSentinelVigilBrain(brain: brain);
+  @override
+  Future<SentinelOwnModel?> vigilOwnModel() => _core.sentinelVigilOwnModel();
+  @override
+  Future<void> setVigilOwnModel(String url, String model, String? key) =>
+      _core.setSentinelVigilOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearVigilOwnModel() => _core.clearSentinelVigilOwnModel();
+  @override
+  Future<List<String>> vigilOwnProbe(String url, String? key) =>
+      _core.sentinelVigilOwnProbe(url: url, key: key);
+  @override
+  Future<List<SentinelVigilThread>> vigilThreads() => _core.sentinelVigilThreads();
+  @override
+  Future<List<SentinelVigilMessage>> vigilMessages(String threadId) =>
+      _core.sentinelVigilMessages(threadId: threadId);
+  @override
+  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang) =>
+      _core.sentinelVigilSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang) =>
+      _core.sentinelVigilLocalTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply) =>
+      _core.sentinelVigilLocalAnswer(threadId: threadId, text: text, reply: reply);
+  @override
+  Future<void> forgetVigilThread(String threadId) =>
+      _core.forgetSentinelVigilThread(threadId: threadId);
 }

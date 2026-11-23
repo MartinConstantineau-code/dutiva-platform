@@ -143,6 +143,8 @@ pub mod sentinel;
 pub mod sentinel_book;
 #[cfg(all(test, feature = "sentinel_workspace"))]
 mod sentinel_tests;
+#[cfg(feature = "sentinel_workspace")]
+pub mod sentinel_vigil;
 #[cfg(feature = "sync")]
 pub mod snapshot;
 #[cfg(feature = "voice")]
