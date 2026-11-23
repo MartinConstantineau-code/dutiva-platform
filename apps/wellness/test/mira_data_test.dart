@@ -1,21 +1,25 @@
-// Mira & your data (ADR-0012): where Mira thinks (Dutiva's cloud, or a
-// model on the member's own computer) and where the words are kept
+// Mira & your data (ADR-0012, ADR-0018): where Mira thinks (one card,
+// opening the shared "Where Mira thinks" screen: Dutiva's cloud, a model
+// on this device, or the member's own) and where the words are kept
 // (synced, this device only, or a server of the member's own), over the
-// fake core. The guided path finds a model, tries it and uses it; the
-// technical fields wait under Advanced and refuse a public address; the
-// choices that lose something ask first; a connect link fills the own
-// server's fields, in the sheet and as the app's own address; Mira says
-// when her mind is the member's own and leaves photos out. Phone and
-// laptop, English and French, light and dark.
+// fake core. "Find it for me" finds a model and uses it; the technical
+// fields wait under Advanced and refuse http to a public address; a cloud
+// provider is said plainly; Gemma downloads with its size first and Mira's
+// words stream from it; the choices that lose something ask first; a
+// connect link fills the own server's fields; Mira says when her mind is
+// not Dutiva's and leaves photos out. Phone and laptop, English and
+// French, light and dark.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:dutiva_design/wellness.dart';
-import 'package:dutiva_l10n/dutiva_l10n.dart';
-import 'package:dutiva_wellness/local_model_setup.dart';
+import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/mira_data_screen.dart';
+import 'package:dutiva_wellness/mira_thinks.dart';
 import 'package:dutiva_wellness/own_server.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
@@ -24,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';
+import 'fake_device_ai.dart';
 
 const phone = Size(400, 932);
 const laptop = Size(1280, 800);
@@ -38,12 +43,13 @@ Future<(Vault, Prefs)> pumpApp(
   String language = 'en',
   OwnServer? own,
   Uri? address,
+  DeviceAi device = const NoDeviceAi(),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final prefs = Prefs(themeMode: theme, language: language, ownServer: own, write: (_, _) async {});
-  final vault = Vault(core ?? FakeCore(), now: morning);
+  final vault = Vault(core ?? FakeCore(), now: morning, device: device);
   await vault.load();
   await tester.pumpWidget(
     WellnessApp(boot: Future.value(vault), prefs: prefs, now: morning, address: address),
@@ -89,6 +95,45 @@ Future<void> reveal(WidgetTester tester, Finder finder, {Type screen = MiraDataS
   await tester.pumpAndSettle();
 }
 
+/// The app bar's back button, in either language.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+}
+
+/// The card for where Mira thinks, then the shared screen it opens.
+Future<void> openThinks(WidgetTester tester, {bool french = false}) async {
+  final card = find.byKey(const ValueKey('mind-where'));
+  await reveal(tester, card);
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+  expect(find.byType(MiraThinksScreen), findsOneWidget);
+}
+
+/// Brings [finder] into view on the shared screen.
+Future<void> revealIn(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await reveal(tester, finder, screen: WhereItThinks);
+  }
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapIn(WidgetTester tester, Finder finder) async {
+  await revealIn(tester, finder);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Types into a field on the shared screen, opening Advanced first.
+Future<void> typeIn(WidgetTester tester, String key, String text) async {
+  final f = find.byKey(ValueKey(key));
+  if (f.evaluate().isEmpty) await tapIn(tester, find.byKey(const ValueKey('own-advanced')));
+  await revealIn(tester, f);
+  await tester.enterText(f, text);
+  await tester.pumpAndSettle();
+}
+
 /// Taps a choice card on its title (its middle may hold a button).
 Future<void> choose(WidgetTester tester, String key, Msg title, {bool french = false}) async {
   final card = find.byKey(ValueKey(key));
@@ -118,7 +163,7 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  group('the guided path', () {
+  group('where Mira thinks', () {
     for (final (size, french, theme) in [
       (phone, false, ThemeMode.light),
       (phone, true, ThemeMode.dark),
@@ -126,7 +171,7 @@ void main() {
       (laptop, true, ThemeMode.light),
     ]) {
       final where = '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
-      testWidgets('Find it for me finds Ollama; choosing a model and using it switches ($where)', (
+      testWidgets('one card opens the shared screen; Find it for me finds Ollama ($where)', (
         tester,
       ) async {
         final core = FakeCore();
@@ -139,222 +184,249 @@ void main() {
         );
         await openMindScreen(tester, french: french);
         expect(find.text(m(WellnessMind.thinksTitle, french)), findsOneWidget);
-        expect(find.text(m(WellnessMind.cloudTitle, french)), findsOneWidget);
         // The cloud is on; nothing technical shows here.
+        final card = find.byKey(const ValueKey('mind-where'));
         expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('mind-cloud')),
-            matching: find.text(m(WellnessMind.chipOn, french)),
-          ),
+          find.descendant(of: card, matching: find.text(m(WellnessMind.cloudTitle, french))),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text(m(WellnessMind.chipOn, french))),
           findsOneWidget,
         );
         expect(find.byType(TextField), findsNothing);
 
-        await choose(tester, 'mind-local', WellnessMind.localTitle, french: french);
-        expect(find.byType(LocalModelSetupScreen), findsOneWidget);
+        await openThinks(tester, french: french);
+        expect(find.byType(WhereItThinks), findsOneWidget);
+        await tapIn(tester, find.byKey(const ValueKey('brain-own')));
         // Advanced starts folded: its fields aren't shown.
-        expect(find.byKey(const ValueKey('local-address')), findsNothing);
-        await tester.tap(find.byKey(const ValueKey('local-find')));
-        await tester.pumpAndSettle();
-        expect(find.text(m(WellnessMind.foundOllama, french)), findsOneWidget);
-        expect(core.probed.first, 'http://localhost:11434');
-        await reveal(
-          tester,
-          find.byKey(const ValueKey('local-model-llama3.2:3b')),
-          screen: LocalModelSetupScreen,
-        );
-        expect(find.byKey(const ValueKey('local-model-llama3.2:3b')), findsOneWidget);
-
-        await reveal(
-          tester,
-          find.byKey(const ValueKey('local-model-mistral:7b')),
-          screen: LocalModelSetupScreen,
-        );
-        await tester.tap(find.byKey(const ValueKey('local-model-mistral:7b')));
-        await tester.pumpAndSettle();
-        await reveal(
-          tester,
-          find.byKey(const ValueKey('local-try')),
-          screen: LocalModelSetupScreen,
-        );
-        // Nothing to use until a model is tried.
+        expect(find.byKey(const ValueKey('own-url')), findsNothing);
+        await tapIn(tester, find.byKey(const ValueKey('own-find')));
+        await revealIn(tester, find.byKey(const ValueKey('thinks-note')));
         expect(
-          tester.widget<FilledButton>(find.byKey(const ValueKey('local-use'))).onPressed,
-          isNull,
+          find.text(
+            french
+                ? 'llama3.2:3b trouvé à http://localhost:11434.'
+                : 'Found llama3.2:3b at http://localhost:11434.',
+          ),
+          findsOneWidget,
         );
-        await tester.tap(find.byKey(const ValueKey('local-try')));
-        await tester.pumpAndSettle();
+        expect(core.probed.first, 'http://localhost:11434/v1');
+        await tapIn(tester, find.byKey(const ValueKey('found-mistral:7b')));
+        expect(core.brain, 'dutiva'); // finding never switches
+        await tapIn(tester, find.byKey(const ValueKey('own-save')));
+        expect(core.brain, 'own');
         expect(core.keptModel?.model, 'mistral:7b');
-        expect(core.keptModel?.url, 'http://localhost:11434');
-        expect(find.text(m(WellnessMind.tried, french)), findsOneWidget);
-        expect(core.brain, 'dutiva'); // trying never switches
 
-        await tester.tap(find.byKey(const ValueKey('local-use')));
+        await goBack(tester);
         await tester.pumpAndSettle();
-        expect(core.brain, 'local');
         expect(vault.mira.local, isTrue);
         expect(vault.mira.localModelName, 'mistral:7b');
-        expect(find.byType(LocalModelSetupScreen), findsNothing);
+        expect(find.byType(MiraDataScreen), findsOneWidget);
         expect(find.text(m(WellnessMind.switchedLocal, french)), findsOneWidget);
-        await reveal(tester, find.byKey(const ValueKey('mind-local-card')));
         expect(find.text(french ? 'Modèle : mistral:7b' : 'Model: mistral:7b'), findsOneWidget);
 
         // And back to the cloud.
-        await reveal(tester, find.byKey(const ValueKey('mind-switch-back')));
-        await tester.tap(find.byKey(const ValueKey('mind-switch-back')));
-        await tester.pumpAndSettle();
+        await openThinks(tester, french: french);
+        await tapIn(tester, find.byKey(const ValueKey('brain-dutiva')));
         expect(core.brain, 'dutiva');
         expect(vault.mira.local, isFalse);
-        expect(find.byKey(const ValueKey('mind-local-card')), findsNothing);
       });
     }
 
-    testWidgets('nothing found says so kindly, with tips', (tester) async {
+    testWidgets('nothing found says so kindly', (tester) async {
       final core = FakeCore()..probeOffline = true;
       await pumpApp(tester, core: core);
       await openMindScreen(tester);
-      await choose(tester, 'mind-local', WellnessMind.localTitle);
-      await tester.tap(find.byKey(const ValueKey('local-find')));
-      await tester.pumpAndSettle();
-      expect(find.text(WellnessMind.nothingFound.en), findsOneWidget);
-      expect(find.text(WellnessMind.tipOpen.en), findsOneWidget);
-      expect(core.probed, core.localModelSuggestions());
+      await openThinks(tester);
+      await tapIn(tester, find.byKey(const ValueKey('brain-own')));
+      await tapIn(tester, find.byKey(const ValueKey('own-find')));
+      await revealIn(tester, find.byKey(const ValueKey('thinks-note')));
+      expect(find.text(WellnessThinks.noneFound.en), findsOneWidget);
+      expect(core.probed, [for (final s in core.ownModelSuggestions()) '$s/v1']);
     });
 
-    testWidgets('a server that wants a token says where to add it', (tester) async {
-      final core = FakeCore()..tokenServers = {'http://localhost:11434'};
+    testWidgets('a server that wants a key says where to add it (FR, dark)', (tester) async {
+      final core = FakeCore()..tokenServers = {'http://localhost:11434/v1'};
       await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
       await openMindScreen(tester, french: true);
-      await choose(tester, 'mind-local', WellnessMind.localTitle, french: true);
-      await tester.tap(find.byKey(const ValueKey('local-find')));
-      await tester.pumpAndSettle();
-      expect(find.text(WellnessMind.errNeedsToken.fr), findsOneWidget);
+      await openThinks(tester, french: true);
+      await tapIn(tester, find.byKey(const ValueKey('brain-own')));
+      await typeIn(tester, 'own-url', 'http://localhost:11434');
+      await tapIn(tester, find.byKey(const ValueKey('own-find')));
+      await revealIn(tester, find.byKey(const ValueKey('thinks-error')));
+      expect(find.text(WellnessThinks.errNeedsKey.fr), findsOneWidget);
     });
-  });
-
-  group('Advanced', () {
-    Future<void> openAdvanced(WidgetTester tester, {bool french = false}) async {
-      await choose(tester, 'mind-local', WellnessMind.localTitle, french: french);
-      final advanced = find.text(m(WellnessMind.advanced, french));
-      await reveal(tester, advanced, screen: LocalModelSetupScreen);
-      await tester.tap(advanced);
-      await tester.pumpAndSettle();
-    }
 
     for (final (size, french, theme) in [
       (phone, false, ThemeMode.dark),
       (laptop, true, ThemeMode.light),
     ]) {
-      testWidgets('a public address is not private (${french ? 'FR' : 'EN'}, ${theme.name})', (
-        tester,
-      ) async {
-        await pumpApp(tester, size: size, theme: theme, language: french ? 'fr' : 'en');
+      testWidgets('http to a public address is refused; https says the provider receives it '
+          '(${french ? 'FR' : 'EN'}, ${theme.name})', (tester) async {
+        final core = FakeCore();
+        await pumpApp(tester, core: core, size: size, theme: theme, language: french ? 'fr' : 'en');
         await openMindScreen(tester, french: french);
-        await openAdvanced(tester, french: french);
-        final address = find.byKey(const ValueKey('local-address'));
-        await reveal(tester, address, screen: LocalModelSetupScreen);
-        await tester.enterText(address, 'https://api.example.com');
-        await tester.pumpAndSettle();
-        expect(find.text(m(WellnessMind.errNotPrivate, french)), findsOneWidget);
+        await openThinks(tester, french: french);
+        await tapIn(tester, find.byKey(const ValueKey('brain-own')));
+        await typeIn(tester, 'own-url', 'http://api.example.com');
+        await typeIn(tester, 'own-model', 'gpt');
+        await tapIn(tester, find.byKey(const ValueKey('own-save')));
+        await revealIn(tester, find.byKey(const ValueKey('thinks-error')));
+        expect(find.text(m(WellnessThinks.errNotPrivate, french)), findsOneWidget);
+        expect(core.brain, 'dutiva');
+
+        // A provider the member chose, with their key: said plainly.
+        await typeIn(tester, 'own-url', 'https://openrouter.ai/api/v1');
+        await typeIn(tester, 'own-key', 'sk-or-test');
+        await revealIn(tester, find.byKey(const ValueKey('own-note-cloud')));
+        expect(find.text(m(WellnessThinks.cloudNote, french)), findsOneWidget);
+        await tapIn(tester, find.byKey(const ValueKey('own-save')));
+        expect(core.brain, 'own');
+        expect((core.keptModel!.hasKey, core.keptModel!.cloud), (true, true));
+        // The key field is never filled back in.
         expect(
-          tester.widget<OutlinedButton>(find.byKey(const ValueKey('local-look'))).onPressed,
-          isNull,
+          tester.widget<TextField>(find.byKey(const ValueKey('own-key'))).controller!.text,
+          isEmpty,
         );
-
-        await tester.enterText(address, 'not an address');
-        await tester.pumpAndSettle();
-        expect(find.text(m(WellnessMind.errBadAddress, french)), findsOneWidget);
-
-        // A computer at home is fine, and is asked.
-        await tester.enterText(address, 'http://192.168.1.20:1234');
-        await tester.pumpAndSettle();
-        expect(find.text(m(WellnessMind.errNotPrivate, french)), findsNothing);
-        expect(find.text(m(WellnessMind.errBadAddress, french)), findsNothing);
-        await reveal(
-          tester,
-          find.byKey(const ValueKey('local-look')),
-          screen: LocalModelSetupScreen,
-        );
-        await tester.tap(find.byKey(const ValueKey('local-look')));
-        await tester.pumpAndSettle();
-        await reveal(
-          tester,
-          find.byKey(const ValueKey('local-error')),
-          screen: LocalModelSetupScreen,
-        );
-        expect(find.text(m(WellnessMind.errOffline, french)), findsOneWidget);
       });
     }
 
-    testWidgets('the token is hidden until asked, and the web help shows only on the web', (
+    testWidgets('forgetting the model asks first, and can take the conversations too', (
       tester,
     ) async {
-      await pumpApp(tester);
+      final core = FakeCore()
+        ..keptModel = const OwnModel(
+          url: 'http://localhost:11434/v1',
+          model: 'llama3.2:3b',
+          hasKey: false,
+          cloud: false,
+        )
+        ..brain = 'own';
+      final (vault, _) = await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
       await openMindScreen(tester);
-      await openAdvanced(tester);
-      final token = find.byKey(const ValueKey('local-token'));
-      await reveal(tester, token, screen: LocalModelSetupScreen);
-      expect(
-        tester
-            .widget<EditableText>(find.descendant(of: token, matching: find.byType(EditableText)))
-            .obscureText,
-        isTrue,
-      );
-      await tester.tap(find.byKey(const ValueKey('local-token-show')));
+      await openThinks(tester);
+      await tapIn(tester, find.byKey(const ValueKey('own-forget')));
+      expect(find.text(WellnessMind.forgetTitle.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mind-forget-cancel')));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<EditableText>(find.descendant(of: token, matching: find.byType(EditableText)))
-            .obscureText,
-        isFalse,
-      );
-      expect(find.byKey(const ValueKey('local-web-origins')), findsNothing);
-      expect(find.byKey(const ValueKey('local-privacy')), findsOneWidget);
+      expect(core.clearedLocal, 0);
+      expect(core.brain, 'own');
+
+      await tapIn(tester, find.byKey(const ValueKey('own-forget')));
+      await tester.tap(find.byKey(const ValueKey('mind-forget-all')));
+      await tester.pumpAndSettle();
+      expect(core.clearedLocal, 1);
+      expect(core.forgotLocalTalks, isTrue);
+      expect(core.brain, 'dutiva');
+      await goBack(tester);
+      await tester.pumpAndSettle();
+      expect(vault.mira.local, isFalse);
     });
-  });
 
-  testWidgets('forgetting the model asks first, and can take the conversations too', (
-    tester,
-  ) async {
-    final core = FakeCore()
-      ..keptModel = const LocalModel(
-        url: 'http://localhost:11434',
-        model: 'llama3.2:3b',
-        hasToken: false,
-      )
-      ..brain = 'local';
-    final (vault, _) = await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
-    await openMindScreen(tester);
-    await reveal(tester, find.byKey(const ValueKey('mind-forget')));
-    await tester.tap(find.byKey(const ValueKey('mind-forget')));
-    await tester.pumpAndSettle();
-    expect(find.text(WellnessMind.forgetTitle.en), findsOneWidget);
-    expect(core.clearedLocal, 0);
+    testWidgets('the cloud says invite only, and the way on, when the server says no', (
+      tester,
+    ) async {
+      final core = FakeCore()..cloudAccess = false;
+      await pumpApp(tester, core: core, language: 'fr');
+      await openMindScreen(tester, french: true);
+      expect(find.text(WellnessMind.chipInviteOnly.fr), findsOneWidget);
+      expect(find.text(WellnessMind.cloudNotInvited.fr), findsOneWidget);
+    });
 
-    await tester.tap(find.byKey(const ValueKey('mind-forget-cancel')));
-    await tester.pumpAndSettle();
-    expect(core.clearedLocal, 0);
-    expect(core.brain, 'local');
+    for (final (size, french, theme) in [
+      (phone, true, ThemeMode.light),
+      (laptop, false, ThemeMode.dark),
+    ]) {
+      testWidgets('Gemma downloads, then Mira thinks on this device and her words stream '
+          '(${french ? 'FR' : 'EN'}, ${theme.name})', (tester) async {
+        final core = FakeCore();
+        final device = FakeDeviceAi()..hold = Completer<void>();
+        final (vault, _) = await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          theme: theme,
+          language: french ? 'fr' : 'en',
+          device: device,
+        );
+        await openMindScreen(tester, french: french);
+        await openThinks(tester, french: french);
+        await tapIn(tester, find.byKey(const ValueKey('brain-device')));
+        expect(core.brain, 'dutiva'); // nothing on the device yet
+        await revealIn(tester, find.byKey(const ValueKey('device-gemma-get')));
+        // The size first, in the member's language.
+        expect(
+          find.text(french ? 'Télécharger Gemma 4 E2B (2,0 Go)' : 'Download Gemma 4 E2B (2.0 GB)'),
+          findsOneWidget,
+        );
+        await tapIn(tester, find.byKey(const ValueKey('device-gemma-get')));
+        expect(core.brain, 'device');
+        await goBack(tester);
+        await tester.pumpAndSettle();
+        // Back on Mira & your data, her conversations are this mind's.
+        expect(vault.mira.brain, 'device');
 
-    await tester.tap(find.byKey(const ValueKey('mind-forget')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('mind-forget-all')));
-    await tester.pumpAndSettle();
-    expect(core.clearedLocal, 1);
-    expect(core.forgotLocalTalks, isTrue);
-    expect(core.brain, 'dutiva');
-    expect(vault.mira.local, isFalse);
-    expect(find.text(WellnessMind.forgotten.en), findsOneWidget);
-  });
+        await openMira(tester, french: french);
+        expect(find.text(m(WellnessThinks.onDevice, french)), findsOneWidget);
+        expect(find.byKey(const ValueKey('mira-attach')), findsNothing);
+        await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Long day.');
+        await tester.pump();
+        await tester.tap(find.byTooltip(m(WellnessMira.send, french)));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        // Her first words show while the rest is still being written.
+        expect(find.textContaining('Here'), findsWidgets);
+        device.hold!.complete();
+        await tester.pumpAndSettle();
+        expect(find.text('Here with you.'), findsOneWidget);
+        expect(device.asked.last.last.content, 'Long day.');
+        final asked = device.asked.length;
+        expect(core.localLog.map((m) => m.content), ['Long day.', 'Here with you.']);
+        expect(core.miraSendCalls, 0);
 
-  testWidgets('the cloud says invite only, and the way on, when the server says no', (
-    tester,
-  ) async {
-    final core = FakeCore()..cloudAccess = false;
-    await pumpApp(tester, core: core, language: 'fr');
-    await openMindScreen(tester, french: true);
-    expect(find.text(WellnessMind.chipInviteOnly.fr), findsOneWidget);
-    expect(find.text(WellnessMind.cloudNotInvited.fr), findsOneWidget);
+        // A crisis turn reaches no model: the core's fixed reply answers.
+        await tester.enterText(
+          find.byKey(const ValueKey('mira-composer')),
+          'I want to kill myself',
+        );
+        await tester.pump();
+        await tester.tap(find.byTooltip(m(WellnessMira.send, french)));
+        await tester.pumpAndSettle();
+        expect(device.asked, hasLength(asked));
+        expect(find.textContaining('9-8-8'), findsWidgets);
+      });
+    }
+
+    testWidgets('a device model that fails gives the words back', (tester) async {
+      final core = FakeCore()..brain = 'device';
+      final device = FakeDeviceAi(builtIn: 'available')..fail = true;
+      await pumpApp(tester, core: core, device: device);
+      await openMira(tester);
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Long day.');
+      await tester.pump();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(core.localLog, isEmpty);
+      expect(find.text(WellnessThinks.errDevice.en), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('mira-composer'))).controller!.text,
+        'Long day.',
+      );
+    });
+
+    testWidgets('her greeting and Sunday letter come from the device model', (tester) async {
+      final core = FakeCore()..brain = 'device';
+      final device = FakeDeviceAi(builtIn: 'available')..pieces = ['Good ', 'morning.'];
+      final (vault, _) = await pumpApp(tester, core: core, device: device);
+      await vault.loadGreeting('en');
+      expect(vault.greeting, 'Good morning.');
+      expect(core.deviceAsked.first, ('greeting', 'Good morning.'));
+      await vault.loadLetter('en', on: true);
+      expect(vault.letter?.body, 'Good morning.');
+      expect(core.deviceAsks.map((a) => a.$1), containsAll(['greeting', 'letter']));
+    });
   });
 
   group('where the words are kept', () {
@@ -492,12 +564,13 @@ void main() {
 
   group('Mira on the member’s own model', () {
     FakeCore localCore() => FakeCore()
-      ..keptModel = const LocalModel(
-        url: 'http://localhost:11434',
+      ..keptModel = const OwnModel(
+        url: 'http://localhost:11434/v1',
         model: 'llama3.2:3b',
-        hasToken: false,
+        hasKey: false,
+        cloud: false,
       )
-      ..brain = 'local';
+      ..brain = 'own';
 
     for (final (size, french, theme) in [
       (phone, false, ThemeMode.light),
@@ -575,12 +648,13 @@ void main() {
     });
 
     test('a model’s failures read as plain words', () {
-      Msg of(FailureKind k, [String code = '']) => localModelFailure(Failure(kind: k, code: code));
-      expect(of(FailureKind.rejected, 'not_private'), WellnessMind.errNotPrivate);
+      Msg of(FailureKind k, [String code = '']) => miraThinksError(Failure(kind: k, code: code));
+      expect(of(FailureKind.rejected, 'not_private'), WellnessThinks.errNotPrivate);
       expect(of(FailureKind.rejected, 'bad_address'), WellnessMind.errBadAddress);
-      expect(of(FailureKind.rejected, 'needs_token'), WellnessMind.errNeedsToken);
-      expect(of(FailureKind.rejected, 'no_local_model'), WellnessMind.errNoModel);
+      expect(of(FailureKind.rejected, 'needs_key'), WellnessThinks.errNeedsKey);
       expect(of(FailureKind.offline), WellnessMind.errOffline);
+      expect(miraThinksError(StateError('device_unavailable')), WellnessThinks.errDevice);
+      expect(miraThinksWords.title, WellnessMind.thinksTitle);
     });
 
     test('the screen’s colours keep the contrast floor in both themes', () {

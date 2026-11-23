@@ -170,7 +170,12 @@ impl Supabase {
     }
 
     /// A member-authenticated DELETE.
-    #[cfg(any(feature = "community", feature = "mira", feature = "habits"))]
+    #[cfg(any(
+        feature = "community",
+        feature = "mira",
+        feature = "habits",
+        feature = "news"
+    ))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let resp = self
             .agent
@@ -840,6 +845,65 @@ impl Remote for Supabase {
                 access_token,
             )?,
         })
+    }
+
+    #[cfg(feature = "news")]
+    fn fetch_news(
+        &self,
+        access_token: &str,
+        symbols: &[String],
+    ) -> Result<crate::news::ServerNews> {
+        use crate::news::{HEADLINES_KEPT, ServerNews};
+        // General rows carry symbol '': PostgREST drops an empty member
+        // from in.(), so the scope is or(eq,in), as the web asks it.
+        let scope = if symbols.is_empty() {
+            "symbol.eq.".to_owned()
+        } else {
+            let list = symbols
+                .iter()
+                .map(|s| format!("%22{}%22", query_value(s)))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!("symbol.eq.,symbol.in.({list})")
+        };
+        Ok(ServerNews {
+            headlines: self.get(
+                &format!(
+                    "/rest/v1/invest_market_news?select=id,symbol,title,url,source,published_at,\
+                     via_theme,kind&or=({scope})&order=published_at.desc.nullslast\
+                     &limit={HEADLINES_KEPT}"
+                ),
+                access_token,
+            )?,
+            mutes: self.get(
+                "/rest/v1/invest_news_source_mutes?select=source",
+                access_token,
+            )?,
+        })
+    }
+
+    #[cfg(feature = "news")]
+    fn put_news_mute(&self, access_token: &str, user_id: &str, source: &str) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/invest_news_source_mutes?on_conflict=user_id,source",
+            access_token,
+            &json!({ "user_id": user_id, "source": source }),
+            Some("resolution=ignore-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "news")]
+    fn delete_news_mute(&self, access_token: &str, user_id: &str, source: &str) -> Result<()> {
+        self.delete_where(
+            access_token,
+            &format!(
+                "/rest/v1/invest_news_source_mutes?user_id=eq.{}&source=eq.{}",
+                query_value(user_id),
+                query_value(source)
+            ),
+        )
     }
 
     #[cfg(feature = "tally")]

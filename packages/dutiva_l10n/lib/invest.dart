@@ -2,7 +2,8 @@
 /// sign-in copy ([InvestCommon]), status words ([investStatus]), the
 /// sentence for each server error code ([investErrorMessage]), what the web
 /// says about memories ([InvestMemoryText]), what Today and Portfolio say
-/// about the portfolio's value ([InvestPortfolio]), the words that never reach the
+/// about the portfolio's value ([InvestPortfolio]), what the headline
+/// screens say ([InvestNews]), the words that never reach the
 /// screen ([bannedIn]), and the native apps' own cash-ledger strings
 /// ([InvestLedger], self-authored).
 ///
@@ -15,11 +16,13 @@ import 'src/msg.dart';
 export 'src/msg.dart';
 
 part 'src/invest/charter.dart';
+part 'src/invest/charter_builder.dart';
 part 'src/invest/checkups.dart';
 part 'src/invest/common.dart';
 part 'src/invest/errors.dart';
 part 'src/invest/ledger.dart';
 part 'src/invest/memories.dart';
+part 'src/invest/news.dart';
 part 'src/invest/portfolio.dart';
 part 'src/invest/status.dart';
 part 'src/invest/tally.dart';

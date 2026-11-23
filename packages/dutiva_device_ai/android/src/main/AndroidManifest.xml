@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Gemma's download (Android's DownloadManager) and its progress. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application>
         <!-- LiteRT-LM's GPU backend loads these when the phone has them;
              the CPU backend needs neither. -->

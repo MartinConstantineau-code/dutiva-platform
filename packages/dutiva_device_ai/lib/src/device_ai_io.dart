@@ -1,26 +1,39 @@
 // A phone or desktop: the platform code answers over a method channel
-// (Android: ML Kit and LiteRT-LM; iOS: Foundation Models). A platform
-// without it (a desktop build) has no model on the device.
-//
-// Gemma's file is downloaded here, in Dart, into app-private storage:
-// `<app support>/models/<file>`, written as `.part` and renamed once whole;
-// a broken download resumes where it stopped (an HTTP range request).
+// and streams a turn's words over an event channel (Android: ML Kit and
+// LiteRT-LM; iOS: Foundation Models). A platform without it (a desktop
+// build) has no model on the device.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'device_ai_types.dart';
 
 const _channel = MethodChannel('dutiva_device_ai');
+const _generate = EventChannel('dutiva_device_ai/generate');
 
 String? _mirror;
+final _updates = StreamController<GemmaState>.broadcast();
+var _listening = false;
 
 /// An address the app names for Gemma's files instead of Hugging Face
 /// (none: Hugging Face).
 void setGemmaMirror(String? mirror) => _mirror = mirror;
+
+/// Whether the download can wait for Wi-Fi here (a phone can; a browser
+/// can't tell).
+const gemmaWifiChoice = true;
+
+/// Gemma's file size here.
+int gemmaBytes(GemmaModel m) => m.deviceBytes;
+
+Future<T?> _call<T>(String method, [Object? args]) async {
+  try {
+    return await _channel.invokeMethod<T>(method, args);
+  } on MissingPluginException {
+    return null;
+  }
+}
 
 /// What this device can run now.
 Future<DeviceAiStatus> deviceAiStatus() async {
@@ -42,97 +55,61 @@ Future<DeviceAiStatus> deviceAiStatus() async {
 /// Has the platform fetch its own model (Gemini Nano); done when ready.
 Future<void> prepareBuiltIn() => _channel.invokeMethod<void>('prepareBuiltIn');
 
-/// The platform's own model's reply.
-Future<String> askBuiltIn({
-  required String system,
-  required String prompt,
-  required String lang,
-}) async =>
-    await _channel.invokeMethod<String>('askBuiltIn', {
-      'system': system,
-      'prompt': prompt,
-      'lang': lang,
-    }) ??
-    '';
-
-Future<File> _file(GemmaModel m) async {
-  final dir = Directory('${(await getApplicationSupportDirectory()).path}/models');
-  await dir.create(recursive: true);
-  return File('${dir.path}/${m.deviceFile}');
+/// Gemma's download and its check, as they move.
+Stream<GemmaState> get gemmaUpdates {
+  if (!_listening) {
+    _listening = true;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'gemmaState') _updates.add(GemmaState.from(call.arguments));
+    });
+  }
+  return _updates.stream;
 }
 
-/// Whether [m]'s file is on this device, whole.
-Future<bool> gemmaReady(GemmaModel m) async => (await _file(m)).exists();
-
-/// Downloads [m]'s file, resuming a broken download. Progress is 0 to 1.
-/// [token]: the member's own Hugging Face access token, for a gated build;
-/// sent only to Hugging Face.
-Stream<double> downloadGemma(GemmaModel m, {String? token}) async* {
-  final whole = await _file(m);
-  if (await whole.exists()) {
-    yield 1;
-    return;
-  }
-  final part = File('${whole.path}.part');
-  var have = await part.exists() ? await part.length() : 0;
-  final url = m.source(m.deviceFile, mirror: _mirror);
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
+/// Where Gemma's file stands.
+Future<GemmaState> gemmaState() async {
   try {
-    final req = await client.getUrl(url);
-    if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
-    if (token != null && token.isNotEmpty && url.host == 'huggingface.co') {
-      req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-    }
-    final resp = await req.close();
-    if (resp.statusCode == 401 || resp.statusCode == 403) {
-      throw const HttpException('needs_access');
-    }
-    if (resp.statusCode != 200 && resp.statusCode != 206) {
-      throw HttpException('http_${resp.statusCode}');
-    }
-    if (resp.statusCode == 200) have = 0; // the server sent it all again
-    final total = resp.contentLength < 0 ? m.deviceBytes : have + resp.contentLength;
-    final sink = part.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
-    var got = have;
-    var shown = -1;
-    try {
-      await for (final chunk in resp) {
-        sink.add(chunk);
-        got += chunk.length;
-        final p = (got * 100 ~/ total).clamp(0, 100);
-        if (p != shown) {
-          shown = p;
-          yield p / 100;
-        }
-      }
-    } finally {
-      await sink.close();
-    }
-    await part.rename(whole.path);
-    yield 1;
-  } finally {
-    client.close(force: true);
+    return GemmaState.from(await _call<Object>('gemmaState'));
+  } on PlatformException {
+    return GemmaState.unsupported;
   }
 }
 
-/// Removes [m]'s file (and a broken download) from this device.
-Future<void> removeGemma(GemmaModel m) async {
-  final f = await _file(m);
-  for (final x in [f, File('${f.path}.part')]) {
-    if (await x.exists()) await x.delete();
-  }
-  try {
-    await _channel.invokeMethod<void>('releaseGemma');
-  } on MissingPluginException {
-    // No engine was ever opened here.
-  }
+/// Starts Gemma's download (on Wi-Fi only unless [wifiOnly] is false);
+/// its progress comes on [gemmaUpdates]. [token]: the person's own
+/// Hugging Face access, sent only to Hugging Face.
+Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) async {
+  gemmaUpdates; // listening before the first update
+  return GemmaState.from(
+    await _call<Object>('downloadGemma', {'wifiOnly': wifiOnly, 'token': token, 'mirror': _mirror}),
+  );
 }
 
-/// Gemma's reply, run on this device.
-Future<String> askGemma(GemmaModel m, {required String system, required String prompt}) async =>
-    await _channel.invokeMethod<String>('askGemma', {
-      'path': (await _file(m)).path,
-      'system': system,
-      'prompt': prompt,
-    }) ??
-    '';
+/// Stops a download, or removes Gemma's file, and frees the engine.
+Future<GemmaState> removeGemma() async => GemmaState.from(await _call<Object>('removeGemma'));
+
+Stream<String> _turn(Map<String, Object?> args) =>
+    _generate.receiveBroadcastStream(args).map((e) => e as String);
+
+/// The platform's own model's reply, as it comes.
+Stream<String> streamBuiltIn(List<DeviceLine> lines, {required String lang}) {
+  final f = flatten(lines);
+  return _turn({'engine': 'builtIn', 'system': f.system, 'prompt': f.prompt, 'lang': lang});
+}
+
+/// Gemma's reply, as it comes: the earlier turns go as the conversation,
+/// LiteRT-LM applies the model's own chat format.
+Stream<String> streamGemma(List<DeviceLine> lines, {double temperature = 0.7}) {
+  final system = lines.where((l) => l.role == 'system').map((l) => l.content).join('\n\n');
+  final talk = lines.where((l) => l.role != 'system').toList();
+  return _turn({
+    'engine': 'gemma',
+    'system': system,
+    'history': [
+      for (final l in talk.take(talk.isEmpty ? 0 : talk.length - 1))
+        {'role': l.role, 'content': l.content},
+    ],
+    'prompt': talk.isEmpty ? '' : talk.last.content,
+    'temperature': temperature,
+  });
+}

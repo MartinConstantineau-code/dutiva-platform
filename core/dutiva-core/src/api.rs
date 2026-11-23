@@ -456,6 +456,9 @@ impl Core {
             self.read_tally(&session)?;
             #[cfg(feature = "charter")]
             self.read_charters(&session)?;
+            // After the trades: the watchlist says which headlines to read.
+            #[cfg(feature = "news")]
+            self.read_news(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -778,6 +781,17 @@ mod tests {
         /// The Charter as the server holds it.
         #[cfg(feature = "charter")]
         charters: Mutex<crate::charter::ServerCharters>,
+        /// Draft writes fail as if offline.
+        #[cfg(feature = "charter")]
+        charter_writes_fail: Mutex<bool>,
+        /// The headlines and mutes the server holds, the symbols the last
+        /// read asked for, and how the next mute write fails.
+        #[cfg(feature = "news")]
+        news: Mutex<crate::news::ServerNews>,
+        #[cfg(feature = "news")]
+        news_asked: Mutex<Vec<String>>,
+        #[cfg(feature = "news")]
+        mute_fails: Mutex<Option<CoreError>>,
     }
 
     impl Fake {
@@ -1036,6 +1050,33 @@ mod tests {
             }
             row["created_at"] = serde_json::json!(self.0.tick());
             let id = row["id"].as_str().unwrap().to_string();
+            #[cfg(feature = "charter")]
+            if table == "invest_charters" {
+                if *self.0.charter_writes_fail.lock().unwrap() {
+                    return Err(CoreError::Offline);
+                }
+                let mut c = self.0.charters.lock().unwrap();
+                if let Some(old) = c.charters.iter_mut().find(|x| x.id == id) {
+                    old.body = row["body"].clone();
+                } else {
+                    c.charters.push(crate::charter::ServerCharter {
+                        id: id.clone(),
+                        version: 0,
+                        status: "draft".into(),
+                        body: row["body"].clone(),
+                        change_reason: None,
+                        signed_at: None,
+                        signed_name: None,
+                        stress_edit: false,
+                        effective_at: None,
+                        confirmed_at: None,
+                        eval_state: None,
+                        eval_detail: None,
+                        last_evaluated_at: None,
+                    });
+                }
+                return Ok(row);
+            }
             match table {
                 "invest_orders" => {
                     // As PostgREST does: numbers come back as numbers.
@@ -1074,6 +1115,13 @@ mod tests {
                 .lock()
                 .unwrap()
                 .push((format!("delete {table}"), serde_json::json!(id)));
+            #[cfg(feature = "charter")]
+            self.0
+                .charters
+                .lock()
+                .unwrap()
+                .charters
+                .retain(|c| c.id != id);
             let mut t = self.0.trades.lock().unwrap();
             t.watchlist.retain(|w| w.id != id);
             t.recurring.retain(|w| w.id != id);
@@ -1202,6 +1250,42 @@ mod tests {
         #[cfg(feature = "charter")]
         fn fetch_charters(&self, _: &str) -> Result<crate::charter::ServerCharters> {
             Ok(self.0.charters.lock().unwrap().clone())
+        }
+        #[cfg(feature = "news")]
+        fn fetch_news(&self, _: &str, symbols: &[String]) -> Result<crate::news::ServerNews> {
+            *self.0.news_asked.lock().unwrap() = symbols.to_vec();
+            let n = self.0.news.lock().unwrap().clone();
+            Ok(crate::news::ServerNews {
+                headlines: n
+                    .headlines
+                    .into_iter()
+                    .filter(|h| h.symbol.is_empty() || symbols.contains(&h.symbol))
+                    .collect(),
+                mutes: n.mutes,
+            })
+        }
+        #[cfg(feature = "news")]
+        fn put_news_mute(&self, _: &str, _: &str, source: &str) -> Result<()> {
+            if let Some(e) = self.0.mute_fails.lock().unwrap().take() {
+                return Err(e);
+            }
+            let mut n = self.0.news.lock().unwrap();
+            if !n.mutes.iter().any(|m| m.source == source) {
+                n.mutes.push(crate::news::ServerMute {
+                    source: source.into(),
+                });
+            }
+            Ok(())
+        }
+        #[cfg(feature = "news")]
+        fn delete_news_mute(&self, _: &str, _: &str, source: &str) -> Result<()> {
+            self.0
+                .news
+                .lock()
+                .unwrap()
+                .mutes
+                .retain(|m| m.source != source);
+            Ok(())
         }
         #[cfg(feature = "tally")]
         fn dismiss_suggestion(&self, _: &str, id: &str) -> Result<()> {
@@ -2013,7 +2097,7 @@ mod tests {
         );
         // The device's own copy, and whether the last sync went through.
         assert!(copy["on_this_device"]["checkins"].is_array());
-        assert!(copy["on_this_device"]["local_mira_messages"].is_array());
+        assert!(copy["on_this_device"]["assistant_messages"].is_array());
         assert!(copy["sync"].is_string());
     }
 
@@ -4024,33 +4108,46 @@ mod tests {
     #[cfg(feature = "tally")]
     #[test]
     fn tally_on_the_device_keeps_her_words_here_and_never_a_crisis_turn() {
+        use crate::assistant::is_local_thread;
         let (core, fake) = signed_in();
-        assert_eq!(core.tally_brain().unwrap(), "dutiva");
+        assert_eq!(core.assistant_brain().unwrap(), "dutiva");
+        // On the server's mind, no turn is built here.
         assert!(matches!(
-            core.set_tally_brain("own"),
+            core.assistant_turn(None, "How big is XEQT?", "en"),
+            Err(CoreError::Rejected(c)) if c == "dutiva_brain"
+        ));
+        assert!(matches!(
+            core.set_assistant_brain("own"),
             Err(CoreError::Rejected(c)) if c == "no_own_model"
         ));
-        core.set_tally_brain("device").unwrap();
+        assert!(matches!(
+            core.set_assistant_brain("phone"),
+            Err(CoreError::Rejected(c)) if c == "unknown_brain"
+        ));
+        core.set_assistant_brain("device").unwrap();
 
         // The server is never asked: the app runs the device's model.
         assert!(matches!(
             core.tally_send(None, "How big is XEQT?", "en"),
             Err(CoreError::Rejected(c)) if c == "device_brain"
         ));
-        let turn = core
-            .tally_local_turn(None, "How big is XEQT?", "fr")
-            .unwrap();
+        let turn = core.assistant_turn(None, "How big is XEQT?", "fr").unwrap();
         assert_eq!(turn.kind, "turn");
         assert_eq!(turn.lines.first().unwrap().role, "system");
         assert!(turn.lines[0].content.contains("Répondez en français"));
         assert_eq!(turn.lines.last().unwrap().content, "How big is XEQT?");
+        let thread = turn.thread_id.clone().unwrap();
+        assert!(is_local_thread(&thread));
 
         // Its reply lands in a conversation kept on this device only.
-        let sent = core
-            .tally_local_answer(None, "How big is XEQT?", "<think>sum</think>About a third.")
+        let reply = core
+            .assistant_answer(
+                &thread,
+                turn.message_id.as_deref().unwrap(),
+                "<think>sum</think>About a third.",
+            )
             .unwrap();
-        let thread = sent.thread_id.unwrap();
-        assert!(crate::tally_local::is_local_thread(&thread));
+        assert_eq!(reply.text, "About a third.");
         let listed = core.tally("en").unwrap().threads;
         assert!(listed.iter().any(|t| t.id == thread && t.on_device));
         let messages = core.tally_messages(&thread, "en").unwrap();
@@ -4060,24 +4157,49 @@ mod tests {
         );
         assert!(fake.ai_calls.lock().unwrap().is_empty());
 
-        // The next turn sees the conversation; a crisis turn reaches no
-        // model, in the thread as in a new one.
+        // The next turn sees the conversation; a model that can't answer
+        // gives the words back.
         let next = core
-            .tally_local_turn(Some(&thread), "And VTI?", "en")
+            .assistant_turn(Some(&thread), "And VTI?", "en")
             .unwrap();
         assert_eq!(next.lines.len(), 4);
+        assert_eq!(
+            core.assistant_take_back(&thread, next.message_id.as_deref().unwrap())
+                .unwrap(),
+            "And VTI?"
+        );
+        // An empty reply takes the words back too.
+        let empty = core.assistant_turn(Some(&thread), "Hm?", "en").unwrap();
+        assert!(matches!(
+            core.assistant_answer(&thread, empty.message_id.as_deref().unwrap(), "<think>x</think>"),
+            Err(CoreError::Server(c)) if c == "local_empty"
+        ));
+        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
+
+        // A crisis turn reaches no model and, with no fixed reply of
+        // Tally's, keeps nothing: in the thread as in a new one.
         let crisis = core
-            .tally_local_turn(Some(&thread), "I want to kill myself", "en")
+            .assistant_turn(Some(&thread), "I want to kill myself", "en")
             .unwrap();
         assert_eq!((crisis.kind.as_str(), crisis.lines.len()), ("crisis", 0));
+        assert!(crisis.thread_id.is_none() && crisis.safety_reply.is_none());
+        let fresh = core
+            .assistant_turn(None, "I want to kill myself", "en")
+            .unwrap();
+        assert_eq!(fresh.kind, "crisis");
+        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
 
         // Back on the server, the device's conversation stays here.
-        core.set_tally_brain("dutiva").unwrap();
+        core.set_assistant_brain("dutiva").unwrap();
         assert!(matches!(
             core.tally_send(Some(&thread), "And VTI?", "en"),
             Err(CoreError::Rejected(c)) if c == "thread_on_device"
         ));
-        core.forget_tally_thread(&thread).unwrap();
+        assert!(matches!(
+            core.tally_interview(Some(&thread), "Hi", "en", "a1"),
+            Err(CoreError::Rejected(c)) if c == "interview_on_server"
+        ));
+        core.forget_assistant_thread(&thread).unwrap();
         assert!(
             core.tally("en")
                 .unwrap()
@@ -4091,18 +4213,22 @@ mod tests {
     #[test]
     fn a_local_tallys_proposals_apply_only_on_the_holders_say() {
         let (core, _) = signed_in();
-        core.set_tally_brain("device").unwrap();
-        let sent = core
-            .tally_local_answer(
-                None,
-                "What should I keep in mind?",
+        core.set_assistant_brain("device").unwrap();
+        let turn = core
+            .assistant_turn(None, "What should I keep in mind?", "en")
+            .unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        let reply = core
+            .assistant_answer(
+                &thread,
+                turn.message_id.as_deref().unwrap(),
                 "You said you save for a house.\nREMEMBER: Saves for a house by 2030\nWATCH: vfv.to",
             )
             .unwrap();
-        let thread = sent.thread_id.unwrap();
+        assert_eq!(reply.proposals.len(), 2);
         let messages = core.tally_messages(&thread, "en").unwrap();
         assert_eq!(messages[1].text, "You said you save for a house.");
-        let proposals = core.tally_local_proposals(&thread).unwrap();
+        let proposals = core.assistant_proposals(&thread).unwrap();
         assert_eq!(
             proposals
                 .iter()
@@ -4116,19 +4242,23 @@ mod tests {
         // Nothing applied yet: no memory until the holder keeps it.
         let before = core.memories().unwrap().len();
         let reply = &proposals[0].message_id;
-        core.settle_tally_proposal(reply, 0, true).unwrap();
+        core.settle_assistant_proposal(reply, 0, true).unwrap();
         let kept = core.memories().unwrap();
         assert_eq!(kept.len(), before + 1);
         assert!(kept.iter().any(|m| m.text == "Saves for a house by 2030"
             && m.confirmed
             && m.source == "model_proposed"));
-        core.settle_tally_proposal(reply, 1, false).unwrap();
+        core.settle_assistant_proposal(reply, 1, false).unwrap();
         assert!(matches!(
-            core.settle_tally_proposal(reply, 1, true),
+            core.settle_assistant_proposal(reply, 1, true),
             Err(CoreError::Rejected(c)) if c == "proposal_settled"
         ));
+        assert!(matches!(
+            core.settle_assistant_proposal(reply, 5, true),
+            Err(CoreError::Rejected(c)) if c == "proposal_not_found"
+        ));
         let states: Vec<String> = core
-            .tally_local_proposals(&thread)
+            .assistant_proposals(&thread)
             .unwrap()
             .into_iter()
             .map(|p| p.state)
@@ -4140,34 +4270,55 @@ mod tests {
     #[test]
     fn the_holders_own_model_keeps_their_key_for_its_address_only() {
         let (core, _) = signed_in();
-        core.set_tally_own_model(
+        core.set_own_model(
             "https://openrouter.ai/api/v1",
             "google/gemma-4",
             Some("sk-or-test".into()),
         )
         .unwrap();
-        let own = core.tally_own_model().unwrap().unwrap();
+        let own = core.own_model().unwrap().unwrap();
         assert_eq!(
             (own.url.as_str(), own.has_key, own.cloud),
             ("https://openrouter.ai/api/v1", true, true)
         );
-        core.set_tally_brain("own").unwrap();
-        // Another address forgets the key; a public http one is refused.
-        core.set_tally_own_model("http://localhost:11434", "gemma4", None)
+        core.set_assistant_brain("own").unwrap();
+        // The same address keeps the key when none is typed.
+        core.set_own_model("https://openrouter.ai/api/v1/", "google/gemma-4b", None)
             .unwrap();
-        let own = core.tally_own_model().unwrap().unwrap();
+        assert!(core.own_model().unwrap().unwrap().has_key);
+        // Another address forgets the key; a public http one is refused.
+        core.set_own_model("http://localhost:11434", "gemma4", None)
+            .unwrap();
+        let own = core.own_model().unwrap().unwrap();
         assert_eq!(
             (own.url.as_str(), own.has_key, own.cloud),
             ("http://localhost:11434/v1", false, false)
         );
         assert!(matches!(
-            core.set_tally_own_model("http://api.openai.com/v1", "gpt", None),
+            core.set_own_model("http://api.openai.com/v1", "gpt", None),
             Err(CoreError::Rejected(c)) if c == "not_private"
         ));
         // Forgetting it puts Tally back on Dutiva's server.
-        core.clear_tally_own_model().unwrap();
-        assert_eq!(core.tally_brain().unwrap(), "dutiva");
-        assert!(core.tally_own_model().unwrap().is_none());
+        core.clear_own_model(false).unwrap();
+        assert_eq!(core.assistant_brain().unwrap(), "dutiva");
+        assert!(core.own_model().unwrap().is_none());
+    }
+
+    #[cfg(all(feature = "tally", feature = "journal"))]
+    #[test]
+    fn the_device_conversations_go_with_the_export_and_leave_with_sign_out() {
+        let (core, fake) = signed_in();
+        *fake.export_rows.lock().unwrap() = 1;
+        core.set_assistant_brain("device").unwrap();
+        let turn = core.assistant_turn(None, "How big is XEQT?", "en").unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        core.assistant_answer(&thread, turn.message_id.as_deref().unwrap(), "A third.")
+            .unwrap();
+        let copy: serde_json::Value = serde_json::from_str(&core.export_data().unwrap()).unwrap();
+        let talks = &copy["on_this_device"]["tally_conversations"];
+        assert_eq!(talks[0]["messages"][1]["content"], "A third.");
+        core.sign_out().unwrap();
+        assert!(core.db().assistant_threads().unwrap().is_empty());
     }
 
     #[cfg(all(feature = "journal", feature = "trades"))]
@@ -4259,6 +4410,255 @@ mod tests {
             core.confirm_charter("c1"),
             Err(CoreError::Rejected(c)) if c == "nothing_waiting"
         ));
+    }
+
+    #[cfg(feature = "news")]
+    #[test]
+    fn headlines_are_read_on_sync_muting_goes_through_the_server_and_a_hard_day_hides_them() {
+        use crate::news::{ServerHeadline, ServerNews};
+        use crate::portfolio::{ServerPortfolio, ServerPosition};
+        let fake = Fake::new();
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![ServerPosition {
+                id: "p1".into(),
+                account_id: "a1".into(),
+                asset_class: "equity".into(),
+                symbol: "SHOP.TO".into(),
+                quantity: "10".into(),
+                avg_cost: "100".into(),
+                currency: "CAD".into(),
+                target_weight_pct: None,
+                last_price: None,
+            }],
+            ..ServerPortfolio::default()
+        };
+        let headline = |id: &str, symbol: &str, title: &str, source: &str| ServerHeadline {
+            id: id.into(),
+            symbol: symbol.into(),
+            title: title.into(),
+            url: format!("https://news.example/{id}?utm_source=feed"),
+            source: Some(source.into()),
+            published_at: Some("2026-11-22T13:00:00Z".into()),
+            via_theme: None,
+            kind: None,
+        };
+        *fake.news.lock().unwrap() = ServerNews {
+            headlines: vec![
+                headline("1", "SHOP.TO", "Shopify launches a new checkout", "CBC"),
+                headline("2", "SHOP.TO", "Shopify opens a Montreal office", "Globe"),
+                headline("3", "", "Bank of Canada holds its rate", "CBC"),
+                headline("4", "OTHER", "Someone else's story", "CBC"),
+            ],
+            mutes: Vec::new(),
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        // Before the first sync: nothing yet, and no failure.
+        assert!(core.news("", "", false).unwrap().empty);
+        core.sync().unwrap();
+        assert_eq!(*fake.news_asked.lock().unwrap(), ["SHOP.TO"]);
+        let now = "2026-11-22T15:00:00-05:00";
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.scope, "owned");
+        assert_eq!(v.days[0].when, "today");
+        assert_eq!(v.days[0].rows.len(), 2);
+        assert!(v.read_at.is_some());
+        assert_eq!(
+            v.days[0].rows[0].url.as_deref(),
+            Some("https://news.example/1?utm_source=feed")
+        );
+
+        // Muting lands once the server has it, and hides the source.
+        core.mute_news_source(" Globe ").unwrap();
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.muted, ["Globe"]);
+        assert_eq!(v.days[0].rows.len(), 1);
+        assert_eq!(fake.news.lock().unwrap().mutes.len(), 1);
+        // A failed write leaves the device as it was.
+        *fake.mute_fails.lock().unwrap() = Some(CoreError::Offline);
+        assert!(matches!(
+            core.mute_news_source("CBC"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(core.news("", now, false).unwrap().muted, ["Globe"]);
+        assert!(matches!(
+            core.mute_news_source("  "),
+            Err(CoreError::Rejected(c)) if c == "source_required"
+        ));
+        core.unmute_news_source("Globe").unwrap();
+        assert_eq!(
+            core.news("", now, false).unwrap().muted,
+            Vec::<String>::new()
+        );
+        // A sync keeps the server's mutes.
+        core.sync().unwrap();
+        assert_eq!(
+            core.news("", now, false).unwrap().muted,
+            Vec::<String>::new()
+        );
+
+        // A holding's own list, its chip left off.
+        let mine = core.news("shop.to", now, false).unwrap();
+        assert_eq!(mine.scope, "holding");
+        assert!(mine.days[0].rows.iter().all(|r| r.symbol.is_none()));
+
+        // An anxious day hides Today's headlines, not a holding's.
+        core.set_money_feeling("2026-11-22", "anxious").unwrap();
+        core.show_amounts_today("2026-11-22").unwrap();
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.hidden.as_deref(), Some("anxious"));
+        assert_eq!(v.days, Vec::new());
+        assert!(core.news("SHOP.TO", now, false).unwrap().hidden.is_none());
+
+        // Paywalled sources are a setting on this device.
+        core.set_show_paywalled(true).unwrap();
+        assert!(core.news("SHOP.TO", now, false).unwrap().show_paywalled);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn the_annual_review_starts_from_the_charter_in_force_and_signs_with_every_test_answered() {
+        use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+        let fake = Fake::new();
+        let body = serde_json::json!({
+            "governance": {
+                "annualReview": "2026-12-01",
+                "falsification": [
+                    { "id": "f1", "text": "If the house fund falls behind two years running." },
+                    { "id": "f2", "text": "  " },
+                ],
+            },
+            "goals": [{ "id": "g1", "name": "House" }],
+        });
+        *fake.charters.lock().unwrap() = ServerCharters {
+            charters: vec![ServerCharter {
+                id: "c1".into(),
+                version: 1,
+                status: "signed".into(),
+                body,
+                change_reason: None,
+                signed_at: Some("2025-12-01T10:00:00Z".into()),
+                signed_name: Some("Sam".into()),
+                stress_edit: false,
+                effective_at: None,
+                confirmed_at: None,
+                eval_state: Some("in_policy".into()),
+                eval_detail: Some(serde_json::json!({
+                    "goals": [{ "id": "g1", "fundedRatio": 0.82, "requiredPct": 5.4, "basePct": 4.6, "status": "drifting" }],
+                })),
+                last_evaluated_at: None,
+            }],
+            decisions: vec![ServerDecision {
+                id: "r0".into(),
+                kind: "review".into(),
+                what: "Annual review".into(),
+                why: "…".into(),
+                expected: None,
+                check_at: None,
+                outcome: None,
+                outcome_note: None,
+                created_at: "2025-12-05T10:00:00Z".into(),
+            }],
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        // Due from thirty days before its day; the goal reads come along.
+        let v = core.charter("2026-11-22T12:00:00Z").unwrap();
+        assert!(v.review_due);
+        assert_eq!(v.goals[0].name, "House");
+        assert_eq!(v.goals[0].funded_pct.as_deref(), Some("82"));
+        assert!(!core.charter("2026-10-01T12:00:00Z").unwrap().review_due);
+
+        let d = core.start_charter_draft("2026-11-22T12:00:00Z").unwrap();
+        assert_eq!(d.changed, Vec::<String>::new());
+        let reason = "My goals moved and my tests held, so I keep the plan and sign it again for another year of the same rules.";
+        // Every written test needs its answer; a blank one isn't a test.
+        assert!(matches!(
+            core.sign_charter_review(&d.id, "Sam", Some(reason), &[]),
+            Err(CoreError::Rejected(c)) if c == "review_incomplete"
+        ));
+        assert!(matches!(
+            core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "maybe".into())]),
+            Err(CoreError::Rejected(c)) if c == "review_incomplete"
+        ));
+        core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
+            .unwrap();
+        let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(sent["action"], "sign-charter");
+        assert_eq!(
+            sent["review"],
+            serde_json::json!([{ "id": "f1", "result": "held" }])
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_charter_draft_is_started_written_offline_kept_through_a_sync_and_sent() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        assert!(core.charter_draft(now).unwrap().is_none());
+        assert!(matches!(
+            core.edit_charter_draft("set", "position.netWorth", "1", now),
+            Err(CoreError::Rejected(c)) if c == "no_draft"
+        ));
+        // No Charter yet: the draft starts blank, on the server.
+        let d = core.start_charter_draft(now).unwrap();
+        assert!(!d.ready);
+        assert!(!d.unsent);
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        // Starting again returns the same draft.
+        assert_eq!(core.start_charter_draft(now).unwrap().id, d.id);
+
+        // An edit lands on the device at once, unsent.
+        let v = core
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        assert!(v.unsent);
+        assert!(v.body.contains("\"takeHomeMonthly\":5000"));
+        // A sync sends it first.
+        core.sync().unwrap();
+        let server = fake.charters.lock().unwrap().charters[0].body.clone();
+        assert_eq!(server["position"]["takeHomeMonthly"], 5000.0);
+        assert!(!core.charter_draft(now).unwrap().unwrap().unsent);
+
+        // Offline, an edit stays on the device through a sync that reads
+        // the server's copy, and goes out with the next save.
+        core.edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        *fake.charter_writes_fail.lock().unwrap() = true;
+        core.sync().unwrap();
+        assert!(matches!(core.save_charter_draft(), Err(CoreError::Offline)));
+        *fake.charter_writes_fail.lock().unwrap() = false;
+        let mid = core.charter_draft(now).unwrap().unwrap();
+        assert!(mid.unsent);
+        assert!(mid.body.contains("\"dependants\":2"));
+        core.save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
+            2.0
+        );
+
+        // Tally's interview carries the article; the server writes the
+        // clauses she proposes.
+        core.tally_interview(None, "Help me with my goals", "en", "a2")
+            .unwrap();
+        let sent = fake.ai_calls.lock().unwrap().last().unwrap().clone();
+        assert_eq!(
+            (sent["mode"].as_str(), sent["article"].as_str()),
+            (Some("interview"), Some("a2"))
+        );
+        assert!(matches!(
+            core.tally_interview(None, "x", "en", "a11"),
+            Err(CoreError::Rejected(c)) if c == "unknown_article"
+        ));
+
+        core.discard_charter_draft().unwrap();
+        assert!(core.charter_draft(now).unwrap().is_none());
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 0);
     }
 
     #[cfg(feature = "trades")]

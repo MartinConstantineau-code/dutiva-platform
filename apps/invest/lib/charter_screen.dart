@@ -2,9 +2,10 @@
 // plan, the server's read of it, drop mode, the decision log, a risk
 // edit's wait and signing a draft. Every state is the server's. In drop
 // mode Today opens plan-first (`DropCard`): the holder's own words for
-// this drop come before any number. Writing the Charter stays on the web
-// for now; signing a draft, confirming or withdrawing a waiting edit and
-// answering a decision happen here, straight to the server.
+// this drop come before any number. Writing it (phase 8) opens the
+// builder (`charter_builder.dart`); signing a draft, confirming or
+// withdrawing a waiting edit and answering a decision happen here,
+// straight to the server.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -15,6 +16,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'charter_builder.dart';
+import 'charter_review.dart';
 import 'failures.dart';
 
 void _say(BuildContext context, String text) =>
@@ -194,14 +197,20 @@ class CharterScreen extends StatelessWidget {
                       ),
                     if (c?.stale != null && InvestCharter.stale[c!.stale] != null)
                       Text(context.t(InvestCharter.stale[c.stale]!)),
-                    if (state == 'none')
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.md),
-                        child: Text(context.t(InvestCharter.none)),
-                      ),
+                    _Write(book: book, run: _do),
                     if (c?.waiting case final w?) _Waiting(book: book, waiting: w, run: _do),
                     if (c?.draftId case final draft? when c!.waiting == null)
-                      _SignDraft(book: book, draftId: draft, needsReason: c.needsReason),
+                      if (book.draft?.ready ?? true)
+                        _SignDraft(book: book, draftId: draft, needsReason: c.needsReason)
+                      else
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.md),
+                          child: Text(
+                            context.t(InvestCharterBuilder.signBlocked),
+                            key: const ValueKey('charter-sign-blocked'),
+                            style: TextStyle(color: t.text2),
+                          ),
+                        ),
                     if (c != null && c.dropLines.isNotEmpty) ...[
                       heading(InvestCharter.dropLines),
                       for (final l in c.dropLines)
@@ -256,8 +265,19 @@ class CharterScreen extends StatelessWidget {
                     if (c?.annualReview case final day?) ...[
                       const SizedBox(height: Space.lg),
                       Text(context.tf(InvestCharter.review, {'date': _day(context, day)})),
-                      if (c!.reviewDue)
-                        Text(context.t(InvestCharter.reviewDue), style: TextStyle(color: t.warn)),
+                      if (c!.reviewDue && c.version != null) ...[
+                        Text(
+                          context.t(InvestCharterBuilder.reviewDueLine),
+                          style: TextStyle(color: t.warn),
+                        ),
+                        const SizedBox(height: Space.sm),
+                        FilledButton.icon(
+                          key: const ValueKey('charter-review'),
+                          onPressed: () => openCharterReview(context, book),
+                          icon: const Icon(LucideIcons.listChecks, size: 18),
+                          label: Text(context.t(InvestCharterBuilder.reviewStart)),
+                        ),
+                      ],
                     ],
                     if (c != null && c.decisions.isNotEmpty) ...[
                       heading(InvestCharter.decisions),
@@ -275,6 +295,109 @@ class CharterScreen extends StatelessWidget {
 }
 
 typedef _Run = Future<void> Function(BuildContext, Future<void> Function(), Msg);
+
+/// Writing it: start a Charter, continue the draft, or change the one in
+/// force; a draft can be discarded.
+class _Write extends StatelessWidget {
+  const _Write({required this.book, required this.run});
+  final Book book;
+  final _Run run;
+
+  Future<void> _start(BuildContext context) async {
+    try {
+      await book.startCharterDraft();
+      Feel.commit();
+      if (context.mounted) await openCharterBuilder(context, book);
+    } on Failure catch (f) {
+      if (context.mounted) _explain(context, f);
+    }
+  }
+
+  Future<void> _discard(BuildContext context) async {
+    final ok = await confirm(
+      context,
+      title: context.t(InvestCharterBuilder.discardTitle),
+      body: context.t(InvestCharterBuilder.discardBody),
+      confirmLabel: context.t(InvestCharterBuilder.discardDraft),
+      cancelLabel: context.t(InvestCommon.cancel),
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    await run(context, book.discardCharterDraft, InvestCharterBuilder.discarded);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final draft = book.draft;
+    final inForce = book.charter?.version != null;
+    if (draft == null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: Space.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!inForce) Text(context.t(InvestCharterBuilder.sumNone)),
+            const SizedBox(height: Space.sm),
+            inForce
+                ? OutlinedButton.icon(
+                    key: const ValueKey('charter-edit'),
+                    onPressed: () => _start(context),
+                    icon: const Icon(LucideIcons.pencil, size: 18),
+                    label: Text(context.t(InvestCharterBuilder.editCharter)),
+                  )
+                : FilledButton.icon(
+                    key: const ValueKey('charter-write'),
+                    onPressed: () => _start(context),
+                    icon: const Icon(LucideIcons.pencil, size: 18),
+                    label: Text(context.t(InvestCharterBuilder.writeCharter)),
+                  ),
+          ],
+        ),
+      );
+    }
+    final errors = draft.findings.where((f) => f.severity == 'error').length;
+    return Card(
+      key: const ValueKey('charter-draft'),
+      margin: const EdgeInsets.only(top: Space.lg),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              draft.ready
+                  ? context.t(InvestCharterBuilder.sumDraftReady)
+                  : errors == 1
+                  ? context.t(InvestCharterBuilder.sumDraftOne)
+                  : context.tf(InvestCharterBuilder.sumDraft, {'n': '$errors'}),
+              style: TextStyle(color: t.text1),
+            ),
+            const SizedBox(height: Space.md),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                FilledButton.icon(
+                  key: const ValueKey('charter-continue'),
+                  onPressed: () => openCharterBuilder(context, book),
+                  icon: const Icon(LucideIcons.pencil, size: 18),
+                  label: Text(context.t(InvestCharterBuilder.continueDraft)),
+                ),
+                TextButton(
+                  key: const ValueKey('charter-discard'),
+                  onPressed: () => _discard(context),
+                  style: TextButton.styleFrom(foregroundColor: t.neg),
+                  child: Text(context.t(InvestCharterBuilder.discardDraft)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _Waiting extends StatelessWidget {
   const _Waiting({required this.book, required this.waiting, required this.run});

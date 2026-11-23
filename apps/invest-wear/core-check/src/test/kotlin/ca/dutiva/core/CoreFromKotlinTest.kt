@@ -99,12 +99,15 @@ class CoreFromKotlinTest {
     }
 
     @Test
-    fun `a member's own model is kept only at a private address`() {
-        // ADR-0012: the core's rule, so every client refuses the same.
-        assertTrue(localModelSuggestions().contains("http://localhost:11434"))
-        assertEquals("http://localhost:1234", localModelAddress("http://LocalHost:1234/v1/"))
-        assertEquals("http://192.168.1.20:11434", localModelAddress("http://192.168.1.20:11434"))
-        assertFailsWith<DutivaException> { localModelAddress("https://api.openai.com") }
+    fun `a person's own model is private over http, or a cloud they chose over https`() {
+        // ADR-0018: the core's rule, so every client refuses the same.
+        assertTrue(ownModelSuggestions().contains("http://localhost:11434"))
+        assertEquals("http://localhost:1234/v1", ownModelAddress("http://LocalHost:1234/v1/"))
+        assertEquals("http://192.168.1.20:11434/v1", ownModelAddress("http://192.168.1.20:11434"))
+        assertFailsWith<DutivaException> { ownModelAddress("http://api.openai.com") }
+        assertTrue(ownModelIsCloud("https://openrouter.ai/api/v1"))
+        assertFalse(ownModelIsCloud("http://localhost:11434"))
+        DutivaCore.preview().use { core -> assertEquals("dutiva", core.assistantBrain()) }
     }
 
     @Test
@@ -573,6 +576,37 @@ class CoreFromKotlinTest {
             assertEquals("in_policy", c.state)
             assertEquals(listOf("15", "30"), c.dropLines.map { it.drawdownPct })
             assertEquals(1u, c.due)
+        }
+    }
+
+    @Test
+    fun `the preview's headlines read empty, the paywall choice stays, a mute needs a sign-in`() {
+        DutivaCore.preview().use { core ->
+            val today = core.news("", "2026-11-22T12:00:00-05:00", false)
+            assertEquals(true, today.empty)
+            assertEquals(null, today.hidden)
+            assertEquals(null, today.readAt)
+            assertEquals("holding", core.news("XEQT.TO", "", true).scope)
+            core.setShowPaywalled(true)
+            assertEquals(true, core.news("", "", false).showPaywalled)
+            assertFailsWith<DutivaException.SignedOut> { core.muteNewsSource("CBC") }
+            assertEquals(emptyList(), core.news("", "", false).muted)
+        }
+    }
+
+    @Test
+    fun `the preview has no Charter draft, and starting one needs a sign-in`() {
+        DutivaCore.preview().use { core ->
+            assertEquals(null, core.charterDraft("2026-11-22T12:00:00-05:00"))
+            assertFailsWith<DutivaException.SignedOut> { core.startCharterDraft("") }
+            assertFailsWith<DutivaException.Rejected> {
+                core.editCharterDraft("set", "position.netWorth", "1", "")
+            }
+            core.saveCharterDraft()
+            assertFailsWith<DutivaException.Rejected> {
+                core.signCharterReview("none", "Sam", null, listOf(ReviewAnswer("f1", "held")))
+            }
+            assertEquals(emptyList(), core.charter("").goals)
         }
     }
 

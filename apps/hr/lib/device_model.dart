@@ -22,42 +22,22 @@ abstract interface class DeviceEngine {
   Future<String> answer(List<HrChatLine> lines, {required String lang});
 }
 
-({String system, String prompt}) _flat(List<HrChatLine> lines) =>
-    ai.flatten([for (final l in lines) (role: l.role, content: l.content)]);
-
-/// The platform's own model.
-class BuiltInEngine implements DeviceEngine {
-  const BuiltInEngine();
-
-  @override
-  String get name => 'built-in';
+/// The device's model, whichever answers here: the platform's own when it
+/// is available, else Gemma once its file is here (`dutiva_device_ai`
+/// decides, as for Mira and Tally).
+class DeviceAiEngine implements DeviceEngine {
+  const DeviceAiEngine(this._ai, this.name);
+  final ai.DeviceAi _ai;
 
   @override
-  Future<bool> available() async => (await ai.deviceAiStatus()).builtIn == 'available';
+  final String name;
 
   @override
-  Future<String> answer(List<HrChatLine> lines, {required String lang}) {
-    final f = _flat(lines);
-    return ai.askBuiltIn(system: f.system, prompt: f.prompt, lang: lang);
-  }
-}
-
-/// Gemma, once its file is on this device.
-class GemmaEngine implements DeviceEngine {
-  const GemmaEngine([this.model = ai.GemmaModel.gemma4E2B]);
-  final ai.GemmaModel model;
+  Future<bool> available() => _ai.ready();
 
   @override
-  String get name => model.name;
-
-  @override
-  Future<bool> available() async => (await ai.deviceAiStatus()).gemma && await ai.gemmaReady(model);
-
-  @override
-  Future<String> answer(List<HrChatLine> lines, {required String lang}) {
-    final f = _flat(lines);
-    return ai.askGemma(model, system: f.system, prompt: f.prompt);
-  }
+  Future<String> answer(List<HrChatLine> lines, {required String lang}) =>
+      _ai.reply([for (final l in lines) (role: l.role, content: l.content)], lang: lang).join();
 }
 
 /// What this device can do, for the settings screen and the chat.
@@ -76,28 +56,40 @@ abstract interface class DeviceModels {
 
 /// The real one, over `dutiva_device_ai`.
 class PlatformDeviceModels implements DeviceModels {
-  const PlatformDeviceModels();
-
-  static const _engines = <DeviceEngine>[BuiltInEngine(), GemmaEngine()];
+  const PlatformDeviceModels([this._ai = const ai.PlatformDeviceAi()]);
+  final ai.DeviceAi _ai;
 
   @override
   Future<DeviceEngine?> ready() async {
-    for (final e in _engines) {
-      if (await e.available()) return e;
-    }
-    return null;
+    if (!await _ai.ready()) return null;
+    final s = await _ai.status();
+    return DeviceAiEngine(_ai, s.builtIn == 'available' ? 'built-in' : gemma.name);
   }
 
   @override
   ai.GemmaModel get gemma => ai.GemmaModel.gemma4E2B;
   @override
-  Future<ai.DeviceAiStatus> status() => ai.deviceAiStatus();
+  Future<ai.DeviceAiStatus> status() => _ai.status();
   @override
-  Future<bool> gemmaReady() => ai.gemmaReady(gemma);
+  Future<bool> gemmaReady() async => (await _ai.gemmaState()).ready;
   @override
-  Future<void> prepareBuiltIn() => ai.prepareBuiltIn();
+  Future<void> prepareBuiltIn() => _ai.prepareBuiltIn();
+
   @override
-  Stream<double> downloadGemma() => ai.downloadGemma(gemma);
+  Stream<double> downloadGemma() async* {
+    final first = await _ai.downloadGemma();
+    var s = first;
+    if (s.moving) {
+      await for (final next in _ai.gemmaUpdates) {
+        s = next;
+        if (s.total > 0) yield s.done / s.total;
+        if (!s.moving) break;
+      }
+    }
+    if (!s.ready) throw StateError(s.why ?? s.state);
+    yield 1;
+  }
+
   @override
-  Future<void> removeGemma() => ai.removeGemma(gemma);
+  Future<void> removeGemma() => _ai.removeGemma();
 }

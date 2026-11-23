@@ -13,7 +13,9 @@
 // - the offline shell: `boot.js` registers `sw.js`, which is still the
 //   unstamped source (`tool/web_shell.dart` stamps a build, never this),
 //   keeps the app's own files, takes a share in a POST, and never touches
-//   another origin.
+//   another origin;
+// - a model on this device: `web/device_ai.js`, where an app has it, is
+//   the dutiva_device_ai package's own (ADR-0018).
 //
 //   dart run tool/check_pwa.dart        # from the repo root; in the pre-commit gate
 
@@ -170,6 +172,16 @@ void main() {
       app,
       'sw.js may touch another origin',
     );
+    // A model on this device (ADR-0018): an app that carries the page's
+    // side carries the package's own, unchanged.
+    final deviceAi = File('$web/device_ai.js');
+    if (deviceAi.existsSync()) {
+      _must(
+        deviceAi.readAsStringSync() == _read('packages/dutiva_device_ai/web/device_ai.js'),
+        app,
+        'web/device_ai.js differs from packages/dutiva_device_ai/web/device_ai.js (copy it)',
+      );
+    }
   }
   if (_problems.isNotEmpty) {
     stderr.writeln('check_pwa: ${_problems.length} problem(s)');

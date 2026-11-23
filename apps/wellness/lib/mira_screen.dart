@@ -477,9 +477,11 @@ class _MiraScreenState extends State<MiraScreen> {
                             const SizedBox(width: WellnessSpace.xs),
                             Flexible(
                               child: Text(
-                                context.tf(WellnessMind.miraOnComputer, {
-                                  'model': mira.localModelName ?? '',
-                                }),
+                                mira.brain == 'device'
+                                    ? context.t(WellnessThinks.onDevice)
+                                    : context.tf(WellnessMind.miraOnComputer, {
+                                        'model': mira.localModelName ?? '',
+                                      }),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),

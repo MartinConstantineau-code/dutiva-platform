@@ -26,11 +26,9 @@
 //   touched; the browser's own HTTP cache keeps them. Their models are in
 //   their workers' own storage (`transformers-cache`, the origin's private
 //   file system), which survives new builds.
-// - Mira's mind on this device (ADR-0016's web parity): the core asks the
-//   member's own model at MIND (as on a phone, where the app's server
-//   listens there). Here nothing listens: this worker answers, by asking
-//   the app's page (mind/page.js), which asks the model's worker. The
-//   call never reaches the network.
+// - Mira's mind on this device (ADR-0018 amended): the app hands each
+//   turn to Gemma's worker (device_ai.js, `mind/worker.js`) itself; no
+//   call goes through this worker.
 // - Anything from another origin (the product's server) is never touched:
 //   the member's data goes through the core, not through this cache.
 // - Sharing into the app (the manifest's share target, ADR-0002): the
@@ -73,47 +71,6 @@ function isOnDevice(url) {
   );
 }
 
-/** Where the core asks the member's own model on this device. */
-const MIND = 'http://127.0.0.1:47321';
-/** How long a page has to say it took a call. */
-const MIND_HELLO_MS = 3000;
-/** How long a turn may take: under the core's own wait (180 s). */
-const MIND_TURN_MS = 175000;
-
-/** The core's call to the model, answered by the first page that takes it. */
-async function mind(request) {
-  const url = new URL(request.url);
-  const body = request.method === 'POST' ? await request.text() : null;
-  const pages = await self.clients.matchAll({ type: 'window' });
-  // The page in front first: it is the one the member is using.
-  pages.sort((a, b) => Number(b.focused) - Number(a.focused));
-  for (const page of pages) {
-    const answer = await new Promise((resolve) => {
-      const channel = new MessageChannel();
-      let timer = setTimeout(() => resolve(null), MIND_HELLO_MS);
-      channel.port1.onmessage = (event) => {
-        const m = event.data || {};
-        clearTimeout(timer);
-        if (m.type === 'here') timer = setTimeout(() => resolve(null), MIND_TURN_MS);
-        else resolve(m);
-      };
-      page.postMessage({ type: 'mind-ask', method: request.method, path: url.pathname, body }, [
-        channel.port2,
-      ]);
-    });
-    if (answer) {
-      return new Response(answer.body, {
-        status: answer.status,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-  }
-  return new Response('{"error":"unreachable"}', {
-    status: 503,
-    headers: { 'content-type': 'application/json' },
-  });
-}
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     // From the server itself, never the browser's HTTP cache: a stale
@@ -141,10 +98,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (url.origin === MIND) {
-    event.respondWith(mind(request));
-    return;
-  }
   if (url.origin !== self.location.origin) return;
 
   if (request.method === 'POST' && url.searchParams.has('share-target')) {

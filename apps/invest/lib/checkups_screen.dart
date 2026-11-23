@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'book.dart';
 import 'failures.dart';
+import 'headlines.dart';
 import 'strings.dart';
 
 /// `YYYY-MM-DD` of an RFC 3339 time, on the device's calendar.
@@ -218,14 +219,22 @@ class _CheckupCard extends StatelessWidget {
                 ),
             ],
             const SizedBox(height: Space.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: ValueKey('add-check-${c.id}'),
-                onPressed: c.checks.length >= 8 ? null : () => _add(context),
-                icon: const Icon(LucideIcons.plus, size: 16),
-                label: Text(context.t(InvestCheckups.add)),
-              ),
+            Wrap(
+              spacing: Space.sm,
+              children: [
+                TextButton.icon(
+                  key: ValueKey('add-check-${c.id}'),
+                  onPressed: c.checks.length >= 8 ? null : () => _add(context),
+                  icon: const Icon(LucideIcons.plus, size: 16),
+                  label: Text(context.t(InvestCheckups.add)),
+                ),
+                TextButton.icon(
+                  key: ValueKey('news-${c.id}'),
+                  onPressed: () => showHoldingNews(context, book, c.symbol),
+                  icon: const Icon(LucideIcons.newspaper, size: 16),
+                  label: Text(context.t(InvestNews.tab)),
+                ),
+              ],
             ),
             if (c.checks.length >= 8)
               Text(

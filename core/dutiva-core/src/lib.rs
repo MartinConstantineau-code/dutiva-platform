@@ -38,8 +38,12 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(any(feature = "mira", feature = "tally"))]
+pub mod assistant;
 #[cfg(feature = "charter")]
 pub mod charter;
+#[cfg(feature = "charter")]
+pub mod charter_draft;
 #[cfg(feature = "checkups")]
 pub mod checkups;
 #[cfg(feature = "community")]
@@ -90,8 +94,6 @@ mod http;
 pub mod library;
 #[cfg(feature = "live")]
 pub mod live;
-#[cfg(feature = "mira")]
-pub mod local;
 #[cfg(feature = "photo")]
 pub mod media;
 #[cfg(all(feature = "memory", feature = "sync"))]
@@ -105,6 +107,8 @@ pub mod mira;
     feature = "hr_workspace"
 ))]
 pub(crate) mod model_api;
+#[cfg(feature = "news")]
+pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
 #[cfg(feature = "voice")]
@@ -133,8 +137,6 @@ pub mod steady;
 pub mod supabase;
 #[cfg(feature = "tally")]
 pub mod tally;
-#[cfg(feature = "tally")]
-pub mod tally_local;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]
@@ -147,10 +149,22 @@ use dutiva_sqlcipher as _;
 
 pub use error::{CoreError, Result};
 
+#[cfg(any(feature = "mira", feature = "tally"))]
+pub use assistant::{
+    AssistantEvent, AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
+};
+
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
 #[cfg(feature = "charter")]
-pub use charter::{CharterView, DecisionView, DropLineView, MonitorView, WaitingView};
+pub use charter::{
+    CharterView, DecisionView, DropLineView, GoalReadView, MonitorView, WaitingView,
+};
+#[cfg(feature = "charter")]
+pub use charter_draft::{
+    CapacityFactorView, CharterArticleView, CharterDraftView, CharterFinding, CharterMathView,
+    CompiledLine, GoalMathView, OwnRuleView, RehearsalDropView, RiskReadView, RulesPackView,
+};
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub use checkin::CheckinView;
 #[cfg(feature = "checkups")]
@@ -162,12 +176,12 @@ pub use checkups::{
 pub use guide::{GuideLine, GuideView};
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
-#[cfg(feature = "mira")]
-pub use local::LocalModel;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
+#[cfg(feature = "news")]
+pub use news::{HeadlineView, NewsDayView, NewsView};
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
 #[cfg(feature = "portfolio")]
@@ -180,8 +194,6 @@ pub use safety::{
 pub use steady::SteadyView;
 #[cfg(feature = "tally")]
 pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
-#[cfg(feature = "tally")]
-pub use tally_local::{ChatLine, LocalProposal, TallyLocalTurn, TallyOwnModel};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

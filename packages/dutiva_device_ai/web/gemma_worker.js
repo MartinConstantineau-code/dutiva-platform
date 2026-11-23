@@ -1,4 +1,4 @@
-// Gemma 4 on this device, in the browser: one worker for both products
+// Gemma 4 on this device, in the browser: one worker for every product
 // (installed into each app's `web/mind/` by tool/fetch_web_gemma.sh).
 // Wellness's Mira (ADR-0016) and Invest's Tally (ADR-0015) run the same
 // model the same way. Gemma 4 E2B's web build, downloaded once into the
@@ -20,10 +20,15 @@
 //
 // Messages in: {id, type: 'state' | 'remove'} |
 //   {id, type: 'download', url?, token?} (a mirror for the file, and the
-//   member's own Hugging Face token, sent only to Hugging Face) |
-//   {id, type: 'chat', body} (an OpenAI-style chat request).
-// Messages out: {id, result} (a state, or {status, body} for a chat) |
+//   person's own Hugging Face token, sent only to Hugging Face) |
+//   {id, type: 'stream', body} (a turn: {messages, temperature}, the
+//   core's lines) | {id, type: 'cancel'} (stop that turn there).
+// Messages out: {id, result} (a state, or {status, body} once a turn
+//   ends) | {type: 'piece', id, text} (a turn's words as they come) |
 //   {type: 'update', state} (the download as it moves).
+//
+// A hand-off, never a server (ADR-0018 amended, 2026-11-22): the page's
+// device_ai.js posts the turn here and shows the words as they arrive.
 'use strict';
 
 importScripts('vendor/litertlm.js');
@@ -251,8 +256,22 @@ function load() {
   return engine;
 }
 
-/** One turn, as the core asks for it: OpenAI's chat request. */
-async function chat(body) {
+/** Turns running now, by id: cancelled on the page's word. */
+const turns = new Map();
+
+/** The text of a reply or a piece of one (a string, or text parts). */
+function said(m) {
+  const c = m && m.content;
+  if (typeof c === 'string') return c;
+  if (!Array.isArray(c)) return '';
+  return c
+    .filter((p) => p && p.type === 'text')
+    .map((p) => p.text)
+    .join('');
+}
+
+/** One turn, as the core built it: its words go out as they come. */
+async function stream(id, body) {
   let req;
   try {
     req = JSON.parse(body);
@@ -281,26 +300,23 @@ async function chat(body) {
       samplerParams: { type: LiteRTLM.SamplerType.TOP_P, k: 64, p: 0.95, temperature },
     },
   });
+  turns.set(id, conversation);
+  const timer = setTimeout(() => conversation.cancel(), TURN_MS);
   try {
-    const timer = setTimeout(() => conversation.cancel(), TURN_MS);
-    const reply = await conversation.sendMessage({ role: 'user', content: text(last) });
-    clearTimeout(timer);
-    const parts = Array.isArray(reply.content) ? reply.content : [{ type: 'text', text: reply.content }];
-    const said = parts
-      .filter((p) => p && p.type === 'text')
-      .map((p) => p.text)
-      .join('');
-    return {
-      status: 200,
-      body: JSON.stringify({
-        object: 'chat.completion',
-        model: MODEL.name,
-        choices: [{ index: 0, message: { role: 'assistant', content: said }, finish_reason: 'stop' }],
-      }),
-    };
+    const reader = conversation.sendMessageStreaming({ role: 'user', content: text(last) }).getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const piece = said(value);
+      if (piece) post({ type: 'piece', id, text: piece });
+    }
+    return { status: 200, body: '{}' };
   } catch (e) {
-    return { status: 500, body: '{"error":"model"}' };
+    // Cancelled on the page's word: what arrived is the reply.
+    return turns.has(id) ? { status: 500, body: '{"error":"model"}' } : { status: 200, body: '{}' };
   } finally {
+    clearTimeout(timer);
+    turns.delete(id);
     conversation.delete().catch(() => {});
   }
 }
@@ -312,10 +328,15 @@ self.onmessage = async (event) => {
     if (type === 'state') result = await state();
     else if (type === 'download') result = await download(event.data.url, event.data.token);
     else if (type === 'remove') result = await remove();
-    else if (type === 'chat') result = await chat(body);
-    else return;
+    else if (type === 'stream') result = await stream(id, body);
+    else if (type === 'cancel') {
+      const c = turns.get(id);
+      turns.delete(id);
+      if (c) c.cancel();
+      return;
+    } else return;
   } catch (e) {
-    result = type === 'chat' ? { status: 500, body: '{"error":"model"}' } : await state();
+    result = type === 'stream' ? { status: 500, body: '{"error":"model"}' } : await state();
   }
   post({ id, result });
 };

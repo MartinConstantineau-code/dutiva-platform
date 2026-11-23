@@ -339,21 +339,24 @@ impl Core {
         if let Some(l) = self.db().letter(&key)? {
             return Ok(Some(l));
         }
-        // Mira on the member's own model (ADR-0012): she writes it here,
-        // from what this device keeps, and it stays on this device.
-        if self.mira_local() {
-            if !write || day.weekday() != Weekday::Sunday {
+        // Mira on this device or the member's own model (ADR-0018): she
+        // writes it here, from what this device keeps, and it stays on
+        // this device. A model on this device runs in the app
+        // (`assistant_ask` "letter"); the member's own is called here.
+        if self.thinks_here() {
+            if !write || self.assistant_brain()? != "own" {
                 return Ok(None);
             }
-            let Ok(Some(body)) = self.local_letter(day, lang) else {
+            let Ok(lines) = self.assistant_ask("letter", lang, today) else {
                 return Ok(None);
             };
-            self.db().keep_letter(&ServerLetter {
-                week_key: key.clone(),
-                lang: lang.to_owned(),
-                body,
-                created_at: stamp(OffsetDateTime::now_utc()),
-            })?;
+            if lines.is_empty() {
+                return Ok(None);
+            }
+            let Ok(body) = self.call_own(&lines, None) else {
+                return Ok(None);
+            };
+            self.keep_local_letter(today, lang, &body)?;
             return self.db().letter(&key);
         }
         let fetched = self.letter_online(|t| self.remote.fetch_letter(t, &key));
@@ -416,6 +419,170 @@ impl Core {
         }?;
         self.db().apply_entries(&entries)
     }
+}
+
+/// Mira's Sunday letter written by a model on this device or the member's
+/// own (assistant.rs).
+impl Core {
+    /// What a local Mira is asked for this week's letter on `today`: the
+    /// last seven days as this device keeps them, only what the member
+    /// lets Mira read (a check-in Mira may read, while the mood chart is
+    /// open to her; a journal page shared with her, while the journal is),
+    /// told as words, never scores. `None` off a Sunday, when this week's
+    /// letter is kept, or when the week holds nothing she may read.
+    pub(crate) fn letter_ask(&self, today: &str, lang: &str) -> Result<Option<String>> {
+        let day = parse_day(today)?;
+        if day.weekday() != Weekday::Sunday || self.db().letter(&letter_week_key(day))?.is_some() {
+            return Ok(None);
+        }
+        let from = (day - time::Duration::days(6)).to_string();
+        let to = day.to_string();
+        let fr = lang == "fr";
+        let lines = self.week_lines(&from, &to, fr)?;
+        if lines.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(if fr {
+            format!(
+                "Voici la semaine du membre (du {from} au {to}), seulement ce qu’il t’a permis de lire :
+{}
+
+Écris la lettre hebdomadaire de Mira : trois courts paragraphes — ce que la semaine a contenu (nomme les vraies choses, n’invente rien), une observation douce offerte avec prudence, une petite suggestion ou question pour la semaine qui vient. Pas de langage clinique, pas de diagnostic, pas d’émoji, pas de point d’exclamation, pas de listes ni de titres, 120 à 180 mots.",
+                lines.join("
+")
+            )
+        } else {
+            format!(
+                "Here is the member's week ({from} to {to}), only what they let you read:
+{}
+
+Write Mira's weekly letter: three short paragraphs — what the week held (name the real things, never invent), one gentle observation offered tentatively, one small suggestion or question to carry into next week. No clinical language, no diagnosis, no emoji, no exclamation marks, no lists or headers, 120 to 180 words.",
+                lines.join("
+")
+            )
+        }))
+    }
+
+    /// Keeps a letter a local Mira wrote as this week's; returns it.
+    pub(crate) fn keep_local_letter(
+        &self,
+        today: &str,
+        lang: &str,
+        body: &str,
+    ) -> Result<Option<String>> {
+        let day = parse_day(today)?;
+        let body = body.trim();
+        if body.is_empty() {
+            return Ok(None);
+        }
+        self.db().keep_letter(&ServerLetter {
+            week_key: letter_week_key(day),
+            lang: lang.to_owned(),
+            body: body.to_owned(),
+            created_at: stamp(OffsetDateTime::now_utc()),
+        })?;
+        Ok(Some(body.to_owned()))
+    }
+
+    /// The week's lines as the letter is told them (see [`Core::letter_ask`]).
+    fn week_lines(&self, from: &str, to: &str, fr: bool) -> Result<Vec<String>> {
+        let words = |scale: [&'static str; 5], n: i64| {
+            usize::try_from(n - 1)
+                .ok()
+                .and_then(|i| scale.get(i).copied())
+        };
+        let mood = if fr {
+            ["en difficulté", "bas", "stable", "bien", "lumineux"]
+        } else {
+            ["struggling", "low", "steady", "good", "bright"]
+        };
+        let energy = if fr {
+            ["vidé", "fatigué", "égal", "éveillé", "plein"]
+        } else {
+            ["drained", "tired", "even", "awake", "full"]
+        };
+        let mut lines = Vec::new();
+        {
+            let db = self.db();
+            let open = |part: &str| -> Result<bool> {
+                Ok(db
+                    .conn
+                    .query_row(
+                        "SELECT allowed FROM journey_privacy WHERE part = ?1",
+                        [part],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .optional()?
+                    .unwrap_or(true))
+            };
+            if open("mood_chart")? {
+                let mut stmt = db.conn.prepare(
+                    "SELECT day, mood, energy, note FROM checkins
+                     WHERE day BETWEEN ?1 AND ?2 AND mira_reads = 1 ORDER BY day",
+                )?;
+                let rows = stmt.query_map(params![from, to], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, Option<i64>>(1)?,
+                        r.get::<_, Option<i64>>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                    ))
+                })?;
+                for row in rows {
+                    let (d, m, e, note) = row?;
+                    let mut parts = Vec::new();
+                    if let Some(w) = m.and_then(|m| words(mood, m)) {
+                        parts.push(if fr {
+                            format!("humeur {w}")
+                        } else {
+                            format!("mood {w}")
+                        });
+                    }
+                    if let Some(w) = e.and_then(|e| words(energy, e)) {
+                        parts.push(if fr {
+                            format!("énergie {w}")
+                        } else {
+                            format!("energy {w}")
+                        });
+                    }
+                    if let Some(n) = note.filter(|n| !n.trim().is_empty()) {
+                        parts.push(format!("« {} »", n.trim()));
+                    }
+                    if !parts.is_empty() {
+                        lines.push(format!("{d} — {}", parts.join(", ")));
+                    }
+                }
+            }
+            if open("journal")? {
+                let mut stmt = db.conn.prepare(
+                    "SELECT substr(created_at, 1, 10), body FROM journal_entries
+                     WHERE deleted = 0 AND shared_at IS NOT NULL
+                       AND substr(created_at, 1, 10) BETWEEN ?1 AND ?2 ORDER BY created_at",
+                )?;
+                let rows = stmt.query_map(params![from, to], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?;
+                for row in rows {
+                    let (d, body) = row?;
+                    let body: String = body.chars().take(600).collect();
+                    lines.push(if fr {
+                        format!("{d} — page du journal : « {body} »")
+                    } else {
+                        format!("{d} — journal page: “{body}”")
+                    });
+                }
+            }
+        }
+        Ok(lines)
+    }
+}
+
+fn parse_day(today: &str) -> Result<Date> {
+    Date::parse(
+        today,
+        time::macros::format_description!("[year]-[month]-[day]"),
+    )
+    .map_err(|_| CoreError::InvalidCheckin)
 }
 
 #[cfg(test)]

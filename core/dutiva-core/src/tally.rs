@@ -27,8 +27,12 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::api::Core;
+use std::fmt::Write as _;
+
+use crate::api::{Core, now_rfc3339};
+use crate::assistant::{Persona, is_local_thread, lift_proposals};
 use crate::error::{CoreError, Result};
+use crate::safety::CrisisSignal;
 use crate::store::Store;
 
 /// Threads the device keeps, most recent first.
@@ -495,7 +499,17 @@ impl Core {
         let mut view = db.tally_view(french)?;
         // Conversations kept on this device (ADR-0015) sit with the open
         // ones, most recent first.
-        let local = db.local_tally_threads()?;
+        let local: Vec<ThreadView> = db
+            .assistant_threads()?
+            .into_iter()
+            .map(|t| ThreadView {
+                id: t.id,
+                title: t.title.unwrap_or_default(),
+                updated_at: t.updated_at,
+                closed: false,
+                on_device: true,
+            })
+            .collect();
         if !local.is_empty() {
             let (open, closed): (Vec<_>, Vec<_>) =
                 view.threads.into_iter().partition(|t| !t.closed);
@@ -514,8 +528,24 @@ impl Core {
     pub fn tally_messages(&self, thread_id: &str, lang: &str) -> Result<Vec<MessageView>> {
         self.tally_only()?;
         let french = lang_ok(lang)?;
-        if crate::tally_local::is_local_thread(thread_id) {
-            return self.db().local_tally_messages(thread_id);
+        if is_local_thread(thread_id) {
+            return Ok(self
+                .db()
+                .assistant_messages(thread_id)?
+                .into_iter()
+                .map(|m| MessageView {
+                    id: m.id,
+                    role: m.role,
+                    text: m.content,
+                    proposed: 0,
+                    warnings: Vec::new(),
+                    undone: false,
+                    can_undo: false,
+                    feedback: None,
+                    crisis: m.crisis,
+                    created_at: m.created_at,
+                })
+                .collect());
         }
         Ok(self
             .db()
@@ -530,7 +560,7 @@ impl Core {
     /// asked in `lang` (`en` or `fr`). The core's `crisis_signal` runs
     /// first: a crisis turn is never sent (`kind` `crisis`, no thread),
     /// and the app shows the fixed words and the 9-8-8 route. Otherwise
-    /// the turn goes where Tally thinks ([`Core::tally_brain`]): to
+    /// the turn goes where Tally thinks ([`Core::assistant_brain`]): to
     /// `invest-ai` `chat`, whose thread is then read again, or to the
     /// holder's own model, kept on this device (ADR-0015). A thread kept
     /// on this device always stays there.
@@ -539,15 +569,15 @@ impl Core {
     /// `Rejected`: `empty_message`, `message_too_long`, `thread_not_found`,
     /// `rate_limited`, `no_provider` and the server's own; `device_brain`
     /// when a device model must answer (the app runs it:
-    /// `tally_local_turn`, `tally_local_answer`); `no_own_model`,
+    /// `assistant_turn`, `assistant_answer`); `no_own_model`,
     /// `needs_key`, `own_model_unreachable`, `own_model_missing` for the
     /// holder's own; the online errors. A failed turn is never sent again
     /// on its own.
     pub fn tally_send(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent> {
         self.tally_only()?;
         lang_ok(lang)?;
-        let local_thread = thread_id.is_some_and(crate::tally_local::is_local_thread);
-        match self.tally_brain()?.as_str() {
+        let local_thread = thread_id.is_some_and(is_local_thread);
+        match self.assistant_brain()?.as_str() {
             "own" if local_thread || thread_id.is_none() => {
                 return self.own_tally_turn(thread_id, text, lang);
             }
@@ -561,6 +591,47 @@ impl Core {
             }
             _ => {}
         }
+        self.server_turn(thread_id, text, None)
+    }
+
+    /// Tally interviews the holder on one article of their Charter draft
+    /// (`a1` to `a10`; `invest-ai` `chat` with `mode: "interview"`). Each
+    /// clause she proposes waits in the review inbox; accepting it writes
+    /// it into the draft. The interview is Dutiva's server's: on this
+    /// device or the holder's own model it is refused.
+    ///
+    /// # Errors
+    /// `Rejected`: `unknown_article`, `interview_on_server` (Tally thinks
+    /// elsewhere), `no_draft`, and [`Core::tally_send`]'s.
+    pub fn tally_interview(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+        article: &str,
+    ) -> Result<TallySent> {
+        self.tally_only()?;
+        lang_ok(lang)?;
+        if !crate::charter_draft::valid_article(article) {
+            return Err(CoreError::Rejected("unknown_article".into()));
+        }
+        if self.assistant_brain()? != "dutiva" || thread_id.is_some_and(is_local_thread) {
+            return Err(CoreError::Rejected("interview_on_server".into()));
+        }
+        if self.charter_draft("")?.is_none() {
+            return Err(CoreError::Rejected("no_draft".into()));
+        }
+        // Tally reads the draft as the server has it.
+        self.save_charter_draft()?;
+        self.server_turn(thread_id, text, Some(article))
+    }
+
+    fn server_turn(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        interview: Option<&str>,
+    ) -> Result<TallySent> {
         let text = text.trim();
         if text.is_empty() {
             return Err(CoreError::Rejected("empty_message".into()));
@@ -576,7 +647,11 @@ impl Core {
                 others: signal.others && !signal.self_harm,
             });
         }
-        let body = json!({ "action": "chat", "text": text, "threadId": thread_id });
+        let mut body = json!({ "action": "chat", "text": text, "threadId": thread_id });
+        if let Some(article) = interview {
+            body["mode"] = json!("interview");
+            body["article"] = json!(article);
+        }
         let (status, answer) = self.tally_online(|token| self.remote.invest_ai(token, &body))?;
         if !(200..300).contains(&status) {
             return Err(refusal(&answer));
@@ -701,6 +776,185 @@ impl Core {
             .and_then(Value::as_bool)
             .unwrap_or(true))
     }
+}
+
+// ── Tally on this device or the holder's own model ────────────────────
+//
+// The one assistant (assistant.rs; ADR-0015, ADR-0018) does the work:
+// these are Tally's own parts (her rules and context, her proposal
+// grammar; she has no fixed reply, the app's 9-8-8 card answers a crisis
+// turn) and the views of her conversations kept here.
+
+/// Tally's rules on a model that isn't Dutiva's: the server prompt's hard
+/// lines, short enough for a small model. A crisis turn never reaches it.
+pub const TALLY_LOCAL_PROMPT_EN: &str = "You are Tally, the assistant inside Dutiva Invest, a private tool that helps one person understand their own portfolio. You are software, not a person, not a financial adviser, not a dealer. You run on the holder's own device or model.
+
+Hard lines:
+- Informational and educational only. Never tell the holder to buy, sell or hold a specific security, never promise returns, never predict prices.
+- Use only the portfolio facts below. They are as of the device's last sync: you have no live prices, news or web. Say so when a question needs them.
+- If you are unsure, say so plainly. Never invent figures, holdings or events.
+- Explain in plain words, briefly. Say \"portfolio\", never \"book\".
+- If the holder mentions wanting to hurt themselves or someone else, tell them to call or text 9-8-8 or call 911, and nothing else.
+- Reply in English.
+
+Proposals (optional, at most two, each on its own line at the very end):
+- To keep a short fact about the holder for later: REMEMBER: <one sentence>
+- To suggest watching a security: WATCH: <ticker>
+Never propose a trade.";
+
+/// The same rules in French, in Invest's \"vous\". [FR self-authored]
+pub const TALLY_LOCAL_PROMPT_FR: &str = "Vous êtes Tally, l’assistante de Dutiva Invest, un outil privé qui aide une personne à comprendre son propre portefeuille. Vous êtes un logiciel, pas une personne, pas une conseillère financière, pas une courtière. Vous fonctionnez sur l’appareil ou le modèle de la personne.
+
+Règles fermes :
+- Information et éducation seulement. Ne dites jamais d’acheter, de vendre ou de garder un titre précis, ne promettez jamais de rendement, ne prédisez jamais de cours.
+- Utilisez seulement les faits du portefeuille ci-dessous. Ils datent de la dernière synchronisation de l’appareil : vous n’avez ni cours en direct, ni nouvelles, ni Web. Dites-le quand une question en a besoin.
+- Si vous n’êtes pas certaine, dites-le simplement. N’inventez jamais de chiffres, de placements ni d’événements.
+- Expliquez en mots simples, brièvement. Dites « portefeuille ».
+- Si la personne parle de se faire du mal ou d’en faire à quelqu’un, dites-lui d’appeler ou de texter le 9-8-8 ou d’appeler le 911, et rien d’autre.
+- Répondez en français.
+
+Propositions (facultatives, deux au plus, chacune sur sa propre ligne tout à la fin) :
+- Pour garder un court fait sur la personne : RETENIR: <une phrase>
+- Pour suggérer de suivre un titre : SUIVRE: <symbole>
+Ne proposez jamais d’opération.";
+
+/// Earlier turns a local Tally sees.
+const LOCAL_HISTORY: usize = 16;
+/// Memories a local Tally sees, at most.
+#[cfg(feature = "memory")]
+const MEMORIES: u32 = 25;
+/// Holdings a local Tally sees, biggest first.
+const HOLDINGS: usize = 25;
+
+/// Tally, as the one assistant knows her.
+pub(crate) static TALLY: Persona = Persona {
+    domain: "invest",
+    history: LOCAL_HISTORY,
+    temperature: 0.4,
+    system: tally_system,
+    safety_reply: no_safety_reply,
+    grammar: lift_proposals,
+};
+
+/// No fixed reply: nothing is kept, and the app shows the 9-8-8 card.
+fn no_safety_reply(_: &str, _: CrisisSignal) -> Option<String> {
+    None
+}
+
+/// Tally's rules, then what she may know: the portfolio as last
+/// synced (shares, not amounts), the Charter's read, the memories the
+/// holder lets the assistant read.
+impl Core {
+    /// One turn with the holder's own model (`own`), from `tally_send`:
+    /// not streamed, filed here (or a crisis turn, which reaches none).
+    fn own_tally_turn(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent> {
+        let (turn, reply) = self.own_turn(thread_id, text, lang)?;
+        Ok(match reply {
+            Some(r) => TallySent {
+                kind: "reply".into(),
+                thread_id: Some(r.thread_id),
+                others: false,
+            },
+            None => TallySent {
+                kind: "crisis".into(),
+                thread_id: turn.thread_id,
+                others: turn.others,
+            },
+        })
+    }
+}
+
+fn tally_system(core: &Core, lang: &str) -> String {
+    let fr = lang == "fr";
+    let mut s = String::from(if fr {
+        TALLY_LOCAL_PROMPT_FR
+    } else {
+        TALLY_LOCAL_PROMPT_EN
+    });
+    if let Ok(p) = core.portfolio() {
+        let _ = write!(
+            s,
+            "{} {}, {}) :",
+            if fr {
+                "\n\nLe portefeuille (dernière synchronisation"
+            } else {
+                "\n\nThe portfolio (last sync"
+            },
+            p.read_at.as_deref().unwrap_or("—"),
+            p.base_currency
+        );
+        if p.holdings.is_empty() {
+            s.push_str(if fr {
+                "\n- Aucun placement."
+            } else {
+                "\n- No holdings."
+            });
+        }
+        for h in p.holdings.iter().take(HOLDINGS) {
+            let _ = write!(s, "\n- {} ({})", h.symbol, h.name);
+            if let Some(share) = &h.share_pct {
+                let of = if fr {
+                    "du portefeuille"
+                } else {
+                    "of the portfolio"
+                };
+                let _ = write!(s, ", {share} % {of}");
+            }
+            if let Some(target) = &h.target_pct {
+                let _ = write!(s, ", {} {target} %", if fr { "cible" } else { "target" });
+            }
+            let _ = write!(s, ", {}", h.asset_class);
+        }
+    }
+    #[cfg(feature = "charter")]
+    if let Ok(c) = core.charter(&now_rfc3339())
+        && c.state != "none"
+    {
+        let _ = write!(
+            s,
+            "\n\n{} {}",
+            if fr {
+                "La charte de la personne, lue par le serveur :"
+            } else {
+                "The holder's Charter, as the server read it:"
+            },
+            c.state
+        );
+        for m in c.monitors.iter().filter(|m| m.status != "on_track").take(8) {
+            let _ = write!(
+                s,
+                "\n- {}{}{}: {} ({} {})",
+                m.key,
+                if m.subject.is_some() { " " } else { "" },
+                m.subject.as_deref().unwrap_or_default(),
+                m.status,
+                m.now.as_deref().unwrap_or("—"),
+                m.limit
+            );
+        }
+    }
+    #[cfg(feature = "memory")]
+    {
+        let memories: Vec<String> = core
+            .db()
+            .assistant_context(MEMORIES)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|m| m.text)
+            .collect();
+        if !memories.is_empty() {
+            s.push_str(if fr {
+                "\n\nCe que la personne vous permet de lire (ses propres mots) :"
+            } else {
+                "\n\nWhat the holder lets you read (their own words):"
+            });
+            for m in &memories {
+                s.push_str("\n- ");
+                s.push_str(m);
+            }
+        }
+    }
+    s
 }
 
 #[cfg(test)]

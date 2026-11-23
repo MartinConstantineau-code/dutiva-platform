@@ -27,9 +27,9 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite` on a device. In the browser (ADR-0008) an adapter drives the same rules over the page's socket: `LiveWatch::url`, `join`, `heartbeat` and `read`. See [The community](#the-community). |
 | `own_voice.rs` | `voice` | Mira's voice and ears on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md)): any `OpenAI` audio API, `https` anywhere with the member's own key or `http` at a private address (`own_endpoint`); the key kept in the vault and never read back; two switches off until turned on; `own@1` reported as the service's voice; each sentence spoken by the provider with a lip track estimated from its words (`own_speech`); a phrase transcribed by it (`transcribe` routes there), as an upload or, refused, as JSON. See [Mira's voice](#miras-voice). |
-| `model_api.rs` | `mira`, `tally` or `voice` | Talking to a member's own model, shared by Mira, Tally and the own voice: which addresses are allowed (`private_endpoint`), a turn's crisis check with the thread's window (`turn_signal`), reading an `OpenAI` listing and stream, a reasoning model's working dropped. |
-| `local.rs` | `mira` | The member's own choices ([ADR-0012](../adr/0012-wellness-own-model-own-storage.md)): Mira's mind (`dutiva` or `local`), their own model (a private address only, `private_endpoint`; found with `local_model_probe`), the conversations kept in the vault when it answers (migration 13), Mira's rules for it (`LOCAL_PROMPT_EN`/`_FR`), the fixed crisis reply that answers a crisis turn instead of any model, where their records are kept (`storage_mode`: `synced` or `device`, which the sync obeys), and `cloud_ai_access` (ADR-0011). |
-| `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
+| `model_api.rs` | `mira`, `tally` or `voice` | Talking to a person's own model, shared by the assistant (`assistant.rs`) and the own voice: which addresses are allowed (`private_endpoint`), a turn's crisis check with the thread's window (`turn_signal`), reading an `OpenAI` listing and stream, a reasoning model's working dropped. |
+| `assistant.rs` | `mira` or `tally` | One assistant on this device for every product ([ADR-0018](../adr/0018-one-ai-pattern.md), amended 2026-11-22): where it thinks (`dutiva`, `device`, `own`; `assistant_brain`), the person's own model (`chat_base`: `https` anywhere with their own key, `http` at a private address with an optional token; the key in vault meta, never shown, sent only to that address, forgotten when it changes), building a turn after the crisis check (`assistant_turn`), calling an `own` model (`call_own`, streamed) or handing a `device` turn to the app, filing the reply (`assistant_answer`, proposals lifted out), the conversations kept in the vault (migration 22), and each product's `Persona` (its rules and context, fixed safety reply, proposal grammar). See [One assistant on the device](#one-assistant-on-the-device). |
+| `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only, except on a mind other than Dutiva's, where every call answers from the vault: Mira's `Persona` (her rules `LOCAL_PROMPT_EN`/`_FR`, the server's fixed crisis reply), where her records are kept (`storage_mode`: `synced` or `device`, which the sync obeys) and `cloud_ai_access` (ADR-0011). See [Mira](#mira). |
 | `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak (ADR-0004's `SpeakSource`, `speak_plan` and `line_source`; C1's `speak_route` is gone), a reply as said aloud and the sentences of a streaming reply (re-exported from `lipsync.rs`), a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
 | `call.rs` | `voice` | The voice call as a state machine, with no audio: events in, actions out (listen, send, speak each sentence, keep the screen on), and what the strip shows. See [Mira's voice](#miras-voice). |
 | `lipsync.rs` | `lipsync` (in `voice`) | Mira's lips, ported from the prototype's `voice-engine.js` 1.0.0: speech tracks, mouth curves per rig channel, the caption revealed word by word, a guessed track and a learned pace for the device voice, and `LipsyncLine`, one line and its frame; a reply as said aloud (`spoken_text`), its sentences (`next_sentence`, `sentence_starts`) and where a speech part sits on its line (`place_part`). Pure: no audio, no clock. See [Mira's voice](#miras-voice). |
@@ -55,12 +55,13 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `hr_models.rs` | `hr_workspace` | Where Dutiva's own Advisor runs (ADR-0020), the web's Settings, AI models: the server's model providers (`ai_model_providers`, OpenAI-compatible endpoints) and routes (`ai_model_routes`, one per `route_key`; `advisor-chat` resolves `advisor_chat` on every turn). The table is the whole platform's, so only Dutiva staff (`is_admin_user`) read or change it, and the core asks the server before every change (a refused change to these rows comes back as success with nothing changed). A provider's address is `https` (Dutiva's servers must reach it), its key only ever an edge-function secret's name; pointing a route keeps the rest of its configuration. Online; nothing kept. See [HR](#hr). |
 | `hr_more.rs` | `hr_workspace` | The rest of HR's plain records, one schema per kind (ADR-0020): a person's notes (insert-only), leaves, onboarding tasks (completion stamped), performance reviews, expiring certifications and compensation; hiring's postings and candidates; wellbeing initiatives; the communications log. Each schema names its fields (words with a length, paragraphs, a date, a whole number, money, one of the server's words, a flag, lines for a `text[]`, a person), which are required, and whether the kind belongs to a person. The core checks every save against it, keeps the record on `hr_work`'s outbox, and reads money as text (`col:col::text`), to the cent. The app draws one list and form from `hr_record_specs()`; labels stay in the catalogue, keyed `<kind>.<field>`. See [HR](#hr). |
 | `hr_settings.rs` | `hr_workspace` | HR's settings (ADR-0020): the organization's profile, jurisdictions and modules (the `organizations` row read by its id, changed by owners and admins, sent as a patch of the fields a member may change, never the plan or its status), the team and its invitations (online, as the web: `org_member_directory`, an invitation row then `send-org-invite`, a membership's role or scope patched, a member removed), and billing (Stripe's checkout and portal addresses from `create-checkout-session` and `create-portal-session`, opened in the browser). Nobody changes their own membership here, and only an owner makes, changes or removes an owner. See [HR](#hr). |
-| `hr_work.rs` | `hr_workspace` | HR's workspace (ADR-0020): the door (`hr_door`: claim waiting invitations, read the member's organizations; `hr_create_organization`: self-serve, or `Rejected("waitlist")` / `Rejected("capacity_reached")`), the active organization (kept in `meta`), and the organization's records cached on the device: people (`employees`), cases (`hr_cases`) and case notes (`hr_case_notes`). One row shape for every kind (`hr_records`, the server row as JSON, migration 21) with the per-row revision outbox; each sync reads the memberships, pushes the active organization's queued changes (upserts by the client's id, the organization set by the core) and reads every kind the member may open. Writes need a writing role; reads follow the module scope. See [HR](#hr). |
+| `hr_work.rs` | `hr_workspace` | HR's workspace (ADR-0020): the door (`hr_door`: claim waiting invitations, read the member's organizations; `hr_create_organization`: self-serve, or `Rejected("waitlist")` / `Rejected("capacity_reached")`), the active organization (kept in `meta`), and the organization's records cached on the device: people (`employees`), cases (`hr_cases`) and case notes (`hr_case_notes`). One row shape for every kind (`hr_records`, the server row as JSON, migration 23) with the per-row revision outbox; each sync reads the memberships, pushes the active organization's queued changes (upserts by the client's id, the organization set by the core) and reads every kind the member may open. Writes need a writing role; reads follow the module scope. See [HR](#hr). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
 | `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
-| `tally_local.rs` | `tally` | Tally on the device or the holder's own model ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md)): where she thinks (`dutiva`, `device`, `own`), the holder's own `OpenAI`-style model (`chat_base`: `https` anywhere with their own key, `http` at a private address only), the turn built for a device model (rules, the portfolio's shares, the Charter's read, readable memories) and its reply filed, conversations kept in the vault only (migration 20, ids `local-…`). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
+| `news.rs` | `news` (with `charter`, `steady`) | Invest's headlines: the shared feed for what the holder holds and watches plus the general market, and their muted sources, read on every sync; the web's `newsDedupe` ported (one copy per canonical link, junk and muted sources dropped, same-day clusters with the free copy winning, a symbol recovered from a ticker or the company's name, the day sort), the hard-paywall list, and when Today hides them (an anxious day, drop mode). See [Headlines](#headlines). |
+| `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's save path (on the device at once, sent after). See [Writing the Charter](#writing-the-charter). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
@@ -199,14 +200,25 @@ Every app and both adapters hold one `Core` per product per device.
 | `sign_charter(draft_id, name, reason)` | Signs the draft (`sign-charter`); a reason of twenty words once a Charter is in force. | `Rejected` (`draft_not_found`, `name_required`, `reason_required`, the server's own), online errors |
 | `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
 | `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
+| `charter_draft(now)` | The draft: its body (JSON), whether it has unsent edits, what is left (errors first) and whether it is ready, each article's counts and what it becomes, and the figures under the fields. None without a draft. | `InvalidMessage`, `Store` |
+| `start_charter_draft(now)` | Starts the draft on the server, from the Charter in force or blank; an existing draft is returned. | online errors |
+| `edit_charter_draft(op, path, value, now)` | One edit on the device: `set`, `add`, `remove`, `up`, `down`, each field through its rule. | `Rejected` (`no_draft`, `unknown_field`, `unknown_list`, `unknown_edit`, `bad_number`, `bad_date`, `bad_time`, `bad_choice`) |
+| `save_charter_draft()`, `discard_charter_draft()` | Sends the unsent edits; deletes the draft. | online errors; `Rejected` (`no_draft`) |
+| `sign_charter_review(draft_id, name, reason, answers)` | Signs the draft as the annual review, every written test answered `held`, `failed` or `unclear`. | `Rejected` (`review_incomplete`, `name_required`, `reason_required`, the server's own), online errors |
+| `tally_interview(thread_id, text, lang, article)` | A chat turn in interview mode on one article; Tally's clauses wait in the review inbox. | `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`), `tally_send`'s |
+| `news(symbol, now, expanded)` | Headlines for Today (`symbol` empty: about what the holder owns, else the general market; five at most; none on an anxious day or in drop mode, `hidden` says which) or one holding (five, twelve once `expanded`, its price stories apart), a day at a time in the holder's own day, with what is hidden behind the paywall and the muted sources. | `InvalidMessage` (another product, a bad time), `Store` |
+| `mute_news_source(source)`, `unmute_news_source(source)` | Hides or shows a publisher's headlines (`invest_news_source_mutes`, owner RLS); lands on the device once the server has it. | `Rejected` (`source_required`), online errors |
+| `set_show_paywalled(show)` | Shows hard-paywalled sources, on this device only. | `InvalidMessage`, `Store` |
 | `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
 | `tally_send(thread_id, text, lang)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise where Tally thinks: `invest-ai` `chat`, then the thread is read again; or the holder's own model, kept on this device. A device model's turn is the app's (`device_brain`). A thread kept on this device stays there. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, `device_brain`, `thread_on_device`, `no_own_model`, `needs_key`, `own_model_unreachable`, `own_model_missing`, the server's own), online errors |
-| `tally_brain()`, `set_tally_brain(brain)` | Where Tally thinks on this device: `dutiva` (the default), `device` or `own`; never synced. | `Rejected` (`unknown_brain`, `no_own_model`) |
-| `tally_own_model()`, `set_tally_own_model(url, model, key)`, `clear_tally_own_model()` | The holder's own model: its address (`chat_base`), name, and their key, kept in the vault, never shown again, sent only to that address; a new address forgets the key. Forgetting it puts Tally back on Dutiva's server. | `Rejected` (`bad_address`, `not_private`), `InvalidMessage` (no model name) |
-| `tally_own_probe(url, key)` | The models an address serves (`GET {base}/models`). | `Rejected` (`needs_key`, the address's), `Offline` |
-| `tally_local_turn(thread_id, text, lang)`, `tally_local_answer(thread_id, text, reply)` | A device model's turn: the crisis rule over the words and the thread's window first (`crisis`, no lines), else Tally's rules, the portfolio's context and the last turns; then its reply filed on this device only. | `Rejected` (`empty_message`, `message_too_long`, `thread_not_found`), `Server` (`local_empty`) |
-| `forget_tally_thread(thread_id)` | Deletes a conversation kept on this device. | `Rejected` (`thread_not_found`) |
-| `tally_local_proposals(thread_id)`, `settle_tally_proposal(message_id, index, keep)` | What a local Tally proposed with her replies (`REMEMBER:`/`RETENIR:` a fact, `WATCH:`/`SUIVRE:` a symbol; at most two, lifted out of the reply and checked), and the holder's say: a kept fact becomes a memory she keeps now (`keep_proposed_memory`, confirmed, synced); a kept symbol is only marked (the app adds it through the watchlist, which the server checks); dismissing applies nothing. | `Rejected` (`proposal_not_found`, `proposal_settled`), a memory's refusals |
+| `assistant_brain()`, `set_assistant_brain(brain)` | Where the product's assistant thinks on this device: `dutiva` (the default), `device` or `own`; never synced. | `Rejected` (`unknown_brain`, `no_own_model`), `InvalidMessage` (a product without one) |
+| `own_model()`, `set_own_model(url, model, key)`, `clear_own_model(forget_talks)` | The person's own model: its address (`chat_base`), name, and their key or token, kept in the vault, never shown again, sent only to that address; a new address forgets the key. Forgetting it puts the assistant back on the product's server; the conversations kept here go too with `forget_talks`. | `Rejected` (`bad_address`, `not_private`), `InvalidMessage` (no model name) |
+| `own_model_probe(url, key)` | The models an address serves (`GET {base}/models`, then Ollama's `/api/tags` at a private one). | `Rejected` (`needs_key`, the address's), `Offline` |
+| `assistant_turn(thread_id, text, lang)`, `assistant_answer(thread_id, message_id, reply)`, `assistant_take_back(thread_id, message_id)` | A device model's turn: the crisis rule over the words and the thread's window first (`crisis`, no lines: the product's fixed reply filed, or nothing kept); else the words are filed and the lines are the assistant's rules, its context and the last turns. Then the whole reply is filed on this device only (thinking dropped, proposals lifted out), or the words are taken back when the model can't answer. | `Rejected` (`empty_message`, `message_too_long`, `thread_not_found`, `dutiva_brain`), `Server` (`local_empty`) |
+| `assistant_own_send(thread_id, text, lang, on_event)` | A turn with the person's own model, streamed: `Turn` (the words filed; a crisis turn ends there, no model hears it), the reply's `Piece`s as the model writes them (its thinking held back; whole in the browser), then `Done` with the reply as filed (proposals lifted then). Stopping files what had arrived. Tally's screen streams through it; Mira's `mira_send` does the same with her events. | `Rejected` (`not_own_brain`, `assistant_turn`'s, `call_own`'s), `Server` |
+| `assistant_ask(kind, lang, today)`, `assistant_asked(kind, lang, today, reply)` | A one-off ask for a device model (Mira's `greeting`, her Sunday `letter`): its lines, none when there is nothing to ask; then what it wrote, the letter kept as the week's. | `InvalidMessage` (an unknown ask, language or day) |
+| `forget_assistant_thread(thread_id)` | Deletes a conversation kept on this device. | `Rejected` (`thread_not_found`) |
+| `assistant_proposals(thread_id)`, `settle_assistant_proposal(message_id, index, keep)` | What a local model proposed with its replies (Tally's grammar: `REMEMBER:`/`RETENIR:` a fact, `WATCH:`/`SUIVRE:` a symbol; at most two, lifted out of the reply and checked), and the person's say: a kept fact becomes a memory they keep now (`keep_proposed_memory`, confirmed, synced); a kept symbol is only marked (the app adds it through the watchlist, which the server checks); dismissing applies nothing. | `Rejected` (`proposal_not_found`, `proposal_settled`), a memory's refusals |
 | `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
 | `accept_suggestion(id)`, `dismiss_suggestion(id)` | A proposal from the inbox: `accept-suggestion` (the book is read again), or dismissed. | `Rejected` (`suggestion_not_found`, the server's own), online errors |
 | `tally_available()` | `model-status`: whether Tally can answer now. | online errors |
@@ -962,7 +974,108 @@ edit waits (`waitingCharter`) and whether its wait is over
 Writes go to `invest-bot` and land after a sync: `sign-charter` (a
 draft written on the web or with Tally; a reason of twenty words once
 a Charter is in force), `confirm-charter`, `withdraw-charter`,
-`answer-decision`. Writing the Charter itself stays on the web.
+`answer-decision`; a draft's unsent edits go out before signing.
+
+## Writing the Charter
+
+`charter_draft.rs` is phase 8 of the native Invest plan
+([plan](../plans/invest-native.md)). It ports the Invest repo's
+`charterTypes.ts` (the body), `charterRules.ts` (the blank body with
+the spec's defaults, `normalizeBody`, the clause compiler),
+`charterMath.ts` (runway, savings rate, required return by bisection,
+funded ratio, the shortfall levers, the horizon glide, the rehearsal's
+tolerance, capacity with its six factors, the binding profile and its
+mismatches), `charterLint.ts` (CH1 to CH25 and the rehearsal, with the
+same live context: what is invested, the whole portfolio, held
+check-ups and logged overrides), `rulesPack.ts`, and the builder's
+`compiled.ts`, whose lines come out as keys and values for the app to
+word. The server stays the judge: `sign-charter` lints the draft again
+against the live portfolio; the port is so the holder sees what it
+will say.
+
+A draft is the `invest_charters` row with `status = 'draft'` (one per
+holder, owner RLS). `start_charter_draft` inserts it, from the Charter
+in force or blank; a draft written elsewhere wins and is read. Each
+edit (`edit_charter_draft`: `set` a field by path, `add` to or `remove`
+from one of eight lists, move a waterfall step `up` or `down`) goes
+through the field's own rule, as the web's article code applies it:
+numbers read as decimals (`1 234,50`, `$500`) and converted once to the
+body's JSON number, empty meaning the field's default or nothing,
+cooling-off kept between 24 and 72 hours, the momentum window at 30
+days at most (CH24), dependants whole, tier caps only positive, a
+rehearsal answer stamping the day and the value it was shown with, a
+new pre-commitment taking the next level and, first, the rehearsal's
+words. An unknown path, list, choice, date or time is refused. Edits
+land in the store at once and mark the draft unsent (meta
+`charter.draft_dirty`); `save_charter_draft` sends the body, and a sync
+sends it first and keeps it over the server's copy when it can't, so an
+edit made offline is never lost. Signing sends it too.
+`discard_charter_draft` deletes it. A stored body that doesn't read
+shows as CH0 and is never read as clean.
+
+`Core::tally_interview` sends a chat turn with `mode: "interview"` and
+the article (`a1` to `a10`): only on Dutiva's server, only with a
+draft, the draft sent first so Tally reads what was typed.
+
+Quiet hours keep the zone they were set in (A8.3): turning them on or
+setting either hour stamps the device's IANA zone, read by
+`iana-time-zone` (the system's on a device, `Intl`'s in the browser).
+The draft view names the articles that differ from the Charter in force
+(`changedArticles`), for the review's "what changes".
+
+The annual review: `CharterView.review_due` follows the web's
+`reviewDue` (from thirty days before the next review, which is a year
+after the last one logged, else the Charter's own review day, else a
+year after its last review or its signing), and `goals` carries the
+server's goal reads. `sign_charter_review` signs the draft with every
+written falsification test answered `held`, `failed` or `unclear`
+(`review_incomplete` otherwise); the server sets the next review and
+logs it.
+
+## Headlines
+
+`news.rs` is phase 7 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync, after the
+trades (the watchlist says what to ask for), reads up to 100 headlines
+from the shared `invest_market_news` for the symbols held and watched
+plus the general rows (`symbol = ''`, asked as `or(eq,in)` because
+PostgREST drops an empty member from `in()`), newest first, and the
+holder's muted sources, through `Remote::fetch_news` (migration 21).
+Sign-out wipes them.
+
+Every rule that shapes a list is the web's, ported from the Invest
+repo's `src/data/newsDedupe.ts` and `listNews`, and lives here: a
+title's mojibake repaired; one copy per symbol and canonical link
+(tracking parameters, `www.`, `http` and fragments don't count); junk
+page titles dropped (`JUNK_HEADLINE`, kept in step with the server's
+`_shared/news.ts`); a muted source matched after normalizing, so
+"Reuters" also hides "Reuters Canada"; a publisher's sign-off trimmed
+from the title when it repeats the source; a row with no symbol
+recovering one from a ticker in parentheses or the company's name
+(never a bare word); same-day stories clustered on shared words
+(Jaccard 0.35, two words at least, against the cluster's first story),
+the free copy winning over a hard-paywalled one and a symbol the holder
+owns over one they don't; and within a day, stories about what the
+holder owns first, template price churn last, then by kind (event,
+news, analysis, price move, filing). A stored `news` kind is read again
+from the title; stronger kinds stand. Only an `http` or `https` link is
+handed to a screen.
+
+Today shows five at most and never grows: stories filed under what the
+holder owns, or the general market's when there are none. A holding's
+list shows five, twelve once expanded, its price stories apart and its
+own ticker left off. Steadying ([ADR-0013](../adr/0013-invest-steadying.md))
+is the core's call too: on a day the holder answered `anxious`, or
+while the Charter is in `stress`, Today's `news` is `hidden` and
+carries no row; "Show amounts anyway" brings back amounts only. Hard-
+paywalled sources hide unless the holder chose to see them, a setting
+in the store's meta that never syncs.
+
+Muting and unmuting write `invest_news_source_mutes` directly under
+owner RLS, as the web does (an insert that ignores a duplicate, a
+delete by source), and land on the device once the server answers;
+nothing is queued offline. Tally's news digest is not built: D26 has it
+switched off on the web too.
 
 ## Tally
 
@@ -991,48 +1104,59 @@ never apply themselves: accepting goes through `invest-bot`
 book is read again after an accept or an undo. Attachments are sent
 from the web app for now; what they propose shows in the inbox here.
 
-### Tally on the device or the holder's own model
+### One assistant on the device
 
-`tally_local.rs` ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md))
-lets the holder choose where Tally thinks, on this device only (vault
-meta `tally_brain`): Dutiva's server, a model on this device, or their
-own model.
+`assistant.rs` ([ADR-0018](../adr/0018-one-ai-pattern.md), amended
+2026-11-22; ADR-0012 and ADR-0015 for the two products) is one module
+for every product's assistant. The person chooses where it thinks, on
+this device only (vault meta `assistant_brain`): the product's server, a
+model on this device, or their own model.
 
 - **Their own model** is any server that speaks the `OpenAI` chat API.
   `chat_base` takes `https` anywhere (a cloud provider: OpenRouter,
   `OpenAI`, Gemini's `OpenAI`-compatible address) and `http` only at a
   private address (`private_endpoint`); an address with no path gets
-  `/v1`. Their key is typed by them, kept in vault meta
-  (`tally_own_key`), never synced or returned (`has_key` only), and sent
-  only in `Authorization` to that address. A new address forgets it.
-  The core calls the model itself, whole (no stream), with a three-minute
-  client.
-- **A model on this device** is the app's: the engines are platform
-  plugins (ADR-0005). The core builds the turn (`tally_local_turn`) and
-  files the reply (`tally_local_answer`); `tally_send` refuses with
-  `device_brain` so a turn never goes to the server by mistake.
+  `/v1`. Their key (or a home server's token) is typed by them, kept in
+  vault meta (`own_model_key`), never synced or returned (`has_key`
+  only), and sent only in `Authorization` to that address. A new address
+  forgets it. The core calls the model itself (`call_own`), streamed off
+  the browser, with a three-minute client.
+- **A model on this device** is the app's: the engines are
+  `dutiva_device_ai`'s platform code (ADR-0005), never a server. The core
+  builds the turn (`assistant_turn`) and files the reply
+  (`assistant_answer`); `tally_send` and `mira_send` refuse with
+  `device_brain` so a turn never goes elsewhere by mistake (a crisis
+  turn needs no model, so Mira's is still answered).
 - **Safety first.** `turn_signal` checks the words and the thread's
-  recent turns (`crisis_window`): a crisis turn reaches no model and
-  nothing is kept; the app shows the 9-8-8 card.
-- **Kept here only.** These conversations live in `tally_local_threads`
-  and `tally_local_messages` (migration 20), ids starting `local-`, and
-  are listed with the server's (`on_device`). They are never sent;
-  reactions and undo are the server's and don't apply. Sign-out and
-  erase wipe them; the export carries them (`on_this_device`,
-  `tally_conversations`). Back on Dutiva's server, a device conversation
-  reads but doesn't send (`thread_on_device`).
-- **What she sees:** Tally's rules (`TALLY_LOCAL_PROMPT_EN`/`_FR`: not
-  advice, no live data, say when unsure), the portfolio's holdings with
-  their shares and targets (no amounts), the Charter's read and the
-  rules that need a look, and the memories the holder lets the assistant
-  read.
-- **Her proposals.** The prompt lets her end a reply with up to two
+  recent turns (`crisis_window`; the person's words and any fixed reply
+  already given): a crisis turn reaches no model. The product's
+  `Persona` decides what it gets: Mira's fixed reply, filed with the
+  words and shown with the 9-8-8 card; Tally has none, so nothing is kept
+  and the app shows the card.
+- **Kept here only.** These conversations live in `assistant_threads`
+  and `assistant_messages` (migration 22, which moved Mira's migration-13
+  and Tally's migration-20 tables in and renamed the stored choices;
+  Wellness's `local` became `own`, or `device` where it was the phone's
+  old model server). New ids start `local-`. Tally lists them with the
+  server's (`on_device`); for Mira they are all her threads while she
+  thinks here. They are never sent; reactions and undo are the server's
+  and don't apply. Sign-out and erase wipe them; the export carries them
+  (`on_this_device`: Tally's `tally_conversations`, Wellness's
+  `assistant_threads` and `assistant_messages`). Back on the server, a
+  device conversation reads but doesn't send (`thread_on_device`).
+- **What each sees** is its `Persona`'s: Tally's rules
+  (`TALLY_LOCAL_PROMPT_EN`/`_FR`: not advice, no live data, say when
+  unsure), the portfolio's holdings with their shares and targets (no
+  amounts), the Charter's read and the rules that need a look; Mira's
+  rules (`LOCAL_PROMPT_EN`/`_FR`). Both see only the memories the person
+  lets the assistant read.
+- **Proposals.** Tally's prompt lets her end a reply with up to two
   lines: `REMEMBER:` a fact about the holder, or `WATCH:` a symbol
   (`RETENIR:`/`SUIVRE:` in French). `lift_proposals` takes them out of
   the reply, checks each (a sentence of up to 300 characters; a symbol
   the watchlist would take) and keeps them with the message (`open`,
-  `kept`, `dismissed`). Nothing applies until the holder says so; a
-  trade is never proposed.
+  `kept`, `dismissed`). Nothing applies until the person says so; a
+  trade is never proposed. Mira's grammar has none yet.
 
 ## Trades
 

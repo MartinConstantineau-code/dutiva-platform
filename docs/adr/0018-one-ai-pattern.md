@@ -1,8 +1,10 @@
 # ADR-0018: One AI pattern across the Dutiva apps
 
 **Status:** Accepted (2026-11-22) for the pattern; the founder chose
-that every app's assistant works the same way. The build order below is
-not built.
+that every app's assistant works the same way. Built 2026-11-22 as
+amended (one change: the core's `assistant.rs`, both bindings,
+`dutiva_device_ai`, both apps and the shared screen); not yet run on a
+phone or an iPhone.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant: Wellness's Mira, Invest's
@@ -124,7 +126,67 @@ the core), [ADR-0012](0012-wellness-own-model-own-storage.md),
     whether an own cloud key is allowed. AGENTS.md rule 5's exception
     covers the product only once that ADR is accepted.
 
+## Amendment (2026-11-22): simple, few dependencies
+
+The founder asked for a simple design with as few dependencies as
+possible, consolidated where it makes sense, and settled five points.
+Where they differ from the decision above, these stand.
+
+1. **No server on the device (replaces decision 3's local address).**
+   A `device` turn is a hand-off, as Invest's Tally works: the core
+   builds the turn (rules, context, memories, history, after the crisis
+   check), the app hands it to `dutiva_device_ai`, which runs the engine,
+   and the core files the reply (lifting any proposals). No port, no
+   token, no server to start or keep alive, the same plugin call on
+   Android, iOS and in the browser's worker. `dutiva_mind`'s phone
+   server and the browser's service-worker relay go; its Gemma engine
+   moves into `dutiva_device_ai`. Building the turn, the crisis check and
+   filing are one code path in the core; only the last step differs
+   (the core calls an `own` model at its address, or hands a `device`
+   turn to the app).
+
+   **It streams.** The engine sends its words as they come
+   (`dutiva_device_ai` returns a stream, not a finished string), and the
+   screen shows them as they arrive, as Mira's phone server does today;
+   the core files the whole reply at the end. Without this the person
+   would wait for the full answer before seeing a word, which is how
+   Invest's hand-off works now and is slower in practice. The
+   transport itself costs less than the server did (no loopback request,
+   no JSON or event framing), but both are milliseconds beside the
+   seconds the model takes.
+2. **The platform's model first, Gemma as fallback.** `dutiva_device_ai`
+   runs Gemini Nano on Android (ML Kit GenAI), Apple's on-device model
+   on iOS and macOS, and Chrome's built-in model in the browser, where
+   present. Otherwise Gemma 4 on LiteRT-LM (Android and the browser
+   only), pinned and downloaded on the person's say (ADR-0016). **No
+   Gemma on iOS:** an iPhone without Apple's model offers no `device`
+   choice, so no new iOS dependency.
+3. **The person chooses private or cloud, for every assistant (replaces
+   decision 5's per-product rule).** `own` is one mechanism everywhere:
+   a model at a private address (`http` allowed, optional token), or a
+   cloud provider at an `https` address with the person's own key. The
+   screen says plainly that a cloud provider receives what they type,
+   under its terms. The key rules of decision 5 stand, and a crisis turn
+   still never reaches an `own` or `device` model. For Mira this amends
+   ADR-0012.
+4. **One assistant module in the core (sharpens decision 2).** One
+   module owns where the assistant thinks (`dutiva`, `device`, `own`),
+   the own model and its key, building a `device` or `own` turn, the
+   conversations kept on the device, and proposals. Each product
+   supplies only what is its own: its prompt, its context, its fixed
+   safety reply and its proposal grammar. `local.rs` and
+   `tally_local.rs` fold into it; Wellness's `local` becomes `own`, the
+   stored choice migrated.
+5. **One change.** The core, both bindings, `dutiva_device_ai`, both
+   apps and the shared "Where [assistant] thinks" screen land together.
+
 ## Build order
+
+Built 2026-11-22, in one change as the amendment's point 5 asks, and by
+the amendment where it differs from the steps below (no local address:
+step 2 moved the engine, not the server; step 3 made Invest's hand-off
+stream rather than move it onto a server). See
+[Memory and AI](../wiki/Memory-and-AI.md#on-the-device).
 
 1. Rename Wellness's `local` to `own` in the core, keeping a migration
    for the stored choice.

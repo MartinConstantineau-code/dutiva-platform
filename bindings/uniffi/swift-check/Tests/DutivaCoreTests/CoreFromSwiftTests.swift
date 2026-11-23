@@ -74,12 +74,15 @@ import Testing
         #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
-    @Test func aMembersOwnModelIsKeptOnlyAtAPrivateAddress() throws {
-        // ADR-0012: the core's rule, so every client refuses the same.
-        #expect(localModelSuggestions().contains("http://localhost:11434"))
-        #expect(try localModelAddress(url: "http://LocalHost:1234/v1/") == "http://localhost:1234")
-        #expect(try localModelAddress(url: "http://192.168.1.20:11434") == "http://192.168.1.20:11434")
-        #expect(throws: (any Error).self) { try localModelAddress(url: "https://api.openai.com") }
+    @Test func aPersonsOwnModelIsPrivateOverHttpOrACloudTheyChose() throws {
+        // ADR-0018: the core's rule, so every client refuses the same.
+        #expect(ownModelSuggestions().contains("http://localhost:11434"))
+        #expect(try ownModelAddress(url: "http://LocalHost:1234/v1/") == "http://localhost:1234/v1")
+        #expect(try ownModelAddress(url: "http://192.168.1.20:11434") == "http://192.168.1.20:11434/v1")
+        #expect(throws: (any Error).self) { try ownModelAddress(url: "http://api.openai.com") }
+        #expect(ownModelIsCloud(url: "https://openrouter.ai/api/v1"))
+        #expect(!ownModelIsCloud(url: "http://localhost:11434"))
+        #expect(try DutivaCore.preview().assistantBrain() == "dutiva")
     }
 
     @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {
@@ -536,6 +539,35 @@ import Testing
         #expect(c.state == "in_policy")
         #expect(c.dropLines.map { $0.drawdownPct } == ["15", "30"])
         #expect(c.due == 1)
+    }
+
+    @Test func thePreviewsHeadlinesReadEmptyThePaywallChoiceStaysAMuteNeedsASignIn() throws {
+        let core = try DutivaCore.preview()
+        let today = try core.news(symbol: "", now: "2026-11-22T12:00:00-05:00", expanded: false)
+        #expect(today.empty)
+        #expect(today.hidden == nil)
+        #expect(today.readAt == nil)
+        #expect(try core.news(symbol: "XEQT.TO", now: "", expanded: true).scope == "holding")
+        try core.setShowPaywalled(show: true)
+        #expect(try core.news(symbol: "", now: "", expanded: false).showPaywalled)
+        #expect(throws: DutivaError.SignedOut) { try core.muteNewsSource(source: "CBC") }
+        #expect(try core.news(symbol: "", now: "", expanded: false).muted.isEmpty)
+    }
+
+    @Test func thePreviewHasNoCharterDraftAndStartingOneNeedsASignIn() throws {
+        let core = try DutivaCore.preview()
+        #expect(try core.charterDraft(now: "2026-11-22T12:00:00-05:00") == nil)
+        #expect(throws: DutivaError.SignedOut) { try core.startCharterDraft(now: "") }
+        #expect(throws: DutivaError.self) {
+            try core.editCharterDraft(op: "set", path: "position.netWorth", value: "1", now: "")
+        }
+        try core.saveCharterDraft()
+        #expect(throws: DutivaError.self) {
+            try core.signCharterReview(
+                draftId: "none", name: "Sam", reason: nil,
+                answers: [ReviewAnswer(id: "f1", result: "held")])
+        }
+        #expect(try core.charter(now: "").goals.isEmpty)
     }
 
     @Test func theVersionIsTheCores() {

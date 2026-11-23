@@ -7,22 +7,27 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
 List<String> guideSectionKinds({required String section}) =>
     RustLib.instance.api.crateApiCoreGuideSectionKinds(section: section);
 
-/// Where a member's own model usually listens (Ollama, LM Studio, and the
+/// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
-List<String> localModelSuggestions() => RustLib.instance.api.crateApiCoreLocalModelSuggestions();
+List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
 
-/// A model server's address as the core would keep it, or why not
-/// (`not_private`, `bad_address`): the app checks as the member types.
-String localModelAddress({required String url}) =>
-    RustLib.instance.api.crateApiCoreLocalModelAddress(url: url);
+/// A model's address as the core would keep it, or why not
+/// (`not_private`, `bad_address`): the app checks as the person types.
+String ownModelAddress({required String url}) =>
+    RustLib.instance.api.crateApiCoreOwnModelAddress(url: url);
+
+/// Whether an address is a cloud provider's (a public `https` one): what
+/// the person types goes to it. False for one the core would refuse.
+bool ownModelIsCloud({required String url}) =>
+    RustLib.instance.api.crateApiCoreOwnModelIsCloud(url: url);
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -314,7 +319,88 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
   Future<void> approveTrade({required String id});
 
+  /// Files a device model's whole reply, kept on this device only.
+  ///
+  /// # Errors
+  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+  /// write.
+  Future<AssistantReply> assistantAnswer({
+    required String threadId,
+    required String messageId,
+    required String reply,
+  });
+
+  /// A one-off ask for a model on this device (`greeting`, `letter` on
+  /// `today`): its lines, or none when there is nothing to ask.
+  ///
+  /// # Errors
+  /// `InvalidMessage` for an unknown ask, language or day.
+  Future<List<ChatLine>> assistantAsk({
+    required String kind,
+    required String lang,
+    required String today,
+  });
+
+  /// Files a device model's answer to a one-off ask: the greeting's line,
+  /// or the letter, kept.
+  ///
+  /// # Errors
+  /// As `assistant_ask`; a vault write.
+  Future<String?> assistantAsked({
+    required String kind,
+    required String lang,
+    required String today,
+    required String reply,
+  });
+
+  /// Where the assistant thinks on this device: `dutiva`, `device` or
+  /// `own`.
+  ///
+  /// # Errors
+  /// A product without an assistant; a vault read.
+  Future<String> assistantBrain();
+
   Future<List<Memory>> assistantContext({required int limit});
+
+  /// A turn with the person's own model, streamed: `turn`, the reply's
+  /// pieces as the model writes them, then `done` with the reply as
+  /// filed. A crisis turn ends after `turn` and reaches no model.
+  /// Cancelling the stream stops it; what arrived is filed.
+  ///
+  /// # Errors
+  /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+  /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+  Stream<AssistantEvent> assistantOwnSend({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// What a local model proposed in one conversation, oldest first.
+  ///
+  /// # Errors
+  /// A vault read.
+  Future<List<LocalProposal>> assistantProposals({required String threadId});
+
+  /// Takes back the person's words (the model could not answer); returns
+  /// them.
+  ///
+  /// # Errors
+  /// `InvalidMessage` for words not in that thread; a vault write.
+  Future<String> assistantTakeBack({required String threadId, required String messageId});
+
+  /// Builds a turn for a model on this device, after the crisis check;
+  /// the person's words are filed (a crisis turn files the fixed reply,
+  /// or nothing).
+  ///
+  /// # Errors
+  /// `Rejected` (`empty_message`, `message_too_long`,
+  /// `thread_not_found`, `dutiva_brain`); another product or language.
+  Future<AssistantTurn> assistantTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
 
   /// Blocks the other member in a thread.
   Future<void> blockInThread({required String threadId});
@@ -340,6 +426,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Another product or a bad time; a store failure.
   Future<Charter> charter({required String now});
 
+  /// The draft as of `now` (RFC 3339 with the holder's offset; empty for
+  /// the device's clock); none when there is no draft.
+  ///
+  /// # Errors
+  /// Another product or a bad time; a store failure.
+  Future<CharterDraft?> charterDraft({required String now});
+
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
@@ -353,18 +446,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets the member's own model and its key.
   Future<void> clearHrAdvisorOwnModel();
 
-  /// Forgets the member's own model (Mira goes back to the product's
-  /// mind); the talks kept with it go too when `forget_talks`.
-  Future<void> clearLocalModel({required bool forgetTalks});
-
-  /// Forgets the member's provider, its key and both switches.
-  Future<void> clearOwnVoice();
-
-  /// Forgets the holder's own model and its key.
+  /// Forgets the person's own model and its key; the conversations kept
+  /// here go too when `forget_talks`.
   ///
   /// # Errors
   /// A vault write.
-  Future<void> clearTallyOwnModel();
+  Future<void> clearOwnModel({required bool forgetTalks});
+
+  /// Forgets the member's provider, its key and both switches.
+  Future<void> clearOwnVoice();
 
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
@@ -420,6 +510,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The online errors.
   Future<void> deleteScenario({required String id});
 
+  /// Deletes the draft; the Charter in force stays.
+  ///
+  /// # Errors
+  /// `Rejected` (`no_draft`), the online errors.
+  Future<void> discardCharterDraft();
+
   Future<void> dismissRejected({required String opId});
 
   /// Dismisses a proposal.
@@ -438,6 +534,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Forgets a push endpoint on the server.
   Future<void> dropPushEndpoint({required String endpoint});
+
+  /// One edit to the draft, on this device at once: `set`, `add`,
+  /// `remove`, `up`, `down`.
+  ///
+  /// # Errors
+  /// `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+  Future<CharterDraft> editCharterDraft({
+    required String op,
+    required String path,
+    required String value,
+    required String now,
+  });
 
   /// Changes a line's words and kind; new words re-affirm it.
   Future<void> editGuideLine({required String id, required String body, required String kind});
@@ -466,6 +574,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Forgets one conversation kept on this device.
+  ///
+  /// # Errors
+  /// `Rejected` (`thread_not_found`); a vault write.
+  Future<void> forgetAssistantThread({required String threadId});
+
+  /// Forgets one conversation kept on this device.
   Future<void> forgetHrAdvisorThread({required String threadId});
 
   /// Forgets a run.
@@ -475,12 +589,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Deletes every money check-in on this device; the settings stay.
   Future<void> forgetMoneyFeelings();
-
-  /// Forgets one conversation kept on this device.
-  ///
-  /// # Errors
-  /// `Rejected` (`thread_not_found`); a vault write.
-  Future<void> forgetTallyThread({required String threadId});
 
   /// The glance for the seven days ending `today`.
   Future<Glance> glance({required String today});
@@ -895,14 +1003,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// its own thread; cancelling the stream stops it within a heartbeat.
   Stream<LiveEvent> liveWatch({required String topic, String? id});
 
-  /// The member's own model, if one is kept.
-  Future<LocalModel?> localModel();
-
-  /// The models a server of the member's own offers. `Rejected`
-  /// (`not_private`, `bad_address`, `needs_token`); `Offline` when
-  /// nothing answers there.
-  Future<List<String>> localModelProbe({required String url, String? token});
-
   /// The name on the member's account, if they gave one.
   Future<String?> memberName();
 
@@ -911,10 +1011,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Memory>> memoriesDueForReview();
 
   Future<Memory> memory({required String id});
-
-  /// Which mind answers Mira's turns: `dutiva` (the product's server) or
-  /// `local` (the member's own model).
-  Future<String> miraBrain();
 
   /// Mira's reflection on the check-in just saved, or `None`.
   Future<String?> miraCheckinReflection({
@@ -994,6 +1090,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// network call, so the words and the route come back offline.
   Future<MiraUnsent?> miraUnsent({String? threadId});
 
+  /// Hides a publisher's headlines (through the server).
+  ///
+  /// # Errors
+  /// `Rejected` (`source_required`), the online errors.
+  Future<void> muteNewsSource({required String source});
+
+  /// Headlines for Today (`symbol` empty) or one holding, as of `now`
+  /// (RFC 3339 with the holder's offset; empty for the device's clock).
+  /// `expanded` shows a holding's rows past the first ones.
+  ///
+  /// # Errors
+  /// Another product or a bad time; a store failure.
+  Future<News> news({required String symbol, required String now, required bool expanded});
+
   /// A thread's notes, oldest first; older with `before`.
   Future<NoteThreadView> noteThread({required String threadId, String? before});
 
@@ -1044,6 +1154,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// What changed overnight, in `lang` (`en` or `fr`), at most five.
   Future<List<OvernightItem>> overnight({required String lang});
+
+  /// The person's own model, if one is kept.
+  ///
+  /// # Errors
+  /// A product without an assistant; a vault read.
+  Future<OwnModel?> ownModel();
+
+  /// The models an address serves.
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+  Future<List<String>> ownModelProbe({required String url, String? key});
 
   /// What Mira says in the member's voice: one part per sentence, in order.
   Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
@@ -1198,6 +1320,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<void> revokeAllMemoryConsent();
 
+  /// Sends the draft's unsent changes.
+  ///
+  /// # Errors
+  /// The online errors; the changes stay for the next try.
+  Future<void> saveCharterDraft();
+
   /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
   Future<Checkin> saveCheckin({
     required String day,
@@ -1247,6 +1375,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected("invalid_status")`, the online errors.
   Future<void> setAlertStatus({required String id, required String status});
 
+  /// Chooses where the assistant thinks.
+  ///
+  /// # Errors
+  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+  Future<void> setAssistantBrain({required String brain});
+
   /// Gives or takes back consent to services outside Canada.
   Future<void> setCloudAiConsent({required bool allow});
 
@@ -1283,24 +1417,22 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Opens or closes one part of the journey to Mira (S7).
   Future<void> setJourneyPrivacy({required String part_, required bool allowed});
 
-  /// Keeps the member's own model: a private address, the model's name,
-  /// and an access token (`None` keeps the kept one, empty forgets it).
-  /// `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-  /// bad name.
-  Future<void> setLocalModel({required String url, required String model, String? token});
-
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
   Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
 
-  /// Chooses Mira's mind; `local` needs a model kept. `Rejected`
-  /// (`unknown_brain`, `no_local_model`).
-  Future<void> setMiraBrain({required String brain});
-
   /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
   /// or `skipped`. Stays on this device.
   Future<Steady> setMoneyFeeling({required String day, required String feeling});
+
+  /// Keeps the person's own model and key or token (`Some("")` forgets
+  /// it, `None` keeps the one kept for the same address).
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+  /// empty model name; a vault write.
+  Future<void> setOwnModel({required String url, required String model, String? key});
 
   /// Keeps the member's own provider: `https` anywhere or `http` at a private
   /// address, the models and the voice's name, and their key (`None` keeps
@@ -1323,6 +1455,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required bool done,
   });
 
+  /// Shows or hides hard-paywalled sources, on this device only.
+  ///
+  /// # Errors
+  /// Another product; a store failure.
+  Future<void> setShowPaywalled({required bool show_});
+
   /// Joins or leaves a room.
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
 
@@ -1333,27 +1471,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// (`unknown_storage`).
   Future<void> setStorageMode({required String mode});
 
-  /// Chooses where Tally thinks.
-  ///
-  /// # Errors
-  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-  Future<void> setTallyBrain({required String brain});
-
-  /// Keeps the holder's own model and key (`Some("")` forgets the key,
-  /// `None` keeps the one kept for the same address).
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-  /// empty model name; a vault write.
-  Future<void> setTallyOwnModel({required String url, required String model, String? key});
-
-  /// The holder's say on one proposal: keeping a fact writes the memory;
+  /// The person's say on one proposal: keeping a fact writes the memory;
   /// keeping a symbol only marks it (the app watches it).
   ///
   /// # Errors
   /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
   /// refusals.
-  Future<void> settleTallyProposal({
+  Future<void> settleAssistantProposal({
     required String messageId,
     required int index,
     required bool keep,
@@ -1383,12 +1507,30 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// the server's own), the online errors.
   Future<void> signCharter({required String draftId, required String name, String? reason});
 
+  /// Signs the draft as the annual review: every test answered.
+  ///
+  /// # Errors
+  /// `Rejected` (`review_incomplete`, `name_required`,
+  /// `reason_required`, the server's own), the online errors.
+  Future<void> signCharterReview({
+    required String draftId,
+    required String name,
+    String? reason,
+    required List<ReviewAnswer> answers,
+  });
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
 
   /// The rooms, in order.
   Future<List<CommunitySpace>> spaces();
+
+  /// Starts a draft on the server, from the Charter in force or blank.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<CharterDraft> startCharterDraft({required String now});
 
   /// Starts a run of an exercise; returns its id.
   Future<String> startExercise({required String exerciseId, required bool proposedByMira});
@@ -1432,39 +1574,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The online errors.
   Future<bool> tallyAvailable();
 
-  /// Where Tally thinks on this device: `dutiva`, `device` or `own`.
+  /// Tally interviews the holder on one article of the draft.
   ///
   /// # Errors
-  /// Another product; a vault read.
-  Future<String> tallyBrain();
-
-  /// Files a device model's reply, kept on this device only.
-  ///
-  /// # Errors
-  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-  /// write.
-  Future<TallySent> tallyLocalAnswer({
-    String? threadId,
-    required String text,
-    required String reply,
-  });
-
-  /// What a local Tally proposed in one conversation, oldest first.
-  ///
-  /// # Errors
-  /// A vault read.
-  Future<List<LocalProposal>> tallyLocalProposals({required String threadId});
-
-  /// Builds a turn for a model on this device; a crisis turn has no
-  /// lines and reaches no model.
-  ///
-  /// # Errors
-  /// `Rejected` (`empty_message`, `message_too_long`,
-  /// `thread_not_found`); another product or language.
-  Future<TallyLocalTurn> tallyLocalTurn({
+  /// `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+  /// and `tally_send`'s.
+  Future<TallySent> tallyInterview({
     String? threadId,
     required String text,
     required String lang,
+    required String article,
   });
 
   /// One conversation's messages, oldest first, in `lang`.
@@ -1472,18 +1591,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// # Errors
   /// Another product or language; a store failure.
   Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
-
-  /// The holder's own model, if one is kept.
-  ///
-  /// # Errors
-  /// Another product; a vault read.
-  Future<TallyOwnModel?> tallyOwnModel();
-
-  /// The models an address serves.
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-  Future<List<String>> tallyOwnProbe({required String url, String? key});
 
   /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
   ///
@@ -1497,7 +1604,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Sends a message to Tally, asked in `lang`; a crisis turn is never
-  /// sent. It goes where Tally thinks (`tally_brain`).
+  /// sent. It goes where Tally thinks (`assistant_brain`).
   ///
   /// # Errors
   /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
@@ -1534,6 +1641,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Unblocks someone, by the inbox's key.
   Future<void> unblock({required String key});
+
+  /// Shows a muted publisher's headlines again (through the server).
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> unmuteNewsSource({required String source});
 
   /// Takes an instrument off the watchlist.
   ///
@@ -1890,6 +2003,111 @@ class AlertRule {
           lastRunStatus == other.lastRunStatus;
 }
 
+/// What a streamed turn with the person's own model reports, in order:
+/// `turn` (with `turn`; a crisis turn ends there), `piece` (more of the
+/// reply, in `text`), `done` (with `reply`, as filed).
+class AssistantEvent {
+  final String kind;
+  final String text;
+  final AssistantTurn? turn;
+  final AssistantReply? reply;
+
+  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
+
+  @override
+  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantEvent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text &&
+          turn == other.turn &&
+          reply == other.reply;
+}
+
+/// A local model's reply, as filed.
+class AssistantReply {
+  final String threadId;
+  final String messageId;
+  final String text;
+  final List<LocalProposal> proposals;
+
+  const AssistantReply({
+    required this.threadId,
+    required this.messageId,
+    required this.text,
+    required this.proposals,
+  });
+
+  @override
+  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantReply &&
+          runtimeType == other.runtimeType &&
+          threadId == other.threadId &&
+          messageId == other.messageId &&
+          text == other.text &&
+          proposals == other.proposals;
+}
+
+/// A turn built for a model on this device (ADR-0018).
+class AssistantTurn {
+  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+  final String kind;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+
+  /// Where the person's words were filed; none for a crisis turn that
+  /// keeps nothing.
+  final String? threadId;
+  final String? messageId;
+
+  /// A crisis turn's fixed reply, as filed.
+  final String? replyId;
+  final List<ChatLine> lines;
+  final String? safetyReply;
+
+  const AssistantTurn({
+    required this.kind,
+    required this.others,
+    this.threadId,
+    this.messageId,
+    this.replyId,
+    required this.lines,
+    this.safetyReply,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      others.hashCode ^
+      threadId.hashCode ^
+      messageId.hashCode ^
+      replyId.hashCode ^
+      lines.hashCode ^
+      safetyReply.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          threadId == other.threadId &&
+          messageId == other.messageId &&
+          replyId == other.replyId &&
+          lines == other.lines &&
+          safetyReply == other.safetyReply;
+}
+
 /// One text in both languages.
 class BiText {
   final String en;
@@ -2067,6 +2285,27 @@ class CallView {
           quiet == other.quiet;
 }
 
+/// One capacity factor's points (Invest).
+class CapacityFactor {
+  final String id;
+  final int points;
+  final int max;
+
+  const CapacityFactor({required this.id, required this.points, required this.max});
+
+  @override
+  int get hashCode => id.hashCode ^ points.hashCode ^ max.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CapacityFactor &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          points == other.points &&
+          max == other.max;
+}
+
 /// Deposit or withdrawal.
 enum CashMove {
   /// Money in.
@@ -2133,6 +2372,7 @@ class Charter {
   final bool needsReason;
   final List<CharterDecision> decisions;
   final int due;
+  final List<CharterGoalRead> goals;
   final String? readAt;
 
   const Charter({
@@ -2153,6 +2393,7 @@ class Charter {
     required this.needsReason,
     required this.decisions,
     required this.due,
+    required this.goals,
     this.readAt,
   });
 
@@ -2175,6 +2416,7 @@ class Charter {
       needsReason.hashCode ^
       decisions.hashCode ^
       due.hashCode ^
+      goals.hashCode ^
       readAt.hashCode;
 
   @override
@@ -2199,7 +2441,36 @@ class Charter {
           needsReason == other.needsReason &&
           decisions == other.decisions &&
           due == other.due &&
+          goals == other.goals &&
           readAt == other.readAt;
+}
+
+/// One of the draft's ten articles (Invest).
+class CharterArticle {
+  final String id;
+  final int errors;
+  final int warns;
+  final List<CompiledLine> compiled;
+
+  const CharterArticle({
+    required this.id,
+    required this.errors,
+    required this.warns,
+    required this.compiled,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ errors.hashCode ^ warns.hashCode ^ compiled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterArticle &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          errors == other.errors &&
+          warns == other.warns &&
+          compiled == other.compiled;
 }
 
 /// One logged decision (Invest).
@@ -2256,6 +2527,234 @@ class CharterDecision {
           outcome == other.outcome &&
           note == other.note &&
           createdAt == other.createdAt;
+}
+
+/// A Charter draft, as the builder shows it (Invest).
+class CharterDraft {
+  final String id;
+  final String body;
+  final bool unsent;
+  final String currency;
+  final List<CharterFinding> findings;
+  final bool ready;
+  final List<CharterArticle> articles;
+  final CharterMath math;
+
+  /// The articles that differ from the Charter in force.
+  final List<String> changed;
+
+  const CharterDraft({
+    required this.id,
+    required this.body,
+    required this.unsent,
+    required this.currency,
+    required this.findings,
+    required this.ready,
+    required this.articles,
+    required this.math,
+    required this.changed,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      body.hashCode ^
+      unsent.hashCode ^
+      currency.hashCode ^
+      findings.hashCode ^
+      ready.hashCode ^
+      articles.hashCode ^
+      math.hashCode ^
+      changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterDraft &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          body == other.body &&
+          unsent == other.unsent &&
+          currency == other.currency &&
+          findings == other.findings &&
+          ready == other.ready &&
+          articles == other.articles &&
+          math == other.math &&
+          changed == other.changed;
+}
+
+/// One thing left before signing, or worth improving (Invest).
+class CharterFinding {
+  final String id;
+  final String severity;
+  final String article;
+  final String? subject;
+  final int? count;
+
+  const CharterFinding({
+    required this.id,
+    required this.severity,
+    required this.article,
+    this.subject,
+    this.count,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ severity.hashCode ^ article.hashCode ^ subject.hashCode ^ count.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterFinding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          severity == other.severity &&
+          article == other.article &&
+          subject == other.subject &&
+          count == other.count;
+}
+
+/// One goal as the server last read it (Invest).
+class CharterGoalRead {
+  final String id;
+  final String name;
+
+  /// `on_track`, `drifting`, `broken` or `unscanned`.
+  final String status;
+  final String? fundedPct;
+  final String? requiredPct;
+  final String? basePct;
+
+  const CharterGoalRead({
+    required this.id,
+    required this.name,
+    required this.status,
+    this.fundedPct,
+    this.requiredPct,
+    this.basePct,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      status.hashCode ^
+      fundedPct.hashCode ^
+      requiredPct.hashCode ^
+      basePct.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterGoalRead &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          status == other.status &&
+          fundedPct == other.fundedPct &&
+          requiredPct == other.requiredPct &&
+          basePct == other.basePct;
+}
+
+/// Every figure the articles show under their fields (Invest).
+class CharterMath {
+  final String? runwayMonths;
+  final String? savingsRatePct;
+  final List<GoalMath> goals;
+  final String rehearsalValue;
+  final bool rehearsalHasValue;
+  final List<RehearsalDrop> rehearsal;
+  final String? speculationValue;
+  final String? speculationLoss;
+  final RiskRead risk;
+  final String equityPct;
+  final String sleeveSumPct;
+  final bool sleeveSumOff;
+  final String? plannedMonthly;
+  final String goalsMonthly;
+  final String? feeValue;
+  final String? feePct;
+  final String? feeDollars;
+  final String? feeDrag;
+  final bool feeOver;
+  final List<OwnRule> ownRules;
+  final RulesPack pack;
+
+  const CharterMath({
+    this.runwayMonths,
+    this.savingsRatePct,
+    required this.goals,
+    required this.rehearsalValue,
+    required this.rehearsalHasValue,
+    required this.rehearsal,
+    this.speculationValue,
+    this.speculationLoss,
+    required this.risk,
+    required this.equityPct,
+    required this.sleeveSumPct,
+    required this.sleeveSumOff,
+    this.plannedMonthly,
+    required this.goalsMonthly,
+    this.feeValue,
+    this.feePct,
+    this.feeDollars,
+    this.feeDrag,
+    required this.feeOver,
+    required this.ownRules,
+    required this.pack,
+  });
+
+  @override
+  int get hashCode =>
+      runwayMonths.hashCode ^
+      savingsRatePct.hashCode ^
+      goals.hashCode ^
+      rehearsalValue.hashCode ^
+      rehearsalHasValue.hashCode ^
+      rehearsal.hashCode ^
+      speculationValue.hashCode ^
+      speculationLoss.hashCode ^
+      risk.hashCode ^
+      equityPct.hashCode ^
+      sleeveSumPct.hashCode ^
+      sleeveSumOff.hashCode ^
+      plannedMonthly.hashCode ^
+      goalsMonthly.hashCode ^
+      feeValue.hashCode ^
+      feePct.hashCode ^
+      feeDollars.hashCode ^
+      feeDrag.hashCode ^
+      feeOver.hashCode ^
+      ownRules.hashCode ^
+      pack.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterMath &&
+          runtimeType == other.runtimeType &&
+          runwayMonths == other.runwayMonths &&
+          savingsRatePct == other.savingsRatePct &&
+          goals == other.goals &&
+          rehearsalValue == other.rehearsalValue &&
+          rehearsalHasValue == other.rehearsalHasValue &&
+          rehearsal == other.rehearsal &&
+          speculationValue == other.speculationValue &&
+          speculationLoss == other.speculationLoss &&
+          risk == other.risk &&
+          equityPct == other.equityPct &&
+          sleeveSumPct == other.sleeveSumPct &&
+          sleeveSumOff == other.sleeveSumOff &&
+          plannedMonthly == other.plannedMonthly &&
+          goalsMonthly == other.goalsMonthly &&
+          feeValue == other.feeValue &&
+          feePct == other.feePct &&
+          feeDollars == other.feeDollars &&
+          feeDrag == other.feeDrag &&
+          feeOver == other.feeOver &&
+          ownRules == other.ownRules &&
+          pack == other.pack;
 }
 
 /// One of the Charter's rules, as the server last read it (Invest).
@@ -2815,6 +3314,27 @@ class CommunityThread {
           replies == other.replies;
 }
 
+/// What one answer became: a number, a rule or a reason (Invest).
+class CompiledLine {
+  final String kind;
+  final String key;
+  final List<String> args;
+
+  const CompiledLine({required this.kind, required this.key, required this.args});
+
+  @override
+  int get hashCode => kind.hashCode ^ key.hashCode ^ args.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CompiledLine &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          key == other.key &&
+          args == other.args;
+}
+
 /// What a text carries (feature `safety`, ADR-0005): the core's port of
 /// the server's crisis rule — self-harm and harm-to-others.
 class CrisisSignal {
@@ -3272,6 +3792,54 @@ class GlanceDay {
           mood == other.mood;
 }
 
+/// A goal's math: the return it needs and the levers (Invest).
+class GoalMath {
+  final String id;
+  final String required_;
+  final String? requiredPct;
+  final String? fundedPct;
+  final String basePct;
+  final String? addMonthly;
+  final int? delayMonths;
+  final String? reduceTarget;
+
+  const GoalMath({
+    required this.id,
+    required this.required_,
+    this.requiredPct,
+    this.fundedPct,
+    required this.basePct,
+    this.addMonthly,
+    this.delayMonths,
+    this.reduceTarget,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      required_.hashCode ^
+      requiredPct.hashCode ^
+      fundedPct.hashCode ^
+      basePct.hashCode ^
+      addMonthly.hashCode ^
+      delayMonths.hashCode ^
+      reduceTarget.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GoalMath &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          required_ == other.required_ &&
+          requiredPct == other.requiredPct &&
+          fundedPct == other.fundedPct &&
+          basePct == other.basePct &&
+          addMonthly == other.addMonthly &&
+          delayMonths == other.delayMonths &&
+          reduceTarget == other.reduceTarget;
+}
+
 /// A path in the catalogue.
 class GrowthPath {
   final String id;
@@ -3504,6 +4072,62 @@ class HabitKeep {
           runtimeType == other.runtimeType &&
           name == other.name &&
           days == other.days;
+}
+
+/// One headline, as a row shows it (Invest).
+class Headline {
+  final String id;
+
+  /// Word for word.
+  final String title;
+
+  /// Set only for a link a browser may open (`http`, `https`).
+  final String? url;
+  final String? source;
+  final String? publishedAt;
+
+  /// `event`, `news`, `view`, `move` or `filing`.
+  final String kind;
+
+  /// The instrument's chip; none for the general market.
+  final String? symbol;
+  final String? viaTheme;
+
+  const Headline({
+    required this.id,
+    required this.title,
+    this.url,
+    this.source,
+    this.publishedAt,
+    required this.kind,
+    this.symbol,
+    this.viaTheme,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      source.hashCode ^
+      publishedAt.hashCode ^
+      kind.hashCode ^
+      symbol.hashCode ^
+      viaTheme.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Headline &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          url == other.url &&
+          source == other.source &&
+          publishedAt == other.publishedAt &&
+          kind == other.kind &&
+          symbol == other.symbol &&
+          viaTheme == other.viaTheme;
 }
 
 /// A holding and its check-up's state, for Today (Invest).
@@ -8408,29 +9032,7 @@ class LocalFacts {
           cpuDotprodFp16 == other.cpuDotprodFp16;
 }
 
-/// The member's own model, as kept: its server, the model's name, and
-/// whether an access token is kept (never the token itself).
-class LocalModel {
-  final String url;
-  final String model;
-  final bool hasToken;
-
-  const LocalModel({required this.url, required this.model, required this.hasToken});
-
-  @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasToken.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LocalModel &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          model == other.model &&
-          hasToken == other.hasToken;
-}
-
-/// Something a local Tally proposed with a reply (ADR-0015).
+/// Something a local model proposed with a reply (ADR-0018).
 class LocalProposal {
   final String messageId;
   final int index;
@@ -9140,6 +9742,103 @@ class NewTrade {
           note == other.note;
 }
 
+/// Headlines for Today or one holding (Invest).
+class News {
+  /// `owned`, `market` or `holding`.
+  final String scope;
+
+  /// Today draws none: `anxious` or `drop`.
+  final String? hidden;
+  final bool empty;
+  final List<NewsDay> days;
+  final int more;
+  final bool canShowFewer;
+
+  /// A holding's price stories, folded last.
+  final List<Headline> price;
+  final bool noBusiness;
+  final int paywalledHidden;
+  final List<String> paywalledSources;
+  final bool showPaywalled;
+  final List<String> muted;
+  final String? readAt;
+
+  const News({
+    required this.scope,
+    this.hidden,
+    required this.empty,
+    required this.days,
+    required this.more,
+    required this.canShowFewer,
+    required this.price,
+    required this.noBusiness,
+    required this.paywalledHidden,
+    required this.paywalledSources,
+    required this.showPaywalled,
+    required this.muted,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      scope.hashCode ^
+      hidden.hashCode ^
+      empty.hashCode ^
+      days.hashCode ^
+      more.hashCode ^
+      canShowFewer.hashCode ^
+      price.hashCode ^
+      noBusiness.hashCode ^
+      paywalledHidden.hashCode ^
+      paywalledSources.hashCode ^
+      showPaywalled.hashCode ^
+      muted.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is News &&
+          runtimeType == other.runtimeType &&
+          scope == other.scope &&
+          hidden == other.hidden &&
+          empty == other.empty &&
+          days == other.days &&
+          more == other.more &&
+          canShowFewer == other.canShowFewer &&
+          price == other.price &&
+          noBusiness == other.noBusiness &&
+          paywalledHidden == other.paywalledHidden &&
+          paywalledSources == other.paywalledSources &&
+          showPaywalled == other.showPaywalled &&
+          muted == other.muted &&
+          readAt == other.readAt;
+}
+
+/// One day of headlines (Invest).
+class NewsDay {
+  /// `today`, `yesterday`, `earlier` or `undated`.
+  final String when;
+
+  /// `YYYY-MM-DD`, the holder's day; none when undated.
+  final String? day;
+  final List<Headline> rows;
+
+  const NewsDay({required this.when, this.day, required this.rows});
+
+  @override
+  int get hashCode => when.hashCode ^ day.hashCode ^ rows.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewsDay &&
+          runtimeType == other.runtimeType &&
+          when == other.when &&
+          day == other.day &&
+          rows == other.rows;
+}
+
 /// A check-in note in the provider notes.
 class NoteLine {
   final String day;
@@ -9371,6 +10070,55 @@ class OvernightItem {
           runtimeType == other.runtimeType &&
           id == other.id &&
           text == other.text;
+}
+
+/// The person's own model (ADR-0018): never the key itself.
+class OwnModel {
+  final String url;
+  final String model;
+  final bool hasKey;
+
+  /// A cloud provider: what the person types goes to it.
+  final bool cloud;
+
+  const OwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
+}
+
+/// An own rule's compile result (Invest).
+class OwnRule {
+  final String id;
+  final String? missing;
+
+  const OwnRule({required this.id, this.missing});
+
+  @override
+  int get hashCode => id.hashCode ^ missing.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnRule &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          missing == other.missing;
 }
 
 /// One sentence in the member's own voice: its lip track (JSON, version 1)
@@ -9886,6 +10634,38 @@ class RecurringInput {
           enabled == other.enabled;
 }
 
+/// One rehearsal drop in the holder's dollars (Invest).
+class RehearsalDrop {
+  final int level;
+  final String loss;
+  final String after;
+  final String? months;
+  final String? answer;
+
+  const RehearsalDrop({
+    required this.level,
+    required this.loss,
+    required this.after,
+    this.months,
+    this.answer,
+  });
+
+  @override
+  int get hashCode =>
+      level.hashCode ^ loss.hashCode ^ after.hashCode ^ months.hashCode ^ answer.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RehearsalDrop &&
+          runtimeType == other.runtimeType &&
+          level == other.level &&
+          loss == other.loss &&
+          after == other.after &&
+          months == other.months &&
+          answer == other.answer;
+}
+
 /// The member's reminder settings (Wellness): one quiet daily push at
 /// `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
 /// day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -9918,6 +10698,27 @@ class ReminderPrefs {
           timeLocal == other.timeLocal &&
           days == other.days &&
           quietUntil == other.quietUntil;
+}
+
+/// A falsification test's answer at the annual review (Invest).
+class ReviewAnswer {
+  final String id;
+
+  /// `held`, `failed` or `unclear`.
+  final String result;
+
+  const ReviewAnswer({required this.id, required this.result});
+
+  @override
+  int get hashCode => id.hashCode ^ result.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewAnswer &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          result == other.result;
 }
 
 /// A source's appraisal on the review desk.
@@ -10122,6 +10923,110 @@ class ReviewTopic {
           flags == other.flags &&
           reviewNote == other.reviewNote &&
           sources == other.sources;
+}
+
+/// The risk read: tolerance, capacity, the binding level (Invest).
+class RiskRead {
+  final String? tolerancePct;
+  final String capacityPct;
+  final int capacityScore;
+  final List<CapacityFactor> factors;
+  final String? bindingPct;
+  final String? profile;
+  final String? needPct;
+  final String? profileReturnPct;
+  final List<String> mismatches;
+
+  const RiskRead({
+    this.tolerancePct,
+    required this.capacityPct,
+    required this.capacityScore,
+    required this.factors,
+    this.bindingPct,
+    this.profile,
+    this.needPct,
+    this.profileReturnPct,
+    required this.mismatches,
+  });
+
+  @override
+  int get hashCode =>
+      tolerancePct.hashCode ^
+      capacityPct.hashCode ^
+      capacityScore.hashCode ^
+      factors.hashCode ^
+      bindingPct.hashCode ^
+      profile.hashCode ^
+      needPct.hashCode ^
+      profileReturnPct.hashCode ^
+      mismatches.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RiskRead &&
+          runtimeType == other.runtimeType &&
+          tolerancePct == other.tolerancePct &&
+          capacityPct == other.capacityPct &&
+          capacityScore == other.capacityScore &&
+          factors == other.factors &&
+          bindingPct == other.bindingPct &&
+          profile == other.profile &&
+          needPct == other.needPct &&
+          profileReturnPct == other.profileReturnPct &&
+          mismatches == other.mismatches;
+}
+
+/// The rules pack's tax figures (Invest).
+class RulesPack {
+  final String version;
+  final String retrieved;
+  final String tfsaLimit;
+  final String rrspPct;
+  final String rrspLimit;
+  final String rrspDeadline;
+  final String fhsaAnnual;
+  final String fhsaLifetime;
+  final String foreignThreshold;
+
+  const RulesPack({
+    required this.version,
+    required this.retrieved,
+    required this.tfsaLimit,
+    required this.rrspPct,
+    required this.rrspLimit,
+    required this.rrspDeadline,
+    required this.fhsaAnnual,
+    required this.fhsaLifetime,
+    required this.foreignThreshold,
+  });
+
+  @override
+  int get hashCode =>
+      version.hashCode ^
+      retrieved.hashCode ^
+      tfsaLimit.hashCode ^
+      rrspPct.hashCode ^
+      rrspLimit.hashCode ^
+      rrspDeadline.hashCode ^
+      fhsaAnnual.hashCode ^
+      fhsaLifetime.hashCode ^
+      foreignThreshold.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RulesPack &&
+          runtimeType == other.runtimeType &&
+          version == other.version &&
+          retrieved == other.retrieved &&
+          tfsaLimit == other.tfsaLimit &&
+          rrspPct == other.rrspPct &&
+          rrspLimit == other.rrspLimit &&
+          rrspDeadline == other.rrspDeadline &&
+          fhsaAnnual == other.fhsaAnnual &&
+          fhsaLifetime == other.fhsaLifetime &&
+          foreignThreshold == other.foreignThreshold;
 }
 
 /// One topic on the scan board (Invest).
@@ -10545,30 +11450,6 @@ class Tally {
           readAt == other.readAt;
 }
 
-/// A turn built for a model on this device (ADR-0015).
-class TallyLocalTurn {
-  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
-  final String kind;
-
-  /// A crisis turn about someone else: 911 first.
-  final bool others;
-  final List<ChatLine> lines;
-
-  const TallyLocalTurn({required this.kind, required this.others, required this.lines});
-
-  @override
-  int get hashCode => kind.hashCode ^ others.hashCode ^ lines.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TallyLocalTurn &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          others == other.others &&
-          lines == other.lines;
-}
-
 /// One message in a conversation, in the holder's language (Invest).
 class TallyMessage {
   final String id;
@@ -10627,36 +11508,6 @@ class TallyMessage {
           feedback == other.feedback &&
           crisis == other.crisis &&
           createdAt == other.createdAt;
-}
-
-/// The holder's own model for Tally (ADR-0015): never the key itself.
-class TallyOwnModel {
-  final String url;
-  final String model;
-  final bool hasKey;
-
-  /// A cloud provider: what the holder types goes to it.
-  final bool cloud;
-
-  const TallyOwnModel({
-    required this.url,
-    required this.model,
-    required this.hasKey,
-    required this.cloud,
-  });
-
-  @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TallyOwnModel &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          model == other.model &&
-          hasKey == other.hasKey &&
-          cloud == other.cloud;
 }
 
 /// How sending a message went (Invest): `reply` or `crisis`.

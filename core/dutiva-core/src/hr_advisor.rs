@@ -549,12 +549,12 @@ impl Core {
         }
         match self.hr_advisor_brain()?.as_str() {
             "device" => Err(CoreError::Rejected("use_device".into())),
-            "own" => self.own_turn(&m.organization_id, thread_id, text, lang, &history),
-            _ => self.server_turn(&m.organization_id, thread_id, text, lang),
+            "own" => self.hr_own_turn(&m.organization_id, thread_id, text, lang, &history),
+            _ => self.hr_server_turn(&m.organization_id, thread_id, text, lang),
         }
     }
 
-    fn server_turn(
+    fn hr_server_turn(
         &self,
         org: &str,
         thread_id: Option<&str>,
@@ -755,7 +755,7 @@ impl Core {
         self.db().forget_record(Kind::AdvisorLocal, thread_id)
     }
 
-    fn own_turn(
+    fn hr_own_turn(
         &self,
         org: &str,
         thread_id: Option<&str>,

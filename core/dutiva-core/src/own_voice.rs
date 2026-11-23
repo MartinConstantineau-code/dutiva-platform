@@ -4,7 +4,7 @@
 //! The member may set a speech service of their own: any that speaks the
 //! `OpenAI` audio API (`POST {base}/audio/speech`,
 //! `POST {base}/audio/transcriptions`), on their own computer or network
-//! (`http` only at a private address, [`crate::local::private_endpoint`])
+//! (`http` only at a private address, [`crate::assistant::private_endpoint`])
 //! or in the cloud at an `https` address with their own key (`OpenRouter`,
 //! `OpenAI`, others). The rules live here:
 //!

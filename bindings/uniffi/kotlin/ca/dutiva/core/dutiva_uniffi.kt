@@ -650,11 +650,33 @@ internal open class UniffiForeignFutureResultVoid(
 internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
     fun callback(`callbackData`: Long,`result`: UniffiForeignFutureResultVoid.UniffiByValue,)
 }
+internal interface UniffiCallbackInterfaceAssistantListenerMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceLiveListenerMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceMiraListenerMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
+}
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onEvent")
+internal open class UniffiVTableCallbackInterfaceAssistantListener(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `onEvent`: UniffiCallbackInterfaceAssistantListenerMethod0? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `onEvent`: UniffiCallbackInterfaceAssistantListenerMethod0? = null,
+    ): UniffiVTableCallbackInterfaceAssistantListener(`uniffiFree`,`uniffiClone`,`onEvent`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceAssistantListener) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `onEvent` = other.`onEvent`
+    }
+
 }
 @Structure.FieldOrder("uniffiFree", "uniffiClone", "onEvent")
 internal open class UniffiVTableCallbackInterfaceLiveListener(
@@ -759,9 +781,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_func_local_model_address(
+    external fun uniffi_dutiva_uniffi_checksum_func_own_model_address(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_func_local_model_suggestions(
+    external fun uniffi_dutiva_uniffi_checksum_func_own_model_is_cloud(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_own_model_suggestions(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_think_source(
     ): Int
@@ -782,6 +806,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_func_voice_spoken_text(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voices_match(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link(
     ): Int
@@ -811,7 +837,23 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_approve_trade(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_ask(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_asked(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_brain(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_own_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_take_back(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_turn(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread(
     ): Int
@@ -825,17 +867,17 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_charter(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model(
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
@@ -867,6 +909,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion(
@@ -874,6 +918,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line(
     ): Int
@@ -891,6 +937,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run(
@@ -898,8 +946,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
     ): Int
@@ -1121,10 +1167,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(
@@ -1132,8 +1174,6 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(
     ): Int
@@ -1165,11 +1205,19 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_news(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model_probe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech(
     ): Int
@@ -1235,6 +1283,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
@@ -1252,6 +1302,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent(
     ): Int
@@ -1277,15 +1329,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain(
-    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice(
     ): Int
@@ -1293,17 +1343,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_tally_proposal(
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_assistant_proposal(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry(
     ): Int
@@ -1317,11 +1365,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(
     ): Int
@@ -1345,19 +1397,9 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_proposals(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn(
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model(
-    ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react(
     ): Int
@@ -1374,6 +1416,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch(
     ): Int
@@ -1513,12 +1557,21 @@ internal object UniffiLib {
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "dutiva_uniffi"))
+        uniffiCallbackInterfaceAssistantListener.register(this)
         uniffiCallbackInterfaceLiveListener.register(this)
         uniffiCallbackInterfaceMiraListener.register(this)
         
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_dutiva_uniffi_fn_clone_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_assistantlistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_init_callback_vtable_assistantlistener(`vtable`: UniffiVTableCallbackInterfaceAssistantListener,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_clone_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1561,7 +1614,23 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_approve_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_ask(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_asked(`ptr`: Long,`kind`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_own_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_proposals(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_take_back(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1575,17 +1644,17 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_charter(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
@@ -1617,6 +1686,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1625,6 +1696,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(`ptr`: Long,`op`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1641,6 +1714,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(`ptr`: Long,`runId`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`closing`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1648,8 +1723,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1871,10 +1944,6 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(`ptr`: Long,`topic`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_member_name(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1882,8 +1951,6 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(`ptr`: Long,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1915,11 +1982,19 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_news(`ptr`: Long,`symbol`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,`expanded`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_model_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_speech(`ptr`: Long,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1985,6 +2060,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2002,6 +2079,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(`ptr`: Long,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2027,21 +2106,21 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(`ptr`: Long,`part`: RustBuffer.ByValue,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`ttsModel`: RustBuffer.ByValue,`voice`: RustBuffer.ByValue,`sttModel`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(`ptr`: Long,`speak`: Byte,`listen`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2049,11 +2128,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(`ptr`: Long,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_settle_tally_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`keep`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_settle_assistant_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`keep`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2067,11 +2142,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter_review(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_exercise(`ptr`: Long,`exerciseId`: RustBuffer.ByValue,`proposedByMira`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2095,19 +2174,9 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_proposals(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_interview(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`article`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_react(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2124,6 +2193,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_transcribe(`ptr`: Long,`pcm`: RustBuffer.ByValue,`sampleRate`: Int,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unwatch(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2305,9 +2376,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_local_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_local_model_suggestions(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_func_own_model_suggestions(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_think_source(`signal`: RustBuffer.ByValue,`deviceOk`: Byte,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2508,10 +2581,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() and 0xFFFF) != 2327) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_func_local_model_address() and 0xFFFF) != 5388) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_address() and 0xFFFF) != 18227) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_func_local_model_suggestions() and 0xFFFF) != 59228) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_is_cloud() and 0xFFFF) != 24826) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_suggestions() and 0xFFFF) != 46482) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_think_source() and 0xFFFF) != 3643) {
@@ -2542,6 +2618,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voices_match() and 0xFFFF) != 43349) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event() and 0xFFFF) != 56089) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() and 0xFFFF) != 39338) {
@@ -2586,7 +2665,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_approve_trade() and 0xFFFF) != 1195) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_answer() and 0xFFFF) != 19902) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_ask() and 0xFFFF) != 45751) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_asked() and 0xFFFF) != 9402) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_brain() and 0xFFFF) != 44572) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() and 0xFFFF) != 43152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_own_send() and 0xFFFF) != 3705) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_proposals() and 0xFFFF) != 8602) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_take_back() and 0xFFFF) != 28161) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_turn() and 0xFFFF) != 53273) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() and 0xFFFF) != 21410) {
@@ -2607,6 +2710,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_charter() and 0xFFFF) != 3930) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft() and 0xFFFF) != 54246) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2616,13 +2722,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() and 0xFFFF) != 38752) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() and 0xFFFF) != 53562) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model() and 0xFFFF) != 61301) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() and 0xFFFF) != 5541) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model() and 0xFFFF) != 52040) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
@@ -2670,6 +2773,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() and 0xFFFF) != 24972) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft() and 0xFFFF) != 59861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() and 0xFFFF) != 52252) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2680,6 +2786,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() and 0xFFFF) != 5338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft() and 0xFFFF) != 31992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() and 0xFFFF) != 17147) {
@@ -2706,6 +2815,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() and 0xFFFF) != 25000) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() and 0xFFFF) != 49027) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 22334) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2716,9 +2828,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() and 0xFFFF) != 50792) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread() and 0xFFFF) != 33319) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
@@ -3051,12 +3160,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() and 0xFFFF) != 41526) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model() and 0xFFFF) != 56948) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe() and 0xFFFF) != 62615) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() and 0xFFFF) != 13514) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3067,9 +3170,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain() and 0xFFFF) != 48124) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() and 0xFFFF) != 43727) {
@@ -3117,6 +3217,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() and 0xFFFF) != 48966) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() and 0xFFFF) != 37456) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_news() and 0xFFFF) != 41455) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() and 0xFFFF) != 12234) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3124,6 +3230,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() and 0xFFFF) != 45544) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model() and 0xFFFF) != 32586) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model_probe() and 0xFFFF) != 18980) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() and 0xFFFF) != 60616) {
@@ -3222,6 +3334,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft() and 0xFFFF) != 55672) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3247,6 +3362,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() and 0xFFFF) != 51600) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain() and 0xFFFF) != 55372) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() and 0xFFFF) != 51183) {
@@ -3285,19 +3403,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() and 0xFFFF) != 19401) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model() and 0xFFFF) != 32200) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() and 0xFFFF) != 32373) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() and 0xFFFF) != 47295) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() and 0xFFFF) != 9974) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() and 0xFFFF) != 9974) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() and 0xFFFF) != 21218) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice() and 0xFFFF) != 38756) {
@@ -3309,6 +3424,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() and 0xFFFF) != 21537) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() and 0xFFFF) != 3970) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3318,13 +3436,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() and 0xFFFF) != 41577) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain() and 0xFFFF) != 65060) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model() and 0xFFFF) != 23826) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_tally_proposal() and 0xFFFF) != 10450) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_assistant_proposal() and 0xFFFF) != 19099) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() and 0xFFFF) != 65228) {
@@ -3345,6 +3457,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter() and 0xFFFF) != 2973) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review() and 0xFFFF) != 35822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3352,6 +3467,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces() and 0xFFFF) != 15427) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft() and 0xFFFF) != 59848) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise() and 0xFFFF) != 22383) {
@@ -3387,25 +3505,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() and 0xFFFF) != 33597) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() and 0xFFFF) != 27574) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() and 0xFFFF) != 53329) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_proposals() and 0xFFFF) != 62413) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn() and 0xFFFF) != 4960) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview() and 0xFFFF) != 6287) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() and 0xFFFF) != 31703) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model() and 0xFFFF) != 57651) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe() and 0xFFFF) != 23604) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() and 0xFFFF) != 34032) {
@@ -3430,6 +3533,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() and 0xFFFF) != 57738) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() and 0xFFFF) != 48010) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch() and 0xFFFF) != 4510) {
@@ -4141,6 +4247,330 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 
 /**
+ * Receives a streamed own-model turn's events.
+ */
+public interface AssistantListener {
+    
+    /**
+     * One event; false stops the stream (what arrived is filed).
+     */
+    fun `onEvent`(`event`: AssistantEvent): kotlin.Boolean
+    
+    companion object
+}
+
+/**
+ * Receives a streamed own-model turn's events.
+ */
+open class AssistantListenerImpl: Disposable, AutoCloseable, AssistantListener
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_assistantlistener(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_assistantlistener(handle, status)
+        }
+    }
+
+    
+    /**
+     * One event; false stops the stream (what arrived is filed).
+     */override fun `onEvent`(`event`: AssistantEvent): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(
+        it,
+        
+        FfiConverterTypeAssistantEvent.lower(`event`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceAssistantListener {
+    internal object `onEvent`: UniffiCallbackInterfaceAssistantListenerMethod0 {
+        override fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeAssistantListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onEvent`(
+                    FfiConverterTypeAssistantEvent.lift(`event`),
+                )
+            }
+            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeAssistantListener.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeAssistantListener.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceAssistantListener.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `onEvent`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_dutiva_uniffi_fn_init_callback_vtable_assistantlistener(vtable)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAssistantListener: FfiConverter<AssistantListener, Long> {
+    internal val handleMap = UniffiHandleMap<AssistantListener>()
+
+    override fun lower(value: AssistantListener): Long {
+        if (value is AssistantListenerImpl) {
+             // Rust-implemented object.  Clone the handle and return it
+            return value.uniffiCloneHandle()
+         } else {
+            // Kotlin object, generate a new vtable handle and return that.
+            return handleMap.insert(value)
+         }
+    }
+
+    override fun lift(value: Long): AssistantListener {
+        if ((value and 1.toLong()) == 0.toLong()) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return AssistantListenerImpl(UniffiWithHandle, value)
+        } else {
+            // Kotlin-generated handle, get the object from the handle map
+            return handleMap.remove(value)
+        }
+    }
+
+    override fun read(buf: ByteBuffer): AssistantListener {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: AssistantListener) = 8UL
+
+    override fun write(value: AssistantListener, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
  * The core for one product on one device. Thread-safe; hold one for the
  * app's lifetime.
  */
@@ -4267,12 +4697,87 @@ public interface DutivaCoreInterface {
     fun `approveTrade`(`id`: kotlin.String)
     
     /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    fun `assistantAnswer`(`threadId`: kotlin.String, `messageId`: kotlin.String, `reply`: kotlin.String): AssistantReply
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+    fun `assistantAsk`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String): List<ChatLine>
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+    fun `assistantAsked`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String, `reply`: kotlin.String): kotlin.String?
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    fun `assistantBrain`(): kotlin.String
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
      * A store failure.
      */
     fun `assistantContext`(`limit`: kotlin.UInt): List<Memory>
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+    fun `assistantOwnSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `listener`: AssistantListener): kotlin.Boolean
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+    fun `assistantProposals`(`threadId`: kotlin.String): List<LocalProposal>
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+    fun `assistantTakeBack`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.String
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+    fun `assistantTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): AssistantTurn
     
     /**
      * Blocks the other member in a thread.
@@ -4324,6 +4829,15 @@ public interface DutivaCoreInterface {
     fun `charter`(`now`: kotlin.String): Charter
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    fun `charterDraft`(`now`: kotlin.String): CharterDraft?
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -4346,10 +4860,13 @@ public interface DutivaCoreInterface {
     fun `clearHrAdvisorOwnModel`()
     
     /**
-     * Forgets the member's own model (Mira goes back to the product's
-     * mind); the talks kept with it go too when `forget_talks`.
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
      */
-    fun `clearLocalModel`(`forgetTalks`: kotlin.Boolean)
+    fun `clearOwnModel`(`forgetTalks`: kotlin.Boolean)
     
     /**
      * Forgets the member's provider, its key and both switches.
@@ -4358,14 +4875,6 @@ public interface DutivaCoreInterface {
      * `InvalidMessage` for another product.
      */
     fun `clearOwnVoice`()
-    
-    /**
-     * Forgets the holder's own model and its key.
-     *
-     * # Errors
-     * A vault write.
-     */
-    fun `clearTallyOwnModel`()
     
     /**
      * Whether the product's server lets this member use its cloud AI
@@ -4487,6 +4996,14 @@ public interface DutivaCoreInterface {
     fun `deleteScenario`(`id`: kotlin.String)
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    fun `discardCharterDraft`()
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -4519,6 +5036,15 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `dropPushEndpoint`(`endpoint`: kotlin.String)
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    fun `editCharterDraft`(`op`: kotlin.String, `path`: kotlin.String, `value`: kotlin.String, `now`: kotlin.String): CharterDraft
     
     /**
      * Changes a line's words and kind; new words re-affirm it.
@@ -4586,6 +5112,14 @@ public interface DutivaCoreInterface {
     
     /**
      * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    fun `forgetAssistantThread`(`threadId`: kotlin.String)
+    
+    /**
+     * Forgets one conversation kept on this device.
      */
     fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
     
@@ -4609,14 +5143,6 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `forgetMoneyFeelings`()
-    
-    /**
-     * Forgets one conversation kept on this device.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`); a vault write.
-     */
-    fun `forgetTallyThread`(`threadId`: kotlin.String)
     
     /**
      * The glance for the seven days ending `today`.
@@ -5241,18 +5767,6 @@ public interface DutivaCoreInterface {
     fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
     
     /**
-     * The member's own model, if one is kept.
-     */
-    fun `localModel`(): LocalModel?
-    
-    /**
-     * The models a server of the member's own offers. `Rejected`
-     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
-     * nothing answers there.
-     */
-    fun `localModelProbe`(`url`: kotlin.String, `token`: kotlin.String?): List<kotlin.String>
-    
-    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -5283,12 +5797,6 @@ public interface DutivaCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
-    
-    /**
-     * Which mind answers Mira's turns: `dutiva` (the product's server) or
-     * `local` (the member's own model).
-     */
-    fun `miraBrain`(): kotlin.String
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -5422,6 +5930,24 @@ public interface DutivaCoreInterface {
     fun `miraUnsent`(`threadId`: kotlin.String?): MiraUnsent?
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    fun `muteNewsSource`(`source`: kotlin.String)
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    fun `news`(`symbol`: kotlin.String, `now`: kotlin.String, `expanded`: kotlin.Boolean): News
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -5444,6 +5970,22 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `overnight`(`lang`: kotlin.String): List<OvernightItem>
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    fun `ownModel`(): OwnModel?
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    fun `ownModelProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
     
     /**
      * What Mira says in the member's voice: one part per sentence, in order.
@@ -5707,6 +6249,14 @@ public interface DutivaCoreInterface {
     fun `revokeAllMemoryConsent`()
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    fun `saveCharterDraft`()
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -5782,6 +6332,14 @@ public interface DutivaCoreInterface {
      * `Rejected("invalid_status")`, the online errors.
      */
     fun `setAlertStatus`(`id`: kotlin.String, `status`: kotlin.String)
+    
+    /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    fun `setAssistantBrain`(`brain`: kotlin.String)
     
     /**
      * Gives or takes back consent to services outside Canada.
@@ -5872,14 +6430,6 @@ public interface DutivaCoreInterface {
     fun `setJourneyPrivacy`(`part`: kotlin.String, `allowed`: kotlin.Boolean)
     
     /**
-     * Keeps the member's own model: a private address, the model's name,
-     * and an access token (`None` keeps the kept one, empty forgets it).
-     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-     * bad name.
-     */
-    fun `setLocalModel`(`url`: kotlin.String, `model`: kotlin.String, `token`: kotlin.String?)
-    
-    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -5896,12 +6446,6 @@ public interface DutivaCoreInterface {
     fun `setMemoryDeviceOnly`(`id`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String
     
     /**
-     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
-     * (`unknown_brain`, `no_local_model`).
-     */
-    fun `setMiraBrain`(`brain`: kotlin.String)
-    
-    /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
      *
@@ -5910,6 +6454,16 @@ public interface DutivaCoreInterface {
      * product.
      */
     fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    fun `setOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
      * Keeps the member's own provider: `https` anywhere or `http` at a private
@@ -5939,6 +6493,14 @@ public interface DutivaCoreInterface {
     fun `setPathStep`(`enrollmentId`: kotlin.String, `position`: kotlin.UInt, `done`: kotlin.Boolean)
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    fun `setShowPaywalled`(`show`: kotlin.Boolean)
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -5961,32 +6523,14 @@ public interface DutivaCoreInterface {
     fun `setStorageMode`(`mode`: kotlin.String)
     
     /**
-     * Chooses where Tally thinks.
-     *
-     * # Errors
-     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-     */
-    fun `setTallyBrain`(`brain`: kotlin.String)
-    
-    /**
-     * Keeps the holder's own model and key (`Some("")` forgets the key,
-     * `None` keeps the one kept for the same address).
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-     * empty model name; a vault write.
-     */
-    fun `setTallyOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-    
-    /**
-     * The holder's say on one proposal: keeping a fact writes the memory;
+     * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
      *
      * # Errors
      * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
      * refusals.
      */
-    fun `settleTallyProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
+    fun `settleAssistantProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
     
     /**
      * Lets Mira read an entry, or takes that back.
@@ -6040,6 +6584,15 @@ public interface DutivaCoreInterface {
     fun `signCharter`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?)
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -6062,6 +6615,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `spaces`(): List<CommunitySpace>
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `startCharterDraft`(`now`: kotlin.String): CharterDraft
     
     /**
      * Starts a run of an exercise; returns its id.
@@ -6150,39 +6711,13 @@ public interface DutivaCoreInterface {
     fun `tallyAvailable`(): kotlin.Boolean
     
     /**
-     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     * Tally interviews the holder on one article of the draft.
      *
      * # Errors
-     * Another product; a vault read.
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
      */
-    fun `tallyBrain`(): kotlin.String
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-     * write.
-     */
-    fun `tallyLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): TallySent
-    
-    /**
-     * What a local Tally proposed in one conversation, oldest first.
-     *
-     * # Errors
-     * A vault read.
-     */
-    fun `tallyLocalProposals`(`threadId`: kotlin.String): List<LocalProposal>
-    
-    /**
-     * Builds a turn for a model on this device; a crisis turn has no
-     * lines and reaches no model.
-     *
-     * # Errors
-     * `Rejected` (`empty_message`, `message_too_long`,
-     * `thread_not_found`); another product or language.
-     */
-    fun `tallyLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallyLocalTurn
+    fun `tallyInterview`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `article`: kotlin.String): TallySent
     
     /**
      * One conversation's messages, oldest first, in `lang`.
@@ -6191,22 +6726,6 @@ public interface DutivaCoreInterface {
      * Another product or language; a store failure.
      */
     fun `tallyMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<TallyMessage>
-    
-    /**
-     * The holder's own model, if one is kept.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-    fun `tallyOwnModel`(): TallyOwnModel?
-    
-    /**
-     * The models an address serves.
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-     */
-    fun `tallyOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
     
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
@@ -6275,6 +6794,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `unblock`(`key`: kotlin.String)
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `unmuteNewsSource`(`source`: kotlin.String)
     
     /**
      * Takes an instrument off the watchlist.
@@ -6770,6 +7297,100 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    @Throws(DutivaException::class)override fun `assistantAnswer`(`threadId`: kotlin.String, `messageId`: kotlin.String, `reply`: kotlin.String): AssistantReply {
+            return FfiConverterTypeAssistantReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_answer(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+    @Throws(DutivaException::class)override fun `assistantAsk`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String): List<ChatLine> {
+            return FfiConverterSequenceTypeChatLine.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_ask(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+    @Throws(DutivaException::class)override fun `assistantAsked`(`kind`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String, `reply`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_asked(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`today`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    @Throws(DutivaException::class)override fun `assistantBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
@@ -6783,6 +7404,103 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+    @Throws(DutivaException::class)override fun `assistantOwnSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `listener`: AssistantListener): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_own_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterTypeAssistantListener.lower(`listener`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+    @Throws(DutivaException::class)override fun `assistantProposals`(`threadId`: kotlin.String): List<LocalProposal> {
+            return FfiConverterSequenceTypeLocalProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_proposals(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+    @Throws(DutivaException::class)override fun `assistantTakeBack`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_take_back(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+    @Throws(DutivaException::class)override fun `assistantTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): AssistantTurn {
+            return FfiConverterTypeAssistantTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -6914,6 +7632,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `charterDraft`(`now`: kotlin.String): CharterDraft? {
+            return FfiConverterOptionalTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -6974,14 +7714,17 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Forgets the member's own model (Mira goes back to the product's
-     * mind); the talks kept with it go too when `forget_talks`.
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
      */
-    @Throws(DutivaException::class)override fun `clearLocalModel`(`forgetTalks`: kotlin.Boolean)
+    @Throws(DutivaException::class)override fun `clearOwnModel`(`forgetTalks`: kotlin.Boolean)
         = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_model(
         it,
         
         FfiConverterBoolean.lower(`forgetTalks`),_status)
@@ -7002,25 +7745,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Forgets the holder's own model and its key.
-     *
-     * # Errors
-     * A vault write.
-     */
-    @Throws(DutivaException::class)override fun `clearTallyOwnModel`()
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(
         it,
         _status)
 }
@@ -7329,6 +8053,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `discardCharterDraft`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -7408,6 +8151,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    @Throws(DutivaException::class)override fun `editCharterDraft`(`op`: kotlin.String, `path`: kotlin.String, `value`: kotlin.String, `now`: kotlin.String): CharterDraft {
+            return FfiConverterTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`op`),
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`value`),
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -7583,6 +8351,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     
     /**
      * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    @Throws(DutivaException::class)override fun `forgetAssistantThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets one conversation kept on this device.
      */
     @Throws(DutivaException::class)override fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
         = 
@@ -7648,26 +8436,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
         it,
         _status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Forgets one conversation kept on this device.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`); a vault write.
-     */
-    @Throws(DutivaException::class)override fun `forgetTallyThread`(`threadId`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
 }
     }
     
@@ -9727,44 +10495,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * The member's own model, if one is kept.
-     */
-    @Throws(DutivaException::class)override fun `localModel`(): LocalModel? {
-            return FfiConverterOptionalTypeLocalModel.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The models a server of the member's own offers. `Rejected`
-     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
-     * nothing answers there.
-     */
-    @Throws(DutivaException::class)override fun `localModelProbe`(`url`: kotlin.String, `token`: kotlin.String?): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterOptionalString.lower(`token`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -9838,24 +10568,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Which mind answers Mira's turns: `dutiva` (the product's server) or
-     * `local` (the member's own model).
-     */
-    @Throws(DutivaException::class)override fun `miraBrain`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(
-        it,
-        _status)
 }
     }
     )
@@ -10204,6 +10916,51 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `muteNewsSource`(`source`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(
+        it,
+        
+        FfiConverterString.lower(`source`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `news`(`symbol`: kotlin.String, `now`: kotlin.String, `expanded`: kotlin.Boolean): News {
+            return FfiConverterTypeNews.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_news(
+        it,
+        
+        FfiConverterString.lower(`symbol`),
+        FfiConverterString.lower(`now`),
+        FfiConverterBoolean.lower(`expanded`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -10259,6 +11016,48 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    @Throws(DutivaException::class)override fun `ownModel`(): OwnModel? {
+            return FfiConverterOptionalTypeOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    @Throws(DutivaException::class)override fun `ownModelProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_own_model_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     )
@@ -10948,6 +11747,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    @Throws(DutivaException::class)override fun `saveCharterDraft`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -11140,6 +11958,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`id`),
         FfiConverterString.lower(`status`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    @Throws(DutivaException::class)override fun `setAssistantBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
 }
     }
     
@@ -11391,28 +12229,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Keeps the member's own model: a private address, the model's name,
-     * and an access token (`None` keeps the kept one, empty forgets it).
-     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-     * bad name.
-     */
-    @Throws(DutivaException::class)override fun `setLocalModel`(`url`: kotlin.String, `model`: kotlin.String, `token`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterString.lower(`model`),
-        FfiConverterOptionalString.lower(`token`),_status)
-}
-    }
-    
-    
-
-    
-    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -11456,24 +12272,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
-     * (`unknown_brain`, `no_local_model`).
-     */
-    @Throws(DutivaException::class)override fun `setMiraBrain`(`brain`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(
-        it,
-        
-        FfiConverterString.lower(`brain`),_status)
-}
-    }
-    
-    
-
-    
-    /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
      *
@@ -11494,6 +12292,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    @Throws(DutivaException::class)override fun `setOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    
     
 
     
@@ -11568,6 +12390,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `setShowPaywalled`(`show`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(
+        it,
+        
+        FfiConverterBoolean.lower(`show`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -11628,62 +12470,18 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Chooses where Tally thinks.
-     *
-     * # Errors
-     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-     */
-    @Throws(DutivaException::class)override fun `setTallyBrain`(`brain`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(
-        it,
-        
-        FfiConverterString.lower(`brain`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Keeps the holder's own model and key (`Some("")` forgets the key,
-     * `None` keeps the one kept for the same address).
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-     * empty model name; a vault write.
-     */
-    @Throws(DutivaException::class)override fun `setTallyOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
-        = 
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterString.lower(`model`),
-        FfiConverterOptionalString.lower(`key`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * The holder's say on one proposal: keeping a fact writes the memory;
+     * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
      *
      * # Errors
      * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
      * refusals.
      */
-    @Throws(DutivaException::class)override fun `settleTallyProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
+    @Throws(DutivaException::class)override fun `settleAssistantProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `keep`: kotlin.Boolean)
         = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_settle_tally_proposal(
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_settle_assistant_proposal(
         it,
         
         FfiConverterString.lower(`messageId`),
@@ -11825,6 +12623,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter_review(
+        it,
+        
+        FfiConverterString.lower(`draftId`),
+        FfiConverterString.lower(`name`),
+        FfiConverterOptionalString.lower(`reason`),
+        FfiConverterSequenceTypeReviewAnswer.lower(`answers`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -11876,6 +12698,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `startCharterDraft`(`now`: kotlin.String): CharterDraft {
+            return FfiConverterTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_start_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
 }
     }
     )
@@ -12113,88 +12956,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     * Tally interviews the holder on one article of the draft.
      *
      * # Errors
-     * Another product; a vault read.
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
      */
-    @Throws(DutivaException::class)override fun `tallyBrain`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Files a device model's reply, kept on this device only.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-     * write.
-     */
-    @Throws(DutivaException::class)override fun `tallyLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): TallySent {
+    @Throws(DutivaException::class)override fun `tallyInterview`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `article`: kotlin.String): TallySent {
             return FfiConverterTypeTallySent.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_interview(
         it,
         
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`reply`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * What a local Tally proposed in one conversation, oldest first.
-     *
-     * # Errors
-     * A vault read.
-     */
-    @Throws(DutivaException::class)override fun `tallyLocalProposals`(`threadId`: kotlin.String): List<LocalProposal> {
-            return FfiConverterSequenceTypeLocalProposal.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_proposals(
-        it,
-        
-        FfiConverterString.lower(`threadId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Builds a turn for a model on this device; a crisis turn has no
-     * lines and reaches no model.
-     *
-     * # Errors
-     * `Rejected` (`empty_message`, `message_too_long`,
-     * `thread_not_found`); another product or language.
-     */
-    @Throws(DutivaException::class)override fun `tallyLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallyLocalTurn {
-            return FfiConverterTypeTallyLocalTurn.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(
-        it,
-        
-        FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),_status)
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`article`),_status)
 }
     }
     )
@@ -12217,48 +12995,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`lang`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The holder's own model, if one is kept.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-    @Throws(DutivaException::class)override fun `tallyOwnModel`(): TallyOwnModel? {
-            return FfiConverterOptionalTypeTallyOwnModel.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * The models an address serves.
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-     */
-    @Throws(DutivaException::class)override fun `tallyOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(
-        it,
-        
-        FfiConverterString.lower(`url`),
-        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     )
@@ -12437,6 +13173,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `unmuteNewsSource`(`source`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(
+        it,
+        
+        FfiConverterString.lower(`source`),_status)
 }
     }
     
@@ -15599,6 +16355,189 @@ public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
 
 
 /**
+ * What a streamed turn with the person's own model reports, in order:
+ * `turn` (with `turn`; a crisis turn ends there), `piece` (more of the
+ * reply, in `text`), `done` (with `reply`, as filed).
+ */
+data class AssistantEvent (
+    var `kind`: kotlin.String
+    , 
+    var `text`: kotlin.String
+    , 
+    var `turn`: AssistantTurn?
+    , 
+    var `reply`: AssistantReply?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAssistantEvent: FfiConverterRustBuffer<AssistantEvent> {
+    override fun read(buf: ByteBuffer): AssistantEvent {
+        return AssistantEvent(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeAssistantTurn.read(buf),
+            FfiConverterOptionalTypeAssistantReply.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AssistantEvent) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterOptionalTypeAssistantTurn.allocationSize(value.`turn`) +
+            FfiConverterOptionalTypeAssistantReply.allocationSize(value.`reply`)
+    )
+
+    override fun write(value: AssistantEvent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterOptionalTypeAssistantTurn.write(value.`turn`, buf)
+            FfiConverterOptionalTypeAssistantReply.write(value.`reply`, buf)
+    }
+}
+
+
+
+/**
+ * A local model's reply, as filed.
+ */
+data class AssistantReply (
+    var `threadId`: kotlin.String
+    , 
+    var `messageId`: kotlin.String
+    , 
+    var `text`: kotlin.String
+    , 
+    var `proposals`: List<LocalProposal>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAssistantReply: FfiConverterRustBuffer<AssistantReply> {
+    override fun read(buf: ByteBuffer): AssistantReply {
+        return AssistantReply(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeLocalProposal.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AssistantReply) = (
+            FfiConverterString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`messageId`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterSequenceTypeLocalProposal.allocationSize(value.`proposals`)
+    )
+
+    override fun write(value: AssistantReply, buf: ByteBuffer) {
+            FfiConverterString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`messageId`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterSequenceTypeLocalProposal.write(value.`proposals`, buf)
+    }
+}
+
+
+
+/**
+ * A turn built for a model on this device (ADR-0018).
+ */
+data class AssistantTurn (
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * Where the person's words were filed; none for a crisis turn that
+     * keeps nothing.
+     */
+    var `threadId`: kotlin.String?
+    , 
+    var `messageId`: kotlin.String?
+    , 
+    /**
+     * A crisis turn's fixed reply, as filed.
+     */
+    var `replyId`: kotlin.String?
+    , 
+    var `lines`: List<ChatLine>
+    , 
+    var `safetyReply`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAssistantTurn: FfiConverterRustBuffer<AssistantTurn> {
+    override fun read(buf: ByteBuffer): AssistantTurn {
+        return AssistantTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeChatLine.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AssistantTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterOptionalString.allocationSize(value.`messageId`) +
+            FfiConverterOptionalString.allocationSize(value.`replyId`) +
+            FfiConverterSequenceTypeChatLine.allocationSize(value.`lines`) +
+            FfiConverterOptionalString.allocationSize(value.`safetyReply`)
+    )
+
+    override fun write(value: AssistantTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterOptionalString.write(value.`messageId`, buf)
+            FfiConverterOptionalString.write(value.`replyId`, buf)
+            FfiConverterSequenceTypeChatLine.write(value.`lines`, buf)
+            FfiConverterOptionalString.write(value.`safetyReply`, buf)
+    }
+}
+
+
+
+/**
  * One text in both languages.
  */
 data class BiText (
@@ -15900,6 +16839,52 @@ public object FfiConverterTypeCallView: FfiConverterRustBuffer<CallView> {
 
 
 /**
+ * One capacity factor's points (Invest).
+ */
+data class CapacityFactor (
+    var `id`: kotlin.String
+    , 
+    var `points`: kotlin.UInt
+    , 
+    var `max`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCapacityFactor: FfiConverterRustBuffer<CapacityFactor> {
+    override fun read(buf: ByteBuffer): CapacityFactor {
+        return CapacityFactor(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CapacityFactor) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterUInt.allocationSize(value.`points`) +
+            FfiConverterUInt.allocationSize(value.`max`)
+    )
+
+    override fun write(value: CapacityFactor, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterUInt.write(value.`points`, buf)
+            FfiConverterUInt.write(value.`max`, buf)
+    }
+}
+
+
+
+/**
  * Cash in one currency across every account. Currencies never mix.
  */
 data class CashTotal (
@@ -15997,6 +16982,8 @@ data class Charter (
     , 
     var `due`: kotlin.UInt
     , 
+    var `goals`: List<CharterGoalRead>
+    , 
     var `readAt`: kotlin.String?
     
 ){
@@ -16031,6 +17018,7 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceTypeCharterDecision.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCharterGoalRead.read(buf),
             FfiConverterOptionalString.read(buf),
         )
     }
@@ -16053,6 +17041,7 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.allocationSize(value.`needsReason`) +
             FfiConverterSequenceTypeCharterDecision.allocationSize(value.`decisions`) +
             FfiConverterUInt.allocationSize(value.`due`) +
+            FfiConverterSequenceTypeCharterGoalRead.allocationSize(value.`goals`) +
             FfiConverterOptionalString.allocationSize(value.`readAt`)
     )
 
@@ -16074,7 +17063,59 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.write(value.`needsReason`, buf)
             FfiConverterSequenceTypeCharterDecision.write(value.`decisions`, buf)
             FfiConverterUInt.write(value.`due`, buf)
+            FfiConverterSequenceTypeCharterGoalRead.write(value.`goals`, buf)
             FfiConverterOptionalString.write(value.`readAt`, buf)
+    }
+}
+
+
+
+/**
+ * One of the draft's ten articles (Invest).
+ */
+data class CharterArticle (
+    var `id`: kotlin.String
+    , 
+    var `errors`: kotlin.UInt
+    , 
+    var `warns`: kotlin.UInt
+    , 
+    var `compiled`: List<CompiledLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterArticle: FfiConverterRustBuffer<CharterArticle> {
+    override fun read(buf: ByteBuffer): CharterArticle {
+        return CharterArticle(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCompiledLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterArticle) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterUInt.allocationSize(value.`errors`) +
+            FfiConverterUInt.allocationSize(value.`warns`) +
+            FfiConverterSequenceTypeCompiledLine.allocationSize(value.`compiled`)
+    )
+
+    override fun write(value: CharterArticle, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterUInt.write(value.`errors`, buf)
+            FfiConverterUInt.write(value.`warns`, buf)
+            FfiConverterSequenceTypeCompiledLine.write(value.`compiled`, buf)
     }
 }
 
@@ -16156,6 +17197,341 @@ public object FfiConverterTypeCharterDecision: FfiConverterRustBuffer<CharterDec
             FfiConverterOptionalString.write(value.`outcome`, buf)
             FfiConverterOptionalString.write(value.`note`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A Charter draft, as the builder shows it (Invest).
+ */
+data class CharterDraft (
+    var `id`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    , 
+    var `unsent`: kotlin.Boolean
+    , 
+    var `currency`: kotlin.String
+    , 
+    var `findings`: List<CharterFinding>
+    , 
+    var `ready`: kotlin.Boolean
+    , 
+    var `articles`: List<CharterArticle>
+    , 
+    var `math`: CharterMath
+    , 
+    /**
+     * The articles that differ from the Charter in force.
+     */
+    var `changed`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft> {
+    override fun read(buf: ByteBuffer): CharterDraft {
+        return CharterDraft(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeCharterFinding.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeCharterArticle.read(buf),
+            FfiConverterTypeCharterMath.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterDraft) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterBoolean.allocationSize(value.`unsent`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterSequenceTypeCharterFinding.allocationSize(value.`findings`) +
+            FfiConverterBoolean.allocationSize(value.`ready`) +
+            FfiConverterSequenceTypeCharterArticle.allocationSize(value.`articles`) +
+            FfiConverterTypeCharterMath.allocationSize(value.`math`) +
+            FfiConverterSequenceString.allocationSize(value.`changed`)
+    )
+
+    override fun write(value: CharterDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterBoolean.write(value.`unsent`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterSequenceTypeCharterFinding.write(value.`findings`, buf)
+            FfiConverterBoolean.write(value.`ready`, buf)
+            FfiConverterSequenceTypeCharterArticle.write(value.`articles`, buf)
+            FfiConverterTypeCharterMath.write(value.`math`, buf)
+            FfiConverterSequenceString.write(value.`changed`, buf)
+    }
+}
+
+
+
+/**
+ * One thing left before signing, or worth improving (Invest).
+ */
+data class CharterFinding (
+    var `id`: kotlin.String
+    , 
+    var `severity`: kotlin.String
+    , 
+    var `article`: kotlin.String
+    , 
+    var `subject`: kotlin.String?
+    , 
+    var `count`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterFinding: FfiConverterRustBuffer<CharterFinding> {
+    override fun read(buf: ByteBuffer): CharterFinding {
+        return CharterFinding(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterFinding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`severity`) +
+            FfiConverterString.allocationSize(value.`article`) +
+            FfiConverterOptionalString.allocationSize(value.`subject`) +
+            FfiConverterOptionalUInt.allocationSize(value.`count`)
+    )
+
+    override fun write(value: CharterFinding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`severity`, buf)
+            FfiConverterString.write(value.`article`, buf)
+            FfiConverterOptionalString.write(value.`subject`, buf)
+            FfiConverterOptionalUInt.write(value.`count`, buf)
+    }
+}
+
+
+
+/**
+ * One goal as the server last read it (Invest).
+ */
+data class CharterGoalRead (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    /**
+     * `on_track`, `drifting`, `broken` or `unscanned`.
+     */
+    var `status`: kotlin.String
+    , 
+    var `fundedPct`: kotlin.String?
+    , 
+    var `requiredPct`: kotlin.String?
+    , 
+    var `basePct`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterGoalRead: FfiConverterRustBuffer<CharterGoalRead> {
+    override fun read(buf: ByteBuffer): CharterGoalRead {
+        return CharterGoalRead(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterGoalRead) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`fundedPct`) +
+            FfiConverterOptionalString.allocationSize(value.`requiredPct`) +
+            FfiConverterOptionalString.allocationSize(value.`basePct`)
+    )
+
+    override fun write(value: CharterGoalRead, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`fundedPct`, buf)
+            FfiConverterOptionalString.write(value.`requiredPct`, buf)
+            FfiConverterOptionalString.write(value.`basePct`, buf)
+    }
+}
+
+
+
+/**
+ * Every figure the articles show under their fields (Invest).
+ */
+data class CharterMath (
+    var `runwayMonths`: kotlin.String?
+    , 
+    var `savingsRatePct`: kotlin.String?
+    , 
+    var `goals`: List<GoalMath>
+    , 
+    var `rehearsalValue`: kotlin.String
+    , 
+    var `rehearsalHasValue`: kotlin.Boolean
+    , 
+    var `rehearsal`: List<RehearsalDrop>
+    , 
+    var `speculationValue`: kotlin.String?
+    , 
+    var `speculationLoss`: kotlin.String?
+    , 
+    var `risk`: RiskRead
+    , 
+    var `equityPct`: kotlin.String
+    , 
+    var `sleeveSumPct`: kotlin.String
+    , 
+    var `sleeveSumOff`: kotlin.Boolean
+    , 
+    var `plannedMonthly`: kotlin.String?
+    , 
+    var `goalsMonthly`: kotlin.String
+    , 
+    var `feeValue`: kotlin.String?
+    , 
+    var `feePct`: kotlin.String?
+    , 
+    var `feeDollars`: kotlin.String?
+    , 
+    var `feeDrag`: kotlin.String?
+    , 
+    var `feeOver`: kotlin.Boolean
+    , 
+    var `ownRules`: List<OwnRule>
+    , 
+    var `pack`: RulesPack
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterMath: FfiConverterRustBuffer<CharterMath> {
+    override fun read(buf: ByteBuffer): CharterMath {
+        return CharterMath(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeGoalMath.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeRehearsalDrop.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterTypeRiskRead.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeOwnRule.read(buf),
+            FfiConverterTypeRulesPack.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterMath) = (
+            FfiConverterOptionalString.allocationSize(value.`runwayMonths`) +
+            FfiConverterOptionalString.allocationSize(value.`savingsRatePct`) +
+            FfiConverterSequenceTypeGoalMath.allocationSize(value.`goals`) +
+            FfiConverterString.allocationSize(value.`rehearsalValue`) +
+            FfiConverterBoolean.allocationSize(value.`rehearsalHasValue`) +
+            FfiConverterSequenceTypeRehearsalDrop.allocationSize(value.`rehearsal`) +
+            FfiConverterOptionalString.allocationSize(value.`speculationValue`) +
+            FfiConverterOptionalString.allocationSize(value.`speculationLoss`) +
+            FfiConverterTypeRiskRead.allocationSize(value.`risk`) +
+            FfiConverterString.allocationSize(value.`equityPct`) +
+            FfiConverterString.allocationSize(value.`sleeveSumPct`) +
+            FfiConverterBoolean.allocationSize(value.`sleeveSumOff`) +
+            FfiConverterOptionalString.allocationSize(value.`plannedMonthly`) +
+            FfiConverterString.allocationSize(value.`goalsMonthly`) +
+            FfiConverterOptionalString.allocationSize(value.`feeValue`) +
+            FfiConverterOptionalString.allocationSize(value.`feePct`) +
+            FfiConverterOptionalString.allocationSize(value.`feeDollars`) +
+            FfiConverterOptionalString.allocationSize(value.`feeDrag`) +
+            FfiConverterBoolean.allocationSize(value.`feeOver`) +
+            FfiConverterSequenceTypeOwnRule.allocationSize(value.`ownRules`) +
+            FfiConverterTypeRulesPack.allocationSize(value.`pack`)
+    )
+
+    override fun write(value: CharterMath, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`runwayMonths`, buf)
+            FfiConverterOptionalString.write(value.`savingsRatePct`, buf)
+            FfiConverterSequenceTypeGoalMath.write(value.`goals`, buf)
+            FfiConverterString.write(value.`rehearsalValue`, buf)
+            FfiConverterBoolean.write(value.`rehearsalHasValue`, buf)
+            FfiConverterSequenceTypeRehearsalDrop.write(value.`rehearsal`, buf)
+            FfiConverterOptionalString.write(value.`speculationValue`, buf)
+            FfiConverterOptionalString.write(value.`speculationLoss`, buf)
+            FfiConverterTypeRiskRead.write(value.`risk`, buf)
+            FfiConverterString.write(value.`equityPct`, buf)
+            FfiConverterString.write(value.`sleeveSumPct`, buf)
+            FfiConverterBoolean.write(value.`sleeveSumOff`, buf)
+            FfiConverterOptionalString.write(value.`plannedMonthly`, buf)
+            FfiConverterString.write(value.`goalsMonthly`, buf)
+            FfiConverterOptionalString.write(value.`feeValue`, buf)
+            FfiConverterOptionalString.write(value.`feePct`, buf)
+            FfiConverterOptionalString.write(value.`feeDollars`, buf)
+            FfiConverterOptionalString.write(value.`feeDrag`, buf)
+            FfiConverterBoolean.write(value.`feeOver`, buf)
+            FfiConverterSequenceTypeOwnRule.write(value.`ownRules`, buf)
+            FfiConverterTypeRulesPack.write(value.`pack`, buf)
     }
 }
 
@@ -17039,6 +18415,52 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
 
 
 /**
+ * What one answer became: a number, a rule or a reason (Invest).
+ */
+data class CompiledLine (
+    var `kind`: kotlin.String
+    , 
+    var `key`: kotlin.String
+    , 
+    var `args`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCompiledLine: FfiConverterRustBuffer<CompiledLine> {
+    override fun read(buf: ByteBuffer): CompiledLine {
+        return CompiledLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CompiledLine) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterSequenceString.allocationSize(value.`args`)
+    )
+
+    override fun write(value: CompiledLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterSequenceString.write(value.`args`, buf)
+    }
+}
+
+
+
+/**
  * What a text carries (feature `safety`, ADR-0005): the core's port of
  * the server's crisis rule — self-harm and harm-to-others.
  */
@@ -17644,6 +19066,77 @@ public object FfiConverterTypeGlanceDay: FfiConverterRustBuffer<GlanceDay> {
 
 
 /**
+ * A goal's math: the return it needs and the levers (Invest).
+ */
+data class GoalMath (
+    var `id`: kotlin.String
+    , 
+    var `required`: kotlin.String
+    , 
+    var `requiredPct`: kotlin.String?
+    , 
+    var `fundedPct`: kotlin.String?
+    , 
+    var `basePct`: kotlin.String
+    , 
+    var `addMonthly`: kotlin.String?
+    , 
+    var `delayMonths`: kotlin.UInt?
+    , 
+    var `reduceTarget`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGoalMath: FfiConverterRustBuffer<GoalMath> {
+    override fun read(buf: ByteBuffer): GoalMath {
+        return GoalMath(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GoalMath) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`required`) +
+            FfiConverterOptionalString.allocationSize(value.`requiredPct`) +
+            FfiConverterOptionalString.allocationSize(value.`fundedPct`) +
+            FfiConverterString.allocationSize(value.`basePct`) +
+            FfiConverterOptionalString.allocationSize(value.`addMonthly`) +
+            FfiConverterOptionalUInt.allocationSize(value.`delayMonths`) +
+            FfiConverterOptionalString.allocationSize(value.`reduceTarget`)
+    )
+
+    override fun write(value: GoalMath, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`required`, buf)
+            FfiConverterOptionalString.write(value.`requiredPct`, buf)
+            FfiConverterOptionalString.write(value.`fundedPct`, buf)
+            FfiConverterString.write(value.`basePct`, buf)
+            FfiConverterOptionalString.write(value.`addMonthly`, buf)
+            FfiConverterOptionalUInt.write(value.`delayMonths`, buf)
+            FfiConverterOptionalString.write(value.`reduceTarget`, buf)
+    }
+}
+
+
+
+/**
  * A path in the catalogue.
  */
 data class GrowthPath (
@@ -18024,6 +19517,89 @@ public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
     override fun write(value: HabitKeep, buf: ByteBuffer) {
             FfiConverterString.write(value.`name`, buf)
             FfiConverterUInt.write(value.`days`, buf)
+    }
+}
+
+
+
+/**
+ * One headline, as a row shows it (Invest).
+ */
+data class Headline (
+    var `id`: kotlin.String
+    , 
+    /**
+     * Word for word.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Set only for a link a browser may open (`http`, `https`).
+     */
+    var `url`: kotlin.String?
+    , 
+    var `source`: kotlin.String?
+    , 
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * `event`, `news`, `view`, `move` or `filing`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The instrument's chip; none for the general market.
+     */
+    var `symbol`: kotlin.String?
+    , 
+    var `viaTheme`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHeadline: FfiConverterRustBuffer<Headline> {
+    override fun read(buf: ByteBuffer): Headline {
+        return Headline(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Headline) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`symbol`) +
+            FfiConverterOptionalString.allocationSize(value.`viaTheme`)
+    )
+
+    override fun write(value: Headline, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`symbol`, buf)
+            FfiConverterOptionalString.write(value.`viaTheme`, buf)
     }
 }
 
@@ -25935,54 +27511,7 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
 
 
 /**
- * The member's own model, as kept: its server, the model's name, and
- * whether an access token is kept (never the token itself).
- */
-data class LocalModel (
-    var `url`: kotlin.String
-    , 
-    var `model`: kotlin.String
-    , 
-    var `hasToken`: kotlin.Boolean
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeLocalModel: FfiConverterRustBuffer<LocalModel> {
-    override fun read(buf: ByteBuffer): LocalModel {
-        return LocalModel(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: LocalModel) = (
-            FfiConverterString.allocationSize(value.`url`) +
-            FfiConverterString.allocationSize(value.`model`) +
-            FfiConverterBoolean.allocationSize(value.`hasToken`)
-    )
-
-    override fun write(value: LocalModel, buf: ByteBuffer) {
-            FfiConverterString.write(value.`url`, buf)
-            FfiConverterString.write(value.`model`, buf)
-            FfiConverterBoolean.write(value.`hasToken`, buf)
-    }
-}
-
-
-
-/**
- * Something a local Tally proposed with a reply (ADR-0015).
+ * Something a local model proposed with a reply (ADR-0018).
  */
 data class LocalProposal (
     var `messageId`: kotlin.String
@@ -27025,6 +28554,163 @@ public object FfiConverterTypeNewTrade: FfiConverterRustBuffer<NewTrade> {
 
 
 /**
+ * Headlines for Today or one holding (Invest).
+ */
+data class News (
+    /**
+     * `owned`, `market` or `holding`.
+     */
+    var `scope`: kotlin.String
+    , 
+    /**
+     * Today draws none: `anxious` or `drop`.
+     */
+    var `hidden`: kotlin.String?
+    , 
+    var `empty`: kotlin.Boolean
+    , 
+    var `days`: List<NewsDay>
+    , 
+    var `more`: kotlin.UInt
+    , 
+    var `canShowFewer`: kotlin.Boolean
+    , 
+    /**
+     * A holding's price stories, folded last.
+     */
+    var `price`: List<Headline>
+    , 
+    var `noBusiness`: kotlin.Boolean
+    , 
+    var `paywalledHidden`: kotlin.UInt
+    , 
+    var `paywalledSources`: List<kotlin.String>
+    , 
+    var `showPaywalled`: kotlin.Boolean
+    , 
+    var `muted`: List<kotlin.String>
+    , 
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNews: FfiConverterRustBuffer<News> {
+    override fun read(buf: ByteBuffer): News {
+        return News(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeNewsDay.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHeadline.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: News) = (
+            FfiConverterString.allocationSize(value.`scope`) +
+            FfiConverterOptionalString.allocationSize(value.`hidden`) +
+            FfiConverterBoolean.allocationSize(value.`empty`) +
+            FfiConverterSequenceTypeNewsDay.allocationSize(value.`days`) +
+            FfiConverterUInt.allocationSize(value.`more`) +
+            FfiConverterBoolean.allocationSize(value.`canShowFewer`) +
+            FfiConverterSequenceTypeHeadline.allocationSize(value.`price`) +
+            FfiConverterBoolean.allocationSize(value.`noBusiness`) +
+            FfiConverterUInt.allocationSize(value.`paywalledHidden`) +
+            FfiConverterSequenceString.allocationSize(value.`paywalledSources`) +
+            FfiConverterBoolean.allocationSize(value.`showPaywalled`) +
+            FfiConverterSequenceString.allocationSize(value.`muted`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: News, buf: ByteBuffer) {
+            FfiConverterString.write(value.`scope`, buf)
+            FfiConverterOptionalString.write(value.`hidden`, buf)
+            FfiConverterBoolean.write(value.`empty`, buf)
+            FfiConverterSequenceTypeNewsDay.write(value.`days`, buf)
+            FfiConverterUInt.write(value.`more`, buf)
+            FfiConverterBoolean.write(value.`canShowFewer`, buf)
+            FfiConverterSequenceTypeHeadline.write(value.`price`, buf)
+            FfiConverterBoolean.write(value.`noBusiness`, buf)
+            FfiConverterUInt.write(value.`paywalledHidden`, buf)
+            FfiConverterSequenceString.write(value.`paywalledSources`, buf)
+            FfiConverterBoolean.write(value.`showPaywalled`, buf)
+            FfiConverterSequenceString.write(value.`muted`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
+    }
+}
+
+
+
+/**
+ * One day of headlines (Invest).
+ */
+data class NewsDay (
+    /**
+     * `today`, `yesterday`, `earlier` or `undated`.
+     */
+    var `when`: kotlin.String
+    , 
+    /**
+     * `YYYY-MM-DD`, the holder's day; none when undated.
+     */
+    var `day`: kotlin.String?
+    , 
+    var `rows`: List<Headline>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNewsDay: FfiConverterRustBuffer<NewsDay> {
+    override fun read(buf: ByteBuffer): NewsDay {
+        return NewsDay(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHeadline.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NewsDay) = (
+            FfiConverterString.allocationSize(value.`when`) +
+            FfiConverterOptionalString.allocationSize(value.`day`) +
+            FfiConverterSequenceTypeHeadline.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: NewsDay, buf: ByteBuffer) {
+            FfiConverterString.write(value.`when`, buf)
+            FfiConverterOptionalString.write(value.`day`, buf)
+            FfiConverterSequenceTypeHeadline.write(value.`rows`, buf)
+    }
+}
+
+
+
+/**
  * A check-in note in the provider notes.
  */
 data class NoteLine (
@@ -27433,6 +29119,101 @@ public object FfiConverterTypeOvernightItem: FfiConverterRustBuffer<OvernightIte
     override fun write(value: OvernightItem, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
+ * The person's own model (ADR-0018): never the key itself.
+ */
+data class OwnModel (
+    var `url`: kotlin.String
+    , 
+    var `model`: kotlin.String
+    , 
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the person types goes to it.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnModel: FfiConverterRustBuffer<OwnModel> {
+    override fun read(buf: ByteBuffer): OwnModel {
+        return OwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: OwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
+    }
+}
+
+
+
+/**
+ * An own rule's compile result (Invest).
+ */
+data class OwnRule (
+    var `id`: kotlin.String
+    , 
+    var `missing`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnRule: FfiConverterRustBuffer<OwnRule> {
+    override fun read(buf: ByteBuffer): OwnRule {
+        return OwnRule(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnRule) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`missing`)
+    )
+
+    override fun write(value: OwnRule, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`missing`, buf)
     }
 }
 
@@ -28268,6 +30049,62 @@ public object FfiConverterTypeRecurringInput: FfiConverterRustBuffer<RecurringIn
 
 
 /**
+ * One rehearsal drop in the holder's dollars (Invest).
+ */
+data class RehearsalDrop (
+    var `level`: kotlin.UInt
+    , 
+    var `loss`: kotlin.String
+    , 
+    var `after`: kotlin.String
+    , 
+    var `months`: kotlin.String?
+    , 
+    var `answer`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRehearsalDrop: FfiConverterRustBuffer<RehearsalDrop> {
+    override fun read(buf: ByteBuffer): RehearsalDrop {
+        return RehearsalDrop(
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RehearsalDrop) = (
+            FfiConverterUInt.allocationSize(value.`level`) +
+            FfiConverterString.allocationSize(value.`loss`) +
+            FfiConverterString.allocationSize(value.`after`) +
+            FfiConverterOptionalString.allocationSize(value.`months`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`)
+    )
+
+    override fun write(value: RehearsalDrop, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`level`, buf)
+            FfiConverterString.write(value.`loss`, buf)
+            FfiConverterString.write(value.`after`, buf)
+            FfiConverterOptionalString.write(value.`months`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+    }
+}
+
+
+
+/**
  * The member's reminder settings (Wellness): one quiet daily push at
  * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
  * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -28320,6 +30157,50 @@ public object FfiConverterTypeReminderPrefs: FfiConverterRustBuffer<ReminderPref
             FfiConverterString.write(value.`timeLocal`, buf)
             FfiConverterUByte.write(value.`days`, buf)
             FfiConverterOptionalString.write(value.`quietUntil`, buf)
+    }
+}
+
+
+
+/**
+ * A falsification test's answer at the annual review (Invest).
+ */
+data class ReviewAnswer (
+    var `id`: kotlin.String
+    , 
+    /**
+     * `held`, `failed` or `unclear`.
+     */
+    var `result`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewAnswer: FfiConverterRustBuffer<ReviewAnswer> {
+    override fun read(buf: ByteBuffer): ReviewAnswer {
+        return ReviewAnswer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewAnswer) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`result`)
+    )
+
+    override fun write(value: ReviewAnswer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`result`, buf)
     }
 }
 
@@ -28650,6 +30531,158 @@ public object FfiConverterTypeReviewTopic: FfiConverterRustBuffer<ReviewTopic> {
             FfiConverterSequenceString.write(value.`flags`, buf)
             FfiConverterOptionalString.write(value.`reviewNote`, buf)
             FfiConverterSequenceTypeReviewSource.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * The risk read: tolerance, capacity, the binding level (Invest).
+ */
+data class RiskRead (
+    var `tolerancePct`: kotlin.String?
+    , 
+    var `capacityPct`: kotlin.String
+    , 
+    var `capacityScore`: kotlin.UInt
+    , 
+    var `factors`: List<CapacityFactor>
+    , 
+    var `bindingPct`: kotlin.String?
+    , 
+    var `profile`: kotlin.String?
+    , 
+    var `needPct`: kotlin.String?
+    , 
+    var `profileReturnPct`: kotlin.String?
+    , 
+    var `mismatches`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRiskRead: FfiConverterRustBuffer<RiskRead> {
+    override fun read(buf: ByteBuffer): RiskRead {
+        return RiskRead(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCapacityFactor.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RiskRead) = (
+            FfiConverterOptionalString.allocationSize(value.`tolerancePct`) +
+            FfiConverterString.allocationSize(value.`capacityPct`) +
+            FfiConverterUInt.allocationSize(value.`capacityScore`) +
+            FfiConverterSequenceTypeCapacityFactor.allocationSize(value.`factors`) +
+            FfiConverterOptionalString.allocationSize(value.`bindingPct`) +
+            FfiConverterOptionalString.allocationSize(value.`profile`) +
+            FfiConverterOptionalString.allocationSize(value.`needPct`) +
+            FfiConverterOptionalString.allocationSize(value.`profileReturnPct`) +
+            FfiConverterSequenceString.allocationSize(value.`mismatches`)
+    )
+
+    override fun write(value: RiskRead, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`tolerancePct`, buf)
+            FfiConverterString.write(value.`capacityPct`, buf)
+            FfiConverterUInt.write(value.`capacityScore`, buf)
+            FfiConverterSequenceTypeCapacityFactor.write(value.`factors`, buf)
+            FfiConverterOptionalString.write(value.`bindingPct`, buf)
+            FfiConverterOptionalString.write(value.`profile`, buf)
+            FfiConverterOptionalString.write(value.`needPct`, buf)
+            FfiConverterOptionalString.write(value.`profileReturnPct`, buf)
+            FfiConverterSequenceString.write(value.`mismatches`, buf)
+    }
+}
+
+
+
+/**
+ * The rules pack's tax figures (Invest).
+ */
+data class RulesPack (
+    var `version`: kotlin.String
+    , 
+    var `retrieved`: kotlin.String
+    , 
+    var `tfsaLimit`: kotlin.String
+    , 
+    var `rrspPct`: kotlin.String
+    , 
+    var `rrspLimit`: kotlin.String
+    , 
+    var `rrspDeadline`: kotlin.String
+    , 
+    var `fhsaAnnual`: kotlin.String
+    , 
+    var `fhsaLifetime`: kotlin.String
+    , 
+    var `foreignThreshold`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRulesPack: FfiConverterRustBuffer<RulesPack> {
+    override fun read(buf: ByteBuffer): RulesPack {
+        return RulesPack(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RulesPack) = (
+            FfiConverterString.allocationSize(value.`version`) +
+            FfiConverterString.allocationSize(value.`retrieved`) +
+            FfiConverterString.allocationSize(value.`tfsaLimit`) +
+            FfiConverterString.allocationSize(value.`rrspPct`) +
+            FfiConverterString.allocationSize(value.`rrspLimit`) +
+            FfiConverterString.allocationSize(value.`rrspDeadline`) +
+            FfiConverterString.allocationSize(value.`fhsaAnnual`) +
+            FfiConverterString.allocationSize(value.`fhsaLifetime`) +
+            FfiConverterString.allocationSize(value.`foreignThreshold`)
+    )
+
+    override fun write(value: RulesPack, buf: ByteBuffer) {
+            FfiConverterString.write(value.`version`, buf)
+            FfiConverterString.write(value.`retrieved`, buf)
+            FfiConverterString.write(value.`tfsaLimit`, buf)
+            FfiConverterString.write(value.`rrspPct`, buf)
+            FfiConverterString.write(value.`rrspLimit`, buf)
+            FfiConverterString.write(value.`rrspDeadline`, buf)
+            FfiConverterString.write(value.`fhsaAnnual`, buf)
+            FfiConverterString.write(value.`fhsaLifetime`, buf)
+            FfiConverterString.write(value.`foreignThreshold`, buf)
     }
 }
 
@@ -29342,58 +31375,6 @@ public object FfiConverterTypeTally: FfiConverterRustBuffer<Tally> {
 
 
 /**
- * A turn built for a model on this device (ADR-0015).
- */
-data class TallyLocalTurn (
-    /**
-     * `turn` (run the model on `lines`) or `crisis` (no model runs).
-     */
-    var `kind`: kotlin.String
-    , 
-    /**
-     * A crisis turn about someone else: 911 first.
-     */
-    var `others`: kotlin.Boolean
-    , 
-    var `lines`: List<ChatLine>
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeTallyLocalTurn: FfiConverterRustBuffer<TallyLocalTurn> {
-    override fun read(buf: ByteBuffer): TallyLocalTurn {
-        return TallyLocalTurn(
-            FfiConverterString.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterSequenceTypeChatLine.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: TallyLocalTurn) = (
-            FfiConverterString.allocationSize(value.`kind`) +
-            FfiConverterBoolean.allocationSize(value.`others`) +
-            FfiConverterSequenceTypeChatLine.allocationSize(value.`lines`)
-    )
-
-    override fun write(value: TallyLocalTurn, buf: ByteBuffer) {
-            FfiConverterString.write(value.`kind`, buf)
-            FfiConverterBoolean.write(value.`others`, buf)
-            FfiConverterSequenceTypeChatLine.write(value.`lines`, buf)
-    }
-}
-
-
-
-/**
  * One message in a conversation, in the holder's language (Invest).
  */
 data class TallyMessage (
@@ -29475,60 +31456,6 @@ public object FfiConverterTypeTallyMessage: FfiConverterRustBuffer<TallyMessage>
             FfiConverterOptionalString.write(value.`feedback`, buf)
             FfiConverterBoolean.write(value.`crisis`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
-    }
-}
-
-
-
-/**
- * The holder's own model for Tally (ADR-0015): never the key itself.
- */
-data class TallyOwnModel (
-    var `url`: kotlin.String
-    , 
-    var `model`: kotlin.String
-    , 
-    var `hasKey`: kotlin.Boolean
-    , 
-    /**
-     * A cloud provider: what the holder types goes to it.
-     */
-    var `cloud`: kotlin.Boolean
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeTallyOwnModel: FfiConverterRustBuffer<TallyOwnModel> {
-    override fun read(buf: ByteBuffer): TallyOwnModel {
-        return TallyOwnModel(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: TallyOwnModel) = (
-            FfiConverterString.allocationSize(value.`url`) +
-            FfiConverterString.allocationSize(value.`model`) +
-            FfiConverterBoolean.allocationSize(value.`hasKey`) +
-            FfiConverterBoolean.allocationSize(value.`cloud`)
-    )
-
-    override fun write(value: TallyOwnModel, buf: ByteBuffer) {
-            FfiConverterString.write(value.`url`, buf)
-            FfiConverterString.write(value.`model`, buf)
-            FfiConverterBoolean.write(value.`hasKey`, buf)
-            FfiConverterBoolean.write(value.`cloud`, buf)
     }
 }
 
@@ -31378,6 +33305,70 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeAssistantReply: FfiConverterRustBuffer<AssistantReply?> {
+    override fun read(buf: ByteBuffer): AssistantReply? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeAssistantReply.read(buf)
+    }
+
+    override fun allocationSize(value: AssistantReply?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeAssistantReply.allocationSize(value)
+        }
+    }
+
+    override fun write(value: AssistantReply?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeAssistantReply.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeAssistantTurn: FfiConverterRustBuffer<AssistantTurn?> {
+    override fun read(buf: ByteBuffer): AssistantTurn? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeAssistantTurn.read(buf)
+    }
+
+    override fun allocationSize(value: AssistantTurn?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeAssistantTurn.allocationSize(value)
+        }
+    }
+
+    override fun write(value: AssistantTurn?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeAssistantTurn.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
     override fun read(buf: ByteBuffer): BiText? {
         if (buf.get().toInt() == 0) {
@@ -31400,6 +33391,38 @@ public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
         } else {
             buf.put(1)
             FfiConverterTypeBiText.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCharterDraft: FfiConverterRustBuffer<CharterDraft?> {
+    override fun read(buf: ByteBuffer): CharterDraft? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCharterDraft.read(buf)
+    }
+
+    override fun allocationSize(value: CharterDraft?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCharterDraft.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CharterDraft?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCharterDraft.write(value, buf)
         }
     }
 }
@@ -31890,38 +33913,6 @@ public object FfiConverterOptionalTypeLocalFacts: FfiConverterRustBuffer<LocalFa
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeLocalModel: FfiConverterRustBuffer<LocalModel?> {
-    override fun read(buf: ByteBuffer): LocalModel? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterTypeLocalModel.read(buf)
-    }
-
-    override fun allocationSize(value: LocalModel?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterTypeLocalModel.allocationSize(value)
-        }
-    }
-
-    override fun write(value: LocalModel?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterTypeLocalModel.write(value, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
 public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUnsent?> {
     override fun read(buf: ByteBuffer): MiraUnsent? {
         if (buf.get().toInt() == 0) {
@@ -31944,6 +33935,38 @@ public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUns
         } else {
             buf.put(1)
             FfiConverterTypeMiraUnsent.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeOwnModel: FfiConverterRustBuffer<OwnModel?> {
+    override fun read(buf: ByteBuffer): OwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: OwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: OwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeOwnModel.write(value, buf)
         }
     }
 }
@@ -32008,38 +34031,6 @@ public object FfiConverterOptionalTypeSpeechPart: FfiConverterRustBuffer<SpeechP
         } else {
             buf.put(1)
             FfiConverterTypeSpeechPart.write(value, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
-public object FfiConverterOptionalTypeTallyOwnModel: FfiConverterRustBuffer<TallyOwnModel?> {
-    override fun read(buf: ByteBuffer): TallyOwnModel? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterTypeTallyOwnModel.read(buf)
-    }
-
-    override fun allocationSize(value: TallyOwnModel?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterTypeTallyOwnModel.allocationSize(value)
-        }
-    }
-
-    override fun write(value: TallyOwnModel?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterTypeTallyOwnModel.write(value, buf)
         }
     }
 }
@@ -32334,6 +34325,34 @@ public object FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer<List<Ca
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCapacityFactor: FfiConverterRustBuffer<List<CapacityFactor>> {
+    override fun read(buf: ByteBuffer): List<CapacityFactor> {
+        val len = buf.getInt()
+        return List<CapacityFactor>(len) {
+            FfiConverterTypeCapacityFactor.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CapacityFactor>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCapacityFactor.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CapacityFactor>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCapacityFactor.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<CashTotal>> {
     override fun read(buf: ByteBuffer): List<CashTotal> {
         val len = buf.getInt()
@@ -32362,6 +34381,34 @@ public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<Cas
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCharterArticle: FfiConverterRustBuffer<List<CharterArticle>> {
+    override fun read(buf: ByteBuffer): List<CharterArticle> {
+        val len = buf.getInt()
+        return List<CharterArticle>(len) {
+            FfiConverterTypeCharterArticle.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterArticle>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterArticle.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterArticle>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterArticle.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuffer<List<CharterDecision>> {
     override fun read(buf: ByteBuffer): List<CharterDecision> {
         val len = buf.getInt()
@@ -32380,6 +34427,62 @@ public object FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCharterDecision.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCharterFinding: FfiConverterRustBuffer<List<CharterFinding>> {
+    override fun read(buf: ByteBuffer): List<CharterFinding> {
+        val len = buf.getInt()
+        return List<CharterFinding>(len) {
+            FfiConverterTypeCharterFinding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterFinding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterFinding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterFinding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterFinding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCharterGoalRead: FfiConverterRustBuffer<List<CharterGoalRead>> {
+    override fun read(buf: ByteBuffer): List<CharterGoalRead> {
+        val len = buf.getInt()
+        return List<CharterGoalRead>(len) {
+            FfiConverterTypeCharterGoalRead.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterGoalRead>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterGoalRead.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterGoalRead>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterGoalRead.write(it, buf)
         }
     }
 }
@@ -32586,6 +34689,34 @@ public object FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCompiledLine: FfiConverterRustBuffer<List<CompiledLine>> {
+    override fun read(buf: ByteBuffer): List<CompiledLine> {
+        val len = buf.getInt()
+        return List<CompiledLine>(len) {
+            FfiConverterTypeCompiledLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CompiledLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCompiledLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CompiledLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCompiledLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeDayCard: FfiConverterRustBuffer<List<DayCard>> {
     override fun read(buf: ByteBuffer): List<DayCard> {
         val len = buf.getInt()
@@ -32754,6 +34885,34 @@ public object FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer<List<Gla
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeGoalMath: FfiConverterRustBuffer<List<GoalMath>> {
+    override fun read(buf: ByteBuffer): List<GoalMath> {
+        val len = buf.getInt()
+        return List<GoalMath>(len) {
+            FfiConverterTypeGoalMath.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GoalMath>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGoalMath.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GoalMath>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGoalMath.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeGrowthPath: FfiConverterRustBuffer<List<GrowthPath>> {
     override fun read(buf: ByteBuffer): List<GrowthPath> {
         val len = buf.getInt()
@@ -32884,6 +35043,34 @@ public object FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer<List<Hab
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHabitKeep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHeadline: FfiConverterRustBuffer<List<Headline>> {
+    override fun read(buf: ByteBuffer): List<Headline> {
+        val len = buf.getInt()
+        return List<Headline>(len) {
+            FfiConverterTypeHeadline.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Headline>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHeadline.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Headline>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHeadline.write(it, buf)
         }
     }
 }
@@ -34994,6 +37181,34 @@ public object FfiConverterSequenceTypeMiraThreadSummary: FfiConverterRustBuffer<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeNewsDay: FfiConverterRustBuffer<List<NewsDay>> {
+    override fun read(buf: ByteBuffer): List<NewsDay> {
+        val len = buf.getInt()
+        return List<NewsDay>(len) {
+            FfiConverterTypeNewsDay.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NewsDay>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNewsDay.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NewsDay>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNewsDay.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeNoteLine: FfiConverterRustBuffer<List<NoteLine>> {
     override fun read(buf: ByteBuffer): List<NoteLine> {
         val len = buf.getInt()
@@ -35124,6 +37339,34 @@ public object FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOvernightItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOwnRule: FfiConverterRustBuffer<List<OwnRule>> {
+    override fun read(buf: ByteBuffer): List<OwnRule> {
+        val len = buf.getInt()
+        return List<OwnRule>(len) {
+            FfiConverterTypeOwnRule.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OwnRule>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOwnRule.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OwnRule>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOwnRule.write(it, buf)
         }
     }
 }
@@ -35292,6 +37535,62 @@ public object FfiConverterSequenceTypeRecurring: FfiConverterRustBuffer<List<Rec
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeRecurring.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRehearsalDrop: FfiConverterRustBuffer<List<RehearsalDrop>> {
+    override fun read(buf: ByteBuffer): List<RehearsalDrop> {
+        val len = buf.getInt()
+        return List<RehearsalDrop>(len) {
+            FfiConverterTypeRehearsalDrop.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RehearsalDrop>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRehearsalDrop.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RehearsalDrop>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRehearsalDrop.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewAnswer: FfiConverterRustBuffer<List<ReviewAnswer>> {
+    override fun read(buf: ByteBuffer): List<ReviewAnswer> {
+        val len = buf.getInt()
+        return List<ReviewAnswer>(len) {
+            FfiConverterTypeReviewAnswer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewAnswer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewAnswer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewAnswer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewAnswer.write(it, buf)
         }
     }
 }
@@ -36097,13 +38396,13 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
     
 
         /**
-         * A model server's address as the core would keep it, or why not
-         * (`not_private`, `bad_address`): the app checks as the member types.
+         * A model's address as the core would keep it, or why not
+         * (`not_private`, `bad_address`): the app checks as the person types.
          */
-    @Throws(DutivaException::class) fun `localModelAddress`(`url`: kotlin.String): kotlin.String {
+    @Throws(DutivaException::class) fun `ownModelAddress`(`url`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_func_local_model_address(
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_address(
     
         
         FfiConverterString.lower(`url`),_status)
@@ -36113,12 +38412,27 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
     
 
         /**
-         * Where a member's own model usually listens (Ollama, LM Studio, and the
+         * Whether an address is a cloud provider's (a public `https` one): what
+         * the person types goes to it. False for one the core would refuse.
+         */ fun `ownModelIsCloud`(`url`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(
+    
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Where a person's own model usually listens (Ollama, LM Studio, and the
          * common local ports), for "find it for me".
-         */ fun `localModelSuggestions`(): List<kotlin.String> {
+         */ fun `ownModelSuggestions`(): List<kotlin.String> {
             return FfiConverterSequenceString.lift(
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_func_local_model_suggestions(
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_suggestions(
     
         _status)
 }

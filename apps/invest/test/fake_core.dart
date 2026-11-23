@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_invest/core_port.dart';
 
@@ -82,19 +85,22 @@ class FakeCore implements CorePort {
     linksSent.add(email);
   }
 
-  // ── where Tally thinks (ADR-0015) ──────────────────────────────────
+  // ── where Tally thinks (ADR-0015, ADR-0018) ───────────────────────
   String brain = 'dutiva';
-  TallyOwnModel? own;
+  OwnModel? own;
   List<String> ownModels = const ['gemma4', 'llama3.2'];
   Failure? ownFailure;
 
   /// Conversations kept on this device: id → (role, text) lines.
   final localThreads = <String, List<(String, String)>>{};
 
+  /// Words taken back after a device model could not answer.
+  final takenBack = <String>[];
+
   @override
-  Future<String> tallyBrain() async => brain;
+  Future<String> assistantBrain() async => brain;
   @override
-  Future<void> setTallyBrain(String b) async {
+  Future<void> setAssistantBrain(String b) async {
     if (b == 'own' && own == null) {
       throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
     }
@@ -102,40 +108,54 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<TallyOwnModel?> tallyOwnModel() async => own;
+  Future<OwnModel?> ownModel() async => own;
   @override
-  Future<void> setTallyOwnModel(String url, String model, String? key) async {
+  Future<void> setOwnModel(String url, String model, String? key) async {
     if (url.startsWith('http://') && !url.contains('localhost')) {
       throw const Failure(kind: FailureKind.rejected, code: 'not_private');
     }
-    own = TallyOwnModel(
+    own = OwnModel(
       url: url,
       model: model,
       hasKey: (key ?? '').isNotEmpty || (own?.url == url && own!.hasKey),
-      cloud: url.startsWith('https://'),
+      cloud: ownModelIsCloud(url),
     );
   }
 
   @override
-  Future<void> clearTallyOwnModel() async {
+  Future<void> clearOwnModel() async {
     own = null;
     if (brain == 'own') brain = 'dutiva';
   }
 
   @override
-  Future<List<String>> tallyOwnProbe(String url, String? key) async {
+  Future<List<String>> ownModelProbe(String url, String? key) async {
     if (ownFailure != null) throw ownFailure!;
-    return ownModels;
+    return url.contains('11434') || url.contains('openrouter') ? ownModels : const [];
   }
 
   @override
-  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang) async {
+  List<String> ownModelSuggestions() => const ['http://localhost:11434', 'http://localhost:1234'];
+
+  @override
+  bool ownModelIsCloud(String url) {
+    final u = url.trim().toLowerCase();
+    return u.startsWith('https://') && !u.contains('localhost') && !u.contains('192.168.');
+  }
+
+  @override
+  Future<AssistantTurn> assistantTurn(String? threadId, String text, String lang) async {
     if (text.contains('mourir') || text.contains('kill myself')) {
-      return const TallyLocalTurn(kind: 'crisis', others: false, lines: []);
+      return const AssistantTurn(kind: 'crisis', others: false, lines: []);
     }
-    return TallyLocalTurn(
+    final id = threadId ?? 'local-${localThreads.length + 1}';
+    final lines = localThreads[id] ??= [];
+    lines.add(('user', text));
+    return AssistantTurn(
       kind: 'turn',
       others: false,
+      threadId: id,
+      messageId: '$id-${lines.length}',
       lines: [
         const ChatLine(role: 'system', content: 'rules'),
         ChatLine(role: 'user', content: text),
@@ -144,25 +164,56 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply) async {
-    final id = threadId ?? 'local-${localThreads.length + 1}';
-    (localThreads[id] ??= []).addAll([('user', text), ('assistant', reply)]);
-    return TallySent(kind: 'reply', threadId: id, others: false);
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply) async {
+    localThreads[threadId]!.add(('assistant', reply));
+    return AssistantReply(
+      threadId: threadId,
+      messageId: '$threadId-r',
+      text: reply,
+      proposals: const [],
+    );
+  }
+
+  /// When set, the holder's own model waits here after its first piece.
+  Completer<void>? ownHold;
+
+  @override
+  Stream<AssistantEvent> assistantOwnSend(String? threadId, String text, String lang) async* {
+    if (ownFailure != null) throw ownFailure!;
+    tallyCalls.add(('own', text));
+    final turn = await assistantTurn(threadId, text, lang);
+    yield AssistantEvent(kind: 'turn', text: '', turn: turn);
+    if (turn.kind == 'crisis') return;
+    for (final (i, p) in ['From ', 'your ', 'model.'].indexed) {
+      yield AssistantEvent(kind: 'piece', text: p);
+      if (i == 0 && ownHold != null) await ownHold!.future;
+    }
+    final reply = await assistantAnswer(turn.threadId!, turn.messageId!, 'From your model.');
+    yield AssistantEvent(kind: 'done', text: '', reply: reply);
   }
 
   @override
-  Future<void> forgetTallyThread(String threadId) async => localThreads.remove(threadId);
+  Future<String> assistantTakeBack(String threadId, String messageId) async {
+    final lines = localThreads[threadId]!;
+    final words = lines.removeLast().$2;
+    if (lines.isEmpty) localThreads.remove(threadId);
+    takenBack.add(words);
+    return words;
+  }
+
+  @override
+  Future<void> forgetAssistantThread(String threadId) async => localThreads.remove(threadId);
 
   /// A local Tally's proposals, by thread.
   final localProposals = <String, List<LocalProposal>>{};
   final settled = <(String, int, bool)>[];
 
   @override
-  Future<List<LocalProposal>> tallyLocalProposals(String threadId) async =>
+  Future<List<LocalProposal>> assistantProposals(String threadId) async =>
       List.of(localProposals[threadId] ?? const []);
 
   @override
-  Future<void> settleTallyProposal(String messageId, int index, bool keep) async {
+  Future<void> settleAssistantProposal(String messageId, int index, bool keep) async {
     settled.add((messageId, index, keep));
     for (final list in localProposals.values) {
       for (final (i, p) in list.indexed) {
@@ -1065,7 +1116,9 @@ class FakeCore implements CorePort {
     if (brain == 'own' && (threadId == null || local)) {
       if (ownFailure != null) throw ownFailure!;
       tallyCalls.add(('own', text));
-      return tallyLocalAnswer(threadId, text, 'From your model.');
+      final turn = await assistantTurn(threadId, text, lang);
+      final reply = await assistantAnswer(turn.threadId!, turn.messageId!, 'From your model.');
+      return TallySent(kind: 'reply', threadId: reply.threadId, others: false);
     }
     if (local) throw const Failure(kind: FailureKind.rejected, code: 'thread_on_device');
     await _online();
@@ -1122,55 +1175,99 @@ class FakeCore implements CorePort {
   final charterCalls = <(String, Object?)>[];
   bool decisionAnswered = false;
 
+  /// False: no Charter has ever been signed or drafted.
+  bool hasCharter = true;
+
+  /// The annual review is due (from thirty days before its day).
+  bool reviewDue = false;
+
   @override
-  Future<Charter> charter(String now) async => Charter(
-    state: charterState,
-    version: 1,
-    signedAt: '2026-01-10T15:00:00Z',
-    signedName: 'Sam',
-    drawdownPct: charterState == 'stress' ? '17.3' : null,
-    fired: charterState == 'stress'
-        ? const DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.')
-        : null,
-    dropLines: const [
-      DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.'),
-      DropLine(drawdownPct: '30', words: 'I keep my monthly contribution going.'),
-    ],
-    rules: const [
-      CharterRule(
-        key: 'position',
-        subject: 'SHOP.TO',
-        status: 'broken',
-        now: '14.1',
-        limit: '10',
-        op: 'above',
-      ),
-    ],
-    coolingOffHours: 48,
-    annualReview: '2027-01-10',
-    reviewDue: false,
-    draftId: 'draft-2',
-    needsReason: true,
-    decisions: [
-      CharterDecision(
-        id: 'dec1',
-        kind: 'override',
-        what: 'buy 5 VTI',
-        why: 'Adding ahead of plan.',
-        expected: 'It holds its share.',
-        checkAt: '2026-11-01',
-        due: !decisionAnswered,
-        outcome: decisionAnswered ? 'partly' : null,
-        createdAt: '2026-08-03T15:00:00Z',
-      ),
-    ],
-    due: decisionAnswered ? 0 : 1,
-  );
+  Future<Charter> charter(String now) async => !hasCharter
+      ? Charter(
+          state: draftBody == null ? 'none' : 'draft',
+          dropLines: const [],
+          rules: const [],
+          reviewDue: false,
+          draftId: draftBody == null ? null : 'draft-1',
+          needsReason: false,
+          decisions: const [],
+          due: 0,
+          goals: const [],
+        )
+      : Charter(
+          state: charterState,
+          version: 1,
+          signedAt: '2026-01-10T15:00:00Z',
+          signedName: 'Sam',
+          drawdownPct: charterState == 'stress' ? '17.3' : null,
+          fired: charterState == 'stress'
+              ? const DropLine(
+                  drawdownPct: '15',
+                  words: 'I read my check-ups before I sell anything.',
+                )
+              : null,
+          dropLines: const [
+            DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.'),
+            DropLine(drawdownPct: '30', words: 'I keep my monthly contribution going.'),
+          ],
+          rules: const [
+            CharterRule(
+              key: 'position',
+              subject: 'SHOP.TO',
+              status: 'broken',
+              now: '14.1',
+              limit: '10',
+              op: 'above',
+            ),
+          ],
+          coolingOffHours: 48,
+          annualReview: '2027-01-10',
+          reviewDue: reviewDue,
+          goals: const [
+            CharterGoalRead(
+              id: 'g1',
+              name: 'House',
+              status: 'drifting',
+              fundedPct: '82',
+              requiredPct: '5.4',
+              basePct: '4.6',
+            ),
+          ],
+          draftId: 'draft-2',
+          needsReason: true,
+          decisions: [
+            CharterDecision(
+              id: 'dec1',
+              kind: 'override',
+              what: 'buy 5 VTI',
+              why: 'Adding ahead of plan.',
+              expected: 'It holds its share.',
+              checkAt: '2026-11-01',
+              due: !decisionAnswered,
+              outcome: decisionAnswered ? 'partly' : null,
+              createdAt: '2026-08-03T15:00:00Z',
+            ),
+          ],
+          due: decisionAnswered ? 0 : 1,
+        );
 
   @override
   Future<void> signCharter(String draftId, String name, String? reason) async {
     await _online();
     charterCalls.add(('sign', (draftId, name, reason)));
+  }
+
+  @override
+  Future<void> signCharterReview(
+    String draftId,
+    String name,
+    String? reason,
+    List<ReviewAnswer> answers,
+  ) async {
+    await _online();
+    charterCalls.add(('review', (draftId, name, [for (final a in answers) (a.id, a.result)])));
+    draftBody = null;
+    reviewDue = false;
   }
 
   @override
@@ -1190,6 +1287,454 @@ class FakeCore implements CorePort {
     await _online();
     charterCalls.add(('answer', (id, outcome, note)));
     decisionAnswered = true;
+  }
+
+  // ── headlines ────────────────────────────────────────────────────────
+  // The core shapes every list (news.rs, tested in Rust); the fake hands
+  // back fixed rows, honouring mutes, the paywall choice and a hard day.
+
+  /// Today's rows, with the instrument each was filed under.
+  List<(String, Headline)> headlineRows = [
+    (
+      'SHOP.TO',
+      const Headline(
+        id: 'n1',
+        title: 'Shopify launches a new checkout for small merchants',
+        url: 'https://news.example/n1',
+        source: 'CBC',
+        publishedAt: '2026-11-22T13:00:00Z',
+        kind: 'event',
+        symbol: 'SHOP.TO',
+      ),
+    ),
+    (
+      'XEQT.TO',
+      const Headline(
+        id: 'n2',
+        title: 'Analyst notes on all-equity funds',
+        url: 'https://news.example/n2',
+        source: 'Globe',
+        publishedAt: '2026-11-21T13:00:00Z',
+        kind: 'view',
+        symbol: 'XEQT.TO',
+      ),
+    ),
+    (
+      'SHOP.TO',
+      const Headline(
+        id: 'n3',
+        title: 'Shopify shares jump 6% to a record high',
+        url: 'https://news.example/n3',
+        source: 'Bloomberg',
+        publishedAt: '2026-11-22T12:00:00Z',
+        kind: 'move',
+        symbol: 'SHOP.TO',
+      ),
+    ),
+  ];
+  final mutedSources = <String>[];
+  bool showPaywalled = false;
+  String? newsReadAt = '2026-11-22T12:00:00Z';
+  final newsCalls = <(String, Object?)>[];
+
+  bool _walled(Headline h) => !showPaywalled && h.source == 'Bloomberg';
+
+  @override
+  Future<News> news(String symbol, String now, {required bool expanded}) async {
+    newsCalls.add(('news', (symbol, expanded)));
+    final day = now.length >= 10 ? now.substring(0, 10) : now;
+    String? hidden;
+    if (symbol.isEmpty && feelings[day] == 'anxious') hidden = 'anxious';
+    if (symbol.isEmpty && hidden == null && charterState == 'stress') hidden = 'drop';
+    final rows = [
+      for (final (sym, h) in headlineRows)
+        if ((symbol.isEmpty || sym == symbol) && !mutedSources.contains(h.source)) h,
+    ];
+    final shown = rows.where((h) => !_walled(h)).toList();
+    final walled = rows.where(_walled).toList();
+    final price = symbol.isEmpty ? <Headline>[] : shown.where((h) => h.kind == 'move').toList();
+    final business = shown.where((h) => !price.contains(h)).toList();
+    Headline bare(Headline h) => symbol.isEmpty
+        ? h
+        : Headline(
+            id: h.id,
+            title: h.title,
+            url: h.url,
+            source: h.source,
+            publishedAt: h.publishedAt,
+            kind: h.kind,
+          );
+    final days = <NewsDay>[];
+    for (final h in business) {
+      final d = h.publishedAt!.substring(0, 10);
+      final when = d == day ? 'today' : 'yesterday';
+      final i = days.indexWhere((x) => x.day == d);
+      if (i < 0) {
+        days.add(NewsDay(when: when, day: d, rows: [bare(h)]));
+      } else {
+        days[i] = NewsDay(when: when, day: d, rows: [...days[i].rows, bare(h)]);
+      }
+    }
+    return News(
+      scope: symbol.isEmpty ? 'owned' : 'holding',
+      hidden: hidden,
+      empty: hidden == null && rows.isEmpty,
+      days: hidden == null ? days : const [],
+      more: 0,
+      canShowFewer: false,
+      price: hidden == null ? price.map(bare).toList() : const [],
+      noBusiness: hidden == null && business.isEmpty && price.isNotEmpty,
+      paywalledHidden: hidden == null ? walled.length : 0,
+      paywalledSources: hidden == null && walled.isNotEmpty ? const ['Bloomberg'] : const [],
+      showPaywalled: showPaywalled,
+      muted: hidden == null ? List.of(mutedSources) : const [],
+      readAt: newsReadAt,
+    );
+  }
+
+  @override
+  Future<void> muteNewsSource(String source) async {
+    await _online();
+    newsCalls.add(('mute', source));
+    if (!mutedSources.contains(source)) mutedSources.add(source);
+  }
+
+  @override
+  Future<void> unmuteNewsSource(String source) async {
+    await _online();
+    newsCalls.add(('unmute', source));
+    mutedSources.remove(source);
+  }
+
+  @override
+  Future<void> setShowPaywalled(bool show) async {
+    newsCalls.add(('paywalled', show));
+    showPaywalled = show;
+  }
+
+  // ── writing the Charter ─────────────────────────────────────────────
+  // The core's rules (charter_draft.rs, tested in Rust) are mirrored only
+  // as far as the screens need: edits land by path, a few findings show.
+
+  Map<String, dynamic>? draftBody;
+
+  /// Shapes a new draft as the Charter in force would (a test's tests).
+  void Function(Map<String, dynamic> body)? startDraftWith;
+
+  /// The articles the draft changed from the Charter in force.
+  List<String> draftChanged = const [];
+  bool draftUnsent = false;
+  final draftCalls = <(String, Object?)>[];
+
+  static Map<String, dynamic> blankBody() => {
+    'position': {
+      'takeHomeMonthly': null,
+      'essentialSpendMonthly': null,
+      'otherIncomeMonthly': null,
+      'emergencyCash': null,
+      'emergencyFloorMonths': null,
+      'netWorth': null,
+      'employment': null,
+      'debts': <Object>[],
+      'debtRateThresholdPct': 8.0,
+      'insurance': {'life': false, 'disability': false, 'criticalIllness': false},
+      'dependants': 0.0,
+    },
+    'goals': <Object>[],
+    'assumptions': {
+      'rows': {
+        'cash': {'low': 1.4, 'base': 2.4, 'high': 3.4},
+        'fixedIncome': {'low': 2.4, 'base': 3.4, 'high': 4.4},
+        'equity': {'low': 4.6, 'base': 6.6, 'high': 8.6},
+      },
+      'source': 'FP Canada',
+      'date': '2026-11-22',
+    },
+    'rehearsal': {
+      'date': null,
+      'portfolioValue': null,
+      'answers': <String, Object>{},
+      'reason': '',
+    },
+    'accounts': [
+      for (final t in ['tfsa', 'rrsp', 'fhsa', 'lira', 'nonreg'])
+        {
+          'type': t,
+          'held': false,
+          'job': '',
+          'goalIds': <Object>[],
+          'roomAvailable': null,
+          'contributedThisYear': null,
+          'foreignCost': null,
+          't1135Reminder': false,
+        },
+    ],
+    'placementOverrides': <Object>[],
+    'allocation': {
+      'sleeves': {
+        'core': {
+          'targetPct': 65.0,
+          'band': {'type': 'abs', 'width': 5.0},
+          'reason': '',
+        },
+        'conviction': {
+          'targetPct': 25.0,
+          'band': {'type': 'abs', 'width': 5.0},
+          'reason': '',
+        },
+        'speculation': {
+          'targetPct': 10.0,
+          'band': {'type': 'rel', 'width': 25.0},
+          'reason': '',
+        },
+      },
+      'speculationAccounts': ['tfsa', 'nonreg'],
+      'assetClasses': {
+        'cash': 5.0,
+        'fixed_income': 10.0,
+        'canadian_equity': 20.0,
+        'us_equity': 45.0,
+        'intl_equity': 10.0,
+        'crypto': 5.0,
+        'other': 5.0,
+      },
+      'themes': <Object>[],
+      'otherThemeCapPct': 15.0,
+    },
+    'positions': {
+      'tiers': {
+        for (final t in ['t1', 't2', 't3', 't4']) t: {'costCapPct': 10.0, 'marketCapPct': 15.0},
+      },
+      'letRun': <Object>[],
+      'trimLadders': <Object>[],
+      'ownRules': <Object>[],
+    },
+    'cashFlow': {
+      'amount': null,
+      'frequency': 'biweekly',
+      'source': '',
+      'waterfall': ['emergency', 'debt', 'fhsa', 'rrsp', 'tfsa', 'nonreg'],
+      'deployment': 'recurring',
+      'windfallMonths': 6.0,
+      'broker': '',
+      'orderTypeRule': '',
+    },
+    'behaviour': {
+      'precommitments': <Object>[],
+      'coolingOffHours': 48.0,
+      'guardrails': {
+        'maxOutOfPlanPerMonth': 2.0,
+        'margin': false,
+        'momentum': {'on': true, 'days': 5.0, 'risePct': 20.0},
+        'headlineHours': 24.0,
+        'quietHours': {'on': false, 'from': '23:00', 'to': '07:00'},
+      },
+      'overrides': <Object>[],
+    },
+    'costsRisks': {
+      'feeBudgetPct': null,
+      'weightedMerPct': null,
+      'fxCostPct': null,
+      'risks': [
+        for (final id in ['market', 'inflation', 'cash_needed', 'job_loss'])
+          {'id': id, 'covered': false, 'note': ''},
+      ],
+      'playbooks': {'income_drop': '', 'windfall': '', 'goal_miss': '', 'life_event': ''},
+    },
+    'governance': {
+      'annualReview': '2027-01-15',
+      'quarterly': true,
+      'lastReviewAt': null,
+      'falsification': <Object>[],
+      'advisorName': '',
+    },
+  };
+
+  CharterDraft _draft() {
+    final b = draftBody!;
+    final p = b['position'] as Map;
+    final answers = (b['rehearsal'] as Map)['answers'] as Map;
+    final findings = <CharterFinding>[
+      if (p['takeHomeMonthly'] == null)
+        const CharterFinding(id: 'CH2', severity: 'error', article: 'a1'),
+      if ((b['goals'] as List).isEmpty)
+        const CharterFinding(id: 'CH2', severity: 'error', article: 'a2', count: 0),
+      if (answers.length < 4)
+        const CharterFinding(id: 'REHEARSAL', severity: 'error', article: 'a3'),
+      const CharterFinding(id: 'CH22', severity: 'warn', article: 'a10'),
+    ];
+    int count(String a, String sev) =>
+        findings.where((f) => f.article == a && f.severity == sev).length;
+    return CharterDraft(
+      id: 'draft-1',
+      body: jsonEncode(b),
+      unsent: draftUnsent,
+      currency: 'CAD',
+      findings: findings,
+      ready: !findings.any((f) => f.severity == 'error'),
+      articles: [
+        for (var i = 1; i <= 10; i++)
+          CharterArticle(
+            id: 'a$i',
+            errors: count('a$i', 'error'),
+            warns: count('a$i', 'warn'),
+            compiled: [
+              if (i == 1) const CompiledLine(kind: 'rule', key: 'refresh', args: []),
+              if (i == 5) const CompiledLine(kind: 'number', key: 'sleeve', args: ['core', '65']),
+              if (i == 5)
+                const CompiledLine(kind: 'rule', key: 'sleeve_band', args: ['core', '60', '70']),
+            ],
+          ),
+      ],
+      changed: draftChanged,
+      math: CharterMath(
+        runwayMonths: p['emergencyCash'] == null ? null : '6',
+        goals: [
+          for (final g in (b['goals'] as List).cast<Map>())
+            GoalMath(id: '${g['id']}', required_: 'rate', requiredPct: '4.2', basePct: '5.1'),
+        ],
+        rehearsalValue: '54000',
+        rehearsalHasValue: true,
+        rehearsal: [
+          for (final l in [15, 25, 35, 50])
+            RehearsalDrop(
+              level: l,
+              loss: '${540 * l}',
+              after: '${54000 - 540 * l}',
+              months: p['takeHomeMonthly'] == null ? null : '1.6',
+              answer: answers['$l'] as String?,
+            ),
+        ],
+        speculationValue: '5000',
+        speculationLoss: '3500',
+        risk: RiskRead(
+          tolerancePct: answers.length == 4 ? '25' : null,
+          capacityPct: '35',
+          capacityScore: 60,
+          factors: const [CapacityFactor(id: 'horizon', points: 20, max: 25)],
+          bindingPct: answers.length == 4 ? '25' : null,
+          profile: answers.length == 4 ? 'balanced' : null,
+          mismatches: const [],
+        ),
+        equityPct: '85',
+        sleeveSumPct: '100',
+        sleeveSumOff: false,
+        goalsMonthly: '0',
+        feeOver: false,
+        ownRules: const [],
+        pack: const RulesPack(
+          version: '2026.1',
+          retrieved: '2026-11-07',
+          tfsaLimit: '7000',
+          rrspPct: '18',
+          rrspLimit: '33810',
+          rrspDeadline: '2027-03-01',
+          fhsaAnnual: '8000',
+          fhsaLifetime: '40000',
+          foreignThreshold: '100000',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<CharterDraft?> charterDraft(String now) async => draftBody == null ? null : _draft();
+
+  @override
+  Future<CharterDraft> startCharterDraft(String now) async {
+    await _online();
+    draftCalls.add(('start', now));
+    if (draftBody == null) {
+      draftBody = blankBody();
+      startDraftWith?.call(draftBody!);
+    }
+    return _draft();
+  }
+
+  @override
+  Future<CharterDraft> editCharterDraft(String op, String path, String value, String now) async {
+    final body = draftBody;
+    if (body == null) throw const Failure(kind: FailureKind.rejected, code: 'no_draft');
+    draftCalls.add((op, (path, value)));
+    final segs = path.split('.');
+    dynamic at(dynamic v, String s) => v is List ? v[int.parse(s)] : (v as Map)[s];
+    final parent = segs.sublist(0, segs.length - 1).fold<dynamic>(body, at);
+    final last = segs.last;
+    switch (op) {
+      case 'set':
+        final current = parent is List ? parent[int.parse(last)] : (parent as Map)[last];
+        final Object? next = switch (value) {
+          'true' => true,
+          'false' => false,
+          _ when current is List => value.split(',').where((x) => x.isNotEmpty).toList(),
+          '' when current == null || current is num => null,
+          _ => num.tryParse(value.replaceAll(' ', '').replaceAll(',', '.'))?.toDouble() ?? value,
+        };
+        if (parent is List) {
+          parent[int.parse(last)] = next;
+        } else {
+          (parent as Map)[last] = next;
+        }
+      case 'add':
+        (at(parent, last) as List).add(<String, Object?>{
+          'id': 'new${draftCalls.length}',
+          'name': '',
+          'text': '',
+          'symbol': '',
+          'reason': '',
+          'myWords': '',
+          'drawdownPct': 25.0,
+          'targetReal': null,
+          'targetDate': null,
+          'priority': null,
+          'flexibility': 'date_flexible',
+          'accounts': <Object>[],
+          'assignedBalance': 0.0,
+          'monthlyContribution': 0.0,
+          'notes': '',
+        });
+      case 'remove':
+        (parent as List).removeAt(int.parse(last));
+      case 'up' || 'down':
+        final list = parent as List;
+        final i = int.parse(last);
+        final j = op == 'up' ? i - 1 : i + 1;
+        if (j >= 0 && j < list.length) {
+          final x = list[i];
+          list[i] = list[j];
+          list[j] = x;
+        }
+    }
+    draftUnsent = true;
+    return _draft();
+  }
+
+  @override
+  Future<void> saveCharterDraft() async {
+    if (!draftUnsent) return;
+    await _online();
+    draftCalls.add(('save', null));
+    draftUnsent = false;
+  }
+
+  @override
+  Future<void> discardCharterDraft() async {
+    await _online();
+    draftCalls.add(('discard', null));
+    draftBody = null;
+    draftUnsent = false;
+  }
+
+  @override
+  Future<TallySent> tallyInterview(
+    String? threadId,
+    String text,
+    String lang,
+    String article,
+  ) async {
+    await _online();
+    tallyCalls.add(('interview', (article, text)));
+    return TallySent(kind: 'reply', threadId: threadId ?? 'chat-interview', others: false);
   }
 
   // ── your data ────────────────────────────────────────────────────────

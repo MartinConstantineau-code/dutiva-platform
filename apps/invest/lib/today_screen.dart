@@ -1,6 +1,6 @@
 // Today: the money check-in first (ADR-0013), then the portfolio's value
-// and trend, the one next step, and what changed overnight. Finite: the
-// list ends.
+// and trend, the one next step, what changed overnight and the headlines
+// about what the holder owns. Finite: the list ends.
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -12,6 +12,7 @@ import 'adaptive.dart';
 import 'book.dart';
 import 'charter_screen.dart' show DropCard;
 import 'checkups_screen.dart' show HeldByStateCard;
+import 'headlines.dart';
 import 'portfolio_view.dart';
 import 'strings.dart';
 import 'trades_screen.dart' show openTrades, tradesSummary;
@@ -22,6 +23,7 @@ class TodayScreen extends StatefulWidget {
     required this.book,
     required this.openTally,
     required this.openCheckups,
+    required this.openPlan,
   });
   final Book book;
 
@@ -30,6 +32,9 @@ class TodayScreen extends StatefulWidget {
 
   /// Switches to the Tally tab.
   final VoidCallback openTally;
+
+  /// Switches to Your plan.
+  final VoidCallback openPlan;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
@@ -86,12 +91,9 @@ class _TodayScreenState extends State<TodayScreen> {
                     HeldByStateCard(book: book, openCheckups: widget.openCheckups),
                     _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
                     OvernightCard(book: book),
+                    // Hidden on an anxious day and in drop mode (the core's).
+                    HeadlinesCard(book: book, openPlan: widget.openPlan),
                     const SizedBox(height: Space.lg),
-                    Text(
-                      context.t(S.todayComing),
-                      style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-                    ),
-                    const SizedBox(height: Space.sm),
                     Text(
                       context.t(S.disclaimer),
                       style: TextStyle(color: t.text3, fontSize: TypeScale.label),

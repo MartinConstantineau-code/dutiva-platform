@@ -1,0 +1,125 @@
+// What an app holds: one model on this device, faked in tests. The
+// platform's own model first, Gemma as the fallback (ADR-0018 amended,
+// 2026-11-22). It holds no rule: the core builds every turn (after its
+// crisis check) and files the whole reply.
+
+import 'dart:async';
+
+import 'device_ai_io.dart' if (dart.library.js_interop) 'device_ai_web.dart' as platform;
+import 'device_ai_types.dart';
+
+/// An address the app names for Gemma's files instead of Hugging Face
+/// (none: Hugging Face). The file is checked by its hash either way.
+void setGemmaMirror(String? mirror) => platform.setGemmaMirror(mirror);
+
+/// A model on this device, as an app's assistant uses it.
+abstract interface class DeviceAi {
+  /// What this device can run now.
+  Future<DeviceAiStatus> status();
+
+  /// Has the platform fetch its own model.
+  Future<void> prepareBuiltIn();
+
+  /// Where Gemma's file stands; [gemmaUpdates] while it moves.
+  Future<GemmaState> gemmaState();
+  Stream<GemmaState> get gemmaUpdates;
+
+  /// Starts Gemma's download; [token]: the person's own Hugging Face
+  /// access, sent only to Hugging Face.
+  Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token});
+
+  /// Stops a download, or removes Gemma's file.
+  Future<GemmaState> removeGemma();
+
+  /// Gemma's size here, shown before the download.
+  int get gemmaBytes;
+
+  /// Whether the download can wait for Wi-Fi here.
+  bool get wifiChoice;
+
+  /// Whether a model here can answer now.
+  Future<bool> ready();
+
+  /// The reply to [lines] as the engine writes it: the platform's model
+  /// when it is available, else Gemma once it is here. Cancelling the
+  /// subscription stops it there. An error `device_unavailable` when no
+  /// model can answer.
+  Stream<String> reply(List<DeviceLine> lines, {required String lang, double temperature = 0.7});
+}
+
+/// The device's own, over the platform's code.
+class PlatformDeviceAi implements DeviceAi {
+  const PlatformDeviceAi();
+
+  @override
+  Future<DeviceAiStatus> status() => platform.deviceAiStatus();
+  @override
+  Future<void> prepareBuiltIn() => platform.prepareBuiltIn();
+  @override
+  Future<GemmaState> gemmaState() => platform.gemmaState();
+  @override
+  Stream<GemmaState> get gemmaUpdates => platform.gemmaUpdates;
+  @override
+  Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) =>
+      platform.downloadGemma(wifiOnly: wifiOnly, token: token);
+  @override
+  Future<GemmaState> removeGemma() => platform.removeGemma();
+  @override
+  int get gemmaBytes => platform.gemmaBytes(GemmaModel.gemma4E2B);
+  @override
+  bool get wifiChoice => platform.gemmaWifiChoice;
+
+  Future<String?> _engine() async {
+    final s = await status();
+    if (s.builtIn == 'available') return 'builtIn';
+    if (s.gemma && (await gemmaState()).ready) return 'gemma';
+    return null;
+  }
+
+  @override
+  Future<bool> ready() async => await _engine() != null;
+
+  @override
+  Stream<String> reply(
+    List<DeviceLine> lines, {
+    required String lang,
+    double temperature = 0.7,
+  }) async* {
+    switch (await _engine()) {
+      case 'builtIn':
+        yield* platform.streamBuiltIn(lines, lang: lang);
+      case 'gemma':
+        yield* platform.streamGemma(lines, temperature: temperature);
+      default:
+        throw StateError('device_unavailable');
+    }
+  }
+}
+
+/// A device with no model at all (tests, previews, a desktop build).
+class NoDeviceAi implements DeviceAi {
+  const NoDeviceAi();
+
+  @override
+  Future<DeviceAiStatus> status() async => DeviceAiStatus.none;
+  @override
+  Future<void> prepareBuiltIn() async {}
+  @override
+  Future<GemmaState> gemmaState() async => GemmaState.unsupported;
+  @override
+  Stream<GemmaState> get gemmaUpdates => const Stream.empty();
+  @override
+  Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) async =>
+      GemmaState.unsupported;
+  @override
+  Future<GemmaState> removeGemma() async => GemmaState.unsupported;
+  @override
+  int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
+  @override
+  bool get wifiChoice => false;
+  @override
+  Future<bool> ready() async => false;
+  @override
+  Stream<String> reply(List<DeviceLine> lines, {required String lang, double temperature = 0.7}) =>
+      Stream.error(StateError('device_unavailable'));
+}

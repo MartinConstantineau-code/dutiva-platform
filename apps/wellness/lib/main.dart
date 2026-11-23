@@ -4,6 +4,7 @@ import 'app_lock.dart';
 import 'background_sync.dart';
 import 'bubble_view.dart';
 
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi;
 import 'package:dutiva_web/browser_bar.dart';
 
 import 'dart:math';
@@ -172,7 +173,11 @@ Future<Vault> _open(OwnServer? own) async {
       anonKey: server.key,
       vaultName: webVaultName(server.own),
     );
-    final vault = Vault(RustCore(core), connectivity: Connectivity().onConnectivityChanged);
+    final vault = Vault(
+      RustCore(core),
+      connectivity: Connectivity().onConnectivityChanged,
+      device: const PlatformDeviceAi(),
+    );
     await vault.load();
     return vault;
   }
@@ -196,7 +201,11 @@ Future<Vault> _open(OwnServer? own) async {
   // The held crisis turn goes the moment the network returns
   // (ADR-0005, decision 3) — connectivity_plus is the platform's word
   // for that return.
-  final vault = Vault(RustCore(core), connectivity: Connectivity().onConnectivityChanged);
+  final vault = Vault(
+    RustCore(core),
+    connectivity: Connectivity().onConnectivityChanged,
+    device: const PlatformDeviceAi(),
+  );
   await vault.load();
   return vault;
 }

@@ -153,52 +153,88 @@ those items.
 ## On the device
 
 **One pattern for every assistant**
-([ADR-0018](../adr/0018-one-ai-pattern.md), accepted 2026-11-22, not
-built). Every assistant offers the same three choices, `dutiva`,
-`device` and `own`, and in each:
+([ADR-0018](../adr/0018-one-ai-pattern.md), amended and built
+2026-11-22). Wellness's Mira and Invest's Tally work the same way, and a
+new product's assistant does too.
 
-- the core builds the turn and files the reply;
-- the crisis rule runs before any model;
-- `device` and `own` conversations stay in the vault.
+- **Three places to think,** the same names everywhere, this device's
+  choice and never synced (`assistant_brain`, meta `assistant_brain`):
+  - `dutiva`, the product's server-side gateway, the default;
+  - `device`, a model on this phone, computer or browser;
+  - `own`, the person's own model: at a private address over `http`
+    (an optional token), or a cloud provider at an `https` address with
+    their own key, for every assistant (Mira included, ADR-0012's
+    amendment). The key is typed by the person, kept in the vault's meta
+    (`own_model_key`), never synced or shown again, sent only to that
+    address, and forgotten when the address changes.
+- **One module in the core** (`assistant.rs`) owns all of it: the
+  choice, the own model, building a turn, the conversations kept on the
+  device (`assistant_threads`, `assistant_messages`, migration 22, which
+  moved Mira's and Tally's older tables in and turned Wellness's stored
+  `local` into `own`, or into `device` where it was the phone's old model
+  server), and proposals. Each product supplies only its own parts (a
+  `Persona`): its rules and context, its fixed safety reply (Mira's, the
+  server's own words; Tally has none, the 9-8-8 card answers) and its
+  proposal grammar (Tally's `REMEMBER:` / `WATCH:`; Mira's has none yet).
+- **Safety before any model.** Building a turn runs the crisis rule over
+  the person's words and the thread's window (their words, and any fixed
+  reply already given) first. A crisis turn reaches no model: the fixed
+  reply is filed and shown with the card, or nothing is kept.
+- **Building and filing, one path.** `assistant_turn` files the person's
+  words and returns the lines (rules and context, the last turns, the
+  words); then either the core calls the `own` model at its address
+  (`call_own`, streamed off the browser: Mira's `mira_send`, Tally's
+  `assistant_own_send`), or the app hands a `device` turn to the engine; `assistant_answer` files the whole reply (a reasoning
+  model's working dropped, proposals lifted out, each open until the
+  person keeps or dismisses it); `assistant_take_back` returns the words
+  when a model can't answer. Mira's greeting and Sunday letter are one-off
+  asks (`assistant_ask`, `assistant_asked`).
+- **Kept on this device.** `device` and `own` conversations live in the
+  vault only: the export carries them, sign-out and erase wipe them.
 
-One package, `dutiva_device_ai`, is to serve every on-device engine
-behind one local `OpenAI`-style address, absorbing `dutiva_mind`. Today
-the two products still differ, as this section describes.
+**No server on the device.** A `device` turn is a hand-off: the app gives
+the core's lines to `packages/dutiva_device_ai`, which runs the engine
+and **streams** its words back (an event channel on Android and iOS, the
+worker's messages in the browser); the screen shows them as they come;
+the core files the whole reply at the end. Stopping keeps what had
+arrived. Wellness's `dutiva_mind` (a model server on `127.0.0.1`) and the
+browser's service-worker relay are gone.
+
+**The engines** (`dutiva_device_ai`), the platform's model first:
+
+- Gemini Nano through ML Kit's Prompt API on Android
+  (`generateContentStream`), Apple's on-device model on iOS 26
+  (`streamResponse`), Chrome's built-in model in a desktop browser
+  (`promptStreaming`);
+- otherwise **Gemma 4 E2B** on LiteRT-LM, on Android and in the browser
+  only: one file pinned by revision and SHA-256 (ADR-0016), downloaded on
+  the person's say with its size shown first (2.6 GB on a phone through
+  Android's DownloadManager, Wi-Fi first; 2.0 GB in a browser, into the
+  site's private storage, `web/gemma_worker.js` as each app's
+  `mind/worker.js`), checked before use, freed after five idle minutes or
+  when the OS asks for memory, removable. A file an earlier Invest build
+  downloaded unchecked is adopted and checked; Wellness's earlier
+  download is kept where it was.
+- **No Gemma on iOS:** an iPhone without Apple's model offers no `device`
+  choice, and the package adds no iOS dependency.
+
+**One screen:** "Where [assistant] thinks" (`WhereItThinks` in
+`dutiva_device_ai`), each product's words (`ThinksWords`: Invest's `S`,
+Wellness's `WellnessThinks` and `WellnessMind`). Under `device`: get the
+platform's model, or download or remove Gemma, its size first. Under
+`own`: "Find it for me" tries the usual local addresses
+(`own_model_suggestions`), and the address, key and model fold under
+"Advanced"; plain words say that a cloud provider receives what the
+person types, under its terms.
+
+Not yet run on a real phone or iPhone: the Android and iOS engines and
+their streaming are unverified on hardware. On the founder's laptop, in
+the browser, Gemma's first turn took 28 s including loading the model,
+then 1.2 s for a short turn (before streaming).
 
 The `ai` feature will carry embeddings and small local models on phones,
 laptops and headsets, so the cloud is used only for conversation and
 reasoning. Watches leave it out.
-
-**Mira's mind on the phone** (ADR-0016, Android, 2026-11-21) doesn't wait
-for it: `packages/dutiva_mind` downloads Gemma 4 E2B (2.6 GB, a pinned
-`litert-community` revision, SHA-256 checked, Wi-Fi first through
-Android's DownloadManager), runs it with LiteRT-LM 0.19.1 (GPU, else
-CPU), and answers the core's local-model calls (`GET /v1/models`,
-`POST /v1/chat/completions`, streamed) on `127.0.0.1` behind a token the
-app hands the core once (`usePhoneMind`). The core treats it as any model
-of the member's own (ADR-0012): its prompt, its crisis rule (a crisis
-turn never reaches the model), the last turns, the memories Mira may
-read, the conversations in the vault. At launch the server listens again
-and the core's address follows its port (`startPhoneMind`); the model
-loads on Mira's first turn and is freed after five idle minutes or when
-the OS asks for memory. Offered on phones with 6 GB of memory and room
-for it ("Mira & your data" → "On this phone", `phone_mind_setup.dart`);
-Remove sends Mira back to the cloud and keeps her conversations. Not yet
-run on a phone.
-
-**In the browser** (ADR-0016's amendment, 2026-11-22) the same model's
-web build (2.0 GB) runs in a worker on WebGPU (`web/mind/worker.js`,
-LiteRT-LM for the web, `tool/fetch_web_gemma.sh`; the worker is shared
-with Invest's Tally, `packages/dutiva_device_ai/web/gemma_worker.js`), downloaded into the
-site's private storage and hashed there. The core asks it at the phone's
-address, `http://127.0.0.1:47321`. Nothing listens there in a browser:
-the app's service worker answers the core's request by asking the page
-(`web/mind/page.js`), which asks the model's worker, so the call never
-reaches the network. `dutiva_mind`'s `WebMind` backs `PhoneMind` in a
-browser, and the same screen offers it in its web words
-(`WellnessPhoneMind.…Web`, "On this device"). Replies arrive whole. On the
-founder's laptop the first turn took 28 s, including loading the model;
-after that a short turn takes 1.2 s.
 
 ## Next steps
 

@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 21;
+const SCHEMA_VERSION: i64 = 23;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -96,10 +96,16 @@ const MIGRATIONS: &[&str] = &[
     // 19 — the Charter as the device last read it (charter.rs)
     include_str!("migrations/0019_charter.sql"),
     // 20 — Tally's conversations on the device or the holder's own model
-    // (tally_local.rs)
+    // (tally_local.rs, now assistant.rs)
     include_str!("migrations/0020_tally_local.sql"),
-    // 21 — HR's organizations and records (hr_work.rs)
-    include_str!("migrations/0021_hr.sql"),
+    // 21 — headlines and muted sources as the device last read them
+    // (news.rs)
+    include_str!("migrations/0021_news.sql"),
+    // 22 — one assistant on this device: Mira's and Tally's local
+    // conversations in one pair of tables, the shared names (assistant.rs)
+    include_str!("migrations/0022_assistant.sql"),
+    // 23 — HR's organizations and records (hr_work.rs)
+    include_str!("migrations/0023_hr.sql"),
 ];
 
 /// An open, unlocked database.
@@ -216,7 +222,8 @@ impl Store {
              DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
              DELETE FROM tally_threads; DELETE FROM tally_messages;
              DELETE FROM tally_suggestions; DELETE FROM charters; DELETE FROM decisions;
-             DELETE FROM tally_local_threads; DELETE FROM tally_local_messages;
+             DELETE FROM assistant_threads; DELETE FROM assistant_messages;
+             DELETE FROM headlines; DELETE FROM news_mutes;
              DELETE FROM hr_memberships; DELETE FROM hr_records;",
         )?;
         Ok(())
@@ -236,6 +243,121 @@ fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A vault at schema 21 with `old` run on it, then migrated.
+    fn migrated_from_21(old: &str) -> Store {
+        let conn = Connection::open_in_memory().unwrap();
+        for sql in &MIGRATIONS[..21] {
+            conn.execute_batch(sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 21).unwrap();
+        conn.execute_batch(old).unwrap();
+        let mut s = Store { conn };
+        s.migrate().unwrap();
+        s
+    }
+
+    #[test]
+    fn wellnesss_local_mind_becomes_own_and_its_talks_move() {
+        let s = migrated_from_21(
+            "INSERT INTO meta VALUES ('mira_brain', 'local'),
+               ('local_model_url', 'http://localhost:11434'),
+               ('local_model_name', 'llama3.2'), ('local_model_token', 'tok');
+             INSERT INTO local_mira_threads VALUES ('t1', NULL, '2026-11-01T00:00:00Z', '2026-11-02T00:00:00Z');
+             INSERT INTO local_mira_messages VALUES
+               ('m1', 't1', 'member', 'hey', '2026-11-01T00:00:00Z', 0, NULL),
+               ('m2', 't1', 'mira', 'hi', '2026-11-01T00:00:01Z', 0, 'helpful');",
+        );
+        assert_eq!(
+            s.meta_get("assistant_brain").unwrap().as_deref(),
+            Some("own")
+        );
+        assert_eq!(
+            s.meta_get("own_model_url").unwrap().as_deref(),
+            Some("http://localhost:11434/v1")
+        );
+        assert_eq!(
+            s.meta_get("own_model_name").unwrap().as_deref(),
+            Some("llama3.2")
+        );
+        assert_eq!(s.meta_get("own_model_key").unwrap().as_deref(), Some("tok"));
+        assert!(s.meta_get("mira_brain").unwrap().is_none());
+        let rows: Vec<(String, String)> = s
+            .conn
+            .prepare("SELECT role, content FROM assistant_messages ORDER BY created_at")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .map(std::result::Result::unwrap)
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("user".into(), "hey".into()),
+                ("assistant".into(), "hi".into())
+            ]
+        );
+    }
+
+    #[test]
+    fn the_phones_old_mind_server_becomes_the_device_choice() {
+        let s = migrated_from_21(
+            "INSERT INTO meta VALUES ('mira_brain', 'local'),
+               ('local_model_url', 'http://127.0.0.1:47321'),
+               ('local_model_name', 'gemma-4-e2b'), ('local_model_token', 'tok');",
+        );
+        assert_eq!(
+            s.meta_get("assistant_brain").unwrap().as_deref(),
+            Some("device")
+        );
+        for gone in [
+            "own_model_url",
+            "own_model_name",
+            "own_model_key",
+            "local_model_url",
+        ] {
+            assert!(s.meta_get(gone).unwrap().is_none(), "{gone}");
+        }
+    }
+
+    #[test]
+    fn invests_device_talks_and_own_model_keep_their_place() {
+        let s = migrated_from_21(
+            "INSERT INTO meta VALUES ('tally_brain', 'own'),
+               ('tally_own_url', 'https://openrouter.ai/api/v1'),
+               ('tally_own_model', 'gemma'), ('tally_own_key', 'sk');
+             INSERT INTO tally_local_threads VALUES ('local-1', 'XEQT', '2026-11-02T00:00:00Z');
+             INSERT INTO tally_local_messages VALUES
+               ('a', 'local-1', 'user', 'How big?', NULL, '2026-11-02T00:00:00Z'),
+               ('b', 'local-1', 'assistant', 'A third.', '[{\"kind\":\"watch\"}]', '2026-11-02T00:00:01Z');",
+        );
+        assert_eq!(
+            s.meta_get("assistant_brain").unwrap().as_deref(),
+            Some("own")
+        );
+        assert_eq!(
+            s.meta_get("own_model_url").unwrap().as_deref(),
+            Some("https://openrouter.ai/api/v1")
+        );
+        let title: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT title FROM assistant_threads WHERE id = 'local-1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(title.as_deref(), Some("XEQT"));
+        let props: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT proposals FROM assistant_messages WHERE id = 'b'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(props.unwrap().contains("watch"));
+    }
 
     #[test]
     fn a_wrong_key_does_not_open_the_file() {

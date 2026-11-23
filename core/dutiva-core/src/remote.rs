@@ -279,6 +279,42 @@ pub trait Remote: Send + Sync {
         Ok(crate::charter::ServerCharters::default())
     }
 
+    /// Headlines for these symbols and the general market (newest first,
+    /// `news::HEADLINES_KEPT` at most) and the holder's muted sources.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "news")]
+    fn fetch_news(
+        &self,
+        access_token: &str,
+        symbols: &[String],
+    ) -> Result<crate::news::ServerNews> {
+        let _ = (access_token, symbols);
+        Ok(crate::news::ServerNews::default())
+    }
+
+    /// Mutes a source for the holder (`invest_news_source_mutes`); one
+    /// already muted stays as it is.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "news")]
+    fn put_news_mute(&self, access_token: &str, user_id: &str, source: &str) -> Result<()> {
+        let _ = (access_token, user_id, source);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Unmutes a source for the holder.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "news")]
+    fn delete_news_mute(&self, access_token: &str, user_id: &str, source: &str) -> Result<()> {
+        let _ = (access_token, user_id, source);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Dismisses a pending proposal (`agent_suggestions`).
     ///
     /// # Errors

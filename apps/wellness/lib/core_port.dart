@@ -168,41 +168,59 @@ abstract interface class CorePort {
   Future<void> appeal(String kind, String id, {String? note});
   Future<void> reportNote(String messageId, String reason, String? note);
 
-  // Where Mira thinks and where the member's words are kept (ADR-0012).
-  // With the brain `local`, every Mira call below answers from the
-  // device's vault and the member's own model, in the core; a crisis turn
-  // never reaches that model.
+  // Where Mira thinks (ADR-0012, ADR-0018) and where the member's words
+  // are kept. On a mind other than `dutiva`, every Mira call below answers
+  // from the device's vault, in the core; a crisis turn never reaches a
+  // model. A turn on this device's model is handed off: the core builds it
+  // (`assistantTurn`), the app's engine writes it, the core files it
+  // (`assistantAnswer`), as `mira_device.dart` does.
 
-  /// `dutiva` (the product's server) or `local` (the member's own model).
-  Future<String> miraBrain();
+  /// `dutiva` (the product's server), `device` or `own`.
+  Future<String> assistantBrain();
 
-  /// Chooses Mira's mind; `local` needs a model kept (`Rejected`
-  /// `no_local_model`).
-  Future<void> setMiraBrain(String brain);
+  /// Chooses Mira's mind; `own` needs a model kept (`Rejected`
+  /// `no_own_model`).
+  Future<void> setAssistantBrain(String brain);
 
-  /// The member's own model, if one is kept (never its token).
-  Future<LocalModel?> localModel();
+  /// The member's own model, if one is kept (never its key).
+  Future<OwnModel?> ownModel();
 
-  /// Keeps the member's own model. [token] null keeps the kept one, `''`
+  /// Keeps the member's own model. [key] null keeps the kept one, `''`
   /// forgets it. `Rejected` `not_private` / `bad_address`;
   /// `InvalidMessage` for a bad name.
-  Future<void> setLocalModel(String url, String model, {String? token});
+  Future<void> setOwnModel(String url, String model, {String? key});
 
   /// Forgets the member's own model (Mira goes back to the cloud); its
   /// conversations go too when [forgetTalks].
-  Future<void> clearLocalModel({required bool forgetTalks});
+  Future<void> clearOwnModel({required bool forgetTalks});
 
   /// The models a server of the member's own offers. `Rejected`
-  /// `not_private` / `bad_address` / `needs_token`; `Offline` when
-  /// nothing answers.
-  Future<List<String>> localModelProbe(String url, {String? token});
+  /// `not_private` / `bad_address` / `needs_key`; `Offline` when nothing
+  /// answers.
+  Future<List<String>> ownModelProbe(String url, {String? key});
 
   /// Where a member's own model usually listens, for "Find it for me".
-  List<String> localModelSuggestions();
+  List<String> ownModelSuggestions();
 
-  /// [url] as the core would keep it; throws `Failure` (`not_private`,
-  /// `bad_address`): checked as the member types.
-  String localModelAddress(String url);
+  /// A cloud provider's address: what the member types goes to it.
+  bool ownModelIsCloud(String url);
+
+  /// A turn for the model on this device; the member's words are filed (a
+  /// crisis turn files the fixed reply and has no lines).
+  Future<AssistantTurn> assistantTurn(String threadId, String text, String lang);
+
+  /// Files the device model's whole reply.
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply);
+
+  /// Takes the member's words back (the model could not answer).
+  Future<String> assistantTakeBack(String threadId, String messageId);
+
+  /// A one-off ask of the device's model (`greeting`, `letter`): its lines,
+  /// or none when there is nothing to ask.
+  Future<List<ChatLine>> assistantAsk(String kind, String lang, String today);
+
+  /// Files what the device's model answered to it.
+  Future<String?> assistantAsked(String kind, String lang, String today, String reply);
 
   // Mira's voice and ears on the member's own provider (ADR-0014). The key
   // is typed by the member and kept in the vault; it is never read back.
@@ -514,24 +532,39 @@ class RustCore implements CorePort {
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
       _core.setJourneyPrivacy(part_: part, allowed: allowed);
   @override
-  Future<String> miraBrain() => _core.miraBrain();
+  Future<String> assistantBrain() => _core.assistantBrain();
   @override
-  Future<void> setMiraBrain(String brain) => _core.setMiraBrain(brain: brain);
+  Future<void> setAssistantBrain(String brain) => _core.setAssistantBrain(brain: brain);
   @override
-  Future<LocalModel?> localModel() => _core.localModel();
+  Future<OwnModel?> ownModel() => _core.ownModel();
   @override
-  Future<void> setLocalModel(String url, String model, {String? token}) =>
-      _core.setLocalModel(url: url, model: model, token: token);
+  Future<void> setOwnModel(String url, String model, {String? key}) =>
+      _core.setOwnModel(url: url, model: model, key: key);
   @override
-  Future<void> clearLocalModel({required bool forgetTalks}) =>
-      _core.clearLocalModel(forgetTalks: forgetTalks);
+  Future<void> clearOwnModel({required bool forgetTalks}) =>
+      _core.clearOwnModel(forgetTalks: forgetTalks);
   @override
-  Future<List<String>> localModelProbe(String url, {String? token}) =>
-      _core.localModelProbe(url: url, token: token);
+  Future<List<String>> ownModelProbe(String url, {String? key}) =>
+      _core.ownModelProbe(url: url, key: key);
   @override
-  List<String> localModelSuggestions() => _suggestions();
+  List<String> ownModelSuggestions() => _suggestions();
   @override
-  String localModelAddress(String url) => _address(url);
+  bool ownModelIsCloud(String url) => _isCloud(url);
+  @override
+  Future<AssistantTurn> assistantTurn(String threadId, String text, String lang) =>
+      _core.assistantTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply) =>
+      _core.assistantAnswer(threadId: threadId, messageId: messageId, reply: reply);
+  @override
+  Future<String> assistantTakeBack(String threadId, String messageId) =>
+      _core.assistantTakeBack(threadId: threadId, messageId: messageId);
+  @override
+  Future<List<ChatLine>> assistantAsk(String kind, String lang, String today) =>
+      _core.assistantAsk(kind: kind, lang: lang, today: today);
+  @override
+  Future<String?> assistantAsked(String kind, String lang, String today, String reply) =>
+      _core.assistantAsked(kind: kind, lang: lang, today: today, reply: reply);
   @override
   Future<OwnVoice?> ownVoice() => _core.ownVoice();
   @override
@@ -1015,8 +1048,8 @@ class _RustCall implements CallMachine {
 /// The core's own table (a synchronous call), kept outside the class so the
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
-List<String> _suggestions() => localModelSuggestions();
-String _address(String url) => localModelAddress(url: url);
+List<String> _suggestions() => ownModelSuggestions();
+bool _isCloud(String url) => ownModelIsCloud(url: url);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
 String? _carried(String raw) => carriedText(raw: raw);
 CrisisSignal _signal(String text) => crisisSignal(text: text);
