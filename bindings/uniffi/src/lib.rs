@@ -58,6 +58,9 @@ pub enum DutivaError {
     /// `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
     #[error("invalid_speech: {code}")]
     InvalidSpeech { code: String },
+    /// An HR change its rules refuse; `code` names the rule.
+    #[error("invalid_hr: {code}")]
+    InvalidHr { code: String },
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -99,6 +102,7 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidPost => Self::InvalidPost,
             CoreError::InvalidPhoto(code) => Self::InvalidPhoto { code },
             CoreError::InvalidSpeech(code) => Self::InvalidSpeech { code },
+            CoreError::InvalidHr(code) => Self::InvalidHr { code },
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -2387,6 +2391,95 @@ impl DutivaCore {
         let core =
             dutiva_core::Core::open_wellness(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
         Ok(Arc::new(Self(core)))
+    }
+
+    /// Dutiva HR's core (ADR-0020): an organization's records, no cash
+    /// ledger, no personal vault. A database file and key of its own.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open_hr(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core = dutiva_core::Core::open_hr(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// HR's door (online): claims any waiting invitation, then reads the
+    /// member's organizations. Run after sign-in.
+    pub fn hr_door(&self) -> Result<HrDoor> {
+        Ok(hr_door(self.0.hr_door()?))
+    }
+
+    /// Creates the member's organization (self-serve) and lets them in.
+    /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
+    /// platform is full.
+    pub fn hr_create_organization(
+        &self,
+        name: String,
+        legal_name: Option<String>,
+    ) -> Result<HrDoor> {
+        Ok(hr_door(self.0.hr_create_organization(&name, legal_name)?))
+    }
+
+    /// The member's organizations, as last read.
+    pub fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
+        Ok(self
+            .0
+            .hr_memberships()?
+            .into_iter()
+            .map(hr_membership)
+            .collect())
+    }
+
+    /// The organization the member is working in.
+    pub fn hr_active_membership(&self) -> Result<Option<HrMembership>> {
+        Ok(self.0.hr_active_membership()?.map(hr_membership))
+    }
+
+    /// Works in another of the member's organizations.
+    pub fn set_hr_active_organization(&self, organization_id: String) -> Result<()> {
+        Ok(self.0.set_hr_active_organization(&organization_id)?)
+    }
+
+    /// The team, by name.
+    pub fn hr_people(&self) -> Result<Vec<HrPerson>> {
+        Ok(self.0.hr_people()?.into_iter().map(hr_person_out).collect())
+    }
+
+    /// Adds (empty id) or changes a person; returns the id.
+    pub fn hr_save_person(&self, person: HrPerson) -> Result<String> {
+        Ok(self.0.hr_save_person(hr_person_in(person))?)
+    }
+
+    /// The cases: open ones first, resolved at the end.
+    pub fn hr_cases(&self) -> Result<Vec<HrCase>> {
+        Ok(self.0.hr_cases()?.into_iter().map(hr_case_out).collect())
+    }
+
+    /// Opens (empty id) or changes a case; returns the id.
+    pub fn hr_save_case(&self, case: HrCase) -> Result<String> {
+        Ok(self.0.hr_save_case(hr_case_in(case))?)
+    }
+
+    /// A case's notes, oldest first.
+    pub fn hr_case_notes(&self, case_id: String) -> Result<Vec<HrCaseNote>> {
+        Ok(self
+            .0
+            .hr_case_notes(&case_id)?
+            .into_iter()
+            .map(hr_note_out)
+            .collect())
+    }
+
+    /// Adds a note to a case; returns its id.
+    pub fn hr_add_case_note(&self, case_id: String, body: String) -> Result<String> {
+        Ok(self.0.hr_add_case_note(&case_id, &body)?)
     }
 
     /// Wellness's seeded, always-offline preview vault: sample memories in
@@ -6061,4 +6154,230 @@ pub fn hr_overtime_pay(
         return Ok(None);
     };
     Ok(dutiva_core::hr::overtime_pay(j, &hours_worked, &hourly_rate)?.map(hr_overtime))
+}
+
+// ------------------------------------------------- Dutiva HR's workspace
+// ADR-0020: the member's organizations, the door, and the organization's
+// records. Plain structs mirroring `dutiva_core::hr_work`; no rule here.
+
+/// One organization the member belongs to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// The organization's name.
+    pub organization_name: String,
+    /// The member's role (`owner`, `admin`, `manager`, `professional`,
+    /// `member`, `consultant`, `viewer`).
+    pub role: String,
+    /// `granted_modules` as the server holds it.
+    pub granted_modules: Vec<String>,
+    /// When the member's access ends (RFC 3339), if it does.
+    pub access_expires_at: Option<String>,
+    /// Whether this member may change the organization's records.
+    pub writes: bool,
+    /// The HR modules this member may open, in the navigation's order.
+    pub modules: Vec<String>,
+}
+
+/// Where the door leaves the member: in their organizations, or with
+/// none yet (they create one).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDoor {
+    /// Signed in, in no organization yet.
+    pub needs_organization: bool,
+    /// The organizations they belong to.
+    pub memberships: Vec<HrMembership>,
+}
+
+/// A person on the team.
+#[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
+pub struct HrPerson {
+    /// The person's id (empty for a new one).
+    pub id: String,
+    /// The person's name.
+    pub name: String,
+    /// The person's job title.
+    pub title: Option<String>,
+    /// The person's work email.
+    pub email: Option<String>,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// Their department.
+    pub department: Option<String>,
+    /// `full_time`, `part_time`, `contract` or `intern`.
+    pub employment_type: Option<String>,
+    /// The jurisdiction whose rules apply (`Ontario`, `Quebec`…).
+    pub jurisdiction: String,
+    /// `YYYY-MM-DD`.
+    pub start_date: Option<String>,
+    /// When probation ends (`YYYY-MM-DD`).
+    pub probation_end_date: Option<String>,
+    /// When employment ended (`YYYY-MM-DD`).
+    pub termination_date: Option<String>,
+    /// `active`, `on_leave` or `terminated`.
+    pub status: String,
+    /// Who they report to (a person's id).
+    pub manager_id: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// A case.
+#[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
+pub struct HrCase {
+    /// The case's id (empty for a new one).
+    pub id: String,
+    /// The case's title.
+    pub title: String,
+    /// `Termination`, `Performance`, `Accommodation` or `Onboarding`.
+    pub case_type: String,
+    /// The person the case is about, if any.
+    pub employee_id: Option<String>,
+    /// The jurisdiction whose rules apply.
+    pub jurisdiction: String,
+    /// `open`, `in_review` or `resolved`.
+    pub status: String,
+    /// When it is due (`YYYY-MM-DD`).
+    pub due_date: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// A note on a case.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrCaseNote {
+    /// The note's id.
+    pub id: String,
+    /// The case it belongs to.
+    pub case_id: String,
+    /// The note.
+    pub body: String,
+    /// Who wrote it (a user id).
+    pub created_by: Option<String>,
+    /// When it was written (RFC 3339).
+    pub created_at: Option<String>,
+    /// Not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn hr_membership(m: dutiva_core::hr_work::HrMembership) -> HrMembership {
+    HrMembership {
+        writes: m.writes(),
+        modules: m
+            .modules()
+            .into_iter()
+            .map(|x| x.code().to_owned())
+            .collect(),
+        role: m.role.code().to_owned(),
+        organization_id: m.organization_id,
+        organization_name: m.organization_name,
+        granted_modules: m.granted_modules,
+        access_expires_at: m.access_expires_at,
+    }
+}
+
+fn hr_door(d: dutiva_core::hr_work::HrDoor) -> HrDoor {
+    match d {
+        dutiva_core::hr_work::HrDoor::Member(m) => HrDoor {
+            needs_organization: false,
+            memberships: m.into_iter().map(hr_membership).collect(),
+        },
+        dutiva_core::hr_work::HrDoor::NeedsOrganization => HrDoor {
+            needs_organization: true,
+            memberships: Vec::new(),
+        },
+    }
+}
+
+fn hr_person_out(p: dutiva_core::hr_work::HrPerson) -> HrPerson {
+    HrPerson {
+        id: p.id,
+        name: p.name,
+        title: p.title,
+        email: p.email,
+        phone: p.phone,
+        department: p.department,
+        employment_type: p.employment_type,
+        jurisdiction: p.jurisdiction,
+        start_date: p.start_date,
+        probation_end_date: p.probation_end_date,
+        termination_date: p.termination_date,
+        status: p.status,
+        manager_id: p.manager_id,
+        created_at: p.created_at,
+        pending_sync: p.sync.pending,
+        sync_error: p.sync.error,
+    }
+}
+
+fn hr_person_in(p: HrPerson) -> dutiva_core::hr_work::HrPerson {
+    dutiva_core::hr_work::HrPerson {
+        id: p.id,
+        name: p.name,
+        title: p.title,
+        email: p.email,
+        phone: p.phone,
+        department: p.department,
+        employment_type: p.employment_type,
+        jurisdiction: p.jurisdiction,
+        start_date: p.start_date,
+        probation_end_date: p.probation_end_date,
+        termination_date: p.termination_date,
+        status: p.status,
+        manager_id: p.manager_id,
+        created_at: p.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_case_out(c: dutiva_core::hr_work::HrCase) -> HrCase {
+    HrCase {
+        id: c.id,
+        title: c.title,
+        case_type: c.case_type,
+        employee_id: c.employee_id,
+        jurisdiction: c.jurisdiction,
+        status: c.status,
+        due_date: c.due_date,
+        created_at: c.created_at,
+        pending_sync: c.sync.pending,
+        sync_error: c.sync.error,
+    }
+}
+
+fn hr_case_in(c: HrCase) -> dutiva_core::hr_work::HrCase {
+    dutiva_core::hr_work::HrCase {
+        id: c.id,
+        title: c.title,
+        case_type: c.case_type,
+        employee_id: c.employee_id,
+        jurisdiction: c.jurisdiction,
+        status: c.status,
+        due_date: c.due_date,
+        created_at: c.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_note_out(n: dutiva_core::hr_work::HrCaseNote) -> HrCaseNote {
+    HrCaseNote {
+        id: n.id,
+        case_id: n.case_id,
+        body: n.body,
+        created_by: n.created_by,
+        created_at: n.created_at,
+        pending_sync: n.sync.pending,
+        sync_error: n.sync.error,
+    }
 }

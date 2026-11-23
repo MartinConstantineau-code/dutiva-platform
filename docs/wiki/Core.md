@@ -37,6 +37,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `hr.rs` | `hr` | Dutiva HR's statutory estimates ([ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md)): Ontario's minimum notice of termination (ESA s. 57 bands, from 3 months) and termination pay in lieu (weeks times the salary over 52), and one week's overtime (ESA s. 22(1): over 44 hours at 1.5 times), in decimal, rounded to the cent half away from zero. Québec, Federal and any other code give `None`, never a guessed figure, until a qualified reviewer signs the HR repo's notice-bands review; the app then hedges and names the statute. Ported from the HR product's grounded table. Pure rules, no store: both adapters expose them as free functions (`hr_notice_weeks`, `hr_termination_pay`, `hr_overtime_pay`). |
+| `hr_access.rs` | `hr` | Who may see and change what in an HR workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)): `HrRole` (viewer to owner, the server's words), `HrModule` (HR's own modules, as `granted_modules` names them), `module_visible` (a consultant or viewer with a non-empty list sees only those modules) and `HrRole::writes` (owner and admin, as `is_org_admin`). The client's mirror of the HR project's row-level security; the server stays the authority. Pure. |
+| `hr_work.rs` | `hr_workspace` | HR's workspace (ADR-0020): the door (`hr_door`: claim waiting invitations, read the member's organizations; `hr_create_organization`: self-serve, or `Rejected("waitlist")` / `Rejected("capacity_reached")`), the active organization (kept in `meta`), and the organization's records cached on the device: people (`employees`), cases (`hr_cases`) and case notes (`hr_case_notes`). One row shape for every kind (`hr_records`, the server row as JSON, migration 21) with the per-row revision outbox; each sync reads the memberships, pushes the active organization's queued changes (upserts by the client's id, the organization set by the core) and reads every kind the member may open. Writes need a writing role; reads follow the module scope. See [HR](#hr). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
 | `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
 | `tally_local.rs` | `tally` | Tally on the device or the holder's own model ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md)): where she thinks (`dutiva`, `device`, `own`), the holder's own `OpenAI`-style model (`chat_base`: `https` anywhere with their own key, `http` at a private address only), the turn built for a device model (rules, the portfolio's shares, the Charter's read, readable memories) and its reply filed, conversations kept in the vault only (migration 20, ids `local-…`). |
@@ -63,6 +65,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `open_preview()` | The preview book (feature `preview`). | `Store` |
 | `open_wellness(db_path, key, url, anon_key)` | `open` against Wellness's project: its own account and memory vault, no cash ledger (ADR-0002). A Wellness sync never asks for accounts or ledger rows. | as `open` |
 | `open_wellness_preview()` | Wellness's preview vault: six sample memories in every state (kept, device-only, not readable by Mira, a plan with its review, one due for review, a Mira draft), no ledger, offline (features `preview` and `memory`). | `Store` |
+| `open_hr(db_path, key, url, anon_key)` | `open` against Dutiva HR's project (ADR-0020): an organization's records, no cash ledger, no personal memory vault. Sign-up is open (self-serve). An HR sync reads the member's organizations and the active one's records. | as `open` |
 | `request_code(email)` | Emails a one-time sign-in code or link, whichever the project's template carries (Invest's carries only the link; Wellness's the code). For Invest the link lands on the app's web surface: `redirect_to`, in the query string, names `/app`. Invite-only. | `Offline`, `Rejected` (`rate_limited`…) |
 | `verify_code(email, code)` | Signs in. A different person signing in on this device starts from an empty database. | `Rejected`, `Offline` |
 | `accept_link(url)` | Signs in from the mailed link's landing URL: the fragment carries the session tokens, `GET /auth/v1/user` says who they belong to, then `adopt_session` keeps it like a code does. The web build passes its address when it opens carrying tokens, or the auth server's refusal. | `Rejected` (`link_expired` for a used or expired link, `bad_link` for no usable tokens or another refusal), `SignedOut`, `Offline` |
@@ -320,6 +323,7 @@ a secret, a token or row content.
 | `InvalidPost` | A post or report the rules refuse before sending: empty or over 1,200 characters, an unknown report reason, a long note, a post that is gone, or a product without a community. | The composer offers Post only for words within the limit. |
 | `InvalidPhoto(code)` | A photo refused before it leaves the device: `type` (not JPEG, PNG or WebP) or `size` (over 5 MiB). | Says so under the composer, in the web's words. |
 | `InvalidSpeech(code)` | Speech from an exact source refused (`speech.rs`): `wav` (not a WAV file, cut short, no samples, over a minute), `encoding` (not 16-bit PCM mono), `rate` (outside 8 to 48 kHz), `base64`, `part` (a stream line that is not a part), `order`, `voice` (not a voice id, or not the call's voice), `truncated` (a stream without its end), `recipe` (not a voice recipe). | The line finishes in captions; Wellness's words are "Her voice couldn't play". |
+| `InvalidHr(code)` | An HR change its rules refuse (`hr_work.rs`): `blank_name`, `blank_title`, `blank_note`, `bad_email`, `bad_date`, `ends_before_start`, `bad_jurisdiction`, `bad_status`, `bad_case_type`, `bad_employment_type`, `bad_person`, `bad_manager`, `too_long`, `not_found`, `no_case`, `no_organization`, `not_a_member`, `not_allowed` (the role or scope does not write it), `not_hr` (another product). | Says so where it was typed; the app offers writes only to writing roles. |
 | `StoreLocked` | The key does not open the file, or it is not a Dutiva database. | Startup error. |
 | `Store(code)` | Any other local database failure. | Startup or generic error. |
 | `SignedOut` | No session, or it could not be renewed. | Back to sign-in; nothing is lost. |
@@ -1050,6 +1054,31 @@ Drafts, approvals and cancels, the watchlist, recurring contributions
 and scenarios are the holder's own rows, written by `PostgREST` with
 their `user_id` and kept here from the server's answer. None takes an
 operation id there, so none is queued offline.
+
+## HR
+
+Dutiva HR's workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)).
+HR's records are an organization's, shared by its members under the HR
+project's row-level security, so the core keeps the active
+organization's records the member may read, not one person's.
+
+| Method | Does | Fails with |
+|---|---|---|
+| `hr_door()` | Online, after sign-in: claims any invitation waiting for the email (`claim_org_invitations`), then reads the member's active, unexpired memberships with their organization's name. `NeedsOrganization` when there are none. | `SignedOut`, `Offline`, `Server`, `InvalidHr("not_hr")` |
+| `hr_create_organization(name, legal_name)` | Self-serve: `create_organization`, which returns the member's existing organization rather than a second one; the new one becomes active. | `InvalidHr("blank_name")`, `Rejected("waitlist")`, `Rejected("capacity_reached")` |
+| `hr_memberships()` / `hr_active_membership()` | The organizations as last read; the active one is the one chosen, else the first. Offline. | `Store` |
+| `set_hr_active_organization(id)` | Works in another of the member's organizations. | `InvalidHr("not_a_member")` |
+| `hr_people()` / `hr_save_person(person)` | The team by name; a new person (empty id) or a change, queued. Empty when the member's scope leaves People out. | `InvalidHr` (`blank_name`, `bad_email`, `bad_date`, `ends_before_start`, `bad_jurisdiction`, `bad_status`, `bad_employment_type`, `bad_manager`, `not_allowed`) |
+| `hr_cases()` / `hr_save_case(case)` | Open cases first by due date, resolved ones at the end; a new case or a change, queued. | `InvalidHr` (`blank_title`, `bad_case_type`, `bad_status`, `bad_person`, `not_allowed`) |
+| `hr_case_notes(case_id)` / `hr_add_case_note(case_id, body)` | A case's notes, oldest first; a new note, queued, its author the signed-in member. | `InvalidHr` (`blank_note`, `no_case`, `not_allowed`) |
+
+Every record view carries its sync state: `pending` until the server
+accepts the change, or the server's refusal code. A refused change stays
+on the device with its code; the next edit clears the code and queues it
+again. A pull replaces the organization's rows of each kind with the
+server's, except those still held on the device. Writes need owner or
+admin (`is_org_admin`); the server's RLS decides every write regardless.
+Sign-out wipes the memberships and records with everything else.
 
 ## The preview book
 

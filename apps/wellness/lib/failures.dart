@@ -23,6 +23,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidPractice || FailureKind.invalidPost => WellnessCommunity.errGeneric,
   FailureKind.invalidPhoto => WellnessCommunity.photoErrType,
   FailureKind.invalidSpeech || FailureKind.localVoice => WellnessVoice.noVoice,
+  // HR's rules are HR's; Wellness never reaches them.
+  FailureKind.invalidHr => WellnessCommon.loadFailed,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

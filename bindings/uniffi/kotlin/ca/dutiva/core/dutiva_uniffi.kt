@@ -889,6 +889,26 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(
@@ -1066,6 +1086,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(
     ): Int
@@ -1269,6 +1291,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(
@@ -1314,6 +1338,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_free_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -1443,6 +1469,26 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_add_case_note(`ptr`: Long,`caseId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(`ptr`: Long,`caseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(`ptr`: Long,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1620,6 +1666,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(`ptr`: Long,`part`: RustBuffer.ByValue,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2283,6 +2331,36 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() and 0xFFFF) != 25278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_active_membership() and 0xFFFF) != 10577) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note() and 0xFFFF) != 21342) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() and 0xFFFF) != 53608) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() and 0xFFFF) != 49029) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() and 0xFFFF) != 16565) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door() and 0xFFFF) != 25152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships() and 0xFFFF) != 13196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people() and 0xFFFF) != 432) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person() and 0xFFFF) != 7073) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() and 0xFFFF) != 26101) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2548,6 +2626,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() and 0xFFFF) != 8412) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization() and 0xFFFF) != 241) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() and 0xFFFF) != 19401) {
@@ -2851,6 +2932,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() and 0xFFFF) != 47124) {
@@ -3886,6 +3970,59 @@ public interface DutivaCoreInterface {
     fun `hideBots`(): kotlin.Boolean
     
     /**
+     * The organization the member is working in.
+     */
+    fun `hrActiveMembership`(): HrMembership?
+    
+    /**
+     * Adds a note to a case; returns its id.
+     */
+    fun `hrAddCaseNote`(`caseId`: kotlin.String, `body`: kotlin.String): kotlin.String
+    
+    /**
+     * A case's notes, oldest first.
+     */
+    fun `hrCaseNotes`(`caseId`: kotlin.String): List<HrCaseNote>
+    
+    /**
+     * The cases: open ones first, resolved at the end.
+     */
+    fun `hrCases`(): List<HrCase>
+    
+    /**
+     * Creates the member's organization (self-serve) and lets them in.
+     * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
+     * platform is full.
+     */
+    fun `hrCreateOrganization`(`name`: kotlin.String, `legalName`: kotlin.String?): HrDoor
+    
+    /**
+     * HR's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+    fun `hrDoor`(): HrDoor
+    
+    /**
+     * The member's organizations, as last read.
+     */
+    fun `hrMemberships`(): List<HrMembership>
+    
+    /**
+     * The team, by name.
+     */
+    fun `hrPeople`(): List<HrPerson>
+    
+    /**
+     * Opens (empty id) or changes a case; returns the id.
+     */
+    fun `hrSaveCase`(`case`: HrCase): kotlin.String
+    
+    /**
+     * Adds (empty id) or changes a person; returns the id.
+     */
+    fun `hrSavePerson`(`person`: HrPerson): kotlin.String
+    
+    /**
      * Makes reviewed knowledge findable by Mira; how many are left.
      *
      * # Errors
@@ -4612,6 +4749,11 @@ public interface DutivaCoreInterface {
      * `Store`, the online errors.
      */
     fun `setHideBots`(`hidden`: kotlin.Boolean)
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    fun `setHrActiveOrganization`(`organizationId`: kotlin.String)
     
     /**
      * Opens or closes one part of the journey to Mira (S7).
@@ -6470,6 +6612,186 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization the member is working in.
+     */
+    @Throws(DutivaException::class)override fun `hrActiveMembership`(): HrMembership? {
+            return FfiConverterOptionalTypeHrMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds a note to a case; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrAddCaseNote`(`caseId`: kotlin.String, `body`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_add_case_note(
+        it,
+        
+        FfiConverterString.lower(`caseId`),
+        FfiConverterString.lower(`body`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A case's notes, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `hrCaseNotes`(`caseId`: kotlin.String): List<HrCaseNote> {
+            return FfiConverterSequenceTypeHrCaseNote.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(
+        it,
+        
+        FfiConverterString.lower(`caseId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The cases: open ones first, resolved at the end.
+     */
+    @Throws(DutivaException::class)override fun `hrCases`(): List<HrCase> {
+            return FfiConverterSequenceTypeHrCase.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Creates the member's organization (self-serve) and lets them in.
+     * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
+     * platform is full.
+     */
+    @Throws(DutivaException::class)override fun `hrCreateOrganization`(`name`: kotlin.String, `legalName`: kotlin.String?): HrDoor {
+            return FfiConverterTypeHrDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterOptionalString.lower(`legalName`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * HR's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+    @Throws(DutivaException::class)override fun `hrDoor`(): HrDoor {
+            return FfiConverterTypeHrDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's organizations, as last read.
+     */
+    @Throws(DutivaException::class)override fun `hrMemberships`(): List<HrMembership> {
+            return FfiConverterSequenceTypeHrMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The team, by name.
+     */
+    @Throws(DutivaException::class)override fun `hrPeople`(): List<HrPerson> {
+            return FfiConverterSequenceTypeHrPerson.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Opens (empty id) or changes a case; returns the id.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveCase`(`case`: HrCase): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(
+        it,
+        
+        FfiConverterTypeHrCase.lower(`case`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds (empty id) or changes a person; returns the id.
+     */
+    @Throws(DutivaException::class)override fun `hrSavePerson`(`person`: HrPerson): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(
+        it,
+        
+        FfiConverterTypeHrPerson.lower(`person`),_status)
 }
     }
     )
@@ -8384,6 +8706,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Works in another of the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `setHrActiveOrganization`(`organizationId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_active_organization(
+        it,
+        
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Opens or closes one part of the journey to Mira (S7).
      *
      * # Errors
@@ -9668,6 +10007,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Dutiva HR's core (ADR-0020): an organization's records, no cash
+     * ledger, no personal vault. A database file and key of its own.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `openHr`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(
     
         
         FfiConverterString.lower(`dbPath`),
@@ -15188,6 +15550,340 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
 
 
 /**
+ * A case.
+ */
+data class HrCase (
+    /**
+     * The case's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The case's title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `Termination`, `Performance`, `Accommodation` or `Onboarding`.
+     */
+    var `caseType`: kotlin.String
+    , 
+    /**
+     * The person the case is about, if any.
+     */
+    var `employeeId`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction whose rules apply.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * `open`, `in_review` or `resolved`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    var `dueDate`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrCase: FfiConverterRustBuffer<HrCase> {
+    override fun read(buf: ByteBuffer): HrCase {
+        return HrCase(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrCase) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`caseType`) +
+            FfiConverterOptionalString.allocationSize(value.`employeeId`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`dueDate`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrCase, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`caseType`, buf)
+            FfiConverterOptionalString.write(value.`employeeId`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`dueDate`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A note on a case.
+ */
+data class HrCaseNote (
+    /**
+     * The note's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The case it belongs to.
+     */
+    var `caseId`: kotlin.String
+    , 
+    /**
+     * The note.
+     */
+    var `body`: kotlin.String
+    , 
+    /**
+     * Who wrote it (a user id).
+     */
+    var `createdBy`: kotlin.String?
+    , 
+    /**
+     * When it was written (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrCaseNote: FfiConverterRustBuffer<HrCaseNote> {
+    override fun read(buf: ByteBuffer): HrCaseNote {
+        return HrCaseNote(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrCaseNote) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`caseId`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterOptionalString.allocationSize(value.`createdBy`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrCaseNote, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`caseId`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterOptionalString.write(value.`createdBy`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * Where the door leaves the member: in their organizations, or with
+ * none yet (they create one).
+ */
+data class HrDoor (
+    /**
+     * Signed in, in no organization yet.
+     */
+    var `needsOrganization`: kotlin.Boolean
+    , 
+    /**
+     * The organizations they belong to.
+     */
+    var `memberships`: List<HrMembership>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrDoor: FfiConverterRustBuffer<HrDoor> {
+    override fun read(buf: ByteBuffer): HrDoor {
+        return HrDoor(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrMembership.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrDoor) = (
+            FfiConverterBoolean.allocationSize(value.`needsOrganization`) +
+            FfiConverterSequenceTypeHrMembership.allocationSize(value.`memberships`)
+    )
+
+    override fun write(value: HrDoor, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`needsOrganization`, buf)
+            FfiConverterSequenceTypeHrMembership.write(value.`memberships`, buf)
+    }
+}
+
+
+
+/**
+ * One organization the member belongs to.
+ */
+data class HrMembership (
+    /**
+     * The organization's id.
+     */
+    var `organizationId`: kotlin.String
+    , 
+    /**
+     * The organization's name.
+     */
+    var `organizationName`: kotlin.String
+    , 
+    /**
+     * The member's role (`owner`, `admin`, `manager`, `professional`,
+     * `member`, `consultant`, `viewer`).
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * `granted_modules` as the server holds it.
+     */
+    var `grantedModules`: List<kotlin.String>
+    , 
+    /**
+     * When the member's access ends (RFC 3339), if it does.
+     */
+    var `accessExpiresAt`: kotlin.String?
+    , 
+    /**
+     * Whether this member may change the organization's records.
+     */
+    var `writes`: kotlin.Boolean
+    , 
+    /**
+     * The HR modules this member may open, in the navigation's order.
+     */
+    var `modules`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrMembership: FfiConverterRustBuffer<HrMembership> {
+    override fun read(buf: ByteBuffer): HrMembership {
+        return HrMembership(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrMembership) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`organizationName`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
+            FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
+            FfiConverterBoolean.allocationSize(value.`writes`) +
+            FfiConverterSequenceString.allocationSize(value.`modules`)
+    )
+
+    override fun write(value: HrMembership, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`organizationName`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterSequenceString.write(value.`grantedModules`, buf)
+            FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
+            FfiConverterBoolean.write(value.`writes`, buf)
+            FfiConverterSequenceString.write(value.`modules`, buf)
+    }
+}
+
+
+
+/**
  * Dutiva HR: an estimate of one week's statutory overtime pay.
  */
 data class HrOvertimePay (
@@ -15233,6 +15929,165 @@ public object FfiConverterTypeHrOvertimePay: FfiConverterRustBuffer<HrOvertimePa
             FfiConverterString.write(value.`threshold`, buf)
             FfiConverterString.write(value.`rate`, buf)
             FfiConverterString.write(value.`pay`, buf)
+    }
+}
+
+
+
+/**
+ * A person on the team.
+ */
+data class HrPerson (
+    /**
+     * The person's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The person's name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * The person's job title.
+     */
+    var `title`: kotlin.String?
+    , 
+    /**
+     * The person's work email.
+     */
+    var `email`: kotlin.String?
+    , 
+    /**
+     * A phone number.
+     */
+    var `phone`: kotlin.String?
+    , 
+    /**
+     * Their department.
+     */
+    var `department`: kotlin.String?
+    , 
+    /**
+     * `full_time`, `part_time`, `contract` or `intern`.
+     */
+    var `employmentType`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction whose rules apply (`Ontario`, `Quebec`…).
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * `YYYY-MM-DD`.
+     */
+    var `startDate`: kotlin.String?
+    , 
+    /**
+     * When probation ends (`YYYY-MM-DD`).
+     */
+    var `probationEndDate`: kotlin.String?
+    , 
+    /**
+     * When employment ended (`YYYY-MM-DD`).
+     */
+    var `terminationDate`: kotlin.String?
+    , 
+    /**
+     * `active`, `on_leave` or `terminated`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Who they report to (a person's id).
+     */
+    var `managerId`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrPerson: FfiConverterRustBuffer<HrPerson> {
+    override fun read(buf: ByteBuffer): HrPerson {
+        return HrPerson(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrPerson) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`email`) +
+            FfiConverterOptionalString.allocationSize(value.`phone`) +
+            FfiConverterOptionalString.allocationSize(value.`department`) +
+            FfiConverterOptionalString.allocationSize(value.`employmentType`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterOptionalString.allocationSize(value.`startDate`) +
+            FfiConverterOptionalString.allocationSize(value.`probationEndDate`) +
+            FfiConverterOptionalString.allocationSize(value.`terminationDate`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`managerId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrPerson, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`email`, buf)
+            FfiConverterOptionalString.write(value.`phone`, buf)
+            FfiConverterOptionalString.write(value.`department`, buf)
+            FfiConverterOptionalString.write(value.`employmentType`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterOptionalString.write(value.`startDate`, buf)
+            FfiConverterOptionalString.write(value.`probationEndDate`, buf)
+            FfiConverterOptionalString.write(value.`terminationDate`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`managerId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -20824,6 +21679,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * An HR change its rules refuse; `code` names the rule.
+     */
+    class InvalidHr(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -20932,19 +21798,22 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             13 -> DutivaException.InvalidSpeech(
                 FfiConverterString.read(buf),
                 )
-            14 -> DutivaException.StoreLocked()
-            15 -> DutivaException.SignedOut()
-            16 -> DutivaException.Offline()
-            17 -> DutivaException.Rejected(
+            14 -> DutivaException.InvalidHr(
                 FfiConverterString.read(buf),
                 )
-            18 -> DutivaException.Server(
+            15 -> DutivaException.StoreLocked()
+            16 -> DutivaException.SignedOut()
+            17 -> DutivaException.Offline()
+            18 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            19 -> DutivaException.Store(
+            19 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            20 -> DutivaException.LocalVoice(
+            20 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            21 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -21003,6 +21872,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidSpeech -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidHr -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -21098,35 +21972,40 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidHr -> {
                 buf.putInt(14)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(15)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(16)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(17)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(15)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(16)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(17)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(18)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(19)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(20)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(21)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -21681,6 +22560,38 @@ public object FfiConverterOptionalTypeDropLine: FfiConverterRustBuffer<DropLine?
         } else {
             buf.put(1)
             FfiConverterTypeDropLine.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeHrMembership: FfiConverterRustBuffer<HrMembership?> {
+    override fun read(buf: ByteBuffer): HrMembership? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrMembership.read(buf)
+    }
+
+    override fun allocationSize(value: HrMembership?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrMembership.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrMembership?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrMembership.write(value, buf)
         }
     }
 }
@@ -22901,6 +23812,118 @@ public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holdi
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHolding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrCase: FfiConverterRustBuffer<List<HrCase>> {
+    override fun read(buf: ByteBuffer): List<HrCase> {
+        val len = buf.getInt()
+        return List<HrCase>(len) {
+            FfiConverterTypeHrCase.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrCase>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrCase.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrCase>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrCase.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrCaseNote: FfiConverterRustBuffer<List<HrCaseNote>> {
+    override fun read(buf: ByteBuffer): List<HrCaseNote> {
+        val len = buf.getInt()
+        return List<HrCaseNote>(len) {
+            FfiConverterTypeHrCaseNote.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrCaseNote>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrCaseNote.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrCaseNote>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrCaseNote.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<HrMembership>> {
+    override fun read(buf: ByteBuffer): List<HrMembership> {
+        val len = buf.getInt()
+        return List<HrMembership>(len) {
+            FfiConverterTypeHrMembership.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrMembership>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrMembership.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrMembership>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrMembership.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrPerson: FfiConverterRustBuffer<List<HrPerson>> {
+    override fun read(buf: ByteBuffer): List<HrPerson> {
+        val len = buf.getInt()
+        return List<HrPerson>(len) {
+            FfiConverterTypeHrPerson.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrPerson>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrPerson.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrPerson>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrPerson.write(it, buf)
         }
     }
 }

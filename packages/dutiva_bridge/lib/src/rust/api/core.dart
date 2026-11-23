@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_overtime`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_membership`, `hr_note_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -437,6 +437,39 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Whether the house bot's posts are hidden ("Bot replies" off).
   Future<bool> hideBots();
 
+  /// The organization the member is working in.
+  Future<HrMembership?> hrActiveMembership();
+
+  /// Adds a note to a case; returns its id.
+  Future<String> hrAddCaseNote({required String caseId, required String body});
+
+  /// A case's notes, oldest first.
+  Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
+
+  /// The cases: open ones first, resolved at the end.
+  Future<List<HrCase>> hrCases();
+
+  /// Creates the member's organization (self-serve) and lets them in.
+  /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
+  /// platform is full.
+  Future<HrDoor> hrCreateOrganization({required String name, String? legalName});
+
+  /// HR's door (online): claims any waiting invitation, then reads the
+  /// member's organizations. Run after sign-in.
+  Future<HrDoor> hrDoor();
+
+  /// The member's organizations, as last read.
+  Future<List<HrMembership>> hrMemberships();
+
+  /// The team, by name.
+  Future<List<HrPerson>> hrPeople();
+
+  /// Opens (empty id) or changes a case; returns the id.
+  Future<String> hrSaveCase({required HrCase case_});
+
+  /// Adds (empty id) or changes a person; returns the id.
+  Future<String> hrSavePerson({required HrPerson person});
+
   /// Makes reviewed knowledge findable by Mira; how many are left.
   Future<int> indexReviewedKnowledge();
 
@@ -609,6 +642,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String supabaseUrl,
     required String anonKey,
   }) => RustLib.instance.api.crateApiCoreDutivaCoreOpen(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  );
+
+  /// Dutiva HR's core (ADR-0020): an organization's records, no cash
+  /// ledger, no personal vault. A database file and key of its own.
+  static Future<DutivaCore> openHr({
+    required String dbPath,
+    required List<int> key,
+    required String supabaseUrl,
+    required String anonKey,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenHr(
     dbPath: dbPath,
     key: key,
     supabaseUrl: supabaseUrl,
@@ -857,6 +904,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Hides or shows the house bot's posts (the device keeps it at once).
   Future<void> setHideBots({required bool hidden});
+
+  /// Works in another of the member's organizations.
+  Future<void> setHrActiveOrganization({required String organizationId});
 
   /// Opens or closes one part of the journey to Mira (S7).
   Future<void> setJourneyPrivacy({required String part_, required bool allowed});
@@ -2713,6 +2763,10 @@ enum FailureKind {
   /// `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
   invalidSpeech,
 
+  /// An HR change its rules refuse; `code` names the rule
+  /// (`blank_name`, `bad_date`, `not_allowed`, `no_organization`…).
+  invalidHr,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -3189,6 +3243,221 @@ class Holding {
           priceSource == other.priceSource;
 }
 
+/// A case.
+class HrCase {
+  /// The case's id (empty for a new one).
+  final String id;
+
+  /// The case's title.
+  final String title;
+
+  /// `Termination`, `Performance`, `Accommodation` or `Onboarding`.
+  final String caseType;
+
+  /// The person the case is about, if any.
+  final String? employeeId;
+
+  /// The jurisdiction whose rules apply.
+  final String jurisdiction;
+
+  /// `open`, `in_review` or `resolved`.
+  final String status;
+
+  /// When it is due (`YYYY-MM-DD`).
+  final String? dueDate;
+
+  /// When the record was made (RFC 3339).
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const HrCase({
+    required this.id,
+    required this.title,
+    required this.caseType,
+    this.employeeId,
+    required this.jurisdiction,
+    required this.status,
+    this.dueDate,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<HrCase> default_() => RustLib.instance.api.crateApiCoreHrCaseDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      caseType.hashCode ^
+      employeeId.hashCode ^
+      jurisdiction.hashCode ^
+      status.hashCode ^
+      dueDate.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrCase &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          caseType == other.caseType &&
+          employeeId == other.employeeId &&
+          jurisdiction == other.jurisdiction &&
+          status == other.status &&
+          dueDate == other.dueDate &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A note on a case.
+class HrCaseNote {
+  /// The note's id.
+  final String id;
+
+  /// The case it belongs to.
+  final String caseId;
+
+  /// The note.
+  final String body;
+
+  /// Who wrote it (a user id).
+  final String? createdBy;
+
+  /// When it was written (RFC 3339).
+  final String? createdAt;
+
+  /// Not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const HrCaseNote({
+    required this.id,
+    required this.caseId,
+    required this.body,
+    this.createdBy,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      caseId.hashCode ^
+      body.hashCode ^
+      createdBy.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrCaseNote &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          caseId == other.caseId &&
+          body == other.body &&
+          createdBy == other.createdBy &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// Where the door leaves the member: in their organizations, or with
+/// none yet (they create one).
+class HrDoor {
+  /// Signed in, in no organization yet.
+  final bool needsOrganization;
+
+  /// The organizations they belong to.
+  final List<HrMembership> memberships;
+
+  const HrDoor({required this.needsOrganization, required this.memberships});
+
+  @override
+  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDoor &&
+          runtimeType == other.runtimeType &&
+          needsOrganization == other.needsOrganization &&
+          memberships == other.memberships;
+}
+
+/// One organization the member belongs to.
+class HrMembership {
+  /// The organization's id.
+  final String organizationId;
+
+  /// The organization's name.
+  final String organizationName;
+
+  /// The member's role (`owner`, `admin`, `manager`, `professional`,
+  /// `member`, `consultant`, `viewer`).
+  final String role;
+
+  /// `granted_modules` as the server holds it.
+  final List<String> grantedModules;
+
+  /// When the member's access ends (RFC 3339), if it does.
+  final String? accessExpiresAt;
+
+  /// Whether this member may change the organization's records.
+  final bool writes;
+
+  /// The HR modules this member may open, in the navigation's order.
+  final List<String> modules;
+
+  const HrMembership({
+    required this.organizationId,
+    required this.organizationName,
+    required this.role,
+    required this.grantedModules,
+    this.accessExpiresAt,
+    required this.writes,
+    required this.modules,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^
+      organizationName.hashCode ^
+      role.hashCode ^
+      grantedModules.hashCode ^
+      accessExpiresAt.hashCode ^
+      writes.hashCode ^
+      modules.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrMembership &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          organizationName == other.organizationName &&
+          role == other.role &&
+          grantedModules == other.grantedModules &&
+          accessExpiresAt == other.accessExpiresAt &&
+          writes == other.writes &&
+          modules == other.modules;
+}
+
 /// Dutiva HR: an estimate of one week's statutory overtime pay.
 class HrOvertimePay {
   final String hours;
@@ -3215,6 +3484,119 @@ class HrOvertimePay {
           threshold == other.threshold &&
           rate == other.rate &&
           pay == other.pay;
+}
+
+/// A person on the team.
+class HrPerson {
+  /// The person's id (empty for a new one).
+  final String id;
+
+  /// The person's name.
+  final String name;
+
+  /// The person's job title.
+  final String? title;
+
+  /// The person's work email.
+  final String? email;
+
+  /// A phone number.
+  final String? phone;
+
+  /// Their department.
+  final String? department;
+
+  /// `full_time`, `part_time`, `contract` or `intern`.
+  final String? employmentType;
+
+  /// The jurisdiction whose rules apply (`Ontario`, `Quebec`…).
+  final String jurisdiction;
+
+  /// `YYYY-MM-DD`.
+  final String? startDate;
+
+  /// When probation ends (`YYYY-MM-DD`).
+  final String? probationEndDate;
+
+  /// When employment ended (`YYYY-MM-DD`).
+  final String? terminationDate;
+
+  /// `active`, `on_leave` or `terminated`.
+  final String status;
+
+  /// Who they report to (a person's id).
+  final String? managerId;
+
+  /// When the record was made (RFC 3339).
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code for the last change, if any.
+  final String? syncError;
+
+  const HrPerson({
+    required this.id,
+    required this.name,
+    this.title,
+    this.email,
+    this.phone,
+    this.department,
+    this.employmentType,
+    required this.jurisdiction,
+    this.startDate,
+    this.probationEndDate,
+    this.terminationDate,
+    required this.status,
+    this.managerId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<HrPerson> default_() => RustLib.instance.api.crateApiCoreHrPersonDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      title.hashCode ^
+      email.hashCode ^
+      phone.hashCode ^
+      department.hashCode ^
+      employmentType.hashCode ^
+      jurisdiction.hashCode ^
+      startDate.hashCode ^
+      probationEndDate.hashCode ^
+      terminationDate.hashCode ^
+      status.hashCode ^
+      managerId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrPerson &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          title == other.title &&
+          email == other.email &&
+          phone == other.phone &&
+          department == other.department &&
+          employmentType == other.employmentType &&
+          jurisdiction == other.jurisdiction &&
+          startDate == other.startDate &&
+          probationEndDate == other.probationEndDate &&
+          terminationDate == other.terminationDate &&
+          status == other.status &&
+          managerId == other.managerId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// Dutiva HR: an estimate of statutory termination pay in lieu of notice

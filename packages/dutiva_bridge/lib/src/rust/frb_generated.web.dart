@@ -170,7 +170,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
 
   @protected
+  HrCase dco_decode_box_autoadd_hr_case(dynamic raw);
+
+  @protected
+  HrMembership dco_decode_box_autoadd_hr_membership(dynamic raw);
+
+  @protected
   HrOvertimePay dco_decode_box_autoadd_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrPerson dco_decode_box_autoadd_hr_person(dynamic raw);
 
   @protected
   HrTerminationPay dco_decode_box_autoadd_hr_termination_pay(dynamic raw);
@@ -362,7 +371,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding dco_decode_holding(dynamic raw);
 
   @protected
+  HrCase dco_decode_hr_case(dynamic raw);
+
+  @protected
+  HrCaseNote dco_decode_hr_case_note(dynamic raw);
+
+  @protected
+  HrDoor dco_decode_hr_door(dynamic raw);
+
+  @protected
+  HrMembership dco_decode_hr_membership(dynamic raw);
+
+  @protected
   HrOvertimePay dco_decode_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrPerson dco_decode_hr_person(dynamic raw);
 
   @protected
   HrTerminationPay dco_decode_hr_termination_pay(dynamic raw);
@@ -489,6 +513,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Holding> dco_decode_list_holding(dynamic raw);
+
+  @protected
+  List<HrCase> dco_decode_list_hr_case(dynamic raw);
+
+  @protected
+  List<HrCaseNote> dco_decode_list_hr_case_note(dynamic raw);
+
+  @protected
+  List<HrMembership> dco_decode_list_hr_membership(dynamic raw);
+
+  @protected
+  List<HrPerson> dco_decode_list_hr_person(dynamic raw);
 
   @protected
   List<InvestAlert> dco_decode_list_invest_alert(dynamic raw);
@@ -720,6 +756,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
+
+  @protected
+  HrMembership? dco_decode_opt_box_autoadd_hr_membership(dynamic raw);
 
   @protected
   HrOvertimePay? dco_decode_opt_box_autoadd_hr_overtime_pay(dynamic raw);
@@ -1057,7 +1096,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
+  HrCase sse_decode_box_autoadd_hr_case(SseDeserializer deserializer);
+
+  @protected
+  HrMembership sse_decode_box_autoadd_hr_membership(SseDeserializer deserializer);
+
+  @protected
   HrOvertimePay sse_decode_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrPerson sse_decode_box_autoadd_hr_person(SseDeserializer deserializer);
 
   @protected
   HrTerminationPay sse_decode_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
@@ -1249,7 +1297,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding sse_decode_holding(SseDeserializer deserializer);
 
   @protected
+  HrCase sse_decode_hr_case(SseDeserializer deserializer);
+
+  @protected
+  HrCaseNote sse_decode_hr_case_note(SseDeserializer deserializer);
+
+  @protected
+  HrDoor sse_decode_hr_door(SseDeserializer deserializer);
+
+  @protected
+  HrMembership sse_decode_hr_membership(SseDeserializer deserializer);
+
+  @protected
   HrOvertimePay sse_decode_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrPerson sse_decode_hr_person(SseDeserializer deserializer);
 
   @protected
   HrTerminationPay sse_decode_hr_termination_pay(SseDeserializer deserializer);
@@ -1376,6 +1439,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
+
+  @protected
+  List<HrCase> sse_decode_list_hr_case(SseDeserializer deserializer);
+
+  @protected
+  List<HrCaseNote> sse_decode_list_hr_case_note(SseDeserializer deserializer);
+
+  @protected
+  List<HrMembership> sse_decode_list_hr_membership(SseDeserializer deserializer);
+
+  @protected
+  List<HrPerson> sse_decode_list_hr_person(SseDeserializer deserializer);
 
   @protected
   List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer);
@@ -1607,6 +1682,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
+
+  @protected
+  HrMembership? sse_decode_opt_box_autoadd_hr_membership(SseDeserializer deserializer);
 
   @protected
   HrOvertimePay? sse_decode_opt_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
@@ -1961,7 +2039,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_case(HrCase self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_hr_membership(HrMembership self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_hr_person(HrPerson self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
@@ -2153,7 +2240,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_holding(Holding self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_case(HrCase self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_case_note(HrCaseNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_door(HrDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_membership(HrMembership self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_person(HrPerson self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
@@ -2283,6 +2385,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_case(List<HrCase> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_case_note(List<HrCaseNote> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_membership(List<HrMembership> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_person(List<HrPerson> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_invest_alert(List<InvestAlert> self, SseSerializer serializer);
@@ -2514,6 +2628,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_drop_line(DropLine? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_membership(HrMembership? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_hr_overtime_pay(HrOvertimePay? self, SseSerializer serializer);
