@@ -945,6 +945,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_assign_model_route(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal(
@@ -999,6 +1001,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices(
@@ -1008,6 +1012,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_providers(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_routes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications(
     ): Int
@@ -1020,6 +1028,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_register_model_provider(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member(
     ): Int
@@ -1050,6 +1060,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_model_provider_active(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token(
     ): Int
@@ -1671,6 +1683,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_archive_document(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_assign_model_route(`ptr`: Long,`routeId`: RustBuffer.ByValue,`providerId`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`accepts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(`ptr`: Long,`plan`: RustBuffer.ByValue,`period`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1725,6 +1739,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(`ptr`: Long,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1734,6 +1750,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memory_facts(`ptr`: Long,`scope`: RustBuffer.ByValue,`entityId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_providers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_routes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_notifications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1746,6 +1766,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(`ptr`: Long,`kind`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_register_model_provider(`ptr`: Long,`name`: RustBuffer.ByValue,`baseUrl`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,`accepts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(`ptr`: Long,`memberId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1776,6 +1798,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(`ptr`: Long,`memberId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(`ptr`: Long,`memberId`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_model_provider_active(`ptr`: Long,`providerId`: RustBuffer.ByValue,`active`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_sign_by_token(`ptr`: Long,`token`: RustBuffer.ByValue,`signedName`: RustBuffer.ByValue,`png`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
@@ -2739,6 +2763,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document() and 0xFFFF) != 38222) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_assign_model_route() and 0xFFFF) != 35414) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout() and 0xFFFF) != 40904) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2820,6 +2847,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite() and 0xFFFF) != 54412) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff() and 0xFFFF) != 18238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2833,6 +2863,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts() and 0xFFFF) != 4459) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_providers() and 0xFFFF) != 17424) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_routes() and 0xFFFF) != 62016) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() and 0xFFFF) != 60426) {
@@ -2851,6 +2887,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() and 0xFFFF) != 43990) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_register_model_provider() and 0xFFFF) != 3041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member() and 0xFFFF) != 58134) {
@@ -2896,6 +2935,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() and 0xFFFF) != 65500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_model_provider_active() and 0xFFFF) != 62290) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token() and 0xFFFF) != 4911) {
@@ -4661,6 +4703,11 @@ public interface DutivaCoreInterface {
     fun `hrArchiveDocument`(`id`: kotlin.String)
     
     /**
+     * Points a route at a provider and model (online; staff only).
+     */
+    fun `hrAssignModelRoute`(`routeId`: kotlin.String, `providerId`: kotlin.String, `model`: kotlin.String, `accepts`: List<kotlin.String>)
+    
+    /**
      * Stripe's checkout for a plan (online), to open in the browser.
      */
     fun `hrBillingCheckout`(`plan`: kotlin.String, `period`: kotlin.String): kotlin.String
@@ -4799,6 +4846,11 @@ public interface DutivaCoreInterface {
     fun `hrInvite`(`email`: kotlin.String, `role`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.Boolean
     
     /**
+     * Whether the signed-in person is Dutiva staff (online).
+     */
+    fun `hrIsStaff`(): kotlin.Boolean
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate>
@@ -4822,6 +4874,16 @@ public interface DutivaCoreInterface {
      * The Advisor's facts, for one person, case or conversation when given.
      */
     fun `hrMemoryFacts`(`scope`: kotlin.String?, `entityId`: kotlin.String?, `lang`: kotlin.String): List<HrMemoryFact>
+    
+    /**
+     * The model providers, by name (online; staff only).
+     */
+    fun `hrModelProviders`(): List<HrModelProvider>
+    
+    /**
+     * The model routes, by key (online; staff only).
+     */
+    fun `hrModelRoutes`(): List<HrModelRoute>
     
     /**
      * The member's notifications, newest first.
@@ -4852,6 +4914,11 @@ public interface DutivaCoreInterface {
      * The records of `kind`, for one person when given.
      */
     fun `hrRecords`(`kind`: kotlin.String, `personId`: kotlin.String?): List<HrGenericRecord>
+    
+    /**
+     * Registers a provider; its id (online; staff only).
+     */
+    fun `hrRegisterModelProvider`(`name`: kotlin.String, `baseUrl`: kotlin.String, `secret`: kotlin.String?, `accepts`: List<kotlin.String>): kotlin.String
     
     /**
      * Removes a member (online).
@@ -4929,6 +4996,11 @@ public interface DutivaCoreInterface {
      * Changes a scoped member's modules and end date (online).
      */
     fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * Turns a provider on or off (online; staff only).
+     */
+    fun `hrSetModelProviderActive`(`providerId`: kotlin.String, `active`: kotlin.Boolean)
     
     /**
      * Signs with the typed name and the signature's PNG; whether the
@@ -7932,6 +8004,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Points a route at a provider and model (online; staff only).
+     */
+    @Throws(DutivaException::class)override fun `hrAssignModelRoute`(`routeId`: kotlin.String, `providerId`: kotlin.String, `model`: kotlin.String, `accepts`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_assign_model_route(
+        it,
+        
+        FfiConverterString.lower(`routeId`),
+        FfiConverterString.lower(`providerId`),
+        FfiConverterString.lower(`model`),
+        FfiConverterSequenceString.lower(`accepts`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Stripe's checkout for a plan (online), to open in the browser.
      */
     @Throws(DutivaException::class)override fun `hrBillingCheckout`(`plan`: kotlin.String, `period`: kotlin.String): kotlin.String {
@@ -8424,6 +8516,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Whether the signed-in person is Dutiva staff (online).
+     */
+    @Throws(DutivaException::class)override fun `hrIsStaff`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     @Throws(DutivaException::class)override fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate> {
@@ -8506,6 +8615,40 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`scope`),
         FfiConverterOptionalString.lower(`entityId`),
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The model providers, by name (online; staff only).
+     */
+    @Throws(DutivaException::class)override fun `hrModelProviders`(): List<HrModelProvider> {
+            return FfiConverterSequenceTypeHrModelProvider.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_providers(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The model routes, by key (online; staff only).
+     */
+    @Throws(DutivaException::class)override fun `hrModelRoutes`(): List<HrModelRoute> {
+            return FfiConverterSequenceTypeHrModelRoute.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_routes(
+        it,
+        _status)
 }
     }
     )
@@ -8610,6 +8753,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`kind`),
         FfiConverterOptionalString.lower(`personId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Registers a provider; its id (online; staff only).
+     */
+    @Throws(DutivaException::class)override fun `hrRegisterModelProvider`(`name`: kotlin.String, `baseUrl`: kotlin.String, `secret`: kotlin.String?, `accepts`: List<kotlin.String>): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_register_model_provider(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`baseUrl`),
+        FfiConverterOptionalString.lower(`secret`),
+        FfiConverterSequenceString.lower(`accepts`),_status)
 }
     }
     )
@@ -8887,6 +9051,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`memberId`),
         FfiConverterSequenceString.lower(`grantedModules`),
         FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Turns a provider on or off (online; staff only).
+     */
+    @Throws(DutivaException::class)override fun `hrSetModelProviderActive`(`providerId`: kotlin.String, `active`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_model_provider_active(
+        it,
+        
+        FfiConverterString.lower(`providerId`),
+        FfiConverterBoolean.lower(`active`),_status)
 }
     }
     
@@ -21826,6 +22008,180 @@ public object FfiConverterTypeHrMilestone: FfiConverterRustBuffer<HrMilestone> {
 
 
 /**
+ * A model provider the Advisor's routes may use.
+ */
+data class HrModelProvider (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name as shown.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `local`, `openai`… as the server records it.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its OpenAI-compatible address, if any.
+     */
+    var `baseUrl`: kotlin.String?
+    , 
+    /**
+     * The secret holding its key (its name; never the key).
+     */
+    var `secretName`: kotlin.String?
+    , 
+    /**
+     * In use.
+     */
+    var `active`: kotlin.Boolean
+    , 
+    /**
+     * What it accepts: `text`, `image`, `document`.
+     */
+    var `modalities`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrModelProvider: FfiConverterRustBuffer<HrModelProvider> {
+    override fun read(buf: ByteBuffer): HrModelProvider {
+        return HrModelProvider(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrModelProvider) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`baseUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`secretName`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterSequenceString.allocationSize(value.`modalities`)
+    )
+
+    override fun write(value: HrModelProvider, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`baseUrl`, buf)
+            FfiConverterOptionalString.write(value.`secretName`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+            FfiConverterSequenceString.write(value.`modalities`, buf)
+    }
+}
+
+
+
+/**
+ * One of the server's model routes (`advisor_chat`…).
+ */
+data class HrModelRoute (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Which call resolves it.
+     */
+    var `routeKey`: kotlin.String
+    , 
+    /**
+     * What it does.
+     */
+    var `operation`: kotlin.String
+    , 
+    /**
+     * The provider it points at.
+     */
+    var `providerId`: kotlin.String?
+    , 
+    /**
+     * The model it asks for.
+     */
+    var `modelName`: kotlin.String
+    , 
+    /**
+     * In use.
+     */
+    var `active`: kotlin.Boolean
+    , 
+    /**
+     * What it accepts.
+     */
+    var `modalities`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrModelRoute: FfiConverterRustBuffer<HrModelRoute> {
+    override fun read(buf: ByteBuffer): HrModelRoute {
+        return HrModelRoute(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrModelRoute) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`routeKey`) +
+            FfiConverterString.allocationSize(value.`operation`) +
+            FfiConverterOptionalString.allocationSize(value.`providerId`) +
+            FfiConverterString.allocationSize(value.`modelName`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterSequenceString.allocationSize(value.`modalities`)
+    )
+
+    override fun write(value: HrModelRoute, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`routeKey`, buf)
+            FfiConverterString.write(value.`operation`, buf)
+            FfiConverterOptionalString.write(value.`providerId`, buf)
+            FfiConverterString.write(value.`modelName`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+            FfiConverterSequenceString.write(value.`modalities`, buf)
+    }
+}
+
+
+
+/**
  * One month's value.
  */
 data class HrMonthPoint (
@@ -33307,6 +33663,62 @@ public object FfiConverterSequenceTypeHrMilestone: FfiConverterRustBuffer<List<H
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrMilestone.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrModelProvider: FfiConverterRustBuffer<List<HrModelProvider>> {
+    override fun read(buf: ByteBuffer): List<HrModelProvider> {
+        val len = buf.getInt()
+        return List<HrModelProvider>(len) {
+            FfiConverterTypeHrModelProvider.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrModelProvider>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrModelProvider.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrModelProvider>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrModelProvider.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrModelRoute: FfiConverterRustBuffer<List<HrModelRoute>> {
+    override fun read(buf: ByteBuffer): List<HrModelRoute> {
+        val len = buf.getInt()
+        return List<HrModelRoute>(len) {
+            FfiConverterTypeHrModelRoute.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrModelRoute>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrModelRoute.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrModelRoute>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrModelRoute.write(it, buf)
         }
     }
 }

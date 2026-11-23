@@ -3046,6 +3046,62 @@ impl DutivaCore {
         self.0.hr_advisor_clear_attachments();
     }
 
+    /// Whether the signed-in person is Dutiva staff (online).
+    pub fn hr_is_staff(&self) -> Result<bool> {
+        Ok(self.0.hr_is_staff()?)
+    }
+
+    /// The model providers, by name (online; staff only).
+    pub fn hr_model_providers(&self) -> Result<Vec<HrModelProvider>> {
+        Ok(self
+            .0
+            .hr_model_providers()?
+            .into_iter()
+            .map(hr_model_provider_out)
+            .collect())
+    }
+
+    /// The model routes, by key (online; staff only).
+    pub fn hr_model_routes(&self) -> Result<Vec<HrModelRoute>> {
+        Ok(self
+            .0
+            .hr_model_routes()?
+            .into_iter()
+            .map(hr_model_route_out)
+            .collect())
+    }
+
+    /// Registers a provider; its id (online; staff only).
+    pub fn hr_register_model_provider(
+        &self,
+        name: String,
+        base_url: String,
+        secret: Option<String>,
+        accepts: Vec<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .hr_register_model_provider(&name, &base_url, secret.as_deref(), &accepts)?)
+    }
+
+    /// Points a route at a provider and model (online; staff only).
+    pub fn hr_assign_model_route(
+        &self,
+        route_id: String,
+        provider_id: String,
+        model: String,
+        accepts: Vec<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .hr_assign_model_route(&route_id, &provider_id, &model, &accepts)?)
+    }
+
+    /// Turns a provider on or off (online; staff only).
+    pub fn hr_set_model_provider_active(&self, provider_id: String, active: bool) -> Result<()> {
+        Ok(self.0.hr_set_model_provider_active(&provider_id, active)?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -9292,5 +9348,69 @@ fn hr_attachment_out(x: dutiva_core::hr_attach::HrAttachment) -> HrAttachment {
         name: x.name,
         size: x.size,
         truncated: x.truncated,
+    }
+}
+
+// ------------------------------------------------- HR: where Dutiva's Advisor runs (staff, ADR-0020)
+
+/// A model provider the Advisor's routes may use.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrModelProvider {
+    /// Its id.
+    pub id: String,
+    /// Its name as shown.
+    pub name: String,
+    /// `local`, `openai`… as the server records it.
+    pub kind: String,
+    /// Its OpenAI-compatible address, if any.
+    pub base_url: Option<String>,
+    /// The secret holding its key (its name; never the key).
+    pub secret_name: Option<String>,
+    /// In use.
+    pub active: bool,
+    /// What it accepts: `text`, `image`, `document`.
+    pub modalities: Vec<String>,
+}
+
+fn hr_model_provider_out(x: dutiva_core::hr_models::HrModelProvider) -> HrModelProvider {
+    HrModelProvider {
+        id: x.id,
+        name: x.name,
+        kind: x.kind,
+        base_url: x.base_url,
+        secret_name: x.secret_name,
+        active: x.active,
+        modalities: x.modalities,
+    }
+}
+
+/// One of the server's model routes (`advisor_chat`…).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrModelRoute {
+    /// Its id.
+    pub id: String,
+    /// Which call resolves it.
+    pub route_key: String,
+    /// What it does.
+    pub operation: String,
+    /// The provider it points at.
+    pub provider_id: Option<String>,
+    /// The model it asks for.
+    pub model_name: String,
+    /// In use.
+    pub active: bool,
+    /// What it accepts.
+    pub modalities: Vec<String>,
+}
+
+fn hr_model_route_out(x: dutiva_core::hr_models::HrModelRoute) -> HrModelRoute {
+    HrModelRoute {
+        id: x.id,
+        route_key: x.route_key,
+        operation: x.operation,
+        provider_id: x.provider_id,
+        model_name: x.model_name,
+        active: x.active,
+        modalities: x.modalities,
     }
 }

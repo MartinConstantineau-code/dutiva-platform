@@ -1260,6 +1260,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrArchiveDocument(id: String) throws 
     
     /**
+     * Points a route at a provider and model (online; staff only).
+     */
+    func hrAssignModelRoute(routeId: String, providerId: String, model: String, accepts: [String]) throws 
+    
+    /**
      * Stripe's checkout for a plan (online), to open in the browser.
      */
     func hrBillingCheckout(plan: String, period: String) throws  -> String
@@ -1398,6 +1403,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrInvite(email: String, role: String, grantedModules: [String], accessExpiresAt: String?) throws  -> Bool
     
     /**
+     * Whether the signed-in person is Dutiva staff (online).
+     */
+    func hrIsStaff() throws  -> Bool
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     func hrLawUpdates(lang: String) throws  -> [HrLawUpdate]
@@ -1421,6 +1431,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The Advisor's facts, for one person, case or conversation when given.
      */
     func hrMemoryFacts(scope: String?, entityId: String?, lang: String) throws  -> [HrMemoryFact]
+    
+    /**
+     * The model providers, by name (online; staff only).
+     */
+    func hrModelProviders() throws  -> [HrModelProvider]
+    
+    /**
+     * The model routes, by key (online; staff only).
+     */
+    func hrModelRoutes() throws  -> [HrModelRoute]
     
     /**
      * The member's notifications, newest first.
@@ -1451,6 +1471,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The records of `kind`, for one person when given.
      */
     func hrRecords(kind: String, personId: String?) throws  -> [HrGenericRecord]
+    
+    /**
+     * Registers a provider; its id (online; staff only).
+     */
+    func hrRegisterModelProvider(name: String, baseUrl: String, secret: String?, accepts: [String]) throws  -> String
     
     /**
      * Removes a member (online).
@@ -1528,6 +1553,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Changes a scoped member's modules and end date (online).
      */
     func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?) throws 
+    
+    /**
+     * Turns a provider on or off (online; staff only).
+     */
+    func hrSetModelProviderActive(providerId: String, active: Bool) throws 
     
     /**
      * Signs with the typed name and the signature's PNG; whether the
@@ -4165,6 +4195,21 @@ open func hrArchiveDocument(id: String)throws   {try rustCallWithError(FfiConver
 }
     
     /**
+     * Points a route at a provider and model (online; staff only).
+     */
+open func hrAssignModelRoute(routeId: String, providerId: String, model: String, accepts: [String])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_assign_model_route(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(routeId),
+        FfiConverterString.lower(providerId),
+        FfiConverterString.lower(model),
+        FfiConverterSequenceString.lower(accepts),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Stripe's checkout for a plan (online), to open in the browser.
      */
 open func hrBillingCheckout(plan: String, period: String)throws  -> String  {
@@ -4522,6 +4567,18 @@ open func hrInvite(email: String, role: String, grantedModules: [String], access
 }
     
     /**
+     * Whether the signed-in person is Dutiva staff (online).
+     */
+open func hrIsStaff()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
 open func hrLawUpdates(lang: String)throws  -> [HrLawUpdate]  {
@@ -4582,6 +4639,30 @@ open func hrMemoryFacts(scope: String?, entityId: String?, lang: String)throws  
         FfiConverterOptionString.lower(scope),
         FfiConverterOptionString.lower(entityId),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The model providers, by name (online; staff only).
+     */
+open func hrModelProviders()throws  -> [HrModelProvider]  {
+    return try  FfiConverterSequenceTypeHrModelProvider.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_providers(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The model routes, by key (online; staff only).
+     */
+open func hrModelRoutes()throws  -> [HrModelRoute]  {
+    return try  FfiConverterSequenceTypeHrModelRoute.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_model_routes(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -4656,6 +4737,22 @@ open func hrRecords(kind: String, personId: String?)throws  -> [HrGenericRecord]
             self.uniffiCloneHandle(),
         FfiConverterString.lower(kind),
         FfiConverterOptionString.lower(personId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Registers a provider; its id (online; staff only).
+     */
+open func hrRegisterModelProvider(name: String, baseUrl: String, secret: String?, accepts: [String])throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_register_model_provider(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(baseUrl),
+        FfiConverterOptionString.lower(secret),
+        FfiConverterSequenceString.lower(accepts),uniffiCallStatus
     )
 })
 }
@@ -4857,6 +4954,19 @@ open func hrSetMemberScope(memberId: String, grantedModules: [String], accessExp
         FfiConverterString.lower(memberId),
         FfiConverterSequenceString.lower(grantedModules),
         FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Turns a provider on or off (online; staff only).
+     */
+open func hrSetModelProviderActive(providerId: String, active: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_model_provider_active(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(providerId),
+        FfiConverterBool.lower(active),uniffiCallStatus
     )
 }
 }
@@ -18122,6 +18232,244 @@ public func FfiConverterTypeHrMilestone_lift(_ buf: RustBuffer) throws -> HrMile
 #endif
 public func FfiConverterTypeHrMilestone_lower(_ value: HrMilestone) -> RustBuffer {
     return FfiConverterTypeHrMilestone.lower(value)
+}
+
+
+/**
+ * A model provider the Advisor's routes may use.
+ */
+public struct HrModelProvider: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its name as shown.
+     */
+    public var name: String
+    /**
+     * `local`, `openai`… as the server records it.
+     */
+    public var kind: String
+    /**
+     * Its OpenAI-compatible address, if any.
+     */
+    public var baseUrl: String?
+    /**
+     * The secret holding its key (its name; never the key).
+     */
+    public var secretName: String?
+    /**
+     * In use.
+     */
+    public var active: Bool
+    /**
+     * What it accepts: `text`, `image`, `document`.
+     */
+    public var modalities: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its name as shown.
+         */name: String, 
+        /**
+         * `local`, `openai`… as the server records it.
+         */kind: String, 
+        /**
+         * Its OpenAI-compatible address, if any.
+         */baseUrl: String?, 
+        /**
+         * The secret holding its key (its name; never the key).
+         */secretName: String?, 
+        /**
+         * In use.
+         */active: Bool, 
+        /**
+         * What it accepts: `text`, `image`, `document`.
+         */modalities: [String]) {
+        self.id = id
+        self.name = name
+        self.kind = kind
+        self.baseUrl = baseUrl
+        self.secretName = secretName
+        self.active = active
+        self.modalities = modalities
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrModelProvider: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrModelProvider: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrModelProvider {
+        return
+            try HrModelProvider(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                baseUrl: FfiConverterOptionString.read(from: &buf), 
+                secretName: FfiConverterOptionString.read(from: &buf), 
+                active: FfiConverterBool.read(from: &buf), 
+                modalities: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrModelProvider, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.baseUrl, into: &buf)
+        FfiConverterOptionString.write(value.secretName, into: &buf)
+        FfiConverterBool.write(value.active, into: &buf)
+        FfiConverterSequenceString.write(value.modalities, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrModelProvider_lift(_ buf: RustBuffer) throws -> HrModelProvider {
+    return try FfiConverterTypeHrModelProvider.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrModelProvider_lower(_ value: HrModelProvider) -> RustBuffer {
+    return FfiConverterTypeHrModelProvider.lower(value)
+}
+
+
+/**
+ * One of the server's model routes (`advisor_chat`…).
+ */
+public struct HrModelRoute: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Which call resolves it.
+     */
+    public var routeKey: String
+    /**
+     * What it does.
+     */
+    public var operation: String
+    /**
+     * The provider it points at.
+     */
+    public var providerId: String?
+    /**
+     * The model it asks for.
+     */
+    public var modelName: String
+    /**
+     * In use.
+     */
+    public var active: Bool
+    /**
+     * What it accepts.
+     */
+    public var modalities: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Which call resolves it.
+         */routeKey: String, 
+        /**
+         * What it does.
+         */operation: String, 
+        /**
+         * The provider it points at.
+         */providerId: String?, 
+        /**
+         * The model it asks for.
+         */modelName: String, 
+        /**
+         * In use.
+         */active: Bool, 
+        /**
+         * What it accepts.
+         */modalities: [String]) {
+        self.id = id
+        self.routeKey = routeKey
+        self.operation = operation
+        self.providerId = providerId
+        self.modelName = modelName
+        self.active = active
+        self.modalities = modalities
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrModelRoute: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrModelRoute: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrModelRoute {
+        return
+            try HrModelRoute(
+                id: FfiConverterString.read(from: &buf), 
+                routeKey: FfiConverterString.read(from: &buf), 
+                operation: FfiConverterString.read(from: &buf), 
+                providerId: FfiConverterOptionString.read(from: &buf), 
+                modelName: FfiConverterString.read(from: &buf), 
+                active: FfiConverterBool.read(from: &buf), 
+                modalities: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrModelRoute, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.routeKey, into: &buf)
+        FfiConverterString.write(value.operation, into: &buf)
+        FfiConverterOptionString.write(value.providerId, into: &buf)
+        FfiConverterString.write(value.modelName, into: &buf)
+        FfiConverterBool.write(value.active, into: &buf)
+        FfiConverterSequenceString.write(value.modalities, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrModelRoute_lift(_ buf: RustBuffer) throws -> HrModelRoute {
+    return try FfiConverterTypeHrModelRoute.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrModelRoute_lower(_ value: HrModelRoute) -> RustBuffer {
+    return FfiConverterTypeHrModelRoute.lower(value)
 }
 
 
@@ -31545,6 +31893,56 @@ fileprivate struct FfiConverterSequenceTypeHrMilestone: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrModelProvider: FfiConverterRustBuffer {
+    typealias SwiftType = [HrModelProvider]
+
+    public static func write(_ value: [HrModelProvider], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrModelProvider.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrModelProvider] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrModelProvider]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrModelProvider.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrModelRoute: FfiConverterRustBuffer {
+    typealias SwiftType = [HrModelRoute]
+
+    public static func write(_ value: [HrModelRoute], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrModelRoute.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrModelRoute] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrModelRoute]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrModelRoute.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrMonthPoint: FfiConverterRustBuffer {
     typealias SwiftType = [HrMonthPoint]
 
@@ -33805,6 +34203,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document() != 38222) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_assign_model_route() != 35414) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout() != 40904) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -33886,6 +34287,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite() != 54412) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff() != 18238) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -33899,6 +34303,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts() != 4459) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_providers() != 17424) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_model_routes() != 62016) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() != 60426) {
@@ -33917,6 +34327,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() != 43990) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_register_model_provider() != 3041) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member() != 58134) {
@@ -33962,6 +34375,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() != 65500) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_model_provider_active() != 62290) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token() != 4911) {

@@ -1469,6 +1469,8 @@ mod tests {
         refuse_link: Option<String>,
         /// Merged into the Advisor's next responses (its proposed actions).
         advisor_extra: Option<Value>,
+        /// The signed-in person is Dutiva staff (`is_admin_user`).
+        staff: bool,
     }
 
     #[derive(Clone, Default)]
@@ -1531,6 +1533,7 @@ mod tests {
             let mut s = self.0.lock().unwrap();
             match name {
                 "claim_org_invitations" => Ok(json!(0)),
+                "is_admin_user" => Ok(json!(s.staff)),
                 "org_member_directory" => Ok(json!([
                     {"member_id": "11111111-1111-4111-8111-111111111111", "user_id": USER,
                      "email": "owner@example.ca", "role": s.role, "status": "active"},
@@ -1595,6 +1598,16 @@ mod tests {
                         .into_iter()
                         .collect(),
                 ));
+            }
+            if table == "ai_model_providers" || table == "ai_model_routes" {
+                let rows = s
+                    .tables
+                    .get(table)
+                    .map_or_else(Vec::new, |r| r.values().cloned().collect::<Vec<_>>());
+                return Ok(Value::Array(match path.split("&id=eq.").nth(1) {
+                    Some(id) => rows.into_iter().filter(|r| r["id"] == id).collect(),
+                    None => rows,
+                }));
             }
             if table == "organization_invitations" {
                 return Ok(Value::Array(
@@ -2370,6 +2383,92 @@ mod tests {
                 {"order": 2, "name": "Grace Hopper", "email": "grace@example.ca", "status": status}
             ]
         })
+    }
+
+    #[test]
+    fn only_staff_change_where_the_advisor_runs() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let route = "44444444-4444-4444-8444-444444444444";
+        fake.0.lock().unwrap().tables.insert(
+            "ai_model_routes".into(),
+            BTreeMap::from([(
+                route.to_owned(),
+                json!({"id": route, "route_key": "advisor_chat", "operation": "chat",
+                       "model_name": "gpt-4.1-mini", "priority": 1, "status": "active",
+                       "provider_id": null, "config": {"timeout_ms": 30000}}),
+            )]),
+        );
+        let refused = |r: Result<()>| match r {
+            Err(CoreError::InvalidHr(c)) => c,
+            other => panic!("{other:?}"),
+        };
+        // An owner of an organization is not staff: nothing to see or change.
+        assert!(!core.hr_is_staff().unwrap());
+        assert!(
+            matches!(core.hr_model_routes(), Err(CoreError::InvalidHr(c)) if c == "not_allowed")
+        );
+        assert_eq!(
+            refused(core.hr_set_model_provider_active(route, false)),
+            "not_allowed"
+        );
+
+        fake.0.lock().unwrap().staff = true;
+        let accepts = vec!["image".to_owned()];
+        assert!(matches!(
+            core.hr_register_model_provider("Office", "http://10.0.0.4:11434/v1", None, &accepts),
+            Err(CoreError::InvalidHr(c)) if c == "bad_address"
+        ));
+        let id = core
+            .hr_register_model_provider(
+                " Office Ollama ",
+                "https://llm.maple.ca/v1/",
+                Some("LOCAL_LLM_KEY"),
+                &accepts,
+            )
+            .unwrap();
+        let providers = core.hr_model_providers().unwrap();
+        assert_eq!(providers.len(), 1);
+        let p = &providers[0];
+        assert_eq!(
+            (
+                p.id.as_str(),
+                p.name.as_str(),
+                p.base_url.as_deref(),
+                p.secret_name.as_deref()
+            ),
+            (
+                id.as_str(),
+                "Office Ollama",
+                Some("https://llm.maple.ca/v1"),
+                Some("LOCAL_LLM_KEY")
+            )
+        );
+        assert_eq!(p.modalities, ["text", "image"]);
+
+        // Pointing the Advisor at it keeps the route's time limit.
+        core.hr_assign_model_route(route, &id, " llama3.1:8b ", &[])
+            .unwrap();
+        let r = &core.hr_model_routes().unwrap()[0];
+        assert_eq!(
+            (
+                r.provider_id.as_deref(),
+                r.model_name.as_str(),
+                r.modalities.clone()
+            ),
+            (Some(id.as_str()), "llama3.1:8b", vec!["text".to_owned()])
+        );
+        assert_eq!(
+            fake.0.lock().unwrap().tables["ai_model_routes"][route]["config"]["timeout_ms"],
+            json!(30000)
+        );
+        assert_eq!(
+            refused(core.hr_assign_model_route(route, &Uuid::new_v4().to_string(), "x", &[])),
+            "not_found"
+        );
+        core.hr_set_model_provider_active(&id, false).unwrap();
+        assert!(!core.hr_model_providers().unwrap()[0].active);
     }
 
     #[test]

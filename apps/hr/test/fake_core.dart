@@ -473,6 +473,98 @@ class FakeCore implements CorePort {
     );
   }
 
+  // Where Dutiva's Advisor runs: staff only, as the core asks the server.
+  bool staff = false;
+  final providers = <HrModelProvider>[];
+  final routes = <HrModelRoute>[
+    const HrModelRoute(
+      id: 'route-1',
+      routeKey: 'advisor_chat',
+      operation: 'chat',
+      modelName: 'gpt-4.1-mini',
+      active: true,
+      modalities: ['text'],
+    ),
+  ];
+
+  void _staffOnly() {
+    if (!staff) throw const Failure(kind: FailureKind.invalidHr, code: 'not_allowed');
+  }
+
+  @override
+  Future<bool> isStaff() async => staff;
+
+  @override
+  Future<List<HrModelProvider>> modelProviders() async {
+    _staffOnly();
+    return List.of(providers);
+  }
+
+  @override
+  Future<List<HrModelRoute>> modelRoutes() async {
+    _staffOnly();
+    return List.of(routes);
+  }
+
+  @override
+  Future<String> registerModelProvider(
+    String name,
+    String baseUrl,
+    String? secret,
+    List<String> accepts,
+  ) async {
+    _staffOnly();
+    if (name.trim().isEmpty) throw const Failure(kind: FailureKind.invalidHr, code: 'blank_name');
+    if (!baseUrl.startsWith('https://')) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'bad_address');
+    }
+    final id = 'provider-${providers.length + 1}';
+    providers.add(
+      HrModelProvider(
+        id: id,
+        name: name.trim(),
+        kind: 'local',
+        baseUrl: baseUrl,
+        secretName: secret,
+        active: true,
+        modalities: ['text', ...accepts],
+      ),
+    );
+    asked.add('register $name $baseUrl ${secret ?? '-'} ${accepts.join(',')}');
+    return id;
+  }
+
+  @override
+  Future<void> assignModelRoute(
+    String routeId,
+    String providerId,
+    String model,
+    List<String> accepts,
+  ) async {
+    _staffOnly();
+    if (model.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_model');
+    }
+    final i = routes.indexWhere((r) => r.id == routeId);
+    final r = routes[i];
+    routes[i] = HrModelRoute(
+      id: r.id,
+      routeKey: r.routeKey,
+      operation: r.operation,
+      providerId: providerId,
+      modelName: model.trim(),
+      active: true,
+      modalities: ['text', ...accepts.where((a) => a != 'text')],
+    );
+    asked.add('route $routeId $providerId ${model.trim()}');
+  }
+
+  @override
+  Future<void> setModelProviderActive(String providerId, bool active) async {
+    _staffOnly();
+    asked.add('provider $providerId $active');
+  }
+
   // Files attached to the next message, and the core's refusal for the
   // next one attached.
   final files = <HrAttachment>[];

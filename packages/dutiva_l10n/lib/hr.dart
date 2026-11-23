@@ -19,6 +19,7 @@ part 'src/hr/stats.dart';
 part 'src/hr/hiring.dart';
 part 'src/hr/signing.dart';
 part 'src/hr/actions.dart';
+part 'src/hr/models.dart';
 part 'src/hr/common.dart';
 part 'src/hr/estimates.dart';
 part 'src/hr/fields.dart';

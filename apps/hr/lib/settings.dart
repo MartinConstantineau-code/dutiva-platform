@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'care.dart';
 import 'core_port.dart';
+import 'models.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
@@ -128,6 +129,8 @@ class SettingsLinks extends StatelessWidget {
           LucideIcons.lifeBuoy,
           () => HelpScreen(workspace: workspace),
         ),
+        // Dutiva staff only, once the server says so.
+        ModelsLink(workspace: workspace),
         if (workspace.writes) ...[
           link(
             'open-team',

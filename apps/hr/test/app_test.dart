@@ -569,6 +569,64 @@ void main() {
     });
   });
 
+  group('where the Advisor runs (Dutiva staff)', () {
+    Future<void> openModels(WidgetTester tester) async {
+      await openTab(tester, HrCommon.allAreas);
+      await reach(tester, find.byKey(const ValueKey('open-models')));
+      await press(tester, 'open-models');
+    }
+
+    testWidgets('an owner who is not staff never sees it', (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, HrCommon.allAreas);
+      await reach(tester, find.byKey(const ValueKey('open-export')));
+      expect(find.byKey(const ValueKey('open-models')), findsNothing);
+    });
+
+    testWidgets('staff register a provider and point the Advisor at it', (tester) async {
+      final core = FakeCore(signedIn: 'staff@dutiva.ca', organization: 'Maple Bakery')
+        ..staff = true;
+      await pumpApp(tester, core: core);
+      await openModels(tester);
+      await reach(tester, find.text(HrModels.providersEmpty.en));
+      await type(tester, 'provider-name', 'Office Ollama');
+      await type(tester, 'provider-url', 'http://10.0.0.4:11434/v1');
+      await press(tester, 'provider-register');
+      expect(find.text(HrModels.badAddress.en), findsOneWidget);
+      await type(tester, 'provider-url', 'https://llm.maple.ca/v1');
+      await press(tester, 'new-image');
+      await press(tester, 'provider-register');
+      expect(core.asked, contains('register Office Ollama https://llm.maple.ca/v1 - image'));
+      expect(find.byKey(const ValueKey('provider-Office Ollama')), findsOneWidget);
+      // The route, above: the provider, a model, then applied.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('route-provider-advisor_chat')),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('route-provider-advisor_chat')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Office Ollama').last);
+      await tester.pumpAndSettle();
+      await type(tester, 'route-model-advisor_chat', 'llama3.1:8b');
+      await press(tester, 'route-apply-advisor_chat');
+      expect(core.asked, contains('route route-1 provider-1 llama3.1:8b'));
+      expect(find.text(HrModels.saved.en), findsOneWidget);
+    });
+
+    testWidgets('in French, on a laptop, dark', (tester) async {
+      final core = FakeCore(signedIn: 'staff@dutiva.ca', organization: 'Maple Bakery')
+        ..staff = true;
+      await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
+      await openTab(tester, HrCommon.allAreas, french: true);
+      await reach(tester, find.byKey(const ValueKey('open-models')));
+      await press(tester, 'open-models');
+      expect(find.text(HrModels.staffNote.fr), findsOneWidget);
+      expect(find.text(HrModels.routes.fr), findsOneWidget);
+    });
+  });
+
   group('the Advisor', () {
     tearDown(() => advisorFilePicker = pickAdvisorFiles);
 

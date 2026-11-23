@@ -563,6 +563,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrMilestone dco_decode_hr_milestone(dynamic raw);
 
   @protected
+  HrModelProvider dco_decode_hr_model_provider(dynamic raw);
+
+  @protected
+  HrModelRoute dco_decode_hr_model_route(dynamic raw);
+
+  @protected
   HrMonthPoint dco_decode_hr_month_point(dynamic raw);
 
   @protected
@@ -885,6 +891,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrMilestone> dco_decode_list_hr_milestone(dynamic raw);
+
+  @protected
+  List<HrModelProvider> dco_decode_list_hr_model_provider(dynamic raw);
+
+  @protected
+  List<HrModelRoute> dco_decode_list_hr_model_route(dynamic raw);
 
   @protected
   List<HrMonthPoint> dco_decode_list_hr_month_point(dynamic raw);
@@ -1924,6 +1936,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrMilestone sse_decode_hr_milestone(SseDeserializer deserializer);
 
   @protected
+  HrModelProvider sse_decode_hr_model_provider(SseDeserializer deserializer);
+
+  @protected
+  HrModelRoute sse_decode_hr_model_route(SseDeserializer deserializer);
+
+  @protected
   HrMonthPoint sse_decode_hr_month_point(SseDeserializer deserializer);
 
   @protected
@@ -2246,6 +2264,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrMilestone> sse_decode_list_hr_milestone(SseDeserializer deserializer);
+
+  @protected
+  List<HrModelProvider> sse_decode_list_hr_model_provider(SseDeserializer deserializer);
+
+  @protected
+  List<HrModelRoute> sse_decode_list_hr_model_route(SseDeserializer deserializer);
 
   @protected
   List<HrMonthPoint> sse_decode_list_hr_month_point(SseDeserializer deserializer);
@@ -3302,6 +3326,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_milestone(HrMilestone self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_model_provider(HrModelProvider self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_model_route(HrModelRoute self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_month_point(HrMonthPoint self, SseSerializer serializer);
 
   @protected
@@ -3627,6 +3657,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_milestone(List<HrMilestone> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_model_provider(List<HrModelProvider> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_model_route(List<HrModelRoute> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_month_point(List<HrMonthPoint> self, SseSerializer serializer);

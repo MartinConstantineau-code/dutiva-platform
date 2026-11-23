@@ -69,6 +69,8 @@ pub mod hr_flows;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_hiring;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_models;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_more;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_settings;

@@ -44,6 +44,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrActionItem,
         HrActionOutcome,
         HrAttachment,
+        HrModelProvider,
+        HrModelRoute,
         HrProposedAction,
         HrSigningPackage,
         HrStoredExport,
@@ -168,6 +170,24 @@ abstract interface class CorePort {
   Future<void> setAdvisorOwnModel(String url, String model, String? key);
   Future<void> clearAdvisorOwnModel();
   Future<List<String>> advisorOwnProbe(String url, String? key);
+
+  /// Dutiva staff, who manage where the Advisor runs (online).
+  Future<bool> isStaff();
+  Future<List<HrModelProvider>> modelProviders();
+  Future<List<HrModelRoute>> modelRoutes();
+  Future<String> registerModelProvider(
+    String name,
+    String baseUrl,
+    String? secret,
+    List<String> accepts,
+  );
+  Future<void> assignModelRoute(
+    String routeId,
+    String providerId,
+    String model,
+    List<String> accepts,
+  );
+  Future<void> setModelProviderActive(String providerId, bool active);
   Future<List<HrAdvisorThread>> advisorThreads();
   Future<List<HrAdvisorMessage>> advisorMessages(String threadId);
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang);
@@ -374,6 +394,35 @@ class BridgeCore implements CorePort {
   @override
   Future<List<String>> advisorOwnProbe(String url, String? key) =>
       _core.hrAdvisorOwnProbe(url: url, key: key);
+  @override
+  Future<bool> isStaff() => _core.hrIsStaff();
+  @override
+  Future<List<HrModelProvider>> modelProviders() => _core.hrModelProviders();
+  @override
+  Future<List<HrModelRoute>> modelRoutes() => _core.hrModelRoutes();
+  @override
+  Future<String> registerModelProvider(
+    String name,
+    String baseUrl,
+    String? secret,
+    List<String> accepts,
+  ) =>
+      _core.hrRegisterModelProvider(name: name, baseUrl: baseUrl, secret: secret, accepts: accepts);
+  @override
+  Future<void> assignModelRoute(
+    String routeId,
+    String providerId,
+    String model,
+    List<String> accepts,
+  ) => _core.hrAssignModelRoute(
+    routeId: routeId,
+    providerId: providerId,
+    model: model,
+    accepts: accepts,
+  );
+  @override
+  Future<void> setModelProviderActive(String providerId, bool active) =>
+      _core.hrSetModelProviderActive(providerId: providerId, active: active);
   @override
   Future<List<HrAdvisorThread>> advisorThreads() => _core.hrAdvisorThreads();
   @override
