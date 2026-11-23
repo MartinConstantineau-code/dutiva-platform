@@ -13,6 +13,15 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
         Failure,
         HrAdvisorMessage,
+        HrAgedCase,
+        HrAnalytics,
+        HrAttention,
+        HrCount,
+        HrExpiries,
+        HrExpiry,
+        HrLeaveNow,
+        HrMilestone,
+        HrMonthPoint,
         HrAdvisorReply,
         HrAdvisorThread,
         HrAdvisorTurn,
@@ -195,6 +204,9 @@ abstract interface class CorePort {
   Future<String> export();
   Future<HrTicket> supportRequest(String category, String subject, String details, String lang);
   Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang);
+
+  /// Every analytics figure as of [day] (`YYYY-MM-DD`), offline.
+  Future<HrAnalytics> analytics(String day);
   Future<void> confirmMemory(String id);
   Future<void> correctMemory(String id, String words);
   Future<void> forgetMemory(String id);
@@ -411,6 +423,9 @@ class BridgeCore implements CorePort {
         description: details,
         lang: lang,
       );
+  @override
+  Future<HrAnalytics> analytics(String day) => _core.hrAnalytics(today: day);
+
   @override
   Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang) =>
       _core.hrMemoryFacts(scope: scope, entityId: entityId, lang: lang);

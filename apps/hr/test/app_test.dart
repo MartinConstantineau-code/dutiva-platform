@@ -4,7 +4,16 @@ import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/core_port.dart'
     show
+        HrAgedCase,
+        HrAnalytics,
+        HrAttention,
+        HrCount,
+        HrExpiries,
+        HrExpiry,
         HrFieldValue,
+        HrLeaveNow,
+        HrMilestone,
+        HrMonthPoint,
         HrLawUpdate,
         HrMemoryFact,
         HrNotification,
@@ -52,6 +61,14 @@ Future<FakeCore> pumpApp(
 
 String en(Msg m) => m.en;
 String fr(Msg m) => m.fr;
+
+Future<void> openAnalytics(WidgetTester tester, {bool french = false}) async {
+  await openTab(tester, HrCommon.allAreas, french: french);
+  final link = find.text(french ? HrCommon.analytics.fr : HrCommon.analytics.en);
+  await reach(tester, link);
+  await tester.tap(link);
+  await tester.pumpAndSettle();
+}
 
 Future<void> openTab(WidgetTester tester, Msg tab, {bool french = false}) async {
   await tester.tap(find.text(french ? tab.fr : tab.en).last);
@@ -783,6 +800,140 @@ void main() {
     });
   });
 
+  group('analytics', () {
+    HrAnalytics figures() => noFigures(
+      score: 78,
+      scoreDelta: 6,
+      scoreHistory: const [
+        HrMonthPoint(month: '2026-10-01', value: 72),
+        HrMonthPoint(month: '2026-11-01', value: 78),
+      ],
+      attention: const [
+        HrAttention(
+          kind: 'task',
+          id: 't1',
+          title: 'File the ROE',
+          jurisdiction: 'ON',
+          due: '2026-11-20',
+          days: -2,
+          status: 'overdue',
+        ),
+        HrAttention(
+          kind: 'document',
+          id: 'e1',
+          title: 'Work permit',
+          personId: 'p1',
+          personName: 'Ada',
+          due: '2026-11-25',
+          days: 3,
+          status: 'due_soon',
+        ),
+      ],
+      attentionTotal: 7,
+      active: 3,
+      headcount: const [
+        HrCount(key: 'ON', value: 2),
+        HrCount(key: 'QC', value: 1),
+      ],
+      headcountHistory: const [
+        HrMonthPoint(month: '2026-10-01', value: 4),
+        HrMonthPoint(month: '2026-11-01', value: 3),
+      ],
+      openCases: const [
+        HrAgedCase(id: 'c1', title: 'Late again', days: 30),
+        HrAgedCase(id: 'c2', title: 'Desk', days: 1),
+      ],
+      caseAverageDays: 16,
+      certifications: const HrExpiries(
+        hasRecords: true,
+        expired: 1,
+        within30: 0,
+        within60: 0,
+        within90: 0,
+        rows: [
+          HrExpiry(
+            id: 'x1',
+            name: 'First aid',
+            personName: 'Ada',
+            expiry: '2026-10-01',
+            expired: true,
+          ),
+        ],
+      ),
+      hasProbationDates: true,
+      milestones: const [
+        HrMilestone(
+          personId: 'p2',
+          name: 'Grace',
+          jurisdiction: 'QC',
+          ends: '2026-12-01',
+          daysLeft: 9,
+          reviewTask: false,
+        ),
+      ],
+      onLeave: const [
+        HrLeaveNow(
+          id: 'l1',
+          personId: 'p3',
+          name: 'Linus',
+          leaveType: 'Parental',
+          protected: true,
+          returns: '2026-12-01',
+          imminent: true,
+        ),
+      ],
+      turnoverTenths: 125,
+      turnoverDeltaTenths: -20,
+    );
+
+    for (final (size, french, theme) in [
+      (phone, false, ThemeMode.light),
+      (laptop, true, ThemeMode.dark),
+    ]) {
+      testWidgets('every card reads its figure (${french ? 'fr' : 'en'}, ${size.width})', (
+        tester,
+      ) async {
+        final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery')
+          ..figures = figures();
+        await pumpApp(tester, core: core, size: size, french: french, theme: theme);
+        await openAnalytics(tester, french: french);
+        String tx(Msg x) => french ? x.fr : x.en;
+        String figure(String key) => tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+        expect(figure('stat-score'), '78');
+        expect(find.text(tx(HrStats.overdue)), findsOneWidget);
+        expect(find.text(french ? 'Échéance dans 3 jours' : 'Due in 3 days'), findsOneWidget);
+        expect(find.text(french ? 'Et 5 de plus.' : 'And 5 more.'), findsOneWidget);
+        await reach(tester, find.byKey(const ValueKey('stat-active')));
+        expect(find.text(french ? '3 employés au total' : '3 employees total'), findsOneWidget);
+        await reach(tester, find.byKey(const ValueKey('stat-case-average')));
+        expect(figure('stat-case-average'), '16');
+        await reach(tester, find.text('Grace'));
+        expect(find.text(french ? '9 jours restants' : '9 days left'), findsOneWidget);
+        await reach(tester, find.byKey(const ValueKey('stat-turnover')));
+        expect(figure('stat-turnover'), formatPct('12.5', french: french));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('an overdue task opens the tasks', (tester) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery')
+        ..figures = figures();
+      await pumpApp(tester, core: core);
+      await openAnalytics(tester);
+      await tester.tap(find.byKey(const ValueKey('attention-t1')));
+      await tester.pumpAndSettle();
+      expect(find.text(HrCompliance.tasksTitle.en), findsOneWidget);
+    });
+
+    testWidgets('a role without analytics is told so', (tester) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery')
+        ..analyticsRefused = true;
+      await pumpApp(tester, core: core);
+      await openAnalytics(tester);
+      expect(find.text(HrStats.notAllowed.en), findsOneWidget);
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);
@@ -843,14 +994,13 @@ void main() {
   });
 
   group('all areas', () {
-    testWidgets('an area not in the app yet says where it is', (tester) async {
-      await pumpApp(tester);
-      await openTab(tester, HrCommon.allAreas);
-      final analytics = find.text(HrCommon.analytics.en);
-      await reach(tester, analytics);
-      await tester.tap(analytics);
-      await tester.pumpAndSettle();
-      expect(find.text(HrCommon.notHereYet.en), findsOneWidget);
+    testWidgets('an empty workspace says analytics has nothing yet; back keeps the bar', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      await openAnalytics(tester);
+      expect(find.text(HrStats.emptyTitle.en), findsOneWidget);
+      expect(core.asked.where((a) => a.startsWith('analytics ')), isNotEmpty);
       // Back returns within the tab; the bar stays.
       await tester.pageBack();
       await tester.pumpAndSettle();

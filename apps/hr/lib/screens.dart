@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'analytics.dart';
 import 'app.dart';
 import 'compliance.dart';
 import 'documents.dart';
@@ -269,7 +270,7 @@ class AreasScreen extends StatelessWidget {
     (HrCommon.groupWhole, [HrCommon.analytics]),
   ];
 
-  /// The area's screen where the app draws it; else where it is today.
+  /// The area's screen; every area in [groups] has one.
   Widget _page(Msg area) => switch (area) {
     HrCompliance.tasks => TasksScreen(workspace: workspace),
     HrCompliance.notifications => NotificationsScreen(workspace: workspace),
@@ -282,7 +283,8 @@ class AreasScreen extends StatelessWidget {
     HrCommon.wellbeing => RecordsScreen(workspace: workspace, kind: 'wellbeing'),
     HrCommon.messages => RecordsScreen(workspace: workspace, kind: 'communication'),
     HrCommon.compensation => RecordsScreen(workspace: workspace, kind: 'compensation'),
-    _ => AreaScreen(area: area),
+    HrCommon.analytics => AnalyticsScreen(workspace: workspace),
+    _ => throw ArgumentError.value(area.en, 'area', 'no screen'),
   };
 
   @override
@@ -408,23 +410,4 @@ class AreasScreen extends StatelessWidget {
       ],
     );
   }
-}
-
-/// An area the app does not draw yet: its name, and where it is today.
-class AreaScreen extends StatelessWidget {
-  const AreaScreen({super.key, required this.area});
-  final Msg area;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t(area))),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          HrCard(children: [Quiet(context.t(HrCommon.notHereYet))]),
-        ],
-      ),
-    ),
-  );
 }

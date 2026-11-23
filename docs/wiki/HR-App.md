@@ -106,8 +106,14 @@ statutory estimates.
   s. 22(1)). Québec and Federal show their statute's name and a hedge,
   never a figure. Every result carries "Estimate — verify", and the
   page carries the standing disclaimer.
-- **All areas**: the prototype's areas, grouped as it groups them. Those
-  not in the app yet say so plainly ("Dutiva HR on the web has it").
+- **All areas**: the prototype's areas, grouped as it groups them; each
+  opens its screen.
+- **Analytics**: the web's HR cards, every figure the core's
+  (`hr_analytics`): the score and its six months, needs attention, headcount
+  by jurisdiction, open cases by age, certifications and document expiries
+  in their buckets, probations ending, who is on leave, headcount and
+  turnover. One column on a phone, two on a wide window; a bar's figure is
+  also written out. Each row opens its record.
   Below them, the organization (switching between the member's
   organizations, Sync now, Sign out, which erases the device's copy),
   the language and theme, and the crisis line: 988, in fixed words, with
@@ -138,22 +144,23 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/flows.dart` | `WorkflowsScreen`, `FlowRunScreen` (a run, step by step, and its ending), `KnowledgeScreen` and `GuideScreen`. |
 | `lib/more_records.dart` | `RecordsScreen` and `RecordForm` (any schema-driven kind, labels from `HrFields`), `HiringScreen`, and `PersonRecords` (the links on a person's page). |
 | `lib/settings.dart` | `SettingsLinks`, `OrganizationScreen`, `TeamScreen` (with the invite and member sheets) and `BillingScreen`. |
+| `lib/analytics.dart` | `AnalyticsScreen`: the cards over `hr_analytics`, for the device's local day. |
 | `lib/care.dart` | `ExportScreen` (the core's one JSON file through the share sheet, a download in the browser), `HelpScreen` (a request to Dutiva, its reference back; online only) and `MemoryScreen` (what the Advisor keeps, for the organization or one person: confirm an inferred fact, correct, forget; a fact under legal hold stays). |
 | `lib/compliance.dart` | Tasks (`TasksScreen`, `TaskForm`), policies (`PoliciesScreen`, `PolicyForm`), compliance (`ComplianceScreen`, `ScoreCard`, `FindingForm`, `ObligationForm`) and `NotificationsScreen`; `overdueTasks` and `tasksDueThisWeek` for Home. |
 | `lib/records.dart` | People (`PeopleScreen`, `PersonForm`) and cases (`CasesScreen`, `CaseForm`, `CaseScreen` with its notes); `SyncLine`, `DateField`, `ChoiceField`. |
 | `lib/shell.dart` | The five destinations, a bar or a rail, each tab with its own stack. |
-| `lib/screens.dart` | `HrPage`, `HrCard`, `Quiet`, `SyncNotice`, Home, the Advisor page, All areas and an area not in the app yet. |
+| `lib/screens.dart` | `HrPage`, `HrCard`, `Quiet`, `SyncNotice`, Home, the Advisor page and All areas. |
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 45 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 49 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
 `package:dutiva_l10n/hr.dart`: `HrCommon` (the shell, the areas, the
 notices), `HrEstimates`, `HrAccess` (sign-in, the door, sync and the
 core's rules), `HrRecords` (people and cases), `HrCompliance` (tasks,
-policies, compliance, notifications), `HrAdvisor`, `HrDocuments`, `HrFlows`, `HrFields` (the schema-driven records' labels, keyed by kind and field), `HrSettings` and `HrCare`. The disclaimer, the estimate's hedge, the
+policies, compliance, notifications), `HrAdvisor`, `HrDocuments`, `HrFlows`, `HrFields` (the schema-driven records' labels, keyed by kind and field), `HrSettings`, `HrCare` and `HrStats` (analytics). The disclaimer, the estimate's hedge, the
 statute names and several area names are ported with the HR web app's
 authored French; the rest is `[FR self-authored]`, and all of it is on
 the French review list (`tool/fr_review.dart`).
@@ -164,7 +171,7 @@ Everything else in ADR-0020, decision 1, in its build order: the
 server's proposed actions (confirm, then the server runs them);
 attachments; DOCX and PDF export of a document, and the public
 `/sign/<token>` page for signers (in the web build); hiring's evidence
-screening and work samples; analytics; the organization's AI model routes (a platform admin's, in the web); the
+screening and work samples; the organization's AI model routes (a platform admin's, in the web); the
 organization's own deletion (no server path yet: a privacy request through Help meanwhile); a manager picker; the device lock;
 language and theme kept between visits; the shared sensory and access
 settings; seen on a device and the web build served.

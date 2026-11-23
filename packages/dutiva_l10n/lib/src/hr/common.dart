@@ -40,13 +40,6 @@ abstract final class HrCommon {
   static const analytics = Msg('Analytics', 'Analytique');
   static const settings = Msg('Settings', 'Paramètres');
 
-  // An area the app does not draw yet: said plainly, never a promise
-  // [FR self-authored].
-  static const notHereYet = Msg(
-    'This area is not in the app yet. Dutiva HR on the web has it.',
-    'Cette section n’est pas encore dans l’app. Dutiva RH sur le Web l’offre.',
-  );
-
   // Home, on a workspace that starts empty on purpose (no demo in any
   // app, in any build: ADR-0019, decision 5) [FR self-authored].
   static const homeTitle = Msg('Today, in one calm page.', 'Aujourd’hui, en une page calme.');

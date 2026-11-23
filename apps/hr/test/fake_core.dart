@@ -1002,6 +1002,18 @@ class FakeCore implements CorePort {
   // Export, help and memory; the rules are tested in Rust.
   final facts = <HrMemoryFact>[];
 
+  // Analytics: the figures are the core's, tested in Rust; the fake hands
+  // back what a test sets.
+  HrAnalytics figures = noFigures();
+  bool analyticsRefused = false;
+
+  @override
+  Future<HrAnalytics> analytics(String day) async {
+    if (analyticsRefused) throw const Failure(kind: FailureKind.invalidHr, code: 'not_allowed');
+    asked.add('analytics $day');
+    return figures;
+  }
+
   @override
   Future<String> export() async => '{"format":"dutiva-hr-export@1","organization":"$organization"}';
 
@@ -1109,3 +1121,52 @@ class FakeCore implements CorePort {
     pendingSync: false,
   );
 }
+
+const _noExpiries = HrExpiries(
+  hasRecords: false,
+  expired: 0,
+  within30: 0,
+  within60: 0,
+  within90: 0,
+  rows: [],
+);
+
+/// A workspace with nothing in it yet.
+HrAnalytics noFigures({
+  int? score,
+  int? scoreDelta,
+  List<HrMonthPoint> scoreHistory = const [],
+  List<HrAttention> attention = const [],
+  int attentionTotal = 0,
+  int active = 0,
+  List<HrCount> headcount = const [],
+  List<HrMonthPoint> headcountHistory = const [],
+  List<HrAgedCase> openCases = const [],
+  int caseAverageDays = 0,
+  HrExpiries certifications = _noExpiries,
+  HrExpiries documents = _noExpiries,
+  bool hasProbationDates = false,
+  List<HrMilestone> milestones = const [],
+  List<HrLeaveNow> onLeave = const [],
+  int? turnoverTenths,
+  int? turnoverDeltaTenths,
+}) => HrAnalytics(
+  score: score,
+  capped: false,
+  scoreHistory: scoreHistory,
+  scoreDelta: scoreDelta,
+  attention: attention,
+  attentionTotal: attentionTotal,
+  active: active,
+  headcount: headcount,
+  headcountHistory: headcountHistory,
+  openCases: openCases,
+  caseAverageDays: caseAverageDays,
+  certifications: certifications,
+  documents: documents,
+  hasProbationDates: hasProbationDates,
+  milestones: milestones,
+  onLeave: onLeave,
+  turnoverTenths: turnoverTenths,
+  turnoverDeltaTenths: turnoverDeltaTenths,
+);

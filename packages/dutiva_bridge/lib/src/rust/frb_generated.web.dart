@@ -209,6 +209,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrTerminationPay dco_decode_box_autoadd_hr_termination_pay(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_i_32(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -407,7 +410,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAdvisorTurn dco_decode_hr_advisor_turn(dynamic raw);
 
   @protected
+  HrAgedCase dco_decode_hr_aged_case(dynamic raw);
+
+  @protected
+  HrAnalytics dco_decode_hr_analytics(dynamic raw);
+
+  @protected
   HrAnswer dco_decode_hr_answer(dynamic raw);
+
+  @protected
+  HrAttention dco_decode_hr_attention(dynamic raw);
 
   @protected
   HrCase dco_decode_hr_case(dynamic raw);
@@ -417,6 +429,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrChatLine dco_decode_hr_chat_line(dynamic raw);
+
+  @protected
+  HrCount dco_decode_hr_count(dynamic raw);
 
   @protected
   HrDocBlock dco_decode_hr_doc_block(dynamic raw);
@@ -435,6 +450,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrDoor dco_decode_hr_door(dynamic raw);
+
+  @protected
+  HrExpiries dco_decode_hr_expiries(dynamic raw);
+
+  @protected
+  HrExpiry dco_decode_hr_expiry(dynamic raw);
 
   @protected
   HrFieldSpec dco_decode_hr_field_spec(dynamic raw);
@@ -491,10 +512,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrLawUpdate dco_decode_hr_law_update(dynamic raw);
 
   @protected
+  HrLeaveNow dco_decode_hr_leave_now(dynamic raw);
+
+  @protected
   HrMembership dco_decode_hr_membership(dynamic raw);
 
   @protected
   HrMemoryFact dco_decode_hr_memory_fact(dynamic raw);
+
+  @protected
+  HrMilestone dco_decode_hr_milestone(dynamic raw);
+
+  @protected
+  HrMonthPoint dco_decode_hr_month_point(dynamic raw);
 
   @protected
   HrNewDocument dco_decode_hr_new_document(dynamic raw);
@@ -695,7 +725,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrAdvisorThread> dco_decode_list_hr_advisor_thread(dynamic raw);
 
   @protected
+  List<HrAgedCase> dco_decode_list_hr_aged_case(dynamic raw);
+
+  @protected
   List<HrAnswer> dco_decode_list_hr_answer(dynamic raw);
+
+  @protected
+  List<HrAttention> dco_decode_list_hr_attention(dynamic raw);
 
   @protected
   List<HrCase> dco_decode_list_hr_case(dynamic raw);
@@ -707,6 +743,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrChatLine> dco_decode_list_hr_chat_line(dynamic raw);
 
   @protected
+  List<HrCount> dco_decode_list_hr_count(dynamic raw);
+
+  @protected
   List<HrDocBlock> dco_decode_list_hr_doc_block(dynamic raw);
 
   @protected
@@ -714,6 +753,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrDocument> dco_decode_list_hr_document(dynamic raw);
+
+  @protected
+  List<HrExpiry> dco_decode_list_hr_expiry(dynamic raw);
 
   @protected
   List<HrFieldSpec> dco_decode_list_hr_field_spec(dynamic raw);
@@ -764,10 +806,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrLawUpdate> dco_decode_list_hr_law_update(dynamic raw);
 
   @protected
+  List<HrLeaveNow> dco_decode_list_hr_leave_now(dynamic raw);
+
+  @protected
   List<HrMembership> dco_decode_list_hr_membership(dynamic raw);
 
   @protected
   List<HrMemoryFact> dco_decode_list_hr_memory_fact(dynamic raw);
+
+  @protected
+  List<HrMilestone> dco_decode_list_hr_milestone(dynamic raw);
+
+  @protected
+  List<HrMonthPoint> dco_decode_list_hr_month_point(dynamic raw);
 
   @protected
   List<HrNotification> dco_decode_list_hr_notification(dynamic raw);
@@ -1056,6 +1107,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTerminationPay? dco_decode_opt_box_autoadd_hr_termination_pay(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -1426,6 +1480,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrTerminationPay sse_decode_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
 
   @protected
+  int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -1624,7 +1681,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAdvisorTurn sse_decode_hr_advisor_turn(SseDeserializer deserializer);
 
   @protected
+  HrAgedCase sse_decode_hr_aged_case(SseDeserializer deserializer);
+
+  @protected
+  HrAnalytics sse_decode_hr_analytics(SseDeserializer deserializer);
+
+  @protected
   HrAnswer sse_decode_hr_answer(SseDeserializer deserializer);
+
+  @protected
+  HrAttention sse_decode_hr_attention(SseDeserializer deserializer);
 
   @protected
   HrCase sse_decode_hr_case(SseDeserializer deserializer);
@@ -1634,6 +1700,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrChatLine sse_decode_hr_chat_line(SseDeserializer deserializer);
+
+  @protected
+  HrCount sse_decode_hr_count(SseDeserializer deserializer);
 
   @protected
   HrDocBlock sse_decode_hr_doc_block(SseDeserializer deserializer);
@@ -1652,6 +1721,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrDoor sse_decode_hr_door(SseDeserializer deserializer);
+
+  @protected
+  HrExpiries sse_decode_hr_expiries(SseDeserializer deserializer);
+
+  @protected
+  HrExpiry sse_decode_hr_expiry(SseDeserializer deserializer);
 
   @protected
   HrFieldSpec sse_decode_hr_field_spec(SseDeserializer deserializer);
@@ -1708,10 +1783,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrLawUpdate sse_decode_hr_law_update(SseDeserializer deserializer);
 
   @protected
+  HrLeaveNow sse_decode_hr_leave_now(SseDeserializer deserializer);
+
+  @protected
   HrMembership sse_decode_hr_membership(SseDeserializer deserializer);
 
   @protected
   HrMemoryFact sse_decode_hr_memory_fact(SseDeserializer deserializer);
+
+  @protected
+  HrMilestone sse_decode_hr_milestone(SseDeserializer deserializer);
+
+  @protected
+  HrMonthPoint sse_decode_hr_month_point(SseDeserializer deserializer);
 
   @protected
   HrNewDocument sse_decode_hr_new_document(SseDeserializer deserializer);
@@ -1912,7 +1996,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrAdvisorThread> sse_decode_list_hr_advisor_thread(SseDeserializer deserializer);
 
   @protected
+  List<HrAgedCase> sse_decode_list_hr_aged_case(SseDeserializer deserializer);
+
+  @protected
   List<HrAnswer> sse_decode_list_hr_answer(SseDeserializer deserializer);
+
+  @protected
+  List<HrAttention> sse_decode_list_hr_attention(SseDeserializer deserializer);
 
   @protected
   List<HrCase> sse_decode_list_hr_case(SseDeserializer deserializer);
@@ -1924,6 +2014,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrChatLine> sse_decode_list_hr_chat_line(SseDeserializer deserializer);
 
   @protected
+  List<HrCount> sse_decode_list_hr_count(SseDeserializer deserializer);
+
+  @protected
   List<HrDocBlock> sse_decode_list_hr_doc_block(SseDeserializer deserializer);
 
   @protected
@@ -1931,6 +2024,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrDocument> sse_decode_list_hr_document(SseDeserializer deserializer);
+
+  @protected
+  List<HrExpiry> sse_decode_list_hr_expiry(SseDeserializer deserializer);
 
   @protected
   List<HrFieldSpec> sse_decode_list_hr_field_spec(SseDeserializer deserializer);
@@ -1981,10 +2077,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrLawUpdate> sse_decode_list_hr_law_update(SseDeserializer deserializer);
 
   @protected
+  List<HrLeaveNow> sse_decode_list_hr_leave_now(SseDeserializer deserializer);
+
+  @protected
   List<HrMembership> sse_decode_list_hr_membership(SseDeserializer deserializer);
 
   @protected
   List<HrMemoryFact> sse_decode_list_hr_memory_fact(SseDeserializer deserializer);
+
+  @protected
+  List<HrMilestone> sse_decode_list_hr_milestone(SseDeserializer deserializer);
+
+  @protected
+  List<HrMonthPoint> sse_decode_list_hr_month_point(SseDeserializer deserializer);
 
   @protected
   List<HrNotification> sse_decode_list_hr_notification(SseDeserializer deserializer);
@@ -2273,6 +2378,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTerminationPay? sse_decode_opt_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -2660,6 +2768,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
@@ -2858,7 +2969,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_advisor_turn(HrAdvisorTurn self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_aged_case(HrAgedCase self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_analytics(HrAnalytics self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_answer(HrAnswer self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_attention(HrAttention self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_case(HrCase self, SseSerializer serializer);
@@ -2868,6 +2988,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_chat_line(HrChatLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_count(HrCount self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_doc_block(HrDocBlock self, SseSerializer serializer);
@@ -2886,6 +3009,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_door(HrDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_expiries(HrExpiries self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_expiry(HrExpiry self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_field_spec(HrFieldSpec self, SseSerializer serializer);
@@ -2942,10 +3071,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_law_update(HrLawUpdate self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_leave_now(HrLeaveNow self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_membership(HrMembership self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_memory_fact(HrMemoryFact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_milestone(HrMilestone self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_month_point(HrMonthPoint self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_new_document(HrNewDocument self, SseSerializer serializer);
@@ -3149,7 +3287,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_advisor_thread(List<HrAdvisorThread> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_aged_case(List<HrAgedCase> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_answer(List<HrAnswer> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_attention(List<HrAttention> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_case(List<HrCase> self, SseSerializer serializer);
@@ -3161,6 +3305,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_chat_line(List<HrChatLine> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_count(List<HrCount> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_doc_block(List<HrDocBlock> self, SseSerializer serializer);
 
   @protected
@@ -3168,6 +3315,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_document(List<HrDocument> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_expiry(List<HrExpiry> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_field_spec(List<HrFieldSpec> self, SseSerializer serializer);
@@ -3218,10 +3368,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_law_update(List<HrLawUpdate> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_leave_now(List<HrLeaveNow> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_membership(List<HrMembership> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_memory_fact(List<HrMemoryFact> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_milestone(List<HrMilestone> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_month_point(List<HrMonthPoint> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_notification(List<HrNotification> self, SseSerializer serializer);
@@ -3519,6 +3678,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     HrTerminationPay? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(PlatformInt64? self, SseSerializer serializer);

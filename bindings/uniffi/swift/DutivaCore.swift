@@ -1209,6 +1209,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrAdvisorThreads() throws  -> [HrAdvisorThread]
     
     /**
+     * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
+     */
+    func hrAnalytics(today: String) throws  -> HrAnalytics
+    
+    /**
      * Approves a draft.
      */
     func hrApproveDocument(id: String) throws 
@@ -3975,6 +3980,19 @@ open func hrAdvisorThreads()throws  -> [HrAdvisorThread]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
+     */
+open func hrAnalytics(today: String)throws  -> HrAnalytics  {
+    return try  FfiConverterTypeHrAnalytics_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_analytics(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
     )
 })
 }
@@ -12687,6 +12705,314 @@ public func FfiConverterTypeHrAdvisorTurn_lower(_ value: HrAdvisorTurn) -> RustB
 
 
 /**
+ * An open case and its age.
+ */
+public struct HrAgedCase: Equatable, Hashable {
+    /**
+     * The case's id.
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * Whole days open.
+     */
+    public var days: Int32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The case's id.
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * Whole days open.
+         */days: Int32) {
+        self.id = id
+        self.title = title
+        self.days = days
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAgedCase: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAgedCase: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAgedCase {
+        return
+            try HrAgedCase(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                days: FfiConverterInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAgedCase, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterInt32.write(value.days, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAgedCase_lift(_ buf: RustBuffer) throws -> HrAgedCase {
+    return try FfiConverterTypeHrAgedCase.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAgedCase_lower(_ value: HrAgedCase) -> RustBuffer {
+    return FfiConverterTypeHrAgedCase.lower(value)
+}
+
+
+/**
+ * Everything the analytics page shows.
+ */
+public struct HrAnalytics: Equatable, Hashable {
+    /**
+     * The score now.
+     */
+    public var score: UInt32?
+    /**
+     * Held at the ceiling.
+     */
+    public var capped: Bool
+    /**
+     * The score's last six months.
+     */
+    public var scoreHistory: [HrMonthPoint]
+    /**
+     * The change since the window's first month.
+     */
+    public var scoreDelta: Int32?
+    /**
+     * The items shown, at most five.
+     */
+    public var attention: [HrAttention]
+    /**
+     * All items that need attention.
+     */
+    public var attentionTotal: UInt32
+    /**
+     * People active or on leave.
+     */
+    public var active: UInt32
+    /**
+     * By jurisdiction.
+     */
+    public var headcount: [HrCount]
+    /**
+     * The headcount's last six months.
+     */
+    public var headcountHistory: [HrMonthPoint]
+    /**
+     * Open cases, oldest first.
+     */
+    public var openCases: [HrAgedCase]
+    /**
+     * Their average age in days.
+     */
+    public var caseAverageDays: Int32
+    /**
+     * Certifications and training.
+     */
+    public var certifications: HrExpiries
+    /**
+     * Documents.
+     */
+    public var documents: HrExpiries
+    /**
+     * Anyone has a probation end date.
+     */
+    public var hasProbationDates: Bool
+    /**
+     * Probations ending within 30 days.
+     */
+    public var milestones: [HrMilestone]
+    /**
+     * Who is on leave now.
+     */
+    public var onLeave: [HrLeaveNow]
+    /**
+     * Turnover, in tenths of a percent.
+     */
+    public var turnoverTenths: UInt32?
+    /**
+     * Its change since last month, in tenths.
+     */
+    public var turnoverDeltaTenths: Int32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The score now.
+         */score: UInt32?, 
+        /**
+         * Held at the ceiling.
+         */capped: Bool, 
+        /**
+         * The score's last six months.
+         */scoreHistory: [HrMonthPoint], 
+        /**
+         * The change since the window's first month.
+         */scoreDelta: Int32?, 
+        /**
+         * The items shown, at most five.
+         */attention: [HrAttention], 
+        /**
+         * All items that need attention.
+         */attentionTotal: UInt32, 
+        /**
+         * People active or on leave.
+         */active: UInt32, 
+        /**
+         * By jurisdiction.
+         */headcount: [HrCount], 
+        /**
+         * The headcount's last six months.
+         */headcountHistory: [HrMonthPoint], 
+        /**
+         * Open cases, oldest first.
+         */openCases: [HrAgedCase], 
+        /**
+         * Their average age in days.
+         */caseAverageDays: Int32, 
+        /**
+         * Certifications and training.
+         */certifications: HrExpiries, 
+        /**
+         * Documents.
+         */documents: HrExpiries, 
+        /**
+         * Anyone has a probation end date.
+         */hasProbationDates: Bool, 
+        /**
+         * Probations ending within 30 days.
+         */milestones: [HrMilestone], 
+        /**
+         * Who is on leave now.
+         */onLeave: [HrLeaveNow], 
+        /**
+         * Turnover, in tenths of a percent.
+         */turnoverTenths: UInt32?, 
+        /**
+         * Its change since last month, in tenths.
+         */turnoverDeltaTenths: Int32?) {
+        self.score = score
+        self.capped = capped
+        self.scoreHistory = scoreHistory
+        self.scoreDelta = scoreDelta
+        self.attention = attention
+        self.attentionTotal = attentionTotal
+        self.active = active
+        self.headcount = headcount
+        self.headcountHistory = headcountHistory
+        self.openCases = openCases
+        self.caseAverageDays = caseAverageDays
+        self.certifications = certifications
+        self.documents = documents
+        self.hasProbationDates = hasProbationDates
+        self.milestones = milestones
+        self.onLeave = onLeave
+        self.turnoverTenths = turnoverTenths
+        self.turnoverDeltaTenths = turnoverDeltaTenths
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAnalytics: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAnalytics: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAnalytics {
+        return
+            try HrAnalytics(
+                score: FfiConverterOptionUInt32.read(from: &buf), 
+                capped: FfiConverterBool.read(from: &buf), 
+                scoreHistory: FfiConverterSequenceTypeHrMonthPoint.read(from: &buf), 
+                scoreDelta: FfiConverterOptionInt32.read(from: &buf), 
+                attention: FfiConverterSequenceTypeHrAttention.read(from: &buf), 
+                attentionTotal: FfiConverterUInt32.read(from: &buf), 
+                active: FfiConverterUInt32.read(from: &buf), 
+                headcount: FfiConverterSequenceTypeHrCount.read(from: &buf), 
+                headcountHistory: FfiConverterSequenceTypeHrMonthPoint.read(from: &buf), 
+                openCases: FfiConverterSequenceTypeHrAgedCase.read(from: &buf), 
+                caseAverageDays: FfiConverterInt32.read(from: &buf), 
+                certifications: FfiConverterTypeHrExpiries.read(from: &buf), 
+                documents: FfiConverterTypeHrExpiries.read(from: &buf), 
+                hasProbationDates: FfiConverterBool.read(from: &buf), 
+                milestones: FfiConverterSequenceTypeHrMilestone.read(from: &buf), 
+                onLeave: FfiConverterSequenceTypeHrLeaveNow.read(from: &buf), 
+                turnoverTenths: FfiConverterOptionUInt32.read(from: &buf), 
+                turnoverDeltaTenths: FfiConverterOptionInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAnalytics, into buf: inout [UInt8]) {
+        FfiConverterOptionUInt32.write(value.score, into: &buf)
+        FfiConverterBool.write(value.capped, into: &buf)
+        FfiConverterSequenceTypeHrMonthPoint.write(value.scoreHistory, into: &buf)
+        FfiConverterOptionInt32.write(value.scoreDelta, into: &buf)
+        FfiConverterSequenceTypeHrAttention.write(value.attention, into: &buf)
+        FfiConverterUInt32.write(value.attentionTotal, into: &buf)
+        FfiConverterUInt32.write(value.active, into: &buf)
+        FfiConverterSequenceTypeHrCount.write(value.headcount, into: &buf)
+        FfiConverterSequenceTypeHrMonthPoint.write(value.headcountHistory, into: &buf)
+        FfiConverterSequenceTypeHrAgedCase.write(value.openCases, into: &buf)
+        FfiConverterInt32.write(value.caseAverageDays, into: &buf)
+        FfiConverterTypeHrExpiries.write(value.certifications, into: &buf)
+        FfiConverterTypeHrExpiries.write(value.documents, into: &buf)
+        FfiConverterBool.write(value.hasProbationDates, into: &buf)
+        FfiConverterSequenceTypeHrMilestone.write(value.milestones, into: &buf)
+        FfiConverterSequenceTypeHrLeaveNow.write(value.onLeave, into: &buf)
+        FfiConverterOptionUInt32.write(value.turnoverTenths, into: &buf)
+        FfiConverterOptionInt32.write(value.turnoverDeltaTenths, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAnalytics_lift(_ buf: RustBuffer) throws -> HrAnalytics {
+    return try FfiConverterTypeHrAnalytics.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAnalytics_lower(_ value: HrAnalytics) -> RustBuffer {
+    return FfiConverterTypeHrAnalytics.lower(value)
+}
+
+
+/**
  * One answer to a question.
  */
 public struct HrAnswer: Equatable, Hashable {
@@ -12752,6 +13078,145 @@ public func FfiConverterTypeHrAnswer_lift(_ buf: RustBuffer) throws -> HrAnswer 
 #endif
 public func FfiConverterTypeHrAnswer_lower(_ value: HrAnswer) -> RustBuffer {
     return FfiConverterTypeHrAnswer.lower(value)
+}
+
+
+/**
+ * One item that needs attention.
+ */
+public struct HrAttention: Equatable, Hashable {
+    /**
+     * `task`, `case`, `obligation`, `certification` or `document`.
+     */
+    public var kind: String
+    /**
+     * The record's id.
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * The person it concerns.
+     */
+    public var personId: String?
+    /**
+     * That person's name.
+     */
+    public var personName: String?
+    /**
+     * Its jurisdiction.
+     */
+    public var jurisdiction: String?
+    /**
+     * When it is due.
+     */
+    public var due: String
+    /**
+     * Days until then; negative when overdue.
+     */
+    public var days: Int32
+    /**
+     * `overdue`, `due_soon` or `upcoming`.
+     */
+    public var status: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `task`, `case`, `obligation`, `certification` or `document`.
+         */kind: String, 
+        /**
+         * The record's id.
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * The person it concerns.
+         */personId: String?, 
+        /**
+         * That person's name.
+         */personName: String?, 
+        /**
+         * Its jurisdiction.
+         */jurisdiction: String?, 
+        /**
+         * When it is due.
+         */due: String, 
+        /**
+         * Days until then; negative when overdue.
+         */days: Int32, 
+        /**
+         * `overdue`, `due_soon` or `upcoming`.
+         */status: String) {
+        self.kind = kind
+        self.id = id
+        self.title = title
+        self.personId = personId
+        self.personName = personName
+        self.jurisdiction = jurisdiction
+        self.due = due
+        self.days = days
+        self.status = status
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAttention: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAttention: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAttention {
+        return
+            try HrAttention(
+                kind: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                personId: FfiConverterOptionString.read(from: &buf), 
+                personName: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                due: FfiConverterString.read(from: &buf), 
+                days: FfiConverterInt32.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAttention, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.personId, into: &buf)
+        FfiConverterOptionString.write(value.personName, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.due, into: &buf)
+        FfiConverterInt32.write(value.days, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAttention_lift(_ buf: RustBuffer) throws -> HrAttention {
+    return try FfiConverterTypeHrAttention.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAttention_lower(_ value: HrAttention) -> RustBuffer {
+    return FfiConverterTypeHrAttention.lower(value)
 }
 
 
@@ -13089,6 +13554,75 @@ public func FfiConverterTypeHrChatLine_lift(_ buf: RustBuffer) throws -> HrChatL
 #endif
 public func FfiConverterTypeHrChatLine_lower(_ value: HrChatLine) -> RustBuffer {
     return FfiConverterTypeHrChatLine.lower(value)
+}
+
+
+/**
+ * A count under a key.
+ */
+public struct HrCount: Equatable, Hashable {
+    /**
+     * The key.
+     */
+    public var key: String
+    /**
+     * How many.
+     */
+    public var value: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The key.
+         */key: String, 
+        /**
+         * How many.
+         */value: UInt32) {
+        self.key = key
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrCount: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrCount: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrCount {
+        return
+            try HrCount(
+                key: FfiConverterString.read(from: &buf), 
+                value: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrCount, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterUInt32.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrCount_lift(_ buf: RustBuffer) throws -> HrCount {
+    return try FfiConverterTypeHrCount.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrCount_lower(_ value: HrCount) -> RustBuffer {
+    return FfiConverterTypeHrCount.lower(value)
 }
 
 
@@ -13804,6 +14338,234 @@ public func FfiConverterTypeHrDoor_lift(_ buf: RustBuffer) throws -> HrDoor {
 #endif
 public func FfiConverterTypeHrDoor_lower(_ value: HrDoor) -> RustBuffer {
     return FfiConverterTypeHrDoor.lower(value)
+}
+
+
+/**
+ * Expiries in their buckets.
+ */
+public struct HrExpiries: Equatable, Hashable {
+    /**
+     * Any record of the kind exists.
+     */
+    public var hasRecords: Bool
+    /**
+     * Expired.
+     */
+    public var expired: UInt32
+    /**
+     * Within 30 days.
+     */
+    public var within30: UInt32
+    /**
+     * 31 to 60 days.
+     */
+    public var within60: UInt32
+    /**
+     * 61 to 90 days.
+     */
+    public var within90: UInt32
+    /**
+     * Soonest first.
+     */
+    public var rows: [HrExpiry]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Any record of the kind exists.
+         */hasRecords: Bool, 
+        /**
+         * Expired.
+         */expired: UInt32, 
+        /**
+         * Within 30 days.
+         */within30: UInt32, 
+        /**
+         * 31 to 60 days.
+         */within60: UInt32, 
+        /**
+         * 61 to 90 days.
+         */within90: UInt32, 
+        /**
+         * Soonest first.
+         */rows: [HrExpiry]) {
+        self.hasRecords = hasRecords
+        self.expired = expired
+        self.within30 = within30
+        self.within60 = within60
+        self.within90 = within90
+        self.rows = rows
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrExpiries: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrExpiries: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrExpiries {
+        return
+            try HrExpiries(
+                hasRecords: FfiConverterBool.read(from: &buf), 
+                expired: FfiConverterUInt32.read(from: &buf), 
+                within30: FfiConverterUInt32.read(from: &buf), 
+                within60: FfiConverterUInt32.read(from: &buf), 
+                within90: FfiConverterUInt32.read(from: &buf), 
+                rows: FfiConverterSequenceTypeHrExpiry.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrExpiries, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.hasRecords, into: &buf)
+        FfiConverterUInt32.write(value.expired, into: &buf)
+        FfiConverterUInt32.write(value.within30, into: &buf)
+        FfiConverterUInt32.write(value.within60, into: &buf)
+        FfiConverterUInt32.write(value.within90, into: &buf)
+        FfiConverterSequenceTypeHrExpiry.write(value.rows, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExpiries_lift(_ buf: RustBuffer) throws -> HrExpiries {
+    return try FfiConverterTypeHrExpiries.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExpiries_lower(_ value: HrExpiries) -> RustBuffer {
+    return FfiConverterTypeHrExpiries.lower(value)
+}
+
+
+/**
+ * One dated expiry.
+ */
+public struct HrExpiry: Equatable, Hashable {
+    /**
+     * The record's id.
+     */
+    public var id: String
+    /**
+     * What expires.
+     */
+    public var name: String
+    /**
+     * Whose.
+     */
+    public var personId: String?
+    /**
+     * Their name.
+     */
+    public var personName: String?
+    /**
+     * Their jurisdiction.
+     */
+    public var jurisdiction: String?
+    /**
+     * When.
+     */
+    public var expiry: String
+    /**
+     * Already expired.
+     */
+    public var expired: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The record's id.
+         */id: String, 
+        /**
+         * What expires.
+         */name: String, 
+        /**
+         * Whose.
+         */personId: String?, 
+        /**
+         * Their name.
+         */personName: String?, 
+        /**
+         * Their jurisdiction.
+         */jurisdiction: String?, 
+        /**
+         * When.
+         */expiry: String, 
+        /**
+         * Already expired.
+         */expired: Bool) {
+        self.id = id
+        self.name = name
+        self.personId = personId
+        self.personName = personName
+        self.jurisdiction = jurisdiction
+        self.expiry = expiry
+        self.expired = expired
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrExpiry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrExpiry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrExpiry {
+        return
+            try HrExpiry(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                personId: FfiConverterOptionString.read(from: &buf), 
+                personName: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                expiry: FfiConverterString.read(from: &buf), 
+                expired: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrExpiry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.personId, into: &buf)
+        FfiConverterOptionString.write(value.personName, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.expiry, into: &buf)
+        FfiConverterBool.write(value.expired, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExpiry_lift(_ buf: RustBuffer) throws -> HrExpiry {
+    return try FfiConverterTypeHrExpiry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExpiry_lower(_ value: HrExpiry) -> RustBuffer {
+    return FfiConverterTypeHrExpiry.lower(value)
 }
 
 
@@ -15670,6 +16432,125 @@ public func FfiConverterTypeHrLawUpdate_lower(_ value: HrLawUpdate) -> RustBuffe
 
 
 /**
+ * Someone on leave now.
+ */
+public struct HrLeaveNow: Equatable, Hashable {
+    /**
+     * The leave's id; none without a record.
+     */
+    public var id: String?
+    /**
+     * The person.
+     */
+    public var personId: String
+    /**
+     * Their name.
+     */
+    public var name: String
+    /**
+     * The leave's type.
+     */
+    public var leaveType: String?
+    /**
+     * A protected leave.
+     */
+    public var protected: Bool
+    /**
+     * Expected back.
+     */
+    public var returns: String?
+    /**
+     * Back within 14 days.
+     */
+    public var imminent: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The leave's id; none without a record.
+         */id: String?, 
+        /**
+         * The person.
+         */personId: String, 
+        /**
+         * Their name.
+         */name: String, 
+        /**
+         * The leave's type.
+         */leaveType: String?, 
+        /**
+         * A protected leave.
+         */protected: Bool, 
+        /**
+         * Expected back.
+         */returns: String?, 
+        /**
+         * Back within 14 days.
+         */imminent: Bool) {
+        self.id = id
+        self.personId = personId
+        self.name = name
+        self.leaveType = leaveType
+        self.protected = protected
+        self.returns = returns
+        self.imminent = imminent
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrLeaveNow: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrLeaveNow: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrLeaveNow {
+        return
+            try HrLeaveNow(
+                id: FfiConverterOptionString.read(from: &buf), 
+                personId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                leaveType: FfiConverterOptionString.read(from: &buf), 
+                protected: FfiConverterBool.read(from: &buf), 
+                returns: FfiConverterOptionString.read(from: &buf), 
+                imminent: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrLeaveNow, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.personId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.leaveType, into: &buf)
+        FfiConverterBool.write(value.protected, into: &buf)
+        FfiConverterOptionString.write(value.returns, into: &buf)
+        FfiConverterBool.write(value.imminent, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrLeaveNow_lift(_ buf: RustBuffer) throws -> HrLeaveNow {
+    return try FfiConverterTypeHrLeaveNow.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrLeaveNow_lower(_ value: HrLeaveNow) -> RustBuffer {
+    return FfiConverterTypeHrLeaveNow.lower(value)
+}
+
+
+/**
  * One organization the member belongs to.
  */
 public struct HrMembership: Equatable, Hashable {
@@ -15966,6 +16847,194 @@ public func FfiConverterTypeHrMemoryFact_lift(_ buf: RustBuffer) throws -> HrMem
 #endif
 public func FfiConverterTypeHrMemoryFact_lower(_ value: HrMemoryFact) -> RustBuffer {
     return FfiConverterTypeHrMemoryFact.lower(value)
+}
+
+
+/**
+ * A probation ending soon.
+ */
+public struct HrMilestone: Equatable, Hashable {
+    /**
+     * The person.
+     */
+    public var personId: String
+    /**
+     * Their name.
+     */
+    public var name: String
+    /**
+     * Their title.
+     */
+    public var title: String?
+    /**
+     * Their jurisdiction.
+     */
+    public var jurisdiction: String
+    /**
+     * When it ends.
+     */
+    public var ends: String
+    /**
+     * Days left.
+     */
+    public var daysLeft: Int32
+    /**
+     * An open review task exists.
+     */
+    public var reviewTask: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The person.
+         */personId: String, 
+        /**
+         * Their name.
+         */name: String, 
+        /**
+         * Their title.
+         */title: String?, 
+        /**
+         * Their jurisdiction.
+         */jurisdiction: String, 
+        /**
+         * When it ends.
+         */ends: String, 
+        /**
+         * Days left.
+         */daysLeft: Int32, 
+        /**
+         * An open review task exists.
+         */reviewTask: Bool) {
+        self.personId = personId
+        self.name = name
+        self.title = title
+        self.jurisdiction = jurisdiction
+        self.ends = ends
+        self.daysLeft = daysLeft
+        self.reviewTask = reviewTask
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrMilestone: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrMilestone: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrMilestone {
+        return
+            try HrMilestone(
+                personId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                title: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterString.read(from: &buf), 
+                ends: FfiConverterString.read(from: &buf), 
+                daysLeft: FfiConverterInt32.read(from: &buf), 
+                reviewTask: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrMilestone, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.personId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.title, into: &buf)
+        FfiConverterString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.ends, into: &buf)
+        FfiConverterInt32.write(value.daysLeft, into: &buf)
+        FfiConverterBool.write(value.reviewTask, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMilestone_lift(_ buf: RustBuffer) throws -> HrMilestone {
+    return try FfiConverterTypeHrMilestone.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMilestone_lower(_ value: HrMilestone) -> RustBuffer {
+    return FfiConverterTypeHrMilestone.lower(value)
+}
+
+
+/**
+ * One month's value.
+ */
+public struct HrMonthPoint: Equatable, Hashable {
+    /**
+     * The month (`YYYY-MM-01`).
+     */
+    public var month: String
+    /**
+     * The value that month.
+     */
+    public var value: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The month (`YYYY-MM-01`).
+         */month: String, 
+        /**
+         * The value that month.
+         */value: UInt32) {
+        self.month = month
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrMonthPoint: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrMonthPoint: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrMonthPoint {
+        return
+            try HrMonthPoint(
+                month: FfiConverterString.read(from: &buf), 
+                value: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrMonthPoint, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.month, into: &buf)
+        FfiConverterUInt32.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMonthPoint_lift(_ buf: RustBuffer) throws -> HrMonthPoint {
+    return try FfiConverterTypeHrMonthPoint.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMonthPoint_lower(_ value: HrMonthPoint) -> RustBuffer {
+    return FfiConverterTypeHrMonthPoint.lower(value)
 }
 
 
@@ -26196,6 +27265,30 @@ fileprivate struct FfiConverterOptionUInt32: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionInt32: FfiConverterRustBuffer {
+    typealias SwiftType = Int32?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterInt32.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterInt32.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionInt64: FfiConverterRustBuffer {
     typealias SwiftType = Int64?
 
@@ -27501,6 +28594,31 @@ fileprivate struct FfiConverterSequenceTypeHrAdvisorThread: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrAgedCase: FfiConverterRustBuffer {
+    typealias SwiftType = [HrAgedCase]
+
+    public static func write(_ value: [HrAgedCase], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrAgedCase.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrAgedCase] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrAgedCase]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrAgedCase.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer {
     typealias SwiftType = [HrAnswer]
 
@@ -27518,6 +28636,31 @@ fileprivate struct FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrAnswer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrAttention: FfiConverterRustBuffer {
+    typealias SwiftType = [HrAttention]
+
+    public static func write(_ value: [HrAttention], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrAttention.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrAttention] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrAttention]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrAttention.read(from: &buf))
         }
         return seq
     }
@@ -27601,6 +28744,31 @@ fileprivate struct FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer {
+    typealias SwiftType = [HrCount]
+
+    public static func write(_ value: [HrCount], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrCount.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrCount] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrCount]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrCount.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrDocBlock: FfiConverterRustBuffer {
     typealias SwiftType = [HrDocBlock]
 
@@ -27668,6 +28836,31 @@ fileprivate struct FfiConverterSequenceTypeHrDocument: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrDocument.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrExpiry: FfiConverterRustBuffer {
+    typealias SwiftType = [HrExpiry]
+
+    public static func write(_ value: [HrExpiry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrExpiry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrExpiry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrExpiry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrExpiry.read(from: &buf))
         }
         return seq
     }
@@ -28076,6 +29269,31 @@ fileprivate struct FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrLeaveNow: FfiConverterRustBuffer {
+    typealias SwiftType = [HrLeaveNow]
+
+    public static func write(_ value: [HrLeaveNow], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrLeaveNow.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrLeaveNow] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrLeaveNow]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrLeaveNow.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer {
     typealias SwiftType = [HrMembership]
 
@@ -28118,6 +29336,56 @@ fileprivate struct FfiConverterSequenceTypeHrMemoryFact: FfiConverterRustBuffer 
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrMemoryFact.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrMilestone: FfiConverterRustBuffer {
+    typealias SwiftType = [HrMilestone]
+
+    public static func write(_ value: [HrMilestone], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrMilestone.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrMilestone] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrMilestone]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrMilestone.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrMonthPoint: FfiConverterRustBuffer {
+    typealias SwiftType = [HrMonthPoint]
+
+    public static func write(_ value: [HrMonthPoint], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrMonthPoint.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrMonthPoint] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrMonthPoint]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrMonthPoint.read(from: &buf))
         }
         return seq
     }
@@ -30263,6 +31531,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() != 31108) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() != 47653) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document() != 45669) {

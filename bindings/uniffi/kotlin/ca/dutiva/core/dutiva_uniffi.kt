@@ -931,6 +931,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(
@@ -1624,6 +1626,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_analytics(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_approve_document(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2652,6 +2656,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() and 0xFFFF) != 31108) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() and 0xFFFF) != 47653) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document() and 0xFFFF) != 45669) {
@@ -4489,6 +4496,11 @@ public interface DutivaCoreInterface {
      * The member's conversations, newest first.
      */
     fun `hrAdvisorThreads`(): List<HrAdvisorThread>
+    
+    /**
+     * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
+     */
+    fun `hrAnalytics`(`today`: kotlin.String): HrAnalytics
     
     /**
      * Approves a draft.
@@ -7588,6 +7600,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
+     */
+    @Throws(DutivaException::class)override fun `hrAnalytics`(`today`: kotlin.String): HrAnalytics {
+            return FfiConverterTypeHrAnalytics.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_analytics(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
 }
     }
     )
@@ -17602,6 +17632,236 @@ public object FfiConverterTypeHrAdvisorTurn: FfiConverterRustBuffer<HrAdvisorTur
 
 
 /**
+ * An open case and its age.
+ */
+data class HrAgedCase (
+    /**
+     * The case's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Whole days open.
+     */
+    var `days`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAgedCase: FfiConverterRustBuffer<HrAgedCase> {
+    override fun read(buf: ByteBuffer): HrAgedCase {
+        return HrAgedCase(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAgedCase) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterInt.allocationSize(value.`days`)
+    )
+
+    override fun write(value: HrAgedCase, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterInt.write(value.`days`, buf)
+    }
+}
+
+
+
+/**
+ * Everything the analytics page shows.
+ */
+data class HrAnalytics (
+    /**
+     * The score now.
+     */
+    var `score`: kotlin.UInt?
+    , 
+    /**
+     * Held at the ceiling.
+     */
+    var `capped`: kotlin.Boolean
+    , 
+    /**
+     * The score's last six months.
+     */
+    var `scoreHistory`: List<HrMonthPoint>
+    , 
+    /**
+     * The change since the window's first month.
+     */
+    var `scoreDelta`: kotlin.Int?
+    , 
+    /**
+     * The items shown, at most five.
+     */
+    var `attention`: List<HrAttention>
+    , 
+    /**
+     * All items that need attention.
+     */
+    var `attentionTotal`: kotlin.UInt
+    , 
+    /**
+     * People active or on leave.
+     */
+    var `active`: kotlin.UInt
+    , 
+    /**
+     * By jurisdiction.
+     */
+    var `headcount`: List<HrCount>
+    , 
+    /**
+     * The headcount's last six months.
+     */
+    var `headcountHistory`: List<HrMonthPoint>
+    , 
+    /**
+     * Open cases, oldest first.
+     */
+    var `openCases`: List<HrAgedCase>
+    , 
+    /**
+     * Their average age in days.
+     */
+    var `caseAverageDays`: kotlin.Int
+    , 
+    /**
+     * Certifications and training.
+     */
+    var `certifications`: HrExpiries
+    , 
+    /**
+     * Documents.
+     */
+    var `documents`: HrExpiries
+    , 
+    /**
+     * Anyone has a probation end date.
+     */
+    var `hasProbationDates`: kotlin.Boolean
+    , 
+    /**
+     * Probations ending within 30 days.
+     */
+    var `milestones`: List<HrMilestone>
+    , 
+    /**
+     * Who is on leave now.
+     */
+    var `onLeave`: List<HrLeaveNow>
+    , 
+    /**
+     * Turnover, in tenths of a percent.
+     */
+    var `turnoverTenths`: kotlin.UInt?
+    , 
+    /**
+     * Its change since last month, in tenths.
+     */
+    var `turnoverDeltaTenths`: kotlin.Int?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAnalytics: FfiConverterRustBuffer<HrAnalytics> {
+    override fun read(buf: ByteBuffer): HrAnalytics {
+        return HrAnalytics(
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrMonthPoint.read(buf),
+            FfiConverterOptionalInt.read(buf),
+            FfiConverterSequenceTypeHrAttention.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeHrCount.read(buf),
+            FfiConverterSequenceTypeHrMonthPoint.read(buf),
+            FfiConverterSequenceTypeHrAgedCase.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterTypeHrExpiries.read(buf),
+            FfiConverterTypeHrExpiries.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrMilestone.read(buf),
+            FfiConverterSequenceTypeHrLeaveNow.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAnalytics) = (
+            FfiConverterOptionalUInt.allocationSize(value.`score`) +
+            FfiConverterBoolean.allocationSize(value.`capped`) +
+            FfiConverterSequenceTypeHrMonthPoint.allocationSize(value.`scoreHistory`) +
+            FfiConverterOptionalInt.allocationSize(value.`scoreDelta`) +
+            FfiConverterSequenceTypeHrAttention.allocationSize(value.`attention`) +
+            FfiConverterUInt.allocationSize(value.`attentionTotal`) +
+            FfiConverterUInt.allocationSize(value.`active`) +
+            FfiConverterSequenceTypeHrCount.allocationSize(value.`headcount`) +
+            FfiConverterSequenceTypeHrMonthPoint.allocationSize(value.`headcountHistory`) +
+            FfiConverterSequenceTypeHrAgedCase.allocationSize(value.`openCases`) +
+            FfiConverterInt.allocationSize(value.`caseAverageDays`) +
+            FfiConverterTypeHrExpiries.allocationSize(value.`certifications`) +
+            FfiConverterTypeHrExpiries.allocationSize(value.`documents`) +
+            FfiConverterBoolean.allocationSize(value.`hasProbationDates`) +
+            FfiConverterSequenceTypeHrMilestone.allocationSize(value.`milestones`) +
+            FfiConverterSequenceTypeHrLeaveNow.allocationSize(value.`onLeave`) +
+            FfiConverterOptionalUInt.allocationSize(value.`turnoverTenths`) +
+            FfiConverterOptionalInt.allocationSize(value.`turnoverDeltaTenths`)
+    )
+
+    override fun write(value: HrAnalytics, buf: ByteBuffer) {
+            FfiConverterOptionalUInt.write(value.`score`, buf)
+            FfiConverterBoolean.write(value.`capped`, buf)
+            FfiConverterSequenceTypeHrMonthPoint.write(value.`scoreHistory`, buf)
+            FfiConverterOptionalInt.write(value.`scoreDelta`, buf)
+            FfiConverterSequenceTypeHrAttention.write(value.`attention`, buf)
+            FfiConverterUInt.write(value.`attentionTotal`, buf)
+            FfiConverterUInt.write(value.`active`, buf)
+            FfiConverterSequenceTypeHrCount.write(value.`headcount`, buf)
+            FfiConverterSequenceTypeHrMonthPoint.write(value.`headcountHistory`, buf)
+            FfiConverterSequenceTypeHrAgedCase.write(value.`openCases`, buf)
+            FfiConverterInt.write(value.`caseAverageDays`, buf)
+            FfiConverterTypeHrExpiries.write(value.`certifications`, buf)
+            FfiConverterTypeHrExpiries.write(value.`documents`, buf)
+            FfiConverterBoolean.write(value.`hasProbationDates`, buf)
+            FfiConverterSequenceTypeHrMilestone.write(value.`milestones`, buf)
+            FfiConverterSequenceTypeHrLeaveNow.write(value.`onLeave`, buf)
+            FfiConverterOptionalUInt.write(value.`turnoverTenths`, buf)
+            FfiConverterOptionalInt.write(value.`turnoverDeltaTenths`, buf)
+    }
+}
+
+
+
+/**
  * One answer to a question.
  */
 data class HrAnswer (
@@ -17643,6 +17903,109 @@ public object FfiConverterTypeHrAnswer: FfiConverterRustBuffer<HrAnswer> {
     override fun write(value: HrAnswer, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
+ * One item that needs attention.
+ */
+data class HrAttention (
+    /**
+     * `task`, `case`, `obligation`, `certification` or `document`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The record's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The person it concerns.
+     */
+    var `personId`: kotlin.String?
+    , 
+    /**
+     * That person's name.
+     */
+    var `personName`: kotlin.String?
+    , 
+    /**
+     * Its jurisdiction.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * When it is due.
+     */
+    var `due`: kotlin.String
+    , 
+    /**
+     * Days until then; negative when overdue.
+     */
+    var `days`: kotlin.Int
+    , 
+    /**
+     * `overdue`, `due_soon` or `upcoming`.
+     */
+    var `status`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAttention: FfiConverterRustBuffer<HrAttention> {
+    override fun read(buf: ByteBuffer): HrAttention {
+        return HrAttention(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAttention) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`personId`) +
+            FfiConverterOptionalString.allocationSize(value.`personName`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`due`) +
+            FfiConverterInt.allocationSize(value.`days`) +
+            FfiConverterString.allocationSize(value.`status`)
+    )
+
+    override fun write(value: HrAttention, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`personId`, buf)
+            FfiConverterOptionalString.write(value.`personName`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`due`, buf)
+            FfiConverterInt.write(value.`days`, buf)
+            FfiConverterString.write(value.`status`, buf)
     }
 }
 
@@ -17888,6 +18251,53 @@ public object FfiConverterTypeHrChatLine: FfiConverterRustBuffer<HrChatLine> {
     override fun write(value: HrChatLine, buf: ByteBuffer) {
             FfiConverterString.write(value.`role`, buf)
             FfiConverterString.write(value.`content`, buf)
+    }
+}
+
+
+
+/**
+ * A count under a key.
+ */
+data class HrCount (
+    /**
+     * The key.
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * How many.
+     */
+    var `value`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrCount: FfiConverterRustBuffer<HrCount> {
+    override fun read(buf: ByteBuffer): HrCount {
+        return HrCount(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrCount) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterUInt.allocationSize(value.`value`)
+    )
+
+    override fun write(value: HrCount, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterUInt.write(value.`value`, buf)
     }
 }
 
@@ -18411,6 +18821,172 @@ public object FfiConverterTypeHrDoor: FfiConverterRustBuffer<HrDoor> {
     override fun write(value: HrDoor, buf: ByteBuffer) {
             FfiConverterBoolean.write(value.`needsOrganization`, buf)
             FfiConverterSequenceTypeHrMembership.write(value.`memberships`, buf)
+    }
+}
+
+
+
+/**
+ * Expiries in their buckets.
+ */
+data class HrExpiries (
+    /**
+     * Any record of the kind exists.
+     */
+    var `hasRecords`: kotlin.Boolean
+    , 
+    /**
+     * Expired.
+     */
+    var `expired`: kotlin.UInt
+    , 
+    /**
+     * Within 30 days.
+     */
+    var `within30`: kotlin.UInt
+    , 
+    /**
+     * 31 to 60 days.
+     */
+    var `within60`: kotlin.UInt
+    , 
+    /**
+     * 61 to 90 days.
+     */
+    var `within90`: kotlin.UInt
+    , 
+    /**
+     * Soonest first.
+     */
+    var `rows`: List<HrExpiry>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrExpiries: FfiConverterRustBuffer<HrExpiries> {
+    override fun read(buf: ByteBuffer): HrExpiries {
+        return HrExpiries(
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeHrExpiry.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrExpiries) = (
+            FfiConverterBoolean.allocationSize(value.`hasRecords`) +
+            FfiConverterUInt.allocationSize(value.`expired`) +
+            FfiConverterUInt.allocationSize(value.`within30`) +
+            FfiConverterUInt.allocationSize(value.`within60`) +
+            FfiConverterUInt.allocationSize(value.`within90`) +
+            FfiConverterSequenceTypeHrExpiry.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: HrExpiries, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`hasRecords`, buf)
+            FfiConverterUInt.write(value.`expired`, buf)
+            FfiConverterUInt.write(value.`within30`, buf)
+            FfiConverterUInt.write(value.`within60`, buf)
+            FfiConverterUInt.write(value.`within90`, buf)
+            FfiConverterSequenceTypeHrExpiry.write(value.`rows`, buf)
+    }
+}
+
+
+
+/**
+ * One dated expiry.
+ */
+data class HrExpiry (
+    /**
+     * The record's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What expires.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Whose.
+     */
+    var `personId`: kotlin.String?
+    , 
+    /**
+     * Their name.
+     */
+    var `personName`: kotlin.String?
+    , 
+    /**
+     * Their jurisdiction.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * When.
+     */
+    var `expiry`: kotlin.String
+    , 
+    /**
+     * Already expired.
+     */
+    var `expired`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrExpiry: FfiConverterRustBuffer<HrExpiry> {
+    override fun read(buf: ByteBuffer): HrExpiry {
+        return HrExpiry(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrExpiry) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`personId`) +
+            FfiConverterOptionalString.allocationSize(value.`personName`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`expiry`) +
+            FfiConverterBoolean.allocationSize(value.`expired`)
+    )
+
+    override fun write(value: HrExpiry, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`personId`, buf)
+            FfiConverterOptionalString.write(value.`personName`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`expiry`, buf)
+            FfiConverterBoolean.write(value.`expired`, buf)
     }
 }
 
@@ -19759,6 +20335,93 @@ public object FfiConverterTypeHrLawUpdate: FfiConverterRustBuffer<HrLawUpdate> {
 
 
 /**
+ * Someone on leave now.
+ */
+data class HrLeaveNow (
+    /**
+     * The leave's id; none without a record.
+     */
+    var `id`: kotlin.String?
+    , 
+    /**
+     * The person.
+     */
+    var `personId`: kotlin.String
+    , 
+    /**
+     * Their name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * The leave's type.
+     */
+    var `leaveType`: kotlin.String?
+    , 
+    /**
+     * A protected leave.
+     */
+    var `protected`: kotlin.Boolean
+    , 
+    /**
+     * Expected back.
+     */
+    var `returns`: kotlin.String?
+    , 
+    /**
+     * Back within 14 days.
+     */
+    var `imminent`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrLeaveNow: FfiConverterRustBuffer<HrLeaveNow> {
+    override fun read(buf: ByteBuffer): HrLeaveNow {
+        return HrLeaveNow(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrLeaveNow) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`personId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`leaveType`) +
+            FfiConverterBoolean.allocationSize(value.`protected`) +
+            FfiConverterOptionalString.allocationSize(value.`returns`) +
+            FfiConverterBoolean.allocationSize(value.`imminent`)
+    )
+
+    override fun write(value: HrLeaveNow, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`personId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`leaveType`, buf)
+            FfiConverterBoolean.write(value.`protected`, buf)
+            FfiConverterOptionalString.write(value.`returns`, buf)
+            FfiConverterBoolean.write(value.`imminent`, buf)
+    }
+}
+
+
+
+/**
  * One organization the member belongs to.
  */
 data class HrMembership (
@@ -19976,6 +20639,140 @@ public object FfiConverterTypeHrMemoryFact: FfiConverterRustBuffer<HrMemoryFact>
             FfiConverterOptionalString.write(value.`legalHoldSince`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A probation ending soon.
+ */
+data class HrMilestone (
+    /**
+     * The person.
+     */
+    var `personId`: kotlin.String
+    , 
+    /**
+     * Their name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Their title.
+     */
+    var `title`: kotlin.String?
+    , 
+    /**
+     * Their jurisdiction.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * When it ends.
+     */
+    var `ends`: kotlin.String
+    , 
+    /**
+     * Days left.
+     */
+    var `daysLeft`: kotlin.Int
+    , 
+    /**
+     * An open review task exists.
+     */
+    var `reviewTask`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrMilestone: FfiConverterRustBuffer<HrMilestone> {
+    override fun read(buf: ByteBuffer): HrMilestone {
+        return HrMilestone(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrMilestone) = (
+            FfiConverterString.allocationSize(value.`personId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`ends`) +
+            FfiConverterInt.allocationSize(value.`daysLeft`) +
+            FfiConverterBoolean.allocationSize(value.`reviewTask`)
+    )
+
+    override fun write(value: HrMilestone, buf: ByteBuffer) {
+            FfiConverterString.write(value.`personId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`ends`, buf)
+            FfiConverterInt.write(value.`daysLeft`, buf)
+            FfiConverterBoolean.write(value.`reviewTask`, buf)
+    }
+}
+
+
+
+/**
+ * One month's value.
+ */
+data class HrMonthPoint (
+    /**
+     * The month (`YYYY-MM-01`).
+     */
+    var `month`: kotlin.String
+    , 
+    /**
+     * The value that month.
+     */
+    var `value`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrMonthPoint: FfiConverterRustBuffer<HrMonthPoint> {
+    override fun read(buf: ByteBuffer): HrMonthPoint {
+        return HrMonthPoint(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrMonthPoint) = (
+            FfiConverterString.allocationSize(value.`month`) +
+            FfiConverterUInt.allocationSize(value.`value`)
+    )
+
+    override fun write(value: HrMonthPoint, buf: ByteBuffer) {
+            FfiConverterString.write(value.`month`, buf)
+            FfiConverterUInt.write(value.`value`, buf)
     }
 }
 
@@ -28112,6 +28909,38 @@ public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalInt: FfiConverterRustBuffer<kotlin.Int?> {
+    override fun read(buf: ByteBuffer): kotlin.Int? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Int?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Int?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
     override fun read(buf: ByteBuffer): kotlin.Long? {
         if (buf.get().toInt() == 0) {
@@ -29676,6 +30505,34 @@ public object FfiConverterSequenceTypeHrAdvisorThread: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrAgedCase: FfiConverterRustBuffer<List<HrAgedCase>> {
+    override fun read(buf: ByteBuffer): List<HrAgedCase> {
+        val len = buf.getInt()
+        return List<HrAgedCase>(len) {
+            FfiConverterTypeHrAgedCase.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrAgedCase>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrAgedCase.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrAgedCase>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrAgedCase.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer<List<HrAnswer>> {
     override fun read(buf: ByteBuffer): List<HrAnswer> {
         val len = buf.getInt()
@@ -29694,6 +30551,34 @@ public object FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer<List<HrAn
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrAnswer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrAttention: FfiConverterRustBuffer<List<HrAttention>> {
+    override fun read(buf: ByteBuffer): List<HrAttention> {
+        val len = buf.getInt()
+        return List<HrAttention>(len) {
+            FfiConverterTypeHrAttention.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrAttention>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrAttention.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrAttention>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrAttention.write(it, buf)
         }
     }
 }
@@ -29788,6 +30673,34 @@ public object FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer<List<Hr
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer<List<HrCount>> {
+    override fun read(buf: ByteBuffer): List<HrCount> {
+        val len = buf.getInt()
+        return List<HrCount>(len) {
+            FfiConverterTypeHrCount.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrCount>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrCount.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrCount>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrCount.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrDocBlock: FfiConverterRustBuffer<List<HrDocBlock>> {
     override fun read(buf: ByteBuffer): List<HrDocBlock> {
         val len = buf.getInt()
@@ -29862,6 +30775,34 @@ public object FfiConverterSequenceTypeHrDocument: FfiConverterRustBuffer<List<Hr
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrDocument.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrExpiry: FfiConverterRustBuffer<List<HrExpiry>> {
+    override fun read(buf: ByteBuffer): List<HrExpiry> {
+        val len = buf.getInt()
+        return List<HrExpiry>(len) {
+            FfiConverterTypeHrExpiry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrExpiry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrExpiry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrExpiry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrExpiry.write(it, buf)
         }
     }
 }
@@ -30320,6 +31261,34 @@ public object FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer<List<H
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrLeaveNow: FfiConverterRustBuffer<List<HrLeaveNow>> {
+    override fun read(buf: ByteBuffer): List<HrLeaveNow> {
+        val len = buf.getInt()
+        return List<HrLeaveNow>(len) {
+            FfiConverterTypeHrLeaveNow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrLeaveNow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrLeaveNow.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrLeaveNow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrLeaveNow.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<HrMembership>> {
     override fun read(buf: ByteBuffer): List<HrMembership> {
         val len = buf.getInt()
@@ -30366,6 +31335,62 @@ public object FfiConverterSequenceTypeHrMemoryFact: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrMemoryFact.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrMilestone: FfiConverterRustBuffer<List<HrMilestone>> {
+    override fun read(buf: ByteBuffer): List<HrMilestone> {
+        val len = buf.getInt()
+        return List<HrMilestone>(len) {
+            FfiConverterTypeHrMilestone.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrMilestone>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrMilestone.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrMilestone>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrMilestone.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrMonthPoint: FfiConverterRustBuffer<List<HrMonthPoint>> {
+    override fun read(buf: ByteBuffer): List<HrMonthPoint> {
+        val len = buf.getInt()
+        return List<HrMonthPoint>(len) {
+            FfiConverterTypeHrMonthPoint.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrMonthPoint>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrMonthPoint.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrMonthPoint>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrMonthPoint.write(it, buf)
         }
     }
 }

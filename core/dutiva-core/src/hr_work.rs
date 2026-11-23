@@ -2158,6 +2158,64 @@ mod tests {
     }
 
     #[test]
+    fn analytics_reads_the_devices_copy_and_needs_its_module() {
+        use crate::hr_more::HrFieldValue;
+        let v = |k: &str, x: &str| HrFieldValue {
+            key: k.into(),
+            value: x.into(),
+        };
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr_save_person(person("Ada")).unwrap();
+        core.hr_save_record(
+            "expiry",
+            "",
+            Some(&ada),
+            &[
+                v("name", "First aid"),
+                v("kind", "certification"),
+                v("expiry_date", "2026-10-01"),
+            ],
+        )
+        .unwrap();
+        core.hr_save_record(
+            "leave",
+            "",
+            Some(&ada),
+            &[v("leave_type", "Parental"), v("is_protected", "true")],
+        )
+        .unwrap();
+        // Offline, before any sync.
+        let a = core.hr_analytics("2026-11-22").unwrap();
+        assert_eq!(a.active, 1);
+        assert_eq!(a.certifications.expired, 1);
+        assert_eq!(a.attention_total, 1);
+        assert_eq!(a.attention[0].person_name.as_deref(), Some("Ada"));
+        assert_eq!(a.on_leave.len(), 1);
+        assert!(a.on_leave[0].protected);
+        assert!(matches!(
+            core.hr_analytics("22/11/2026"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_date"
+        ));
+        core.sync().unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        core.db()
+            .replace_memberships(&[HrMembership {
+                organization_id: org,
+                organization_name: "Maple".into(),
+                role: HrRole::Consultant,
+                granted_modules: vec!["cases".into()],
+                access_expires_at: None,
+            }])
+            .unwrap();
+        assert!(matches!(
+            core.hr_analytics("2026-11-22"),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+    }
+
+    #[test]
     fn schema_kinds_save_for_a_person_and_money_stays_decimal() {
         use crate::hr_more::HrFieldValue;
         let v = |k: &str, x: &str| HrFieldValue {
