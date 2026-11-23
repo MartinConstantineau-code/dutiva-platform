@@ -86,4 +86,25 @@ abstract final class HrCommon {
     'Dutiva HR is workplace support software. It does not screen, assess or diagnose anyone.',
     'Dutiva RH est un logiciel de soutien en milieu de travail. Il ne dépiste, n’évalue ni ne diagnostique personne.',
   );
+
+  // The app lock, in Invest's words (its own strings, French self-authored).
+  static const lockSwitch = Msg(
+    // [FR self-authored]
+    'Lock with Face ID, fingerprint or passcode',
+    'Verrouiller avec Face ID, l’empreinte ou le code',
+  );
+  static const lockHint = Msg(
+    // [FR self-authored]
+    'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
+    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+  );
+  static const locked = Msg(
+    'Dutiva HR is locked',
+    'Dutiva RH est verrouillée',
+  ); // [FR self-authored]
+  static const unlock = Msg('Unlock', 'Déverrouiller'); // [FR self-authored]
+  static const unlockReason = Msg(
+    'Unlock Dutiva HR',
+    'Déverrouiller Dutiva RH',
+  ); // [FR self-authored]
 }

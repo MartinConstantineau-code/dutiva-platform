@@ -355,6 +355,8 @@ class AreasScreen extends StatelessWidget {
                 },
               ),
             ),
+            const SizedBox(height: Space.md),
+            LockSwitch(prefs: prefs),
           ],
         ),
         ListenableBuilder(
@@ -410,4 +412,41 @@ class AreasScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The app lock's switch: shown only where the device can verify the
+/// member (a passkey on this device in the browser). Turning it on asks
+/// once, so a device that cannot open the lock never locks anyone out.
+class LockSwitch extends StatefulWidget {
+  const LockSwitch({super.key, required this.prefs});
+  final Prefs prefs;
+
+  @override
+  State<LockSwitch> createState() => _LockSwitchState();
+}
+
+class _LockSwitchState extends State<LockSwitch> {
+  late final Future<bool> _supported = hrLockSupported();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _supported,
+    builder: (context, snap) => snap.data != true
+        ? const SizedBox.shrink()
+        : ListenableBuilder(
+            listenable: widget.prefs,
+            builder: (context, _) => SwitchListTile.adaptive(
+              key: const ValueKey('lock-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t(HrCommon.lockSwitch)),
+              subtitle: Text(context.t(HrCommon.lockHint)),
+              value: widget.prefs.lock,
+              onChanged: (on) async {
+                if (on && !await hrUnlock(context.t(HrCommon.unlockReason))) return;
+                Feel.selection();
+                await widget.prefs.setLock(on);
+              },
+            ),
+          ),
+  );
 }

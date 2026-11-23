@@ -9,31 +9,84 @@ import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'app_lock.dart';
 import 'screens.dart';
 import 'shell.dart';
 import 'sign_in.dart';
 import 'signing.dart';
 import 'workspace.dart';
 
-/// The person's choices for this device: language and theme. Kept for the
-/// session today; they persist once the app keeps preferences.
+const themeKey = 'hr.theme';
+const languageKey = 'hr.language';
+const lockKey = 'hr.lock';
+
+/// Keeps one choice; `null` removes it.
+typedef PrefWriter = Future<void> Function(String key, String? value);
+
+Future<void> _keepNothing(String key, String? value) async {}
+
+/// The person's choices for this device: language, theme and the lock.
+/// Kept in the platform's plain preferences (the browser's storage on the
+/// web), not the encrypted copy: they hold nothing personal and apply
+/// before the copy opens and after sign-out, as in Invest and Wellness.
 class Prefs extends ChangeNotifier {
-  Prefs({this.locale, this.themeMode = ThemeMode.system});
+  Prefs({
+    this.locale,
+    this.themeMode = ThemeMode.system,
+    this.lock = false,
+    this.write = _keepNothing,
+  });
+
+  /// From kept values; anything unknown follows the system.
+  factory Prefs.fromStored({
+    String? theme,
+    String? language,
+    bool lock = false,
+    required PrefWriter write,
+  }) => Prefs(
+    themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
+    locale: switch (language) {
+      'fr' => supportedLocales.last,
+      'en' => supportedLocales.first,
+      _ => null,
+    },
+    lock: lock,
+    write: write,
+  );
+
+  final PrefWriter write;
 
   /// Null follows the system.
   Locale? locale;
   ThemeMode themeMode;
 
-  void setLocale(Locale? value) {
+  /// The app asks the device to unlock it (Face ID, fingerprint, passcode;
+  /// a passkey in the browser).
+  bool lock;
+
+  Future<void> setLocale(Locale? value) async {
     locale = value;
     notifyListeners();
+    await write(languageKey, value?.languageCode);
   }
 
-  void setThemeMode(ThemeMode value) {
+  Future<void> setThemeMode(ThemeMode value) async {
     themeMode = value;
     notifyListeners();
+    await write(themeKey, value == ThemeMode.system ? null : value.name);
+  }
+
+  Future<void> setLock(bool on) async {
+    lock = on;
+    notifyListeners();
+    await write(lockKey, on ? 'on' : null);
   }
 }
+
+/// How the lock asks the device, and whether it can; a test swaps in
+/// fakes, the app never changes them.
+Unlocker hrUnlock = deviceUnlock;
+LockSupport hrLockSupported = deviceLockSupported;
 
 /// The build has no server set: said plainly, never a demo instead.
 class NotConfigured implements Exception {
@@ -68,7 +121,9 @@ class HrApp extends StatelessWidget {
       // The system bars' icons follow the theme, light on dark, dark on light.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).brightness),
-        child: child!,
+        // The lock covers the whole navigator, sheets and dialogs included;
+        // never the public signing page, which no one signs in to.
+        child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
       ),
       home: FutureBuilder<Workspace>(
         future: boot,
@@ -98,6 +153,66 @@ class HrApp extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The lock over the signed-in app, once the copy has opened.
+class _LockGate extends StatefulWidget {
+  const _LockGate({required this.boot, required this.prefs, required this.child});
+  final Future<Workspace> boot;
+  final Prefs prefs;
+  final Widget child;
+
+  @override
+  State<_LockGate> createState() => _LockGateState();
+}
+
+class _LockGateState extends State<_LockGate> {
+  Workspace? _w;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.boot.then((w) {
+      if (!mounted) return;
+      w.addListener(_changed);
+      setState(() => _w = w);
+    }, onError: (_) {});
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    _w?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = _w;
+    final prefs = widget.prefs;
+    final ready = w != null && w.stage != Stage.opening;
+    return AppLock(
+      ready: ready,
+      enabled: ready && prefs.lock && w.stage == Stage.ready,
+      title: context.t(HrCommon.locked),
+      unlockLabel: context.t(HrCommon.unlock),
+      reason: context.t(HrCommon.unlockReason),
+      unlock: hrUnlock,
+      signOut: w == null
+          ? null
+          : LockSignOut(
+              label: context.t(HrAccess.signOut),
+              body: context.t(HrAccess.signOutNote),
+              cancelLabel: context.t(HrAccess.cancel),
+              run: () async {
+                await w.signOut();
+                await prefs.setLock(false);
+              },
+            ),
+      child: widget.child,
+    );
+  }
 }
 
 class _Message extends StatelessWidget {

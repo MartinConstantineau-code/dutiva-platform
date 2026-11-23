@@ -27,9 +27,6 @@ const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor'};
 /// destination).
 const _noCarry = {'hr'};
 
-/// Apps with no device lock yet (HR's joins with its settings, ADR-0020).
-const _noLock = {'hr'};
-
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.
 Map<String, dynamic> _colors(String app) {
@@ -140,7 +137,7 @@ void main() {
     );
     for (final script in [
       'vault_store.js',
-      if (!_noLock.contains(app)) 'passkey_lock.js',
+      'passkey_lock.js',
       'install.js',
       'boot.js',
       'flutter_bootstrap.js',

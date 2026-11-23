@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core_port.dart';
@@ -32,13 +33,27 @@ Future<void> main() async {
   // A signing link (`/sign/<token>`, `/fr/sign/<token>`) opens the public
   // signing page, in the link's language.
   final link = kIsWeb ? signingLink(Uri.base) : null;
-  runApp(
-    HrApp(
-      boot: _boot(),
-      prefs: Prefs(locale: (link?.french ?? false) ? const Locale('fr') : null),
-      signToken: link?.token,
-    ),
+  // Read before the first frame, so the app opens in the chosen theme and
+  // language; a preferences failure falls back to the system's.
+  final store = SharedPreferencesAsync();
+  String? theme;
+  String? language;
+  String? lock;
+  try {
+    theme = await store.getString(themeKey);
+    language = await store.getString(languageKey);
+    lock = await store.getString(lockKey);
+  } on Object catch (e) {
+    debugPrint('hr: preferences unavailable: ${e.runtimeType}');
+  }
+  final prefs = Prefs.fromStored(
+    theme: theme,
+    // A signing link is read in its own language.
+    language: link == null ? language : (link.french ? 'fr' : 'en'),
+    lock: lock == 'on',
+    write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
+  runApp(HrApp(boot: _boot(), prefs: prefs, signToken: link?.token));
 }
 
 /// Opens the encrypted copy of the workspace. The 32-byte key is made once

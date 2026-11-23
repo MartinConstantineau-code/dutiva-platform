@@ -32,6 +32,7 @@ dependencies:
     sdk: flutter
   # The workspace copy's key lives in the platform's secure store.
   flutter_secure_storage: ^11.2.0
+  local_auth: ^3.0.2
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.
@@ -40,6 +41,7 @@ dependencies:
   # the browser), as Invest's and Wellness's do.
   share_plus: ^13.3.1
   # Dials 988 from the crisis line, as Invest and Wellness do.
+  shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
 
 dev_dependencies:
