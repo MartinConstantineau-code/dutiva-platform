@@ -153,10 +153,20 @@ pub(crate) enum Kind {
     MemoryFact,
     /// A memory change's audit line (`hr_advisor_memory_audit`): sent once.
     MemoryAudit,
+    /// A candidate's evidence screening (`hr_evidence_screening`): the
+    /// server's assessment, read only (rule 3).
+    Screening,
+    /// A candidate's work sample (`hr_work_samples`): read only.
+    WorkSample,
+    /// A candidate's defense interview (`hr_defense_interviews`): read only.
+    Interview,
+    /// A candidate's five authenticity scores (`hr_authenticity_scores`):
+    /// the server's assessment, read only.
+    Authenticity,
 }
 
 impl Kind {
-    const FIXED: [Self; 20] = [
+    const FIXED: [Self; 24] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -177,6 +187,10 @@ impl Kind {
         Self::Organization,
         Self::MemoryFact,
         Self::MemoryAudit,
+        Self::Screening,
+        Self::WorkSample,
+        Self::Interview,
+        Self::Authenticity,
     ];
 
     /// The kinds an export carries: the organization's records and the
@@ -227,6 +241,10 @@ impl Kind {
             Self::Organization => "organization",
             Self::MemoryFact => "memory_fact",
             Self::MemoryAudit => "memory_audit",
+            Self::Screening => "screening",
+            Self::WorkSample => "work_sample",
+            Self::Interview => "interview",
+            Self::Authenticity => "authenticity",
             Self::More(_) => "",
         }
     }
@@ -254,6 +272,10 @@ impl Kind {
             Self::Organization => "organizations",
             Self::MemoryFact => "hr_advisor_memory_facts",
             Self::MemoryAudit => "hr_advisor_memory_audit",
+            Self::Screening => "hr_evidence_screening",
+            Self::WorkSample => "hr_work_samples",
+            Self::Interview => "hr_defense_interviews",
+            Self::Authenticity => "hr_authenticity_scores",
             Self::FlowRun | Self::More(_) => "",
         }
     }
@@ -316,6 +338,20 @@ impl Kind {
                 "id,scope,entity_id,category,statement_en,statement_fr,confidence,status,\
                  source_type,learned_at,sensitive,legal_hold_placed_at,forgotten_at,created_at"
             }
+            // A candidate's assessments carry no organization column: they
+            // are read through their candidate's (`hr_candidates!inner`).
+            Self::Screening => {
+                "id,candidate_id,relevant_experience,scope,outcomes,skills,career_trajectory,                 domain_knowledge,evidence_quality,confidence,missing_info,created_at,                 hr_candidates!inner(organization_id)"
+            }
+            Self::WorkSample => {
+                "id,candidate_id,assessment_type,scenario,submission,ai_allowed,ai_detected,                 time_taken,status,evaluator,evaluation,assigned_date,completed_date,created_at,                 hr_candidates!inner(organization_id)"
+            }
+            Self::Interview => {
+                "id,candidate_id,work_sample_id,format,scheduled_date,interviewers,status,                 conversation,assessment,created_at,hr_candidates!inner(organization_id)"
+            }
+            Self::Authenticity => {
+                "id,candidate_id,qualification,evidence,capability,reasoning,motivation,overall,                 explanations,last_updated,created_at,hr_candidates!inner(organization_id)"
+            }
             Self::FlowRun | Self::MemoryAudit | Self::More(_) => "",
         })
     }
@@ -339,6 +375,9 @@ impl Kind {
             Self::FlowRun => Some(HrModule::Workflows),
             Self::LawUpdate => Some(HrModule::Knowledge),
             Self::More(_) => self.spec().map(|s| s.module),
+            Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => {
+                Some(HrModule::Hiring)
+            }
             Self::Notification | Self::Organization => None,
         }
     }
@@ -362,6 +401,10 @@ impl Kind {
                 | Self::DocRecipient
                 | Self::FlowRun
                 | Self::LawUpdate
+                | Self::Screening
+                | Self::WorkSample
+                | Self::Interview
+                | Self::Authenticity
         )
     }
 
@@ -419,6 +462,9 @@ impl Kind {
                  &order=detected_at.desc&limit=50"
                 .to_owned(),
             Self::Organization => format!("&id=eq.{org}"),
+            Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => format!(
+                "&hr_candidates.organization_id=eq.{org}&order=created_at.desc&limit={ROWS_KEPT}"
+            ),
             Self::MemoryFact => format!(
                 "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc&limit={ROWS_KEPT}"
             ),
@@ -1271,6 +1317,17 @@ impl Core {
         }
         let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
         for kind in Kind::all() {
+            // A candidate's assessments are owners' and admins' only
+            // (`is_org_admin`, migration 0189): no one else asks for them,
+            // and a member who is no longer an admin keeps no copy.
+            let admins_only = matches!(
+                kind,
+                Kind::Screening | Kind::WorkSample | Kind::Interview | Kind::Authenticity
+            );
+            if admins_only && !m.writes() {
+                self.db().apply_records(kind, &org, &[])?;
+                continue;
+            }
             if !kind.pulled() || !kind_visible(&m, kind) {
                 continue;
             }
@@ -1319,6 +1376,8 @@ mod tests {
         /// Refuse inserts into this table (to test the undo).
         refuse_table: Option<String>,
         invites: u32,
+        /// Every path a sync read.
+        reads: Vec<String>,
     }
 
     #[derive(Clone, Default)]
@@ -1410,7 +1469,8 @@ mod tests {
             }
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
-            let s = self.0.lock().unwrap();
+            let mut s = self.0.lock().unwrap();
+            s.reads.push(path.to_owned());
             if path.starts_with("/rest/v1/organization_members") {
                 assert!(path.contains(&format!("user_id=eq.{USER}")));
                 return Ok(Value::Array(
@@ -2155,6 +2215,80 @@ mod tests {
         // A run never leaves the device.
         let s = fake.0.lock().unwrap();
         assert!(s.tables.keys().all(|t| !t.is_empty()));
+    }
+
+    #[test]
+    fn a_candidates_assessments_are_read_by_admins_only_and_never_written() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        core.sync().unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let other = Uuid::new_v4().to_string();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("hr_authenticity_scores".into()).or_default();
+            for (id, cand, o) in [("a1", "c1", &org), ("a2", "c9", &other)] {
+                rows.insert(
+                    id.into(),
+                    json!({"id": id, "candidate_id": cand, "qualification": "high",
+                           "evidence": "medium", "capability": "high", "reasoning": "low",
+                           "motivation": "insufficient", "overall": "medium",
+                           "explanations": [{"score": "reasoning", "why": "Thin answers"}],
+                           "last_updated": "2026-11-20T10:00:00Z",
+                           "organization_id": o, "hr_candidates": {"organization_id": o}}),
+                );
+            }
+            s.tables
+                .entry("hr_work_samples".into())
+                .or_default()
+                .insert(
+                    "w1".into(),
+                    json!({"id": "w1", "candidate_id": "c1", "assessment_type": "sales",
+                       "scenario": "Pitch", "submission": "Deck", "ai_allowed": false,
+                       "ai_detected": true, "status": "completed", "evaluation": null,
+                       "assigned_date": "2026-11-01T00:00:00Z", "organization_id": org}),
+                );
+        }
+        core.sync().unwrap();
+        let reads = fake.0.lock().unwrap().reads.clone();
+        let asked = reads
+            .iter()
+            .find(|p| p.starts_with("/rest/v1/hr_authenticity_scores"))
+            .unwrap();
+        assert!(asked.contains("hr_candidates!inner(organization_id)"));
+        assert!(asked.contains(&format!("hr_candidates.organization_id=eq.{org}")));
+        let a = core.hr_candidate_assessment("c1").unwrap();
+        let scores = a.scores.unwrap();
+        assert_eq!(
+            (scores.reasoning.as_str(), scores.overall.as_str()),
+            ("low", "medium")
+        );
+        assert_eq!(scores.explanations[1].value, "Thin answers");
+        let w = a.work_sample.unwrap();
+        assert!(w.ai_detected && !w.ai_allowed);
+        assert_eq!(w.evaluation.len(), 0);
+        assert!(a.screening.is_none() && a.interview.is_none());
+        // Another organization's candidate never arrives.
+        assert!(core.hr_candidate_assessment("c9").unwrap().scores.is_none());
+        // Nothing was drafted: a sync sends nothing back.
+        assert_eq!(core.sync().unwrap().pushed, 0);
+
+        // A manager neither asks for them nor sees the device's copy.
+        fake.0.lock().unwrap().role = "manager".into();
+        fake.0.lock().unwrap().reads.clear();
+        core.sync().unwrap();
+        let reads = fake.0.lock().unwrap().reads.clone();
+        assert!(!reads.iter().any(|p| p.contains("hr_authenticity_scores")));
+        assert!(core.hr_candidate_assessment("c1").unwrap().scores.is_none());
+        let org_id = fake.0.lock().unwrap().orgs[0].0.clone();
+        assert_eq!(
+            core.db()
+                .records(Kind::Authenticity, &org_id)
+                .unwrap()
+                .len(),
+            0
+        );
     }
 
     #[test]

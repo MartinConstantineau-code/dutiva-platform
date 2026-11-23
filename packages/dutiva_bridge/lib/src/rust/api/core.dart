@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_attention_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_count_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_count_out`, `hr_data_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_skill_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -554,6 +554,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Stripe's billing portal (online), to open in the browser.
   Future<String> hrBillingPortal();
+
+  /// Everything assessed about a candidate (offline; owners and admins).
+  Future<HrAssessment> hrCandidateAssessment({required String candidateId});
 
   /// A case's notes, oldest first.
   Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
@@ -3840,6 +3843,37 @@ class HrAnswer {
           value == other.value;
 }
 
+/// Everything assessed about one candidate.
+class HrAssessment {
+  /// The evidence screening.
+  final HrScreening? screening;
+
+  /// The work sample.
+  final HrWorkSample? workSample;
+
+  /// The defense interview.
+  final HrInterview? interview;
+
+  /// The authenticity scores.
+  final HrAuthenticity? scores;
+
+  const HrAssessment({this.screening, this.workSample, this.interview, this.scores});
+
+  @override
+  int get hashCode =>
+      screening.hashCode ^ workSample.hashCode ^ interview.hashCode ^ scores.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAssessment &&
+          runtimeType == other.runtimeType &&
+          screening == other.screening &&
+          workSample == other.workSample &&
+          interview == other.interview &&
+          scores == other.scores;
+}
+
 /// One item that needs attention.
 class HrAttention {
   /// `task`, `case`, `obligation`, `certification` or `document`.
@@ -3907,6 +3941,69 @@ class HrAttention {
           due == other.due &&
           days == other.days &&
           status == other.status;
+}
+
+/// A candidate's five authenticity scores.
+class HrAuthenticity {
+  /// Qualification.
+  final String qualification;
+
+  /// Evidence.
+  final String evidence;
+
+  /// Capability.
+  final String capability;
+
+  /// Reasoning.
+  final String reasoning;
+
+  /// Motivation.
+  final String motivation;
+
+  /// Overall.
+  final String overall;
+
+  /// Why.
+  final List<HrDataLine> explanations;
+
+  /// When they last changed.
+  final String? updated;
+
+  const HrAuthenticity({
+    required this.qualification,
+    required this.evidence,
+    required this.capability,
+    required this.reasoning,
+    required this.motivation,
+    required this.overall,
+    required this.explanations,
+    this.updated,
+  });
+
+  @override
+  int get hashCode =>
+      qualification.hashCode ^
+      evidence.hashCode ^
+      capability.hashCode ^
+      reasoning.hashCode ^
+      motivation.hashCode ^
+      overall.hashCode ^
+      explanations.hashCode ^
+      updated.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAuthenticity &&
+          runtimeType == other.runtimeType &&
+          qualification == other.qualification &&
+          evidence == other.evidence &&
+          capability == other.capability &&
+          reasoning == other.reasoning &&
+          motivation == other.motivation &&
+          overall == other.overall &&
+          explanations == other.explanations &&
+          updated == other.updated;
 }
 
 /// A case.
@@ -4065,6 +4162,57 @@ class HrChatLine {
           content == other.content;
 }
 
+/// A claim the screening weighed.
+class HrClaim {
+  /// What the candidate claims.
+  final String claim;
+
+  /// What backs it.
+  final String evidence;
+
+  /// `high`, `medium` or `low`.
+  final String confidence;
+
+  /// Specificity, or contribution clarity.
+  final String quality;
+
+  /// The figures an outcome names.
+  final List<String> metrics;
+
+  /// What is missing.
+  final String? missing;
+
+  const HrClaim({
+    required this.claim,
+    required this.evidence,
+    required this.confidence,
+    required this.quality,
+    required this.metrics,
+    this.missing,
+  });
+
+  @override
+  int get hashCode =>
+      claim.hashCode ^
+      evidence.hashCode ^
+      confidence.hashCode ^
+      quality.hashCode ^
+      metrics.hashCode ^
+      missing.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrClaim &&
+          runtimeType == other.runtimeType &&
+          claim == other.claim &&
+          evidence == other.evidence &&
+          confidence == other.confidence &&
+          quality == other.quality &&
+          metrics == other.metrics &&
+          missing == other.missing;
+}
+
 /// A count under a key.
 class HrCount {
   /// The key.
@@ -4082,6 +4230,28 @@ class HrCount {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is HrCount &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          value == other.value;
+}
+
+/// One `key: value` line of a free-form part.
+class HrDataLine {
+  /// The key, dotted for nesting.
+  final String key;
+
+  /// The value, as text.
+  final String value;
+
+  const HrDataLine({required this.key, required this.value});
+
+  @override
+  int get hashCode => key.hashCode ^ value.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDataLine &&
           runtimeType == other.runtimeType &&
           key == other.key &&
           value == other.value;
@@ -5235,6 +5405,57 @@ class HrGuideSummary {
           guide == other.guide;
 }
 
+/// A candidate's defense interview.
+class HrInterview {
+  /// Its format.
+  final String format;
+
+  /// When.
+  final String scheduled;
+
+  /// Who interviews.
+  final List<String> interviewers;
+
+  /// Its status.
+  final String status;
+
+  /// The conversation.
+  final List<HrDataLine> conversation;
+
+  /// The assessment.
+  final List<HrDataLine> assessment;
+
+  const HrInterview({
+    required this.format,
+    required this.scheduled,
+    required this.interviewers,
+    required this.status,
+    required this.conversation,
+    required this.assessment,
+  });
+
+  @override
+  int get hashCode =>
+      format.hashCode ^
+      scheduled.hashCode ^
+      interviewers.hashCode ^
+      status.hashCode ^
+      conversation.hashCode ^
+      assessment.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrInterview &&
+          runtimeType == other.runtimeType &&
+          format == other.format &&
+          scheduled == other.scheduled &&
+          interviewers == other.interviewers &&
+          status == other.status &&
+          conversation == other.conversation &&
+          assessment == other.assessment;
+}
+
 /// An invitation not yet accepted.
 class HrInvitation {
   /// Its id.
@@ -6349,6 +6570,129 @@ class HrScoreSnapshot {
           headcount == other.headcount;
 }
 
+/// A candidate's evidence screening.
+class HrScreening {
+  /// The quality of the evidence.
+  final String evidenceQuality;
+
+  /// The confidence.
+  final String confidence;
+
+  /// What could not be found.
+  final List<String> missingInfo;
+
+  /// Relevant experience.
+  final List<HrClaim> experience;
+
+  /// Outcomes.
+  final List<HrClaim> outcomes;
+
+  /// Skills.
+  final List<HrSkill> skills;
+
+  /// Scope: team size.
+  final String teamSize;
+
+  /// Scope: scale.
+  final String scale;
+
+  /// Scope: complexity.
+  final String complexity;
+
+  /// The scope's confidence.
+  final String scopeConfidence;
+
+  /// The trajectory.
+  final String progression;
+
+  /// What shows it.
+  final String trajectoryEvidence;
+
+  /// What was learned.
+  final String learning;
+
+  /// The trajectory's confidence.
+  final String trajectoryConfidence;
+
+  /// The domain.
+  final String domain;
+
+  /// Its level.
+  final String domainLevel;
+
+  /// What shows it.
+  final String domainEvidence;
+
+  /// The domain's confidence.
+  final String domainConfidence;
+
+  const HrScreening({
+    required this.evidenceQuality,
+    required this.confidence,
+    required this.missingInfo,
+    required this.experience,
+    required this.outcomes,
+    required this.skills,
+    required this.teamSize,
+    required this.scale,
+    required this.complexity,
+    required this.scopeConfidence,
+    required this.progression,
+    required this.trajectoryEvidence,
+    required this.learning,
+    required this.trajectoryConfidence,
+    required this.domain,
+    required this.domainLevel,
+    required this.domainEvidence,
+    required this.domainConfidence,
+  });
+
+  @override
+  int get hashCode =>
+      evidenceQuality.hashCode ^
+      confidence.hashCode ^
+      missingInfo.hashCode ^
+      experience.hashCode ^
+      outcomes.hashCode ^
+      skills.hashCode ^
+      teamSize.hashCode ^
+      scale.hashCode ^
+      complexity.hashCode ^
+      scopeConfidence.hashCode ^
+      progression.hashCode ^
+      trajectoryEvidence.hashCode ^
+      learning.hashCode ^
+      trajectoryConfidence.hashCode ^
+      domain.hashCode ^
+      domainLevel.hashCode ^
+      domainEvidence.hashCode ^
+      domainConfidence.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrScreening &&
+          runtimeType == other.runtimeType &&
+          evidenceQuality == other.evidenceQuality &&
+          confidence == other.confidence &&
+          missingInfo == other.missingInfo &&
+          experience == other.experience &&
+          outcomes == other.outcomes &&
+          skills == other.skills &&
+          teamSize == other.teamSize &&
+          scale == other.scale &&
+          complexity == other.complexity &&
+          scopeConfidence == other.scopeConfidence &&
+          progression == other.progression &&
+          trajectoryEvidence == other.trajectoryEvidence &&
+          learning == other.learning &&
+          trajectoryConfidence == other.trajectoryConfidence &&
+          domain == other.domain &&
+          domainLevel == other.domainLevel &&
+          domainEvidence == other.domainEvidence &&
+          domainConfidence == other.domainConfidence;
+}
+
 /// A run of a block's words.
 class HrSegment {
   /// `text`, `filled` or `unfilled`.
@@ -6420,6 +6764,42 @@ class HrSigner {
           order == other.order &&
           status == other.status &&
           signedAt == other.signedAt;
+}
+
+/// A skill the screening looked for.
+class HrSkill {
+  /// The skill.
+  final String skill;
+
+  /// Shown in the evidence.
+  final bool demonstrated;
+
+  /// What shows it.
+  final String evidence;
+
+  /// Its level.
+  final String proficiency;
+
+  const HrSkill({
+    required this.skill,
+    required this.demonstrated,
+    required this.evidence,
+    required this.proficiency,
+  });
+
+  @override
+  int get hashCode =>
+      skill.hashCode ^ demonstrated.hashCode ^ evidence.hashCode ^ proficiency.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrSkill &&
+          runtimeType == other.runtimeType &&
+          skill == other.skill &&
+          demonstrated == other.demonstrated &&
+          evidence == other.evidence &&
+          proficiency == other.proficiency;
 }
 
 /// A task.
@@ -6810,6 +7190,87 @@ class HrTicket {
           runtimeType == other.runtimeType &&
           reference == other.reference &&
           status == other.status;
+}
+
+/// A candidate's work sample.
+class HrWorkSample {
+  /// Its type.
+  final String assessmentType;
+
+  /// The scenario.
+  final String scenario;
+
+  /// What was handed in.
+  final String submission;
+
+  /// AI help was allowed.
+  final bool aiAllowed;
+
+  /// AI use was detected.
+  final bool aiDetected;
+
+  /// How long it took.
+  final String? timeTaken;
+
+  /// Its status.
+  final String status;
+
+  /// Who evaluated it.
+  final String? evaluator;
+
+  /// The evaluation.
+  final List<HrDataLine> evaluation;
+
+  /// When assigned.
+  final String? assigned;
+
+  /// When completed.
+  final String? completed;
+
+  const HrWorkSample({
+    required this.assessmentType,
+    required this.scenario,
+    required this.submission,
+    required this.aiAllowed,
+    required this.aiDetected,
+    this.timeTaken,
+    required this.status,
+    this.evaluator,
+    required this.evaluation,
+    this.assigned,
+    this.completed,
+  });
+
+  @override
+  int get hashCode =>
+      assessmentType.hashCode ^
+      scenario.hashCode ^
+      submission.hashCode ^
+      aiAllowed.hashCode ^
+      aiDetected.hashCode ^
+      timeTaken.hashCode ^
+      status.hashCode ^
+      evaluator.hashCode ^
+      evaluation.hashCode ^
+      assigned.hashCode ^
+      completed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrWorkSample &&
+          runtimeType == other.runtimeType &&
+          assessmentType == other.assessmentType &&
+          scenario == other.scenario &&
+          submission == other.submission &&
+          aiAllowed == other.aiAllowed &&
+          aiDetected == other.aiDetected &&
+          timeTaken == other.timeTaken &&
+          status == other.status &&
+          evaluator == other.evaluator &&
+          evaluation == other.evaluation &&
+          assigned == other.assigned &&
+          completed == other.completed;
 }
 
 /// One alert not dismissed, in the holder's language (Invest).

@@ -2937,6 +2937,13 @@ impl DutivaCore {
         Ok(hr_analytics_out(self.0.hr_analytics(&today)?))
     }
 
+    /// Everything assessed about a candidate (offline; owners and admins).
+    pub fn hr_candidate_assessment(&self, candidate_id: String) -> Result<HrAssessment> {
+        Ok(hr_assessment_out(
+            self.0.hr_candidate_assessment(&candidate_id)?,
+        ))
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -8740,5 +8747,264 @@ fn hr_analytics_out(x: dutiva_core::hr_analytics::HrAnalytics) -> HrAnalytics {
         on_leave: x.on_leave.into_iter().map(hr_leave_now_out).collect(),
         turnover_tenths: x.turnover_tenths,
         turnover_delta_tenths: x.turnover_delta_tenths.and_then(|v| i32::try_from(v).ok()),
+    }
+}
+
+// ------------------------------------------------- HR candidate assessments (ADR-0020)
+
+/// One `key: value` line of a free-form part.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDataLine {
+    /// The key, dotted for nesting.
+    pub key: String,
+    /// The value, as text.
+    pub value: String,
+}
+
+/// A claim the screening weighed.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrClaim {
+    /// What the candidate claims.
+    pub claim: String,
+    /// What backs it.
+    pub evidence: String,
+    /// `high`, `medium` or `low`.
+    pub confidence: String,
+    /// Specificity, or contribution clarity.
+    pub quality: String,
+    /// The figures an outcome names.
+    pub metrics: Vec<String>,
+    /// What is missing.
+    pub missing: Option<String>,
+}
+
+/// A skill the screening looked for.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrSkill {
+    /// The skill.
+    pub skill: String,
+    /// Shown in the evidence.
+    pub demonstrated: bool,
+    /// What shows it.
+    pub evidence: String,
+    /// Its level.
+    pub proficiency: String,
+}
+
+/// A candidate's evidence screening.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrScreening {
+    /// The quality of the evidence.
+    pub evidence_quality: String,
+    /// The confidence.
+    pub confidence: String,
+    /// What could not be found.
+    pub missing_info: Vec<String>,
+    /// Relevant experience.
+    pub experience: Vec<HrClaim>,
+    /// Outcomes.
+    pub outcomes: Vec<HrClaim>,
+    /// Skills.
+    pub skills: Vec<HrSkill>,
+    /// Scope: team size.
+    pub team_size: String,
+    /// Scope: scale.
+    pub scale: String,
+    /// Scope: complexity.
+    pub complexity: String,
+    /// The scope's confidence.
+    pub scope_confidence: String,
+    /// The trajectory.
+    pub progression: String,
+    /// What shows it.
+    pub trajectory_evidence: String,
+    /// What was learned.
+    pub learning: String,
+    /// The trajectory's confidence.
+    pub trajectory_confidence: String,
+    /// The domain.
+    pub domain: String,
+    /// Its level.
+    pub domain_level: String,
+    /// What shows it.
+    pub domain_evidence: String,
+    /// The domain's confidence.
+    pub domain_confidence: String,
+}
+
+/// A candidate's work sample.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrWorkSample {
+    /// Its type.
+    pub assessment_type: String,
+    /// The scenario.
+    pub scenario: String,
+    /// What was handed in.
+    pub submission: String,
+    /// AI help was allowed.
+    pub ai_allowed: bool,
+    /// AI use was detected.
+    pub ai_detected: bool,
+    /// How long it took.
+    pub time_taken: Option<String>,
+    /// Its status.
+    pub status: String,
+    /// Who evaluated it.
+    pub evaluator: Option<String>,
+    /// The evaluation.
+    pub evaluation: Vec<HrDataLine>,
+    /// When assigned.
+    pub assigned: Option<String>,
+    /// When completed.
+    pub completed: Option<String>,
+}
+
+/// A candidate's defense interview.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrInterview {
+    /// Its format.
+    pub format: String,
+    /// When.
+    pub scheduled: String,
+    /// Who interviews.
+    pub interviewers: Vec<String>,
+    /// Its status.
+    pub status: String,
+    /// The conversation.
+    pub conversation: Vec<HrDataLine>,
+    /// The assessment.
+    pub assessment: Vec<HrDataLine>,
+}
+
+/// A candidate's five authenticity scores.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAuthenticity {
+    /// Qualification.
+    pub qualification: String,
+    /// Evidence.
+    pub evidence: String,
+    /// Capability.
+    pub capability: String,
+    /// Reasoning.
+    pub reasoning: String,
+    /// Motivation.
+    pub motivation: String,
+    /// Overall.
+    pub overall: String,
+    /// Why.
+    pub explanations: Vec<HrDataLine>,
+    /// When they last changed.
+    pub updated: Option<String>,
+}
+
+/// Everything assessed about one candidate.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAssessment {
+    /// The evidence screening.
+    pub screening: Option<HrScreening>,
+    /// The work sample.
+    pub work_sample: Option<HrWorkSample>,
+    /// The defense interview.
+    pub interview: Option<HrInterview>,
+    /// The authenticity scores.
+    pub scores: Option<HrAuthenticity>,
+}
+
+fn hr_data_line_out(x: dutiva_core::hr_hiring::HrDataLine) -> HrDataLine {
+    HrDataLine {
+        key: x.key,
+        value: x.value,
+    }
+}
+
+fn hr_claim_out(x: dutiva_core::hr_hiring::HrClaim) -> HrClaim {
+    HrClaim {
+        claim: x.claim,
+        evidence: x.evidence,
+        confidence: x.confidence,
+        quality: x.quality,
+        metrics: x.metrics,
+        missing: x.missing,
+    }
+}
+
+fn hr_skill_out(x: dutiva_core::hr_hiring::HrSkill) -> HrSkill {
+    HrSkill {
+        skill: x.skill,
+        demonstrated: x.demonstrated,
+        evidence: x.evidence,
+        proficiency: x.proficiency,
+    }
+}
+
+fn hr_screening_out(x: dutiva_core::hr_hiring::HrScreening) -> HrScreening {
+    HrScreening {
+        evidence_quality: x.evidence_quality,
+        confidence: x.confidence,
+        missing_info: x.missing_info,
+        experience: x.experience.into_iter().map(hr_claim_out).collect(),
+        outcomes: x.outcomes.into_iter().map(hr_claim_out).collect(),
+        skills: x.skills.into_iter().map(hr_skill_out).collect(),
+        team_size: x.team_size,
+        scale: x.scale,
+        complexity: x.complexity,
+        scope_confidence: x.scope_confidence,
+        progression: x.progression,
+        trajectory_evidence: x.trajectory_evidence,
+        learning: x.learning,
+        trajectory_confidence: x.trajectory_confidence,
+        domain: x.domain,
+        domain_level: x.domain_level,
+        domain_evidence: x.domain_evidence,
+        domain_confidence: x.domain_confidence,
+    }
+}
+
+fn hr_work_sample_out(x: dutiva_core::hr_hiring::HrWorkSample) -> HrWorkSample {
+    HrWorkSample {
+        assessment_type: x.assessment_type,
+        scenario: x.scenario,
+        submission: x.submission,
+        ai_allowed: x.ai_allowed,
+        ai_detected: x.ai_detected,
+        time_taken: x.time_taken,
+        status: x.status,
+        evaluator: x.evaluator,
+        evaluation: x.evaluation.into_iter().map(hr_data_line_out).collect(),
+        assigned: x.assigned,
+        completed: x.completed,
+    }
+}
+
+fn hr_interview_out(x: dutiva_core::hr_hiring::HrInterview) -> HrInterview {
+    HrInterview {
+        format: x.format,
+        scheduled: x.scheduled,
+        interviewers: x.interviewers,
+        status: x.status,
+        conversation: x.conversation.into_iter().map(hr_data_line_out).collect(),
+        assessment: x.assessment.into_iter().map(hr_data_line_out).collect(),
+    }
+}
+
+fn hr_authenticity_out(x: dutiva_core::hr_hiring::HrAuthenticity) -> HrAuthenticity {
+    HrAuthenticity {
+        qualification: x.qualification,
+        evidence: x.evidence,
+        capability: x.capability,
+        reasoning: x.reasoning,
+        motivation: x.motivation,
+        overall: x.overall,
+        explanations: x.explanations.into_iter().map(hr_data_line_out).collect(),
+        updated: x.updated,
+    }
+}
+
+fn hr_assessment_out(x: dutiva_core::hr_hiring::HrAssessment) -> HrAssessment {
+    HrAssessment {
+        screening: x.screening.map(hr_screening_out),
+        work_sample: x.work_sample.map(hr_work_sample_out),
+        interview: x.interview.map(hr_interview_out),
+        scores: x.scores.map(hr_authenticity_out),
     }
 }

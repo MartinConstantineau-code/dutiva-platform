@@ -941,6 +941,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_candidate_assessment(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
@@ -1636,6 +1638,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(`ptr`: Long,`plan`: RustBuffer.ByValue,`period`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_candidate_assessment(`ptr`: Long,`candidateId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(`ptr`: Long,`caseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2671,6 +2675,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal() and 0xFFFF) != 32922) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_candidate_assessment() and 0xFFFF) != 3682) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() and 0xFFFF) != 53608) {
@@ -4521,6 +4528,11 @@ public interface DutivaCoreInterface {
      * Stripe's billing portal (online), to open in the browser.
      */
     fun `hrBillingPortal`(): kotlin.String
+    
+    /**
+     * Everything assessed about a candidate (offline; owners and admins).
+     */
+    fun `hrCandidateAssessment`(`candidateId`: kotlin.String): HrAssessment
     
     /**
      * A case's notes, oldest first.
@@ -7688,6 +7700,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Everything assessed about a candidate (offline; owners and admins).
+     */
+    @Throws(DutivaException::class)override fun `hrCandidateAssessment`(`candidateId`: kotlin.String): HrAssessment {
+            return FfiConverterTypeHrAssessment.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_candidate_assessment(
+        it,
+        
+        FfiConverterString.lower(`candidateId`),_status)
 }
     }
     )
@@ -17909,6 +17939,69 @@ public object FfiConverterTypeHrAnswer: FfiConverterRustBuffer<HrAnswer> {
 
 
 /**
+ * Everything assessed about one candidate.
+ */
+data class HrAssessment (
+    /**
+     * The evidence screening.
+     */
+    var `screening`: HrScreening?
+    , 
+    /**
+     * The work sample.
+     */
+    var `workSample`: HrWorkSample?
+    , 
+    /**
+     * The defense interview.
+     */
+    var `interview`: HrInterview?
+    , 
+    /**
+     * The authenticity scores.
+     */
+    var `scores`: HrAuthenticity?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAssessment: FfiConverterRustBuffer<HrAssessment> {
+    override fun read(buf: ByteBuffer): HrAssessment {
+        return HrAssessment(
+            FfiConverterOptionalTypeHrScreening.read(buf),
+            FfiConverterOptionalTypeHrWorkSample.read(buf),
+            FfiConverterOptionalTypeHrInterview.read(buf),
+            FfiConverterOptionalTypeHrAuthenticity.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAssessment) = (
+            FfiConverterOptionalTypeHrScreening.allocationSize(value.`screening`) +
+            FfiConverterOptionalTypeHrWorkSample.allocationSize(value.`workSample`) +
+            FfiConverterOptionalTypeHrInterview.allocationSize(value.`interview`) +
+            FfiConverterOptionalTypeHrAuthenticity.allocationSize(value.`scores`)
+    )
+
+    override fun write(value: HrAssessment, buf: ByteBuffer) {
+            FfiConverterOptionalTypeHrScreening.write(value.`screening`, buf)
+            FfiConverterOptionalTypeHrWorkSample.write(value.`workSample`, buf)
+            FfiConverterOptionalTypeHrInterview.write(value.`interview`, buf)
+            FfiConverterOptionalTypeHrAuthenticity.write(value.`scores`, buf)
+    }
+}
+
+
+
+/**
  * One item that needs attention.
  */
 data class HrAttention (
@@ -18006,6 +18099,101 @@ public object FfiConverterTypeHrAttention: FfiConverterRustBuffer<HrAttention> {
             FfiConverterString.write(value.`due`, buf)
             FfiConverterInt.write(value.`days`, buf)
             FfiConverterString.write(value.`status`, buf)
+    }
+}
+
+
+
+/**
+ * A candidate's five authenticity scores.
+ */
+data class HrAuthenticity (
+    /**
+     * Qualification.
+     */
+    var `qualification`: kotlin.String
+    , 
+    /**
+     * Evidence.
+     */
+    var `evidence`: kotlin.String
+    , 
+    /**
+     * Capability.
+     */
+    var `capability`: kotlin.String
+    , 
+    /**
+     * Reasoning.
+     */
+    var `reasoning`: kotlin.String
+    , 
+    /**
+     * Motivation.
+     */
+    var `motivation`: kotlin.String
+    , 
+    /**
+     * Overall.
+     */
+    var `overall`: kotlin.String
+    , 
+    /**
+     * Why.
+     */
+    var `explanations`: List<HrDataLine>
+    , 
+    /**
+     * When they last changed.
+     */
+    var `updated`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAuthenticity: FfiConverterRustBuffer<HrAuthenticity> {
+    override fun read(buf: ByteBuffer): HrAuthenticity {
+        return HrAuthenticity(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeHrDataLine.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAuthenticity) = (
+            FfiConverterString.allocationSize(value.`qualification`) +
+            FfiConverterString.allocationSize(value.`evidence`) +
+            FfiConverterString.allocationSize(value.`capability`) +
+            FfiConverterString.allocationSize(value.`reasoning`) +
+            FfiConverterString.allocationSize(value.`motivation`) +
+            FfiConverterString.allocationSize(value.`overall`) +
+            FfiConverterSequenceTypeHrDataLine.allocationSize(value.`explanations`) +
+            FfiConverterOptionalString.allocationSize(value.`updated`)
+    )
+
+    override fun write(value: HrAuthenticity, buf: ByteBuffer) {
+            FfiConverterString.write(value.`qualification`, buf)
+            FfiConverterString.write(value.`evidence`, buf)
+            FfiConverterString.write(value.`capability`, buf)
+            FfiConverterString.write(value.`reasoning`, buf)
+            FfiConverterString.write(value.`motivation`, buf)
+            FfiConverterString.write(value.`overall`, buf)
+            FfiConverterSequenceTypeHrDataLine.write(value.`explanations`, buf)
+            FfiConverterOptionalString.write(value.`updated`, buf)
     }
 }
 
@@ -18257,6 +18445,85 @@ public object FfiConverterTypeHrChatLine: FfiConverterRustBuffer<HrChatLine> {
 
 
 /**
+ * A claim the screening weighed.
+ */
+data class HrClaim (
+    /**
+     * What the candidate claims.
+     */
+    var `claim`: kotlin.String
+    , 
+    /**
+     * What backs it.
+     */
+    var `evidence`: kotlin.String
+    , 
+    /**
+     * `high`, `medium` or `low`.
+     */
+    var `confidence`: kotlin.String
+    , 
+    /**
+     * Specificity, or contribution clarity.
+     */
+    var `quality`: kotlin.String
+    , 
+    /**
+     * The figures an outcome names.
+     */
+    var `metrics`: List<kotlin.String>
+    , 
+    /**
+     * What is missing.
+     */
+    var `missing`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrClaim: FfiConverterRustBuffer<HrClaim> {
+    override fun read(buf: ByteBuffer): HrClaim {
+        return HrClaim(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrClaim) = (
+            FfiConverterString.allocationSize(value.`claim`) +
+            FfiConverterString.allocationSize(value.`evidence`) +
+            FfiConverterString.allocationSize(value.`confidence`) +
+            FfiConverterString.allocationSize(value.`quality`) +
+            FfiConverterSequenceString.allocationSize(value.`metrics`) +
+            FfiConverterOptionalString.allocationSize(value.`missing`)
+    )
+
+    override fun write(value: HrClaim, buf: ByteBuffer) {
+            FfiConverterString.write(value.`claim`, buf)
+            FfiConverterString.write(value.`evidence`, buf)
+            FfiConverterString.write(value.`confidence`, buf)
+            FfiConverterString.write(value.`quality`, buf)
+            FfiConverterSequenceString.write(value.`metrics`, buf)
+            FfiConverterOptionalString.write(value.`missing`, buf)
+    }
+}
+
+
+
+/**
  * A count under a key.
  */
 data class HrCount (
@@ -18298,6 +18565,53 @@ public object FfiConverterTypeHrCount: FfiConverterRustBuffer<HrCount> {
     override fun write(value: HrCount, buf: ByteBuffer) {
             FfiConverterString.write(value.`key`, buf)
             FfiConverterUInt.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
+ * One `key: value` line of a free-form part.
+ */
+data class HrDataLine (
+    /**
+     * The key, dotted for nesting.
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * The value, as text.
+     */
+    var `value`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrDataLine: FfiConverterRustBuffer<HrDataLine> {
+    override fun read(buf: ByteBuffer): HrDataLine {
+        return HrDataLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrDataLine) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: HrDataLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
     }
 }
 
@@ -20185,6 +20499,85 @@ public object FfiConverterTypeHrGuideSummary: FfiConverterRustBuffer<HrGuideSumm
 
 
 /**
+ * A candidate's defense interview.
+ */
+data class HrInterview (
+    /**
+     * Its format.
+     */
+    var `format`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `scheduled`: kotlin.String
+    , 
+    /**
+     * Who interviews.
+     */
+    var `interviewers`: List<kotlin.String>
+    , 
+    /**
+     * Its status.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * The conversation.
+     */
+    var `conversation`: List<HrDataLine>
+    , 
+    /**
+     * The assessment.
+     */
+    var `assessment`: List<HrDataLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrInterview: FfiConverterRustBuffer<HrInterview> {
+    override fun read(buf: ByteBuffer): HrInterview {
+        return HrInterview(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeHrDataLine.read(buf),
+            FfiConverterSequenceTypeHrDataLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrInterview) = (
+            FfiConverterString.allocationSize(value.`format`) +
+            FfiConverterString.allocationSize(value.`scheduled`) +
+            FfiConverterSequenceString.allocationSize(value.`interviewers`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterSequenceTypeHrDataLine.allocationSize(value.`conversation`) +
+            FfiConverterSequenceTypeHrDataLine.allocationSize(value.`assessment`)
+    )
+
+    override fun write(value: HrInterview, buf: ByteBuffer) {
+            FfiConverterString.write(value.`format`, buf)
+            FfiConverterString.write(value.`scheduled`, buf)
+            FfiConverterSequenceString.write(value.`interviewers`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterSequenceTypeHrDataLine.write(value.`conversation`, buf)
+            FfiConverterSequenceTypeHrDataLine.write(value.`assessment`, buf)
+    }
+}
+
+
+
+/**
  * An invitation not yet accepted.
  */
 data class HrInvitation (
@@ -21961,6 +22354,181 @@ public object FfiConverterTypeHrScoreSnapshot: FfiConverterRustBuffer<HrScoreSna
 
 
 /**
+ * A candidate's evidence screening.
+ */
+data class HrScreening (
+    /**
+     * The quality of the evidence.
+     */
+    var `evidenceQuality`: kotlin.String
+    , 
+    /**
+     * The confidence.
+     */
+    var `confidence`: kotlin.String
+    , 
+    /**
+     * What could not be found.
+     */
+    var `missingInfo`: List<kotlin.String>
+    , 
+    /**
+     * Relevant experience.
+     */
+    var `experience`: List<HrClaim>
+    , 
+    /**
+     * Outcomes.
+     */
+    var `outcomes`: List<HrClaim>
+    , 
+    /**
+     * Skills.
+     */
+    var `skills`: List<HrSkill>
+    , 
+    /**
+     * Scope: team size.
+     */
+    var `teamSize`: kotlin.String
+    , 
+    /**
+     * Scope: scale.
+     */
+    var `scale`: kotlin.String
+    , 
+    /**
+     * Scope: complexity.
+     */
+    var `complexity`: kotlin.String
+    , 
+    /**
+     * The scope's confidence.
+     */
+    var `scopeConfidence`: kotlin.String
+    , 
+    /**
+     * The trajectory.
+     */
+    var `progression`: kotlin.String
+    , 
+    /**
+     * What shows it.
+     */
+    var `trajectoryEvidence`: kotlin.String
+    , 
+    /**
+     * What was learned.
+     */
+    var `learning`: kotlin.String
+    , 
+    /**
+     * The trajectory's confidence.
+     */
+    var `trajectoryConfidence`: kotlin.String
+    , 
+    /**
+     * The domain.
+     */
+    var `domain`: kotlin.String
+    , 
+    /**
+     * Its level.
+     */
+    var `domainLevel`: kotlin.String
+    , 
+    /**
+     * What shows it.
+     */
+    var `domainEvidence`: kotlin.String
+    , 
+    /**
+     * The domain's confidence.
+     */
+    var `domainConfidence`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrScreening: FfiConverterRustBuffer<HrScreening> {
+    override fun read(buf: ByteBuffer): HrScreening {
+        return HrScreening(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeHrClaim.read(buf),
+            FfiConverterSequenceTypeHrClaim.read(buf),
+            FfiConverterSequenceTypeHrSkill.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrScreening) = (
+            FfiConverterString.allocationSize(value.`evidenceQuality`) +
+            FfiConverterString.allocationSize(value.`confidence`) +
+            FfiConverterSequenceString.allocationSize(value.`missingInfo`) +
+            FfiConverterSequenceTypeHrClaim.allocationSize(value.`experience`) +
+            FfiConverterSequenceTypeHrClaim.allocationSize(value.`outcomes`) +
+            FfiConverterSequenceTypeHrSkill.allocationSize(value.`skills`) +
+            FfiConverterString.allocationSize(value.`teamSize`) +
+            FfiConverterString.allocationSize(value.`scale`) +
+            FfiConverterString.allocationSize(value.`complexity`) +
+            FfiConverterString.allocationSize(value.`scopeConfidence`) +
+            FfiConverterString.allocationSize(value.`progression`) +
+            FfiConverterString.allocationSize(value.`trajectoryEvidence`) +
+            FfiConverterString.allocationSize(value.`learning`) +
+            FfiConverterString.allocationSize(value.`trajectoryConfidence`) +
+            FfiConverterString.allocationSize(value.`domain`) +
+            FfiConverterString.allocationSize(value.`domainLevel`) +
+            FfiConverterString.allocationSize(value.`domainEvidence`) +
+            FfiConverterString.allocationSize(value.`domainConfidence`)
+    )
+
+    override fun write(value: HrScreening, buf: ByteBuffer) {
+            FfiConverterString.write(value.`evidenceQuality`, buf)
+            FfiConverterString.write(value.`confidence`, buf)
+            FfiConverterSequenceString.write(value.`missingInfo`, buf)
+            FfiConverterSequenceTypeHrClaim.write(value.`experience`, buf)
+            FfiConverterSequenceTypeHrClaim.write(value.`outcomes`, buf)
+            FfiConverterSequenceTypeHrSkill.write(value.`skills`, buf)
+            FfiConverterString.write(value.`teamSize`, buf)
+            FfiConverterString.write(value.`scale`, buf)
+            FfiConverterString.write(value.`complexity`, buf)
+            FfiConverterString.write(value.`scopeConfidence`, buf)
+            FfiConverterString.write(value.`progression`, buf)
+            FfiConverterString.write(value.`trajectoryEvidence`, buf)
+            FfiConverterString.write(value.`learning`, buf)
+            FfiConverterString.write(value.`trajectoryConfidence`, buf)
+            FfiConverterString.write(value.`domain`, buf)
+            FfiConverterString.write(value.`domainLevel`, buf)
+            FfiConverterString.write(value.`domainEvidence`, buf)
+            FfiConverterString.write(value.`domainConfidence`, buf)
+    }
+}
+
+
+
+/**
  * A run of a block's words.
  */
 data class HrSegment (
@@ -22081,6 +22649,69 @@ public object FfiConverterTypeHrSigner: FfiConverterRustBuffer<HrSigner> {
             FfiConverterUInt.write(value.`order`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`signedAt`, buf)
+    }
+}
+
+
+
+/**
+ * A skill the screening looked for.
+ */
+data class HrSkill (
+    /**
+     * The skill.
+     */
+    var `skill`: kotlin.String
+    , 
+    /**
+     * Shown in the evidence.
+     */
+    var `demonstrated`: kotlin.Boolean
+    , 
+    /**
+     * What shows it.
+     */
+    var `evidence`: kotlin.String
+    , 
+    /**
+     * Its level.
+     */
+    var `proficiency`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrSkill: FfiConverterRustBuffer<HrSkill> {
+    override fun read(buf: ByteBuffer): HrSkill {
+        return HrSkill(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrSkill) = (
+            FfiConverterString.allocationSize(value.`skill`) +
+            FfiConverterBoolean.allocationSize(value.`demonstrated`) +
+            FfiConverterString.allocationSize(value.`evidence`) +
+            FfiConverterString.allocationSize(value.`proficiency`)
+    )
+
+    override fun write(value: HrSkill, buf: ByteBuffer) {
+            FfiConverterString.write(value.`skill`, buf)
+            FfiConverterBoolean.write(value.`demonstrated`, buf)
+            FfiConverterString.write(value.`evidence`, buf)
+            FfiConverterString.write(value.`proficiency`, buf)
     }
 }
 
@@ -22698,6 +23329,125 @@ public object FfiConverterTypeHrTicket: FfiConverterRustBuffer<HrTicket> {
     override fun write(value: HrTicket, buf: ByteBuffer) {
             FfiConverterString.write(value.`reference`, buf)
             FfiConverterString.write(value.`status`, buf)
+    }
+}
+
+
+
+/**
+ * A candidate's work sample.
+ */
+data class HrWorkSample (
+    /**
+     * Its type.
+     */
+    var `assessmentType`: kotlin.String
+    , 
+    /**
+     * The scenario.
+     */
+    var `scenario`: kotlin.String
+    , 
+    /**
+     * What was handed in.
+     */
+    var `submission`: kotlin.String
+    , 
+    /**
+     * AI help was allowed.
+     */
+    var `aiAllowed`: kotlin.Boolean
+    , 
+    /**
+     * AI use was detected.
+     */
+    var `aiDetected`: kotlin.Boolean
+    , 
+    /**
+     * How long it took.
+     */
+    var `timeTaken`: kotlin.String?
+    , 
+    /**
+     * Its status.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Who evaluated it.
+     */
+    var `evaluator`: kotlin.String?
+    , 
+    /**
+     * The evaluation.
+     */
+    var `evaluation`: List<HrDataLine>
+    , 
+    /**
+     * When assigned.
+     */
+    var `assigned`: kotlin.String?
+    , 
+    /**
+     * When completed.
+     */
+    var `completed`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrWorkSample: FfiConverterRustBuffer<HrWorkSample> {
+    override fun read(buf: ByteBuffer): HrWorkSample {
+        return HrWorkSample(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHrDataLine.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrWorkSample) = (
+            FfiConverterString.allocationSize(value.`assessmentType`) +
+            FfiConverterString.allocationSize(value.`scenario`) +
+            FfiConverterString.allocationSize(value.`submission`) +
+            FfiConverterBoolean.allocationSize(value.`aiAllowed`) +
+            FfiConverterBoolean.allocationSize(value.`aiDetected`) +
+            FfiConverterOptionalString.allocationSize(value.`timeTaken`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`evaluator`) +
+            FfiConverterSequenceTypeHrDataLine.allocationSize(value.`evaluation`) +
+            FfiConverterOptionalString.allocationSize(value.`assigned`) +
+            FfiConverterOptionalString.allocationSize(value.`completed`)
+    )
+
+    override fun write(value: HrWorkSample, buf: ByteBuffer) {
+            FfiConverterString.write(value.`assessmentType`, buf)
+            FfiConverterString.write(value.`scenario`, buf)
+            FfiConverterString.write(value.`submission`, buf)
+            FfiConverterBoolean.write(value.`aiAllowed`, buf)
+            FfiConverterBoolean.write(value.`aiDetected`, buf)
+            FfiConverterOptionalString.write(value.`timeTaken`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`evaluator`, buf)
+            FfiConverterSequenceTypeHrDataLine.write(value.`evaluation`, buf)
+            FfiConverterOptionalString.write(value.`assigned`, buf)
+            FfiConverterOptionalString.write(value.`completed`, buf)
     }
 }
 
@@ -29165,6 +29915,70 @@ public object FfiConverterOptionalTypeDropLine: FfiConverterRustBuffer<DropLine?
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeHrAuthenticity: FfiConverterRustBuffer<HrAuthenticity?> {
+    override fun read(buf: ByteBuffer): HrAuthenticity? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrAuthenticity.read(buf)
+    }
+
+    override fun allocationSize(value: HrAuthenticity?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrAuthenticity.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrAuthenticity?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrAuthenticity.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeHrInterview: FfiConverterRustBuffer<HrInterview?> {
+    override fun read(buf: ByteBuffer): HrInterview? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrInterview.read(buf)
+    }
+
+    override fun allocationSize(value: HrInterview?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrInterview.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrInterview?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrInterview.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeHrMembership: FfiConverterRustBuffer<HrMembership?> {
     override fun read(buf: ByteBuffer): HrMembership? {
         if (buf.get().toInt() == 0) {
@@ -29261,6 +30075,38 @@ public object FfiConverterOptionalTypeHrOwnModel: FfiConverterRustBuffer<HrOwnMo
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeHrScreening: FfiConverterRustBuffer<HrScreening?> {
+    override fun read(buf: ByteBuffer): HrScreening? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrScreening.read(buf)
+    }
+
+    override fun allocationSize(value: HrScreening?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrScreening.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrScreening?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrScreening.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeHrTerminationPay: FfiConverterRustBuffer<HrTerminationPay?> {
     override fun read(buf: ByteBuffer): HrTerminationPay? {
         if (buf.get().toInt() == 0) {
@@ -29283,6 +30129,38 @@ public object FfiConverterOptionalTypeHrTerminationPay: FfiConverterRustBuffer<H
         } else {
             buf.put(1)
             FfiConverterTypeHrTerminationPay.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeHrWorkSample: FfiConverterRustBuffer<HrWorkSample?> {
+    override fun read(buf: ByteBuffer): HrWorkSample? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrWorkSample.read(buf)
+    }
+
+    override fun allocationSize(value: HrWorkSample?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrWorkSample.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrWorkSample?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrWorkSample.write(value, buf)
         }
     }
 }
@@ -30673,6 +31551,34 @@ public object FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer<List<Hr
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrClaim: FfiConverterRustBuffer<List<HrClaim>> {
+    override fun read(buf: ByteBuffer): List<HrClaim> {
+        val len = buf.getInt()
+        return List<HrClaim>(len) {
+            FfiConverterTypeHrClaim.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrClaim>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrClaim.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrClaim>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrClaim.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer<List<HrCount>> {
     override fun read(buf: ByteBuffer): List<HrCount> {
         val len = buf.getInt()
@@ -30691,6 +31597,34 @@ public object FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer<List<HrCou
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrCount.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrDataLine: FfiConverterRustBuffer<List<HrDataLine>> {
+    override fun read(buf: ByteBuffer): List<HrDataLine> {
+        val len = buf.getInt()
+        return List<HrDataLine>(len) {
+            FfiConverterTypeHrDataLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrDataLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrDataLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrDataLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrDataLine.write(it, buf)
         }
     }
 }
@@ -31671,6 +32605,34 @@ public object FfiConverterSequenceTypeHrSigner: FfiConverterRustBuffer<List<HrSi
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrSigner.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrSkill: FfiConverterRustBuffer<List<HrSkill>> {
+    override fun read(buf: ByteBuffer): List<HrSkill> {
+        val len = buf.getInt()
+        return List<HrSkill>(len) {
+            FfiConverterTypeHrSkill.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrSkill>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrSkill.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrSkill>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrSkill.write(it, buf)
         }
     }
 }

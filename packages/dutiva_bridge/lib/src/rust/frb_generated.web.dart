@@ -170,6 +170,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
 
   @protected
+  HrAuthenticity dco_decode_box_autoadd_hr_authenticity(dynamic raw);
+
+  @protected
   HrCase dco_decode_box_autoadd_hr_case(dynamic raw);
 
   @protected
@@ -177,6 +180,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrFinding dco_decode_box_autoadd_hr_finding(dynamic raw);
+
+  @protected
+  HrInterview dco_decode_box_autoadd_hr_interview(dynamic raw);
 
   @protected
   HrMembership dco_decode_box_autoadd_hr_membership(dynamic raw);
@@ -203,10 +209,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrPolicy dco_decode_box_autoadd_hr_policy(dynamic raw);
 
   @protected
+  HrScreening dco_decode_box_autoadd_hr_screening(dynamic raw);
+
+  @protected
   HrTask dco_decode_box_autoadd_hr_task(dynamic raw);
 
   @protected
   HrTerminationPay dco_decode_box_autoadd_hr_termination_pay(dynamic raw);
+
+  @protected
+  HrWorkSample dco_decode_box_autoadd_hr_work_sample(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_i_32(dynamic raw);
@@ -419,7 +431,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAnswer dco_decode_hr_answer(dynamic raw);
 
   @protected
+  HrAssessment dco_decode_hr_assessment(dynamic raw);
+
+  @protected
   HrAttention dco_decode_hr_attention(dynamic raw);
+
+  @protected
+  HrAuthenticity dco_decode_hr_authenticity(dynamic raw);
 
   @protected
   HrCase dco_decode_hr_case(dynamic raw);
@@ -431,7 +449,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrChatLine dco_decode_hr_chat_line(dynamic raw);
 
   @protected
+  HrClaim dco_decode_hr_claim(dynamic raw);
+
+  @protected
   HrCount dco_decode_hr_count(dynamic raw);
+
+  @protected
+  HrDataLine dco_decode_hr_data_line(dynamic raw);
 
   @protected
   HrDocBlock dco_decode_hr_doc_block(dynamic raw);
@@ -506,6 +530,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrGuideSummary dco_decode_hr_guide_summary(dynamic raw);
 
   @protected
+  HrInterview dco_decode_hr_interview(dynamic raw);
+
+  @protected
   HrInvitation dco_decode_hr_invitation(dynamic raw);
 
   @protected
@@ -569,10 +596,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrScoreSnapshot dco_decode_hr_score_snapshot(dynamic raw);
 
   @protected
+  HrScreening dco_decode_hr_screening(dynamic raw);
+
+  @protected
   HrSegment dco_decode_hr_segment(dynamic raw);
 
   @protected
   HrSigner dco_decode_hr_signer(dynamic raw);
+
+  @protected
+  HrSkill dco_decode_hr_skill(dynamic raw);
 
   @protected
   HrTask dco_decode_hr_task(dynamic raw);
@@ -594,6 +627,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTicket dco_decode_hr_ticket(dynamic raw);
+
+  @protected
+  HrWorkSample dco_decode_hr_work_sample(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -743,7 +779,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrChatLine> dco_decode_list_hr_chat_line(dynamic raw);
 
   @protected
+  List<HrClaim> dco_decode_list_hr_claim(dynamic raw);
+
+  @protected
   List<HrCount> dco_decode_list_hr_count(dynamic raw);
+
+  @protected
+  List<HrDataLine> dco_decode_list_hr_data_line(dynamic raw);
 
   @protected
   List<HrDocBlock> dco_decode_list_hr_doc_block(dynamic raw);
@@ -849,6 +891,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrSigner> dco_decode_list_hr_signer(dynamic raw);
+
+  @protected
+  List<HrSkill> dco_decode_list_hr_skill(dynamic raw);
 
   @protected
   List<HrTask> dco_decode_list_hr_task(dynamic raw);
@@ -1097,6 +1142,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
 
   @protected
+  HrAuthenticity? dco_decode_opt_box_autoadd_hr_authenticity(dynamic raw);
+
+  @protected
+  HrInterview? dco_decode_opt_box_autoadd_hr_interview(dynamic raw);
+
+  @protected
   HrMembership? dco_decode_opt_box_autoadd_hr_membership(dynamic raw);
 
   @protected
@@ -1106,7 +1157,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrOwnModel? dco_decode_opt_box_autoadd_hr_own_model(dynamic raw);
 
   @protected
+  HrScreening? dco_decode_opt_box_autoadd_hr_screening(dynamic raw);
+
+  @protected
   HrTerminationPay? dco_decode_opt_box_autoadd_hr_termination_pay(dynamic raw);
+
+  @protected
+  HrWorkSample? dco_decode_opt_box_autoadd_hr_work_sample(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
@@ -1441,6 +1498,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
+  HrAuthenticity sse_decode_box_autoadd_hr_authenticity(SseDeserializer deserializer);
+
+  @protected
   HrCase sse_decode_box_autoadd_hr_case(SseDeserializer deserializer);
 
   @protected
@@ -1448,6 +1508,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrFinding sse_decode_box_autoadd_hr_finding(SseDeserializer deserializer);
+
+  @protected
+  HrInterview sse_decode_box_autoadd_hr_interview(SseDeserializer deserializer);
 
   @protected
   HrMembership sse_decode_box_autoadd_hr_membership(SseDeserializer deserializer);
@@ -1474,10 +1537,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrPolicy sse_decode_box_autoadd_hr_policy(SseDeserializer deserializer);
 
   @protected
+  HrScreening sse_decode_box_autoadd_hr_screening(SseDeserializer deserializer);
+
+  @protected
   HrTask sse_decode_box_autoadd_hr_task(SseDeserializer deserializer);
 
   @protected
   HrTerminationPay sse_decode_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
+  HrWorkSample sse_decode_box_autoadd_hr_work_sample(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
@@ -1690,7 +1759,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAnswer sse_decode_hr_answer(SseDeserializer deserializer);
 
   @protected
+  HrAssessment sse_decode_hr_assessment(SseDeserializer deserializer);
+
+  @protected
   HrAttention sse_decode_hr_attention(SseDeserializer deserializer);
+
+  @protected
+  HrAuthenticity sse_decode_hr_authenticity(SseDeserializer deserializer);
 
   @protected
   HrCase sse_decode_hr_case(SseDeserializer deserializer);
@@ -1702,7 +1777,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrChatLine sse_decode_hr_chat_line(SseDeserializer deserializer);
 
   @protected
+  HrClaim sse_decode_hr_claim(SseDeserializer deserializer);
+
+  @protected
   HrCount sse_decode_hr_count(SseDeserializer deserializer);
+
+  @protected
+  HrDataLine sse_decode_hr_data_line(SseDeserializer deserializer);
 
   @protected
   HrDocBlock sse_decode_hr_doc_block(SseDeserializer deserializer);
@@ -1777,6 +1858,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrGuideSummary sse_decode_hr_guide_summary(SseDeserializer deserializer);
 
   @protected
+  HrInterview sse_decode_hr_interview(SseDeserializer deserializer);
+
+  @protected
   HrInvitation sse_decode_hr_invitation(SseDeserializer deserializer);
 
   @protected
@@ -1840,10 +1924,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrScoreSnapshot sse_decode_hr_score_snapshot(SseDeserializer deserializer);
 
   @protected
+  HrScreening sse_decode_hr_screening(SseDeserializer deserializer);
+
+  @protected
   HrSegment sse_decode_hr_segment(SseDeserializer deserializer);
 
   @protected
   HrSigner sse_decode_hr_signer(SseDeserializer deserializer);
+
+  @protected
+  HrSkill sse_decode_hr_skill(SseDeserializer deserializer);
 
   @protected
   HrTask sse_decode_hr_task(SseDeserializer deserializer);
@@ -1865,6 +1955,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTicket sse_decode_hr_ticket(SseDeserializer deserializer);
+
+  @protected
+  HrWorkSample sse_decode_hr_work_sample(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -2014,7 +2107,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrChatLine> sse_decode_list_hr_chat_line(SseDeserializer deserializer);
 
   @protected
+  List<HrClaim> sse_decode_list_hr_claim(SseDeserializer deserializer);
+
+  @protected
   List<HrCount> sse_decode_list_hr_count(SseDeserializer deserializer);
+
+  @protected
+  List<HrDataLine> sse_decode_list_hr_data_line(SseDeserializer deserializer);
 
   @protected
   List<HrDocBlock> sse_decode_list_hr_doc_block(SseDeserializer deserializer);
@@ -2120,6 +2219,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrSigner> sse_decode_list_hr_signer(SseDeserializer deserializer);
+
+  @protected
+  List<HrSkill> sse_decode_list_hr_skill(SseDeserializer deserializer);
 
   @protected
   List<HrTask> sse_decode_list_hr_task(SseDeserializer deserializer);
@@ -2368,6 +2470,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
+  HrAuthenticity? sse_decode_opt_box_autoadd_hr_authenticity(SseDeserializer deserializer);
+
+  @protected
+  HrInterview? sse_decode_opt_box_autoadd_hr_interview(SseDeserializer deserializer);
+
+  @protected
   HrMembership? sse_decode_opt_box_autoadd_hr_membership(SseDeserializer deserializer);
 
   @protected
@@ -2377,7 +2485,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrOwnModel? sse_decode_opt_box_autoadd_hr_own_model(SseDeserializer deserializer);
 
   @protected
+  HrScreening? sse_decode_opt_box_autoadd_hr_screening(SseDeserializer deserializer);
+
+  @protected
   HrTerminationPay? sse_decode_opt_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
+  HrWorkSample? sse_decode_opt_box_autoadd_hr_work_sample(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
@@ -2729,6 +2843,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_authenticity(HrAuthenticity self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_hr_case(HrCase self, SseSerializer serializer);
 
   @protected
@@ -2736,6 +2853,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_hr_finding(HrFinding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_hr_interview(HrInterview self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_hr_membership(HrMembership self, SseSerializer serializer);
@@ -2762,10 +2882,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_hr_policy(HrPolicy self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_screening(HrScreening self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_hr_task(HrTask self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_hr_work_sample(HrWorkSample self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
@@ -2978,7 +3104,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_answer(HrAnswer self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_assessment(HrAssessment self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_attention(HrAttention self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_authenticity(HrAuthenticity self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_case(HrCase self, SseSerializer serializer);
@@ -2990,7 +3122,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_chat_line(HrChatLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_claim(HrClaim self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_count(HrCount self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_data_line(HrDataLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_doc_block(HrDocBlock self, SseSerializer serializer);
@@ -3065,6 +3203,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_guide_summary(HrGuideSummary self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_interview(HrInterview self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_invitation(HrInvitation self, SseSerializer serializer);
 
   @protected
@@ -3128,10 +3269,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_score_snapshot(HrScoreSnapshot self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_screening(HrScreening self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_segment(HrSegment self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_signer(HrSigner self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_skill(HrSkill self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_task(HrTask self, SseSerializer serializer);
@@ -3153,6 +3300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_ticket(HrTicket self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_work_sample(HrWorkSample self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -3305,7 +3455,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_chat_line(List<HrChatLine> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_claim(List<HrClaim> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_count(List<HrCount> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_data_line(List<HrDataLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_doc_block(List<HrDocBlock> self, SseSerializer serializer);
@@ -3411,6 +3567,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_signer(List<HrSigner> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_skill(List<HrSkill> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_task(List<HrTask> self, SseSerializer serializer);
@@ -3665,6 +3824,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_drop_line(DropLine? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_hr_authenticity(HrAuthenticity? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_interview(HrInterview? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_hr_membership(HrMembership? self, SseSerializer serializer);
 
   @protected
@@ -3674,10 +3839,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_hr_own_model(HrOwnModel? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_hr_screening(HrScreening? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_hr_termination_pay(
     HrTerminationPay? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_work_sample(HrWorkSample? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);

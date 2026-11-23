@@ -6,6 +6,13 @@ import 'package:dutiva_hr/core_port.dart'
     show
         HrAgedCase,
         HrAnalytics,
+        HrAssessment,
+        HrAuthenticity,
+        HrClaim,
+        HrDataLine,
+        HrScreening,
+        HrSkill,
+        HrWorkSample,
         HrAttention,
         HrCount,
         HrExpiries,
@@ -931,6 +938,129 @@ void main() {
       await pumpApp(tester, core: core);
       await openAnalytics(tester);
       expect(find.text(HrStats.notAllowed.en), findsOneWidget);
+    });
+  });
+
+  group('a candidate\'s assessment', () {
+    const assessed = HrAssessment(
+      screening: HrScreening(
+        evidenceQuality: 'medium',
+        confidence: 'high',
+        missingInfo: ['References'],
+        experience: [
+          HrClaim(
+            claim: 'Led a team of eight',
+            evidence: 'CV, 2021 to 2024',
+            confidence: 'high',
+            quality: 'specific',
+            metrics: [],
+          ),
+        ],
+        outcomes: [],
+        skills: [
+          HrSkill(skill: 'SQL', demonstrated: true, evidence: 'Portfolio', proficiency: 'advanced'),
+        ],
+        teamSize: '8',
+        scale: 'Regional',
+        complexity: 'High',
+        scopeConfidence: 'medium',
+        progression: 'strong',
+        trajectoryEvidence: 'Two promotions',
+        learning: 'Courses',
+        trajectoryConfidence: 'high',
+        domain: 'Retail',
+        domainLevel: 'expert',
+        domainEvidence: 'Ten years',
+        domainConfidence: 'high',
+      ),
+      workSample: HrWorkSample(
+        assessmentType: 'sales',
+        scenario: 'Pitch a bakery chain.',
+        submission: 'A deck in six slides.',
+        aiAllowed: false,
+        aiDetected: true,
+        status: 'completed',
+        evaluation: [HrDataLine(key: 'approach', value: 'Clear')],
+      ),
+      scores: HrAuthenticity(
+        qualification: 'high',
+        evidence: 'medium',
+        capability: 'high',
+        reasoning: 'low',
+        motivation: 'insufficient',
+        overall: 'medium',
+        explanations: [HrDataLine(key: '0.why', value: 'Thin answers on pricing')],
+      ),
+    );
+
+    Future<FakeCore> openCandidate(
+      WidgetTester tester, {
+      String role = 'owner',
+      bool french = false,
+      Size size = phone,
+      ThemeMode theme = ThemeMode.light,
+    }) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery', role: role)
+        ..addCandidate('c1', 'Rosa')
+        ..assessments['c1'] = assessed;
+      await pumpApp(tester, core: core, french: french, size: size, theme: theme);
+      await openTab(tester, HrCommon.allAreas, french: french);
+      final hiring = find.text(french ? HrCommon.hiring.fr : HrCommon.hiring.en);
+      await reach(tester, hiring);
+      await tester.tap(hiring);
+      await tester.pumpAndSettle();
+      await press(tester, 'open-candidate');
+      await tester.tap(find.text('Rosa'));
+      await tester.pumpAndSettle();
+      return core;
+    }
+
+    for (final (french, size, theme) in [
+      (false, phone, ThemeMode.light),
+      (true, laptop, ThemeMode.dark),
+    ]) {
+      testWidgets('it reads every tab and offers nothing to change (${french ? 'fr' : 'en'})', (
+        tester,
+      ) async {
+        String tx(Msg m) => french ? m.fr : m.en;
+        final core = await openCandidate(tester, french: french, size: size, theme: theme);
+        final asked = core.asked.length;
+        Future<void> tab(Msg name) async {
+          final f = find.text(tx(name));
+          await tester.ensureVisible(f);
+          await tester.pumpAndSettle();
+          await tester.tap(f);
+          await tester.pumpAndSettle();
+        }
+
+        await press(tester, 'open-assessment');
+        expect(find.text(tx(HrHiring.assessmentNote)), findsOneWidget);
+        expect(find.text(tx(HrHiring.qualityMedium)), findsOneWidget);
+        expect(find.text('Led a team of eight'), findsOneWidget);
+        await tab(HrHiring.tabWorkSample);
+        expect(tester.widget<Text>(find.byKey(const ValueKey('work-ai'))).data, tx(HrHiring.yes));
+        await tab(HrHiring.tabInterview);
+        expect(find.text(tx(HrHiring.interviewEmpty)), findsOneWidget);
+        expect(find.text(tx(HrHiring.notYet)), findsOneWidget);
+        await tab(HrHiring.tabScores);
+        expect(
+          tester.widget<Text>(find.byKey(const ValueKey('score-reasoning'))).data,
+          tx(HrHiring.level('low')),
+        );
+        await tester.drag(find.byKey(const ValueKey('score-overall')), const Offset(0, -700));
+        await tester.pumpAndSettle();
+        expect(find.text('0.why: Thin answers on pricing', findRichText: true), findsOneWidget);
+        // The screen only reads: no field, no button that writes.
+        expect(find.byType(TextField), findsNothing);
+        expect(find.byType(FilledButton), findsNothing);
+        expect(core.asked.length, asked);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a reader has no assessment to open', (tester) async {
+      await openCandidate(tester, role: 'viewer');
+      expect(find.byKey(const ValueKey('open-assessment')), findsNothing);
     });
   });
 

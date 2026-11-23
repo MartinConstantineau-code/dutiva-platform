@@ -844,6 +844,14 @@ class FakeCore implements CorePort {
       fields: [_f('base_salary', 'money', required: true), _f('effective_date', 'date')],
     ),
     HrRecordSpec(
+      kind: 'candidate',
+      module: 'hiring',
+      ofPerson: false,
+      title: 'name',
+      insertOnly: false,
+      fields: [_f('name', 'text', required: true), _f('email', 'text', required: true)],
+    ),
+    HrRecordSpec(
       kind: 'wellbeing',
       module: 'wellbeing',
       ofPerson: false,
@@ -855,6 +863,28 @@ class FakeCore implements CorePort {
       ],
     ),
   ];
+
+  /// A candidate as a sync would bring them.
+  void addCandidate(String id, String name) {
+    _moreKind[id] = 'candidate';
+    _more[id] = HrGenericRecord(
+      id: id,
+      values: [
+        HrFieldValue(key: 'name', value: name),
+        HrFieldValue(key: 'email', value: '${name.toLowerCase()}@example.ca'),
+      ],
+      pendingSync: false,
+    );
+  }
+
+  /// A candidate's assessments, the server's; the device only reads them.
+  final assessments = <String, HrAssessment>{};
+
+  @override
+  Future<HrAssessment> candidateAssessment(String candidateId) async =>
+      (_membership?.writes ?? false)
+      ? assessments[candidateId] ?? const HrAssessment()
+      : const HrAssessment();
 
   @override
   Future<List<HrGenericRecord>> records(String kind, String? personId) async => [

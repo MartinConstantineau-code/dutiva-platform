@@ -1234,6 +1234,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrBillingPortal() throws  -> String
     
     /**
+     * Everything assessed about a candidate (offline; owners and admins).
+     */
+    func hrCandidateAssessment(candidateId: String) throws  -> HrAssessment
+    
+    /**
      * A case's notes, oldest first.
      */
     func hrCaseNotes(caseId: String) throws  -> [HrCaseNote]
@@ -4043,6 +4048,19 @@ open func hrBillingPortal()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Everything assessed about a candidate (offline; owners and admins).
+     */
+open func hrCandidateAssessment(candidateId: String)throws  -> HrAssessment  {
+    return try  FfiConverterTypeHrAssessment_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_candidate_assessment(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(candidateId),uniffiCallStatus
     )
 })
 }
@@ -13082,6 +13100,95 @@ public func FfiConverterTypeHrAnswer_lower(_ value: HrAnswer) -> RustBuffer {
 
 
 /**
+ * Everything assessed about one candidate.
+ */
+public struct HrAssessment: Equatable, Hashable {
+    /**
+     * The evidence screening.
+     */
+    public var screening: HrScreening?
+    /**
+     * The work sample.
+     */
+    public var workSample: HrWorkSample?
+    /**
+     * The defense interview.
+     */
+    public var interview: HrInterview?
+    /**
+     * The authenticity scores.
+     */
+    public var scores: HrAuthenticity?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The evidence screening.
+         */screening: HrScreening?, 
+        /**
+         * The work sample.
+         */workSample: HrWorkSample?, 
+        /**
+         * The defense interview.
+         */interview: HrInterview?, 
+        /**
+         * The authenticity scores.
+         */scores: HrAuthenticity?) {
+        self.screening = screening
+        self.workSample = workSample
+        self.interview = interview
+        self.scores = scores
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAssessment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAssessment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAssessment {
+        return
+            try HrAssessment(
+                screening: FfiConverterOptionTypeHrScreening.read(from: &buf), 
+                workSample: FfiConverterOptionTypeHrWorkSample.read(from: &buf), 
+                interview: FfiConverterOptionTypeHrInterview.read(from: &buf), 
+                scores: FfiConverterOptionTypeHrAuthenticity.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAssessment, into buf: inout [UInt8]) {
+        FfiConverterOptionTypeHrScreening.write(value.screening, into: &buf)
+        FfiConverterOptionTypeHrWorkSample.write(value.workSample, into: &buf)
+        FfiConverterOptionTypeHrInterview.write(value.interview, into: &buf)
+        FfiConverterOptionTypeHrAuthenticity.write(value.scores, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAssessment_lift(_ buf: RustBuffer) throws -> HrAssessment {
+    return try FfiConverterTypeHrAssessment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAssessment_lower(_ value: HrAssessment) -> RustBuffer {
+    return FfiConverterTypeHrAssessment.lower(value)
+}
+
+
+/**
  * One item that needs attention.
  */
 public struct HrAttention: Equatable, Hashable {
@@ -13217,6 +13324,135 @@ public func FfiConverterTypeHrAttention_lift(_ buf: RustBuffer) throws -> HrAtte
 #endif
 public func FfiConverterTypeHrAttention_lower(_ value: HrAttention) -> RustBuffer {
     return FfiConverterTypeHrAttention.lower(value)
+}
+
+
+/**
+ * A candidate's five authenticity scores.
+ */
+public struct HrAuthenticity: Equatable, Hashable {
+    /**
+     * Qualification.
+     */
+    public var qualification: String
+    /**
+     * Evidence.
+     */
+    public var evidence: String
+    /**
+     * Capability.
+     */
+    public var capability: String
+    /**
+     * Reasoning.
+     */
+    public var reasoning: String
+    /**
+     * Motivation.
+     */
+    public var motivation: String
+    /**
+     * Overall.
+     */
+    public var overall: String
+    /**
+     * Why.
+     */
+    public var explanations: [HrDataLine]
+    /**
+     * When they last changed.
+     */
+    public var updated: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Qualification.
+         */qualification: String, 
+        /**
+         * Evidence.
+         */evidence: String, 
+        /**
+         * Capability.
+         */capability: String, 
+        /**
+         * Reasoning.
+         */reasoning: String, 
+        /**
+         * Motivation.
+         */motivation: String, 
+        /**
+         * Overall.
+         */overall: String, 
+        /**
+         * Why.
+         */explanations: [HrDataLine], 
+        /**
+         * When they last changed.
+         */updated: String?) {
+        self.qualification = qualification
+        self.evidence = evidence
+        self.capability = capability
+        self.reasoning = reasoning
+        self.motivation = motivation
+        self.overall = overall
+        self.explanations = explanations
+        self.updated = updated
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAuthenticity: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAuthenticity: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAuthenticity {
+        return
+            try HrAuthenticity(
+                qualification: FfiConverterString.read(from: &buf), 
+                evidence: FfiConverterString.read(from: &buf), 
+                capability: FfiConverterString.read(from: &buf), 
+                reasoning: FfiConverterString.read(from: &buf), 
+                motivation: FfiConverterString.read(from: &buf), 
+                overall: FfiConverterString.read(from: &buf), 
+                explanations: FfiConverterSequenceTypeHrDataLine.read(from: &buf), 
+                updated: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAuthenticity, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.qualification, into: &buf)
+        FfiConverterString.write(value.evidence, into: &buf)
+        FfiConverterString.write(value.capability, into: &buf)
+        FfiConverterString.write(value.reasoning, into: &buf)
+        FfiConverterString.write(value.motivation, into: &buf)
+        FfiConverterString.write(value.overall, into: &buf)
+        FfiConverterSequenceTypeHrDataLine.write(value.explanations, into: &buf)
+        FfiConverterOptionString.write(value.updated, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAuthenticity_lift(_ buf: RustBuffer) throws -> HrAuthenticity {
+    return try FfiConverterTypeHrAuthenticity.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAuthenticity_lower(_ value: HrAuthenticity) -> RustBuffer {
+    return FfiConverterTypeHrAuthenticity.lower(value)
 }
 
 
@@ -13558,6 +13794,115 @@ public func FfiConverterTypeHrChatLine_lower(_ value: HrChatLine) -> RustBuffer 
 
 
 /**
+ * A claim the screening weighed.
+ */
+public struct HrClaim: Equatable, Hashable {
+    /**
+     * What the candidate claims.
+     */
+    public var claim: String
+    /**
+     * What backs it.
+     */
+    public var evidence: String
+    /**
+     * `high`, `medium` or `low`.
+     */
+    public var confidence: String
+    /**
+     * Specificity, or contribution clarity.
+     */
+    public var quality: String
+    /**
+     * The figures an outcome names.
+     */
+    public var metrics: [String]
+    /**
+     * What is missing.
+     */
+    public var missing: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What the candidate claims.
+         */claim: String, 
+        /**
+         * What backs it.
+         */evidence: String, 
+        /**
+         * `high`, `medium` or `low`.
+         */confidence: String, 
+        /**
+         * Specificity, or contribution clarity.
+         */quality: String, 
+        /**
+         * The figures an outcome names.
+         */metrics: [String], 
+        /**
+         * What is missing.
+         */missing: String?) {
+        self.claim = claim
+        self.evidence = evidence
+        self.confidence = confidence
+        self.quality = quality
+        self.metrics = metrics
+        self.missing = missing
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrClaim: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrClaim: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrClaim {
+        return
+            try HrClaim(
+                claim: FfiConverterString.read(from: &buf), 
+                evidence: FfiConverterString.read(from: &buf), 
+                confidence: FfiConverterString.read(from: &buf), 
+                quality: FfiConverterString.read(from: &buf), 
+                metrics: FfiConverterSequenceString.read(from: &buf), 
+                missing: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrClaim, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.claim, into: &buf)
+        FfiConverterString.write(value.evidence, into: &buf)
+        FfiConverterString.write(value.confidence, into: &buf)
+        FfiConverterString.write(value.quality, into: &buf)
+        FfiConverterSequenceString.write(value.metrics, into: &buf)
+        FfiConverterOptionString.write(value.missing, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrClaim_lift(_ buf: RustBuffer) throws -> HrClaim {
+    return try FfiConverterTypeHrClaim.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrClaim_lower(_ value: HrClaim) -> RustBuffer {
+    return FfiConverterTypeHrClaim.lower(value)
+}
+
+
+/**
  * A count under a key.
  */
 public struct HrCount: Equatable, Hashable {
@@ -13623,6 +13968,75 @@ public func FfiConverterTypeHrCount_lift(_ buf: RustBuffer) throws -> HrCount {
 #endif
 public func FfiConverterTypeHrCount_lower(_ value: HrCount) -> RustBuffer {
     return FfiConverterTypeHrCount.lower(value)
+}
+
+
+/**
+ * One `key: value` line of a free-form part.
+ */
+public struct HrDataLine: Equatable, Hashable {
+    /**
+     * The key, dotted for nesting.
+     */
+    public var key: String
+    /**
+     * The value, as text.
+     */
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The key, dotted for nesting.
+         */key: String, 
+        /**
+         * The value, as text.
+         */value: String) {
+        self.key = key
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrDataLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrDataLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrDataLine {
+        return
+            try HrDataLine(
+                key: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrDataLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrDataLine_lift(_ buf: RustBuffer) throws -> HrDataLine {
+    return try FfiConverterTypeHrDataLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrDataLine_lower(_ value: HrDataLine) -> RustBuffer {
+    return FfiConverterTypeHrDataLine.lower(value)
 }
 
 
@@ -16224,6 +16638,115 @@ public func FfiConverterTypeHrGuideSummary_lower(_ value: HrGuideSummary) -> Rus
 
 
 /**
+ * A candidate's defense interview.
+ */
+public struct HrInterview: Equatable, Hashable {
+    /**
+     * Its format.
+     */
+    public var format: String
+    /**
+     * When.
+     */
+    public var scheduled: String
+    /**
+     * Who interviews.
+     */
+    public var interviewers: [String]
+    /**
+     * Its status.
+     */
+    public var status: String
+    /**
+     * The conversation.
+     */
+    public var conversation: [HrDataLine]
+    /**
+     * The assessment.
+     */
+    public var assessment: [HrDataLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its format.
+         */format: String, 
+        /**
+         * When.
+         */scheduled: String, 
+        /**
+         * Who interviews.
+         */interviewers: [String], 
+        /**
+         * Its status.
+         */status: String, 
+        /**
+         * The conversation.
+         */conversation: [HrDataLine], 
+        /**
+         * The assessment.
+         */assessment: [HrDataLine]) {
+        self.format = format
+        self.scheduled = scheduled
+        self.interviewers = interviewers
+        self.status = status
+        self.conversation = conversation
+        self.assessment = assessment
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrInterview: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrInterview: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrInterview {
+        return
+            try HrInterview(
+                format: FfiConverterString.read(from: &buf), 
+                scheduled: FfiConverterString.read(from: &buf), 
+                interviewers: FfiConverterSequenceString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                conversation: FfiConverterSequenceTypeHrDataLine.read(from: &buf), 
+                assessment: FfiConverterSequenceTypeHrDataLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrInterview, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.format, into: &buf)
+        FfiConverterString.write(value.scheduled, into: &buf)
+        FfiConverterSequenceString.write(value.interviewers, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterSequenceTypeHrDataLine.write(value.conversation, into: &buf)
+        FfiConverterSequenceTypeHrDataLine.write(value.assessment, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrInterview_lift(_ buf: RustBuffer) throws -> HrInterview {
+    return try FfiConverterTypeHrInterview.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrInterview_lower(_ value: HrInterview) -> RustBuffer {
+    return FfiConverterTypeHrInterview.lower(value)
+}
+
+
+/**
  * An invitation not yet accepted.
  */
 public struct HrInvitation: Equatable, Hashable {
@@ -18651,6 +19174,235 @@ public func FfiConverterTypeHrScoreSnapshot_lower(_ value: HrScoreSnapshot) -> R
 
 
 /**
+ * A candidate's evidence screening.
+ */
+public struct HrScreening: Equatable, Hashable {
+    /**
+     * The quality of the evidence.
+     */
+    public var evidenceQuality: String
+    /**
+     * The confidence.
+     */
+    public var confidence: String
+    /**
+     * What could not be found.
+     */
+    public var missingInfo: [String]
+    /**
+     * Relevant experience.
+     */
+    public var experience: [HrClaim]
+    /**
+     * Outcomes.
+     */
+    public var outcomes: [HrClaim]
+    /**
+     * Skills.
+     */
+    public var skills: [HrSkill]
+    /**
+     * Scope: team size.
+     */
+    public var teamSize: String
+    /**
+     * Scope: scale.
+     */
+    public var scale: String
+    /**
+     * Scope: complexity.
+     */
+    public var complexity: String
+    /**
+     * The scope's confidence.
+     */
+    public var scopeConfidence: String
+    /**
+     * The trajectory.
+     */
+    public var progression: String
+    /**
+     * What shows it.
+     */
+    public var trajectoryEvidence: String
+    /**
+     * What was learned.
+     */
+    public var learning: String
+    /**
+     * The trajectory's confidence.
+     */
+    public var trajectoryConfidence: String
+    /**
+     * The domain.
+     */
+    public var domain: String
+    /**
+     * Its level.
+     */
+    public var domainLevel: String
+    /**
+     * What shows it.
+     */
+    public var domainEvidence: String
+    /**
+     * The domain's confidence.
+     */
+    public var domainConfidence: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The quality of the evidence.
+         */evidenceQuality: String, 
+        /**
+         * The confidence.
+         */confidence: String, 
+        /**
+         * What could not be found.
+         */missingInfo: [String], 
+        /**
+         * Relevant experience.
+         */experience: [HrClaim], 
+        /**
+         * Outcomes.
+         */outcomes: [HrClaim], 
+        /**
+         * Skills.
+         */skills: [HrSkill], 
+        /**
+         * Scope: team size.
+         */teamSize: String, 
+        /**
+         * Scope: scale.
+         */scale: String, 
+        /**
+         * Scope: complexity.
+         */complexity: String, 
+        /**
+         * The scope's confidence.
+         */scopeConfidence: String, 
+        /**
+         * The trajectory.
+         */progression: String, 
+        /**
+         * What shows it.
+         */trajectoryEvidence: String, 
+        /**
+         * What was learned.
+         */learning: String, 
+        /**
+         * The trajectory's confidence.
+         */trajectoryConfidence: String, 
+        /**
+         * The domain.
+         */domain: String, 
+        /**
+         * Its level.
+         */domainLevel: String, 
+        /**
+         * What shows it.
+         */domainEvidence: String, 
+        /**
+         * The domain's confidence.
+         */domainConfidence: String) {
+        self.evidenceQuality = evidenceQuality
+        self.confidence = confidence
+        self.missingInfo = missingInfo
+        self.experience = experience
+        self.outcomes = outcomes
+        self.skills = skills
+        self.teamSize = teamSize
+        self.scale = scale
+        self.complexity = complexity
+        self.scopeConfidence = scopeConfidence
+        self.progression = progression
+        self.trajectoryEvidence = trajectoryEvidence
+        self.learning = learning
+        self.trajectoryConfidence = trajectoryConfidence
+        self.domain = domain
+        self.domainLevel = domainLevel
+        self.domainEvidence = domainEvidence
+        self.domainConfidence = domainConfidence
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrScreening: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrScreening: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrScreening {
+        return
+            try HrScreening(
+                evidenceQuality: FfiConverterString.read(from: &buf), 
+                confidence: FfiConverterString.read(from: &buf), 
+                missingInfo: FfiConverterSequenceString.read(from: &buf), 
+                experience: FfiConverterSequenceTypeHrClaim.read(from: &buf), 
+                outcomes: FfiConverterSequenceTypeHrClaim.read(from: &buf), 
+                skills: FfiConverterSequenceTypeHrSkill.read(from: &buf), 
+                teamSize: FfiConverterString.read(from: &buf), 
+                scale: FfiConverterString.read(from: &buf), 
+                complexity: FfiConverterString.read(from: &buf), 
+                scopeConfidence: FfiConverterString.read(from: &buf), 
+                progression: FfiConverterString.read(from: &buf), 
+                trajectoryEvidence: FfiConverterString.read(from: &buf), 
+                learning: FfiConverterString.read(from: &buf), 
+                trajectoryConfidence: FfiConverterString.read(from: &buf), 
+                domain: FfiConverterString.read(from: &buf), 
+                domainLevel: FfiConverterString.read(from: &buf), 
+                domainEvidence: FfiConverterString.read(from: &buf), 
+                domainConfidence: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrScreening, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.evidenceQuality, into: &buf)
+        FfiConverterString.write(value.confidence, into: &buf)
+        FfiConverterSequenceString.write(value.missingInfo, into: &buf)
+        FfiConverterSequenceTypeHrClaim.write(value.experience, into: &buf)
+        FfiConverterSequenceTypeHrClaim.write(value.outcomes, into: &buf)
+        FfiConverterSequenceTypeHrSkill.write(value.skills, into: &buf)
+        FfiConverterString.write(value.teamSize, into: &buf)
+        FfiConverterString.write(value.scale, into: &buf)
+        FfiConverterString.write(value.complexity, into: &buf)
+        FfiConverterString.write(value.scopeConfidence, into: &buf)
+        FfiConverterString.write(value.progression, into: &buf)
+        FfiConverterString.write(value.trajectoryEvidence, into: &buf)
+        FfiConverterString.write(value.learning, into: &buf)
+        FfiConverterString.write(value.trajectoryConfidence, into: &buf)
+        FfiConverterString.write(value.domain, into: &buf)
+        FfiConverterString.write(value.domainLevel, into: &buf)
+        FfiConverterString.write(value.domainEvidence, into: &buf)
+        FfiConverterString.write(value.domainConfidence, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScreening_lift(_ buf: RustBuffer) throws -> HrScreening {
+    return try FfiConverterTypeHrScreening.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScreening_lower(_ value: HrScreening) -> RustBuffer {
+    return FfiConverterTypeHrScreening.lower(value)
+}
+
+
+/**
  * A run of a block's words.
  */
 public struct HrSegment: Equatable, Hashable {
@@ -18825,6 +19577,95 @@ public func FfiConverterTypeHrSigner_lift(_ buf: RustBuffer) throws -> HrSigner 
 #endif
 public func FfiConverterTypeHrSigner_lower(_ value: HrSigner) -> RustBuffer {
     return FfiConverterTypeHrSigner.lower(value)
+}
+
+
+/**
+ * A skill the screening looked for.
+ */
+public struct HrSkill: Equatable, Hashable {
+    /**
+     * The skill.
+     */
+    public var skill: String
+    /**
+     * Shown in the evidence.
+     */
+    public var demonstrated: Bool
+    /**
+     * What shows it.
+     */
+    public var evidence: String
+    /**
+     * Its level.
+     */
+    public var proficiency: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The skill.
+         */skill: String, 
+        /**
+         * Shown in the evidence.
+         */demonstrated: Bool, 
+        /**
+         * What shows it.
+         */evidence: String, 
+        /**
+         * Its level.
+         */proficiency: String) {
+        self.skill = skill
+        self.demonstrated = demonstrated
+        self.evidence = evidence
+        self.proficiency = proficiency
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrSkill: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrSkill: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrSkill {
+        return
+            try HrSkill(
+                skill: FfiConverterString.read(from: &buf), 
+                demonstrated: FfiConverterBool.read(from: &buf), 
+                evidence: FfiConverterString.read(from: &buf), 
+                proficiency: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrSkill, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.skill, into: &buf)
+        FfiConverterBool.write(value.demonstrated, into: &buf)
+        FfiConverterString.write(value.evidence, into: &buf)
+        FfiConverterString.write(value.proficiency, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrSkill_lift(_ buf: RustBuffer) throws -> HrSkill {
+    return try FfiConverterTypeHrSkill.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrSkill_lower(_ value: HrSkill) -> RustBuffer {
+    return FfiConverterTypeHrSkill.lower(value)
 }
 
 
@@ -19661,6 +20502,165 @@ public func FfiConverterTypeHrTicket_lift(_ buf: RustBuffer) throws -> HrTicket 
 #endif
 public func FfiConverterTypeHrTicket_lower(_ value: HrTicket) -> RustBuffer {
     return FfiConverterTypeHrTicket.lower(value)
+}
+
+
+/**
+ * A candidate's work sample.
+ */
+public struct HrWorkSample: Equatable, Hashable {
+    /**
+     * Its type.
+     */
+    public var assessmentType: String
+    /**
+     * The scenario.
+     */
+    public var scenario: String
+    /**
+     * What was handed in.
+     */
+    public var submission: String
+    /**
+     * AI help was allowed.
+     */
+    public var aiAllowed: Bool
+    /**
+     * AI use was detected.
+     */
+    public var aiDetected: Bool
+    /**
+     * How long it took.
+     */
+    public var timeTaken: String?
+    /**
+     * Its status.
+     */
+    public var status: String
+    /**
+     * Who evaluated it.
+     */
+    public var evaluator: String?
+    /**
+     * The evaluation.
+     */
+    public var evaluation: [HrDataLine]
+    /**
+     * When assigned.
+     */
+    public var assigned: String?
+    /**
+     * When completed.
+     */
+    public var completed: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its type.
+         */assessmentType: String, 
+        /**
+         * The scenario.
+         */scenario: String, 
+        /**
+         * What was handed in.
+         */submission: String, 
+        /**
+         * AI help was allowed.
+         */aiAllowed: Bool, 
+        /**
+         * AI use was detected.
+         */aiDetected: Bool, 
+        /**
+         * How long it took.
+         */timeTaken: String?, 
+        /**
+         * Its status.
+         */status: String, 
+        /**
+         * Who evaluated it.
+         */evaluator: String?, 
+        /**
+         * The evaluation.
+         */evaluation: [HrDataLine], 
+        /**
+         * When assigned.
+         */assigned: String?, 
+        /**
+         * When completed.
+         */completed: String?) {
+        self.assessmentType = assessmentType
+        self.scenario = scenario
+        self.submission = submission
+        self.aiAllowed = aiAllowed
+        self.aiDetected = aiDetected
+        self.timeTaken = timeTaken
+        self.status = status
+        self.evaluator = evaluator
+        self.evaluation = evaluation
+        self.assigned = assigned
+        self.completed = completed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrWorkSample: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrWorkSample: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrWorkSample {
+        return
+            try HrWorkSample(
+                assessmentType: FfiConverterString.read(from: &buf), 
+                scenario: FfiConverterString.read(from: &buf), 
+                submission: FfiConverterString.read(from: &buf), 
+                aiAllowed: FfiConverterBool.read(from: &buf), 
+                aiDetected: FfiConverterBool.read(from: &buf), 
+                timeTaken: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                evaluator: FfiConverterOptionString.read(from: &buf), 
+                evaluation: FfiConverterSequenceTypeHrDataLine.read(from: &buf), 
+                assigned: FfiConverterOptionString.read(from: &buf), 
+                completed: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrWorkSample, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.assessmentType, into: &buf)
+        FfiConverterString.write(value.scenario, into: &buf)
+        FfiConverterString.write(value.submission, into: &buf)
+        FfiConverterBool.write(value.aiAllowed, into: &buf)
+        FfiConverterBool.write(value.aiDetected, into: &buf)
+        FfiConverterOptionString.write(value.timeTaken, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.evaluator, into: &buf)
+        FfiConverterSequenceTypeHrDataLine.write(value.evaluation, into: &buf)
+        FfiConverterOptionString.write(value.assigned, into: &buf)
+        FfiConverterOptionString.write(value.completed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrWorkSample_lift(_ buf: RustBuffer) throws -> HrWorkSample {
+    return try FfiConverterTypeHrWorkSample.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrWorkSample_lower(_ value: HrWorkSample) -> RustBuffer {
+    return FfiConverterTypeHrWorkSample.lower(value)
 }
 
 
@@ -27457,6 +28457,54 @@ fileprivate struct FfiConverterOptionTypeDropLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHrAuthenticity: FfiConverterRustBuffer {
+    typealias SwiftType = HrAuthenticity?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrAuthenticity.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrAuthenticity.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHrInterview: FfiConverterRustBuffer {
+    typealias SwiftType = HrInterview?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrInterview.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrInterview.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHrMembership: FfiConverterRustBuffer {
     typealias SwiftType = HrMembership?
 
@@ -27529,6 +28577,30 @@ fileprivate struct FfiConverterOptionTypeHrOwnModel: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHrScreening: FfiConverterRustBuffer {
+    typealias SwiftType = HrScreening?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrScreening.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrScreening.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHrTerminationPay: FfiConverterRustBuffer {
     typealias SwiftType = HrTerminationPay?
 
@@ -27545,6 +28617,30 @@ fileprivate struct FfiConverterOptionTypeHrTerminationPay: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeHrTerminationPay.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHrWorkSample: FfiConverterRustBuffer {
+    typealias SwiftType = HrWorkSample?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrWorkSample.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrWorkSample.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -28744,6 +29840,31 @@ fileprivate struct FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrClaim: FfiConverterRustBuffer {
+    typealias SwiftType = [HrClaim]
+
+    public static func write(_ value: [HrClaim], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrClaim.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrClaim] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrClaim]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrClaim.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer {
     typealias SwiftType = [HrCount]
 
@@ -28761,6 +29882,31 @@ fileprivate struct FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrCount.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrDataLine: FfiConverterRustBuffer {
+    typealias SwiftType = [HrDataLine]
+
+    public static func write(_ value: [HrDataLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrDataLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrDataLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrDataLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrDataLine.read(from: &buf))
         }
         return seq
     }
@@ -29636,6 +30782,31 @@ fileprivate struct FfiConverterSequenceTypeHrSigner: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrSigner.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrSkill: FfiConverterRustBuffer {
+    typealias SwiftType = [HrSkill]
+
+    public static func write(_ value: [HrSkill], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrSkill.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrSkill] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrSkill]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrSkill.read(from: &buf))
         }
         return seq
     }
@@ -31546,6 +32717,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal() != 32922) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_candidate_assessment() != 3682) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() != 53608) {

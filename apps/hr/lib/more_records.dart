@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'assessment.dart';
 import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
@@ -314,6 +315,23 @@ class _RecordFormState extends State<RecordForm> {
                   Quiet(context.t(HrFields.fixed)),
                 const SizedBox(height: Space.sm),
                 for (final f in spec.fields) _field(context, f),
+                if (spec.kind == 'candidate' && r != null && widget.workspace.writes)
+                  ListTile(
+                    key: const ValueKey('open-assessment'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(LucideIcons.scanSearch),
+                    title: Text(context.t(HrHiring.assessment)),
+                    trailing: Icon(LucideIcons.chevronRight, color: DutivaTokens.of(context).text3),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AssessmentScreen(
+                          workspace: widget.workspace,
+                          candidateId: r.id,
+                          name: _values[spec.title] ?? '',
+                        ),
+                      ),
+                    ),
+                  ),
                 if (_error != null) FormError(context.t(_error!)),
                 if (!_locked) ...[
                   const SizedBox(height: Space.md),

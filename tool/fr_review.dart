@@ -60,6 +60,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/settings.dart',
   'packages/dutiva_l10n/lib/src/hr/care.dart',
   'packages/dutiva_l10n/lib/src/hr/stats.dart',
+  'packages/dutiva_l10n/lib/src/hr/hiring.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -124,6 +125,7 @@ const _screens = {
     'settings': 'Settings: organization, team, billing',
     'care': 'Export, help, the Advisor\'s memory',
     'stats': 'Analytics',
+    'hiring': 'Hiring: a candidate assessment',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {
