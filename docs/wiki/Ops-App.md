@@ -1,0 +1,151 @@
+# Ops app
+
+Back to [Home](Home.md). Dutiva Ops's Flutter app (`apps/ops`, package
+`dutiva_ops`), the native Ops product of
+[ADR-0023](../adr/0023-ops-native.md): phone first, a rail on wide
+windows, and the same app installed from the browser
+([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
+It reads and writes the organization's records through the core's
+`ops_workspace` feature ([Core](Core.md#ops)); every rule is the core's,
+reach included, and the app shows its refusal codes in words
+(`OpsRules.codes`, in `package:dutiva_l10n/ops.dart`).
+
+Its backend (its own Supabase project) lives in Ops's repo. Until that
+project exists, the app is built and tested over the in-memory fake
+(`apps/ops/test/fake_core.dart`); a build with no server set says so.
+Helm, the assistant, is build step 5: this build has no Helm button yet.
+
+## The pattern
+
+Built as Press is ([Press app](Press-App.md)): `core_port.dart`
+(`CorePort` and `BridgeCore`, one method per core call), `workspace.dart`
+(the `Stage`, the lists as the core last gave them, `load`, `sync`,
+`changed`), `ui.dart` (the building blocks), `app.dart`, `main.dart` and
+`web_core.dart` (the vault `ops`). What Ops adds:
+
+- **One record form** (`OpsForm`): the fields, Save for a member who
+  writes the record's kind, Delete for one who deletes it (asked first;
+  the core's reason in a snackbar), the refusal under the form, then
+  what the record offers once it exists: its own acts, **Ask for
+  approval** (for the core's fifteen approval subjects, to a member who
+  writes Work) and **the documents linked to it** (`ops_documents_for`,
+  to a member who reads Records). A member who only reads sees the
+  fields as they are, with no button to change them. A final record
+  (a draft recorded sent, a filing recorded filed, a task done or
+  cancelled, an archived plan, a cancelled call) says why it no longer
+  changes.
+- **Reach from the membership**: `Workspace.reads`, `writes`,
+  `readsKind`, `writesKind` and `deletesKind` read the core's
+  `modules_read`, `modules_written` and `modules_deleted`; the app never
+  works them out. A destination the member doesn't read has no tab, an
+  add button shows only where they write, Delete only where they delete.
+- **Lifecycles as pills** (`Moves`): a stage, a status, a document's
+  state; the core refuses a move its rules don't allow
+  (`terminal_stage`, `bad_status`, `no_version`).
+- **Money** is the core's exact decimal text with its currency, shown
+  with `formatMoney`; a balance (`ops_account_balance`) and a
+  commitment's received sum (`called`) are the core's, never added up
+  in the app. Amounts are typed as the person writes them (`1500,50`
+  in French); the core reads them exactly.
+
+## What it shows
+
+- **Sign-in with an emailed code**, then **the door**: a member in no
+  organization names one and becomes its owner
+  (`ops_create_organization`). Waiting invitations are claimed at the
+  door. A member whose access window has passed is told so, with the
+  day, and may check again, work in another of their organizations,
+  leave, or sign out. There is no demo. Open in another window or tab,
+  the browser says so and offers Use it here.
+- **Five destinations**: Home, Relationships, Work, Records and
+  Entities (ADR-0023, decision 3). A bottom bar on phones (the
+  Cupertino tab bar on iOS), a navigation rail on wide windows; each tab
+  keeps its own stack. A consultant granted Work alone has Home and
+  Work; Entities shows for finance or governance.
+- **Home** (`ops_home`, as of now with the member's own offset): their
+  tasks due today and late, approvals waiting on their decision,
+  filings coming due within 30 days, open opportunities, the documents
+  and entries changed lately, and notifications (in the reader's
+  language, marked read). Counts above; hide counts drops them, focus
+  mode keeps what is due and what waits. Before the first record, the
+  setup path: the first company, the first plan, inviting the team.
+  Settings open from its corner.
+- **Relationships**: the pipeline with stage pills to filter (a company
+  required; won and lost stay; a reason only when lost; the value in
+  its currency), companies, contacts (a duplicate refused by the core's
+  dedupe key; a merge into another keeps history and moves its
+  activities), activities, **drafts** handed to the member's own mail
+  (the core writes the `mailto:`, `ops_comms_mailto`; what is on screen
+  is kept first) and recorded sent only by the member's "I sent it",
+  asked first and final, and the correspondence log. Nothing transmits.
+- **Work**: tasks (all or mine; late marked; status moves; repeating
+  every so many days, weeks, months or years until a day), approvals
+  (pending first; a manager or above who didn't ask decides, once; the
+  core's `approval_not_own` and `approval_needs_manager` in words),
+  plans with ordered steps (moved up and down, `ops_move_plan_step`)
+  and Activate on a start day (each step a task; "no steps" refused),
+  workflows (steps one per line, a schedule, paused or running) and
+  their runs as the server wrote them, read only.
+- **Records**: documents (folder, tags, kind; in force only with a
+  version), their versions added as text (never changed; the current
+  one marked), a possible-duplicate warning when another document has
+  the same text's hash (never merged), links to any linkable record
+  (`OPS_LINKABLE`, those the member reads), and knowledge entries
+  (procedures, references, notes, EN and FR) with when a person last
+  reviewed them, never hidden, and "I reviewed it".
+- **Entities**: the registry as a holdings tree (who holds how much;
+  the core refuses a cycle) and the parties. Per entity, **finance**
+  (accounts with their recorded balance and movements, deals with stage
+  pills and "log a decision", commitments with their capital calls and
+  the sum received, never past what was committed, holdings, the
+  decision journal) and **governance** (the minute book, decisions,
+  directors and officers, shareholders, filings with "Record it as
+  filed", its day picked, asked first and final), each only for a
+  member who reads that module. The standing lines: Ops keeps the
+  record and your books stay where they are; a minute records what was
+  decided and certifies nothing.
+- **Settings**: the organization, the member's role, modules and
+  window, switching organization, sync now, leave (refused for the only
+  owner, said why), sign out (which erases the device's copy). **The
+  team** for owners and admins: each member's role, a consultant's
+  modules and the access window set together (`ops_set_role`), removing
+  someone, **inviting** by email (any role but owner) and then the
+  inviter's own mail opens with a note naming the organization, the
+  role, the sign-in address (`https://ops.dutiva.ca`) and the address
+  to sign in with; open invitations to write again or withdraw; the
+  audit trail. Others see the team and that owners and admins manage
+  it. Language, theme, and the shared sensory and access settings.
+
+Every date is picked from the platform's calendar (`DateField`), kept
+as `YYYY-MM-DD` (a moment's unchanged day keeps its time). Each record
+says when it waits to sync, or the server's refusal in words. The
+standing line on every destination: Ops keeps the organization's
+records and never sends, files or signs anything.
+
+## Web
+
+`apps/ops/web` is Press's shell with Ops's names: an installable,
+offline web app, the vault `ops`, and no share target (Ops keeps no
+memory yet, so `tool/check_pwa.dart` lists it with HR and Press under
+no carry). Its colours are the shared base's (`tokens/dutiva.json`).
+
+## Tests
+
+`apps/ops/test/app_test.dart` drives the whole app over the fake at
+phone and laptop sizes, in English and French, light and dark: the
+shell (bar, rail, iOS), the build with no server, signing in and the
+door, an expired consultant, Home's picture and hide counts, the setup
+path, companies, contacts with the duplicate and the merge, the
+pipeline with money both ways, activities, a draft from mail to
+recorded sent, the log, tasks and their moves, plans with steps and
+activation, workflows and runs, approvals (one's own refused, a
+manager decides, a member can't), documents with versions, the
+duplicate and links, knowledge reviewed, the entity tree and its cycle,
+an account's exact balance in both languages, commitments and calls
+past committed, deals and the journal, governance through a filing
+recorded filed, reach (a one-module consultant, a governance
+consultant, a viewer with no add or edit button, a member who writes no
+finance), deleting, invitations to the person's own mail, roles and
+grants, settings, and that every `InvalidOps` code in this wiki has its
+words and the catalogue makes no claim the fact sheet forbids. The mail
+app is swapped out (`ui.openLink`).

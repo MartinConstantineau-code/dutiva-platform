@@ -23,15 +23,21 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Each web app and the token its page is painted with.
-const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor', 'press': 'floor'};
+const _apps = {
+  'wellness': 'bg',
+  'invest': 'floor',
+  'hr': 'floor',
+  'press': 'floor',
+  'ops': 'floor',
+};
 
-/// Apps painted with another file's colours (Press wears the shared base,
-/// ADR-0022).
-const _tokens = {'press': 'dutiva'};
+/// Apps painted with another file's colours (Press and Ops wear the shared
+/// base, ADR-0022 and ADR-0023).
+const _tokens = {'press': 'dutiva', 'ops': 'dutiva'};
 
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
-/// destination; Press keeps no memory yet, ADR-0022).
-const _noCarry = {'hr', 'press'};
+/// destination; Press and Ops keep no memory yet, ADR-0022 and ADR-0023).
+const _noCarry = {'hr', 'press', 'ops'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.
@@ -102,7 +108,11 @@ void main() {
     }
     final share = m['share_target'] as Map<String, dynamic>?;
     if (_noCarry.contains(app)) {
-      _must(share == null, app, 'manifest has a share target (this app never receives one, ADR-0002)');
+      _must(
+        share == null,
+        app,
+        'manifest has a share target (this app never receives one, ADR-0002)',
+      );
     } else {
       _must(
         share != null && share['method'] == 'POST' && '${share['action']}'.contains('share-target'),

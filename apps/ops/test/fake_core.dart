@@ -1,0 +1,1502 @@
+// An in-memory core for widget tests. It keeps the rules a screen's test
+// leans on (blank names, a company for an opportunity, closed stages that
+// stay, a draft recorded sent once, a filing filed once, an approval
+// decided once by a manager who didn't ask, a commitment never received
+// past what was committed, reach by role and grant) with the core's own
+// codes; the rules themselves are tested in Rust (`ops.rs` and its
+// modules). Amounts are summed as exact cents, never as doubles.
+
+import 'package:dutiva_ops/core_port.dart';
+
+const _rank = {'owner': 100, 'admin': 80, 'manager': 50, 'professional': 40, 'member': 30};
+const _modules = ['relationships', 'work', 'records', 'finance', 'governance'];
+
+/// Exact cents of a decimal string (`-120.5` is -12050); null when it isn't one.
+BigInt? cents(String s) {
+  final t = s.trim().replaceAll(',', '.');
+  final m = RegExp(r'^(-?)(\d+)(?:\.(\d{1,2}))?$').firstMatch(t);
+  if (m == null) return null;
+  final v =
+      BigInt.parse(m.group(2)!) * BigInt.from(100) +
+      BigInt.parse((m.group(3) ?? '').padRight(2, '0'));
+  return m.group(1) == '-' ? -v : v;
+}
+
+/// Cents back to the core's wire text (`1234.50`).
+String wire(BigInt c) {
+  final neg = c.isNegative;
+  final a = c.abs();
+  final whole = a ~/ BigInt.from(100);
+  final frac = (a % BigInt.from(100)).toString().padLeft(2, '0');
+  return '${neg ? '-' : ''}$whole.$frac';
+}
+
+class FakeCore implements CorePort {
+  FakeCore({
+    this.signedIn,
+    this.organization,
+    this.role = 'owner',
+    this.granted = const [],
+    this.expired = false,
+    this.expiresAt,
+    this.offline = false,
+  });
+
+  String? signedIn;
+  String? organization;
+  String role;
+  List<String> granted;
+  bool expired;
+  String? expiresAt;
+  bool offline;
+
+  /// A second organization the member belongs to, if any.
+  String? other;
+
+  static const me = 'm-me';
+  static const _offlineFailure = Failure(kind: FailureKind.offline, code: '');
+  static Failure no(String code) => Failure(kind: FailureKind.invalidOps, code: code);
+
+  final teamList = <OpsTeamMember>[
+    const OpsTeamMember(
+      id: me,
+      userId: 'u-me',
+      role: 'owner',
+      grantedModules: [],
+      joinedAt: '2026-11-01T12:00:00Z',
+    ),
+  ];
+  final invitationList = <OpsInvitation>[];
+  final companyList = <OpsCompany>[];
+  final contactList = <OpsContact>[];
+  final opportunityList = <OpsOpportunity>[];
+  final activityList = <OpsActivity>[];
+  final logList = <OpsCommsLog>[];
+  final draftList = <OpsCommsDraft>[];
+  final taskList = <OpsTask>[];
+  final planList = <OpsPlan>[];
+  final stepList = <OpsPlanStep>[];
+  final workflowList = <OpsWorkflow>[];
+  final runList = <OpsWorkflowRun>[];
+  final approvalList = <OpsApproval>[];
+  final documentList = <OpsDocument>[];
+  final versionList = <OpsDocumentVersion>[];
+  final linkList = <OpsDocumentLink>[];
+  final knowledgeList = <OpsKnowledgeEntry>[];
+  final entityList = <OpsEntity>[];
+  final partyList = <OpsParty>[];
+  final accountList = <OpsAccount>[];
+  final movementList = <OpsMovement>[];
+  final holdingList = <OpsHolding>[];
+  final dealList = <OpsDeal>[];
+  final commitmentList = <OpsCommitment>[];
+  final callList = <OpsCapitalCall>[];
+  final journalList = <OpsFinanceDecision>[];
+  final govRecordList = <OpsGovRecord>[];
+  final govDecisionList = <OpsGovDecision>[];
+  final officerList = <OpsOfficer>[];
+  final shareholderList = <OpsShareholder>[];
+  final filingList = <OpsFiling>[];
+  final notificationList = <OpsNotification>[];
+  final auditList = <OpsAuditEvent>[];
+  final deleted = <String>[];
+  final mailto = <String>[];
+  int syncs = 0;
+  int _next = 0;
+
+  String _id() => 'id-${++_next}';
+  String get _now => DateTime.now().toUtc().toIso8601String();
+
+  // Reach, as the server's helpers decide it (the fake's copy for tests).
+  int get _r => _rank[role] ?? 0;
+  List<String> get _read => expired
+      ? const []
+      : role == 'consultant'
+      ? granted
+      : _modules;
+  List<String> get _written => expired || role == 'viewer'
+      ? const []
+      : role == 'consultant'
+      ? granted
+      : [
+          for (final m in _modules)
+            if ((m == 'finance' || m == 'governance') ? _r >= 40 : _r >= 30) m,
+        ];
+  List<String> get _deletedIn => expired || role == 'consultant' || role == 'viewer'
+      ? const []
+      : [
+          for (final m in _modules)
+            if ((m == 'finance' || m == 'governance') ? _r >= 80 : _r >= 50) m,
+        ];
+  bool get _manages => !expired && (role == 'owner' || role == 'admin');
+
+  void _writes(String module) {
+    if (!_written.contains(module)) throw no('not_allowed');
+  }
+
+  void _writesEither(String a, String b) {
+    if (!_written.contains(a) && !_written.contains(b)) throw no('not_allowed');
+  }
+
+  OpsMembership? get _membership => organization == null
+      ? null
+      : OpsMembership(
+          organizationId: 'org-1',
+          name: organization!,
+          role: role,
+          grantedModules: granted,
+          accessExpiresAt: expiresAt,
+          expired: expired,
+          manages: _manages,
+          modulesRead: _read,
+          modulesWritten: _written,
+          modulesDeleted: _deletedIn,
+        );
+
+  List<OpsMembership> get _all => [
+    ?_membership,
+    if (other case final o?)
+      OpsMembership(
+        organizationId: 'org-2',
+        name: o,
+        role: 'member',
+        grantedModules: const [],
+        expired: false,
+        manages: false,
+        modulesRead: _modules,
+        modulesWritten: const ['relationships', 'work', 'records'],
+        modulesDeleted: const [],
+      ),
+  ];
+
+  OpsDoor get _door => OpsDoor(needsOrganization: organization == null, memberships: _all);
+
+  @override
+  Future<String?> signedInEmail() async => signedIn;
+  @override
+  Future<void> requestCode(String email) async {
+    if (offline) throw _offlineFailure;
+  }
+
+  @override
+  Future<void> verifyCode(String email, String code) async {
+    if (code != '123456') throw const Failure(kind: FailureKind.rejected, code: 'otp_expired');
+    signedIn = email;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signedIn = null;
+    organization = null;
+    for (final l in <List<Object>>[
+      companyList, contactList, opportunityList, activityList, logList, draftList, taskList, //
+      planList, stepList, workflowList, approvalList, documentList, linkList, knowledgeList,
+      entityList, partyList, accountList, movementList, holdingList, dealList, commitmentList,
+      callList, journalList, govRecordList, govDecisionList, officerList, shareholderList,
+      filingList, notificationList,
+    ]) {
+      l.clear();
+    }
+  }
+
+  @override
+  Future<OpsDoor> door() async {
+    if (offline) throw _offlineFailure;
+    return _door;
+  }
+
+  @override
+  Future<OpsDoor> createOrganization(String name) async {
+    if (name.trim().isEmpty) throw no('blank_name');
+    organization = name.trim();
+    role = 'owner';
+    return _door;
+  }
+
+  @override
+  Future<OpsDoor> leaveOrganization() async {
+    if (role == 'owner' && teamList.where((m) => m.role == 'owner').length < 2 && !expired) {
+      throw no('last_owner');
+    }
+    organization = other;
+    other = null;
+    expired = false;
+    return _door;
+  }
+
+  @override
+  Future<List<OpsMembership>> memberships() async => _all;
+  @override
+  Future<OpsMembership?> activeMembership() async => _membership;
+  @override
+  Future<void> setActiveOrganization(String organizationId) async {
+    if (organizationId == 'org-2' && other != null) {
+      final was = organization;
+      organization = other;
+      other = was;
+      role = 'member';
+      expired = false;
+      expiresAt = null;
+      granted = const [];
+    }
+  }
+
+  @override
+  Future<String?> myMemberId() async => organization == null ? null : me;
+
+  // The team.
+  @override
+  Future<List<OpsTeamMember>> team() async => organization == null ? const [] : List.of(teamList);
+  @override
+  Future<void> setRole(String userId, String role, List<String> modules, String? expires) async {
+    if (!_manages) throw no('not_allowed');
+    if (!_rank.containsKey(role) && role != 'consultant' && role != 'viewer') throw no('bad_role');
+    if ((role == 'consultant') != modules.isNotEmpty) throw no('bad_modules');
+    final at = teamList.indexWhere((m) => m.userId == userId);
+    if (at < 0) throw no('not_found');
+    final m = teamList[at];
+    if (m.role == 'owner' &&
+        role != 'owner' &&
+        teamList.where((x) => x.role == 'owner').length < 2) {
+      throw no('last_owner');
+    }
+    teamList[at] = OpsTeamMember(
+      id: m.id,
+      userId: m.userId,
+      role: role,
+      grantedModules: modules,
+      accessExpiresAt: expires,
+      joinedAt: m.joinedAt,
+    );
+  }
+
+  @override
+  Future<void> removeMember(String userId) async {
+    if (!_manages) throw no('not_allowed');
+    final m = teamList.where((x) => x.userId == userId).firstOrNull;
+    if (m == null) throw no('not_found');
+    if (m.role == 'owner' && teamList.where((x) => x.role == 'owner').length < 2) {
+      throw no('last_owner');
+    }
+    teamList.remove(m);
+  }
+
+  @override
+  Future<void> invite(String email, String role, List<String> modules, String? expires) async {
+    if (offline) throw _offlineFailure;
+    if (!_manages) throw no('not_allowed');
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) throw no('bad_email');
+    if (role == 'owner') throw no('bad_role');
+    if ((role == 'consultant') != modules.isNotEmpty) throw no('bad_modules');
+    if (invitationList.any((i) => i.email == email.toLowerCase())) throw no('duplicate');
+    invitationList.add(
+      OpsInvitation(
+        id: _id(),
+        email: email.toLowerCase(),
+        role: role,
+        grantedModules: modules,
+        accessExpiresAt: expires,
+        createdAt: _now,
+      ),
+    );
+  }
+
+  @override
+  Future<List<OpsInvitation>> invitations() async {
+    if (offline) throw _offlineFailure;
+    return List.of(invitationList);
+  }
+
+  @override
+  Future<void> withdrawInvitation(String id) async => invitationList.removeWhere((i) => i.id == id);
+
+  /// Replaces the record with [id] in [list], or adds it first.
+  String _keep<T>(List<T> list, String id, T Function(String id) make, String Function(T) idOf) {
+    final key = id.isEmpty ? _id() : id;
+    final at = list.indexWhere((x) => idOf(x) == key);
+    if (at < 0) {
+      list.insert(0, make(key));
+    } else {
+      list[at] = make(key);
+    }
+    return key;
+  }
+
+  List<T> _reach<T>(String module, List<T> list) => _read.contains(module) ? List.of(list) : [];
+  List<T> _reachEither<T>(List<T> list) =>
+      _read.contains('finance') || _read.contains('governance') ? List.of(list) : [];
+
+  // Relationships.
+  @override
+  Future<List<OpsCompany>> companies() async => _reach('relationships', companyList);
+  @override
+  Future<String> saveCompany(OpsCompany c) async {
+    _writes('relationships');
+    if (c.name.trim().isEmpty) throw no('blank_name');
+    return _keep(
+      companyList,
+      c.id,
+      (id) => OpsCompany(
+        id: id,
+        name: c.name.trim(),
+        domain: c.domain,
+        kind: c.kind,
+        notesEn: c.notesEn,
+        notesFr: c.notesFr,
+        createdAt: c.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsContact>> contacts() async => [
+    for (final c in _reach('relationships', contactList))
+      if (c.mergedIntoId == null) c,
+  ];
+  @override
+  Future<String> saveContact(OpsContact c) async {
+    _writes('relationships');
+    if (c.name.trim().isEmpty) throw no('blank_name');
+    final key = c.email.trim().toLowerCase();
+    if (key.isNotEmpty &&
+        contactList.any((x) => x.id != c.id && x.mergedIntoId == null && x.dedupeKey == key)) {
+      throw no('duplicate');
+    }
+    return _keep(
+      contactList,
+      c.id,
+      (id) => OpsContact(
+        id: id,
+        companyId: c.companyId,
+        name: c.name.trim(),
+        email: c.email.trim(),
+        phone: c.phone,
+        title: c.title,
+        dedupeKey: key.isEmpty ? c.name.trim().toLowerCase() : key,
+        mergedIntoId: c.mergedIntoId,
+        createdAt: c.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<void> mergeContact(String from, String into) async {
+    _writes('relationships');
+    if (from == into) throw no('bad_merge');
+    final at = contactList.indexWhere((x) => x.id == from);
+    if (at < 0 || !contactList.any((x) => x.id == into)) throw no('not_found');
+    final c = contactList[at];
+    contactList[at] = OpsContact(
+      id: c.id,
+      companyId: c.companyId,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      title: c.title,
+      dedupeKey: c.dedupeKey,
+      mergedIntoId: into,
+      createdAt: c.createdAt,
+      pendingSync: true,
+    );
+    for (var i = 0; i < activityList.length; i++) {
+      final a = activityList[i];
+      if (a.contactId == from) activityList[i] = _activity(a, a.id, contactId: into);
+    }
+  }
+
+  @override
+  Future<List<OpsOpportunity>> opportunities() async => _reach('relationships', opportunityList);
+  @override
+  Future<String> saveOpportunity(OpsOpportunity o) async {
+    _writes('relationships');
+    if (o.companyId.isEmpty) throw no('no_company');
+    if (o.title.trim().isEmpty) throw no('blank_title');
+    final before = opportunityList.where((x) => x.id == o.id).firstOrNull;
+    if (before != null && {'won', 'lost'}.contains(before.stage) && o.stage != before.stage) {
+      throw no('terminal_stage');
+    }
+    if (o.lostReason != null && o.stage != 'lost') throw no('bad_reason');
+    if (o.value != null && cents(o.value!) == null) throw no('bad_amount');
+    final closing = {'won', 'lost'}.contains(o.stage);
+    return _keep(
+      opportunityList,
+      o.id,
+      (id) => OpsOpportunity(
+        id: id,
+        companyId: o.companyId,
+        title: o.title.trim(),
+        stage: o.stage,
+        value: o.value == null ? null : wire(cents(o.value!)!),
+        currency: o.currency.trim().isEmpty ? 'CAD' : o.currency.trim().toUpperCase(),
+        expectedClose: o.expectedClose,
+        ownerMemberId: o.ownerMemberId,
+        closedAt: closing ? (before?.closedAt ?? _now) : null,
+        lostReason: o.lostReason,
+        createdAt: o.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  OpsActivity _activity(OpsActivity a, String id, {String? contactId}) => OpsActivity(
+    id: id,
+    contactId: contactId ?? a.contactId,
+    companyId: a.companyId,
+    opportunityId: a.opportunityId,
+    kind: a.kind,
+    bodyEn: a.bodyEn,
+    bodyFr: a.bodyFr,
+    occurredAt: a.occurredAt ?? _now,
+    authorMemberId: a.authorMemberId ?? me,
+    createdAt: a.createdAt ?? _now,
+    pendingSync: true,
+  );
+
+  @override
+  Future<List<OpsActivity>> activities() async => _reach('relationships', activityList);
+  @override
+  Future<String> saveActivity(OpsActivity a) async {
+    _writes('relationships');
+    return _keep(activityList, a.id, (id) => _activity(a, id), (x) => x.id);
+  }
+
+  @override
+  Future<List<OpsCommsLog>> commsLog() async => _reach('relationships', logList);
+  @override
+  Future<String> saveCommsLog(OpsCommsLog l) async {
+    _writes('relationships');
+    return _keep(
+      logList,
+      l.id,
+      (id) => OpsCommsLog(
+        id: id,
+        channel: l.channel,
+        direction: l.direction,
+        counterparty: l.counterparty,
+        occurredAt: l.occurredAt ?? _now,
+        summaryEn: l.summaryEn,
+        summaryFr: l.summaryFr,
+        loggedByMemberId: l.loggedByMemberId ?? me,
+        createdAt: l.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  OpsCommsDraft _draft(OpsCommsDraft d, String id, {String? status, String? recordedAt}) =>
+      OpsCommsDraft(
+        id: id,
+        channel: d.channel,
+        subject: d.subject,
+        bodyEn: d.bodyEn,
+        bodyFr: d.bodyFr,
+        status: status ?? d.status,
+        recordedAt: recordedAt ?? d.recordedAt,
+        authorMemberId: d.authorMemberId ?? me,
+        origin: d.origin,
+        createdAt: d.createdAt ?? _now,
+        pendingSync: true,
+      );
+
+  @override
+  Future<List<OpsCommsDraft>> commsDrafts() async => _reach('relationships', draftList);
+  @override
+  Future<String> saveCommsDraft(OpsCommsDraft d) async {
+    _writes('relationships');
+    if (d.subject.trim().isEmpty) throw no('blank_title');
+    final before = draftList.where((x) => x.id == d.id).firstOrNull;
+    if (before != null && {'sent_recorded', 'dismissed'}.contains(before.status)) {
+      throw no('terminal_stage');
+    }
+    if (d.status == 'sent_recorded') throw no('bad_status');
+    return _keep(draftList, d.id, (id) => _draft(d, id), (x) => x.id);
+  }
+
+  @override
+  Future<String> commsMailto(String id, String to, String lang) async {
+    final d = draftList.firstWhere((x) => x.id == id);
+    final body = lang == 'fr' && d.bodyFr.isNotEmpty ? d.bodyFr : d.bodyEn;
+    final link =
+        'mailto:${Uri.encodeComponent(to)}?subject=${Uri.encodeComponent(d.subject)}'
+        '&body=${Uri.encodeComponent(body)}';
+    mailto.add(link);
+    return link;
+  }
+
+  @override
+  Future<void> recordCommsSent(String id) async {
+    _writes('relationships');
+    final at = draftList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    final d = draftList[at];
+    if ({'sent_recorded', 'dismissed'}.contains(d.status)) throw no('terminal_stage');
+    draftList[at] = _draft(d, id, status: 'sent_recorded', recordedAt: _now);
+  }
+
+  // Work.
+  OpsTask _task(OpsTask t, String id, {String? status}) {
+    final s = status ?? t.status;
+    final due = t.dueAt == null ? null : _instant(t.dueAt!);
+    return OpsTask(
+      id: id,
+      title: t.title.trim(),
+      assigneeMemberId: t.assigneeMemberId,
+      dueAt: due?.toIso8601String(),
+      status: s,
+      priority: t.priority,
+      sourceType: t.sourceType,
+      sourceId: t.sourceId,
+      recurrenceEvery: t.recurrenceEvery,
+      recurrenceUnit: t.recurrenceUnit,
+      recurrenceUntil: t.recurrenceUntil,
+      overdue: false,
+      createdAt: t.createdAt ?? _now,
+      pendingSync: true,
+    );
+  }
+
+  /// A moment, or a bare day as its noon in UTC.
+  static DateTime _instant(String v) =>
+      v.length == 10 ? DateTime.parse('${v}T12:00:00Z') : DateTime.parse(v).toUtc();
+
+  static bool _open(OpsTask t) => !{'done', 'cancelled'}.contains(t.status);
+
+  List<OpsTask> _tasksAt(DateTime now) {
+    final out = [
+      for (final t in taskList)
+        OpsTask(
+          id: t.id,
+          title: t.title,
+          assigneeMemberId: t.assigneeMemberId,
+          dueAt: t.dueAt,
+          status: t.status,
+          priority: t.priority,
+          sourceType: t.sourceType,
+          sourceId: t.sourceId,
+          recurrenceEvery: t.recurrenceEvery,
+          recurrenceUnit: t.recurrenceUnit,
+          recurrenceUntil: t.recurrenceUntil,
+          overdue: _open(t) && t.dueAt != null && _instant(t.dueAt!).isBefore(now),
+          createdAt: t.createdAt,
+          pendingSync: t.pendingSync,
+          syncError: t.syncError,
+        ),
+    ];
+    out.sort((a, b) {
+      if (_open(a) != _open(b)) return _open(a) ? -1 : 1;
+      return (a.dueAt ?? '9').compareTo(b.dueAt ?? '9');
+    });
+    return out;
+  }
+
+  @override
+  Future<List<OpsTask>> tasks() async => _read.contains('work') ? _tasksAt(DateTime.now()) : [];
+  @override
+  Future<String> saveTask(OpsTask t) async {
+    _writes('work');
+    if (t.title.trim().isEmpty) throw no('blank_title');
+    final before = taskList.where((x) => x.id == t.id).firstOrNull;
+    if (before != null && !_open(before)) throw no('bad_status');
+    if (before == null && !_open(t)) throw no('bad_status');
+    if (t.recurrenceEvery != null && t.recurrenceEvery! < 1) throw no('bad_recurrence');
+    return _keep(taskList, t.id, (id) => _task(t, id), (x) => x.id);
+  }
+
+  @override
+  Future<void> setTaskStatus(String id, String status) async {
+    _writes('work');
+    final at = taskList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    if (!_open(taskList[at])) throw no('bad_status');
+    taskList[at] = _task(taskList[at], id, status: status);
+  }
+
+  OpsPlan _plan(OpsPlan p, String id, {String? status, String? activatedAt}) => OpsPlan(
+    id: id,
+    title: p.title.trim(),
+    status: status ?? p.status,
+    origin: p.origin,
+    activatedAt: activatedAt ?? p.activatedAt,
+    createdAt: p.createdAt ?? _now,
+    pendingSync: true,
+  );
+
+  @override
+  Future<List<OpsPlan>> plans() async => _reach('work', planList);
+  @override
+  Future<String> savePlan(OpsPlan p) async {
+    _writes('work');
+    if (p.title.trim().isEmpty) throw no('blank_title');
+    final before = planList.where((x) => x.id == p.id).firstOrNull;
+    if (before?.status == 'archived') throw no('bad_status');
+    if (p.status == 'active' && before?.status != 'active') throw no('bad_status');
+    return _keep(planList, p.id, (id) => _plan(p, id), (x) => x.id);
+  }
+
+  @override
+  Future<List<String>> activatePlan(String id, String start) async {
+    _writes('work');
+    final at = planList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('no_plan');
+    final p = planList[at];
+    if (!{'draft', 'proposed'}.contains(p.status)) throw no('bad_status');
+    final steps = stepList.where((s) => s.planId == id).toList()
+      ..sort((a, b) => a.position.compareTo(b.position));
+    if (steps.isEmpty) throw no('no_steps');
+    final day = DateTime.parse('${start}T12:00:00Z');
+    final ids = <String>[];
+    for (final s in steps) {
+      final due = day.add(Duration(days: s.offsetDays));
+      ids.add(
+        await saveTask(
+          OpsTask(
+            id: '',
+            title: s.title,
+            assigneeMemberId: s.defaultAssigneeMemberId,
+            dueAt: due.toIso8601String(),
+            status: 'open',
+            priority: 'normal',
+            sourceType: 'plan_step',
+            sourceId: s.id,
+            recurrenceUnit: 'week',
+            overdue: false,
+            pendingSync: false,
+          ),
+        ),
+      );
+    }
+    planList[at] = _plan(p, id, status: 'active', activatedAt: _now);
+    return ids;
+  }
+
+  OpsPlanStep _step(OpsPlanStep s, String id, int position) => OpsPlanStep(
+    id: id,
+    planId: s.planId,
+    position: position,
+    title: s.title,
+    offsetDays: s.offsetDays,
+    defaultAssigneeMemberId: s.defaultAssigneeMemberId,
+    createdAt: s.createdAt ?? _now,
+    pendingSync: true,
+  );
+
+  @override
+  Future<List<OpsPlanStep>> planSteps(String planId) async => [
+    for (final s in _reach('work', stepList))
+      if (s.planId == planId) s,
+  ]..sort((a, b) => a.position.compareTo(b.position));
+
+  @override
+  Future<String> savePlanStep(OpsPlanStep s) async {
+    _writes('work');
+    if (s.title.trim().isEmpty) throw no('blank_title');
+    if (s.offsetDays < 0 || s.offsetDays > 3650) throw no('bad_offset');
+    final count = stepList.where((x) => x.planId == s.planId).length;
+    final before = stepList.where((x) => x.id == s.id).firstOrNull;
+    final position = before?.position ?? (s.position == 0 ? count + 1 : s.position);
+    final id = _keep(stepList, s.id, (id) => _step(s, id, position), (x) => x.id);
+    stepList.sort((a, b) => a.position.compareTo(b.position));
+    return id;
+  }
+
+  @override
+  Future<void> movePlanStep(String id, int position) async {
+    _writes('work');
+    final s = stepList.where((x) => x.id == id).firstOrNull;
+    if (s == null) throw no('not_found');
+    if (position < 1) throw no('bad_position');
+    final steps = stepList.where((x) => x.planId == s.planId).toList()
+      ..sort((a, b) => a.position.compareTo(b.position))
+      ..remove(s);
+    steps.insert((position - 1).clamp(0, steps.length), s);
+    stepList.removeWhere((x) => x.planId == s.planId);
+    for (final (i, x) in steps.indexed) {
+      stepList.add(_step(x, x.id, i + 1));
+    }
+  }
+
+  @override
+  Future<List<OpsWorkflow>> workflows() async => _reach('work', workflowList);
+  @override
+  Future<String> saveWorkflow(OpsWorkflow w) async {
+    _writes('work');
+    if (w.title.trim().isEmpty) throw no('blank_title');
+    if (w.recurrenceEvery != null && w.recurrenceEvery! < 1) throw no('bad_recurrence');
+    return _keep(
+      workflowList,
+      w.id,
+      (id) => OpsWorkflow(
+        id: id,
+        title: w.title.trim(),
+        steps: w.steps,
+        recurrenceEvery: w.recurrenceEvery,
+        recurrenceUnit: w.recurrenceUnit,
+        recurrenceUntil: w.recurrenceUntil,
+        active: w.active,
+        createdAt: w.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsWorkflowRun>> workflowRuns() async => _reach('work', runList);
+
+  @override
+  Future<List<OpsApproval>> approvals() async =>
+      _reach('work', approvalList)
+        ..sort((a, b) => (a.status == 'pending' ? 0 : 1).compareTo(b.status == 'pending' ? 0 : 1));
+
+  @override
+  Future<String> requestApproval(String subjectType, String subjectId, String note) async {
+    _writes('work');
+    const subjects = {
+      'crm_opportunities', 'comms_drafts', 'tasks', 'plans', 'workflows', 'documents', //
+      'knowledge_entries', 'finance_movements', 'finance_deals', 'finance_commitments',
+      'finance_capital_calls', 'finance_decisions', 'gov_records', 'gov_decisions', 'gov_filings',
+    };
+    if (!subjects.contains(subjectType)) throw no('bad_subject');
+    final id = _id();
+    approvalList.insert(
+      0,
+      OpsApproval(
+        id: id,
+        subjectType: subjectType,
+        subjectId: subjectId,
+        requestedByMemberId: me,
+        status: 'pending',
+        note: note,
+        createdAt: _now,
+        pendingSync: true,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> decideApproval(String id, bool approve, String note) async {
+    final at = approvalList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    final a = approvalList[at];
+    if (a.status != 'pending') throw no('approval_decided');
+    if (_r < 50) throw no('approval_needs_manager');
+    if (a.requestedByMemberId == me) throw no('approval_not_own');
+    approvalList[at] = OpsApproval(
+      id: a.id,
+      subjectType: a.subjectType,
+      subjectId: a.subjectId,
+      requestedByMemberId: a.requestedByMemberId,
+      status: approve ? 'approved' : 'rejected',
+      decidedByMemberId: me,
+      decidedAt: _now,
+      note: note.isEmpty ? a.note : note,
+      createdAt: a.createdAt,
+      pendingSync: true,
+    );
+  }
+
+  // Records.
+  OpsDocument _document(OpsDocument d, String id, {String? version, String? hash}) => OpsDocument(
+    id: id,
+    title: d.title.trim(),
+    folderPath: d.folderPath.isEmpty ? '/' : d.folderPath,
+    tags: d.tags,
+    kind: d.kind.isEmpty ? 'other' : d.kind,
+    status: d.status,
+    currentVersionId: version ?? d.currentVersionId,
+    contentHash: hash ?? d.contentHash,
+    createdAt: d.createdAt ?? _now,
+    updatedAt: _now,
+    pendingSync: true,
+  );
+
+  @override
+  Future<List<OpsDocument>> documents() async => _reach('records', documentList);
+  @override
+  Future<String> saveDocument(OpsDocument d) async {
+    _writes('records');
+    if (d.title.trim().isEmpty) throw no('blank_title');
+    if (!d.folderPath.startsWith('/')) throw no('bad_folder');
+    final before = documentList.where((x) => x.id == d.id).firstOrNull;
+    if (d.status == 'active' && before?.currentVersionId == null) throw no('no_version');
+    if (before != null && before.status != 'draft' && d.status == 'draft') throw no('bad_status');
+    return _keep(documentList, d.id, (id) => _document(d, id), (x) => x.id);
+  }
+
+  @override
+  Future<List<OpsDocumentVersion>> documentVersions(String documentId) async => [
+    for (final v in _reach('records', versionList))
+      if (v.documentId == documentId) v,
+  ];
+
+  @override
+  Future<String> addDocumentVersion(String documentId, String path, String content) async {
+    _writes('records');
+    final at = documentList.indexWhere((x) => x.id == documentId);
+    if (at < 0) throw no('not_found');
+    final n = versionList.where((v) => v.documentId == documentId).length + 1;
+    final id = _id();
+    // A stand-in for the SHA-256: the same text, the same mark.
+    final hash = content.hashCode.toUnsigned(32).toRadixString(16).padLeft(16, '0');
+    versionList.add(
+      OpsDocumentVersion(
+        id: id,
+        documentId: documentId,
+        versionNo: n,
+        storagePath: path.isEmpty ? 'org-1/$documentId/v$n' : path,
+        contentHash: hash,
+        authorMemberId: me,
+        createdAt: _now,
+        pendingSync: true,
+      ),
+    );
+    documentList[at] = _document(documentList[at], documentId, version: id, hash: hash);
+    return id;
+  }
+
+  @override
+  Future<List<String>> documentDuplicates(String id) async {
+    final d = documentList.where((x) => x.id == id).firstOrNull;
+    if (d?.contentHash == null) return const [];
+    return [
+      for (final x in documentList)
+        if (x.id != id && x.contentHash == d!.contentHash) x.id,
+    ];
+  }
+
+  @override
+  Future<List<OpsDocumentLink>> documentLinks() async => _reach('records', linkList);
+  @override
+  Future<String> saveDocumentLink(OpsDocumentLink l) async {
+    _writes('records');
+    if (linkList.any(
+      (x) =>
+          x.documentId == l.documentId && x.entityType == l.entityType && x.entityId == l.entityId,
+    )) {
+      throw no('duplicate');
+    }
+    return _keep(
+      linkList,
+      l.id,
+      (id) => OpsDocumentLink(
+        id: id,
+        documentId: l.documentId,
+        entityType: l.entityType,
+        entityId: l.entityId,
+        createdAt: _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsDocument>> documentsFor(String entityType, String entityId) async => [
+    for (final l in _reach('records', linkList))
+      if (l.entityType == entityType && l.entityId == entityId)
+        ...documentList.where((d) => d.id == l.documentId),
+  ];
+
+  OpsKnowledgeEntry _knowledge(OpsKnowledgeEntry k, String id, {String? reviewedAt}) =>
+      OpsKnowledgeEntry(
+        id: id,
+        title: k.title.trim(),
+        kind: k.kind,
+        bodyEn: k.bodyEn,
+        bodyFr: k.bodyFr,
+        tags: k.tags,
+        reviewedAt: reviewedAt ?? k.reviewedAt,
+        status: k.status,
+        createdAt: k.createdAt ?? _now,
+        updatedAt: _now,
+        pendingSync: true,
+      );
+
+  @override
+  Future<List<OpsKnowledgeEntry>> knowledge() async => _reach('records', knowledgeList);
+  @override
+  Future<String> saveKnowledge(OpsKnowledgeEntry k) async {
+    _writes('records');
+    if (k.title.trim().isEmpty) throw no('blank_title');
+    return _keep(knowledgeList, k.id, (id) => _knowledge(k, id), (x) => x.id);
+  }
+
+  @override
+  Future<void> markKnowledgeReviewed(String id) async {
+    _writes('records');
+    final at = knowledgeList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    knowledgeList[at] = _knowledge(knowledgeList[at], id, reviewedAt: _now);
+  }
+
+  // Finance.
+  @override
+  Future<List<OpsEntity>> entities() async => _reachEither(entityList);
+  @override
+  Future<String> saveEntity(OpsEntity e) async {
+    _writesEither('finance', 'governance');
+    if (e.legalName.trim().isEmpty) throw no('blank_name');
+    // The holdings tree never cycles.
+    var up = e.parentEntityId;
+    while (up != null) {
+      if (up == e.id) throw no('entity_cycle');
+      up = entityList.where((x) => x.id == up).firstOrNull?.parentEntityId;
+    }
+    return _keep(
+      entityList,
+      e.id,
+      (id) => OpsEntity(
+        id: id,
+        legalName: e.legalName.trim(),
+        legalForm: e.legalForm,
+        jurisdiction: e.jurisdiction,
+        parentEntityId: e.parentEntityId,
+        ownershipPct: e.ownershipPct,
+        createdAt: e.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsParty>> parties() async => _reachEither(partyList);
+  @override
+  Future<String> saveParty(OpsParty p) async {
+    _writesEither('finance', 'governance');
+    if (p.name.trim().isEmpty) throw no('blank_name');
+    return _keep(
+      partyList,
+      p.id,
+      (id) => OpsParty(
+        id: id,
+        name: p.name.trim(),
+        partyType: p.partyType,
+        contactName: p.contactName,
+        contactEmail: p.contactEmail,
+        contactPhone: p.contactPhone,
+        crmCompanyId: p.crmCompanyId,
+        createdAt: p.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsAccount>> accounts() async => _reach('finance', accountList);
+  @override
+  Future<String> saveAccount(OpsAccount a) async {
+    _writes('finance');
+    if (a.name.trim().isEmpty) throw no('blank_name');
+    final currency = a.currency.trim().isEmpty ? 'CAD' : a.currency.trim().toUpperCase();
+    final before = accountList.where((x) => x.id == a.id).firstOrNull;
+    if (before != null &&
+        before.currency != currency &&
+        movementList.any((m) => m.accountId == a.id)) {
+      throw no('currency_fixed');
+    }
+    return _keep(
+      accountList,
+      a.id,
+      (id) => OpsAccount(
+        id: id,
+        entityId: a.entityId,
+        name: a.name.trim(),
+        kind: a.kind,
+        currency: currency,
+        institution: a.institution,
+        createdAt: a.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsMovement>> movements() async => _reach('finance', movementList);
+  @override
+  Future<String> saveMovement(OpsMovement m) async {
+    _writes('finance');
+    final c = cents(m.amount);
+    if (c == null || c == BigInt.zero) throw no('bad_amount');
+    final account = accountList.where((a) => a.id == m.accountId).firstOrNull;
+    if (account == null) throw no('no_account');
+    return _keep(
+      movementList,
+      m.id,
+      (id) => OpsMovement(
+        id: id,
+        accountId: m.accountId,
+        amount: wire(c),
+        currency: account.currency,
+        kind: m.kind,
+        bookedAt: m.bookedAt ?? DateTime.now().toIso8601String().substring(0, 10),
+        memo: m.memo,
+        createdAt: m.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<String> accountBalance(String accountId) async => wire(
+    movementList
+        .where((m) => m.accountId == accountId)
+        .fold(BigInt.zero, (s, m) => s + cents(m.amount)!),
+  );
+
+  @override
+  Future<List<OpsHolding>> holdings() async => _reach('finance', holdingList);
+  @override
+  Future<String> saveHolding(OpsHolding h) async {
+    _writes('finance');
+    for (final v in [h.cost, h.value]) {
+      if (v != null && cents(v) == null) throw no('bad_amount');
+    }
+    return _keep(
+      holdingList,
+      h.id,
+      (id) => OpsHolding(
+        id: id,
+        entityId: h.entityId,
+        partyId: h.partyId,
+        kind: h.kind,
+        quantity: h.quantity,
+        cost: h.cost == null ? null : wire(cents(h.cost!)!),
+        value: h.value == null ? null : wire(cents(h.value!)!),
+        currency: h.currency.trim().isEmpty ? 'CAD' : h.currency.trim().toUpperCase(),
+        asOf: h.asOf,
+        sourceDealId: h.sourceDealId,
+        createdAt: h.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsDeal>> deals() async => _reach('finance', dealList);
+  @override
+  Future<String> saveDeal(OpsDeal d) async {
+    _writes('finance');
+    if (d.title.trim().isEmpty) throw no('blank_title');
+    final before = dealList.where((x) => x.id == d.id).firstOrNull;
+    if (before != null && {'closed', 'passed'}.contains(before.stage) && d.stage != before.stage) {
+      throw no('terminal_stage');
+    }
+    if (d.value != null && cents(d.value!) == null) throw no('bad_amount');
+    return _keep(
+      dealList,
+      d.id,
+      (id) => OpsDeal(
+        id: id,
+        entityId: d.entityId,
+        title: d.title.trim(),
+        kind: d.kind,
+        stage: d.stage,
+        counterpartyPartyId: d.counterpartyPartyId,
+        value: d.value == null ? null : wire(cents(d.value!)!),
+        currency: d.currency.trim().isEmpty ? 'CAD' : d.currency.trim().toUpperCase(),
+        targetDate: d.targetDate,
+        ownerMemberId: d.ownerMemberId,
+        notesEn: d.notesEn,
+        notesFr: d.notesFr,
+        holdingId: d.holdingId,
+        createdAt: d.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  BigInt _called(String commitmentId) => callList
+      .where((c) => c.commitmentId == commitmentId && c.status == 'received')
+      .fold(BigInt.zero, (s, c) => s + cents(c.amount)!);
+
+  @override
+  Future<List<OpsCommitment>> commitments() async => [
+    for (final c in _reach('finance', commitmentList))
+      OpsCommitment(
+        id: c.id,
+        partyId: c.partyId,
+        entityId: c.entityId,
+        committed: c.committed,
+        called: wire(_called(c.id)),
+        currency: c.currency,
+        nextCallDate: c.nextCallDate,
+        createdAt: c.createdAt,
+        pendingSync: c.pendingSync,
+        syncError: c.syncError,
+      ),
+  ];
+
+  @override
+  Future<String> saveCommitment(OpsCommitment c) async {
+    _writes('finance');
+    if (c.partyId.isEmpty) throw no('no_party');
+    final committed = cents(c.committed);
+    if (committed == null || committed.isNegative) throw no('bad_amount');
+    if (committed < _called(c.id)) throw no('over_committed');
+    return _keep(
+      commitmentList,
+      c.id,
+      (id) => OpsCommitment(
+        id: id,
+        partyId: c.partyId,
+        entityId: c.entityId,
+        committed: wire(committed),
+        called: '0.00',
+        currency: c.currency.trim().isEmpty ? 'CAD' : c.currency.trim().toUpperCase(),
+        nextCallDate: c.nextCallDate,
+        createdAt: c.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsCapitalCall>> capitalCalls() async => _reach('finance', callList);
+  @override
+  Future<String> saveCapitalCall(OpsCapitalCall c) async {
+    _writes('finance');
+    final commitment = commitmentList.where((x) => x.id == c.commitmentId).firstOrNull;
+    if (commitment == null) throw no('no_commitment');
+    final amount = cents(c.amount);
+    if (amount == null || amount <= BigInt.zero) throw no('bad_amount');
+    if (c.dueDate.isEmpty) throw no('bad_date');
+    if (c.status == 'received' && c.receivedAt == null) throw no('bad_date');
+    final before = callList.where((x) => x.id == c.id).firstOrNull;
+    if (before?.status == 'cancelled') throw no('bad_status');
+    if (c.status == 'received') {
+      final others = callList
+          .where((x) => x.commitmentId == c.commitmentId && x.status == 'received' && x.id != c.id)
+          .fold(BigInt.zero, (s, x) => s + cents(x.amount)!);
+      if (others + amount > cents(commitment.committed)!) throw no('over_committed');
+    }
+    return _keep(
+      callList,
+      c.id,
+      (id) => OpsCapitalCall(
+        id: id,
+        commitmentId: c.commitmentId,
+        status: c.status,
+        amount: wire(amount),
+        currency: commitment.currency,
+        dueDate: c.dueDate,
+        reference: c.reference,
+        receivedAt: c.receivedAt,
+        createdAt: c.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsFinanceDecision>> financeDecisions() async => _reach('finance', journalList);
+  @override
+  Future<String> saveFinanceDecision(OpsFinanceDecision d) async {
+    _writes('finance');
+    if (d.title.trim().isEmpty) throw no('blank_title');
+    return _keep(
+      journalList,
+      d.id,
+      (id) => OpsFinanceDecision(
+        id: id,
+        entityId: d.entityId,
+        dealId: d.dealId,
+        title: d.title.trim(),
+        bodyEn: d.bodyEn,
+        bodyFr: d.bodyFr,
+        decidedAt: d.decidedAt ?? DateTime.now().toIso8601String().substring(0, 10),
+        authorMemberId: d.authorMemberId ?? me,
+        createdAt: d.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  // Governance.
+  @override
+  Future<List<OpsGovRecord>> govRecords() async => _reach('governance', govRecordList);
+  @override
+  Future<String> saveGovRecord(OpsGovRecord r) async {
+    _writes('governance');
+    if (r.title.trim().isEmpty) throw no('blank_title');
+    final before = govRecordList.where((x) => x.id == r.id).firstOrNull;
+    if (before != null && before.status != 'draft' && r.status == 'draft') throw no('bad_status');
+    return _keep(
+      govRecordList,
+      r.id,
+      (id) => OpsGovRecord(
+        id: id,
+        entityId: r.entityId,
+        kind: r.kind,
+        title: r.title.trim(),
+        recordDate: r.recordDate ?? DateTime.now().toIso8601String().substring(0, 10),
+        documentId: r.documentId,
+        status: r.status,
+        createdAt: r.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsGovDecision>> govDecisions() async => _reach('governance', govDecisionList);
+  @override
+  Future<String> saveGovDecision(OpsGovDecision d) async {
+    _writes('governance');
+    if (d.title.trim().isEmpty) throw no('blank_title');
+    return _keep(
+      govDecisionList,
+      d.id,
+      (id) => OpsGovDecision(
+        id: id,
+        entityId: d.entityId,
+        title: d.title.trim(),
+        decidedAt: d.decidedAt ?? DateTime.now().toIso8601String().substring(0, 10),
+        resolutionEn: d.resolutionEn,
+        resolutionFr: d.resolutionFr,
+        recordId: d.recordId,
+        createdAt: d.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsOfficer>> officers() async => _reach('governance', officerList);
+  @override
+  Future<String> saveOfficer(OpsOfficer o) async {
+    _writes('governance');
+    if (o.partyId.isEmpty) throw no('no_party');
+    if (o.appointedAt != null &&
+        o.resignedAt != null &&
+        o.resignedAt!.compareTo(o.appointedAt!) < 0) {
+      throw no('ends_before_start');
+    }
+    return _keep(
+      officerList,
+      o.id,
+      (id) => OpsOfficer(
+        id: id,
+        entityId: o.entityId,
+        partyId: o.partyId,
+        role: o.role,
+        title: o.title,
+        appointedAt: o.appointedAt,
+        resignedAt: o.resignedAt,
+        createdAt: o.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<OpsShareholder>> shareholders() async => _reach('governance', shareholderList);
+  @override
+  Future<String> saveShareholder(OpsShareholder h) async {
+    _writes('governance');
+    if (h.partyId.isEmpty) throw no('no_party');
+    if (double.tryParse(h.shareCount) == null) throw no('bad_number');
+    return _keep(
+      shareholderList,
+      h.id,
+      (id) => OpsShareholder(
+        id: id,
+        entityId: h.entityId,
+        partyId: h.partyId,
+        shareClass: h.shareClass.trim().isEmpty ? 'common' : h.shareClass.trim(),
+        shareCount: h.shareCount,
+        ownershipPct: h.ownershipPct,
+        asOf: h.asOf,
+        createdAt: h.createdAt ?? _now,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  OpsFiling _filing(OpsFiling f, String id, {String? status, String? filedAt}) => OpsFiling(
+    id: id,
+    entityId: f.entityId,
+    kind: f.kind,
+    jurisdiction: f.jurisdiction,
+    dueAt: f.dueAt,
+    filedAt: filedAt ?? f.filedAt,
+    status: status ?? f.status,
+    createdAt: f.createdAt ?? _now,
+    pendingSync: true,
+  );
+
+  @override
+  Future<List<OpsFiling>> filings() async =>
+      _reach('governance', filingList)..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+  @override
+  Future<String> saveFiling(OpsFiling f) async {
+    _writes('governance');
+    if (f.kind.trim().isEmpty) throw no('blank_title');
+    if (f.dueAt.length != 10) throw no('bad_date');
+    if (f.status == 'filed') throw no('bad_status');
+    final before = filingList.where((x) => x.id == f.id).firstOrNull;
+    if (before?.status == 'filed') throw no('already_filed');
+    return _keep(filingList, f.id, (id) => _filing(f, id), (x) => x.id);
+  }
+
+  @override
+  Future<void> markFilingFiled(String id, String? on) async {
+    _writes('governance');
+    final at = filingList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    if (filingList[at].status == 'filed') throw no('already_filed');
+    filingList[at] = _filing(
+      filingList[at],
+      id,
+      status: 'filed',
+      filedAt: on ?? DateTime.now().toIso8601String().substring(0, 10),
+    );
+  }
+
+  // What the server writes.
+  @override
+  Future<List<OpsNotification>> notifications() async =>
+      organization == null || expired ? [] : List.of(notificationList);
+  @override
+  Future<void> markNotificationRead(String id) async {
+    final at = notificationList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    final n = notificationList[at];
+    notificationList[at] = OpsNotification(
+      id: n.id,
+      kind: n.kind,
+      titleEn: n.titleEn,
+      titleFr: n.titleFr,
+      bodyEn: n.bodyEn,
+      bodyFr: n.bodyFr,
+      routeLink: n.routeLink,
+      readAt: _now,
+      createdAt: n.createdAt,
+      pendingSync: true,
+    );
+  }
+
+  @override
+  Future<List<OpsAuditEvent>> auditEvents() async => _manages ? List.of(auditList) : [];
+
+  /// The module each kind deletes in, as the core's `Kind`.
+  static const _deleteModules = {
+    'company': ['relationships'], 'contact': ['relationships'], 'opportunity': ['relationships'], //
+    'activity': ['relationships'], 'comms_draft': ['relationships'], 'comms_log': ['relationships'],
+    'task': ['work'], 'plan': ['work'], 'plan_step': ['work'], 'workflow': ['work'],
+    'approval': ['work'], 'document': ['records'], 'document_link': ['records'],
+    'knowledge': ['records'], 'entity': ['finance', 'governance'],
+    'party': ['finance', 'governance'], 'account': ['finance'], 'movement': ['finance'],
+    'holding': ['finance'], 'deal': ['finance'], 'commitment': ['finance'],
+    'capital_call': ['finance'], 'finance_decision': ['finance'], 'gov_record': ['governance'],
+    'gov_decision': ['governance'], 'officer': ['governance'], 'shareholder': ['governance'],
+    'filing': ['governance'],
+  };
+
+  @override
+  Future<void> deleteRecord(String kind, String id) async {
+    if (kind != 'notification' && !(_deleteModules[kind] ?? const []).any(_deletedIn.contains)) {
+      throw no('not_allowed');
+    }
+    final lists = <String, List<Object>>{
+      'company': companyList, 'contact': contactList, 'opportunity': opportunityList, //
+      'activity': activityList, 'comms_draft': draftList, 'comms_log': logList, 'task': taskList,
+      'plan': planList, 'plan_step': stepList, 'workflow': workflowList, 'approval': approvalList,
+      'document': documentList, 'document_link': linkList, 'knowledge': knowledgeList,
+      'entity': entityList, 'party': partyList, 'account': accountList, 'movement': movementList,
+      'holding': holdingList, 'deal': dealList, 'commitment': commitmentList,
+      'capital_call': callList, 'finance_decision': journalList, 'gov_record': govRecordList,
+      'gov_decision': govDecisionList, 'officer': officerList, 'shareholder': shareholderList,
+      'filing': filingList, 'notification': notificationList,
+    };
+    final list = lists[kind];
+    if (list == null) throw no('bad_kind');
+    final before = list.length;
+    list.removeWhere((x) => (x as dynamic).id == id);
+    if (list.length == before) throw no('not_found');
+    if (kind == 'plan') stepList.removeWhere((s) => s.planId == id);
+    if (kind == 'document') {
+      versionList.removeWhere((v) => v.documentId == id);
+      linkList.removeWhere((l) => l.documentId == id);
+    }
+    deleted.add('$kind:$id');
+  }
+
+  @override
+  Future<OpsHome> home(String now) async {
+    final at = DateTime.parse(now);
+    final m = RegExp(r'([+-])(\d\d):(\d\d)$').firstMatch(now);
+    final offset = Duration(
+      minutes: m == null
+          ? 0
+          : (m.group(1) == '-' ? -1 : 1) * (int.parse(m.group(2)!) * 60 + int.parse(m.group(3)!)),
+    );
+    String localDay(DateTime t) => t.toUtc().add(offset).toIso8601String().substring(0, 10);
+    final today = localDay(at);
+    final mine = [
+      for (final t in _read.contains('work') ? _tasksAt(at) : <OpsTask>[])
+        if (t.assigneeMemberId == me && _open(t)) t,
+    ];
+    final recent = [
+      for (final d in _reach('records', documentList))
+        OpsRecentItem(kind: 'document', id: d.id, title: d.title, at: d.updatedAt ?? ''),
+      for (final k in _reach('records', knowledgeList))
+        OpsRecentItem(kind: 'knowledge', id: k.id, title: k.title, at: k.updatedAt ?? ''),
+    ]..sort((a, b) => b.at.compareTo(a.at));
+    final soon = localDay(at.add(const Duration(days: 30)));
+    return OpsHome(
+      tasksDueToday: [
+        for (final t in mine)
+          if (t.dueAt != null && localDay(DateTime.parse(t.dueAt!)) == today) t,
+      ],
+      tasksOverdue: [
+        for (final t in mine)
+          if (t.overdue && localDay(DateTime.parse(t.dueAt!)) != today) t,
+      ],
+      approvalsWaiting: [
+        for (final a in _reach('work', approvalList))
+          if (a.status == 'pending' &&
+              _r >= 50 &&
+              _written.contains('work') &&
+              a.requestedByMemberId != me)
+            a,
+      ],
+      openOpportunities: [
+        for (final o in _reach('relationships', opportunityList))
+          if (!{'won', 'lost'}.contains(o.stage)) o,
+      ],
+      recentRecords: recent.take(10).toList(),
+      upcomingFilings: [
+        for (final f in await filings())
+          if (f.status != 'filed' && f.dueAt.compareTo(soon) <= 0) f,
+      ],
+      unreadNotifications: notificationList.where((n) => n.readAt == null).length,
+    );
+  }
+
+  @override
+  Future<SyncResult> sync() async {
+    syncs++;
+    if (offline) throw _offlineFailure;
+    return const SyncResult(pushed: 0, rejected: 0, accounts: 0, events: 0);
+  }
+}

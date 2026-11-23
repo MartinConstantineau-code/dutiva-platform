@@ -1,0 +1,404 @@
+// What the Ops app needs from the core. The real one is the Rust core over
+// flutter_rust_bridge (`BridgeCore`); tests use an in-memory fake, so every
+// screen is checked in both languages and themes without the native library.
+//
+// Every rule is the core's (`ops.rs` and its modules, ADR-0023): who may
+// move a task or decide an approval, what a consultant reaches, every
+// amount in exact decimal with its currency. The app only asks, and shows
+// the core's refusal codes in words.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+
+export 'package:dutiva_bridge/dutiva_bridge.dart'
+    show
+        Failure,
+        FailureKind,
+        OpsAccount,
+        OpsActivity,
+        OpsApproval,
+        OpsAuditEvent,
+        OpsCapitalCall,
+        OpsCommitment,
+        OpsCommsDraft,
+        OpsCommsLog,
+        OpsCompany,
+        OpsContact,
+        OpsDeal,
+        OpsDocument,
+        OpsDocumentLink,
+        OpsDocumentVersion,
+        OpsDoor,
+        OpsEntity,
+        OpsFiling,
+        OpsFinanceDecision,
+        OpsGovDecision,
+        OpsGovRecord,
+        OpsHolding,
+        OpsHome,
+        OpsInvitation,
+        OpsKnowledgeEntry,
+        OpsMembership,
+        OpsMovement,
+        OpsNotification,
+        OpsOfficer,
+        OpsOpportunity,
+        OpsParty,
+        OpsPlan,
+        OpsPlanStep,
+        OpsRecentItem,
+        OpsShareholder,
+        OpsTask,
+        OpsTeamMember,
+        OpsWorkflow,
+        OpsWorkflowRun,
+        SyncResult;
+
+abstract interface class CorePort {
+  /// The signed-in email, if anyone is signed in on this device.
+  Future<String?> signedInEmail();
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+
+  /// Erases this device's copy of the records.
+  Future<void> signOut();
+
+  // The door and the organizations.
+  Future<OpsDoor> door();
+  Future<OpsDoor> createOrganization(String name);
+  Future<OpsDoor> leaveOrganization();
+  Future<List<OpsMembership>> memberships();
+  Future<OpsMembership?> activeMembership();
+  Future<void> setActiveOrganization(String organizationId);
+  Future<String?> myMemberId();
+
+  // The team (owners and admins write; online).
+  Future<List<OpsTeamMember>> team();
+  Future<void> setRole(String userId, String role, List<String> modules, String? expires);
+  Future<void> removeMember(String userId);
+  Future<void> invite(String email, String role, List<String> modules, String? expires);
+  Future<List<OpsInvitation>> invitations();
+  Future<void> withdrawInvitation(String id);
+
+  // Relationships.
+  Future<List<OpsCompany>> companies();
+  Future<String> saveCompany(OpsCompany c);
+  Future<List<OpsContact>> contacts();
+  Future<String> saveContact(OpsContact c);
+  Future<void> mergeContact(String from, String into);
+  Future<List<OpsOpportunity>> opportunities();
+  Future<String> saveOpportunity(OpsOpportunity o);
+  Future<List<OpsActivity>> activities();
+  Future<String> saveActivity(OpsActivity a);
+  Future<List<OpsCommsLog>> commsLog();
+  Future<String> saveCommsLog(OpsCommsLog l);
+  Future<List<OpsCommsDraft>> commsDrafts();
+  Future<String> saveCommsDraft(OpsCommsDraft d);
+
+  /// The `mailto:` that hands a draft to the member's own mail.
+  Future<String> commsMailto(String id, String to, String lang);
+
+  /// The member's own mark that a draft went out; final.
+  Future<void> recordCommsSent(String id);
+
+  // Work.
+  Future<List<OpsTask>> tasks();
+  Future<String> saveTask(OpsTask t);
+  Future<void> setTaskStatus(String id, String status);
+  Future<List<OpsPlan>> plans();
+  Future<String> savePlan(OpsPlan p);
+
+  /// Each step becomes a task from [start] (`YYYY-MM-DD`); the tasks' ids.
+  Future<List<String>> activatePlan(String id, String start);
+  Future<List<OpsPlanStep>> planSteps(String planId);
+  Future<String> savePlanStep(OpsPlanStep s);
+  Future<void> movePlanStep(String id, int position);
+  Future<List<OpsWorkflow>> workflows();
+  Future<String> saveWorkflow(OpsWorkflow w);
+  Future<List<OpsWorkflowRun>> workflowRuns();
+  Future<List<OpsApproval>> approvals();
+  Future<String> requestApproval(String subjectType, String subjectId, String note);
+  Future<void> decideApproval(String id, bool approve, String note);
+
+  // Records.
+  Future<List<OpsDocument>> documents();
+  Future<String> saveDocument(OpsDocument d);
+  Future<List<OpsDocumentVersion>> documentVersions(String documentId);
+  Future<String> addDocumentVersion(String documentId, String path, String content);
+  Future<List<String>> documentDuplicates(String id);
+  Future<List<OpsDocumentLink>> documentLinks();
+  Future<String> saveDocumentLink(OpsDocumentLink l);
+  Future<List<OpsDocument>> documentsFor(String entityType, String entityId);
+  Future<List<OpsKnowledgeEntry>> knowledge();
+  Future<String> saveKnowledge(OpsKnowledgeEntry k);
+  Future<void> markKnowledgeReviewed(String id);
+
+  // Finance.
+  Future<List<OpsEntity>> entities();
+  Future<String> saveEntity(OpsEntity e);
+  Future<List<OpsParty>> parties();
+  Future<String> saveParty(OpsParty p);
+  Future<List<OpsAccount>> accounts();
+  Future<String> saveAccount(OpsAccount a);
+  Future<List<OpsMovement>> movements();
+  Future<String> saveMovement(OpsMovement m);
+
+  /// The exact sum of an account's recorded movements, as text.
+  Future<String> accountBalance(String accountId);
+  Future<List<OpsHolding>> holdings();
+  Future<String> saveHolding(OpsHolding h);
+  Future<List<OpsDeal>> deals();
+  Future<String> saveDeal(OpsDeal d);
+  Future<List<OpsCommitment>> commitments();
+  Future<String> saveCommitment(OpsCommitment c);
+  Future<List<OpsCapitalCall>> capitalCalls();
+  Future<String> saveCapitalCall(OpsCapitalCall c);
+  Future<List<OpsFinanceDecision>> financeDecisions();
+  Future<String> saveFinanceDecision(OpsFinanceDecision d);
+
+  // Governance.
+  Future<List<OpsGovRecord>> govRecords();
+  Future<String> saveGovRecord(OpsGovRecord r);
+  Future<List<OpsGovDecision>> govDecisions();
+  Future<String> saveGovDecision(OpsGovDecision d);
+  Future<List<OpsOfficer>> officers();
+  Future<String> saveOfficer(OpsOfficer o);
+  Future<List<OpsShareholder>> shareholders();
+  Future<String> saveShareholder(OpsShareholder h);
+  Future<List<OpsFiling>> filings();
+  Future<String> saveFiling(OpsFiling f);
+
+  /// The member's record that a filing was filed on [on] (`YYYY-MM-DD`).
+  Future<void> markFilingFiled(String id, String? on);
+
+  // What the server writes.
+  Future<List<OpsNotification>> notifications();
+  Future<void> markNotificationRead(String id);
+  Future<List<OpsAuditEvent>> auditEvents();
+
+  /// Deletes a record of [kind] (the core's kind codes).
+  Future<void> deleteRecord(String kind, String id);
+
+  /// Home as of [now] (RFC 3339 with the member's offset).
+  Future<OpsHome> home(String now);
+
+  /// Sends what is queued and reads the records again.
+  Future<SyncResult> sync();
+}
+
+/// The real core.
+class BridgeCore implements CorePort {
+  BridgeCore(this._core);
+
+  final DutivaCore _core;
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> signOut() => _core.signOut();
+
+  @override
+  Future<OpsDoor> door() => _core.opsDoor();
+  @override
+  Future<OpsDoor> createOrganization(String name) => _core.opsCreateOrganization(name: name);
+  @override
+  Future<OpsDoor> leaveOrganization() => _core.opsLeaveOrganization();
+  @override
+  Future<List<OpsMembership>> memberships() => _core.opsMemberships();
+  @override
+  Future<OpsMembership?> activeMembership() => _core.opsActiveMembership();
+  @override
+  Future<void> setActiveOrganization(String organizationId) =>
+      _core.setOpsActiveOrganization(organizationId: organizationId);
+  @override
+  Future<String?> myMemberId() => _core.opsMyMemberId();
+
+  @override
+  Future<List<OpsTeamMember>> team() => _core.opsTeam();
+  @override
+  Future<void> setRole(String userId, String role, List<String> modules, String? expires) =>
+      _core.opsSetRole(userId: userId, role: role, modules: modules, accessExpiresAt: expires);
+  @override
+  Future<void> removeMember(String userId) => _core.opsRemoveMember(userId: userId);
+  @override
+  Future<void> invite(String email, String role, List<String> modules, String? expires) =>
+      _core.opsInvite(email: email, role: role, modules: modules, accessExpiresAt: expires);
+  @override
+  Future<List<OpsInvitation>> invitations() => _core.opsInvitations();
+  @override
+  Future<void> withdrawInvitation(String id) => _core.opsWithdrawInvitation(id: id);
+
+  @override
+  Future<List<OpsCompany>> companies() => _core.opsCompanies();
+  @override
+  Future<String> saveCompany(OpsCompany c) => _core.opsSaveCompany(c: c);
+  @override
+  Future<List<OpsContact>> contacts() => _core.opsContacts();
+  @override
+  Future<String> saveContact(OpsContact c) => _core.opsSaveContact(c: c);
+  @override
+  Future<void> mergeContact(String from, String into) =>
+      _core.opsMergeContact(from: from, into: into);
+  @override
+  Future<List<OpsOpportunity>> opportunities() => _core.opsOpportunities();
+  @override
+  Future<String> saveOpportunity(OpsOpportunity o) => _core.opsSaveOpportunity(o: o);
+  @override
+  Future<List<OpsActivity>> activities() => _core.opsActivities();
+  @override
+  Future<String> saveActivity(OpsActivity a) => _core.opsSaveActivity(a: a);
+  @override
+  Future<List<OpsCommsLog>> commsLog() => _core.opsCommsLog();
+  @override
+  Future<String> saveCommsLog(OpsCommsLog l) => _core.opsSaveCommsLog(l: l);
+  @override
+  Future<List<OpsCommsDraft>> commsDrafts() => _core.opsCommsDrafts();
+  @override
+  Future<String> saveCommsDraft(OpsCommsDraft d) => _core.opsSaveCommsDraft(d: d);
+  @override
+  Future<String> commsMailto(String id, String to, String lang) =>
+      _core.opsCommsMailto(id: id, to: to, lang: lang);
+  @override
+  Future<void> recordCommsSent(String id) => _core.opsRecordCommsSent(id: id, at: null);
+
+  @override
+  Future<List<OpsTask>> tasks() => _core.opsTasks();
+  @override
+  Future<String> saveTask(OpsTask t) => _core.opsSaveTask(t: t);
+  @override
+  Future<void> setTaskStatus(String id, String status) =>
+      _core.opsSetTaskStatus(id: id, status: status);
+  @override
+  Future<List<OpsPlan>> plans() => _core.opsPlans();
+  @override
+  Future<String> savePlan(OpsPlan p) => _core.opsSavePlan(p: p);
+  @override
+  Future<List<String>> activatePlan(String id, String start) =>
+      _core.opsActivatePlan(id: id, start: start);
+  @override
+  Future<List<OpsPlanStep>> planSteps(String planId) => _core.opsPlanSteps(planId: planId);
+  @override
+  Future<String> savePlanStep(OpsPlanStep s) => _core.opsSavePlanStep(s: s);
+  @override
+  Future<void> movePlanStep(String id, int position) =>
+      _core.opsMovePlanStep(id: id, position: position);
+  @override
+  Future<List<OpsWorkflow>> workflows() => _core.opsWorkflows();
+  @override
+  Future<String> saveWorkflow(OpsWorkflow w) => _core.opsSaveWorkflow(w: w);
+  @override
+  Future<List<OpsWorkflowRun>> workflowRuns() => _core.opsWorkflowRuns();
+  @override
+  Future<List<OpsApproval>> approvals() => _core.opsApprovals();
+  @override
+  Future<String> requestApproval(String subjectType, String subjectId, String note) =>
+      _core.opsRequestApproval(subjectType: subjectType, subjectId: subjectId, note: note);
+  @override
+  Future<void> decideApproval(String id, bool approve, String note) =>
+      _core.opsDecideApproval(id: id, approve: approve, note: note);
+
+  @override
+  Future<List<OpsDocument>> documents() => _core.opsDocuments();
+  @override
+  Future<String> saveDocument(OpsDocument d) => _core.opsSaveDocument(d: d);
+  @override
+  Future<List<OpsDocumentVersion>> documentVersions(String documentId) =>
+      _core.opsDocumentVersions(documentId: documentId);
+  @override
+  Future<String> addDocumentVersion(String documentId, String path, String content) =>
+      _core.opsAddDocumentVersion(documentId: documentId, storagePath: path, content: content);
+  @override
+  Future<List<String>> documentDuplicates(String id) => _core.opsDocumentDuplicates(id: id);
+  @override
+  Future<List<OpsDocumentLink>> documentLinks() => _core.opsDocumentLinks();
+  @override
+  Future<String> saveDocumentLink(OpsDocumentLink l) => _core.opsSaveDocumentLink(l: l);
+  @override
+  Future<List<OpsDocument>> documentsFor(String entityType, String entityId) =>
+      _core.opsDocumentsFor(entityType: entityType, entityId: entityId);
+  @override
+  Future<List<OpsKnowledgeEntry>> knowledge() => _core.opsKnowledge();
+  @override
+  Future<String> saveKnowledge(OpsKnowledgeEntry k) => _core.opsSaveKnowledge(k: k);
+  @override
+  Future<void> markKnowledgeReviewed(String id) => _core.opsMarkKnowledgeReviewed(id: id);
+
+  @override
+  Future<List<OpsEntity>> entities() => _core.opsEntities();
+  @override
+  Future<String> saveEntity(OpsEntity e) => _core.opsSaveEntity(e: e);
+  @override
+  Future<List<OpsParty>> parties() => _core.opsParties();
+  @override
+  Future<String> saveParty(OpsParty p) => _core.opsSaveParty(p: p);
+  @override
+  Future<List<OpsAccount>> accounts() => _core.opsAccounts();
+  @override
+  Future<String> saveAccount(OpsAccount a) => _core.opsSaveAccount(a: a);
+  @override
+  Future<List<OpsMovement>> movements() => _core.opsMovements();
+  @override
+  Future<String> saveMovement(OpsMovement m) => _core.opsSaveMovement(m: m);
+  @override
+  Future<String> accountBalance(String accountId) => _core.opsAccountBalance(accountId: accountId);
+  @override
+  Future<List<OpsHolding>> holdings() => _core.opsHoldings();
+  @override
+  Future<String> saveHolding(OpsHolding h) => _core.opsSaveHolding(h: h);
+  @override
+  Future<List<OpsDeal>> deals() => _core.opsDeals();
+  @override
+  Future<String> saveDeal(OpsDeal d) => _core.opsSaveDeal(d: d);
+  @override
+  Future<List<OpsCommitment>> commitments() => _core.opsCommitments();
+  @override
+  Future<String> saveCommitment(OpsCommitment c) => _core.opsSaveCommitment(c: c);
+  @override
+  Future<List<OpsCapitalCall>> capitalCalls() => _core.opsCapitalCalls();
+  @override
+  Future<String> saveCapitalCall(OpsCapitalCall c) => _core.opsSaveCapitalCall(c: c);
+  @override
+  Future<List<OpsFinanceDecision>> financeDecisions() => _core.opsFinanceDecisions();
+  @override
+  Future<String> saveFinanceDecision(OpsFinanceDecision d) => _core.opsSaveFinanceDecision(d: d);
+
+  @override
+  Future<List<OpsGovRecord>> govRecords() => _core.opsGovRecords();
+  @override
+  Future<String> saveGovRecord(OpsGovRecord r) => _core.opsSaveGovRecord(r: r);
+  @override
+  Future<List<OpsGovDecision>> govDecisions() => _core.opsGovDecisions();
+  @override
+  Future<String> saveGovDecision(OpsGovDecision d) => _core.opsSaveGovDecision(d: d);
+  @override
+  Future<List<OpsOfficer>> officers() => _core.opsOfficers();
+  @override
+  Future<String> saveOfficer(OpsOfficer o) => _core.opsSaveOfficer(o: o);
+  @override
+  Future<List<OpsShareholder>> shareholders() => _core.opsShareholders();
+  @override
+  Future<String> saveShareholder(OpsShareholder h) => _core.opsSaveShareholder(h: h);
+  @override
+  Future<List<OpsFiling>> filings() => _core.opsFilings();
+  @override
+  Future<String> saveFiling(OpsFiling f) => _core.opsSaveFiling(f: f);
+  @override
+  Future<void> markFilingFiled(String id, String? on) => _core.opsMarkFilingFiled(id: id, on_: on);
+
+  @override
+  Future<List<OpsNotification>> notifications() => _core.opsNotifications();
+  @override
+  Future<void> markNotificationRead(String id) => _core.opsMarkNotificationRead(id: id);
+  @override
+  Future<List<OpsAuditEvent>> auditEvents() => _core.opsAuditEvents();
+  @override
+  Future<void> deleteRecord(String kind, String id) => _core.opsDeleteRecord(kind: kind, id: id);
+  @override
+  Future<OpsHome> home(String now) => _core.opsHome(now: now);
+
+  @override
+  Future<SyncResult> sync() => _core.sync_();
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Dutiva Ops, the web app (ADR-0008, ADR-0023): the same Flutter app as
+       on a phone, installed from the browser. `flutter build web` fills in
+       the base href. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Dutiva Ops">
+  <!-- The browser's bar in each theme's page (tokens/dutiva.json, `floor`):
+       the first for a light system scheme, the second for a dark one. -->
+  <meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+  <!-- The build, stamped by tool/web_shell.dart. -->
+  <meta name="dutiva-build" content="dev">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Installed on iOS: its own window, drawn edge to edge. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ops">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Dutiva Ops</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- The core (the organization's rules) downloads alongside Flutter's own
+       files (tool/build_web_core.sh ops). -->
+  <link rel="preload" href="pkg/dutiva_bridge_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="pkg/dutiva_bridge.js" as="script">
+  <link rel="preload" href="main.dart.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="canvaskit/skwasm.wasm" as="fetch" type="application/wasm" crossorigin>
+  <style>
+    /* Before the app's first frame: the theme's page, never white in the dark. */
+    html, body { margin: 0; background: #FDF8EC; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0F1B14; } }
+  </style>
+</head>
+<body>
+  <!-- Where Ops's copy of the records and its key are kept between visits
+       (ADR-0008), as Invest's and Wellness's. -->
+  <script src="vault_store.js"></script>
+  <script src="install.js"></script>
+  <script src="passkey_lock.js"></script>
+  <script src="boot.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

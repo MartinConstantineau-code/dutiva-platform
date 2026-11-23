@@ -13,7 +13,9 @@
 // - all of HR's catalogue (`HrCommon`, `HrEstimates`, `HrAccess`,
 //   `HrRecords`, `HrCompliance`): it mixes strings
 //   ported from the HR web app with self-authored ones, so a reviewer
-//   sees every one.
+//   sees every one;
+// - all of Press's and Ops's catalogues: neither has a web catalogue to
+//   port from, so all their French is self-authored.
 // Invest's ported catalogue (common, memories, errors, status) carries the
 // web's authored French and is left out.
 //
@@ -72,6 +74,13 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/press/book.dart',
   'packages/dutiva_l10n/lib/src/press/kit.dart',
   'packages/dutiva_l10n/lib/src/press/paige.dart',
+  'packages/dutiva_l10n/lib/src/ops/common.dart',
+  'packages/dutiva_l10n/lib/src/ops/home.dart',
+  'packages/dutiva_l10n/lib/src/ops/relationships.dart',
+  'packages/dutiva_l10n/lib/src/ops/work.dart',
+  'packages/dutiva_l10n/lib/src/ops/records.dart',
+  'packages/dutiva_l10n/lib/src/ops/entities.dart',
+  'packages/dutiva_l10n/lib/src/ops/rules.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -336,6 +345,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Every app: sensory and access'
         : i.source.contains('/hr/')
         ? 'Dutiva HR'
+        : i.source.contains('/ops/')
+        ? 'Dutiva Ops'
         : i.source.contains('/press/')
         ? 'Dutiva Press'
         : 'Dutiva Invest';
