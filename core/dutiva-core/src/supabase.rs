@@ -1577,6 +1577,13 @@ impl Remote for Supabase {
         Ok(body)
     }
 
+    #[cfg(feature = "hr_workspace")]
+    fn public_rpc(&self, name: &str, args: &Value) -> Result<Value> {
+        let (status, body) = self.post(&format!("/rest/v1/rpc/{name}"), None, args)?;
+        write_status_any(status, &body)?;
+        Ok(body)
+    }
+
     #[cfg(any(
         feature = "community",
         feature = "mira",

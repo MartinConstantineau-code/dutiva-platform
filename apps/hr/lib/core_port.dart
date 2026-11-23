@@ -7,6 +7,8 @@
 // core's `hr_work` (ADR-0020): an organization's records cached on the
 // device and synced. Every rule is the core's; the app only asks.
 
+import 'dart:typed_data';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
@@ -39,6 +41,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrDocEvent,
         HrDocument,
         HrExportFile,
+        HrSigningPackage,
         HrStoredExport,
         HrDocumentDetail,
         HrNewDocument,
@@ -185,6 +188,19 @@ abstract interface class CorePort {
 
   /// A signed document's completion record as text.
   Future<HrExportFile> completionRecord(String id, String lang);
+
+  /// What a signing link opens; no session is used (online).
+  Future<HrSigningPackage> signingPackage(String token);
+
+  /// Notes that the signer opened the document (best effort).
+  Future<void> signingViewed(String token);
+
+  /// Signs with the typed name and the signature's PNG; whether the
+  /// document is now signed by everyone.
+  Future<bool> signByToken(String token, String signedName, Uint8List png);
+
+  /// Declines to sign.
+  Future<void> declineByToken(String token);
   Future<String> createDocument(HrNewDocument doc);
   Future<void> approveDocument(String id);
   Future<void> archiveDocument(String id);
@@ -382,6 +398,19 @@ class BridgeCore implements CorePort {
   @override
   Future<HrExportFile> completionRecord(String id, String lang) =>
       _core.hrCompletionRecord(id: id, lang: lang);
+
+  @override
+  Future<HrSigningPackage> signingPackage(String token) => _core.hrSigningPackage(token: token);
+
+  @override
+  Future<void> signingViewed(String token) => _core.hrSigningViewed(token: token);
+
+  @override
+  Future<bool> signByToken(String token, String signedName, Uint8List png) =>
+      _core.hrSignByToken(token: token, signedName: signedName, png: png);
+
+  @override
+  Future<void> declineByToken(String token) => _core.hrDeclineByToken(token: token);
   @override
   Future<String> createDocument(HrNewDocument doc) => _core.hrCreateDocument(new_: doc);
   @override

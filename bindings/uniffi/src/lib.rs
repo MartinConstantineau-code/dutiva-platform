@@ -2971,6 +2971,32 @@ impl DutivaCore {
         Ok(hr_export_file_out(self.0.hr_completion_record(&id, &lang)?))
     }
 
+    /// What a signing link opens; no session is used (online).
+    pub fn hr_signing_package(&self, token: String) -> Result<HrSigningPackage> {
+        Ok(hr_signing_package_out(self.0.hr_signing_package(&token)?))
+    }
+
+    /// Notes that the signer opened the document (best effort).
+    pub fn hr_signing_viewed(&self, token: String) -> Result<()> {
+        Ok(self.0.hr_signing_viewed(&token)?)
+    }
+
+    /// Signs with the typed name and the signature's PNG; whether the
+    /// document is now signed by everyone.
+    pub fn hr_sign_by_token(
+        &self,
+        token: String,
+        signed_name: String,
+        png: Vec<u8>,
+    ) -> Result<bool> {
+        Ok(self.0.hr_sign_by_token(&token, &signed_name, &png)?)
+    }
+
+    /// Declines to sign.
+    pub fn hr_decline_by_token(&self, token: String) -> Result<()> {
+        Ok(self.0.hr_decline_by_token(&token)?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -9079,5 +9105,49 @@ fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredEx
         version: x.version,
         size_bytes: x.size_bytes.and_then(|v| u32::try_from(v).ok()),
         created_at: x.created_at,
+    }
+}
+
+// ------------------------------------------------- HR public signing (ADR-0020)
+/// What a signing link opens.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrSigningPackage {
+    /// The document's reference.
+    pub reference: String,
+    /// Its title, in the document's language.
+    pub title: String,
+    /// The document's language (`en` or `fr`).
+    pub language: String,
+    /// Its frozen content, drawn.
+    pub blocks: Vec<HrDocBlock>,
+    /// The person the link was sent to.
+    pub signer_name: String,
+    /// Their email.
+    pub signer_email: String,
+    /// Their part: `pending`, `viewed`, `signed` or `declined`.
+    pub status: String,
+    /// Whether they may sign now.
+    pub can_sign: bool,
+    /// The signer whose turn it is, when it is someone else's.
+    pub waiting_name: Option<String>,
+    /// Their email.
+    pub waiting_email: Option<String>,
+    /// Whether every signer has signed.
+    pub document_signed: bool,
+}
+
+fn hr_signing_package_out(x: dutiva_core::hr_sign::HrSigningPackage) -> HrSigningPackage {
+    HrSigningPackage {
+        reference: x.reference,
+        title: x.title,
+        language: x.language,
+        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
+        signer_name: x.signer_name,
+        signer_email: x.signer_email,
+        status: x.status,
+        can_sign: x.can_sign,
+        waiting_name: x.waiting_name,
+        waiting_email: x.waiting_email,
+        document_signed: x.document_signed,
     }
 }

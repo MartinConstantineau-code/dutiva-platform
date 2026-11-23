@@ -722,6 +722,18 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Calls one of the project's public `PostgREST` functions with its
+    /// public key and no session (HR's signing links, whose token is the
+    /// only key).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "hr_workspace")]
+    fn public_rpc(&self, name: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
+        let _ = (name, args);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Changes fields on the member's rows matching a `PostgREST` path.
     ///
     /// # Errors

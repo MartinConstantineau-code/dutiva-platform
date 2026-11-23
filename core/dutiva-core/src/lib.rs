@@ -69,6 +69,8 @@ pub mod hr_more;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_settings;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_sign;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;

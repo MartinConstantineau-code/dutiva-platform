@@ -1416,6 +1416,11 @@ mod tests {
         /// Export claims made, and whether the next is refused.
         claims: u32,
         refuse_claim: bool,
+        /// The signing package a link opens, the token calls made, and
+        /// the refusal the next one meets.
+        signing: Option<Value>,
+        public_calls: Vec<(String, Value)>,
+        refuse_link: Option<String>,
     }
 
     #[derive(Clone, Default)]
@@ -1664,6 +1669,23 @@ mod tests {
                 rows.retain(|_, r| r[key] != json!(value));
             }
             Ok(())
+        }
+        fn public_rpc(&self, name: &str, args: &Value) -> Result<Value> {
+            let mut s = self.0.lock().unwrap();
+            s.public_calls.push((name.to_owned(), args.clone()));
+            if let Some(m) = s.refuse_link.clone() {
+                return Err(CoreError::Rejected(m));
+            }
+            match name {
+                "get_hr_signing_package_by_token" => Ok(s.signing.clone().unwrap_or(Value::Null)),
+                "apply_hr_document_signature_by_token" => {
+                    Ok(json!({"document_id": "d1", "signature_status": "signed"}))
+                }
+                "decline_hr_document_signature_by_token" => {
+                    Ok(json!({"document_id": "d1", "signature_status": "declined"}))
+                }
+                _ => Ok(Value::Null),
+            }
         }
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
             if name == "create-support-ticket" {
@@ -2216,6 +2238,106 @@ mod tests {
             core.hr_completion_record(&id, "fr"),
             Err(CoreError::InvalidHr(c)) if c == "export_limit"
         ));
+    }
+
+    /// The second signer's link, with the given turn and their status.
+    fn signing_package(turn: i64, status: &str) -> Value {
+        json!({
+            "document": {
+                "id": "d1", "ref": "DOC-2026-1122-090000",
+                "title_en": "Offer letter", "title_fr": "Lettre d’offre",
+                "language": "fr", "jurisdiction": "QC",
+                "signature_status": "partially_signed", "current_version": 1,
+                "content": {
+                    "blocks": [{"type": "para", "text": {"en": "Welcome.", "fr": "Bienvenue."}}],
+                    "values": {}
+                }
+            },
+            "recipient": {"id": "r2", "name": "Grace Hopper", "email": "grace@example.ca",
+                          "type": "employee", "order": 2, "status": status},
+            "signature": {"envelope_id": "e1", "status": "sent", "content_hash": null},
+            "turn_order": turn,
+            "recipients": [
+                {"order": 1, "name": "Ada Lovelace", "email": "ada@maple.ca", "status": "pending"},
+                {"order": 2, "name": "Grace Hopper", "email": "grace@example.ca", "status": status}
+            ]
+        })
+    }
+
+    #[test]
+    fn a_counterparty_signs_from_the_link_without_an_account() {
+        let fake = Fake::default();
+        // Never signed in: the link is the only key.
+        let core = Core::with_store(
+            Store::open_in_memory(&[7; 32]).unwrap(),
+            Box::new(fake.clone()),
+        );
+        let token = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a99";
+        fake.0.lock().unwrap().signing = Some(signing_package(1, "pending"));
+        let p = core.hr_signing_package(token).unwrap();
+        assert_eq!(p.title, "Lettre d’offre");
+        assert_eq!(p.language, "fr");
+        assert_eq!(p.blocks.len(), 1);
+        assert!(!p.can_sign);
+        assert_eq!(p.waiting_name.as_deref(), Some("Ada Lovelace"));
+        assert!(!p.document_signed);
+        // Their turn arrives.
+        fake.0.lock().unwrap().signing = Some(signing_package(2, "viewed"));
+        let p = core.hr_signing_package(token).unwrap();
+        assert!(p.can_sign);
+        assert_eq!(p.waiting_name, None);
+        core.hr_signing_viewed(token).unwrap();
+        let png = b"\x89PNG\r\n\x1a\nIHDR";
+        assert!(matches!(
+            core.hr_sign_by_token(token, "  ", png),
+            Err(CoreError::InvalidHr(c)) if c == "blank_name"
+        ));
+        assert!(matches!(
+            core.hr_sign_by_token(token, "Grace Hopper", b"GIF89a"),
+            Err(CoreError::InvalidHr(c)) if c == "no_signature"
+        ));
+        assert!(core.hr_sign_by_token(token, " Grace Hopper ", png).unwrap());
+        {
+            let s = fake.0.lock().unwrap();
+            let (name, args) = s.public_calls.last().unwrap();
+            assert_eq!(name, "apply_hr_document_signature_by_token");
+            assert_eq!(args["p_signed_name"], json!("Grace Hopper"));
+            assert_eq!(
+                args["p_consent_version"],
+                json!(crate::hr_sign::CONSENT_VERSION)
+            );
+            assert!(
+                args["p_signature_image"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with("data:image/png;base64,iVBORw0KGgpJSERS")
+            );
+        }
+        // Signed: their part shows done and the page offers nothing more.
+        fake.0.lock().unwrap().signing = Some(signing_package(3, "signed"));
+        assert!(!core.hr_signing_package(token).unwrap().can_sign);
+        core.hr_decline_by_token(token).unwrap();
+        // The server's refusals, in the page's words.
+        fake.0.lock().unwrap().refuse_link = Some("Signing link has expired".into());
+        assert!(matches!(
+            core.hr_signing_package(token),
+            Err(CoreError::InvalidHr(c)) if c == "bad_link"
+        ));
+        fake.0.lock().unwrap().refuse_link =
+            Some("Too many signing requests. Please try again shortly.".into());
+        assert!(matches!(
+            core.hr_sign_by_token(token, "Grace Hopper", png),
+            Err(CoreError::InvalidHr(c)) if c == "sign_limit"
+        ));
+        // A malformed link is never sent.
+        let before = fake.0.lock().unwrap().public_calls.len();
+        assert!(matches!(
+            core.hr_signing_package("../etc"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_link"
+        ));
+        assert_eq!(fake.0.lock().unwrap().public_calls.len(), before);
+        // No session was made or kept.
+        assert_eq!(core.signed_in_user_id(), None);
     }
 
     #[test]

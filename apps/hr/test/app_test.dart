@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/documents.dart' show DocumentScreen;
+import 'package:dutiva_hr/signing.dart';
 import 'package:dutiva_hr/core_port.dart'
     show
         HrAgedCase,
@@ -27,7 +30,8 @@ import 'package:dutiva_hr/core_port.dart'
         HrNotification,
         HrPerson,
         HrScore,
-        HrScoreComponent;
+        HrScoreComponent,
+        HrSigningPackage;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -50,6 +54,7 @@ Future<FakeCore> pumpApp(
   Prefs? prefs,
   FakeCore? core,
   FakeDeviceModels? models,
+  String? signToken,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -61,6 +66,7 @@ Future<FakeCore> pumpApp(
     HrApp(
       boot: Future.value(workspace),
       prefs: prefs ?? Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
+      signToken: signToken,
     ),
   );
   await tester.pumpAndSettle();
@@ -126,6 +132,126 @@ Future<void> press(WidgetTester tester, String key) async {
 }
 
 void main() {
+  group('the public signing page', () {
+    const token = '6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a99';
+    // A PNG's first bytes; the engine's encoder does not run under the
+    // test clock.
+    setUp(() => signatureRenderer = (_) async => Uint8List.fromList([137, 80, 78, 71]));
+
+    test('a signing link is read from its path, in its language', () {
+      expect(signingLink(Uri.parse('https://hr.dutiva.ca/sign/$token')), (
+        token: token,
+        french: false,
+      ));
+      expect(signingLink(Uri.parse('https://hr.dutiva.ca/fr/sign/$token/')), (
+        token: token,
+        french: true,
+      ));
+      expect(signingLink(Uri.parse('https://hr.dutiva.ca/documents')), isNull);
+    });
+
+    testWidgets('a drawn or typed signature becomes a PNG', (tester) async {
+      for (final typed in [false, true]) {
+        final png = await tester.runAsync(
+          () => renderSignature(
+            SignatureDraft(
+              name: 'Grace Hopper',
+              strokes: const [
+                [Offset(10, 10), Offset(80, 60)],
+                [Offset(100, 40)],
+              ],
+              typed: typed,
+              size: const Size(320, 140),
+            ),
+          ),
+        );
+        expect(png!.sublist(0, 8), [137, 80, 78, 71, 13, 10, 26, 10]);
+      }
+    });
+
+    Future<FakeCore> openLink(
+      WidgetTester tester, {
+      required HrSigningPackage? pkg,
+      Size size = phone,
+      bool french = false,
+      ThemeMode theme = ThemeMode.light,
+    }) async {
+      // No one is signed in on this device: the link is the only key.
+      final core = FakeCore()..signing = pkg;
+      await pumpApp(tester, core: core, size: size, french: french, theme: theme, signToken: token);
+      return core;
+    }
+
+    testWidgets('a signer types their signature and signs, with no account', (tester) async {
+      final core = await openLink(tester, pkg: FakeCore.signingPackage_());
+      expect(find.text('Welcome to Maple.'), findsOneWidget);
+      expect(find.text(HrSigning.intro.en), findsOneWidget);
+      expect(core.asked, contains('viewed $token'));
+      final sign = find.byKey(const ValueKey('sign-now'));
+      await type(tester, 'sign-name', 'Grace Hopper');
+      await tester.ensureVisible(find.text(HrSigning.type.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(HrSigning.type.en));
+      await tester.pumpAndSettle();
+      // Not without agreeing to sign electronically.
+      await reach(tester, sign);
+      expect(tester.widget<FilledButton>(sign).onPressed, isNull);
+      await press(tester, 'sign-consent');
+      await press(tester, 'sign-now');
+      expect(core.asked.last, startsWith('sign $token Grace Hopper'));
+      expect(find.text(HrSigning.signedTitle.en), findsOneWidget);
+    });
+
+    testWidgets('a later signer waits their turn, then draws and signs, in French and dark', (
+      tester,
+    ) async {
+      final core = await openLink(
+        tester,
+        pkg: FakeCore.signingPackage_(canSign: false, waiting: 'Ada Lovelace', french: true),
+        size: laptop,
+        french: true,
+        theme: ThemeMode.dark,
+      );
+      expect(find.textContaining('${HrSigning.waitingTurn.fr} Ada Lovelace'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sign-now')), findsNothing);
+      // Ada signs; the page looks again and the turn is theirs.
+      core
+        ..signing = FakeCore.signingPackage_(french: true)
+        ..signsFully = false;
+      await tester.pump(const Duration(seconds: 16));
+      await tester.pumpAndSettle();
+      await type(tester, 'sign-name', 'Grace Hopper');
+      await tester.ensureVisible(find.byKey(const ValueKey('sign-pad')));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byKey(const ValueKey('sign-pad')), const Offset(120, 20));
+      await tester.pumpAndSettle();
+      await press(tester, 'sign-consent');
+      await press(tester, 'sign-now');
+      expect(find.text(HrSigning.signedPartialTitle.fr), findsOneWidget);
+    });
+
+    testWidgets('a bad link says so', (tester) async {
+      await openLink(tester, pkg: null);
+      expect(find.text(HrSigning.invalidLink.en), findsOneWidget);
+    });
+
+    testWidgets('a signer declines, and the server\'s limit is said plainly', (tester) async {
+      final core = await openLink(tester, pkg: FakeCore.signingPackage_(), size: laptop);
+      core.signRefusal = 'sign_limit';
+      await type(tester, 'sign-name', 'Grace Hopper');
+      await tester.ensureVisible(find.text(HrSigning.type.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(HrSigning.type.en));
+      await tester.pumpAndSettle();
+      await press(tester, 'sign-consent');
+      await press(tester, 'sign-now');
+      expect(find.text(HrSigning.limit.en), findsOneWidget);
+      await press(tester, 'sign-decline');
+      expect(core.asked, contains('decline $token'));
+      expect(find.text(HrSigning.declined.en), findsOneWidget);
+    });
+  });
+
   group('the shell', () {
     testWidgets('a phone has the bottom bar with the five destinations', (tester) async {
       await pumpApp(tester);

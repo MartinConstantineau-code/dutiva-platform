@@ -910,7 +910,11 @@ fn document_of(v: &Value, lang: &str, sync: &crate::hr_work::HrSyncState) -> Opt
 
 /// A stored block (the web's frozen `PreviewBlock`) drawn with the frozen
 /// values.
-fn draw_stored(b: &Value, lang: &str, values: &BTreeMap<String, String>) -> Option<HrDocBlock> {
+pub(crate) fn draw_stored(
+    b: &Value,
+    lang: &str,
+    values: &BTreeMap<String, String>,
+) -> Option<HrDocBlock> {
     let block: Block = serde_json::from_value(b.clone()).ok()?;
     Some(draw(&block, lang, values))
 }

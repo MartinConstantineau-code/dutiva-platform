@@ -1281,6 +1281,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrCreateOrganization(name: String, legalName: String?) throws  -> HrDoor
     
     /**
+     * Declines to sign.
+     */
+    func hrDeclineByToken(token: String) throws 
+    
+    /**
      * One document, its current version drawn, its trail and signers.
      */
     func hrDocument(id: String, lang: String) throws  -> HrDocumentDetail
@@ -1475,6 +1480,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Changes a scoped member's modules and end date (online).
      */
     func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?) throws 
+    
+    /**
+     * Signs with the typed name and the signature's PNG; whether the
+     * document is now signed by everyone.
+     */
+    func hrSignByToken(token: String, signedName: String, png: Data) throws  -> Bool
+    
+    /**
+     * What a signing link opens; no session is used (online).
+     */
+    func hrSigningPackage(token: String) throws  -> HrSigningPackage
+    
+    /**
+     * Notes that the signer opened the document (best effort).
+     */
+    func hrSigningViewed(token: String) throws 
     
     /**
      * A signed link to a stored copy, good for an hour (online).
@@ -4191,6 +4212,18 @@ open func hrCreateOrganization(name: String, legalName: String?)throws  -> HrDoo
 }
     
     /**
+     * Declines to sign.
+     */
+open func hrDeclineByToken(token: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_decline_by_token(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(token),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * One document, its current version drawn, its trail and signers.
      */
 open func hrDocument(id: String, lang: String)throws  -> HrDocumentDetail  {
@@ -4696,6 +4729,47 @@ open func hrSetMemberScope(memberId: String, grantedModules: [String], accessExp
         FfiConverterString.lower(memberId),
         FfiConverterSequenceString.lower(grantedModules),
         FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Signs with the typed name and the signature's PNG; whether the
+     * document is now signed by everyone.
+     */
+open func hrSignByToken(token: String, signedName: String, png: Data)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_sign_by_token(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(token),
+        FfiConverterString.lower(signedName),
+        FfiConverterData.lower(png),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a signing link opens; no session is used (online).
+     */
+open func hrSigningPackage(token: String)throws  -> HrSigningPackage  {
+    return try  FfiConverterTypeHrSigningPackage_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_package(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(token),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Notes that the signer opened the document (best effort).
+     */
+open func hrSigningViewed(token: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_viewed(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(token),uniffiCallStatus
     )
 }
 }
@@ -19745,6 +19819,165 @@ public func FfiConverterTypeHrSigner_lower(_ value: HrSigner) -> RustBuffer {
 
 
 /**
+ * What a signing link opens.
+ */
+public struct HrSigningPackage: Equatable, Hashable {
+    /**
+     * The document's reference.
+     */
+    public var reference: String
+    /**
+     * Its title, in the document's language.
+     */
+    public var title: String
+    /**
+     * The document's language (`en` or `fr`).
+     */
+    public var language: String
+    /**
+     * Its frozen content, drawn.
+     */
+    public var blocks: [HrDocBlock]
+    /**
+     * The person the link was sent to.
+     */
+    public var signerName: String
+    /**
+     * Their email.
+     */
+    public var signerEmail: String
+    /**
+     * Their part: `pending`, `viewed`, `signed` or `declined`.
+     */
+    public var status: String
+    /**
+     * Whether they may sign now.
+     */
+    public var canSign: Bool
+    /**
+     * The signer whose turn it is, when it is someone else's.
+     */
+    public var waitingName: String?
+    /**
+     * Their email.
+     */
+    public var waitingEmail: String?
+    /**
+     * Whether every signer has signed.
+     */
+    public var documentSigned: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The document's reference.
+         */reference: String, 
+        /**
+         * Its title, in the document's language.
+         */title: String, 
+        /**
+         * The document's language (`en` or `fr`).
+         */language: String, 
+        /**
+         * Its frozen content, drawn.
+         */blocks: [HrDocBlock], 
+        /**
+         * The person the link was sent to.
+         */signerName: String, 
+        /**
+         * Their email.
+         */signerEmail: String, 
+        /**
+         * Their part: `pending`, `viewed`, `signed` or `declined`.
+         */status: String, 
+        /**
+         * Whether they may sign now.
+         */canSign: Bool, 
+        /**
+         * The signer whose turn it is, when it is someone else's.
+         */waitingName: String?, 
+        /**
+         * Their email.
+         */waitingEmail: String?, 
+        /**
+         * Whether every signer has signed.
+         */documentSigned: Bool) {
+        self.reference = reference
+        self.title = title
+        self.language = language
+        self.blocks = blocks
+        self.signerName = signerName
+        self.signerEmail = signerEmail
+        self.status = status
+        self.canSign = canSign
+        self.waitingName = waitingName
+        self.waitingEmail = waitingEmail
+        self.documentSigned = documentSigned
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrSigningPackage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrSigningPackage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrSigningPackage {
+        return
+            try HrSigningPackage(
+                reference: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                language: FfiConverterString.read(from: &buf), 
+                blocks: FfiConverterSequenceTypeHrDocBlock.read(from: &buf), 
+                signerName: FfiConverterString.read(from: &buf), 
+                signerEmail: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                canSign: FfiConverterBool.read(from: &buf), 
+                waitingName: FfiConverterOptionString.read(from: &buf), 
+                waitingEmail: FfiConverterOptionString.read(from: &buf), 
+                documentSigned: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrSigningPackage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.language, into: &buf)
+        FfiConverterSequenceTypeHrDocBlock.write(value.blocks, into: &buf)
+        FfiConverterString.write(value.signerName, into: &buf)
+        FfiConverterString.write(value.signerEmail, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterBool.write(value.canSign, into: &buf)
+        FfiConverterOptionString.write(value.waitingName, into: &buf)
+        FfiConverterOptionString.write(value.waitingEmail, into: &buf)
+        FfiConverterBool.write(value.documentSigned, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrSigningPackage_lift(_ buf: RustBuffer) throws -> HrSigningPackage {
+    return try FfiConverterTypeHrSigningPackage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrSigningPackage_lower(_ value: HrSigningPackage) -> RustBuffer {
+    return FfiConverterTypeHrSigningPackage.lower(value)
+}
+
+
+/**
  * A skill the screening looked for.
  */
 public struct HrSkill: Equatable, Hashable {
@@ -33024,6 +33257,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() != 16565) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token() != 35390) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document() != 10292) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -33139,6 +33375,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() != 65500) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token() != 4911) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_package() != 57773) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_viewed() != 59688) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link() != 25425) {

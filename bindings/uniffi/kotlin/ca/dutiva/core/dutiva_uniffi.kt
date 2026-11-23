@@ -959,6 +959,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document_exports(
@@ -1036,6 +1038,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_package(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_viewed(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link(
     ): Int
@@ -1665,6 +1673,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_decline_by_token(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document_exports(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1742,6 +1752,12 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(`ptr`: Long,`memberId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(`ptr`: Long,`memberId`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_sign_by_token(`ptr`: Long,`token`: RustBuffer.ByValue,`signedName`: RustBuffer.ByValue,`png`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_package(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_viewed(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_stored_export_link(`ptr`: Long,`exportId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2720,6 +2736,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() and 0xFFFF) != 16565) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token() and 0xFFFF) != 35390) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document() and 0xFFFF) != 10292) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2835,6 +2854,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() and 0xFFFF) != 65500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_sign_by_token() and 0xFFFF) != 4911) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_package() and 0xFFFF) != 57773) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_signing_viewed() and 0xFFFF) != 59688) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link() and 0xFFFF) != 25425) {
@@ -4605,6 +4633,11 @@ public interface DutivaCoreInterface {
     fun `hrCreateOrganization`(`name`: kotlin.String, `legalName`: kotlin.String?): HrDoor
     
     /**
+     * Declines to sign.
+     */
+    fun `hrDeclineByToken`(`token`: kotlin.String)
+    
+    /**
      * One document, its current version drawn, its trail and signers.
      */
     fun `hrDocument`(`id`: kotlin.String, `lang`: kotlin.String): HrDocumentDetail
@@ -4799,6 +4832,22 @@ public interface DutivaCoreInterface {
      * Changes a scoped member's modules and end date (online).
      */
     fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * Signs with the typed name and the signature's PNG; whether the
+     * document is now signed by everyone.
+     */
+    fun `hrSignByToken`(`token`: kotlin.String, `signedName`: kotlin.String, `png`: kotlin.ByteArray): kotlin.Boolean
+    
+    /**
+     * What a signing link opens; no session is used (online).
+     */
+    fun `hrSigningPackage`(`token`: kotlin.String): HrSigningPackage
+    
+    /**
+     * Notes that the signer opened the document (best effort).
+     */
+    fun `hrSigningViewed`(`token`: kotlin.String)
     
     /**
      * A signed link to a stored copy, good for an hour (online).
@@ -7919,6 +7968,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Declines to sign.
+     */
+    @Throws(DutivaException::class)override fun `hrDeclineByToken`(`token`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_decline_by_token(
+        it,
+        
+        FfiConverterString.lower(`token`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * One document, its current version drawn, its trail and signers.
      */
     @Throws(DutivaException::class)override fun `hrDocument`(`id`: kotlin.String, `lang`: kotlin.String): HrDocumentDetail {
@@ -8617,6 +8683,62 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`memberId`),
         FfiConverterSequenceString.lower(`grantedModules`),
         FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Signs with the typed name and the signature's PNG; whether the
+     * document is now signed by everyone.
+     */
+    @Throws(DutivaException::class)override fun `hrSignByToken`(`token`: kotlin.String, `signedName`: kotlin.String, `png`: kotlin.ByteArray): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_sign_by_token(
+        it,
+        
+        FfiConverterString.lower(`token`),
+        FfiConverterString.lower(`signedName`),
+        FfiConverterByteArray.lower(`png`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What a signing link opens; no session is used (online).
+     */
+    @Throws(DutivaException::class)override fun `hrSigningPackage`(`token`: kotlin.String): HrSigningPackage {
+            return FfiConverterTypeHrSigningPackage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_package(
+        it,
+        
+        FfiConverterString.lower(`token`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Notes that the signer opened the document (best effort).
+     */
+    @Throws(DutivaException::class)override fun `hrSigningViewed`(`token`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_signing_viewed(
+        it,
+        
+        FfiConverterString.lower(`token`),_status)
 }
     }
     
@@ -22835,6 +22957,125 @@ public object FfiConverterTypeHrSigner: FfiConverterRustBuffer<HrSigner> {
             FfiConverterUInt.write(value.`order`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`signedAt`, buf)
+    }
+}
+
+
+
+/**
+ * What a signing link opens.
+ */
+data class HrSigningPackage (
+    /**
+     * The document's reference.
+     */
+    var `reference`: kotlin.String
+    , 
+    /**
+     * Its title, in the document's language.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The document's language (`en` or `fr`).
+     */
+    var `language`: kotlin.String
+    , 
+    /**
+     * Its frozen content, drawn.
+     */
+    var `blocks`: List<HrDocBlock>
+    , 
+    /**
+     * The person the link was sent to.
+     */
+    var `signerName`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `signerEmail`: kotlin.String
+    , 
+    /**
+     * Their part: `pending`, `viewed`, `signed` or `declined`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Whether they may sign now.
+     */
+    var `canSign`: kotlin.Boolean
+    , 
+    /**
+     * The signer whose turn it is, when it is someone else's.
+     */
+    var `waitingName`: kotlin.String?
+    , 
+    /**
+     * Their email.
+     */
+    var `waitingEmail`: kotlin.String?
+    , 
+    /**
+     * Whether every signer has signed.
+     */
+    var `documentSigned`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrSigningPackage: FfiConverterRustBuffer<HrSigningPackage> {
+    override fun read(buf: ByteBuffer): HrSigningPackage {
+        return HrSigningPackage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeHrDocBlock.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrSigningPackage) = (
+            FfiConverterString.allocationSize(value.`reference`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`language`) +
+            FfiConverterSequenceTypeHrDocBlock.allocationSize(value.`blocks`) +
+            FfiConverterString.allocationSize(value.`signerName`) +
+            FfiConverterString.allocationSize(value.`signerEmail`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterBoolean.allocationSize(value.`canSign`) +
+            FfiConverterOptionalString.allocationSize(value.`waitingName`) +
+            FfiConverterOptionalString.allocationSize(value.`waitingEmail`) +
+            FfiConverterBoolean.allocationSize(value.`documentSigned`)
+    )
+
+    override fun write(value: HrSigningPackage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`reference`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`language`, buf)
+            FfiConverterSequenceTypeHrDocBlock.write(value.`blocks`, buf)
+            FfiConverterString.write(value.`signerName`, buf)
+            FfiConverterString.write(value.`signerEmail`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterBoolean.write(value.`canSign`, buf)
+            FfiConverterOptionalString.write(value.`waitingName`, buf)
+            FfiConverterOptionalString.write(value.`waitingEmail`, buf)
+            FfiConverterBoolean.write(value.`documentSigned`, buf)
     }
 }
 

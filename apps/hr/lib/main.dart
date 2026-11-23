@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'core_port.dart';
+import 'signing.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -28,7 +29,16 @@ Future<void> main() async {
   // Edge to edge, as native apps draw; each screen keeps clear of the bars.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   registerHrFontLicenses();
-  runApp(HrApp(boot: _boot(), prefs: Prefs()));
+  // A signing link (`/sign/<token>`, `/fr/sign/<token>`) opens the public
+  // signing page, in the link's language.
+  final link = kIsWeb ? signingLink(Uri.base) : null;
+  runApp(
+    HrApp(
+      boot: _boot(),
+      prefs: Prefs(locale: (link?.french ?? false) ? const Locale('fr') : null),
+      signToken: link?.token,
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the workspace. The 32-byte key is made once

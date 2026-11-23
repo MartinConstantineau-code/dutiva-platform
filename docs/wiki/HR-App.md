@@ -137,7 +137,8 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 |---|---|
 | `lib/main.dart` | Boot: edge to edge, Lora's licence, the core's library, HR's encrypted copy (`DutivaCore.openHr`, its key `dutiva.hr.db_key.v1` in the secure store, `hr.db`; in the browser `openWebCore`), the `Workspace`, `HrApp`. `SUPABASE_URL` and `SUPABASE_ANON_KEY` come from `--dart-define`. |
 | `lib/web_core.dart` | The core in the browser: `openWebVault` (`dutiva_web`) with the vault named `hr`. |
-| `lib/app.dart` | `HrApp` (themes, locales, the system bars, and the stage: sign-in, the door, the shell), `Prefs`, and `NotConfigured`. |
+| `lib/app.dart` | `HrApp` (themes, locales, the system bars, and the stage: sign-in, the door, the shell; or, for a signing link, the signing page), `Prefs`, and `NotConfigured`. |
+| `lib/signing.dart` | `SigningPage`, the public signing page a counterparty opens from their invitation (`/sign/<token>`, `/fr/sign/<token>` in the web build, read by `signingLink`): the document, whose turn it is (looked at again every 15 seconds while someone earlier has it), the name and the mark drawn or typed (`SignaturePad`), the consent, sign or decline. `renderSignature` draws the mark as a PNG, dark ink, whatever the theme. No account: the core's `hr_sign`. |
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core (the estimates, sign-in, the door, memberships, people, cases, notes, sync), `Jurisdiction`, and `BridgeCore`, the real one. |
 | `lib/workspace.dart` | `Workspace`, the app's state over the core: the stage, the active membership, people and cases from the device's copy, a sync that turns offline or a lost session into a quiet notice, and `ruleMessage` (the core's `InvalidHr` codes in words). |
 | `lib/sign_in.dart` | `SignInScreen` (email, then the code) and `OrganizationDoor` (name, legal name, the waitlist). |
@@ -158,14 +159,14 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 54 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 60 tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
 `package:dutiva_l10n/hr.dart`: `HrCommon` (the shell, the areas, the
 notices), `HrEstimates`, `HrAccess` (sign-in, the door, sync and the
 core's rules), `HrRecords` (people and cases), `HrCompliance` (tasks,
-policies, compliance, notifications), `HrAdvisor`, `HrDocuments`, `HrFlows`, `HrFields` (the schema-driven records' labels, keyed by kind and field), `HrSettings`, `HrCare`, `HrStats` (analytics) and `HrHiring` (a candidate's assessment). The disclaimer, the estimate's hedge, the
+policies, compliance, notifications), `HrAdvisor`, `HrDocuments`, `HrFlows`, `HrFields` (the schema-driven records' labels, keyed by kind and field), `HrSettings`, `HrCare`, `HrStats` (analytics), `HrHiring` (a candidate's assessment) and `HrSigning` (the public signing page). The disclaimer, the estimate's hedge, the
 statute names and several area names are ported with the HR web app's
 authored French; the rest is `[FR self-authored]`, and all of it is on
 the French review list (`tool/fr_review.dart`).
@@ -174,8 +175,7 @@ the French review list (`tool/fr_review.dart`).
 
 Everything else in ADR-0020, decision 1, in its build order: the
 server's proposed actions (confirm, then the server runs them);
-attachments; the public
-`/sign/<token>` page for signers (in the web build); the organization's AI model routes (a platform admin's, in the web); the
+attachments; the organization's AI model routes (a platform admin's, in the web); the
 organization's own deletion (no server path yet: a privacy request through Help meanwhile); a manager picker; the device lock;
 language and theme kept between visits; the shared sensory and access
-settings; seen on a device and the web build served.
+settings; seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).

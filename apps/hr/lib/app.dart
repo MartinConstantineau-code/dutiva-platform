@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'screens.dart';
 import 'shell.dart';
 import 'sign_in.dart';
+import 'signing.dart';
 import 'workspace.dart';
 
 /// The person's choices for this device: language and theme. Kept for the
@@ -40,11 +41,15 @@ class NotConfigured implements Exception {
 }
 
 class HrApp extends StatelessWidget {
-  const HrApp({super.key, required this.boot, required this.prefs});
+  const HrApp({super.key, required this.boot, required this.prefs, this.signToken});
 
   /// The workspace, once the core is open.
   final Future<Workspace> boot;
   final Prefs prefs;
+
+  /// A signing link's token: the page opens the public signing page
+  /// instead, whoever is signed in on this device, or no one.
+  final String? signToken;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -77,6 +82,7 @@ class HrApp extends StatelessWidget {
           if (w == null) {
             return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
           }
+          if (signToken case final token?) return SigningPage(core: w.core, token: token);
           return ListenableBuilder(
             listenable: w,
             builder: (context, _) => switch (w.stage) {

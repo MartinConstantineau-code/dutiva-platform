@@ -735,6 +735,63 @@ class FakeCore implements CorePort {
     );
   }
 
+  // The public signing page: the server decides, the fake answers as it
+  // would. `signing` is what the link opens; null is a bad link.
+  HrSigningPackage? signing;
+  bool signsFully = true;
+  String? signRefusal;
+
+  static HrSigningPackage signingPackage_({
+    bool canSign = true,
+    String status = 'pending',
+    String? waiting,
+    bool french = false,
+  }) => HrSigningPackage(
+    reference: 'DOC-2026-1122-090000',
+    title: french ? 'Lettre d’offre' : 'Offer letter',
+    language: french ? 'fr' : 'en',
+    blocks: [
+      HrDocBlock(
+        kind: 'para',
+        lang: french ? 'fr' : 'en',
+        segments: [
+          HrSegment(kind: 'text', text: french ? 'Bienvenue chez Maple.' : 'Welcome to Maple.'),
+        ],
+        roles: const [],
+      ),
+    ],
+    signerName: 'Grace Hopper',
+    signerEmail: 'grace@example.ca',
+    status: status,
+    canSign: canSign,
+    waitingName: waiting,
+    waitingEmail: waiting == null ? null : 'ada@maple.ca',
+    documentSigned: false,
+  );
+
+  @override
+  Future<HrSigningPackage> signingPackage(String token) async {
+    asked.add('package $token');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return signing ?? (throw const Failure(kind: FailureKind.invalidHr, code: 'bad_link'));
+  }
+
+  @override
+  Future<void> signingViewed(String token) async => asked.add('viewed $token');
+
+  @override
+  Future<bool> signByToken(String token, String signedName, Uint8List png) async {
+    if (signRefusal case final code?) throw Failure(kind: FailureKind.invalidHr, code: code);
+    asked.add('sign $token $signedName ${png.length}');
+    return signsFully;
+  }
+
+  @override
+  Future<void> declineByToken(String token) async {
+    asked.add('decline $token');
+    signing = signingPackage_(canSign: false, status: 'declined');
+  }
+
   @override
   Future<void> voidSignature(String id) async {
     _docs[id] = (_with(_docs[id]!.$1, status: 'approved', signature: 'voided'), _docs[id]!.$2);

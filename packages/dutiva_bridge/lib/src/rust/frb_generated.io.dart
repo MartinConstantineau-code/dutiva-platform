@@ -606,6 +606,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrSigner dco_decode_hr_signer(dynamic raw);
 
   @protected
+  HrSigningPackage dco_decode_hr_signing_package(dynamic raw);
+
+  @protected
   HrSkill dco_decode_hr_skill(dynamic raw);
 
   @protected
@@ -1941,6 +1944,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrSigner sse_decode_hr_signer(SseDeserializer deserializer);
+
+  @protected
+  HrSigningPackage sse_decode_hr_signing_package(SseDeserializer deserializer);
 
   @protected
   HrSkill sse_decode_hr_skill(SseDeserializer deserializer);
@@ -3295,6 +3301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_signer(HrSigner self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_signing_package(HrSigningPackage self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_skill(HrSkill self, SseSerializer serializer);
