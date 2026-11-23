@@ -16,6 +16,20 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrAdvisorReply,
         HrAdvisorThread,
         HrAdvisorTurn,
+        HrAnswer,
+        HrDocBlock,
+        HrDocContext,
+        HrDocEvent,
+        HrDocument,
+        HrDocumentDetail,
+        HrNewDocument,
+        HrQuestionOption,
+        HrRendered,
+        HrSegment,
+        HrSigner,
+        HrTemplateCategory,
+        HrTemplateQuestion,
+        HrTemplateSummary,
         HrChatLine,
         HrOwnModel,
         FailureKind,
@@ -109,6 +123,20 @@ abstract interface class CorePort {
   Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang);
   Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply);
   Future<void> forgetAdvisorThread(String threadId);
+
+  // Documents (ADR-0020, decision 8): the library and its engine are the
+  // core's pure rules; the documents are the organization's records.
+  List<HrTemplateSummary> templates(String lang, int headcount, bool unionized);
+  List<HrTemplateCategory> templateCategories(String lang);
+  List<HrTemplateQuestion> templateQuestions(String tid, String lang);
+  HrRendered renderDocument(String tid, List<HrAnswer> answers, HrDocContext ctx);
+  Future<List<HrDocument>> documents(String lang);
+  Future<HrDocumentDetail> document(String id, String lang);
+  Future<String> createDocument(HrNewDocument doc);
+  Future<void> approveDocument(String id);
+  Future<void> archiveDocument(String id);
+  Future<void> sendForSignature(String id, List<HrSigner> signers, String lang);
+  Future<void> voidSignature(String id);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -225,6 +253,33 @@ class BridgeCore implements CorePort {
   @override
   Future<void> forgetAdvisorThread(String threadId) =>
       _core.forgetHrAdvisorThread(threadId: threadId);
+
+  @override
+  List<HrTemplateSummary> templates(String lang, int headcount, bool unionized) =>
+      hrDocumentTemplates(lang: lang, headcount: headcount, unionized: unionized);
+  @override
+  List<HrTemplateCategory> templateCategories(String lang) => hrDocumentCategories(lang: lang);
+  @override
+  List<HrTemplateQuestion> templateQuestions(String tid, String lang) =>
+      hrDocumentQuestions(tid: tid, lang: lang);
+  @override
+  HrRendered renderDocument(String tid, List<HrAnswer> answers, HrDocContext ctx) =>
+      hrRenderDocument(tid: tid, answers: answers, ctx: ctx);
+  @override
+  Future<List<HrDocument>> documents(String lang) => _core.hrDocuments(lang: lang);
+  @override
+  Future<HrDocumentDetail> document(String id, String lang) => _core.hrDocument(id: id, lang: lang);
+  @override
+  Future<String> createDocument(HrNewDocument doc) => _core.hrCreateDocument(new_: doc);
+  @override
+  Future<void> approveDocument(String id) => _core.hrApproveDocument(id: id);
+  @override
+  Future<void> archiveDocument(String id) => _core.hrArchiveDocument(id: id);
+  @override
+  Future<void> sendForSignature(String id, List<HrSigner> signers, String lang) =>
+      _core.hrSendForSignature(id: id, signers: signers, lang: lang);
+  @override
+  Future<void> voidSignature(String id) => _core.hrVoidSignature(id: id);
 
   @override
   Future<SyncResult> sync() => _core.sync_();

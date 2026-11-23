@@ -488,11 +488,187 @@ class FakeCore implements CorePort {
   @override
   Future<void> forgetAdvisorThread(String threadId) async => threads.remove(threadId);
 
+  // Documents: a two-template library standing for the core's 46; the
+  // engine itself is tested in Rust.
+  final _docs = <String, (HrDocument, List<HrDocBlock>)>{};
+  final sentForSignature = <List<HrSigner>>[];
+
+  @override
+  List<HrTemplateSummary> templates(String lang, int headcount, bool unionized) => [
+    HrTemplateSummary(
+      tid: 'T06',
+      key: 'written_warning',
+      category: 'discipline',
+      name: lang == 'fr' ? 'Avertissement écrit' : 'Written warning',
+      description: lang == 'fr' ? 'Un avertissement clair.' : 'A clear warning.',
+      jurisdictions: const ['ON', 'QC', 'FED'],
+      risk: 'medium',
+      requiresLawyerReview: false,
+      bilingual: false,
+      applicability: 'applies',
+      applicabilityReason: '',
+    ),
+  ];
+
+  @override
+  List<HrTemplateCategory> templateCategories(String lang) => [
+    HrTemplateCategory(
+      id: 'discipline',
+      name: lang == 'fr' ? 'Discipline' : 'Discipline',
+      description: '',
+    ),
+  ];
+
+  @override
+  List<HrTemplateQuestion> templateQuestions(String tid, String lang) => [
+    HrTemplateQuestion(
+      id: 'employee_name',
+      section: lang == 'fr' ? 'La personne' : 'The person',
+      label: lang == 'fr' ? 'Nom de la personne' : 'Employee name',
+      kind: 'text',
+      required_: true,
+      options: const [],
+    ),
+  ];
+
+  @override
+  HrRendered renderDocument(String tid, List<HrAnswer> answers, HrDocContext ctx) {
+    final name = answers.where((a) => a.id == 'employee_name').firstOrNull?.value;
+    return HrRendered(
+      blocks: [
+        HrDocBlock(
+          kind: 'title',
+          lang: ctx.lang,
+          segments: [
+            HrSegment(
+              kind: 'text',
+              text: ctx.lang == 'fr' ? 'Avertissement écrit' : 'Written warning',
+            ),
+          ],
+          roles: const [],
+        ),
+        HrDocBlock(
+          kind: 'para',
+          lang: ctx.lang,
+          segments: [
+            HrSegment(kind: 'text', text: ctx.lang == 'fr' ? 'Bonjour ' : 'Dear '),
+            name == null
+                ? const HrSegment(kind: 'unfilled', text: 'employee name')
+                : HrSegment(kind: 'filled', text: name),
+            HrSegment(kind: 'text', text: ', ${ctx.orgName}'),
+          ],
+          roles: const [],
+        ),
+      ],
+      filled: name == null ? 0 : 1,
+      total: 1,
+    );
+  }
+
+  @override
+  Future<List<HrDocument>> documents(String lang) async => [for (final d in _docs.values) d.$1];
+
+  @override
+  Future<HrDocumentDetail> document(String id, String lang) async {
+    final d = _docs[id]!;
+    return HrDocumentDetail(document: d.$1, blocks: d.$2, events: const [], signers: const []);
+  }
+
+  HrDocument _with(HrDocument d, {String? status, String? signature, bool? pending}) => HrDocument(
+    id: d.id,
+    reference: d.reference,
+    title: d.title,
+    templateTid: d.templateTid,
+    employeeId: d.employeeId,
+    jurisdiction: d.jurisdiction,
+    language: d.language,
+    status: status ?? d.status,
+    signatureStatus: signature ?? d.signatureStatus,
+    risk: d.risk,
+    reviewStatus: d.reviewStatus,
+    currentVersion: d.currentVersion,
+    pendingSync: pending ?? d.pendingSync,
+  );
+
+  @override
+  Future<String> createDocument(HrNewDocument doc) async {
+    _writer();
+    if (doc.answers.every((a) => a.id != 'employee_name')) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'missing_answers');
+    }
+    final id = _id();
+    final r = renderDocument(
+      doc.tid,
+      doc.answers,
+      HrDocContext(
+        jurisdiction: doc.jurisdiction,
+        lang: doc.language,
+        today: '2026-11-22',
+        orgName: organization ?? '',
+        headcount: 1,
+        unionized: false,
+      ),
+    );
+    asked.add('create document ${doc.tid} ${doc.language}');
+    _docs[id] = (
+      HrDocument(
+        id: id,
+        reference: 'DOC-2026-1122-120000',
+        title: 'Written warning',
+        templateTid: doc.tid,
+        employeeId: doc.employeeId,
+        jurisdiction: doc.jurisdiction,
+        language: doc.language,
+        status: 'draft',
+        signatureStatus: 'not_sent',
+        risk: 'medium',
+        reviewStatus: 'not_reviewed',
+        currentVersion: 1,
+        pendingSync: true,
+      ),
+      r.blocks,
+    );
+    return id;
+  }
+
+  @override
+  Future<void> approveDocument(String id) async {
+    _writer();
+    _docs[id] = (_with(_docs[id]!.$1, status: 'approved'), _docs[id]!.$2);
+  }
+
+  @override
+  Future<void> archiveDocument(String id) async {
+    _writer();
+    _docs[id] = (_with(_docs[id]!.$1, status: 'archived'), _docs[id]!.$2);
+  }
+
+  @override
+  Future<void> sendForSignature(String id, List<HrSigner> signers, String lang) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (_docs[id]!.$1.pendingSync) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'pending_sync');
+    }
+    sentForSignature.add(signers);
+    _docs[id] = (
+      _with(_docs[id]!.$1, status: 'sent_for_signature', signature: 'sent'),
+      _docs[id]!.$2,
+    );
+  }
+
+  @override
+  Future<void> voidSignature(String id) async {
+    _docs[id] = (_with(_docs[id]!.$1, status: 'approved', signature: 'voided'), _docs[id]!.$2);
+  }
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     var pushed = 0;
+    for (final e in _docs.entries.toList()) {
+      _docs[e.key] = (_with(e.value.$1, pending: false), e.value.$2);
+    }
     for (final e in _people.entries.toList()) {
       if (e.value.pendingSync) pushed++;
       _people[e.key] = _settled(e.value);

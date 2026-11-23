@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'app.dart';
 import 'compliance.dart';
+import 'documents.dart';
 import 'workspace.dart';
 
 /// The widest a page of prose grows on a wide window.
@@ -271,6 +272,7 @@ class AreasScreen extends StatelessWidget {
     HrCompliance.notifications => NotificationsScreen(workspace: workspace),
     HrCommon.policies => PoliciesScreen(workspace: workspace),
     HrCommon.compliance => ComplianceScreen(workspace: workspace),
+    HrCommon.documents => DocumentsScreen(workspace: workspace),
     _ => AreaScreen(area: area),
   };
 

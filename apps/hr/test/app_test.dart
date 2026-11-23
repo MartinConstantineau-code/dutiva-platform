@@ -438,6 +438,57 @@ void main() {
     });
   });
 
+  group('documents', () {
+    Future<void> openDocuments(WidgetTester tester, {bool french = false}) async {
+      await openTab(tester, HrCommon.allAreas, french: french);
+      final area = find.text(french ? HrCommon.documents.fr : HrCommon.documents.en);
+      await reach(tester, area);
+      await tester.tap(area);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('from the library: answer, preview, create, approve, send for signature', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await openDocuments(tester);
+      expect(find.text(HrDocuments.empty.en), findsOneWidget);
+      await press(tester, 'library-tab');
+      await press(tester, 'template-T06');
+      // The preview names the field until it is answered.
+      expect(find.textContaining('[employee name]'), findsOneWidget);
+      await press(tester, 'create-document');
+      expect(find.text(HrDocuments.missing.en), findsOneWidget);
+      await type(tester, 'q-employee_name', 'Ada Lovelace');
+      expect(find.textContaining('Ada Lovelace'), findsWidgets);
+      await press(tester, 'create-document');
+      expect(core.asked, contains('create document T06 en'));
+      expect(find.textContaining(HrDocuments.statusDraft.en), findsOneWidget);
+      await press(tester, 'approve-document');
+      expect(find.textContaining(HrDocuments.statusApproved.en), findsOneWidget);
+      await press(tester, 'send-document');
+      await type(tester, 'signer-name-0', 'Ada Lovelace');
+      await type(tester, 'signer-email-0', 'ada@maple.ca');
+      await press(tester, 'send-now');
+      expect(core.sentForSignature.single.single.email, 'ada@maple.ca');
+      expect(find.textContaining(HrDocuments.statusSent.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('void-document')), findsOneWidget);
+    });
+
+    testWidgets('a reader sees the library but makes nothing, in French', (tester) async {
+      await pumpApp(
+        tester,
+        french: true,
+        core: FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'manager'),
+      );
+      await openDocuments(tester, french: true);
+      await press(tester, 'library-tab');
+      await press(tester, 'template-T06');
+      expect(find.byKey(const ValueKey('create-document')), findsNothing);
+      expect(find.text(HrAccess.readOnly.fr), findsOneWidget);
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);

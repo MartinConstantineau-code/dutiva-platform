@@ -158,6 +158,8 @@ class ChoiceField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String?>(
     initialValue: value,
+    // Long labels (French ones) fit a phone's width instead of overflowing.
+    isExpanded: true,
     decoration: InputDecoration(labelText: context.t(label)),
     items: [for (final o in options) DropdownMenuItem(value: o, child: Text(context.t(name(o))))],
     onChanged: enabled ? onChanged : null,

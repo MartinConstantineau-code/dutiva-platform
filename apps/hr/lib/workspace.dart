@@ -50,6 +50,10 @@ class Workspace extends ChangeNotifier {
   List<HrNotification> notifications = const [];
   HrScore? score;
 
+  /// The organization's documents, in the member's language as last read.
+  List<HrDocument> documents = const [];
+  String _docLang = 'en';
+
   /// The last sync's problem, shown as a quiet banner; null when it went
   /// through.
   Msg? notice;
@@ -82,7 +86,50 @@ class Workspace extends ChangeNotifier {
     cases = await core.cases();
     await _readCompliance();
     notifications = await core.notifications();
+    documents = await core.documents(_docLang);
   }
+
+  /// The language document titles are read in.
+  Future<void> readDocumentsIn(String lang) async {
+    if (lang == _docLang && documents.isNotEmpty) return;
+    _docLang = lang;
+    documents = await core.documents(lang);
+    notifyListeners();
+  }
+
+  /// People still employed: the headcount templates apply to.
+  int get headcount => people.where((p) => p.status != 'terminated').length;
+
+  Future<String> createDocument(HrNewDocument doc) async {
+    final id = await core.createDocument(doc);
+    documents = await core.documents(_docLang);
+    notifyListeners();
+    unawaited(sync());
+    return id;
+  }
+
+  Future<void> _docChanged(Future<void> change) async {
+    await change;
+    documents = await core.documents(_docLang);
+    notifyListeners();
+  }
+
+  Future<void> approveDocument(String id) async {
+    await _docChanged(core.approveDocument(id));
+    unawaited(sync());
+  }
+
+  Future<void> archiveDocument(String id) async {
+    await _docChanged(core.archiveDocument(id));
+    unawaited(sync());
+  }
+
+  /// Online; throws the core's [Failure].
+  Future<void> sendForSignature(String id, List<HrSigner> signers, String lang) =>
+      _docChanged(core.sendForSignature(id, signers, lang));
+
+  /// Online; throws the core's [Failure].
+  Future<void> voidSignature(String id) => _docChanged(core.voidSignature(id));
 
   Future<void> _readCompliance() async {
     tasks = await core.tasks();
@@ -136,6 +183,7 @@ class Workspace extends ChangeNotifier {
     obligations = const [];
     scoreHistory = const [];
     notifications = const [];
+    documents = const [];
     score = null;
     notice = null;
     stage = Stage.signedOut;
