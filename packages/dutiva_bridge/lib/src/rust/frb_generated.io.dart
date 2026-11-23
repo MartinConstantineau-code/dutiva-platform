@@ -276,6 +276,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
 
   @protected
+  PressAsset dco_decode_box_autoadd_press_asset(dynamic raw);
+
+  @protected
+  PressBrief dco_decode_box_autoadd_press_brief(dynamic raw);
+
+  @protected
   PressCampaign dco_decode_box_autoadd_press_campaign(dynamic raw);
 
   @protected
@@ -283,6 +289,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressContent dco_decode_box_autoadd_press_content(dynamic raw);
+
+  @protected
+  PressFeed dco_decode_box_autoadd_press_feed(dynamic raw);
+
+  @protected
+  PressGeoPrompt dco_decode_box_autoadd_press_geo_prompt(dynamic raw);
+
+  @protected
+  PressKeyword dco_decode_box_autoadd_press_keyword(dynamic raw);
+
+  @protected
+  PressList dco_decode_box_autoadd_press_list(dynamic raw);
 
   @protected
   PressMembership dco_decode_box_autoadd_press_membership(dynamic raw);
@@ -1128,6 +1146,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PathStep> dco_decode_list_path_step(dynamic raw);
 
   @protected
+  List<PressAsset> dco_decode_list_press_asset(dynamic raw);
+
+  @protected
+  List<PressBrief> dco_decode_list_press_brief(dynamic raw);
+
+  @protected
   List<PressCalendarItem> dco_decode_list_press_calendar_item(dynamic raw);
 
   @protected
@@ -1138,6 +1162,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressContent> dco_decode_list_press_content(dynamic raw);
+
+  @protected
+  List<PressDeskRun> dco_decode_list_press_desk_run(dynamic raw);
+
+  @protected
+  List<PressFeed> dco_decode_list_press_feed(dynamic raw);
+
+  @protected
+  List<PressGeoPrompt> dco_decode_list_press_geo_prompt(dynamic raw);
+
+  @protected
+  List<PressKeyword> dco_decode_list_press_keyword(dynamic raw);
+
+  @protected
+  List<PressList> dco_decode_list_press_list(dynamic raw);
+
+  @protected
+  List<PressListMember> dco_decode_list_press_list_member(dynamic raw);
 
   @protected
   List<PressMembership> dco_decode_list_press_membership(dynamic raw);
@@ -1153,6 +1195,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressRelease> dco_decode_list_press_release(dynamic raw);
+
+  @protected
+  List<PressReportOutlet> dco_decode_list_press_report_outlet(dynamic raw);
+
+  @protected
+  List<PressSuggestion> dco_decode_list_press_suggestion(dynamic raw);
 
   @protected
   Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
@@ -1431,6 +1479,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PostOutcome dco_decode_post_outcome(dynamic raw);
 
   @protected
+  PressAsset dco_decode_press_asset(dynamic raw);
+
+  @protected
+  PressBrief dco_decode_press_brief(dynamic raw);
+
+  @protected
   PressCalendarItem dco_decode_press_calendar_item(dynamic raw);
 
   @protected
@@ -1446,7 +1500,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressDeskCounts dco_decode_press_desk_counts(dynamic raw);
 
   @protected
+  PressDeskRun dco_decode_press_desk_run(dynamic raw);
+
+  @protected
   PressDoor dco_decode_press_door(dynamic raw);
+
+  @protected
+  PressFeed dco_decode_press_feed(dynamic raw);
+
+  @protected
+  PressGeoPrompt dco_decode_press_geo_prompt(dynamic raw);
+
+  @protected
+  PressKeyword dco_decode_press_keyword(dynamic raw);
+
+  @protected
+  PressList dco_decode_press_list(dynamic raw);
+
+  @protected
+  PressListMember dco_decode_press_list_member(dynamic raw);
 
   @protected
   PressMembership dco_decode_press_membership(dynamic raw);
@@ -1462,6 +1534,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressRelease dco_decode_press_release(dynamic raw);
+
+  @protected
+  PressReport dco_decode_press_report(dynamic raw);
+
+  @protected
+  PressReportOutlet dco_decode_press_report_outlet(dynamic raw);
+
+  @protected
+  PressSuggestion dco_decode_press_suggestion(dynamic raw);
 
   @protected
   ProviderNote dco_decode_provider_note(dynamic raw);
@@ -1849,6 +1930,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
 
   @protected
+  PressAsset sse_decode_box_autoadd_press_asset(SseDeserializer deserializer);
+
+  @protected
+  PressBrief sse_decode_box_autoadd_press_brief(SseDeserializer deserializer);
+
+  @protected
   PressCampaign sse_decode_box_autoadd_press_campaign(SseDeserializer deserializer);
 
   @protected
@@ -1856,6 +1943,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressContent sse_decode_box_autoadd_press_content(SseDeserializer deserializer);
+
+  @protected
+  PressFeed sse_decode_box_autoadd_press_feed(SseDeserializer deserializer);
+
+  @protected
+  PressGeoPrompt sse_decode_box_autoadd_press_geo_prompt(SseDeserializer deserializer);
+
+  @protected
+  PressKeyword sse_decode_box_autoadd_press_keyword(SseDeserializer deserializer);
+
+  @protected
+  PressList sse_decode_box_autoadd_press_list(SseDeserializer deserializer);
 
   @protected
   PressMembership sse_decode_box_autoadd_press_membership(SseDeserializer deserializer);
@@ -2701,6 +2800,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PathStep> sse_decode_list_path_step(SseDeserializer deserializer);
 
   @protected
+  List<PressAsset> sse_decode_list_press_asset(SseDeserializer deserializer);
+
+  @protected
+  List<PressBrief> sse_decode_list_press_brief(SseDeserializer deserializer);
+
+  @protected
   List<PressCalendarItem> sse_decode_list_press_calendar_item(SseDeserializer deserializer);
 
   @protected
@@ -2711,6 +2816,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressContent> sse_decode_list_press_content(SseDeserializer deserializer);
+
+  @protected
+  List<PressDeskRun> sse_decode_list_press_desk_run(SseDeserializer deserializer);
+
+  @protected
+  List<PressFeed> sse_decode_list_press_feed(SseDeserializer deserializer);
+
+  @protected
+  List<PressGeoPrompt> sse_decode_list_press_geo_prompt(SseDeserializer deserializer);
+
+  @protected
+  List<PressKeyword> sse_decode_list_press_keyword(SseDeserializer deserializer);
+
+  @protected
+  List<PressList> sse_decode_list_press_list(SseDeserializer deserializer);
+
+  @protected
+  List<PressListMember> sse_decode_list_press_list_member(SseDeserializer deserializer);
 
   @protected
   List<PressMembership> sse_decode_list_press_membership(SseDeserializer deserializer);
@@ -2726,6 +2849,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressRelease> sse_decode_list_press_release(SseDeserializer deserializer);
+
+  @protected
+  List<PressReportOutlet> sse_decode_list_press_report_outlet(SseDeserializer deserializer);
+
+  @protected
+  List<PressSuggestion> sse_decode_list_press_suggestion(SseDeserializer deserializer);
 
   @protected
   Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
@@ -3004,6 +3133,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
 
   @protected
+  PressAsset sse_decode_press_asset(SseDeserializer deserializer);
+
+  @protected
+  PressBrief sse_decode_press_brief(SseDeserializer deserializer);
+
+  @protected
   PressCalendarItem sse_decode_press_calendar_item(SseDeserializer deserializer);
 
   @protected
@@ -3019,7 +3154,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressDeskCounts sse_decode_press_desk_counts(SseDeserializer deserializer);
 
   @protected
+  PressDeskRun sse_decode_press_desk_run(SseDeserializer deserializer);
+
+  @protected
   PressDoor sse_decode_press_door(SseDeserializer deserializer);
+
+  @protected
+  PressFeed sse_decode_press_feed(SseDeserializer deserializer);
+
+  @protected
+  PressGeoPrompt sse_decode_press_geo_prompt(SseDeserializer deserializer);
+
+  @protected
+  PressKeyword sse_decode_press_keyword(SseDeserializer deserializer);
+
+  @protected
+  PressList sse_decode_press_list(SseDeserializer deserializer);
+
+  @protected
+  PressListMember sse_decode_press_list_member(SseDeserializer deserializer);
 
   @protected
   PressMembership sse_decode_press_membership(SseDeserializer deserializer);
@@ -3035,6 +3188,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressRelease sse_decode_press_release(SseDeserializer deserializer);
+
+  @protected
+  PressReport sse_decode_press_report(SseDeserializer deserializer);
+
+  @protected
+  PressReportOutlet sse_decode_press_report_outlet(SseDeserializer deserializer);
+
+  @protected
+  PressSuggestion sse_decode_press_suggestion(SseDeserializer deserializer);
 
   @protected
   ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
@@ -3440,6 +3602,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_press_asset(PressAsset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_brief(PressBrief self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_press_campaign(PressCampaign self, SseSerializer serializer);
 
   @protected
@@ -3447,6 +3615,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_press_content(PressContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_feed(PressFeed self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_geo_prompt(PressGeoPrompt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_keyword(PressKeyword self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_list(PressList self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_press_membership(PressMembership self, SseSerializer serializer);
@@ -4304,6 +4484,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_path_step(List<PathStep> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_press_asset(List<PressAsset> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_brief(List<PressBrief> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_press_calendar_item(List<PressCalendarItem> self, SseSerializer serializer);
 
   @protected
@@ -4314,6 +4500,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_press_content(List<PressContent> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_desk_run(List<PressDeskRun> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_feed(List<PressFeed> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_geo_prompt(List<PressGeoPrompt> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_keyword(List<PressKeyword> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_list(List<PressList> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_list_member(List<PressListMember> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_press_membership(List<PressMembership> self, SseSerializer serializer);
@@ -4329,6 +4533,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_press_release(List<PressRelease> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_report_outlet(List<PressReportOutlet> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_suggestion(List<PressSuggestion> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer);
@@ -4610,6 +4820,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_asset(PressAsset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_brief(PressBrief self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_calendar_item(PressCalendarItem self, SseSerializer serializer);
 
   @protected
@@ -4625,7 +4841,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_press_desk_counts(PressDeskCounts self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_desk_run(PressDeskRun self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_door(PressDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_feed(PressFeed self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_geo_prompt(PressGeoPrompt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_keyword(PressKeyword self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_list(PressList self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_list_member(PressListMember self, SseSerializer serializer);
 
   @protected
   void sse_encode_press_membership(PressMembership self, SseSerializer serializer);
@@ -4641,6 +4875,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_press_release(PressRelease self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_report(PressReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_report_outlet(PressReportOutlet self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_suggestion(PressSuggestion self, SseSerializer serializer);
 
   @protected
   void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);

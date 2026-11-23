@@ -40,8 +40,15 @@ use crate::store::Store;
 
 const ACTIVE_ORG: &str = "press_active_organization";
 
-fn invalid(code: &str) -> CoreError {
+pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidPress(code.to_owned())
+}
+
+/// A row deleted on this device, waiting for the server to delete it too.
+const DELETED: &str = "_deleted";
+
+fn is_deleted(v: &Value) -> bool {
+    v.get(DELETED).and_then(Value::as_bool) == Some(true)
 }
 
 // ------------------------------------------------------------------ types
@@ -310,12 +317,14 @@ pub struct PressDeskCounts {
     pub coverage_last_30_days: u32,
     /// Pitches sent and waiting on an outcome.
     pub pitches_waiting: u32,
+    /// AI-answer prompts whose last check found the organization cited.
+    pub prompts_cited: u32,
 }
 
 // ------------------------------------------------------------------- kinds
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Kind {
+pub(crate) enum Kind {
     Campaign,
     Content,
     Release,
@@ -323,10 +332,21 @@ enum Kind {
     Contact,
     Pitch,
     Mention,
+    List,
+    ListMember,
+    Keyword,
+    GeoPrompt,
+    Feed,
+    Brief,
+    Asset,
+    /// The review queue: read here, resolved through `press-ai`.
+    Suggestion,
+    /// The sweep's run records: read only.
+    DeskRun,
 }
 
 impl Kind {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 16] = [
         Self::Campaign,
         Self::Content,
         Self::Release,
@@ -334,6 +354,15 @@ impl Kind {
         Self::Contact,
         Self::Pitch,
         Self::Mention,
+        Self::List,
+        Self::ListMember,
+        Self::Keyword,
+        Self::GeoPrompt,
+        Self::Feed,
+        Self::Brief,
+        Self::Asset,
+        Self::Suggestion,
+        Self::DeskRun,
     ];
 
     fn code(self) -> &'static str {
@@ -345,6 +374,15 @@ impl Kind {
             Self::Contact => "contact",
             Self::Pitch => "pitch",
             Self::Mention => "mention",
+            Self::List => "list",
+            Self::ListMember => "list_member",
+            Self::Keyword => "keyword",
+            Self::GeoPrompt => "geo_prompt",
+            Self::Feed => "feed",
+            Self::Brief => "brief",
+            Self::Asset => "asset",
+            Self::Suggestion => "suggestion",
+            Self::DeskRun => "desk_run",
         }
     }
 
@@ -357,13 +395,37 @@ impl Kind {
             Self::Contact => "press_media_contacts",
             Self::Pitch => "press_pitches",
             Self::Mention => "press_mentions",
+            Self::List => "press_lists",
+            Self::ListMember => "press_list_members",
+            Self::Keyword => "press_keywords",
+            Self::GeoPrompt => "press_geo_prompts",
+            Self::Feed => "press_feeds",
+            Self::Brief => "press_briefs",
+            Self::Asset => "press_assets",
+            Self::Suggestion => "press_suggestions",
+            Self::DeskRun => "press_desk_runs",
+        }
+    }
+
+    /// Whether the row carries who made it (`created_by`).
+    fn has_created_by(self) -> bool {
+        !matches!(self, Self::ListMember | Self::Suggestion | Self::DeskRun)
+    }
+
+    /// What the sync reads of the server's rows, past the organization: the
+    /// pending review queue, the latest few runs, everything else whole.
+    fn read_filter(self) -> &'static str {
+        match self {
+            Self::Suggestion => "&status=eq.pending&order=created_at.desc&limit=200",
+            Self::DeskRun => "&order=created_at.desc&limit=10",
+            _ => "",
         }
     }
 }
 
 // ----------------------------------------------------------------- the rules
 
-fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
+pub(crate) fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
     if allowed.contains(&value) {
         Ok(value.to_owned())
     } else {
@@ -371,7 +433,7 @@ fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
     }
 }
 
-fn required(value: &str, max: usize, code: &str) -> Result<String> {
+pub(crate) fn required(value: &str, max: usize, code: &str) -> Result<String> {
     let v = value.trim();
     if v.is_empty() {
         return Err(invalid(code));
@@ -382,7 +444,7 @@ fn required(value: &str, max: usize, code: &str) -> Result<String> {
     Ok(v.to_owned())
 }
 
-fn text(value: &str, max: usize) -> Result<String> {
+pub(crate) fn text(value: &str, max: usize) -> Result<String> {
     let v = value.trim();
     if v.chars().count() > max {
         return Err(invalid("too_long"));
@@ -390,7 +452,7 @@ fn text(value: &str, max: usize) -> Result<String> {
     Ok(v.to_owned())
 }
 
-fn day(value: Option<&str>) -> Result<Option<Date>> {
+pub(crate) fn day(value: Option<&str>) -> Result<Option<Date>> {
     match value.map(str::trim).filter(|v| !v.is_empty()) {
         None => Ok(None),
         Some(v) => Date::parse(
@@ -402,7 +464,7 @@ fn day(value: Option<&str>) -> Result<Option<Date>> {
     }
 }
 
-fn day_text(d: Date) -> String {
+pub(crate) fn day_text(d: Date) -> String {
     format!("{:04}-{:02}-{:02}", d.year(), u8::from(d.month()), d.day())
 }
 
@@ -686,6 +748,15 @@ impl Store {
             .collect()
     }
 
+    /// Drops a row the server has deleted too.
+    fn press_forget(&self, kind: Kind, id: &str) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM press_records WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id],
+        )?;
+        Ok(())
+    }
+
     fn press_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
         self.conn.execute(
             "UPDATE press_records SET sent = max(sent, ?3), error = ?4 WHERE kind = ?1 AND id = ?2",
@@ -732,7 +803,11 @@ impl Core {
 
     /// One online call, renewing the session once if it had lapsed; a
     /// refusal is `Rejected` with the server's code.
-    fn press_call<T>(&self, session: &mut Session, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    pub(crate) fn press_call<T>(
+        &self,
+        session: &mut Session,
+        call: impl Fn(&str) -> Result<T>,
+    ) -> Result<T> {
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;
@@ -744,7 +819,7 @@ impl Core {
 
     /// An RPC whose answer is `{…}` or `{error}`: the error as
     /// `InvalidPress(code)`.
-    fn press_rpc(&self, name: &str, args: &Value) -> Result<Value> {
+    pub(crate) fn press_rpc(&self, name: &str, args: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
         let out = self.press_call(&mut session, |t| self.remote.rpc(t, name, args))?;
         match out.get("error").and_then(Value::as_str) {
@@ -789,7 +864,7 @@ impl Core {
         self.db().meta_set(ACTIVE_ORG, Some(organization_id))
     }
 
-    fn press_active(&self) -> Result<PressMembership> {
+    pub(crate) fn press_active(&self) -> Result<PressMembership> {
         self.press_active_membership()?
             .ok_or_else(|| invalid("no_organization"))
     }
@@ -865,7 +940,7 @@ impl Core {
 
     // ---------------------------------------------------------- the book
 
-    fn press_list<T: serde::de::DeserializeOwned>(
+    pub(crate) fn press_list<T: serde::de::DeserializeOwned>(
         &self,
         kind: Kind,
         with_state: impl Fn(&mut T, PressSyncState),
@@ -877,6 +952,7 @@ impl Core {
             .db()
             .press_records(kind, &m.organization_id)?
             .into_iter()
+            .filter(|(v, _)| !is_deleted(v))
             .filter_map(|(v, s)| {
                 let mut t: T = serde_json::from_value(v).ok()?;
                 with_state(&mut t, s);
@@ -887,7 +963,7 @@ impl Core {
 
     /// Saves over the row as last read, so columns the app does not edit
     /// survive; a new record gets an id and its creation time.
-    fn press_save(&self, kind: Kind, id: &str, fields: Value) -> Result<String> {
+    pub(crate) fn press_save(&self, kind: Kind, id: &str, fields: Value) -> Result<String> {
         let m = self.press_active()?;
         let org = m.organization_id;
         let id = if id.trim().is_empty() {
@@ -895,7 +971,11 @@ impl Core {
         } else {
             let id = Uuid::parse_str(id.trim()).map_err(|_| invalid("not_found"))?;
             let id = id.to_string();
-            if self.db().press_record(kind, &org, &id)?.is_none() {
+            if self
+                .db()
+                .press_record(kind, &org, &id)?
+                .is_none_or(|v| is_deleted(&v))
+            {
                 return Err(invalid("not_found"));
             }
             id
@@ -917,16 +997,37 @@ impl Core {
         Ok(id)
     }
 
-    fn press_get<T: serde::de::DeserializeOwned>(&self, kind: Kind, id: &str) -> Result<T> {
+    pub(crate) fn press_get<T: serde::de::DeserializeOwned>(
+        &self,
+        kind: Kind,
+        id: &str,
+    ) -> Result<T> {
         let m = self.press_active()?;
         let v = self
             .db()
             .press_record(kind, &m.organization_id, id)?
+            .filter(|v| !is_deleted(v))
             .ok_or_else(|| invalid("not_found"))?;
         serde_json::from_value(v).map_err(|_| invalid("not_found"))
     }
 
-    fn optional_id(v: Option<&str>) -> Result<Value> {
+    /// Deletes a record (offline, queued): it leaves the lists at once and
+    /// the server on the next sync.
+    pub(crate) fn press_delete(&self, kind: Kind, id: &str) -> Result<()> {
+        let m = self.press_active()?;
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_found"))?
+            .to_string();
+        let mut body = self
+            .db()
+            .press_record(kind, &m.organization_id, &id)?
+            .filter(|v| !is_deleted(v))
+            .ok_or_else(|| invalid("not_found"))?;
+        body[DELETED] = Value::Bool(true);
+        self.db().press_put(kind, &m.organization_id, &id, &body)
+    }
+
+    pub(crate) fn optional_id(v: Option<&str>) -> Result<Value> {
         match v.map(str::trim).filter(|v| !v.is_empty()) {
             None => Ok(Value::Null),
             Some(id) => Ok(Value::String(
@@ -1568,6 +1669,12 @@ impl Core {
                     .filter(|p| p.status == "sent")
                     .count(),
             ),
+            prompts_cited: count(
+                self.press_geo_prompts()?
+                    .iter()
+                    .filter(|p| p.result == "cited")
+                    .count(),
+            ),
         })
     }
 
@@ -1586,12 +1693,31 @@ impl Core {
         let user = session.user_id.clone();
         let mut pushed = 0;
         let queued = self.db().press_queued(&org)?;
+        let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
         for (kind, id, revision, body) in queued {
+            if is_deleted(&body) {
+                let path = format!("/rest/v1/{}?id=eq.{id}&org_id=eq.{org_id}", kind.table());
+                match self.press_call(session, |t| self.remote.delete_rows(t, &path)) {
+                    Ok(()) => {
+                        self.db().press_forget(kind, &id)?;
+                        pushed += 1;
+                    }
+                    Err(CoreError::Rejected(code)) => {
+                        self.db().press_sent(kind, &id, revision, Some(&code))?;
+                    }
+                    Err(e) => return Err(e),
+                }
+                continue;
+            }
             let mut row = body;
             row["org_id"] = Value::String(org.clone());
             if let Some(obj) = row.as_object_mut() {
-                obj.entry("created_by")
-                    .or_insert(Value::String(user.clone()));
+                if kind.has_created_by() {
+                    obj.entry("created_by")
+                        .or_insert(Value::String(user.clone()));
+                } else {
+                    obj.remove("created_by");
+                }
             }
             let refused = match self.press_call(session, |t| {
                 self.remote.upsert_member_row(t, kind.table(), "id", &row)
@@ -1606,9 +1732,12 @@ impl Core {
                 pushed += 1;
             }
         }
-        let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
         for kind in Kind::ALL {
-            let path = format!("/rest/v1/{}?select=*&org_id=eq.{org_id}", kind.table());
+            let path = format!(
+                "/rest/v1/{}?select=*&org_id=eq.{org_id}{}",
+                kind.table(),
+                kind.read_filter()
+            );
             let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
             let rows = rows.as_array().cloned().unwrap_or_default();
             self.db().press_apply(kind, &org, &rows)?;
@@ -1743,7 +1872,13 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap();
-            let org = path.split("org_id=eq.").nth(1).unwrap();
+            let org = path
+                .split("org_id=eq.")
+                .nth(1)
+                .unwrap()
+                .split('&')
+                .next()
+                .unwrap();
             Ok(Value::Array(s.tables.get(table).map_or_else(
                 Vec::new,
                 |rows| {
@@ -1753,6 +1888,31 @@ mod tests {
                         .collect()
                 },
             )))
+        }
+        fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap()
+                .to_owned();
+            let id = path
+                .split("id=eq.")
+                .nth(1)
+                .unwrap()
+                .split('&')
+                .next()
+                .unwrap()
+                .to_owned();
+            assert!(
+                path.contains("&org_id=eq."),
+                "a delete is scoped to the desk"
+            );
+            if let Some(rows) = s.tables.get_mut(&table) {
+                rows.remove(&id);
+            }
+            Ok(())
         }
         fn upsert_member_row(&self, _: &str, table: &str, _: &str, row: &Value) -> Result<()> {
             let mut s = self.0.lock().unwrap();
@@ -2074,6 +2234,7 @@ mod tests {
                 scheduled_this_week: 1,
                 coverage_last_30_days: 1,
                 pitches_waiting: 0,
+                prompts_cited: 0,
             }
         );
     }
@@ -2124,6 +2285,317 @@ mod tests {
             );
         core.sync().unwrap();
         assert_eq!(core.press_campaigns().unwrap().len(), 2);
+    }
+
+    fn desk(fake: &Fake) -> (Core, String) {
+        let core = core(fake);
+        core.press_create_organization("Maple").unwrap();
+        let org = core
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        (core, org)
+    }
+
+    #[test]
+    fn a_list_holds_each_contact_once_and_leaves_with_its_members() {
+        use crate::press_desk::PressList;
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let jo = core
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        assert_eq!(
+            refused(core.press_save_list(&PressList::default())),
+            "blank_name"
+        );
+        let list = core
+            .press_save_list(&PressList {
+                name: "Business desks".into(),
+                ..PressList::default()
+            })
+            .unwrap();
+        core.press_add_to_list(&list, &jo).unwrap();
+        assert_eq!(refused(core.press_add_to_list(&list, &jo)), "duplicate");
+        assert_eq!(
+            refused(core.press_add_to_list(&list, &Uuid::new_v4().to_string())),
+            "not_found"
+        );
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let member = s.tables["press_list_members"].values().next().unwrap();
+            assert_eq!(member["contact_id"], json!(jo));
+            // The join row has no author column.
+            assert!(member.get("created_by").is_none());
+        }
+        assert_eq!(core.press_list_members(&list).unwrap().len(), 1);
+        core.press_delete_record("list", &list).unwrap();
+        assert_eq!(core.press_lists().unwrap(), vec![]);
+        assert_eq!(core.press_list_members(&list).unwrap(), vec![]);
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert!(s.tables["press_lists"].is_empty());
+        assert!(s.tables["press_list_members"].is_empty());
+    }
+
+    #[test]
+    fn a_keyword_moves_only_by_a_check_and_a_prompt_check_is_marked_manual() {
+        use crate::press_desk::{PressGeoPrompt, PressKeyword};
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let kw = |k: &str| PressKeyword {
+            keyword: k.into(),
+            ..PressKeyword::default()
+        };
+        let id = core.press_save_keyword(&kw("Maple bakery")).unwrap();
+        assert_eq!(
+            refused(core.press_save_keyword(&kw(" maple BAKERY "))),
+            "duplicate"
+        );
+        assert_eq!(
+            refused(core.press_check_keyword(&id, Some(0))),
+            "bad_position"
+        );
+        core.press_check_keyword(&id, Some(12)).unwrap();
+        core.press_check_keyword(&id, Some(7)).unwrap();
+        let k = &core.press_keywords().unwrap()[0];
+        assert_eq!((k.position, k.previous_position), (Some(7), Some(12)));
+        assert!(k.checked_at.is_some());
+
+        let pid = core
+            .press_save_geo_prompt(&PressGeoPrompt {
+                prompt: "Best bakery in Toronto?".into(),
+                ..PressGeoPrompt::default()
+            })
+            .unwrap();
+        assert_eq!(core.press_geo_prompts().unwrap()[0].engine, "chatgpt");
+        assert_eq!(
+            refused(core.press_check_geo_prompt(&pid, "great", "")),
+            "bad_result"
+        );
+        core.press_check_geo_prompt(&pid, "cited", "Named with a link")
+            .unwrap();
+        let p = &core.press_geo_prompts().unwrap()[0];
+        assert_eq!(
+            (
+                p.result.as_str(),
+                p.checked_via.as_str(),
+                p.note_source.as_str()
+            ),
+            ("cited", "manual", "manual")
+        );
+        assert_eq!(
+            core.press_desk_counts("2026-11-23").unwrap().prompts_cited,
+            1
+        );
+    }
+
+    #[test]
+    fn a_feed_is_a_public_address_kept_once() {
+        use crate::press_desk::{PressFeed, press_public_url};
+        for bad in [
+            "ftp://example.com/feed",
+            "http://localhost/feed",
+            "http://10.0.0.1/feed",
+            "https://[::1]/feed",
+            "http://intranet/feed",
+            "http://printer.local/feed",
+            "https://user@example.com/feed",
+        ] {
+            assert!(press_public_url(bad).is_err(), "{bad}");
+        }
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let f = PressFeed {
+            url: "https://news.example.com/rss".into(),
+            label: "Example".into(),
+            ..PressFeed::default()
+        };
+        core.press_save_feed(&f).unwrap();
+        assert_eq!(refused(core.press_save_feed(&f)), "duplicate");
+    }
+
+    #[test]
+    fn an_asset_reaches_the_newsroom_by_its_own_act_and_stays_until_taken_out() {
+        use crate::press_desk::PressAsset;
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let id = core
+            .press_save_asset(&PressAsset {
+                kind: "boilerplate".into(),
+                title: "About Maple".into(),
+                body_en: "Maple bakes bread.".into(),
+                ..PressAsset::default()
+            })
+            .unwrap();
+        assert_eq!(
+            refused(core.press_set_asset_visible(&id, true)),
+            "not_bilingual"
+        );
+        let both = PressAsset {
+            id: id.clone(),
+            kind: "boilerplate".into(),
+            title: "About Maple".into(),
+            body_en: "Maple bakes bread.".into(),
+            body_fr: "Maple fait du pain.".into(),
+            ..PressAsset::default()
+        };
+        core.press_save_asset(&both).unwrap();
+        core.press_set_asset_visible(&id, true).unwrap();
+        assert!(core.press_assets().unwrap()[0].newsroom_visible);
+        assert_eq!(refused(core.press_save_asset(&both)), "published");
+        assert_eq!(refused(core.press_delete_record("asset", &id)), "published");
+        core.press_set_asset_visible(&id, false).unwrap();
+        core.press_delete_record("asset", &id).unwrap();
+
+        let logo = core
+            .press_save_asset(&PressAsset {
+                kind: "logo".into(),
+                title: "Logo".into(),
+                ..PressAsset::default()
+            })
+            .unwrap();
+        assert_eq!(
+            refused(core.press_set_asset_visible(&logo, true)),
+            "no_file"
+        );
+    }
+
+    #[test]
+    fn what_went_out_is_not_deleted() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let jo = core
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                email: "jo@star.ca".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        let pitch = core
+            .press_save_pitch(&PressPitch {
+                contact_id: Some(jo),
+                subject_en: "News".into(),
+                ..PressPitch::default()
+            })
+            .unwrap();
+        core.press_mark_pitch_sent(&pitch, None).unwrap();
+        assert_eq!(
+            refused(core.press_delete_record("pitch", &pitch)),
+            "sent_kept"
+        );
+        let release = core
+            .press_save_release(&PressRelease {
+                title_en: "News".into(),
+                title_fr: "Nouvelles".into(),
+                body_en: "Text".into(),
+                body_fr: "Texte".into(),
+                ..PressRelease::default()
+            })
+            .unwrap();
+        core.press_publish_release(&release).unwrap();
+        assert_eq!(
+            refused(core.press_delete_record("release", &release)),
+            "published"
+        );
+        assert_eq!(
+            refused(core.press_delete_record("suggestion", &release)),
+            "not_found"
+        );
+    }
+
+    #[test]
+    fn the_review_queue_and_the_runs_arrive_with_the_sync() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let sid = Uuid::new_v4().to_string();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.entry("press_suggestions".into()).or_default().insert(
+                sid.clone(),
+                json!({"id": sid, "org_id": org, "kind": "brief", "title_en": "Prep for Jo",
+                       "title_fr": "Préparer Jo", "payload": {"kind": "interview_prep"},
+                       "source": "model", "status": "pending", "created_at": "2026-11-23T10:00:00Z"}),
+            );
+            let rid = Uuid::new_v4().to_string();
+            s.tables.entry("press_desk_runs".into()).or_default().insert(
+                rid.clone(),
+                json!({"id": rid, "org_id": org, "kind": "feeds", "status": "ok", "feeds_polled": 2,
+                       "items_added": 3, "prompts_checked": 0, "created_at": "2026-11-23T09:00:00Z"}),
+            );
+        }
+        core.sync().unwrap();
+        let q = core.press_suggestions().unwrap();
+        assert_eq!(q[0].title_fr, "Préparer Jo");
+        assert_eq!(q[0].payload, r#"{"kind":"interview_prep"}"#);
+        let runs = core.press_desk_runs().unwrap();
+        assert_eq!((runs[0].feeds_polled, runs[0].items_added), (2, 3));
+        // Nothing of either goes back up.
+        core.sync().unwrap();
+        assert_eq!(fake.0.lock().unwrap().tables["press_suggestions"].len(), 1);
+    }
+
+    #[test]
+    fn the_report_counts_one_month_of_stored_rows() {
+        use crate::press_desk::PressKeyword;
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let star = core
+            .press_save_outlet(&PressOutlet {
+                name: "Toronto Star".into(),
+                ..PressOutlet::default()
+            })
+            .unwrap();
+        for (title, tone, at, outlet) in [
+            ("A", "positive", "2026-11-03T12:00:00Z", Some(star.clone())),
+            ("B", "negative", "2026-11-20T12:00:00Z", Some(star.clone())),
+            ("C", "neutral", "2026-11-21T12:00:00Z", None),
+            ("D", "positive", "2026-10-30T12:00:00Z", None),
+        ] {
+            core.press_save_mention(&PressMention {
+                title: title.into(),
+                source: "Blog".into(),
+                sentiment: tone.into(),
+                published_at: Some(at.into()),
+                outlet_id: outlet,
+                ..PressMention::default()
+            })
+            .unwrap();
+        }
+        let kid = core
+            .press_save_keyword(&PressKeyword {
+                keyword: "bakery".into(),
+                ..PressKeyword::default()
+            })
+            .unwrap();
+        core.press_check_keyword(&kid, Some(20)).unwrap();
+        core.press_check_keyword(&kid, Some(9)).unwrap();
+        let r = core.press_report("2026-11", "2026-11-23").unwrap();
+        assert_eq!(
+            (r.coverage, r.positive, r.neutral, r.negative),
+            (3, 1, 1, 1)
+        );
+        assert_eq!(r.top_outlets[0].name, "Toronto Star");
+        assert_eq!(r.top_outlets[0].count, 2);
+        assert_eq!(r.months[..2], ["2026-11".to_owned(), "2026-10".to_owned()]);
+        let oct = core.press_report("2026-10", "2026-11-23").unwrap();
+        assert_eq!(oct.coverage, 1);
+        // The keyword was checked today, in whatever month the test runs.
+        let now = core.press_keywords().unwrap()[0]
+            .checked_at
+            .clone()
+            .unwrap();
+        let r = core.press_report(&now[..7], &now[..10]).unwrap();
+        assert_eq!((r.keywords_checked, r.keywords_up), (1, 1));
+        assert_eq!(
+            refused(core.press_report("November", "2026-11-23")),
+            "bad_date"
+        );
     }
 
     #[test]

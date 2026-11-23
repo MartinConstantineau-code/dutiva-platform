@@ -550,7 +550,12 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract; a refusal arrives as `Rejected`
     /// with the function's code (`forbidden`, `rate_limited`…).
-    #[cfg(any(feature = "practice", feature = "journal", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "practice",
+        feature = "journal",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn call_function(
         &self,
         access_token: &str,
@@ -747,7 +752,11 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "practice", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "practice",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn rpc(
         &self,
         access_token: &str,
@@ -784,7 +793,11 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "mira",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         let _ = (access_token, path);
         Err(crate::CoreError::Offline)
@@ -794,7 +807,11 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "mira",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn upsert_member_row(
         &self,
         access_token: &str,
@@ -822,7 +839,8 @@ pub trait Remote: Send + Sync {
         feature = "mira",
         feature = "guide",
         feature = "journal",
-        feature = "hr_workspace"
+        feature = "hr_workspace",
+        feature = "press_workspace"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);

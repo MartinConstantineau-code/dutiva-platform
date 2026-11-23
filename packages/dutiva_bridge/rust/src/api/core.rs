@@ -3055,6 +3055,167 @@ impl DutivaCore {
         Ok(press_desk_counts_out(self.0.press_desk_counts(&today)?))
     }
 
+    /// The desk's lists (offline).
+    pub fn press_lists(&self) -> Result<Vec<PressList>, Failure> {
+        Ok(self
+            .0
+            .press_lists()?
+            .into_iter()
+            .map(press_list_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_list(&self, list: PressList) -> Result<String, Failure> {
+        Ok(self.0.press_save_list(&press_list_in(list))?)
+    }
+
+    /// The desk's keywords (offline).
+    pub fn press_keywords(&self) -> Result<Vec<PressKeyword>, Failure> {
+        Ok(self
+            .0
+            .press_keywords()?
+            .into_iter()
+            .map(press_keyword_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_keyword(&self, keyword: PressKeyword) -> Result<String, Failure> {
+        Ok(self.0.press_save_keyword(&press_keyword_in(keyword))?)
+    }
+
+    /// The desk's geo prompts (offline).
+    pub fn press_geo_prompts(&self) -> Result<Vec<PressGeoPrompt>, Failure> {
+        Ok(self
+            .0
+            .press_geo_prompts()?
+            .into_iter()
+            .map(press_geo_prompt_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_geo_prompt(&self, geo_prompt: PressGeoPrompt) -> Result<String, Failure> {
+        Ok(self
+            .0
+            .press_save_geo_prompt(&press_geo_prompt_in(geo_prompt))?)
+    }
+
+    /// The desk's feeds (offline).
+    pub fn press_feeds(&self) -> Result<Vec<PressFeed>, Failure> {
+        Ok(self
+            .0
+            .press_feeds()?
+            .into_iter()
+            .map(press_feed_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_feed(&self, feed: PressFeed) -> Result<String, Failure> {
+        Ok(self.0.press_save_feed(&press_feed_in(feed))?)
+    }
+
+    /// The desk's briefs (offline).
+    pub fn press_briefs(&self) -> Result<Vec<PressBrief>, Failure> {
+        Ok(self
+            .0
+            .press_briefs()?
+            .into_iter()
+            .map(press_brief_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_brief(&self, brief: PressBrief) -> Result<String, Failure> {
+        Ok(self.0.press_save_brief(&press_brief_in(brief))?)
+    }
+
+    /// The desk's assets (offline).
+    pub fn press_assets(&self) -> Result<Vec<PressAsset>, Failure> {
+        Ok(self
+            .0
+            .press_assets()?
+            .into_iter()
+            .map(press_asset_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_asset(&self, asset: PressAsset) -> Result<String, Failure> {
+        Ok(self.0.press_save_asset(&press_asset_in(asset))?)
+    }
+
+    /// Who is on a list (offline).
+    pub fn press_list_members(&self, list_id: String) -> Result<Vec<PressListMember>, Failure> {
+        Ok(self
+            .0
+            .press_list_members(&list_id)?
+            .into_iter()
+            .map(press_list_member_out)
+            .collect())
+    }
+
+    /// Puts a contact on a list, once (offline, queued).
+    pub fn press_add_to_list(
+        &self,
+        list_id: String,
+        contact_id: String,
+    ) -> Result<String, Failure> {
+        Ok(self.0.press_add_to_list(&list_id, &contact_id)?)
+    }
+
+    /// Records a human's check of a keyword's rank (none: not in the first hundred).
+    pub fn press_check_keyword(&self, id: String, position: Option<u8>) -> Result<(), Failure> {
+        Ok(self.0.press_check_keyword(&id, position)?)
+    }
+
+    /// Records a person's spot-check of an AI-answer prompt.
+    pub fn press_check_geo_prompt(
+        &self,
+        id: String,
+        result: String,
+        note: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.press_check_geo_prompt(&id, &result, &note)?)
+    }
+
+    /// Shows a press-kit asset in the public newsroom, or takes it out: the human act.
+    pub fn press_set_asset_visible(&self, id: String, visible: bool) -> Result<(), Failure> {
+        Ok(self.0.press_set_asset_visible(&id, visible)?)
+    }
+
+    /// Deletes a record (offline, queued); what went out is kept.
+    pub fn press_delete_record(&self, kind: String, id: String) -> Result<(), Failure> {
+        Ok(self.0.press_delete_record(&kind, &id)?)
+    }
+
+    /// The review queue's pending proposals, as last synced (offline).
+    pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>, Failure> {
+        Ok(self
+            .0
+            .press_suggestions()?
+            .into_iter()
+            .map(press_suggestion_out)
+            .collect())
+    }
+
+    /// The sweep's latest runs, as last synced (offline).
+    pub fn press_desk_runs(&self) -> Result<Vec<PressDeskRun>, Failure> {
+        Ok(self
+            .0
+            .press_desk_runs()?
+            .into_iter()
+            .map(press_desk_run_out)
+            .collect())
+    }
+
+    /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
+    pub fn press_report(&self, month: String, today: String) -> Result<PressReport, Failure> {
+        Ok(press_report_out(self.0.press_report(&month, &today)?))
+    }
+
     /// HR's door (online): claims any waiting invitation, then reads the
     /// member's organizations. Run after sign-in.
     pub fn hr_door(&self) -> Result<HrDoor, Failure> {
@@ -10146,6 +10307,8 @@ pub struct PressDeskCounts {
     pub coverage_last_30_days: u32,
     /// Pitches sent and waiting on an outcome.
     pub pitches_waiting: u32,
+    /// AI-answer prompts whose last check found the organization cited.
+    pub prompts_cited: u32,
 }
 
 /// A campaign.
@@ -10613,5 +10776,468 @@ fn press_desk_counts_out(x: dutiva_core::press::PressDeskCounts) -> PressDeskCou
         scheduled_this_week: x.scheduled_this_week,
         coverage_last_30_days: x.coverage_last_30_days,
         pitches_waiting: x.pitches_waiting,
+        prompts_cited: x.prompts_cited,
+    }
+}
+
+// ----------------------------------- the rest of the desk (press_desk.rs)
+
+/// A proposal waiting in the review queue.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressSuggestion {
+    /// Its id.
+    pub id: String,
+    /// What it would make.
+    pub kind: String,
+    /// What it says, in English.
+    pub title_en: String,
+    /// What it says, in French.
+    pub title_fr: String,
+    /// What accepting it would write, as JSON text.
+    pub payload: String,
+    /// `model`, `cron` or `rule`.
+    pub source: String,
+    /// When.
+    pub created_at: Option<String>,
+}
+
+fn press_suggestion_out(x: dutiva_core::press_desk::PressSuggestion) -> PressSuggestion {
+    PressSuggestion {
+        id: x.id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        payload: x.payload,
+        source: x.source,
+        created_at: x.created_at,
+    }
+}
+
+/// One run of the sweep.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressDeskRun {
+    /// `feeds`, `prompts`, `daily`, `manual`.
+    pub kind: String,
+    /// `ok`, `partial`, `failed`.
+    pub status: String,
+    /// Feeds read.
+    pub feeds_polled: i64,
+    /// Coverage added.
+    pub items_added: i64,
+    /// Prompts checked.
+    pub prompts_checked: i64,
+    /// When.
+    pub created_at: String,
+}
+
+fn press_desk_run_out(x: dutiva_core::press_desk::PressDeskRun) -> PressDeskRun {
+    PressDeskRun {
+        kind: x.kind,
+        status: x.status,
+        feeds_polled: x.feeds_polled,
+        items_added: x.items_added,
+        prompts_checked: x.prompts_checked,
+        created_at: x.created_at,
+    }
+}
+
+/// One outlet's share of a month's coverage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressReportOutlet {
+    /// As shown.
+    pub name: String,
+    /// Items.
+    pub count: u32,
+}
+
+fn press_report_outlet_out(x: dutiva_core::press_desk::PressReportOutlet) -> PressReportOutlet {
+    PressReportOutlet {
+        name: x.name,
+        count: x.count,
+    }
+}
+
+/// A month's report, from stored rows only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressReport {
+    /// The month, `YYYY-MM`.
+    pub month: String,
+    /// Months with any desk data, and the current one, newest first.
+    pub months: Vec<String>,
+    /// Coverage in the month.
+    pub coverage: u32,
+    /// Positive.
+    pub positive: u32,
+    /// Neutral.
+    pub neutral: u32,
+    /// Negative.
+    pub negative: u32,
+    /// Up to three outlets with the most coverage.
+    pub top_outlets: Vec<PressReportOutlet>,
+    /// Content marked published in the month.
+    pub content_published: u32,
+    /// Campaigns now draft.
+    pub campaigns_draft: u32,
+    /// Active.
+    pub campaigns_active: u32,
+    /// Paused.
+    pub campaigns_paused: u32,
+    /// Done.
+    pub campaigns_done: u32,
+    /// Keywords checked in the month.
+    pub keywords_checked: u32,
+    /// Ranking better.
+    pub keywords_up: u32,
+    /// Worse.
+    pub keywords_down: u32,
+    /// The same, or first checked.
+    pub keywords_flat: u32,
+    /// AI-answer prompts checked in the month.
+    pub prompts_checked: u32,
+    /// Cited.
+    pub prompts_cited: u32,
+    /// Mentioned.
+    pub prompts_mentioned: u32,
+    /// Absent.
+    pub prompts_absent: u32,
+    /// Checked by the sweep.
+    pub prompts_auto: u32,
+    /// Checked by a person.
+    pub prompts_manual: u32,
+}
+
+fn press_report_out(x: dutiva_core::press_desk::PressReport) -> PressReport {
+    PressReport {
+        month: x.month,
+        months: x.months,
+        coverage: x.coverage,
+        positive: x.positive,
+        neutral: x.neutral,
+        negative: x.negative,
+        top_outlets: x
+            .top_outlets
+            .into_iter()
+            .map(press_report_outlet_out)
+            .collect(),
+        content_published: x.content_published,
+        campaigns_draft: x.campaigns_draft,
+        campaigns_active: x.campaigns_active,
+        campaigns_paused: x.campaigns_paused,
+        campaigns_done: x.campaigns_done,
+        keywords_checked: x.keywords_checked,
+        keywords_up: x.keywords_up,
+        keywords_down: x.keywords_down,
+        keywords_flat: x.keywords_flat,
+        prompts_checked: x.prompts_checked,
+        prompts_cited: x.prompts_cited,
+        prompts_mentioned: x.prompts_mentioned,
+        prompts_absent: x.prompts_absent,
+        prompts_auto: x.prompts_auto,
+        prompts_manual: x.prompts_manual,
+    }
+}
+
+/// A media list: a named segment of contacts.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressList {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// What it is for.
+    pub note: String,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_list_out(x: dutiva_core::press_desk::PressList) -> PressList {
+    PressList {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        name: x.name,
+        note: x.note,
+        created_at: x.created_at,
+    }
+}
+
+fn press_list_in(x: PressList) -> dutiva_core::press_desk::PressList {
+    dutiva_core::press_desk::PressList {
+        id: x.id,
+        name: x.name,
+        note: x.note,
+        created_at: x.created_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A contact on a list.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressListMember {
+    /// Its id.
+    pub id: String,
+    /// The list.
+    pub list_id: String,
+    /// The contact.
+    pub contact_id: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_list_member_out(x: dutiva_core::press_desk::PressListMember) -> PressListMember {
+    PressListMember {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        list_id: x.list_id,
+        contact_id: x.contact_id,
+    }
+}
+
+/// A tracked search keyword.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressKeyword {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The words searched.
+    pub keyword: String,
+    /// The page meant to rank, if any.
+    pub target_url: String,
+    /// Its rank at the last check (1 to 100).
+    pub position: Option<u8>,
+    /// Its rank at the check before.
+    pub previous_position: Option<u8>,
+    /// When a human last checked it.
+    pub checked_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_keyword_out(x: dutiva_core::press_desk::PressKeyword) -> PressKeyword {
+    PressKeyword {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        keyword: x.keyword,
+        target_url: x.target_url,
+        position: x.position,
+        previous_position: x.previous_position,
+        checked_at: x.checked_at,
+    }
+}
+
+fn press_keyword_in(x: PressKeyword) -> dutiva_core::press_desk::PressKeyword {
+    dutiva_core::press_desk::PressKeyword {
+        id: x.id,
+        keyword: x.keyword,
+        target_url: x.target_url,
+        position: x.position,
+        previous_position: x.previous_position,
+        checked_at: x.checked_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A prompt tracked in AI answers.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressGeoPrompt {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// What a person would ask.
+    pub prompt: String,
+    /// `chatgpt`, `perplexity`, `gemini`, `copilot`, `other`.
+    pub engine: String,
+    /// `unchecked`, `cited`, `mentioned`, `absent`.
+    pub result: String,
+    /// The note on the last check.
+    pub note: String,
+    /// `manual` or `auto`.
+    pub note_source: String,
+    /// When it was last checked.
+    pub checked_at: Option<String>,
+    /// `manual` or `auto`.
+    pub checked_via: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_geo_prompt_out(x: dutiva_core::press_desk::PressGeoPrompt) -> PressGeoPrompt {
+    PressGeoPrompt {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        prompt: x.prompt,
+        engine: x.engine,
+        result: x.result,
+        note: x.note,
+        note_source: x.note_source,
+        checked_at: x.checked_at,
+        checked_via: x.checked_via,
+    }
+}
+
+fn press_geo_prompt_in(x: PressGeoPrompt) -> dutiva_core::press_desk::PressGeoPrompt {
+    dutiva_core::press_desk::PressGeoPrompt {
+        id: x.id,
+        prompt: x.prompt,
+        engine: x.engine,
+        result: x.result,
+        note: x.note,
+        note_source: x.note_source,
+        checked_at: x.checked_at,
+        checked_via: x.checked_via,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A news feed the sweep reads.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressFeed {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its public address.
+    pub url: String,
+    /// What to call it.
+    pub label: String,
+    /// When the sweep last read it.
+    pub last_synced_at: Option<String>,
+    /// How many items it had then.
+    pub last_item_count: Option<i64>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_feed_out(x: dutiva_core::press_desk::PressFeed) -> PressFeed {
+    PressFeed {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        url: x.url,
+        label: x.label,
+        last_synced_at: x.last_synced_at,
+        last_item_count: x.last_item_count,
+    }
+}
+
+fn press_feed_in(x: PressFeed) -> dutiva_core::press_desk::PressFeed {
+    dutiva_core::press_desk::PressFeed {
+        id: x.id,
+        url: x.url,
+        label: x.label,
+        last_synced_at: x.last_synced_at,
+        last_item_count: x.last_item_count,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A brief: interview prep, crisis language or a coverage summary.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressBrief {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `interview_prep`, `crisis`, `coverage_summary`.
+    pub kind: String,
+    /// Title in English.
+    pub title_en: String,
+    /// Title in French.
+    pub title_fr: String,
+    /// Text in English.
+    pub body_en: String,
+    /// Text in French.
+    pub body_fr: String,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_brief_out(x: dutiva_core::press_desk::PressBrief) -> PressBrief {
+    PressBrief {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        created_at: x.created_at,
+    }
+}
+
+fn press_brief_in(x: PressBrief) -> dutiva_core::press_desk::PressBrief {
+    dutiva_core::press_desk::PressBrief {
+        id: x.id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        created_at: x.created_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A press-kit asset.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressAsset {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `logo`, `boilerplate`, `photo`, `fact_sheet`, `other`.
+    pub kind: String,
+    /// Its title.
+    pub title: String,
+    /// Its text in English.
+    pub body_en: String,
+    /// Its text in French.
+    pub body_fr: String,
+    /// Where its file is kept.
+    pub storage_key: Option<String>,
+    /// Shown in the public newsroom.
+    pub newsroom_visible: bool,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_asset_out(x: dutiva_core::press_desk::PressAsset) -> PressAsset {
+    PressAsset {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        storage_key: x.storage_key,
+        newsroom_visible: x.newsroom_visible,
+    }
+}
+
+fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
+    dutiva_core::press_desk::PressAsset {
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        storage_key: x.storage_key,
+        newsroom_visible: x.newsroom_visible,
+        sync: dutiva_core::press::PressSyncState::default(),
     }
 }

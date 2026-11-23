@@ -119,6 +119,8 @@ pub mod portfolio;
 pub mod practice;
 #[cfg(feature = "press_workspace")]
 pub mod press;
+#[cfg(feature = "press_workspace")]
+pub mod press_desk;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "lipsync")]

@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_door_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -1209,6 +1209,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The organization the member works in.
   Future<PressMembership?> pressActiveMembership();
 
+  /// Puts a contact on a list, once (offline, queued).
+  Future<String> pressAddToList({required String listId, required String contactId});
+
+  /// The desk's assets (offline).
+  Future<List<PressAsset>> pressAssets();
+
+  /// The desk's briefs (offline).
+  Future<List<PressBrief>> pressBriefs();
+
   /// The editorial calendar between two days (offline).
   Future<List<PressCalendarItem>> pressCalendar({
     required String from,
@@ -1219,6 +1228,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The desk's campaigns (offline).
   Future<List<PressCampaign>> pressCampaigns();
 
+  /// Records a person's spot-check of an AI-answer prompt.
+  Future<void> pressCheckGeoPrompt({
+    required String id,
+    required String result,
+    required String note,
+  });
+
+  /// Records a human's check of a keyword's rank (none: not in the first hundred).
+  Future<void> pressCheckKeyword({required String id, int? position});
+
   /// The desk's contacts (offline).
   Future<List<PressContact>> pressContacts();
 
@@ -1228,15 +1247,36 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Creates the member's organization's desk (self-serve); they own it.
   Future<PressDoor> pressCreateOrganization({required String name});
 
+  /// Deletes a record (offline, queued); what went out is kept.
+  Future<void> pressDeleteRecord({required String kind, required String id});
+
   /// The Desk's counts as of `today` (offline).
   Future<PressDeskCounts> pressDeskCounts({required String today});
+
+  /// The sweep's latest runs, as last synced (offline).
+  Future<List<PressDeskRun>> pressDeskRuns();
 
   /// Press's door (online): claims any waiting invitation, then reads the
   /// member's organizations. Run after sign-in.
   Future<PressDoor> pressDoor();
 
+  /// The desk's feeds (offline).
+  Future<List<PressFeed>> pressFeeds();
+
+  /// The desk's geo prompts (offline).
+  Future<List<PressGeoPrompt>> pressGeoPrompts();
+
+  /// The desk's keywords (offline).
+  Future<List<PressKeyword>> pressKeywords();
+
   /// Leaves the active organization (online); `last_owner` for its only owner.
   Future<PressDoor> pressLeaveOrganization();
+
+  /// Who is on a list (offline).
+  Future<List<PressListMember>> pressListMembers({required String listId});
+
+  /// The desk's lists (offline).
+  Future<List<PressList>> pressLists();
 
   /// Marks a pitch sent, as the human says it was.
   Future<void> pressMarkPitchSent({required String id, String? at});
@@ -1269,6 +1309,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The desk's releases (offline).
   Future<List<PressRelease>> pressReleases();
 
+  /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
+  Future<PressReport> pressReport({required String month, required String today});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveAsset({required PressAsset asset});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveBrief({required PressBrief brief});
+
   /// Saves one (offline, queued); its id.
   Future<String> pressSaveCampaign({required PressCampaign campaign});
 
@@ -1277,6 +1326,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Saves one (offline, queued); its id.
   Future<String> pressSaveContent({required PressContent content});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveFeed({required PressFeed feed});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveGeoPrompt({required PressGeoPrompt geoPrompt});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveKeyword({required PressKeyword keyword});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveList({required PressList list});
 
   /// Saves one (offline, queued); its id.
   Future<String> pressSaveMention({required PressMention mention});
@@ -1289,6 +1350,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Saves one (offline, queued); its id.
   Future<String> pressSaveRelease({required PressRelease release});
+
+  /// Shows a press-kit asset in the public newsroom, or takes it out: the human act.
+  Future<void> pressSetAssetVisible({required String id, required bool visible});
+
+  /// The review queue's pending proposals, as last synced (offline).
+  Future<List<PressSuggestion>> pressSuggestions();
 
   /// Takes a release back out of the newsroom.
   Future<void> pressUnpublishRelease({required String id});
@@ -10495,6 +10562,148 @@ class PostOutcome {
           crisis == other.crisis;
 }
 
+/// A press-kit asset.
+class PressAsset {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `logo`, `boilerplate`, `photo`, `fact_sheet`, `other`.
+  final String kind;
+
+  /// Its title.
+  final String title;
+
+  /// Its text in English.
+  final String bodyEn;
+
+  /// Its text in French.
+  final String bodyFr;
+
+  /// Where its file is kept.
+  final String? storageKey;
+
+  /// Shown in the public newsroom.
+  final bool newsroomVisible;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressAsset({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.storageKey,
+    required this.newsroomVisible,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressAsset> default_() => RustLib.instance.api.crateApiCorePressAssetDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      storageKey.hashCode ^
+      newsroomVisible.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressAsset &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          storageKey == other.storageKey &&
+          newsroomVisible == other.newsroomVisible &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A brief: interview prep, crisis language or a coverage summary.
+class PressBrief {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `interview_prep`, `crisis`, `coverage_summary`.
+  final String kind;
+
+  /// Title in English.
+  final String titleEn;
+
+  /// Title in French.
+  final String titleFr;
+
+  /// Text in English.
+  final String bodyEn;
+
+  /// Text in French.
+  final String bodyFr;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressBrief({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressBrief> default_() => RustLib.instance.api.crateApiCorePressBriefDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressBrief &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
 /// One dated item on the editorial calendar.
 class PressCalendarItem {
   /// `campaign`, `content`, `release`, `pitch`.
@@ -10805,11 +11014,15 @@ class PressDeskCounts {
   /// Pitches sent and waiting on an outcome.
   final int pitchesWaiting;
 
+  /// AI-answer prompts whose last check found the organization cited.
+  final int promptsCited;
+
   const PressDeskCounts({
     required this.activeCampaigns,
     required this.scheduledThisWeek,
     required this.coverageLast30Days,
     required this.pitchesWaiting,
+    required this.promptsCited,
   });
 
   @override
@@ -10817,7 +11030,8 @@ class PressDeskCounts {
       activeCampaigns.hashCode ^
       scheduledThisWeek.hashCode ^
       coverageLast30Days.hashCode ^
-      pitchesWaiting.hashCode;
+      pitchesWaiting.hashCode ^
+      promptsCited.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -10827,7 +11041,59 @@ class PressDeskCounts {
           activeCampaigns == other.activeCampaigns &&
           scheduledThisWeek == other.scheduledThisWeek &&
           coverageLast30Days == other.coverageLast30Days &&
-          pitchesWaiting == other.pitchesWaiting;
+          pitchesWaiting == other.pitchesWaiting &&
+          promptsCited == other.promptsCited;
+}
+
+/// One run of the sweep.
+class PressDeskRun {
+  /// `feeds`, `prompts`, `daily`, `manual`.
+  final String kind;
+
+  /// `ok`, `partial`, `failed`.
+  final String status;
+
+  /// Feeds read.
+  final PlatformInt64 feedsPolled;
+
+  /// Coverage added.
+  final PlatformInt64 itemsAdded;
+
+  /// Prompts checked.
+  final PlatformInt64 promptsChecked;
+
+  /// When.
+  final String createdAt;
+
+  const PressDeskRun({
+    required this.kind,
+    required this.status,
+    required this.feedsPolled,
+    required this.itemsAdded,
+    required this.promptsChecked,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      status.hashCode ^
+      feedsPolled.hashCode ^
+      itemsAdded.hashCode ^
+      promptsChecked.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDeskRun &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          status == other.status &&
+          feedsPolled == other.feedsPolled &&
+          itemsAdded == other.itemsAdded &&
+          promptsChecked == other.promptsChecked &&
+          createdAt == other.createdAt;
 }
 
 /// Where the door leaves the member.
@@ -10850,6 +11116,309 @@ class PressDoor {
           runtimeType == other.runtimeType &&
           needsOrganization == other.needsOrganization &&
           memberships == other.memberships;
+}
+
+/// A news feed the sweep reads.
+class PressFeed {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its public address.
+  final String url;
+
+  /// What to call it.
+  final String label;
+
+  /// When the sweep last read it.
+  final String? lastSyncedAt;
+
+  /// How many items it had then.
+  final PlatformInt64? lastItemCount;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressFeed({
+    required this.id,
+    required this.url,
+    required this.label,
+    this.lastSyncedAt,
+    this.lastItemCount,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressFeed> default_() => RustLib.instance.api.crateApiCorePressFeedDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      url.hashCode ^
+      label.hashCode ^
+      lastSyncedAt.hashCode ^
+      lastItemCount.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressFeed &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          url == other.url &&
+          label == other.label &&
+          lastSyncedAt == other.lastSyncedAt &&
+          lastItemCount == other.lastItemCount &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A prompt tracked in AI answers.
+class PressGeoPrompt {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// What a person would ask.
+  final String prompt;
+
+  /// `chatgpt`, `perplexity`, `gemini`, `copilot`, `other`.
+  final String engine;
+
+  /// `unchecked`, `cited`, `mentioned`, `absent`.
+  final String result;
+
+  /// The note on the last check.
+  final String note;
+
+  /// `manual` or `auto`.
+  final String noteSource;
+
+  /// When it was last checked.
+  final String? checkedAt;
+
+  /// `manual` or `auto`.
+  final String checkedVia;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressGeoPrompt({
+    required this.id,
+    required this.prompt,
+    required this.engine,
+    required this.result,
+    required this.note,
+    required this.noteSource,
+    this.checkedAt,
+    required this.checkedVia,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressGeoPrompt> default_() =>
+      RustLib.instance.api.crateApiCorePressGeoPromptDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      prompt.hashCode ^
+      engine.hashCode ^
+      result.hashCode ^
+      note.hashCode ^
+      noteSource.hashCode ^
+      checkedAt.hashCode ^
+      checkedVia.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressGeoPrompt &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          prompt == other.prompt &&
+          engine == other.engine &&
+          result == other.result &&
+          note == other.note &&
+          noteSource == other.noteSource &&
+          checkedAt == other.checkedAt &&
+          checkedVia == other.checkedVia &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A tracked search keyword.
+class PressKeyword {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The words searched.
+  final String keyword;
+
+  /// The page meant to rank, if any.
+  final String targetUrl;
+
+  /// Its rank at the last check (1 to 100).
+  final int? position;
+
+  /// Its rank at the check before.
+  final int? previousPosition;
+
+  /// When a human last checked it.
+  final String? checkedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressKeyword({
+    required this.id,
+    required this.keyword,
+    required this.targetUrl,
+    this.position,
+    this.previousPosition,
+    this.checkedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressKeyword> default_() => RustLib.instance.api.crateApiCorePressKeywordDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      keyword.hashCode ^
+      targetUrl.hashCode ^
+      position.hashCode ^
+      previousPosition.hashCode ^
+      checkedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressKeyword &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          keyword == other.keyword &&
+          targetUrl == other.targetUrl &&
+          position == other.position &&
+          previousPosition == other.previousPosition &&
+          checkedAt == other.checkedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A media list: a named segment of contacts.
+class PressList {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// What it is for.
+  final String note;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressList({
+    required this.id,
+    required this.name,
+    required this.note,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressList> default_() => RustLib.instance.api.crateApiCorePressListDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressList &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          note == other.note &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A contact on a list.
+class PressListMember {
+  /// Its id.
+  final String id;
+
+  /// The list.
+  final String listId;
+
+  /// The contact.
+  final String contactId;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressListMember({
+    required this.id,
+    required this.listId,
+    required this.contactId,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressListMember> default_() =>
+      RustLib.instance.api.crateApiCorePressListMemberDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      listId.hashCode ^
+      contactId.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressListMember &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          listId == other.listId &&
+          contactId == other.contactId &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// One of the member's organizations.
@@ -11247,6 +11816,232 @@ class PressRelease {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// A month's report, from stored rows only.
+class PressReport {
+  /// The month, `YYYY-MM`.
+  final String month;
+
+  /// Months with any desk data, and the current one, newest first.
+  final List<String> months;
+
+  /// Coverage in the month.
+  final int coverage;
+
+  /// Positive.
+  final int positive;
+
+  /// Neutral.
+  final int neutral;
+
+  /// Negative.
+  final int negative;
+
+  /// Up to three outlets with the most coverage.
+  final List<PressReportOutlet> topOutlets;
+
+  /// Content marked published in the month.
+  final int contentPublished;
+
+  /// Campaigns now draft.
+  final int campaignsDraft;
+
+  /// Active.
+  final int campaignsActive;
+
+  /// Paused.
+  final int campaignsPaused;
+
+  /// Done.
+  final int campaignsDone;
+
+  /// Keywords checked in the month.
+  final int keywordsChecked;
+
+  /// Ranking better.
+  final int keywordsUp;
+
+  /// Worse.
+  final int keywordsDown;
+
+  /// The same, or first checked.
+  final int keywordsFlat;
+
+  /// AI-answer prompts checked in the month.
+  final int promptsChecked;
+
+  /// Cited.
+  final int promptsCited;
+
+  /// Mentioned.
+  final int promptsMentioned;
+
+  /// Absent.
+  final int promptsAbsent;
+
+  /// Checked by the sweep.
+  final int promptsAuto;
+
+  /// Checked by a person.
+  final int promptsManual;
+
+  const PressReport({
+    required this.month,
+    required this.months,
+    required this.coverage,
+    required this.positive,
+    required this.neutral,
+    required this.negative,
+    required this.topOutlets,
+    required this.contentPublished,
+    required this.campaignsDraft,
+    required this.campaignsActive,
+    required this.campaignsPaused,
+    required this.campaignsDone,
+    required this.keywordsChecked,
+    required this.keywordsUp,
+    required this.keywordsDown,
+    required this.keywordsFlat,
+    required this.promptsChecked,
+    required this.promptsCited,
+    required this.promptsMentioned,
+    required this.promptsAbsent,
+    required this.promptsAuto,
+    required this.promptsManual,
+  });
+
+  @override
+  int get hashCode =>
+      month.hashCode ^
+      months.hashCode ^
+      coverage.hashCode ^
+      positive.hashCode ^
+      neutral.hashCode ^
+      negative.hashCode ^
+      topOutlets.hashCode ^
+      contentPublished.hashCode ^
+      campaignsDraft.hashCode ^
+      campaignsActive.hashCode ^
+      campaignsPaused.hashCode ^
+      campaignsDone.hashCode ^
+      keywordsChecked.hashCode ^
+      keywordsUp.hashCode ^
+      keywordsDown.hashCode ^
+      keywordsFlat.hashCode ^
+      promptsChecked.hashCode ^
+      promptsCited.hashCode ^
+      promptsMentioned.hashCode ^
+      promptsAbsent.hashCode ^
+      promptsAuto.hashCode ^
+      promptsManual.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressReport &&
+          runtimeType == other.runtimeType &&
+          month == other.month &&
+          months == other.months &&
+          coverage == other.coverage &&
+          positive == other.positive &&
+          neutral == other.neutral &&
+          negative == other.negative &&
+          topOutlets == other.topOutlets &&
+          contentPublished == other.contentPublished &&
+          campaignsDraft == other.campaignsDraft &&
+          campaignsActive == other.campaignsActive &&
+          campaignsPaused == other.campaignsPaused &&
+          campaignsDone == other.campaignsDone &&
+          keywordsChecked == other.keywordsChecked &&
+          keywordsUp == other.keywordsUp &&
+          keywordsDown == other.keywordsDown &&
+          keywordsFlat == other.keywordsFlat &&
+          promptsChecked == other.promptsChecked &&
+          promptsCited == other.promptsCited &&
+          promptsMentioned == other.promptsMentioned &&
+          promptsAbsent == other.promptsAbsent &&
+          promptsAuto == other.promptsAuto &&
+          promptsManual == other.promptsManual;
+}
+
+/// One outlet's share of a month's coverage.
+class PressReportOutlet {
+  /// As shown.
+  final String name;
+
+  /// Items.
+  final int count;
+
+  const PressReportOutlet({required this.name, required this.count});
+
+  @override
+  int get hashCode => name.hashCode ^ count.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressReportOutlet &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          count == other.count;
+}
+
+/// A proposal waiting in the review queue.
+class PressSuggestion {
+  /// Its id.
+  final String id;
+
+  /// What it would make.
+  final String kind;
+
+  /// What it says, in English.
+  final String titleEn;
+
+  /// What it says, in French.
+  final String titleFr;
+
+  /// What accepting it would write, as JSON text.
+  final String payload;
+
+  /// `model`, `cron` or `rule`.
+  final String source;
+
+  /// When.
+  final String? createdAt;
+
+  const PressSuggestion({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.payload,
+    required this.source,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      payload.hashCode ^
+      source.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressSuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          payload == other.payload &&
+          source == other.source &&
+          createdAt == other.createdAt;
 }
 
 /// What the provider notes hold: the member's words and counts.

@@ -147,7 +147,8 @@ impl Supabase {
         feature = "guide",
         feature = "practice",
         feature = "community",
-        feature = "checkups"
+        feature = "checkups",
+        feature = "press_workspace"
     ))]
     fn write(
         &self,
@@ -181,7 +182,8 @@ impl Supabase {
         feature = "community",
         feature = "mira",
         feature = "habits",
-        feature = "news"
+        feature = "news",
+        feature = "press_workspace"
     ))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let resp = self
@@ -297,12 +299,20 @@ impl Remote for Supabase {
         write_status_any(status, &body)
     }
 
-    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "mira",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         self.delete_where(access_token, path)
     }
 
-    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "mira",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn upsert_member_row(
         &self,
         access_token: &str,
@@ -1250,7 +1260,12 @@ impl Remote for Supabase {
         Err(CoreError::Server("bad_response".into()))
     }
 
-    #[cfg(any(feature = "practice", feature = "journal", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "practice",
+        feature = "journal",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn call_function(&self, access_token: &str, name: &str, body: &Value) -> Result<Value> {
         let (status, answer) = self.write(
             false,
@@ -1635,7 +1650,11 @@ impl Remote for Supabase {
         Ok(rows.into_iter().next())
     }
 
-    #[cfg(any(feature = "practice", feature = "hr_workspace"))]
+    #[cfg(any(
+        feature = "practice",
+        feature = "hr_workspace",
+        feature = "press_workspace"
+    ))]
     fn rpc(&self, access_token: &str, name: &str, args: &Value) -> Result<Value> {
         let (status, body) = self.write(
             false,
@@ -1659,7 +1678,8 @@ impl Remote for Supabase {
         feature = "community",
         feature = "mira",
         feature = "guide",
-        feature = "hr_workspace"
+        feature = "hr_workspace",
+        feature = "press_workspace"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
@@ -2125,7 +2145,8 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "community",
     feature = "mira",
     feature = "checkups",
-    feature = "hr_workspace"
+    feature = "hr_workspace",
+    feature = "press_workspace"
 ))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {
