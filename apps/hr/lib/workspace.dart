@@ -293,6 +293,7 @@ Msg ruleMessage(Failure f) {
     'ends_before_start' => HrAccess.ruleEndsBeforeStart,
     'not_allowed' => HrAccess.ruleNotAllowed,
     'too_long' => HrAccess.ruleTooLong,
+    'bad_manager' => HrAccess.ruleBadManager,
     _ => HrAccess.ruleGeneric,
   };
 }

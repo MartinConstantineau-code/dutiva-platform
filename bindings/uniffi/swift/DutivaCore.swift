@@ -1403,6 +1403,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrLawUpdates(lang: String) throws  -> [HrLawUpdate]
     
     /**
+     * Who may manage a person (empty id for someone new), by name.
+     */
+    func hrManagerChoices(personId: String) throws  -> [HrPerson]
+    
+    /**
      * Marks one notification read (online), or every one with none.
      */
     func hrMarkNotificationsRead(id: String?) throws 
@@ -4525,6 +4530,19 @@ open func hrLawUpdates(lang: String)throws  -> [HrLawUpdate]  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Who may manage a person (empty id for someone new), by name.
+     */
+open func hrManagerChoices(personId: String)throws  -> [HrPerson]  {
+    return try  FfiConverterSequenceTypeHrPerson.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(personId),uniffiCallStatus
     )
 })
 }
@@ -33869,6 +33887,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices() != 1545) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() != 58673) {

@@ -2452,6 +2452,16 @@ impl DutivaCore {
         Ok(self.0.hr_people()?.into_iter().map(hr_person_out).collect())
     }
 
+    /// Who may manage a person (empty id for someone new), by name.
+    pub fn hr_manager_choices(&self, person_id: String) -> Result<Vec<HrPerson>> {
+        Ok(self
+            .0
+            .hr_manager_choices(&person_id)?
+            .into_iter()
+            .map(hr_person_out)
+            .collect())
+    }
+
     /// Adds (empty id) or changes a person; returns the id.
     pub fn hr_save_person(&self, person: HrPerson) -> Result<String> {
         Ok(self.0.hr_save_person(hr_person_in(person))?)

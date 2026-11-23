@@ -181,6 +181,27 @@ class FakeCore implements CorePort {
   Future<List<HrPerson>> people() async =>
       _people.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
+  // As the core's: anyone else still employed, never someone who reports
+  // to them, the current manager kept.
+  @override
+  Future<List<HrPerson>> managerChoices(String personId) async {
+    bool reports(String who) {
+      String? at = who;
+      for (var i = 0; i <= _people.length; i++) {
+        at = _people[at]?.managerId;
+        if (at == null) return false;
+        if (at == personId) return true;
+      }
+      return false;
+    }
+
+    final current = _people[personId]?.managerId;
+    return [
+      for (final p in await people())
+        if (p.id != personId && (p.status != 'terminated' || p.id == current) && !reports(p.id)) p,
+    ];
+  }
+
   @override
   Future<String> savePerson(HrPerson person) async {
     _writer();
@@ -188,6 +209,11 @@ class FakeCore implements CorePort {
       throw const Failure(kind: FailureKind.invalidHr, code: 'blank_name');
     }
     final id = person.id.isEmpty ? _id() : person.id;
+    if (person.managerId case final boss?) {
+      if (!(await managerChoices(id)).any((m) => m.id == boss)) {
+        throw const Failure(kind: FailureKind.invalidHr, code: 'bad_manager');
+      }
+    }
     asked.add('save person ${person.name.trim()}');
     _people[id] = HrPerson(
       id: id,

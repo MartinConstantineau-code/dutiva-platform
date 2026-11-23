@@ -383,6 +383,51 @@ void main() {
       expect(find.text(HrAccess.pending.en), findsNothing);
     });
 
+    testWidgets('a manager is picked from the team, never someone who reports to them', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      HrPerson someone(String name, {String? manager}) => HrPerson(
+        id: '',
+        name: name,
+        jurisdiction: 'Ontario',
+        status: 'active',
+        managerId: manager,
+        pendingSync: false,
+      );
+      final ada = await core.savePerson(someone('Ada Lovelace'));
+      await core.savePerson(someone('Grace Hopper', manager: ada));
+      await core.savePerson(someone('Alan Turing'));
+      await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
+      await openTab(tester, HrCommon.people, french: true);
+      await tester.tap(find.text('Grace Hopper'));
+      await tester.pumpAndSettle();
+      await reach(tester, find.byKey(const ValueKey('person-manager')));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('person-manager')),
+          matching: find.text('Ada Lovelace'),
+        ),
+        findsOneWidget,
+      );
+      // Back to the list (the form's own back, whichever the platform draws).
+      tester.state<NavigatorState>(find.byType(Navigator).last).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ada Lovelace'));
+      await tester.pumpAndSettle();
+      await reach(tester, find.byKey(const ValueKey('person-manager')));
+      await tester.tap(find.byKey(const ValueKey('person-manager')));
+      await tester.pumpAndSettle();
+      expect(find.text(HrRecords.managerUnset.fr), findsWidgets);
+      // Grace reports to Ada: never offered.
+      expect(find.text('Grace Hopper'), findsNothing);
+      await tester.tap(find.text('Alan Turing').last);
+      await tester.pumpAndSettle();
+      await press(tester, 'save-person');
+      final saved = (await core.people()).firstWhere((p) => p.id == ada);
+      expect((await core.people()).firstWhere((p) => p.id == saved.managerId).name, 'Alan Turing');
+    });
+
     testWidgets('a case about a person, with a note, in French on a laptop', (tester) async {
       final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
       await core.savePerson(

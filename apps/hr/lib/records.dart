@@ -281,7 +281,33 @@ class _PersonFormState extends State<PersonForm> {
   late String? _start = widget.person?.startDate;
   late String? _probation = widget.person?.probationEndDate;
   late String? _end = widget.person?.terminationDate;
+  late String? _manager = widget.person?.managerId;
+  // Who may manage this person, from the core; null until read.
+  List<HrPerson>? _managers;
   Msg? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.workspace.core
+        .managerChoices(widget.person?.id ?? '')
+        .then((m) {
+          if (mounted) setState(() => _managers = m);
+        })
+        .catchError((Object _) {
+          if (mounted) setState(() => _managers = const []);
+        });
+  }
+
+  /// The manager's name: a choice, or anyone on the team (one no longer
+  /// offered, kept as it is).
+  Msg _managerName(String? id) {
+    if (id == null) return HrRecords.managerUnset;
+    final all = [...?_managers, ...widget.workspace.people];
+    final name = all.where((p) => p.id == id).firstOrNull?.name ?? '—';
+    return Msg(name, name);
+  }
+
   bool _busy = false;
 
   @override
@@ -315,7 +341,7 @@ class _PersonFormState extends State<PersonForm> {
           probationEndDate: _probation,
           terminationDate: _end,
           status: _status,
-          managerId: p?.managerId,
+          managerId: _manager,
           createdAt: p?.createdAt,
           pendingSync: false,
         ),
@@ -411,6 +437,21 @@ class _PersonFormState extends State<PersonForm> {
                   onChanged: (v) => setState(() => _end = v),
                   enabled: writes,
                 ),
+                const SizedBox(height: Space.md),
+                if (_managers case final managers?)
+                  ChoiceField(
+                    key: const ValueKey('person-manager'),
+                    label: HrRecords.manager,
+                    value: _manager,
+                    options: [
+                      null,
+                      for (final m in managers) m.id,
+                      if (_manager != null && !managers.any((m) => m.id == _manager)) _manager,
+                    ],
+                    name: _managerName,
+                    onChanged: (v) => setState(() => _manager = v),
+                    enabled: writes,
+                  ),
                 if (_error != null) FormError(context.t(_error!)),
                 if (writes) ...[
                   const SizedBox(height: Space.lg),

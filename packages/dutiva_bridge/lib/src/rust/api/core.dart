@@ -653,6 +653,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The law changes Dutiva noticed, newest first.
   Future<List<HrLawUpdate>> hrLawUpdates({required String lang});
 
+  /// Who may manage a person (empty id for someone new), by name.
+  Future<List<HrPerson>> hrManagerChoices({required String personId});
+
   /// Marks one notification read (online), or every one with none.
   Future<void> hrMarkNotificationsRead({String? id});
 

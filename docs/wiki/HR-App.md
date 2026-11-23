@@ -25,7 +25,8 @@ statutory estimates.
   says so; there is no demo to fall back on.
 - **People and Cases from the core's copy.** The lists read the
   device's encrypted copy, so the app opens offline. Owners and admins
-  add and edit people, open cases and write notes; every other role
+  add and edit people (a manager picked from the team, never someone
+  who reports to them; the core's list), open cases and write notes; every other role
   reads, and is told why. Each record says when it is waiting to sync,
   or the server's refusal. A case's page carries the gold care edge and
   a reminder to write what the person would be comfortable reading.
@@ -169,7 +170,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 66 tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 67 tests: sign-in, the door and the waitlist, people, cases and notes, a manager picked (French, dark) with one who reports never offered, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
@@ -184,6 +185,6 @@ the French review list (`tool/fr_review.dart`).
 ## Not yet
 
 Everything else in ADR-0020, decision 1, in its build order: the organization's AI model routes (a platform admin's, in the web); the
-organization's own deletion (no server path yet: a privacy request through Help meanwhile); a manager picker; the device lock;
+organization's own deletion (no server path yet: a privacy request through Help meanwhile); the device lock;
 language and theme kept between visits; the shared sensory and access
 settings; seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).

@@ -1082,6 +1082,7 @@ organization's records the member may read, not one person's.
 | `hr_memberships()` / `hr_active_membership()` | The organizations as last read; the active one is the one chosen, else the first. Offline. | `Store` |
 | `set_hr_active_organization(id)` | Works in another of the member's organizations. | `InvalidHr("not_a_member")` |
 | `hr_people()` / `hr_save_person(person)` | The team by name; a new person (empty id) or a change, queued. Empty when the member's scope leaves People out. | `InvalidHr` (`blank_name`, `bad_email`, `bad_date`, `ends_before_start`, `bad_jurisdiction`, `bad_status`, `bad_employment_type`, `bad_manager`, `not_allowed`) |
+| `hr_manager_choices(person_id)` | Who may manage a person (empty id for someone new), by name: anyone else still employed, never someone who reports to them directly or through others; the current manager stays listed once gone. A save with any other manager is `bad_manager`. | A store failure |
 | `hr_cases()` / `hr_save_case(case)` | Open cases first by due date, resolved ones at the end; a new case or a change, queued. | `InvalidHr` (`blank_title`, `bad_case_type`, `bad_status`, `bad_person`, `not_allowed`) |
 | `hr_case_notes(case_id)` / `hr_add_case_note(case_id, body)` | A case's notes, oldest first; a new note, queued, its author the signed-in member. | `InvalidHr` (`blank_note`, `no_case`, `not_allowed`) |
 

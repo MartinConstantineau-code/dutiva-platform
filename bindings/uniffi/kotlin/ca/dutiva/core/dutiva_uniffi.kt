@@ -1001,6 +1001,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(
@@ -1724,6 +1726,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(`ptr`: Long,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2817,6 +2821,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices() and 0xFFFF) != 1545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() and 0xFFFF) != 58673) {
@@ -4795,6 +4802,11 @@ public interface DutivaCoreInterface {
      * The law changes Dutiva noticed, newest first.
      */
     fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate>
+    
+    /**
+     * Who may manage a person (empty id for someone new), by name.
+     */
+    fun `hrManagerChoices`(`personId`: kotlin.String): List<HrPerson>
     
     /**
      * Marks one notification read (online), or every one with none.
@@ -8422,6 +8434,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Who may manage a person (empty id for someone new), by name.
+     */
+    @Throws(DutivaException::class)override fun `hrManagerChoices`(`personId`: kotlin.String): List<HrPerson> {
+            return FfiConverterSequenceTypeHrPerson.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(
+        it,
+        
+        FfiConverterString.lower(`personId`),_status)
 }
     }
     )

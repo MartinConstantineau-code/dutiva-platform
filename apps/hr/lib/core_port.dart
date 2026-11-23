@@ -134,6 +134,9 @@ abstract interface class CorePort {
   Future<void> setActiveOrganization(String organizationId);
 
   Future<List<HrPerson>> people();
+
+  /// Who may manage a person (empty id for someone new), by name.
+  Future<List<HrPerson>> managerChoices(String personId);
   Future<String> savePerson(HrPerson person);
   Future<List<HrCase>> cases();
   Future<String> saveCase(HrCase c);
@@ -316,6 +319,9 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<HrPerson>> people() => _core.hrPeople();
+  @override
+  Future<List<HrPerson>> managerChoices(String personId) =>
+      _core.hrManagerChoices(personId: personId);
   @override
   Future<String> savePerson(HrPerson person) => _core.hrSavePerson(person: person);
   @override

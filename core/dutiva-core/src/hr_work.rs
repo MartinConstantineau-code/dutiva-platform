@@ -727,6 +727,26 @@ fn clean_person(p: HrPerson) -> Result<HrPerson> {
     })
 }
 
+/// Whether `who` reports to `boss`, directly or through others (a loop
+/// already in the data stops the walk).
+fn reports_to(people: &[HrPerson], who: &str, boss: &str) -> bool {
+    let mut at = who;
+    for _ in 0..people.len() {
+        let Some(up) = people
+            .iter()
+            .find(|p| p.id == at)
+            .and_then(|p| p.manager_id.as_deref())
+        else {
+            return false;
+        };
+        if up == boss {
+            return true;
+        }
+        at = up;
+    }
+    false
+}
+
 fn clean_case(c: HrCase) -> Result<HrCase> {
     Ok(HrCase {
         title: required(&c.title, 200, "blank_title")?,
@@ -1136,6 +1156,30 @@ impl Core {
         Ok(people)
     }
 
+    /// Who may manage `person_id` (empty for someone new), by name: anyone
+    /// else on the team still employed, never someone who reports to them
+    /// (directly or through others: a loop); their current manager stays
+    /// listed even once gone (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn hr_manager_choices(&self, person_id: &str) -> Result<Vec<HrPerson>> {
+        let people = self.hr_people()?;
+        let current = people
+            .iter()
+            .find(|p| p.id == person_id)
+            .and_then(|p| p.manager_id.clone());
+        Ok(people
+            .iter()
+            .filter(|p| {
+                p.id != person_id
+                    && (p.status != "terminated" || current.as_ref() == Some(&p.id))
+                    && !reports_to(&people, &p.id, person_id)
+            })
+            .cloned()
+            .collect())
+    }
+
     /// Adds a person (an empty `id`) or changes one; queued for the server.
     /// Returns the person's id.
     ///
@@ -1147,7 +1191,9 @@ impl Core {
         let m = self.hr_writer(Kind::Person)?;
         let mut p = clean_person(person)?;
         p.id = self.hr_id(Kind::Person, &m.organization_id, &p.id)?;
-        if p.manager_id.as_deref() == Some(p.id.as_str()) {
+        if let Some(boss) = p.manager_id.as_deref()
+            && !self.hr_manager_choices(&p.id)?.iter().any(|c| c.id == boss)
+        {
             return Err(invalid("bad_manager"));
         }
         let mut body = serde_json::to_value(&p)?;
@@ -1792,6 +1838,60 @@ mod tests {
         assert!(matches!(
             core.hr_create_organization("Maple", None),
             Err(CoreError::Rejected(c)) if c == "waitlist"
+        ));
+    }
+
+    #[test]
+    fn a_manager_is_someone_else_on_the_team_and_never_a_loop() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        let grace = core
+            .hr_save_person(HrPerson {
+                manager_id: Some(ada.clone()),
+                ..person("Grace Hopper")
+            })
+            .unwrap();
+        let alan = core
+            .hr_save_person(HrPerson {
+                manager_id: Some(grace.clone()),
+                ..person("Alan Turing")
+            })
+            .unwrap();
+        core.hr_save_person(HrPerson {
+            status: "terminated".into(),
+            termination_date: Some("2026-10-01".into()),
+            ..person("Barbara Liskov")
+        })
+        .unwrap();
+        let names = |id: &str| -> Vec<String> {
+            core.hr_manager_choices(id)
+                .unwrap()
+                .into_iter()
+                .map(|p| p.name)
+                .collect()
+        };
+        // Someone new: anyone still employed.
+        assert_eq!(names(""), ["Ada Lovelace", "Alan Turing", "Grace Hopper"]);
+        // Ada: not Grace or Alan, who report to her.
+        assert_eq!(names(&ada), Vec::<String>::new());
+        assert_eq!(names(&alan), ["Ada Lovelace", "Grace Hopper"]);
+        let mut top = core
+            .hr_people()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.id == ada)
+            .unwrap();
+        top.manager_id = Some(alan.clone());
+        assert!(matches!(
+            core.hr_save_person(top.clone()),
+            Err(CoreError::InvalidHr(c)) if c == "bad_manager"
+        ));
+        top.manager_id = Some(ada.clone());
+        assert!(matches!(
+            core.hr_save_person(top),
+            Err(CoreError::InvalidHr(c)) if c == "bad_manager"
         ));
     }
 

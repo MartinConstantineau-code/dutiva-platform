@@ -104,6 +104,10 @@ abstract final class HrAccess {
     'Votre rôle ne permet pas ce changement.',
   );
   static const ruleTooLong = Msg('That is too long.', 'C’est trop long.');
+  static const ruleBadManager = Msg(
+    'Choose someone else on the team, who does not report to this person.',
+    'Choisissez une autre personne de l’équipe, qui ne relève pas de celle-ci.',
+  );
   static const ruleGeneric = Msg('That could not be saved.', 'Impossible d’enregistrer.');
 }
 
@@ -124,6 +128,8 @@ abstract final class HrRecords {
   static const startDate = Msg('Start date', 'Date d’entrée en fonction');
   static const probationEnd = Msg('Probation ends', 'Fin de la probation');
   static const terminationDate = Msg('Employment ended', 'Fin d’emploi');
+  static const manager = Msg('Manager', 'Gestionnaire'); // ported (employees.ts)
+  static const managerUnset = Msg('Not set', 'Non défini'); // ported (employees.ts)
   static const dateHint = Msg('YYYY-MM-DD', 'AAAA-MM-JJ');
   static const status = Msg('Status', 'Statut');
   static const active = Msg('Active', 'Actif');
