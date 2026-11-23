@@ -119,12 +119,7 @@ class _MentionFormState extends State<MentionForm> {
         Field('mention-title', PressSignal.headline, _title),
         Field('mention-source', PressSignal.source, _source),
         Field('mention-url', PressSignal.url, _url, type: TextInputType.url),
-        Field(
-          'mention-published',
-          PressSignal.publishedOn,
-          _published,
-          type: TextInputType.datetime,
-        ),
+        DateField('mention-published', PressSignal.publishedOn, _published),
         Choice(
           'mention-tone',
           PressSignal.tone,

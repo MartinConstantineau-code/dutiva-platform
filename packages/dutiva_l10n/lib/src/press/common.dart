@@ -123,6 +123,8 @@ abstract final class PressCommon {
   static const english = Msg('English', 'Anglais'); // [FR self-authored]
   static const french = Msg('French', 'Français'); // [FR self-authored]
   static const none = Msg('None', 'Aucun'); // [FR self-authored]
+  static const pickDate = Msg('Choose a date', 'Choisir une date'); // [FR self-authored]
+  static const clearDate = Msg('Clear the date', 'Effacer la date'); // [FR self-authored]
   static const pending = Msg('Not sent yet', 'Pas encore envoyé'); // [FR self-authored]
   static const refused = Msg('Refused by the server', 'Refusé par le serveur'); // [FR self-authored]
   static const failed = Msg('That did not go through. Try again.', 'Cela n’a pas fonctionné. Réessayez.'); // [FR self-authored]

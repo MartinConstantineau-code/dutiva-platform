@@ -192,7 +192,9 @@ void main() {
       expect(find.text(PressRules.codes['blank_name']!.en), findsOneWidget);
       await enter(tester, 'campaign-name', 'Spring launch');
       await pick(tester, 'campaign-status', PressCampaigns.statuses['active']!);
-      await enter(tester, 'campaign-starts', dayOf());
+      await tap(tester, 'campaign-starts');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       await tap(tester, 'campaign-save');
       expect(core.campaignList.single.status, 'active');
       expect(find.byKey(ValueKey('campaign-${core.campaignList.single.id}')), findsOneWidget);

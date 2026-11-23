@@ -6,9 +6,11 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'workspace.dart' show dayOf;
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
@@ -209,6 +211,62 @@ class Field extends StatelessWidget {
       maxLines: lines == 1 ? 1 : lines + 4,
       keyboardType: type ?? (lines > 1 ? TextInputType.multiline : TextInputType.text),
       decoration: InputDecoration(labelText: context.t(label)),
+    ),
+  );
+}
+
+/// A date picked from the platform's calendar, kept in [controller] as
+/// `YYYY-MM-DD` (what the core reads); shown in the person's words.
+class DateField extends StatelessWidget {
+  const DateField(this.keyName, this.label, this.controller, {super.key});
+  final String keyName;
+  final Msg label;
+  final TextEditingController controller;
+
+  Future<void> _pick(BuildContext context) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.tryParse(controller.text) ?? now,
+      firstDate: DateTime(now.year - 10),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked == null) return;
+    Feel.selection();
+    controller.text = dayOf(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.md),
+    child: ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final value = controller.text.trim();
+        return InkWell(
+          key: ValueKey(keyName),
+          onTap: () => _pick(context),
+          borderRadius: BorderRadius.circular(Radii.panel),
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: context.t(label),
+              suffixIcon: value.isEmpty
+                  ? const Icon(LucideIcons.calendar)
+                  : IconButton(
+                      key: ValueKey('$keyName-clear'),
+                      tooltip: context.t(PressCommon.clearDate),
+                      icon: const Icon(LucideIcons.x),
+                      onPressed: controller.clear,
+                    ),
+            ),
+            child: Text(
+              value.isEmpty
+                  ? context.t(PressCommon.pickDate)
+                  : formatDay(value, french: context.isFrench),
+            ),
+          ),
+        );
+      },
     ),
   );
 }

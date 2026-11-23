@@ -170,12 +170,7 @@ class _ContentFormState extends State<ContentForm> {
         for (final s in _contentStatuses) s: PressStudio.statuses[s]!,
       }, (v) => setState(() => _status = v ?? 'draft')),
       if (_status == 'scheduled')
-        Field(
-          'content-scheduled',
-          PressStudio.scheduledFor,
-          _scheduled,
-          type: TextInputType.datetime,
-        ),
+        DateField('content-scheduled', PressStudio.scheduledFor, _scheduled),
       if (_status == 'published')
         Field('content-url', PressStudio.publishedUrl, _url, type: TextInputType.url),
       if (_error != null) FormError(context.t(_error!)),
@@ -331,12 +326,7 @@ class _ReleaseFormState extends State<ReleaseForm> {
             for (final s in ['draft', 'scheduled']) s: PressStudio.statuses[s]!,
           }, (v) => setState(() => _state = v ?? 'draft')),
           if (_state == 'scheduled')
-            Field(
-              'release-scheduled',
-              PressStudio.scheduledFor,
-              _scheduled,
-              type: TextInputType.datetime,
-            ),
+            DateField('release-scheduled', PressStudio.scheduledFor, _scheduled),
         ],
         if (_error != null) FormError(context.t(_error!)),
         const SizedBox(height: Space.md),
@@ -391,7 +381,7 @@ class CampaignChoice extends StatelessWidget {
     final options = {for (final c in workspace.campaigns) c.id: Msg(c.name, c.name)};
     return Choice(
       keyName,
-      PressCampaigns.title,
+      PressCampaigns.one,
       options.containsKey(value) ? value : null,
       options,
       onChanged,

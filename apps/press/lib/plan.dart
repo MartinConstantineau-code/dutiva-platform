@@ -221,8 +221,8 @@ class _CampaignFormState extends State<CampaignForm> {
         _budget,
         type: const TextInputType.numberWithOptions(decimal: true),
       ),
-      Field('campaign-starts', PressCampaigns.starts, _starts, type: TextInputType.datetime),
-      Field('campaign-ends', PressCampaigns.ends, _ends, type: TextInputType.datetime),
+      DateField('campaign-starts', PressCampaigns.starts, _starts),
+      DateField('campaign-ends', PressCampaigns.ends, _ends),
       if (_error != null) FormError(context.t(_error!)),
       const SizedBox(height: Space.md),
       FilledButton(

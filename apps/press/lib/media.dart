@@ -405,7 +405,7 @@ class _PitchFormState extends State<PitchForm> {
         Field('pitch-subject-fr', PressMedia.subjectFr, _subjectFr),
         Field('pitch-body-en', PressStudio.bodyEn, _bodyEn, lines: 5),
         Field('pitch-body-fr', PressStudio.bodyFr, _bodyFr, lines: 5),
-        Field('pitch-follow-up', PressMedia.followUp, _followUp, type: TextInputType.datetime),
+        DateField('pitch-follow-up', PressMedia.followUp, _followUp),
         ..._footer(context, 'pitch-save', _error, _save),
         const SizedBox(height: Space.sm),
         OutlinedButton.icon(

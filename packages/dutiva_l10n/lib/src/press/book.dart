@@ -8,6 +8,7 @@ abstract final class PressCampaigns {
     'Aucune campagne pour l’instant. Ajoutez-en une pour planifier le travail du bureau.',
   ); // [FR self-authored]
   static const newOne = Msg('New campaign', 'Nouvelle campagne'); // [FR self-authored]
+  static const one = Msg('Campaign', 'Campagne'); // [FR self-authored]
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
   static const channel = Msg('Channel', 'Canal'); // [FR self-authored]
   static const status = Msg('Status', 'Statut'); // [FR self-authored]

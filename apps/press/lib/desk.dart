@@ -117,7 +117,8 @@ class _DeskScreenState extends State<DeskScreen> {
           PressCard(
             children: [Text(context.t(PressDesk.emptyDesk), key: const ValueKey('empty-desk'))],
           ),
-        if (!access.hideCounts && !access.focusMode)
+        // An empty desk says so above; a card of zeros would add nothing.
+        if (!empty && !access.hideCounts && !access.focusMode)
           PressCard(
             children: [
               Row(

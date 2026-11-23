@@ -23,8 +23,8 @@ project exists, the app is built and tested over the in-memory fake
   windows; each tab keeps its own stack. Paige joins later.
 - **Desk**: the core's counts as of today (`press_desk_counts`), what is
   coming up in the next two weeks (the calendar), the latest coverage.
-  Before the first records it says what is missing, never a number made
-  up. Hide counts drops the numbers; focus mode keeps only what is
+  Before the first records it says what is missing instead of a card of
+  zeros. Hide counts drops the numbers; focus mode keeps only what is
   coming up. Settings open from its corner.
 - **Plan**: campaigns (name, channel, status, objective, budget, dates)
   and the calendar a month at a time, the core's synthesis of stored
@@ -46,7 +46,8 @@ project exists, the app is built and tested over the in-memory fake
   only owner, said why), sign out (which erases the device's copy),
   language, theme, and the shared sensory and access settings.
 
-Each record says when it waits to sync, or the server's refusal. The
+Every date is picked from the platform's calendar (`DateField`), kept
+as `YYYY-MM-DD`, the form the core reads. Each record says when it waits to sync, or the server's refusal. The
 standing line on the Desk and Studio: Press keeps the desk's record and
 never sends, posts or publishes for anyone.
 
