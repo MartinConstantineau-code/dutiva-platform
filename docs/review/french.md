@@ -1834,7 +1834,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrAccess.signOutNote` | Signing out erases this device’s copy of your workspace, changes not yet sent included. | La déconnexion efface la copie de votre espace sur cet appareil, y compris les changements pas encore envoyés. | HR: Home, All areas; HR: Navigation |
 | `HrAccess.doorTitle` | Name your organization | Nommez votre organisation | HR: Sign-in and the organization door |
 | `HrAccess.doorIntro` | Your workspace starts empty, with only your own records. You can change these later. | Votre espace commence vide et ne contient que vos propres dossiers. Vous pourrez modifier ces renseignements plus tard. | HR: Sign-in and the organization door |
-| `HrAccess.orgName` | Organization name | Nom de l’organisation | HR: Sign-in and the organization door |
+| `HrAccess.orgName` | Organization name | Nom de l’organisation | HR: Sign-in and the organization door; HR: close |
 | `HrAccess.legalName` | Legal name (optional) | Nom légal (facultatif) | HR: Sign-in and the organization door |
 | `HrAccess.createOrg` | Create the workspace | Créer l’espace | HR: Sign-in and the organization door |
 | `HrAccess.waitlist` | Dutiva HR is full for now. You are on the waitlist; we will email you when a place opens. | Dutiva RH est complet pour le moment. Vous êtes sur la liste d’attente; nous vous écrirons dès qu’une place se libère. | HR: Sign-in and the organization door |
@@ -1920,7 +1920,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCompliance.due` | Due | Échéance | HR: Tasks, policies, compliance, notifications |
 | `HrCompliance.markDone` | Mark done | Marquer comme fait | _not shown yet_ |
 | `HrCompliance.reopen` | Reopen | Rouvrir | _not shown yet_ |
-| `HrCompliance.overdue` | Overdue | En retard | HR: Tasks, policies, compliance, notifications |
+| `HrCompliance.overdue` | Overdue | En retard | HR: Tasks, policies, compliance, notifications; HR: calendar |
 | `HrCompliance.madeBy` | Made by Dutiva HR | Créée par Dutiva RH | HR: Tasks, policies, compliance, notifications |
 | `HrCompliance.catGeneral` | General | Général | HR: Tasks, policies, compliance, notifications |
 | `HrCompliance.catDocument` | Document | Document | HR: Tasks, policies, compliance, notifications |
@@ -2631,7 +2631,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrClose.kept` | Payment records stay with the payment processor, as the law requires. Each person’s own sign-in stays theirs. | Les relevés de paiement restent chez le service de paiement, comme la loi l’exige. La connexion de chaque personne lui reste. | HR: close |
 | `HrClose.exportFirst` | Export the organization’s data first if you want a copy. | Exportez d’abord les données de l’organisation si vous voulez en garder une copie. | HR: close |
 | `HrClose.exportLink` | Export the data | Exporter les données | HR: close |
-| `HrClose.confirmLabel` | Type the organization’s name to confirm: {name} | Tapez le nom de l’organisation pour confirmer : {name} | HR: close |
+| `HrClose.confirmLabel` | To confirm, type the organization’s name: {name} | Pour confirmer, tapez le nom de l’organisation : {name} | HR: close |
 | `HrClose.submit` | Delete the organization | Supprimer l’organisation | HR: close |
 | `HrClose.closing` | {name} is closed and will be deleted for good on {date}. | {name} est fermée et sera supprimée pour de bon le {date}. | HR: close |
 | `HrClose.keep` | Keep the organization | Conserver l’organisation | HR: close |

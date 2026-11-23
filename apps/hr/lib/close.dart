@@ -80,6 +80,7 @@ class _CloseOrganizationScreenState extends State<CloseOrganizationScreen> {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final name = widget.workspace.active?.organizationName ?? '';
+    final ready = !_busy && _name.text.trim().isNotEmpty;
     void open(Widget Function() page) =>
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page()));
     return Scaffold(
@@ -115,14 +116,16 @@ class _CloseOrganizationScreenState extends State<CloseOrganizationScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.md),
+                // The name to type, in full above the field: a label would
+                // be cut short on a phone, the name with it.
+                Text(context.tf(HrClose.confirmLabel, {'name': name})),
+                const SizedBox(height: Space.sm),
                 TextField(
                   key: const ValueKey('close-name'),
                   controller: _name,
                   autocorrect: false,
                   enableSuggestions: false,
-                  decoration: InputDecoration(
-                    labelText: context.tf(HrClose.confirmLabel, {'name': name}),
-                  ),
+                  decoration: InputDecoration(labelText: context.t(HrAccess.orgName)),
                   onChanged: (_) => setState(() => _error = null),
                 ),
                 if (_error != null) FormError(context.t(_error!)),
@@ -142,11 +145,12 @@ class _CloseOrganizationScreenState extends State<CloseOrganizationScreen> {
                   key: const ValueKey('close-submit'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: t.neg,
-                    side: BorderSide(color: t.neg),
+                    // Red only when it can be pressed.
+                    side: BorderSide(color: ready ? t.neg : t.line),
                   ),
                   icon: const Icon(LucideIcons.trash2),
                   label: Text(context.t(HrClose.submit)),
-                  onPressed: _busy || _name.text.trim().isEmpty ? null : _close,
+                  onPressed: ready ? _close : null,
                 ),
               ],
             ),

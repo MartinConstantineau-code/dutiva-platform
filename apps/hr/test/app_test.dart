@@ -5,6 +5,7 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/actions.dart' show todayIso;
 import 'package:dutiva_hr/advisor.dart' show advisorFilePicker, pickAdvisorFiles;
+import 'package:dutiva_hr/calendar.dart' show CalendarScreen;
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/compliance.dart' show TaskForm;
 import 'package:dutiva_hr/documents.dart' show DocumentScreen;
@@ -693,6 +694,36 @@ void main() {
       await tester.tap(tile);
       await tester.pumpAndSettle();
       expect(find.byType(TaskForm), findsOneWidget);
+    });
+
+    testWidgets('a deadline already past says it is overdue', (tester) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      for (final (title, due) in [('Past', '2026-11-20'), ('Today', '2026-11-23')]) {
+        await core.saveTask(
+          HrTask(
+            id: '',
+            title: title,
+            category: 'general',
+            priority: 'medium',
+            status: 'open',
+            dueDate: due,
+            pendingSync: false,
+          ),
+        );
+      }
+      await pumpApp(tester, core: core);
+      final ws = Workspace(core);
+      await ws.load();
+      tester
+          .state<NavigatorState>(find.byType(Navigator).last)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => CalendarScreen(workspace: ws, today: DateTime(2026, 11, 23)),
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(find.text('${HrCompliance.overdue.en} · Nov 20, 2026 · Task'), findsOneWidget);
+      expect(find.text('Nov 23, 2026 · Task'), findsOneWidget);
     });
 
     testWidgets('on a phone, the list alone, in French and dark', (tester) async {

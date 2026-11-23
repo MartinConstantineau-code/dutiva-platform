@@ -40,8 +40,8 @@ abstract final class HrClose {
   static const exportLink = Msg('Export the data', 'Exporter les données'); // [FR self-authored]
   static const confirmLabel = Msg(
     // [FR self-authored]
-    'Type the organization’s name to confirm: {name}',
-    'Tapez le nom de l’organisation pour confirmer : {name}',
+    'To confirm, type the organization’s name: {name}',
+    'Pour confirmer, tapez le nom de l’organisation : {name}',
   );
   static const submit = Msg(
     'Delete the organization',

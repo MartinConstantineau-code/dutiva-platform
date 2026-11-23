@@ -11,7 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
-import 'compliance.dart' show TaskForm;
+import 'compliance.dart' show TaskForm, today;
 import 'core_port.dart';
 import 'records.dart' show CaseScreen;
 import 'screens.dart';
@@ -143,6 +143,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     children: [
                       if (month.isEmpty) Quiet(context.t(HrCalendar.none)),
                       for (final d in month)
+                        // Every item here is open: one due before today is
+                        // overdue, as the Tasks list says it.
                         ListTile(
                           key: ValueKey('deadline-${d.kind}-${d.id}'),
                           contentPadding: EdgeInsets.zero,
@@ -152,8 +154,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                           title: Text(d.title),
                           subtitle: Text(
-                            '${formatDay(d.date, french: fr)} · '
-                            '${context.t(d.kind == 'case' ? HrCalendar.caseKind : HrCalendar.taskKind)}',
+                            [
+                              if (d.date.compareTo(today(_today)) < 0)
+                                context.t(HrCompliance.overdue),
+                              formatDay(d.date, french: fr),
+                              context.t(
+                                d.kind == 'case' ? HrCalendar.caseKind : HrCalendar.taskKind,
+                              ),
+                            ].join(' · '),
+                            style: d.date.compareTo(today(_today)) < 0
+                                ? TextStyle(color: t.neg)
+                                : null,
                           ),
                           trailing: Icon(LucideIcons.chevronRight, color: t.text3),
                           onTap: () => _open(d),
