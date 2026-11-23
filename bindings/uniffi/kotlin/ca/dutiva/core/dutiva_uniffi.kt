@@ -879,6 +879,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
@@ -946,6 +948,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
     ): Int
@@ -1283,6 +1287,24 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome(
@@ -1294,6 +1316,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset(
     ): Int
@@ -1438,6 +1464,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(
     ): Int
@@ -1756,6 +1786,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1823,6 +1855,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2160,6 +2194,24 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2172,6 +2224,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_report(`ptr`: Long,`month`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(`ptr`: Long,`what`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_asset(`ptr`: Long,`asset`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_brief(`ptr`: Long,`brief`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2315,6 +2371,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2924,6 +2984,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() and 0xFFFF) != 5541) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() and 0xFFFF) != 39963) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3024,6 +3087,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() and 0xFFFF) != 50792) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() and 0xFFFF) != 23478) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
@@ -3530,6 +3596,33 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() and 0xFFFF) != 49522) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain() and 0xFFFF) != 20364) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() and 0xFFFF) != 31702) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() and 0xFFFF) != 57404) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages() and 0xFFFF) != 43846) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model() and 0xFFFF) != 39073) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe() and 0xFFFF) != 65051) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() and 0xFFFF) != 35520) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads() and 0xFFFF) != 7259) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo() and 0xFFFF) != 47649) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() and 0xFFFF) != 3171) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3546,6 +3639,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report() and 0xFFFF) != 33921) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion() and 0xFFFF) != 38259) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep() and 0xFFFF) != 17676) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset() and 0xFFFF) != 22242) {
@@ -3762,6 +3861,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() and 0xFFFF) != 41516) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain() and 0xFFFF) != 22140) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() and 0xFFFF) != 50118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() and 0xFFFF) != 21537) {
@@ -5220,6 +5325,11 @@ public interface DutivaCoreInterface {
     fun `clearOwnVoice`()
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    fun `clearPressPaigeOwnModel`()
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -5486,6 +5596,11 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `forgetMoneyFeelings`()
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
     
     /**
      * The glance for the seven days ending `today`.
@@ -6514,6 +6629,51 @@ public interface DutivaCoreInterface {
     fun `pressOutlets`(): List<PressOutlet>
     
     /**
+     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
+     */
+    fun `pressPaigeBrain`(): kotlin.String
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): PressPaigeReply
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): PressPaigeTurn
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage>
+    
+    /**
+     * The member's own model for Paige, if set.
+     */
+    fun `pressPaigeOwnModel`(): PressOwnModel?
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+    
+    /**
+     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+     */
+    fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): PressPaigeReply
+    
+    /**
+     * The member's conversations with Paige, newest first (offline).
+     */
+    fun `pressPaigeThreads`(): List<PressPaigeThread>
+    
+    /**
+     * Undoes what Paige did in an assistant turn, while the server can (online).
+     */
+    fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+    
+    /**
      * The `mailto:` that hands a pitch to the member's own mail.
      */
     fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String
@@ -6542,6 +6702,17 @@ public interface DutivaCoreInterface {
      * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
      */
     fun `pressReport`(`month`: kotlin.String, `today`: kotlin.String): PressReport
+    
+    /**
+     * Accepts or dismisses a review-queue proposal (online); a release for the
+     * newsroom comes back by id, for the person's own publish.
+     */
+    fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String?
+    
+    /**
+     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+     */
+    fun `pressRunSweep`(`what`: kotlin.String)
     
     /**
      * Saves one (offline, queued); its id.
@@ -7075,6 +7246,16 @@ public interface DutivaCoreInterface {
      * Works in another of the member's organizations.
      */
     fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
+    
+    /**
+     * Chooses where Paige thinks on this device; never synced.
+     */
+    fun `setPressPaigeBrain`(`brain`: kotlin.String)
+    
+    /**
+     * Keeps the member's own model (its key, if typed, stays in the vault).
+     */
+    fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -8338,6 +8519,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    @Throws(DutivaException::class)override fun `clearPressPaigeOwnModel`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -9020,6 +9217,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    @Throws(DutivaException::class)override fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
 }
     }
     
@@ -12238,6 +12452,172 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): PressPaigeReply {
+            return FfiConverterTypePressPaigeReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): PressPaigeTurn {
+            return FfiConverterTypePressPaigeTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeMessages`(`threadId`: kotlin.String): List<PressPaigeMessage> {
+            return FfiConverterSequenceTypePressPaigeMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own model for Paige, if set.
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeOwnModel`(): PressOwnModel? {
+            return FfiConverterOptionalTypePressOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): PressPaigeReply {
+            return FfiConverterTypePressPaigeReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's conversations with Paige, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeThreads`(): List<PressPaigeThread> {
+            return FfiConverterSequenceTypePressPaigeThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Undoes what Paige did in an assistant turn, while the server can (online).
+     */
+    @Throws(DutivaException::class)override fun `pressPaigeUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The `mailto:` that hands a pitch to the member's own mail.
      */
     @Throws(DutivaException::class)override fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String {
@@ -12342,6 +12722,43 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Accepts or dismisses a review-queue proposal (online); a release for the
+     * newsroom comes back by id, for the person's own publish.
+     */
+    @Throws(DutivaException::class)override fun `pressResolveSuggestion`(`id`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`accept`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+     */
+    @Throws(DutivaException::class)override fun `pressRunSweep`(`what`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(
+        it,
+        
+        FfiConverterString.lower(`what`),_status)
+}
+    }
+    
     
 
     
@@ -13817,6 +14234,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Chooses where Paige thinks on this device; never synced.
+     */
+    @Throws(DutivaException::class)override fun `setPressPaigeBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps the member's own model (its key, if typed, stays in the vault).
+     */
+    @Throws(DutivaException::class)override fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     
@@ -31508,6 +31961,53 @@ public object FfiConverterTypePressCampaign: FfiConverterRustBuffer<PressCampaig
 
 
 /**
+ * One line of a turn for a model on this device.
+ */
+data class PressChatLine (
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressChatLine: FfiConverterRustBuffer<PressChatLine> {
+    override fun read(buf: ByteBuffer): PressChatLine {
+        return PressChatLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressChatLine) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`)
+    )
+
+    override fun write(value: PressChatLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+    }
+}
+
+
+
+/**
  * A media contact.
  */
 data class PressContact (
@@ -32681,6 +33181,424 @@ public object FfiConverterTypePressOutlet: FfiConverterRustBuffer<PressOutlet> {
             FfiConverterString.write(value.`note`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * The member's own model for Paige, as kept (never its key).
+ */
+data class PressOwnModel (
+    /**
+     * The `OpenAI`-style base address.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The model's name there.
+     */
+    var `model`: kotlin.String
+    , 
+    /**
+     * Whether a key is kept for it.
+     */
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressOwnModel: FfiConverterRustBuffer<PressOwnModel> {
+    override fun read(buf: ByteBuffer): PressOwnModel {
+        return PressOwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressOwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: PressOwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
+    }
+}
+
+
+
+/**
+ * What Paige did on the desk in a turn.
+ */
+data class PressPaigeAction (
+    /**
+     * What she did.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What it says.
+     */
+    var `detail`: kotlin.String
+    , 
+    /**
+     * It went through.
+     */
+    var `ok`: kotlin.Boolean
+    , 
+    /**
+     * The record she made.
+     */
+    var `refId`: kotlin.String?
+    , 
+    /**
+     * Undone since.
+     */
+    var `undone`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPaigeAction: FfiConverterRustBuffer<PressPaigeAction> {
+    override fun read(buf: ByteBuffer): PressPaigeAction {
+        return PressPaigeAction(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPaigeAction) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`detail`) +
+            FfiConverterBoolean.allocationSize(value.`ok`) +
+            FfiConverterOptionalString.allocationSize(value.`refId`) +
+            FfiConverterBoolean.allocationSize(value.`undone`)
+    )
+
+    override fun write(value: PressPaigeAction, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`detail`, buf)
+            FfiConverterBoolean.write(value.`ok`, buf)
+            FfiConverterOptionalString.write(value.`refId`, buf)
+            FfiConverterBoolean.write(value.`undone`, buf)
+    }
+}
+
+
+
+/**
+ * One message in a conversation with Paige.
+ */
+data class PressPaigeMessage (
+    /**
+     * `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `at`: kotlin.String?
+    , 
+    /**
+     * The server's id for an assistant turn.
+     */
+    var `messageId`: kotlin.String?
+    , 
+    /**
+     * What she did on the desk in this turn.
+     */
+    var `action`: PressPaigeAction?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPaigeMessage: FfiConverterRustBuffer<PressPaigeMessage> {
+    override fun read(buf: ByteBuffer): PressPaigeMessage {
+        return PressPaigeMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypePressPaigeAction.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPaigeMessage) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`) +
+            FfiConverterOptionalString.allocationSize(value.`at`) +
+            FfiConverterOptionalString.allocationSize(value.`messageId`) +
+            FfiConverterOptionalTypePressPaigeAction.allocationSize(value.`action`)
+    )
+
+    override fun write(value: PressPaigeMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+            FfiConverterOptionalString.write(value.`at`, buf)
+            FfiConverterOptionalString.write(value.`messageId`, buf)
+            FfiConverterOptionalTypePressPaigeAction.write(value.`action`, buf)
+    }
+}
+
+
+
+/**
+ * What a message to Paige gave back.
+ */
+data class PressPaigeReply (
+    /**
+     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The conversation it went into.
+     */
+    var `threadId`: kotlin.String?
+    , 
+    /**
+     * Paige's words.
+     */
+    var `reply`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * What she did on the desk.
+     */
+    var `action`: PressPaigeAction?
+    , 
+    /**
+     * The desk records her answer stood on.
+     */
+    var `sources`: List<kotlin.String>
+    , 
+    /**
+     * Next things to ask.
+     */
+    var `suggests`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPaigeReply: FfiConverterRustBuffer<PressPaigeReply> {
+    override fun read(buf: ByteBuffer): PressPaigeReply {
+        return PressPaigeReply(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypePressPaigeAction.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPaigeReply) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`reply`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalTypePressPaigeAction.allocationSize(value.`action`) +
+            FfiConverterSequenceString.allocationSize(value.`sources`) +
+            FfiConverterSequenceString.allocationSize(value.`suggests`)
+    )
+
+    override fun write(value: PressPaigeReply, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`reply`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalTypePressPaigeAction.write(value.`action`, buf)
+            FfiConverterSequenceString.write(value.`sources`, buf)
+            FfiConverterSequenceString.write(value.`suggests`, buf)
+    }
+}
+
+
+
+/**
+ * One conversation with Paige.
+ */
+data class PressPaigeThread (
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its first words.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * When it last changed.
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Kept on this device only.
+     */
+    var `local`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPaigeThread: FfiConverterRustBuffer<PressPaigeThread> {
+    override fun read(buf: ByteBuffer): PressPaigeThread {
+        return PressPaigeThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPaigeThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`local`)
+    )
+
+    override fun write(value: PressPaigeThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`local`, buf)
+    }
+}
+
+
+
+/**
+ * A turn to run on this device's model.
+ */
+data class PressPaigeTurn (
+    /**
+     * `turn` or `crisis` (run nothing).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    var `crisisReply`: kotlin.String?
+    , 
+    /**
+     * What the model reads.
+     */
+    var `lines`: List<PressChatLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPaigeTurn: FfiConverterRustBuffer<PressPaigeTurn> {
+    override fun read(buf: ByteBuffer): PressPaigeTurn {
+        return PressPaigeTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypePressChatLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPaigeTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`crisisReply`) +
+            FfiConverterSequenceTypePressChatLine.allocationSize(value.`lines`)
+    )
+
+    override fun write(value: PressPaigeTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`crisisReply`, buf)
+            FfiConverterSequenceTypePressChatLine.write(value.`lines`, buf)
     }
 }
 
@@ -37720,6 +38638,70 @@ public object FfiConverterOptionalTypePressMembership: FfiConverterRustBuffer<Pr
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypePressOwnModel: FfiConverterRustBuffer<PressOwnModel?> {
+    override fun read(buf: ByteBuffer): PressOwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePressOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: PressOwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePressOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PressOwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePressOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypePressPaigeAction: FfiConverterRustBuffer<PressPaigeAction?> {
+    override fun read(buf: ByteBuffer): PressPaigeAction? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePressPaigeAction.read(buf)
+    }
+
+    override fun allocationSize(value: PressPaigeAction?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePressPaigeAction.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PressPaigeAction?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePressPaigeAction.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeSpeechPart: FfiConverterRustBuffer<SpeechPart?> {
     override fun read(buf: ByteBuffer): SpeechPart? {
         if (buf.get().toInt() == 0) {
@@ -41284,6 +42266,34 @@ public object FfiConverterSequenceTypePressCampaign: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypePressChatLine: FfiConverterRustBuffer<List<PressChatLine>> {
+    override fun read(buf: ByteBuffer): List<PressChatLine> {
+        val len = buf.getInt()
+        return List<PressChatLine>(len) {
+            FfiConverterTypePressChatLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressChatLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressChatLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressChatLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressChatLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypePressContact: FfiConverterRustBuffer<List<PressContact>> {
     override fun read(buf: ByteBuffer): List<PressContact> {
         val len = buf.getInt()
@@ -41582,6 +42592,62 @@ public object FfiConverterSequenceTypePressOutlet: FfiConverterRustBuffer<List<P
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePressOutlet.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressPaigeMessage: FfiConverterRustBuffer<List<PressPaigeMessage>> {
+    override fun read(buf: ByteBuffer): List<PressPaigeMessage> {
+        val len = buf.getInt()
+        return List<PressPaigeMessage>(len) {
+            FfiConverterTypePressPaigeMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressPaigeMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressPaigeMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressPaigeMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressPaigeMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressPaigeThread: FfiConverterRustBuffer<List<PressPaigeThread>> {
+    override fun read(buf: ByteBuffer): List<PressPaigeThread> {
+        val len = buf.getInt()
+        return List<PressPaigeThread>(len) {
+            FfiConverterTypePressPaigeThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressPaigeThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressPaigeThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressPaigeThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressPaigeThread.write(it, buf)
         }
     }
 }

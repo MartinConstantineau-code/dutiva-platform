@@ -343,6 +343,11 @@ pub(crate) enum Kind {
     Suggestion,
     /// The sweep's run records: read only.
     DeskRun,
+    /// A conversation with Paige on `dutiva`, kept here to read offline;
+    /// never sent (the server keeps its own).
+    PaigeThread,
+    /// A conversation with Paige on `device` or `own`: on this device only.
+    PaigeLocal,
 }
 
 impl Kind {
@@ -383,6 +388,8 @@ impl Kind {
             Self::Asset => "asset",
             Self::Suggestion => "suggestion",
             Self::DeskRun => "desk_run",
+            Self::PaigeThread => "paige_thread",
+            Self::PaigeLocal => "paige_local",
         }
     }
 
@@ -404,12 +411,22 @@ impl Kind {
             Self::Asset => "press_assets",
             Self::Suggestion => "press_suggestions",
             Self::DeskRun => "press_desk_runs",
+            // Kept here only: not in `ALL`, so never read from or sent to
+            // a table.
+            Self::PaigeThread | Self::PaigeLocal => "",
         }
     }
 
     /// Whether the row carries who made it (`created_by`).
     fn has_created_by(self) -> bool {
-        !matches!(self, Self::ListMember | Self::Suggestion | Self::DeskRun)
+        !matches!(
+            self,
+            Self::ListMember
+                | Self::Suggestion
+                | Self::DeskRun
+                | Self::PaigeThread
+                | Self::PaigeLocal
+        )
     }
 
     /// What the sync reads of the server's rows, past the organization: the
@@ -690,7 +707,24 @@ impl Store {
         Ok(())
     }
 
-    fn press_record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
+    /// Keeps a row that is never sent (revision 0): Paige's conversations.
+    pub(crate) fn press_put_quiet(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO press_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET body = excluded.body",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn press_record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
         self.conn
             .query_row(
                 "SELECT body FROM press_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
@@ -702,7 +736,11 @@ impl Store {
             .transpose()
     }
 
-    fn press_records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, PressSyncState)>> {
+    pub(crate) fn press_records(
+        &self,
+        kind: Kind,
+        org: &str,
+    ) -> Result<Vec<(Value, PressSyncState)>> {
         self.conn
             .prepare(
                 "SELECT body, revision > sent AND error IS NULL, error FROM press_records
@@ -749,7 +787,7 @@ impl Store {
     }
 
     /// Drops a row the server has deleted too.
-    fn press_forget(&self, kind: Kind, id: &str) -> Result<()> {
+    pub(crate) fn press_forget(&self, kind: Kind, id: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM press_records WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id],
@@ -1764,6 +1802,8 @@ mod tests {
         /// Refuse writes to this table with this code.
         refuse: Option<(String, String)>,
         claimed: u32,
+        /// Every function called: its name and body.
+        calls: Vec<(String, Value)>,
     }
 
     #[derive(Clone, Default)]
@@ -1888,6 +1928,24 @@ mod tests {
                         .collect()
                 },
             )))
+        }
+        fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            let mut s = self.0.lock().unwrap();
+            s.calls.push((name.to_owned(), body.clone()));
+            match (name, body["kind"].as_str()) {
+                ("press-ai", Some("chat")) => Ok(json!({
+                    "reply": "Pitch the Star's business desk first.",
+                    "thread_id": "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a99",
+                    "message_id": "m-1",
+                    "action": {"type": "add_contact", "detail": "Sam, Toronto Star", "ok": true,
+                               "refId": "r-1"},
+                    "sources": [{"kind": "outlet", "title": "Toronto Star"}],
+                    "suggests": ["Draft the pitch"],
+                })),
+                ("press-ai", Some("chat_undo" | "accept-suggestion" | "dismiss-suggestion"))
+                | ("press-desk", _) => Ok(json!({"ok": true})),
+                _ => Err(CoreError::Rejected("unknown".into())),
+            }
         }
         fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
             let mut s = self.0.lock().unwrap();
@@ -2596,6 +2654,136 @@ mod tests {
             refused(core.press_report("November", "2026-11-23")),
             "bad_date"
         );
+    }
+
+    #[test]
+    fn paige_answers_on_dutiva_and_her_action_can_be_undone() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        assert_eq!(core.press_paige_brain().unwrap(), "dutiva");
+        let r = core
+            .press_paige_send(None, "Who should I pitch about the opening?", "en")
+            .unwrap();
+        assert_eq!(r.kind, "reply");
+        assert_eq!(r.sources, vec!["Toronto Star"]);
+        assert_eq!(r.suggests, vec!["Draft the pitch"]);
+        let thread = r.thread_id.unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let (name, body) = &s.calls[0];
+            assert_eq!(name, "press-ai");
+            assert_eq!(body["org_id"], json!(org));
+            assert_eq!(body["stream"], json!(false));
+        }
+        // The conversation reads offline, its action with it.
+        let threads = core.press_paige_threads().unwrap();
+        assert_eq!(threads[0].title, "Who should I pitch about the opening?");
+        assert!(!threads[0].local);
+        let msgs = core.press_paige_messages(&thread).unwrap();
+        assert_eq!(msgs[1].action.as_ref().unwrap().kind, "add_contact");
+        core.press_paige_undo(&thread, "m-1").unwrap();
+        let msgs = core.press_paige_messages(&thread).unwrap();
+        assert!(msgs[1].action.as_ref().unwrap().undone);
+        // Kept here only: nothing of it is queued for a table.
+        core.sync().unwrap();
+        assert!(!fake.0.lock().unwrap().tables.contains_key(""));
+    }
+
+    #[test]
+    fn a_crisis_turn_reaches_no_model_anywhere() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        for brain in ["dutiva", "device"] {
+            core.set_press_paige_brain(brain).unwrap();
+            let r = core
+                .press_paige_send(None, "I want to kill myself", "fr")
+                .unwrap();
+            assert_eq!(r.kind, "crisis");
+            assert!(r.reply.contains("988"));
+            let t = core
+                .press_paige_local_turn(None, "I want to kill myself", "en")
+                .unwrap();
+            assert_eq!(t.kind, "crisis");
+            assert_eq!(t.lines, vec![]);
+        }
+        assert_eq!(fake.0.lock().unwrap().calls, vec![]);
+        assert_eq!(core.press_paige_threads().unwrap(), vec![]);
+    }
+
+    #[test]
+    fn a_device_turn_sees_only_the_conversation_and_stays_here() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        core.press_save_contact(&PressContact {
+            name: "Secret Source".into(),
+            ..PressContact::default()
+        })
+        .unwrap();
+        core.set_press_paige_brain("device").unwrap();
+        assert!(matches!(
+            core.press_paige_send(None, "Angle for the opening?", "en"),
+            Err(CoreError::Rejected(c)) if c == "use_device"
+        ));
+        let turn = core
+            .press_paige_local_turn(None, "Angle for the opening?", "en")
+            .unwrap();
+        assert_eq!(turn.lines[0].role, "system");
+        assert!(
+            turn.lines
+                .iter()
+                .all(|l| !l.content.contains("Secret Source"))
+        );
+        let r = core
+            .press_paige_local_answer(
+                None,
+                "Angle for the opening?",
+                "<think>hm</think>Lead with jobs.",
+            )
+            .unwrap();
+        assert_eq!(r.reply, "Lead with jobs.");
+        let id = r.thread_id.unwrap();
+        assert!(id.starts_with(crate::press_paige::PRESS_LOCAL_PREFIX));
+        assert!(core.press_paige_threads().unwrap()[0].local);
+        // A local conversation never goes to the server's turn.
+        core.set_press_paige_brain("dutiva").unwrap();
+        assert!(core.press_paige_send(Some(&id), "And then?", "en").is_err());
+        core.forget_press_paige_thread(&id).unwrap();
+        assert_eq!(core.press_paige_threads().unwrap(), vec![]);
+        assert_eq!(fake.0.lock().unwrap().calls, vec![]);
+        assert!(matches!(
+            core.set_press_paige_brain("own"),
+            Err(CoreError::Rejected(c)) if c == "no_own_model"
+        ));
+    }
+
+    #[test]
+    fn the_review_queue_resolves_online_and_the_sweep_runs_on_request() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let sid = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("press_suggestions".into())
+            .or_default()
+            .insert(
+                sid.clone(),
+                json!({"id": sid, "org_id": org, "kind": "brief", "title_en": "Prep",
+                       "title_fr": "Préparer", "payload": {}, "source": "model", "status": "pending"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press_suggestions().unwrap().len(), 1);
+        core.press_resolve_suggestion(&sid, true).unwrap();
+        assert_eq!(core.press_suggestions().unwrap(), vec![]);
+        assert_eq!(refused(core.press_run_sweep("everything")), "bad_kind");
+        core.press_run_sweep("sync-feeds").unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.calls[0].1["kind"], json!("accept-suggestion"));
+        assert_eq!(s.calls[0].1["suggestion_id"], json!(sid));
+        assert_eq!(s.calls[1].0, "press-desk");
+        assert_eq!(s.calls[1].1["action"], json!("sync-feeds"));
+        assert_eq!(s.calls[1].1["org_id"], json!(org));
     }
 
     #[test]

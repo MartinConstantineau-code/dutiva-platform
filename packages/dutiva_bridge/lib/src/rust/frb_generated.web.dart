@@ -314,6 +314,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressOutlet dco_decode_box_autoadd_press_outlet(dynamic raw);
 
   @protected
+  PressOwnModel dco_decode_box_autoadd_press_own_model(dynamic raw);
+
+  @protected
+  PressPaigeAction dco_decode_box_autoadd_press_paige_action(dynamic raw);
+
+  @protected
   PressPitch dco_decode_box_autoadd_press_pitch(dynamic raw);
 
   @protected
@@ -1160,6 +1166,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PressCampaign> dco_decode_list_press_campaign(dynamic raw);
 
   @protected
+  List<PressChatLine> dco_decode_list_press_chat_line(dynamic raw);
+
+  @protected
   List<PressContact> dco_decode_list_press_contact(dynamic raw);
 
   @protected
@@ -1191,6 +1200,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressOutlet> dco_decode_list_press_outlet(dynamic raw);
+
+  @protected
+  List<PressPaigeMessage> dco_decode_list_press_paige_message(dynamic raw);
+
+  @protected
+  List<PressPaigeThread> dco_decode_list_press_paige_thread(dynamic raw);
 
   @protected
   List<PressPitch> dco_decode_list_press_pitch(dynamic raw);
@@ -1439,6 +1454,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressMembership? dco_decode_opt_box_autoadd_press_membership(dynamic raw);
 
   @protected
+  PressOwnModel? dco_decode_opt_box_autoadd_press_own_model(dynamic raw);
+
+  @protected
+  PressPaigeAction? dco_decode_opt_box_autoadd_press_paige_action(dynamic raw);
+
+  @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
@@ -1493,6 +1514,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressCampaign dco_decode_press_campaign(dynamic raw);
 
   @protected
+  PressChatLine dco_decode_press_chat_line(dynamic raw);
+
+  @protected
   PressContact dco_decode_press_contact(dynamic raw);
 
   @protected
@@ -1530,6 +1554,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressOutlet dco_decode_press_outlet(dynamic raw);
+
+  @protected
+  PressOwnModel dco_decode_press_own_model(dynamic raw);
+
+  @protected
+  PressPaigeAction dco_decode_press_paige_action(dynamic raw);
+
+  @protected
+  PressPaigeMessage dco_decode_press_paige_message(dynamic raw);
+
+  @protected
+  PressPaigeReply dco_decode_press_paige_reply(dynamic raw);
+
+  @protected
+  PressPaigeThread dco_decode_press_paige_thread(dynamic raw);
+
+  @protected
+  PressPaigeTurn dco_decode_press_paige_turn(dynamic raw);
 
   @protected
   PressPitch dco_decode_press_pitch(dynamic raw);
@@ -1966,6 +2008,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressOutlet sse_decode_box_autoadd_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  PressOwnModel sse_decode_box_autoadd_press_own_model(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeAction sse_decode_box_autoadd_press_paige_action(SseDeserializer deserializer);
 
   @protected
   PressPitch sse_decode_box_autoadd_press_pitch(SseDeserializer deserializer);
@@ -2814,6 +2862,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PressCampaign> sse_decode_list_press_campaign(SseDeserializer deserializer);
 
   @protected
+  List<PressChatLine> sse_decode_list_press_chat_line(SseDeserializer deserializer);
+
+  @protected
   List<PressContact> sse_decode_list_press_contact(SseDeserializer deserializer);
 
   @protected
@@ -2845,6 +2896,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<PressOutlet> sse_decode_list_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  List<PressPaigeMessage> sse_decode_list_press_paige_message(SseDeserializer deserializer);
+
+  @protected
+  List<PressPaigeThread> sse_decode_list_press_paige_thread(SseDeserializer deserializer);
 
   @protected
   List<PressPitch> sse_decode_list_press_pitch(SseDeserializer deserializer);
@@ -3093,6 +3150,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressMembership? sse_decode_opt_box_autoadd_press_membership(SseDeserializer deserializer);
 
   @protected
+  PressOwnModel? sse_decode_opt_box_autoadd_press_own_model(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeAction? sse_decode_opt_box_autoadd_press_paige_action(SseDeserializer deserializer);
+
+  @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -3147,6 +3210,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressCampaign sse_decode_press_campaign(SseDeserializer deserializer);
 
   @protected
+  PressChatLine sse_decode_press_chat_line(SseDeserializer deserializer);
+
+  @protected
   PressContact sse_decode_press_contact(SseDeserializer deserializer);
 
   @protected
@@ -3184,6 +3250,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressOutlet sse_decode_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  PressOwnModel sse_decode_press_own_model(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeAction sse_decode_press_paige_action(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeMessage sse_decode_press_paige_message(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeReply sse_decode_press_paige_reply(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeThread sse_decode_press_paige_thread(SseDeserializer deserializer);
+
+  @protected
+  PressPaigeTurn sse_decode_press_paige_turn(SseDeserializer deserializer);
 
   @protected
   PressPitch sse_decode_press_pitch(SseDeserializer deserializer);
@@ -3638,6 +3722,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_press_outlet(PressOutlet self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_own_model(PressOwnModel self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_paige_action(PressPaigeAction self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_press_pitch(PressPitch self, SseSerializer serializer);
@@ -4498,6 +4588,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_press_campaign(List<PressCampaign> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_press_chat_line(List<PressChatLine> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_press_contact(List<PressContact> self, SseSerializer serializer);
 
   @protected
@@ -4529,6 +4622,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_press_outlet(List<PressOutlet> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_paige_message(List<PressPaigeMessage> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_paige_thread(List<PressPaigeThread> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_press_pitch(List<PressPitch> self, SseSerializer serializer);
@@ -4780,6 +4879,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_press_membership(PressMembership? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_press_own_model(PressOwnModel? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_press_paige_action(
+    PressPaigeAction? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
@@ -4834,6 +4942,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_press_campaign(PressCampaign self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_chat_line(PressChatLine self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_contact(PressContact self, SseSerializer serializer);
 
   @protected
@@ -4871,6 +4982,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_press_outlet(PressOutlet self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_own_model(PressOwnModel self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_paige_action(PressPaigeAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_paige_message(PressPaigeMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_paige_reply(PressPaigeReply self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_paige_thread(PressPaigeThread self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_paige_turn(PressPaigeTurn self, SseSerializer serializer);
 
   @protected
   void sse_encode_press_pitch(PressPitch self, SseSerializer serializer);

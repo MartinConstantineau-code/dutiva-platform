@@ -3199,6 +3199,124 @@ impl DutivaCore {
         Ok(press_report_out(self.0.press_report(&month, &today)?))
     }
 
+    /// Where Paige thinks on this device: `dutiva`, `device` or `own`.
+    pub fn press_paige_brain(&self) -> Result<String> {
+        Ok(self.0.press_paige_brain()?)
+    }
+
+    /// Chooses where Paige thinks on this device; never synced.
+    pub fn set_press_paige_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_press_paige_brain(&brain)?)
+    }
+
+    /// The member's own model for Paige, if set.
+    pub fn press_paige_own_model(&self) -> Result<Option<PressOwnModel>> {
+        Ok(self.0.press_paige_own_model()?.map(press_own_model_out))
+    }
+
+    /// Keeps the member's own model (its key, if typed, stays in the vault).
+    pub fn set_press_paige_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.set_press_paige_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the member's own model and its key.
+    pub fn clear_press_paige_own_model(&self) -> Result<()> {
+        Ok(self.0.clear_press_paige_own_model()?)
+    }
+
+    /// The models an own address offers ("Find it for me").
+    pub fn press_paige_own_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
+        Ok(self.0.press_paige_own_probe(&url, key)?)
+    }
+
+    /// The member's conversations with Paige, newest first (offline).
+    pub fn press_paige_threads(&self) -> Result<Vec<PressPaigeThread>> {
+        Ok(self
+            .0
+            .press_paige_threads()?
+            .into_iter()
+            .map(press_paige_thread_out)
+            .collect())
+    }
+
+    /// A conversation's messages (offline).
+    pub fn press_paige_messages(&self, thread_id: String) -> Result<Vec<PressPaigeMessage>> {
+        Ok(self
+            .0
+            .press_paige_messages(&thread_id)?
+            .into_iter()
+            .map(press_paige_message_out)
+            .collect())
+    }
+
+    /// Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+    pub fn press_paige_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<PressPaigeReply> {
+        Ok(press_paige_reply_out(self.0.press_paige_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// The turn for a model on this device (or the fixed reply for a crisis turn).
+    pub fn press_paige_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<PressPaigeTurn> {
+        Ok(press_paige_turn_out(self.0.press_paige_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// Files a reply from this device's model in the conversation kept here.
+    pub fn press_paige_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<PressPaigeReply> {
+        Ok(press_paige_reply_out(self.0.press_paige_local_answer(
+            thread_id.as_deref(),
+            &text,
+            &reply,
+        )?))
+    }
+
+    /// Forgets a conversation kept on this device only.
+    pub fn forget_press_paige_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_press_paige_thread(&thread_id)?)
+    }
+
+    /// Undoes what Paige did in an assistant turn, while the server can (online).
+    pub fn press_paige_undo(&self, thread_id: String, message_id: String) -> Result<()> {
+        Ok(self.0.press_paige_undo(&thread_id, &message_id)?)
+    }
+
+    /// Accepts or dismisses a review-queue proposal (online); a release for the
+    /// newsroom comes back by id, for the person's own publish.
+    pub fn press_resolve_suggestion(&self, id: String, accept: bool) -> Result<Option<String>> {
+        Ok(self.0.press_resolve_suggestion(&id, accept)?)
+    }
+
+    /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+    pub fn press_run_sweep(&self, what: String) -> Result<()> {
+        Ok(self.0.press_run_sweep(&what)?)
+    }
+
     /// HR's door (online): claims any waiting invitation, then reads the
     /// member's organizations. Run after sign-in.
     pub fn hr_door(&self) -> Result<HrDoor> {
@@ -11469,5 +11587,170 @@ fn press_asset_in(x: PressAsset) -> dutiva_core::press_desk::PressAsset {
         storage_key: x.storage_key,
         newsroom_visible: x.newsroom_visible,
         sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+// ---------------------------------------------- Paige (press_paige.rs)
+
+/// The member's own model for Paige, as kept (never its key).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it.
+    pub cloud: bool,
+}
+
+fn press_own_model_out(x: dutiva_core::press_paige::PressOwnModel) -> PressOwnModel {
+    PressOwnModel {
+        url: x.url,
+        model: x.model,
+        has_key: x.has_key,
+        cloud: x.cloud,
+    }
+}
+
+/// One conversation with Paige.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressPaigeThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its first words.
+    pub title: String,
+    /// When it last changed.
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+fn press_paige_thread_out(x: dutiva_core::press_paige::PressPaigeThread) -> PressPaigeThread {
+    PressPaigeThread {
+        id: x.id,
+        title: x.title,
+        updated_at: x.updated_at,
+        local: x.local,
+    }
+}
+
+/// What Paige did on the desk in a turn.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressPaigeAction {
+    /// What she did.
+    pub kind: String,
+    /// What it says.
+    pub detail: String,
+    /// It went through.
+    pub ok: bool,
+    /// The record she made.
+    pub ref_id: Option<String>,
+    /// Undone since.
+    pub undone: bool,
+}
+
+fn press_paige_action_out(x: dutiva_core::press_paige::PressPaigeAction) -> PressPaigeAction {
+    PressPaigeAction {
+        kind: x.kind,
+        detail: x.detail,
+        ok: x.ok,
+        ref_id: x.ref_id,
+        undone: x.undone,
+    }
+}
+
+/// One message in a conversation with Paige.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressPaigeMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When.
+    pub at: Option<String>,
+    /// The server's id for an assistant turn.
+    pub message_id: Option<String>,
+    /// What she did on the desk in this turn.
+    pub action: Option<PressPaigeAction>,
+}
+
+fn press_paige_message_out(x: dutiva_core::press_paige::PressPaigeMessage) -> PressPaigeMessage {
+    PressPaigeMessage {
+        role: x.role,
+        content: x.content,
+        at: x.at,
+        message_id: x.message_id,
+        action: x.action.map(press_paige_action_out),
+    }
+}
+
+/// What a message to Paige gave back.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressPaigeReply {
+    /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+    pub kind: String,
+    /// The conversation it went into.
+    pub thread_id: Option<String>,
+    /// Paige's words.
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// What she did on the desk.
+    pub action: Option<PressPaigeAction>,
+    /// The desk records her answer stood on.
+    pub sources: Vec<String>,
+    /// Next things to ask.
+    pub suggests: Vec<String>,
+}
+
+fn press_paige_reply_out(x: dutiva_core::press_paige::PressPaigeReply) -> PressPaigeReply {
+    PressPaigeReply {
+        kind: x.kind,
+        thread_id: x.thread_id,
+        reply: x.reply,
+        others: x.others,
+        action: x.action.map(press_paige_action_out),
+        sources: x.sources,
+        suggests: x.suggests,
+    }
+}
+
+/// One line of a turn for a model on this device.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+fn press_chat_line_out(x: dutiva_core::press_paige::PressChatLine) -> PressChatLine {
+    PressChatLine {
+        role: x.role,
+        content: x.content,
+    }
+}
+
+/// A turn to run on this device's model.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressPaigeTurn {
+    /// `turn` or `crisis` (run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<PressChatLine>,
+}
+
+fn press_paige_turn_out(x: dutiva_core::press_paige::PressPaigeTurn) -> PressPaigeTurn {
+    PressPaigeTurn {
+        kind: x.kind,
+        others: x.others,
+        crisis_reply: x.crisis_reply,
+        lines: x.lines.into_iter().map(press_chat_line_out).collect(),
     }
 }

@@ -104,7 +104,8 @@ pub mod mira;
     feature = "mira",
     feature = "tally",
     feature = "voice",
-    feature = "hr_workspace"
+    feature = "hr_workspace",
+    feature = "press_workspace"
 ))]
 pub(crate) mod model_api;
 #[cfg(feature = "news")]
@@ -121,6 +122,8 @@ pub mod practice;
 pub mod press;
 #[cfg(feature = "press_workspace")]
 pub mod press_desk;
+#[cfg(feature = "press_workspace")]
+pub mod press_paige;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "lipsync")]

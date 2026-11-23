@@ -1173,6 +1173,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearOwnVoice() throws 
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    func clearPressPaigeOwnModel() throws 
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -1439,6 +1444,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func forgetMoneyFeelings() throws 
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    func forgetPressPaigeThread(threadId: String) throws 
     
     /**
      * The glance for the seven days ending `today`.
@@ -2467,6 +2477,51 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressOutlets() throws  -> [PressOutlet]
     
     /**
+     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
+     */
+    func pressPaigeBrain() throws  -> String
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String) throws  -> PressPaigeReply
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    func pressPaigeLocalTurn(threadId: String?, text: String, lang: String) throws  -> PressPaigeTurn
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    func pressPaigeMessages(threadId: String) throws  -> [PressPaigeMessage]
+    
+    /**
+     * The member's own model for Paige, if set.
+     */
+    func pressPaigeOwnModel() throws  -> PressOwnModel?
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    func pressPaigeOwnProbe(url: String, key: String?) throws  -> [String]
+    
+    /**
+     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+     */
+    func pressPaigeSend(threadId: String?, text: String, lang: String) throws  -> PressPaigeReply
+    
+    /**
+     * The member's conversations with Paige, newest first (offline).
+     */
+    func pressPaigeThreads() throws  -> [PressPaigeThread]
+    
+    /**
+     * Undoes what Paige did in an assistant turn, while the server can (online).
+     */
+    func pressPaigeUndo(threadId: String, messageId: String) throws 
+    
+    /**
      * The `mailto:` that hands a pitch to the member's own mail.
      */
     func pressPitchMailto(id: String, lang: String) throws  -> String
@@ -2495,6 +2550,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
      */
     func pressReport(month: String, today: String) throws  -> PressReport
+    
+    /**
+     * Accepts or dismisses a review-queue proposal (online); a release for the
+     * newsroom comes back by id, for the person's own publish.
+     */
+    func pressResolveSuggestion(id: String, accept: Bool) throws  -> String?
+    
+    /**
+     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+     */
+    func pressRunSweep(what: String) throws 
     
     /**
      * Saves one (offline, queued); its id.
@@ -3028,6 +3094,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Works in another of the member's organizations.
      */
     func setPressActiveOrganization(organizationId: String) throws 
+    
+    /**
+     * Chooses where Paige thinks on this device; never synced.
+     */
+    func setPressPaigeBrain(brain: String) throws 
+    
+    /**
+     * Keeps the member's own model (its key, if typed, stays in the vault).
+     */
+    func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -4167,6 +4243,17 @@ open func clearOwnVoice()throws   {try rustCallWithError(FfiConverterTypeDutivaE
 }
     
     /**
+     * Forgets the member's own model and its key.
+     */
+open func clearPressPaigeOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -4681,6 +4768,18 @@ open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeD
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+open func forgetPressPaigeThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
     )
 }
 }
@@ -7060,6 +7159,127 @@ open func pressOutlets()throws  -> [PressOutlet]  {
 }
     
     /**
+     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
+     */
+open func pressPaigeBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String)throws  -> PressPaigeReply  {
+    return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String)throws  -> PressPaigeTurn  {
+    return try  FfiConverterTypePressPaigeTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A conversation's messages (offline).
+     */
+open func pressPaigeMessages(threadId: String)throws  -> [PressPaigeMessage]  {
+    return try  FfiConverterSequenceTypePressPaigeMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own model for Paige, if set.
+     */
+open func pressPaigeOwnModel()throws  -> PressOwnModel?  {
+    return try  FfiConverterOptionTypePressOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+open func pressPaigeOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
+     */
+open func pressPaigeSend(threadId: String?, text: String, lang: String)throws  -> PressPaigeReply  {
+    return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's conversations with Paige, newest first (offline).
+     */
+open func pressPaigeThreads()throws  -> [PressPaigeThread]  {
+    return try  FfiConverterSequenceTypePressPaigeThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Undoes what Paige did in an assistant turn, while the server can (online).
+     */
+open func pressPaigeUndo(threadId: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The `mailto:` that hands a pitch to the member's own mail.
      */
 open func pressPitchMailto(id: String, lang: String)throws  -> String  {
@@ -7135,6 +7355,33 @@ open func pressReport(month: String, today: String)throws  -> PressReport  {
         FfiConverterString.lower(today),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Accepts or dismisses a review-queue proposal (online); a release for the
+     * newsroom comes back by id, for the person's own publish.
+     */
+open func pressResolveSuggestion(id: String, accept: Bool)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(accept),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+     */
+open func pressRunSweep(what: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(what),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -8252,6 +8499,32 @@ open func setPressActiveOrganization(organizationId: String)throws   {try rustCa
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses where Paige thinks on this device; never synced.
+     */
+open func setPressPaigeBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps the member's own model (its key, if typed, stays in the vault).
+     */
+open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 }
 }
@@ -28952,6 +29225,75 @@ public func FfiConverterTypePressCampaign_lower(_ value: PressCampaign) -> RustB
 
 
 /**
+ * One line of a turn for a model on this device.
+ */
+public struct PressChatLine: Equatable, Hashable {
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `system`, `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String) {
+        self.role = role
+        self.content = content
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressChatLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressChatLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressChatLine {
+        return
+            try PressChatLine(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressChatLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressChatLine_lift(_ buf: RustBuffer) throws -> PressChatLine {
+    return try FfiConverterTypePressChatLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressChatLine_lower(_ value: PressChatLine) -> RustBuffer {
+    return FfiConverterTypePressChatLine.lower(value)
+}
+
+
+/**
  * A media contact.
  */
 public struct PressContact: Equatable, Hashable {
@@ -30555,6 +30897,590 @@ public func FfiConverterTypePressOutlet_lift(_ buf: RustBuffer) throws -> PressO
 #endif
 public func FfiConverterTypePressOutlet_lower(_ value: PressOutlet) -> RustBuffer {
     return FfiConverterTypePressOutlet.lower(value)
+}
+
+
+/**
+ * The member's own model for Paige, as kept (never its key).
+ */
+public struct PressOwnModel: Equatable, Hashable {
+    /**
+     * The `OpenAI`-style base address.
+     */
+    public var url: String
+    /**
+     * The model's name there.
+     */
+    public var model: String
+    /**
+     * Whether a key is kept for it.
+     */
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The `OpenAI`-style base address.
+         */url: String, 
+        /**
+         * The model's name there.
+         */model: String, 
+        /**
+         * Whether a key is kept for it.
+         */hasKey: Bool, 
+        /**
+         * A cloud provider: what the member types goes to it.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressOwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressOwnModel {
+        return
+            try PressOwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressOwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressOwnModel_lift(_ buf: RustBuffer) throws -> PressOwnModel {
+    return try FfiConverterTypePressOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressOwnModel_lower(_ value: PressOwnModel) -> RustBuffer {
+    return FfiConverterTypePressOwnModel.lower(value)
+}
+
+
+/**
+ * What Paige did on the desk in a turn.
+ */
+public struct PressPaigeAction: Equatable, Hashable {
+    /**
+     * What she did.
+     */
+    public var kind: String
+    /**
+     * What it says.
+     */
+    public var detail: String
+    /**
+     * It went through.
+     */
+    public var ok: Bool
+    /**
+     * The record she made.
+     */
+    public var refId: String?
+    /**
+     * Undone since.
+     */
+    public var undone: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What she did.
+         */kind: String, 
+        /**
+         * What it says.
+         */detail: String, 
+        /**
+         * It went through.
+         */ok: Bool, 
+        /**
+         * The record she made.
+         */refId: String?, 
+        /**
+         * Undone since.
+         */undone: Bool) {
+        self.kind = kind
+        self.detail = detail
+        self.ok = ok
+        self.refId = refId
+        self.undone = undone
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPaigeAction: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPaigeAction: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPaigeAction {
+        return
+            try PressPaigeAction(
+                kind: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterString.read(from: &buf), 
+                ok: FfiConverterBool.read(from: &buf), 
+                refId: FfiConverterOptionString.read(from: &buf), 
+                undone: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPaigeAction, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.detail, into: &buf)
+        FfiConverterBool.write(value.ok, into: &buf)
+        FfiConverterOptionString.write(value.refId, into: &buf)
+        FfiConverterBool.write(value.undone, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeAction_lift(_ buf: RustBuffer) throws -> PressPaigeAction {
+    return try FfiConverterTypePressPaigeAction.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeAction_lower(_ value: PressPaigeAction) -> RustBuffer {
+    return FfiConverterTypePressPaigeAction.lower(value)
+}
+
+
+/**
+ * One message in a conversation with Paige.
+ */
+public struct PressPaigeMessage: Equatable, Hashable {
+    /**
+     * `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+    /**
+     * When.
+     */
+    public var at: String?
+    /**
+     * The server's id for an assistant turn.
+     */
+    public var messageId: String?
+    /**
+     * What she did on the desk in this turn.
+     */
+    public var action: PressPaigeAction?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String, 
+        /**
+         * When.
+         */at: String?, 
+        /**
+         * The server's id for an assistant turn.
+         */messageId: String?, 
+        /**
+         * What she did on the desk in this turn.
+         */action: PressPaigeAction?) {
+        self.role = role
+        self.content = content
+        self.at = at
+        self.messageId = messageId
+        self.action = action
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPaigeMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPaigeMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPaigeMessage {
+        return
+            try PressPaigeMessage(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionString.read(from: &buf), 
+                messageId: FfiConverterOptionString.read(from: &buf), 
+                action: FfiConverterOptionTypePressPaigeAction.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPaigeMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.messageId, into: &buf)
+        FfiConverterOptionTypePressPaigeAction.write(value.action, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeMessage_lift(_ buf: RustBuffer) throws -> PressPaigeMessage {
+    return try FfiConverterTypePressPaigeMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeMessage_lower(_ value: PressPaigeMessage) -> RustBuffer {
+    return FfiConverterTypePressPaigeMessage.lower(value)
+}
+
+
+/**
+ * What a message to Paige gave back.
+ */
+public struct PressPaigeReply: Equatable, Hashable {
+    /**
+     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+     */
+    public var kind: String
+    /**
+     * The conversation it went into.
+     */
+    public var threadId: String?
+    /**
+     * Paige's words.
+     */
+    public var reply: String
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    public var others: Bool
+    /**
+     * What she did on the desk.
+     */
+    public var action: PressPaigeAction?
+    /**
+     * The desk records her answer stood on.
+     */
+    public var sources: [String]
+    /**
+     * Next things to ask.
+     */
+    public var suggests: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent).
+         */kind: String, 
+        /**
+         * The conversation it went into.
+         */threadId: String?, 
+        /**
+         * Paige's words.
+         */reply: String, 
+        /**
+         * The crisis is about someone else (911 first).
+         */others: Bool, 
+        /**
+         * What she did on the desk.
+         */action: PressPaigeAction?, 
+        /**
+         * The desk records her answer stood on.
+         */sources: [String], 
+        /**
+         * Next things to ask.
+         */suggests: [String]) {
+        self.kind = kind
+        self.threadId = threadId
+        self.reply = reply
+        self.others = others
+        self.action = action
+        self.sources = sources
+        self.suggests = suggests
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPaigeReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPaigeReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPaigeReply {
+        return
+            try PressPaigeReply(
+                kind: FfiConverterString.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                reply: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                action: FfiConverterOptionTypePressPaigeAction.read(from: &buf), 
+                sources: FfiConverterSequenceString.read(from: &buf), 
+                suggests: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPaigeReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.reply, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionTypePressPaigeAction.write(value.action, into: &buf)
+        FfiConverterSequenceString.write(value.sources, into: &buf)
+        FfiConverterSequenceString.write(value.suggests, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeReply_lift(_ buf: RustBuffer) throws -> PressPaigeReply {
+    return try FfiConverterTypePressPaigeReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeReply_lower(_ value: PressPaigeReply) -> RustBuffer {
+    return FfiConverterTypePressPaigeReply.lower(value)
+}
+
+
+/**
+ * One conversation with Paige.
+ */
+public struct PressPaigeThread: Equatable, Hashable {
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    public var id: String
+    /**
+     * Its first words.
+     */
+    public var title: String
+    /**
+     * When it last changed.
+     */
+    public var updatedAt: String?
+    /**
+     * Kept on this device only.
+     */
+    public var local: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (`local-…` for one kept on this device only).
+         */id: String, 
+        /**
+         * Its first words.
+         */title: String, 
+        /**
+         * When it last changed.
+         */updatedAt: String?, 
+        /**
+         * Kept on this device only.
+         */local: Bool) {
+        self.id = id
+        self.title = title
+        self.updatedAt = updatedAt
+        self.local = local
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPaigeThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPaigeThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPaigeThread {
+        return
+            try PressPaigeThread(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                local: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPaigeThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.local, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeThread_lift(_ buf: RustBuffer) throws -> PressPaigeThread {
+    return try FfiConverterTypePressPaigeThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeThread_lower(_ value: PressPaigeThread) -> RustBuffer {
+    return FfiConverterTypePressPaigeThread.lower(value)
+}
+
+
+/**
+ * A turn to run on this device's model.
+ */
+public struct PressPaigeTurn: Equatable, Hashable {
+    /**
+     * `turn` or `crisis` (run nothing).
+     */
+    public var kind: String
+    /**
+     * The crisis is about someone else.
+     */
+    public var others: Bool
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    public var crisisReply: String?
+    /**
+     * What the model reads.
+     */
+    public var lines: [PressChatLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` or `crisis` (run nothing).
+         */kind: String, 
+        /**
+         * The crisis is about someone else.
+         */others: Bool, 
+        /**
+         * The fixed reply for a crisis turn.
+         */crisisReply: String?, 
+        /**
+         * What the model reads.
+         */lines: [PressChatLine]) {
+        self.kind = kind
+        self.others = others
+        self.crisisReply = crisisReply
+        self.lines = lines
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPaigeTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPaigeTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPaigeTurn {
+        return
+            try PressPaigeTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                crisisReply: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypePressChatLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPaigeTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.crisisReply, into: &buf)
+        FfiConverterSequenceTypePressChatLine.write(value.lines, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeTurn_lift(_ buf: RustBuffer) throws -> PressPaigeTurn {
+    return try FfiConverterTypePressPaigeTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPaigeTurn_lower(_ value: PressPaigeTurn) -> RustBuffer {
+    return FfiConverterTypePressPaigeTurn.lower(value)
 }
 
 
@@ -36259,6 +37185,54 @@ fileprivate struct FfiConverterOptionTypePressMembership: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypePressOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = PressOwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePressOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePressOwnModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePressPaigeAction: FfiConverterRustBuffer {
+    typealias SwiftType = PressPaigeAction?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePressPaigeAction.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePressPaigeAction.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
     typealias SwiftType = SpeechPart?
 
@@ -39432,6 +40406,31 @@ fileprivate struct FfiConverterSequenceTypePressCampaign: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePressChatLine: FfiConverterRustBuffer {
+    typealias SwiftType = [PressChatLine]
+
+    public static func write(_ value: [PressChatLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressChatLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressChatLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressChatLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressChatLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePressContact: FfiConverterRustBuffer {
     typealias SwiftType = [PressContact]
 
@@ -39699,6 +40698,56 @@ fileprivate struct FfiConverterSequenceTypePressOutlet: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypePressOutlet.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressPaigeMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [PressPaigeMessage]
+
+    public static func write(_ value: [PressPaigeMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressPaigeMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressPaigeMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressPaigeMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressPaigeMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressPaigeThread: FfiConverterRustBuffer {
+    typealias SwiftType = [PressPaigeThread]
+
+    public static func write(_ value: [PressPaigeThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressPaigeThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressPaigeThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressPaigeThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressPaigeThread.read(from: &buf))
         }
         return seq
     }
@@ -40997,6 +42046,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() != 5541) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() != 39963) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -41097,6 +42149,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() != 50792) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() != 23478) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() != 11331) {
@@ -41603,6 +42658,33 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() != 49522) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain() != 20364) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() != 31702) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() != 57404) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages() != 43846) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model() != 39073) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe() != 65051) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() != 35520) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads() != 7259) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo() != 47649) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() != 3171) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -41619,6 +42701,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report() != 33921) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion() != 38259) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep() != 17676) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset() != 22242) {
@@ -41835,6 +42923,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() != 41516) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain() != 22140) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() != 21537) {
