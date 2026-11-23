@@ -1233,6 +1233,58 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_post(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_realized_csv(
@@ -1342,6 +1394,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(
     ): Int
@@ -1523,6 +1577,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(
@@ -1579,6 +1635,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -2010,6 +2068,58 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(`ptr`: Long,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(`ptr`: Long,`id`: RustBuffer.ByValue,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(`ptr`: Long,`campaign`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(`ptr`: Long,`contact`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(`ptr`: Long,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(`ptr`: Long,`mention`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(`ptr`: Long,`outlet`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(`ptr`: Long,`pitch`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(`ptr`: Long,`release`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_provider_note(`ptr`: Long,`today`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_realized_csv(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2119,6 +2229,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(`ptr`: Long,`speak`: Byte,`listen`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3259,6 +3371,84 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 45658) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership() and 0xFFFF) != 44056) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar() and 0xFFFF) != 53391) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns() and 0xFFFF) != 26306) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts() and 0xFFFF) != 54506) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content() and 0xFFFF) != 30780) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization() and 0xFFFF) != 2124) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts() and 0xFFFF) != 50877) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door() and 0xFFFF) != 48293) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization() and 0xFFFF) != 24576) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent() and 0xFFFF) != 48838) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships() and 0xFFFF) != 57740) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() and 0xFFFF) != 29715) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() and 0xFFFF) != 49522) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() and 0xFFFF) != 3171) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome() and 0xFFFF) != 39228) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches() and 0xFFFF) != 33274) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release() and 0xFFFF) != 63043) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases() and 0xFFFF) != 56421) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign() and 0xFFFF) != 9914) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact() and 0xFFFF) != 38048) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content() and 0xFFFF) != 8636) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention() and 0xFFFF) != 56872) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet() and 0xFFFF) != 26809) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch() and 0xFFFF) != 19139) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() and 0xFFFF) != 19918) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release() and 0xFFFF) != 56164) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() and 0xFFFF) != 46151) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3422,6 +3612,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() and 0xFFFF) != 41516) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() and 0xFFFF) != 21537) {
@@ -3692,6 +3885,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() and 0xFFFF) != 49207) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() and 0xFFFF) != 47124) {
@@ -6045,6 +6241,137 @@ public interface DutivaCoreInterface {
     fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
+     * The organization the member works in.
+     */
+    fun `pressActiveMembership`(): PressMembership?
+    
+    /**
+     * The editorial calendar between two days (offline).
+     */
+    fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem>
+    
+    /**
+     * The desk's campaigns (offline).
+     */
+    fun `pressCampaigns`(): List<PressCampaign>
+    
+    /**
+     * The desk's contacts (offline).
+     */
+    fun `pressContacts`(): List<PressContact>
+    
+    /**
+     * The desk's content (offline).
+     */
+    fun `pressContent`(): List<PressContent>
+    
+    /**
+     * Creates the member's organization's desk (self-serve); they own it.
+     */
+    fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor
+    
+    /**
+     * The Desk's counts as of `today` (offline).
+     */
+    fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts
+    
+    /**
+     * Press's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+    fun `pressDoor`(): PressDoor
+    
+    /**
+     * Leaves the active organization (online); `last_owner` for its only owner.
+     */
+    fun `pressLeaveOrganization`(): PressDoor
+    
+    /**
+     * Marks a pitch sent, as the human says it was.
+     */
+    fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
+    
+    /**
+     * The member's organizations, as last read.
+     */
+    fun `pressMemberships`(): List<PressMembership>
+    
+    /**
+     * The desk's mentions (offline).
+     */
+    fun `pressMentions`(): List<PressMention>
+    
+    /**
+     * The desk's outlets (offline).
+     */
+    fun `pressOutlets`(): List<PressOutlet>
+    
+    /**
+     * The `mailto:` that hands a pitch to the member's own mail.
+     */
+    fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String
+    
+    /**
+     * Records what came of a sent pitch.
+     */
+    fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
+    
+    /**
+     * The desk's pitches (offline).
+     */
+    fun `pressPitches`(): List<PressPitch>
+    
+    /**
+     * Publishes a release to the newsroom: the human act.
+     */
+    fun `pressPublishRelease`(`id`: kotlin.String)
+    
+    /**
+     * The desk's releases (offline).
+     */
+    fun `pressReleases`(): List<PressRelease>
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveContact`(`contact`: PressContact): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveContent`(`content`: PressContent): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveMention`(`mention`: PressMention): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    fun `pressSaveRelease`(`release`: PressRelease): kotlin.String
+    
+    /**
+     * Takes a release back out of the newsroom.
+     */
+    fun `pressUnpublishRelease`(`id`: kotlin.String)
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -6491,6 +6818,11 @@ public interface DutivaCoreInterface {
      * `InvalidPractice`, the online errors.
      */
     fun `setPathStep`(`enrollmentId`: kotlin.String, `position`: kotlin.UInt, `done`: kotlin.Boolean)
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -11215,6 +11547,466 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The organization the member works in.
+     */
+    @Throws(DutivaException::class)override fun `pressActiveMembership`(): PressMembership? {
+            return FfiConverterOptionalTypePressMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The editorial calendar between two days (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressCalendar`(`from`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): List<PressCalendarItem> {
+            return FfiConverterSequenceTypePressCalendarItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(
+        it,
+        
+        FfiConverterString.lower(`from`),
+        FfiConverterString.lower(`to`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The desk's campaigns (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressCampaigns`(): List<PressCampaign> {
+            return FfiConverterSequenceTypePressCampaign.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The desk's contacts (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressContacts`(): List<PressContact> {
+            return FfiConverterSequenceTypePressContact.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The desk's content (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressContent`(): List<PressContent> {
+            return FfiConverterSequenceTypePressContent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Creates the member's organization's desk (self-serve); they own it.
+     */
+    @Throws(DutivaException::class)override fun `pressCreateOrganization`(`name`: kotlin.String): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The Desk's counts as of `today` (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressDeskCounts`(`today`: kotlin.String): PressDeskCounts {
+            return FfiConverterTypePressDeskCounts.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Press's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+    @Throws(DutivaException::class)override fun `pressDoor`(): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Leaves the active organization (online); `last_owner` for its only owner.
+     */
+    @Throws(DutivaException::class)override fun `pressLeaveOrganization`(): PressDoor {
+            return FfiConverterTypePressDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Marks a pitch sent, as the human says it was.
+     */
+    @Throws(DutivaException::class)override fun `pressMarkPitchSent`(`id`: kotlin.String, `at`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`at`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The member's organizations, as last read.
+     */
+    @Throws(DutivaException::class)override fun `pressMemberships`(): List<PressMembership> {
+            return FfiConverterSequenceTypePressMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The desk's mentions (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressMentions`(): List<PressMention> {
+            return FfiConverterSequenceTypePressMention.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The desk's outlets (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressOutlets`(): List<PressOutlet> {
+            return FfiConverterSequenceTypePressOutlet.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The `mailto:` that hands a pitch to the member's own mail.
+     */
+    @Throws(DutivaException::class)override fun `pressPitchMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Records what came of a sent pitch.
+     */
+    @Throws(DutivaException::class)override fun `pressPitchOutcome`(`id`: kotlin.String, `outcome`: kotlin.String, `note`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`outcome`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The desk's pitches (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressPitches`(): List<PressPitch> {
+            return FfiConverterSequenceTypePressPitch.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Publishes a release to the newsroom: the human act.
+     */
+    @Throws(DutivaException::class)override fun `pressPublishRelease`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The desk's releases (offline).
+     */
+    @Throws(DutivaException::class)override fun `pressReleases`(): List<PressRelease> {
+            return FfiConverterSequenceTypePressRelease.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveCampaign`(`campaign`: PressCampaign): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(
+        it,
+        
+        FfiConverterTypePressCampaign.lower(`campaign`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveContact`(`contact`: PressContact): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(
+        it,
+        
+        FfiConverterTypePressContact.lower(`contact`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveContent`(`content`: PressContent): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(
+        it,
+        
+        FfiConverterTypePressContent.lower(`content`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveMention`(`mention`: PressMention): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(
+        it,
+        
+        FfiConverterTypePressMention.lower(`mention`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveOutlet`(`outlet`: PressOutlet): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(
+        it,
+        
+        FfiConverterTypePressOutlet.lower(`outlet`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSavePitch`(`pitch`: PressPitch): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(
+        it,
+        
+        FfiConverterTypePressPitch.lower(`pitch`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    @Throws(DutivaException::class)override fun `pressSaveRelease`(`release`: PressRelease): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(
+        it,
+        
+        FfiConverterTypePressRelease.lower(`release`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes a release back out of the newsroom.
+     */
+    @Throws(DutivaException::class)override fun `pressUnpublishRelease`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -12390,6 +13182,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Works in another of the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `setPressActiveOrganization`(`organizationId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(
+        it,
+        
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Shows or hides hard-paywalled sources, on this device only.
      *
      * # Errors
@@ -13432,6 +14241,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
+     */
+    @Throws(DutivaException::class) fun `openPress`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
     
         
         FfiConverterString.lower(`dbPath`),
@@ -29659,6 +30487,1131 @@ public object FfiConverterTypePostOutcome: FfiConverterRustBuffer<PostOutcome> {
 
 
 /**
+ * One dated item on the editorial calendar.
+ */
+data class PressCalendarItem (
+    /**
+     * `campaign`, `content`, `release`, `pitch`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The record's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What it says.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its first day.
+     */
+    var `start`: kotlin.String
+    , 
+    /**
+     * A campaign's last day.
+     */
+    var `end`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressCalendarItem: FfiConverterRustBuffer<PressCalendarItem> {
+    override fun read(buf: ByteBuffer): PressCalendarItem {
+        return PressCalendarItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressCalendarItem) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`start`) +
+            FfiConverterOptionalString.allocationSize(value.`end`)
+    )
+
+    override fun write(value: PressCalendarItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`start`, buf)
+            FfiConverterOptionalString.write(value.`end`, buf)
+    }
+}
+
+
+
+/**
+ * A campaign.
+ */
+data class PressCampaign (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+     */
+    var `channel`: kotlin.String
+    , 
+    /**
+     * `draft`, `active`, `paused`, `done`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * What it is for.
+     */
+    var `objective`: kotlin.String
+    , 
+    /**
+     * Its budget in Canadian dollars, exact (`1500.50`).
+     */
+    var `budgetCad`: kotlin.String?
+    , 
+    /**
+     * First day (`YYYY-MM-DD`).
+     */
+    var `startsOn`: kotlin.String?
+    , 
+    /**
+     * Last day.
+     */
+    var `endsOn`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressCampaign: FfiConverterRustBuffer<PressCampaign> {
+    override fun read(buf: ByteBuffer): PressCampaign {
+        return PressCampaign(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressCampaign) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`channel`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`objective`) +
+            FfiConverterOptionalString.allocationSize(value.`budgetCad`) +
+            FfiConverterOptionalString.allocationSize(value.`startsOn`) +
+            FfiConverterOptionalString.allocationSize(value.`endsOn`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressCampaign, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`channel`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`objective`, buf)
+            FfiConverterOptionalString.write(value.`budgetCad`, buf)
+            FfiConverterOptionalString.write(value.`startsOn`, buf)
+            FfiConverterOptionalString.write(value.`endsOn`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A media contact.
+ */
+data class PressContact (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Their outlet.
+     */
+    var `outletId`: kotlin.String?
+    , 
+    /**
+     * Their name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * What they cover.
+     */
+    var `beat`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * A note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressContact: FfiConverterRustBuffer<PressContact> {
+    override fun read(buf: ByteBuffer): PressContact {
+        return PressContact(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressContact) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`outletId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`beat`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressContact, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`outletId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`beat`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A piece of content, EN and FR side by side.
+ */
+data class PressContent (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its campaign.
+     */
+    var `campaignId`: kotlin.String?
+    , 
+    /**
+     * `post`, `ad`, `article`, `brief`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * Body in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Body in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * Where it goes.
+     */
+    var `channel`: kotlin.String
+    , 
+    /**
+     * `draft`, `scheduled`, `published`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it is meant to go out (intent).
+     */
+    var `scheduledFor`: kotlin.String?
+    , 
+    /**
+     * Where a human says it went out.
+     */
+    var `publishedUrl`: kotlin.String
+    , 
+    /**
+     * When a human marked it published.
+     */
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressContent: FfiConverterRustBuffer<PressContent> {
+    override fun read(buf: ByteBuffer): PressContent {
+        return PressContent(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressContent) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`campaignId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`channel`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`scheduledFor`) +
+            FfiConverterString.allocationSize(value.`publishedUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressContent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`campaignId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`channel`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`scheduledFor`, buf)
+            FfiConverterString.write(value.`publishedUrl`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * The Desk's counts.
+ */
+data class PressDeskCounts (
+    /**
+     * Campaigns now active.
+     */
+    var `activeCampaigns`: kotlin.UInt
+    , 
+    /**
+     * Content and releases scheduled in the next seven days.
+     */
+    var `scheduledThisWeek`: kotlin.UInt
+    , 
+    /**
+     * Mentions in the last 30 days.
+     */
+    var `coverageLast30Days`: kotlin.UInt
+    , 
+    /**
+     * Pitches sent and waiting on an outcome.
+     */
+    var `pitchesWaiting`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressDeskCounts: FfiConverterRustBuffer<PressDeskCounts> {
+    override fun read(buf: ByteBuffer): PressDeskCounts {
+        return PressDeskCounts(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressDeskCounts) = (
+            FfiConverterUInt.allocationSize(value.`activeCampaigns`) +
+            FfiConverterUInt.allocationSize(value.`scheduledThisWeek`) +
+            FfiConverterUInt.allocationSize(value.`coverageLast30Days`) +
+            FfiConverterUInt.allocationSize(value.`pitchesWaiting`)
+    )
+
+    override fun write(value: PressDeskCounts, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`activeCampaigns`, buf)
+            FfiConverterUInt.write(value.`scheduledThisWeek`, buf)
+            FfiConverterUInt.write(value.`coverageLast30Days`, buf)
+            FfiConverterUInt.write(value.`pitchesWaiting`, buf)
+    }
+}
+
+
+
+/**
+ * Where the door leaves the member.
+ */
+data class PressDoor (
+    /**
+     * Signed in, in no organization yet.
+     */
+    var `needsOrganization`: kotlin.Boolean
+    , 
+    /**
+     * The organizations they belong to.
+     */
+    var `memberships`: List<PressMembership>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressDoor: FfiConverterRustBuffer<PressDoor> {
+    override fun read(buf: ByteBuffer): PressDoor {
+        return PressDoor(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypePressMembership.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressDoor) = (
+            FfiConverterBoolean.allocationSize(value.`needsOrganization`) +
+            FfiConverterSequenceTypePressMembership.allocationSize(value.`memberships`)
+    )
+
+    override fun write(value: PressDoor, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`needsOrganization`, buf)
+            FfiConverterSequenceTypePressMembership.write(value.`memberships`, buf)
+    }
+}
+
+
+
+/**
+ * One of the member's organizations.
+ */
+data class PressMembership (
+    /**
+     * The organization's id.
+     */
+    var `organizationId`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its address-safe name.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * `owner`, `admin` or `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * Whether this member manages the team.
+     */
+    var `manages`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressMembership: FfiConverterRustBuffer<PressMembership> {
+    override fun read(buf: ByteBuffer): PressMembership {
+        return PressMembership(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressMembership) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterBoolean.allocationSize(value.`manages`)
+    )
+
+    override fun write(value: PressMembership, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterBoolean.write(value.`manages`, buf)
+    }
+}
+
+
+
+/**
+ * Coverage the desk logged.
+ */
+data class PressMention (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its outlet.
+     */
+    var `outletId`: kotlin.String?
+    , 
+    /**
+     * Its campaign.
+     */
+    var `campaignId`: kotlin.String?
+    , 
+    /**
+     * Where it appeared.
+     */
+    var `source`: kotlin.String
+    , 
+    /**
+     * Its headline.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its address, unwrapped.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The human's mark: `positive`, `neutral`, `negative`.
+     */
+    var `sentiment`: kotlin.String
+    , 
+    /**
+     * The machine's suggestion, never blended.
+     */
+    var `sentimentAuto`: kotlin.String?
+    , 
+    /**
+     * When it was published.
+     */
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressMention: FfiConverterRustBuffer<PressMention> {
+    override fun read(buf: ByteBuffer): PressMention {
+        return PressMention(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressMention) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`outletId`) +
+            FfiConverterOptionalString.allocationSize(value.`campaignId`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`sentiment`) +
+            FfiConverterOptionalString.allocationSize(value.`sentimentAuto`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressMention, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`outletId`, buf)
+            FfiConverterOptionalString.write(value.`campaignId`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`sentiment`, buf)
+            FfiConverterOptionalString.write(value.`sentimentAuto`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An outlet.
+ */
+data class PressOutlet (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * `national`, `regional`, `local`.
+     */
+    var `market`: kotlin.String
+    , 
+    /**
+     * `en`, `fr`, `bilingual`.
+     */
+    var `language`: kotlin.String
+    , 
+    /**
+     * Its website.
+     */
+    var `website`: kotlin.String
+    , 
+    /**
+     * A note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressOutlet: FfiConverterRustBuffer<PressOutlet> {
+    override fun read(buf: ByteBuffer): PressOutlet {
+        return PressOutlet(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressOutlet) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`market`) +
+            FfiConverterString.allocationSize(value.`language`) +
+            FfiConverterString.allocationSize(value.`website`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressOutlet, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`market`, buf)
+            FfiConverterString.write(value.`language`, buf)
+            FfiConverterString.write(value.`website`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A pitch, drafted here and sent by a human.
+ */
+data class PressPitch (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Who it is for.
+     */
+    var `contactId`: kotlin.String?
+    , 
+    /**
+     * Their outlet.
+     */
+    var `outletId`: kotlin.String?
+    , 
+    /**
+     * Its campaign.
+     */
+    var `campaignId`: kotlin.String?
+    , 
+    /**
+     * Subject in English.
+     */
+    var `subjectEn`: kotlin.String
+    , 
+    /**
+     * Subject in French.
+     */
+    var `subjectFr`: kotlin.String
+    , 
+    /**
+     * Body in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Body in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When a human said they sent it.
+     */
+    var `sentAt`: kotlin.String?
+    , 
+    /**
+     * What came of it.
+     */
+    var `outcomeNote`: kotlin.String
+    , 
+    /**
+     * When to follow up (`YYYY-MM-DD`).
+     */
+    var `followUpOn`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressPitch: FfiConverterRustBuffer<PressPitch> {
+    override fun read(buf: ByteBuffer): PressPitch {
+        return PressPitch(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressPitch) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`contactId`) +
+            FfiConverterOptionalString.allocationSize(value.`outletId`) +
+            FfiConverterOptionalString.allocationSize(value.`campaignId`) +
+            FfiConverterString.allocationSize(value.`subjectEn`) +
+            FfiConverterString.allocationSize(value.`subjectFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`sentAt`) +
+            FfiConverterString.allocationSize(value.`outcomeNote`) +
+            FfiConverterOptionalString.allocationSize(value.`followUpOn`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressPitch, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`contactId`, buf)
+            FfiConverterOptionalString.write(value.`outletId`, buf)
+            FfiConverterOptionalString.write(value.`campaignId`, buf)
+            FfiConverterString.write(value.`subjectEn`, buf)
+            FfiConverterString.write(value.`subjectFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`sentAt`, buf)
+            FfiConverterString.write(value.`outcomeNote`, buf)
+            FfiConverterOptionalString.write(value.`followUpOn`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A press release, bilingual.
+ */
+data class PressRelease (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its campaign.
+     */
+    var `campaignId`: kotlin.String?
+    , 
+    /**
+     * Its newsroom address, unique per organization.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * Headline in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Headline in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * Body in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Body in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * `draft`, `scheduled`, `newsroom`.
+     */
+    var `state`: kotlin.String
+    , 
+    /**
+     * When it is meant to go out (intent).
+     */
+    var `scheduledFor`: kotlin.String?
+    , 
+    /**
+     * When a human published it to the newsroom.
+     */
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * `internal` or `published`.
+     */
+    var `newsroomState`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressRelease: FfiConverterRustBuffer<PressRelease> {
+    override fun read(buf: ByteBuffer): PressRelease {
+        return PressRelease(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressRelease) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`campaignId`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterOptionalString.allocationSize(value.`scheduledFor`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterString.allocationSize(value.`newsroomState`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: PressRelease, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`campaignId`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterOptionalString.write(value.`scheduledFor`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterString.write(value.`newsroomState`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
  * What the provider notes hold: the member's words and counts.
  */
 data class ProviderNote (
@@ -32553,6 +34506,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A Press change its rules refuse; `code` names the rule.
+     */
+    class InvalidPress(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -32664,19 +34628,22 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             14 -> DutivaException.InvalidHr(
                 FfiConverterString.read(buf),
                 )
-            15 -> DutivaException.StoreLocked()
-            16 -> DutivaException.SignedOut()
-            17 -> DutivaException.Offline()
-            18 -> DutivaException.Rejected(
+            15 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            19 -> DutivaException.Server(
+            16 -> DutivaException.StoreLocked()
+            17 -> DutivaException.SignedOut()
+            18 -> DutivaException.Offline()
+            19 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            20 -> DutivaException.Store(
+            20 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            21 -> DutivaException.LocalVoice(
+            21 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            22 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -32740,6 +34707,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidHr -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidPress -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -32840,35 +34812,40 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidPress -> {
                 buf.putInt(15)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(16)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(17)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(18)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(16)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(17)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(18)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(19)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(20)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(21)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(22)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -33999,6 +35976,38 @@ public object FfiConverterOptionalTypeOwnVoice: FfiConverterRustBuffer<OwnVoice?
         } else {
             buf.put(1)
             FfiConverterTypeOwnVoice.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypePressMembership: FfiConverterRustBuffer<PressMembership?> {
+    override fun read(buf: ByteBuffer): PressMembership? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypePressMembership.read(buf)
+    }
+
+    override fun allocationSize(value: PressMembership?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypePressMembership.allocationSize(value)
+        }
+    }
+
+    override fun write(value: PressMembership?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypePressMembership.write(value, buf)
         }
     }
 }
@@ -37451,6 +39460,258 @@ public object FfiConverterSequenceTypePathStep: FfiConverterRustBuffer<List<Path
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePathStep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressCalendarItem: FfiConverterRustBuffer<List<PressCalendarItem>> {
+    override fun read(buf: ByteBuffer): List<PressCalendarItem> {
+        val len = buf.getInt()
+        return List<PressCalendarItem>(len) {
+            FfiConverterTypePressCalendarItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressCalendarItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressCalendarItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressCalendarItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressCalendarItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressCampaign: FfiConverterRustBuffer<List<PressCampaign>> {
+    override fun read(buf: ByteBuffer): List<PressCampaign> {
+        val len = buf.getInt()
+        return List<PressCampaign>(len) {
+            FfiConverterTypePressCampaign.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressCampaign>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressCampaign.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressCampaign>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressCampaign.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressContact: FfiConverterRustBuffer<List<PressContact>> {
+    override fun read(buf: ByteBuffer): List<PressContact> {
+        val len = buf.getInt()
+        return List<PressContact>(len) {
+            FfiConverterTypePressContact.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressContact>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressContact.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressContact>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressContact.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressContent: FfiConverterRustBuffer<List<PressContent>> {
+    override fun read(buf: ByteBuffer): List<PressContent> {
+        val len = buf.getInt()
+        return List<PressContent>(len) {
+            FfiConverterTypePressContent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressContent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressContent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressContent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressContent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressMembership: FfiConverterRustBuffer<List<PressMembership>> {
+    override fun read(buf: ByteBuffer): List<PressMembership> {
+        val len = buf.getInt()
+        return List<PressMembership>(len) {
+            FfiConverterTypePressMembership.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressMembership>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressMembership.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressMembership>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressMembership.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressMention: FfiConverterRustBuffer<List<PressMention>> {
+    override fun read(buf: ByteBuffer): List<PressMention> {
+        val len = buf.getInt()
+        return List<PressMention>(len) {
+            FfiConverterTypePressMention.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressMention>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressMention.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressMention>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressMention.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressOutlet: FfiConverterRustBuffer<List<PressOutlet>> {
+    override fun read(buf: ByteBuffer): List<PressOutlet> {
+        val len = buf.getInt()
+        return List<PressOutlet>(len) {
+            FfiConverterTypePressOutlet.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressOutlet>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressOutlet.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressOutlet>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressOutlet.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressPitch: FfiConverterRustBuffer<List<PressPitch>> {
+    override fun read(buf: ByteBuffer): List<PressPitch> {
+        val len = buf.getInt()
+        return List<PressPitch>(len) {
+            FfiConverterTypePressPitch.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressPitch>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressPitch.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressPitch>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressPitch.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypePressRelease: FfiConverterRustBuffer<List<PressRelease>> {
+    override fun read(buf: ByteBuffer): List<PressRelease> {
+        val len = buf.getInt()
+        return List<PressRelease>(len) {
+            FfiConverterTypePressRelease.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PressRelease>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypePressRelease.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PressRelease>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePressRelease.write(it, buf)
         }
     }
 }

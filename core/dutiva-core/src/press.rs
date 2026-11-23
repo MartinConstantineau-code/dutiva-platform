@@ -1,0 +1,2144 @@
+//! Dutiva Press's desk (ADR-0022): an organization's press work, cached on
+//! the device and synced, as HR's workspace is (ADR-0020).
+//!
+//! - **The door:** claim any invitation waiting for this email, read the
+//!   member's organizations, or create one (self-serve; its creator is its
+//!   owner). Leaving keeps the last owner.
+//! - **The desk's book:** campaigns, content, releases, outlets, contacts,
+//!   pitches and mentions, one row shape on the device (the server row as
+//!   JSON) with the per-row revision outbox. Every member reads and writes
+//!   the organization's book; the server decides (RLS).
+//! - **The rules** (the specs' `DESK.md`): a campaign moves
+//!   `draft → active ⇄ paused → done`; content is scheduled only with a
+//!   time and published only with the address a human gives; a release
+//!   reaches the newsroom only by its own act, with both languages; a
+//!   pitch is `sent` only when a human says so, and has an outcome only
+//!   after; a mention's address is unwrapped and kept once per
+//!   organization; budgets are exact decimals.
+//! - **What the desk shows:** the editorial calendar (campaign spans,
+//!   scheduled content, release dates, pitch follow-ups) and the Desk's
+//!   counts, from the stored rows only.
+//!
+//! The desk records; humans publish: nothing here sends, posts or
+//! publishes outside the desk.
+
+use std::fmt::Write as _;
+use std::str::FromStr;
+
+use rusqlite::{OptionalExtension, params};
+use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use time::macros::format_description;
+use time::{Date, Duration};
+use uuid::Uuid;
+
+use crate::api::{Core, now_rfc3339};
+use crate::error::{CoreError, Result};
+use crate::remote::Session;
+use crate::store::Store;
+
+const ACTIVE_ORG: &str = "press_active_organization";
+
+fn invalid(code: &str) -> CoreError {
+    CoreError::InvalidPress(code.to_owned())
+}
+
+// ------------------------------------------------------------------ types
+
+/// One of the member's organizations, as last read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// Its address-safe name (`erable-cie`).
+    pub slug: String,
+    /// `owner`, `admin` or `member`.
+    pub role: String,
+}
+
+impl PressMembership {
+    /// Whether this member manages the team.
+    #[must_use]
+    pub fn manages(&self) -> bool {
+        matches!(self.role.as_str(), "owner" | "admin")
+    }
+}
+
+/// Where the member stands after signing in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PressDoor {
+    /// In at least one organization; the active one is set.
+    Member(Vec<PressMembership>),
+    /// Signed in, in no organization: they create one (self-serve).
+    NeedsOrganization,
+}
+
+/// A record's sync state on this device.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PressSyncState {
+    /// Changed here and not yet accepted by the server.
+    pub pending: bool,
+    /// The server's refusal code, if it refused the last change.
+    pub error: Option<String>,
+}
+
+/// A campaign (`press_campaigns`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressCampaign {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+    pub channel: String,
+    /// `draft`, `active`, `paused`, `done`.
+    pub status: String,
+    /// What it is for.
+    pub objective: String,
+    /// Its budget in Canadian dollars, exact (`1500.50`), if any.
+    pub budget_cad: Option<String>,
+    /// First day (`YYYY-MM-DD`).
+    pub starts_on: Option<String>,
+    /// Last day.
+    pub ends_on: Option<String>,
+    /// When it was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// A piece of content (`press_content_items`): EN and FR side by side.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressContent {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The campaign it belongs to.
+    pub campaign_id: Option<String>,
+    /// `post`, `ad`, `article`, `brief`.
+    pub kind: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// Its body in English.
+    pub body_en: String,
+    /// Its body in French.
+    pub body_fr: String,
+    /// Where it goes (free text).
+    pub channel: String,
+    /// `draft`, `scheduled`, `published`.
+    pub status: String,
+    /// When it is meant to go out (RFC 3339): intent, not automation.
+    pub scheduled_for: Option<String>,
+    /// Where a human says it went out.
+    pub published_url: String,
+    /// When a human marked it published.
+    pub published_at: Option<String>,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// A press release (`press_releases`): first-class, bilingual.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressRelease {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The campaign it belongs to.
+    pub campaign_id: Option<String>,
+    /// Its address in the newsroom (`spring-launch`), unique per organization.
+    pub slug: String,
+    /// Headline in English.
+    pub title_en: String,
+    /// Headline in French.
+    pub title_fr: String,
+    /// Body in English.
+    pub body_en: String,
+    /// Body in French.
+    pub body_fr: String,
+    /// `draft`, `scheduled`, `newsroom`.
+    pub state: String,
+    /// When it is meant to go out (intent).
+    pub scheduled_for: Option<String>,
+    /// When a human published it to the newsroom.
+    pub published_at: Option<String>,
+    /// `internal` or `published`.
+    pub newsroom_state: String,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// An outlet (`press_outlets`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressOutlet {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+    pub kind: String,
+    /// `national`, `regional`, `local`.
+    pub market: String,
+    /// `en`, `fr`, `bilingual`.
+    pub language: String,
+    /// Its website.
+    pub website: String,
+    /// A note.
+    pub note: String,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// A media contact (`press_media_contacts`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressContact {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Their outlet, if recorded.
+    pub outlet_id: Option<String>,
+    /// Their name.
+    pub name: String,
+    /// What they cover.
+    pub beat: String,
+    /// Their email (the pitch's mailto goes there).
+    pub email: String,
+    /// A note.
+    pub note: String,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// A pitch (`press_pitches`): drafted here, sent by a human's own mail.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressPitch {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Who it is for.
+    pub contact_id: Option<String>,
+    /// Their outlet.
+    pub outlet_id: Option<String>,
+    /// The campaign it serves.
+    pub campaign_id: Option<String>,
+    /// Subject in English.
+    pub subject_en: String,
+    /// Subject in French.
+    pub subject_fr: String,
+    /// Body in English.
+    pub body_en: String,
+    /// Body in French.
+    pub body_fr: String,
+    /// `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+    pub status: String,
+    /// When a human said they sent it.
+    pub sent_at: Option<String>,
+    /// What came of it.
+    pub outcome_note: String,
+    /// When to follow up (`YYYY-MM-DD`).
+    pub follow_up_on: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// A mention: coverage the desk logged (`press_mentions`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PressMention {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The outlet, if recorded.
+    pub outlet_id: Option<String>,
+    /// The campaign it answers, if any.
+    pub campaign_id: Option<String>,
+    /// Where it appeared (as shown).
+    pub source: String,
+    /// Its headline.
+    pub title: String,
+    /// Its address, unwrapped.
+    pub url: String,
+    /// The human's mark: `positive`, `neutral`, `negative`.
+    pub sentiment: String,
+    /// The machine's suggestion, shown apart, never blended.
+    pub sentiment_auto: Option<String>,
+    /// When it was published (RFC 3339).
+    pub published_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: PressSyncState,
+}
+
+/// One dated item on the editorial calendar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PressCalendarItem {
+    /// `campaign`, `content`, `release`, `pitch`.
+    pub kind: String,
+    /// The record's id.
+    pub id: String,
+    /// What it says (its title or name, in the member's language).
+    pub title: String,
+    /// Its first day (`YYYY-MM-DD`).
+    pub start: String,
+    /// Its last day, for a campaign's span.
+    pub end: Option<String>,
+}
+
+/// The Desk's counts, from stored rows only.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PressDeskCounts {
+    /// Campaigns now `active`.
+    pub active_campaigns: u32,
+    /// Content and releases scheduled within the next seven days.
+    pub scheduled_this_week: u32,
+    /// Mentions published in the last 30 days.
+    pub coverage_last_30_days: u32,
+    /// Pitches sent and waiting on an outcome.
+    pub pitches_waiting: u32,
+}
+
+// ------------------------------------------------------------------- kinds
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    Campaign,
+    Content,
+    Release,
+    Outlet,
+    Contact,
+    Pitch,
+    Mention,
+}
+
+impl Kind {
+    const ALL: [Self; 7] = [
+        Self::Campaign,
+        Self::Content,
+        Self::Release,
+        Self::Outlet,
+        Self::Contact,
+        Self::Pitch,
+        Self::Mention,
+    ];
+
+    fn code(self) -> &'static str {
+        match self {
+            Self::Campaign => "campaign",
+            Self::Content => "content",
+            Self::Release => "release",
+            Self::Outlet => "outlet",
+            Self::Contact => "contact",
+            Self::Pitch => "pitch",
+            Self::Mention => "mention",
+        }
+    }
+
+    fn table(self) -> &'static str {
+        match self {
+            Self::Campaign => "press_campaigns",
+            Self::Content => "press_content_items",
+            Self::Release => "press_releases",
+            Self::Outlet => "press_outlets",
+            Self::Contact => "press_media_contacts",
+            Self::Pitch => "press_pitches",
+            Self::Mention => "press_mentions",
+        }
+    }
+}
+
+// ----------------------------------------------------------------- the rules
+
+fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
+    if allowed.contains(&value) {
+        Ok(value.to_owned())
+    } else {
+        Err(invalid(code))
+    }
+}
+
+fn required(value: &str, max: usize, code: &str) -> Result<String> {
+    let v = value.trim();
+    if v.is_empty() {
+        return Err(invalid(code));
+    }
+    if v.chars().count() > max {
+        return Err(invalid("too_long"));
+    }
+    Ok(v.to_owned())
+}
+
+fn text(value: &str, max: usize) -> Result<String> {
+    let v = value.trim();
+    if v.chars().count() > max {
+        return Err(invalid("too_long"));
+    }
+    Ok(v.to_owned())
+}
+
+fn day(value: Option<&str>) -> Result<Option<Date>> {
+    match value.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(None),
+        Some(v) => Date::parse(
+            v.get(..10).unwrap_or(v),
+            format_description!("[year]-[month]-[day]"),
+        )
+        .map(Some)
+        .map_err(|_| invalid("bad_date")),
+    }
+}
+
+fn day_text(d: Date) -> String {
+    format!("{:04}-{:02}-{:02}", d.year(), u8::from(d.month()), d.day())
+}
+
+/// A campaign's move, as the desk allows it: `draft → active`,
+/// `active ⇄ paused`, `active | paused → done`; `done` is final.
+fn campaign_moves(from: &str, to: &str) -> bool {
+    from == to
+        || matches!(
+            (from, to),
+            ("draft" | "paused", "active") | ("active" | "paused", "done") | ("active", "paused")
+        )
+}
+
+/// A budget as exact Canadian dollars: zero or more, two decimals at most.
+fn budget(value: Option<&str>) -> Result<Option<String>> {
+    let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) else {
+        return Ok(None);
+    };
+    let cleaned: String = v
+        .chars()
+        .filter(|c| !matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '$'))
+        .collect::<String>()
+        .replace(',', ".");
+    let d = Decimal::from_str(&cleaned).map_err(|_| invalid("bad_amount"))?;
+    if d.is_sign_negative() || d.scale() > 2 || d > Decimal::from(1_000_000_000) {
+        return Err(invalid("bad_amount"));
+    }
+    Ok(Some(crate::money::to_wire(d)))
+}
+
+/// A newsroom address from a headline: lowercase ASCII words joined by
+/// hyphens, accents folded.
+#[must_use]
+pub fn press_slug(title: &str) -> String {
+    let mut out = String::new();
+    let mut dash = false;
+    for c in title.chars() {
+        let folded = match c {
+            'à' | 'â' | 'ä' | 'á' | 'ã' | 'å' | 'À' | 'Â' | 'Ä' | 'Á' => 'a',
+            'ç' | 'Ç' => 'c',
+            'é' | 'è' | 'ê' | 'ë' | 'É' | 'È' | 'Ê' | 'Ë' => 'e',
+            'î' | 'ï' | 'í' | 'ì' | 'Î' | 'Ï' => 'i',
+            'ô' | 'ö' | 'ó' | 'ò' | 'õ' | 'Ô' | 'Ö' => 'o',
+            'û' | 'ü' | 'ú' | 'ù' | 'Û' | 'Ü' | 'Ù' => 'u',
+            'ÿ' | 'ý' => 'y',
+            'ñ' => 'n',
+            c => c.to_ascii_lowercase(),
+        };
+        if folded.is_ascii_alphanumeric() {
+            if dash && !out.is_empty() {
+                out.push('-');
+            }
+            out.push(folded);
+            dash = false;
+        } else {
+            dash = true;
+        }
+        if out.len() >= 80 {
+            break;
+        }
+    }
+    out
+}
+
+/// A coverage address as the desk keeps it: a news aggregator's redirect
+/// followed (`url=` or `q=`), tracking parameters and the fragment dropped,
+/// the host lowercased, a trailing slash trimmed. Not a web address:
+/// `bad_url`.
+///
+/// # Errors
+/// `InvalidPress("bad_url")`.
+pub fn press_unwrap_url(input: &str) -> Result<String> {
+    let mut u = input.trim().to_owned();
+    for _ in 0..3 {
+        let Some((scheme_rest, query)) = u.split_once('?') else {
+            break;
+        };
+        let is_redirect = scheme_rest.contains("google.") && scheme_rest.ends_with("/url")
+            || scheme_rest.contains("news.google.")
+            || scheme_rest.ends_with("/redirect");
+        if !is_redirect {
+            break;
+        }
+        let target = query.split('&').find_map(|p| {
+            let (k, v) = p.split_once('=')?;
+            matches!(k, "url" | "q" | "u").then(|| percent_decode(v))
+        });
+        match target {
+            Some(t) if t.starts_with("http") => u = t,
+            _ => break,
+        }
+    }
+    let lower = u.to_ascii_lowercase();
+    if !(lower.starts_with("https://") || lower.starts_with("http://")) {
+        return Err(invalid("bad_url"));
+    }
+    let u = u.split('#').next().unwrap_or_default().to_owned();
+    let (base, query) = match u.split_once('?') {
+        Some((b, q)) => (b.to_owned(), Some(q.to_owned())),
+        None => (u, None),
+    };
+    let (scheme, rest) = base.split_once("://").ok_or_else(|| invalid("bad_url"))?;
+    let (host, path) = match rest.split_once('/') {
+        Some((h, p)) => (h.to_ascii_lowercase(), format!("/{p}")),
+        None => (rest.to_ascii_lowercase(), String::new()),
+    };
+    if host.is_empty() || !host.contains('.') {
+        return Err(invalid("bad_url"));
+    }
+    let path = path.trim_end_matches('/').to_owned();
+    let kept: Vec<&str> = query
+        .as_deref()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|p| {
+            let key = p.split('=').next().unwrap_or_default().to_ascii_lowercase();
+            !p.is_empty()
+                && !key.starts_with("utm_")
+                && !matches!(
+                    key.as_str(),
+                    "fbclid" | "gclid" | "mc_cid" | "mc_eid" | "ocid" | "cmpid" | "ref"
+                )
+        })
+        .collect();
+    let mut out = format!("{}://{host}{path}", scheme.to_ascii_lowercase());
+    if !kept.is_empty() {
+        out.push('?');
+        out.push_str(&kept.join("&"));
+    }
+    Ok(out)
+}
+
+fn percent_decode(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' if i + 2 < bytes.len() => {
+                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
+                if let Ok(b) = u8::from_str_radix(hex, 16) {
+                    out.push(b);
+                    i += 3;
+                    continue;
+                }
+                out.push(b'%');
+            }
+            b'+' => out.push(b' '),
+            b => out.push(b),
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn encode_mailto(s: &str) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+            out.push(char::from(b));
+        } else {
+            let _ = write!(out, "%{b:02X}");
+        }
+    }
+    out
+}
+
+// ------------------------------------------------------------------- store
+
+impl Store {
+    fn press_replace_memberships(&self, memberships: &[PressMembership]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM press_memberships", [])?;
+        for m in memberships {
+            tx.execute(
+                "INSERT INTO press_memberships (organization_id, name, slug, role)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![m.organization_id, m.name, m.slug, m.role],
+            )?;
+        }
+        // An organization no longer theirs leaves the device with its desk.
+        let kept = serde_json::to_string(
+            &memberships
+                .iter()
+                .map(|m| m.organization_id.as_str())
+                .collect::<Vec<_>>(),
+        )?;
+        tx.execute(
+            "DELETE FROM press_records
+             WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn press_memberships(&self) -> Result<Vec<PressMembership>> {
+        self.conn
+            .prepare(
+                "SELECT organization_id, name, slug, role FROM press_memberships
+                 ORDER BY name, organization_id",
+            )?
+            .query_map([], |r| {
+                Ok(PressMembership {
+                    organization_id: r.get(0)?,
+                    name: r.get(1)?,
+                    slug: r.get(2)?,
+                    role: r.get(3)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    fn press_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO press_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = press_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    fn press_record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
+        self.conn
+            .query_row(
+                "SELECT body FROM press_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .map(|b| serde_json::from_str(&b).map_err(Into::into))
+            .transpose()
+    }
+
+    fn press_records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, PressSyncState)>> {
+        self.conn
+            .prepare(
+                "SELECT body, revision > sent AND error IS NULL, error FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    PressSyncState {
+                        pending: r.get(1)?,
+                        error: r.get(2)?,
+                    },
+                ))
+            })?
+            .map(|row| {
+                let (body, state) = row?;
+                Ok((serde_json::from_str(&body)?, state))
+            })
+            .collect()
+    }
+
+    fn press_queued(&self, org: &str) -> Result<Vec<(Kind, String, i64, Value)>> {
+        let rows: Vec<(String, String, i64, String)> = self
+            .conn
+            .prepare(
+                "SELECT kind, id, revision, body FROM press_records
+                 WHERE organization_id = ?1 AND revision > sent AND error IS NULL
+                 ORDER BY rowid",
+            )?
+            .query_map(params![org], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        rows.into_iter()
+            .filter_map(|(kind, id, rev, body)| {
+                let kind = Kind::ALL.into_iter().find(|k| k.code() == kind)?;
+                Some(
+                    serde_json::from_str(&body)
+                        .map(|b| (kind, id, rev, b))
+                        .map_err(Into::into),
+                )
+            })
+            .collect()
+    }
+
+    fn press_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE press_records SET sent = max(sent, ?3), error = ?4 WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// Replaces `org`'s rows of `kind` with the server's, keeping every row
+    /// still held here (queued or refused).
+    fn press_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM press_records WHERE kind = ?1 AND organization_id = ?2
+             AND revision <= sent AND error IS NULL",
+            params![kind.code(), org],
+        )?;
+        for row in rows {
+            let Some(id) = row.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            tx.execute(
+                "INSERT INTO press_records (kind, id, organization_id, body, revision, sent, error)
+                 VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+                 ON CONFLICT (kind, id) DO NOTHING",
+                params![kind.code(), id, org, row.to_string()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+// -------------------------------------------------------------------- core
+
+impl Core {
+    fn press_product(&self) -> Result<()> {
+        if self.remote.domain() == "press" {
+            Ok(())
+        } else {
+            Err(invalid("not_press"))
+        }
+    }
+
+    /// One online call, renewing the session once if it had lapsed; a
+    /// refusal is `Rejected` with the server's code.
+    fn press_call<T>(&self, session: &mut Session, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        match call(&session.access_token) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                call(&session.access_token)
+            }
+            other => other,
+        }
+    }
+
+    /// An RPC whose answer is `{…}` or `{error}`: the error as
+    /// `InvalidPress(code)`.
+    fn press_rpc(&self, name: &str, args: &Value) -> Result<Value> {
+        let mut session = self.fresh_session()?;
+        let out = self.press_call(&mut session, |t| self.remote.rpc(t, name, args))?;
+        match out.get("error").and_then(Value::as_str) {
+            Some(code) => Err(invalid(code)),
+            None => Ok(out),
+        }
+    }
+
+    /// The organizations this member belongs to, as last read (offline).
+    ///
+    /// # Errors
+    /// `InvalidPress("not_press")` outside Press; a store failure.
+    pub fn press_memberships(&self) -> Result<Vec<PressMembership>> {
+        self.press_product()?;
+        self.db().press_memberships()
+    }
+
+    /// The organization the member works in: the one chosen, else the first.
+    ///
+    /// # Errors
+    /// As [`Core::press_memberships`].
+    pub fn press_active_membership(&self) -> Result<Option<PressMembership>> {
+        let all = self.press_memberships()?;
+        let chosen = self.db().meta_get(ACTIVE_ORG)?;
+        Ok(chosen
+            .and_then(|id| all.iter().find(|m| m.organization_id == id).cloned())
+            .or_else(|| all.into_iter().next()))
+    }
+
+    /// Works in another of the member's organizations.
+    ///
+    /// # Errors
+    /// `InvalidPress("not_a_member")` for an organization not theirs.
+    pub fn set_press_active_organization(&self, organization_id: &str) -> Result<()> {
+        if !self
+            .press_memberships()?
+            .iter()
+            .any(|m| m.organization_id == organization_id)
+        {
+            return Err(invalid("not_a_member"));
+        }
+        self.db().meta_set(ACTIVE_ORG, Some(organization_id))
+    }
+
+    fn press_active(&self) -> Result<PressMembership> {
+        self.press_active_membership()?
+            .ok_or_else(|| invalid("no_organization"))
+    }
+
+    /// The door (online): claims any invitation waiting for this email,
+    /// then reads the member's organizations.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`; `InvalidPress("not_press")`.
+    pub fn press_door(&self) -> Result<PressDoor> {
+        self.press_product()?;
+        let mut session = self.fresh_session()?;
+        self.press_read_memberships(&mut session)
+    }
+
+    fn press_read_memberships(&self, session: &mut Session) -> Result<PressDoor> {
+        // A refused claim (no invitation, say) still lets the door read.
+        let _ = self.press_call(session, |t| {
+            self.remote
+                .rpc(t, "claim_press_invitations", &json!({}))
+                .map(|_| ())
+        });
+        let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
+        let path = format!(
+            "/rest/v1/press_access?select=org_id,role,press_orgs!inner(name,slug)&user_id=eq.{user}"
+        );
+        let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
+        let memberships: Vec<PressMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
+            rows.iter()
+                .filter_map(|r| {
+                    Some(PressMembership {
+                        organization_id: r.get("org_id")?.as_str()?.to_owned(),
+                        name: r["press_orgs"]["name"].as_str()?.to_owned(),
+                        slug: r["press_orgs"]["slug"].as_str().unwrap_or("").to_owned(),
+                        role: r.get("role")?.as_str()?.to_owned(),
+                    })
+                })
+                .collect()
+        });
+        self.db().press_replace_memberships(&memberships)?;
+        Ok(if memberships.is_empty() {
+            PressDoor::NeedsOrganization
+        } else {
+            PressDoor::Member(memberships)
+        })
+    }
+
+    /// Creates the member's organization's desk (self-serve); they are its
+    /// owner and work in it.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_name`, `too_long`); the remote's errors.
+    pub fn press_create_organization(&self, name: &str) -> Result<PressDoor> {
+        self.press_product()?;
+        let name = required(name, 200, "blank_name")?;
+        let answer = self.press_rpc("press_create_org", &json!({ "p_name": name }))?;
+        if let Some(id) = answer.get("id").and_then(Value::as_str) {
+            self.db().meta_set(ACTIVE_ORG, Some(id))?;
+        }
+        self.press_door()
+    }
+
+    /// Leaves the active organization (online); its desk leaves this device.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`no_organization`, `not_a_member`, `last_owner`); the
+    /// remote's errors.
+    pub fn press_leave_organization(&self) -> Result<PressDoor> {
+        let m = self.press_active()?;
+        self.press_rpc("press_leave_org", &json!({ "p_org": m.organization_id }))?;
+        self.press_door()
+    }
+
+    // ---------------------------------------------------------- the book
+
+    fn press_list<T: serde::de::DeserializeOwned>(
+        &self,
+        kind: Kind,
+        with_state: impl Fn(&mut T, PressSyncState),
+    ) -> Result<Vec<T>> {
+        let Some(m) = self.press_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        Ok(self
+            .db()
+            .press_records(kind, &m.organization_id)?
+            .into_iter()
+            .filter_map(|(v, s)| {
+                let mut t: T = serde_json::from_value(v).ok()?;
+                with_state(&mut t, s);
+                Some(t)
+            })
+            .collect())
+    }
+
+    /// Saves over the row as last read, so columns the app does not edit
+    /// survive; a new record gets an id and its creation time.
+    fn press_save(&self, kind: Kind, id: &str, fields: Value) -> Result<String> {
+        let m = self.press_active()?;
+        let org = m.organization_id;
+        let id = if id.trim().is_empty() {
+            Uuid::new_v4().to_string()
+        } else {
+            let id = Uuid::parse_str(id.trim()).map_err(|_| invalid("not_found"))?;
+            let id = id.to_string();
+            if self.db().press_record(kind, &org, &id)?.is_none() {
+                return Err(invalid("not_found"));
+            }
+            id
+        };
+        let mut body = self
+            .db()
+            .press_record(kind, &org, &id)?
+            .unwrap_or_else(|| json!({}));
+        if let (Some(base), Value::Object(over)) = (body.as_object_mut(), fields) {
+            for (k, v) in over {
+                base.insert(k, v);
+            }
+        }
+        if body.get("created_at").is_none_or(Value::is_null) {
+            body["created_at"] = Value::String(now_rfc3339());
+        }
+        body["id"] = Value::String(id.clone());
+        self.db().press_put(kind, &org, &id, &body)?;
+        Ok(id)
+    }
+
+    fn press_get<T: serde::de::DeserializeOwned>(&self, kind: Kind, id: &str) -> Result<T> {
+        let m = self.press_active()?;
+        let v = self
+            .db()
+            .press_record(kind, &m.organization_id, id)?
+            .ok_or_else(|| invalid("not_found"))?;
+        serde_json::from_value(v).map_err(|_| invalid("not_found"))
+    }
+
+    fn optional_id(v: Option<&str>) -> Result<Value> {
+        match v.map(str::trim).filter(|v| !v.is_empty()) {
+            None => Ok(Value::Null),
+            Some(id) => Ok(Value::String(
+                Uuid::parse_str(id)
+                    .map_err(|_| invalid("not_found"))?
+                    .to_string(),
+            )),
+        }
+    }
+
+    /// The desk's campaigns, newest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>> {
+        let mut out = self.press_list(Kind::Campaign, |c: &mut PressCampaign, s| c.sync = s)?;
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        Ok(out)
+    }
+
+    /// Saves a campaign (offline, queued). A status moves only as the desk
+    /// allows (`draft → active ⇄ paused → done`).
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_name`, `too_long`, `bad_channel`,
+    /// `bad_status`, `bad_amount`, `bad_date`, `ends_before_start`,
+    /// `not_found`, `no_organization`).
+    pub fn press_save_campaign(&self, c: &PressCampaign) -> Result<String> {
+        let name = required(&c.name, 200, "blank_name")?;
+        let channel = one_of(
+            if c.channel.is_empty() {
+                "mixed"
+            } else {
+                &c.channel
+            },
+            &[
+                "mixed", "social", "search", "display", "email", "press", "events", "other",
+            ],
+            "bad_channel",
+        )?;
+        let status = one_of(
+            if c.status.is_empty() {
+                "draft"
+            } else {
+                &c.status
+            },
+            &["draft", "active", "paused", "done"],
+            "bad_status",
+        )?;
+        if !c.id.trim().is_empty() {
+            let before: PressCampaign = self.press_get(Kind::Campaign, c.id.trim())?;
+            if !campaign_moves(&before.status, &status) {
+                return Err(invalid("bad_status"));
+            }
+        } else if status != "draft" && status != "active" {
+            return Err(invalid("bad_status"));
+        }
+        let starts = day(c.starts_on.as_deref())?;
+        let ends = day(c.ends_on.as_deref())?;
+        if let (Some(s), Some(e)) = (starts, ends)
+            && e < s
+        {
+            return Err(invalid("ends_before_start"));
+        }
+        self.press_save(
+            Kind::Campaign,
+            &c.id,
+            json!({
+                "name": name, "channel": channel, "status": status,
+                "objective": text(&c.objective, 4000)?,
+                "budget_cad": budget(c.budget_cad.as_deref())?,
+                "starts_on": starts.map(day_text), "ends_on": ends.map(day_text),
+            }),
+        )
+    }
+
+    /// The desk's content, newest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_content(&self) -> Result<Vec<PressContent>> {
+        let mut out = self.press_list(Kind::Content, |c: &mut PressContent, s| c.sync = s)?;
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        Ok(out)
+    }
+
+    /// Saves a piece of content (offline, queued). Scheduled needs a time;
+    /// published needs the address a human says it went out at (and is
+    /// stamped then).
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_title`, `too_long`, `bad_kind`, `bad_status`,
+    /// `no_time`, `no_address`, `bad_url`, `not_found`, `no_organization`).
+    pub fn press_save_content(&self, c: &PressContent) -> Result<String> {
+        if c.title_en.trim().is_empty() && c.title_fr.trim().is_empty() {
+            return Err(invalid("blank_title"));
+        }
+        let kind = one_of(
+            if c.kind.is_empty() { "post" } else { &c.kind },
+            &["post", "ad", "article", "brief"],
+            "bad_kind",
+        )?;
+        let status = one_of(
+            if c.status.is_empty() {
+                "draft"
+            } else {
+                &c.status
+            },
+            &["draft", "scheduled", "published"],
+            "bad_status",
+        )?;
+        let scheduled = c
+            .scheduled_for
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        if status == "scheduled" && scheduled.is_none() {
+            return Err(invalid("no_time"));
+        }
+        let address = c.published_url.trim();
+        let (url, published_at) = if status == "published" {
+            if address.is_empty() {
+                return Err(invalid("no_address"));
+            }
+            let url = press_unwrap_url(address)?;
+            let at = c
+                .published_at
+                .clone()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(now_rfc3339);
+            (url, Some(at))
+        } else {
+            (String::new(), None)
+        };
+        self.press_save(
+            Kind::Content,
+            &c.id,
+            json!({
+                "campaign_id": Self::optional_id(c.campaign_id.as_deref())?, "kind": kind,
+                "title_en": text(&c.title_en, 300)?, "title_fr": text(&c.title_fr, 300)?,
+                "body_en": text(&c.body_en, 20000)?, "body_fr": text(&c.body_fr, 20000)?,
+                "channel": text(&c.channel, 100)?, "status": status,
+                "scheduled_for": scheduled, "published_url": url, "published_at": published_at,
+            }),
+        )
+    }
+
+    /// The desk's releases, newest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_releases(&self) -> Result<Vec<PressRelease>> {
+        let mut out = self.press_list(Kind::Release, |r: &mut PressRelease, s| r.sync = s)?;
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        Ok(out)
+    }
+
+    /// Saves a release (offline, queued): `draft` or `scheduled` only; the
+    /// newsroom is its own act ([`Core::press_publish_release`]). Its
+    /// address comes from the English headline when none is given, and is
+    /// the organization's only one.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_title`, `too_long`, `bad_status`, `no_time`,
+    /// `bad_slug`, `slug_taken`, `published`, `not_found`,
+    /// `no_organization`).
+    pub fn press_save_release(&self, r: &PressRelease) -> Result<String> {
+        if !r.id.trim().is_empty() {
+            let before: PressRelease = self.press_get(Kind::Release, r.id.trim())?;
+            if before.newsroom_state == "published" {
+                return Err(invalid("published"));
+            }
+        }
+        if r.title_en.trim().is_empty() && r.title_fr.trim().is_empty() {
+            return Err(invalid("blank_title"));
+        }
+        let state = one_of(
+            if r.state.is_empty() {
+                "draft"
+            } else {
+                &r.state
+            },
+            &["draft", "scheduled"],
+            "bad_status",
+        )?;
+        let scheduled = r
+            .scheduled_for
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        if state == "scheduled" && scheduled.is_none() {
+            return Err(invalid("no_time"));
+        }
+        let wanted = if r.slug.trim().is_empty() {
+            press_slug(if r.title_en.trim().is_empty() {
+                &r.title_fr
+            } else {
+                &r.title_en
+            })
+        } else {
+            press_slug(&r.slug)
+        };
+        if wanted.is_empty() {
+            return Err(invalid("bad_slug"));
+        }
+        let me = r.id.trim().to_owned();
+        if self
+            .press_releases()?
+            .iter()
+            .any(|o| o.slug == wanted && o.id != me)
+        {
+            return Err(invalid("slug_taken"));
+        }
+        self.press_save(
+            Kind::Release,
+            &r.id,
+            json!({
+                "campaign_id": Self::optional_id(r.campaign_id.as_deref())?, "slug": wanted,
+                "title_en": text(&r.title_en, 300)?, "title_fr": text(&r.title_fr, 300)?,
+                "body_en": text(&r.body_en, 40000)?, "body_fr": text(&r.body_fr, 40000)?,
+                "state": state, "scheduled_for": scheduled,
+                "newsroom_state": "internal", "published_at": Value::Null,
+            }),
+        )
+    }
+
+    /// Publishes a release to the public newsroom: the human act, and the
+    /// only way there. Both languages' headline and body are needed.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`not_bilingual`, `published`, `not_found`,
+    /// `no_organization`).
+    pub fn press_publish_release(&self, id: &str) -> Result<()> {
+        let r: PressRelease = self.press_get(Kind::Release, id.trim())?;
+        if r.newsroom_state == "published" {
+            return Err(invalid("published"));
+        }
+        if [&r.title_en, &r.title_fr, &r.body_en, &r.body_fr]
+            .iter()
+            .any(|s| s.trim().is_empty())
+        {
+            return Err(invalid("not_bilingual"));
+        }
+        self.press_save(
+            Kind::Release,
+            &r.id,
+            json!({ "state": "newsroom", "newsroom_state": "published", "published_at": now_rfc3339() }),
+        )?;
+        Ok(())
+    }
+
+    /// Takes a release back out of the newsroom (a human act too): it is a
+    /// draft again.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`not_published`, `not_found`, `no_organization`).
+    pub fn press_unpublish_release(&self, id: &str) -> Result<()> {
+        let r: PressRelease = self.press_get(Kind::Release, id.trim())?;
+        if r.newsroom_state != "published" {
+            return Err(invalid("not_published"));
+        }
+        self.press_save(
+            Kind::Release,
+            &r.id,
+            json!({ "state": "draft", "newsroom_state": "internal", "published_at": Value::Null }),
+        )?;
+        Ok(())
+    }
+
+    /// The desk's outlets, by name (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_outlets(&self) -> Result<Vec<PressOutlet>> {
+        let mut out = self.press_list(Kind::Outlet, |o: &mut PressOutlet, s| o.sync = s)?;
+        out.sort_by_key(|o| o.name.to_lowercase());
+        Ok(out)
+    }
+
+    /// Saves an outlet (offline, queued).
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_name`, `too_long`, `bad_kind`, `bad_market`,
+    /// `bad_language`, `bad_url`, `not_found`, `no_organization`).
+    pub fn press_save_outlet(&self, o: &PressOutlet) -> Result<String> {
+        let website = o.website.trim();
+        self.press_save(
+            Kind::Outlet,
+            &o.id,
+            json!({
+                "name": required(&o.name, 200, "blank_name")?,
+                "kind": one_of(if o.kind.is_empty() { "online" } else { &o.kind },
+                    &["print", "broadcast", "online", "podcast", "newsletter", "other"], "bad_kind")?,
+                "market": one_of(if o.market.is_empty() { "national" } else { &o.market },
+                    &["national", "regional", "local"], "bad_market")?,
+                "language": one_of(if o.language.is_empty() { "en" } else { &o.language },
+                    &["en", "fr", "bilingual"], "bad_language")?,
+                "website": if website.is_empty() { String::new() } else { press_unwrap_url(website)? },
+                "note": text(&o.note, 4000)?,
+            }),
+        )
+    }
+
+    /// The desk's contacts, by name (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_contacts(&self) -> Result<Vec<PressContact>> {
+        let mut out = self.press_list(Kind::Contact, |c: &mut PressContact, s| c.sync = s)?;
+        out.sort_by_key(|c| c.name.to_lowercase());
+        Ok(out)
+    }
+
+    /// Saves a contact (offline, queued).
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_name`, `too_long`, `bad_email`, `not_found`,
+    /// `no_organization`).
+    pub fn press_save_contact(&self, c: &PressContact) -> Result<String> {
+        let email = c.email.trim().to_lowercase();
+        if !email.is_empty() {
+            let ok = email.split_once('@').is_some_and(|(a, d)| {
+                !a.is_empty() && d.contains('.') && !d.starts_with('.') && !d.ends_with('.')
+            }) && !email.contains(char::is_whitespace);
+            if !ok {
+                return Err(invalid("bad_email"));
+            }
+        }
+        self.press_save(
+            Kind::Contact,
+            &c.id,
+            json!({
+                "outlet_id": Self::optional_id(c.outlet_id.as_deref())?,
+                "name": required(&c.name, 200, "blank_name")?,
+                "beat": text(&c.beat, 200)?, "email": email, "note": text(&c.note, 4000)?,
+            }),
+        )
+    }
+
+    /// The desk's pitches, newest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_pitches(&self) -> Result<Vec<PressPitch>> {
+        let mut out = self.press_list(Kind::Pitch, |p: &mut PressPitch, s| p.sync = s)?;
+        out.sort_by(|a, b| b.id.cmp(&a.id));
+        Ok(out)
+    }
+
+    /// Saves a pitch's words and links (offline, queued). Its status moves
+    /// only through [`Core::press_mark_pitch_sent`] and
+    /// [`Core::press_pitch_outcome`].
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_subject`, `too_long`, `bad_date`, `not_found`,
+    /// `no_organization`).
+    pub fn press_save_pitch(&self, p: &PressPitch) -> Result<String> {
+        if p.subject_en.trim().is_empty() && p.subject_fr.trim().is_empty() {
+            return Err(invalid("blank_subject"));
+        }
+        let status = if p.id.trim().is_empty() {
+            "drafted".to_owned()
+        } else {
+            self.press_get::<PressPitch>(Kind::Pitch, p.id.trim())?
+                .status
+        };
+        self.press_save(
+            Kind::Pitch,
+            &p.id,
+            json!({
+                "contact_id": Self::optional_id(p.contact_id.as_deref())?,
+                "outlet_id": Self::optional_id(p.outlet_id.as_deref())?,
+                "campaign_id": Self::optional_id(p.campaign_id.as_deref())?,
+                "subject_en": text(&p.subject_en, 300)?, "subject_fr": text(&p.subject_fr, 300)?,
+                "body_en": text(&p.body_en, 20000)?, "body_fr": text(&p.body_fr, 20000)?,
+                "status": status,
+                "follow_up_on": day(p.follow_up_on.as_deref())?.map(day_text),
+            }),
+        )
+    }
+
+    /// The `mailto:` that hands a pitch to the member's own mail, in
+    /// `lang`'s words (the other language's when those are blank). The desk
+    /// never sends.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`no_contact`, `no_email`, `not_found`,
+    /// `no_organization`).
+    pub fn press_pitch_mailto(&self, id: &str, lang: &str) -> Result<String> {
+        let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
+        let contact_id = p.contact_id.clone().ok_or_else(|| invalid("no_contact"))?;
+        let c: PressContact = self.press_get(Kind::Contact, &contact_id)?;
+        if c.email.is_empty() {
+            return Err(invalid("no_email"));
+        }
+        let pick = |en: &str, fr: &str| -> String {
+            let (a, b) = if lang == "fr" { (fr, en) } else { (en, fr) };
+            if a.trim().is_empty() { b } else { a }.to_owned()
+        };
+        Ok(format!(
+            "mailto:{}?subject={}&body={}",
+            c.email,
+            encode_mailto(&pick(&p.subject_en, &p.subject_fr)),
+            encode_mailto(&pick(&p.body_en, &p.body_fr)),
+        ))
+    }
+
+    /// Marks a pitch sent, as the human says it was (now, or the time
+    /// given).
+    ///
+    /// # Errors
+    /// `InvalidPress` (`already_sent`, `not_found`, `no_organization`).
+    pub fn press_mark_pitch_sent(&self, id: &str, at: Option<String>) -> Result<()> {
+        let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
+        if p.status != "drafted" {
+            return Err(invalid("already_sent"));
+        }
+        let at = at
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(now_rfc3339);
+        self.press_save(
+            Kind::Pitch,
+            &p.id,
+            json!({ "status": "sent", "sent_at": at }),
+        )?;
+        Ok(())
+    }
+
+    /// Records what came of a sent pitch: `replied`, `coverage`,
+    /// `declined` or `none`, with a note.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`not_sent`, `bad_status`, `too_long`, `not_found`,
+    /// `no_organization`).
+    pub fn press_pitch_outcome(&self, id: &str, outcome: &str, note: &str) -> Result<()> {
+        let p: PressPitch = self.press_get(Kind::Pitch, id.trim())?;
+        if p.status == "drafted" {
+            return Err(invalid("not_sent"));
+        }
+        let outcome = one_of(
+            outcome,
+            &["replied", "coverage", "declined", "none"],
+            "bad_status",
+        )?;
+        self.press_save(
+            Kind::Pitch,
+            &p.id,
+            json!({ "status": outcome, "outcome_note": text(note, 4000)? }),
+        )?;
+        Ok(())
+    }
+
+    /// The desk's coverage, newest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_mentions(&self) -> Result<Vec<PressMention>> {
+        let mut out = self.press_list(Kind::Mention, |m: &mut PressMention, s| m.sync = s)?;
+        out.sort_by(|a, b| b.published_at.cmp(&a.published_at));
+        Ok(out)
+    }
+
+    /// Logs a mention (offline, queued): its address unwrapped and kept
+    /// once per organization; the human's tone is the mark, the machine's
+    /// stays a suggestion.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`blank_title`, `too_long`, `bad_url`, `duplicate`,
+    /// `bad_sentiment`, `not_found`, `no_organization`).
+    pub fn press_save_mention(&self, m: &PressMention) -> Result<String> {
+        let title = required(&m.title, 500, "blank_title")?;
+        let url = if m.url.trim().is_empty() {
+            String::new()
+        } else {
+            press_unwrap_url(&m.url)?
+        };
+        let me = m.id.trim().to_owned();
+        if !url.is_empty()
+            && self
+                .press_mentions()?
+                .iter()
+                .any(|o| o.url == url && o.id != me)
+        {
+            return Err(invalid("duplicate"));
+        }
+        let sentiment = one_of(
+            if m.sentiment.is_empty() {
+                "neutral"
+            } else {
+                &m.sentiment
+            },
+            &["positive", "neutral", "negative"],
+            "bad_sentiment",
+        )?;
+        let published = m
+            .published_at
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(now_rfc3339);
+        self.press_save(
+            Kind::Mention,
+            &m.id,
+            json!({
+                "outlet_id": Self::optional_id(m.outlet_id.as_deref())?,
+                "campaign_id": Self::optional_id(m.campaign_id.as_deref())?,
+                "source": text(&m.source, 200)?, "title": title, "url": url,
+                "sentiment": sentiment, "published_at": published,
+            }),
+        )
+    }
+
+    // ------------------------------------------------------ what the desk shows
+
+    /// The editorial calendar between two days (`YYYY-MM-DD`, inclusive):
+    /// campaign spans that touch it, scheduled content, release dates and
+    /// pitch follow-ups, by day. Read-only: each item opens its record.
+    ///
+    /// # Errors
+    /// `InvalidPress("bad_date")`; a store failure.
+    pub fn press_calendar(
+        &self,
+        from: &str,
+        to: &str,
+        lang: &str,
+    ) -> Result<Vec<PressCalendarItem>> {
+        let from = day(Some(from))?.ok_or_else(|| invalid("bad_date"))?;
+        let to = day(Some(to))?.ok_or_else(|| invalid("bad_date"))?;
+        let title = |en: &str, fr: &str| -> String {
+            let (a, b) = if lang == "fr" { (fr, en) } else { (en, fr) };
+            if a.trim().is_empty() { b } else { a }.to_owned()
+        };
+        let within = |d: Date| d >= from && d <= to;
+        let mut out = Vec::new();
+        for c in self.press_campaigns()? {
+            let (Ok(Some(s)), e) = (day(c.starts_on.as_deref()), day(c.ends_on.as_deref())) else {
+                continue;
+            };
+            let e = e.ok().flatten().unwrap_or(s);
+            if s <= to && e >= from {
+                out.push(PressCalendarItem {
+                    kind: "campaign".into(),
+                    id: c.id,
+                    title: c.name,
+                    start: day_text(s),
+                    end: Some(day_text(e)),
+                });
+            }
+        }
+        for c in self.press_content()? {
+            if c.status == "published" {
+                continue;
+            }
+            if let Ok(Some(d)) = day(c.scheduled_for.as_deref())
+                && within(d)
+            {
+                out.push(PressCalendarItem {
+                    kind: "content".into(),
+                    id: c.id,
+                    title: title(&c.title_en, &c.title_fr),
+                    start: day_text(d),
+                    end: None,
+                });
+            }
+        }
+        for r in self.press_releases()? {
+            let when = r.published_at.as_deref().or(r.scheduled_for.as_deref());
+            if let Ok(Some(d)) = day(when)
+                && within(d)
+            {
+                out.push(PressCalendarItem {
+                    kind: "release".into(),
+                    id: r.id,
+                    title: title(&r.title_en, &r.title_fr),
+                    start: day_text(d),
+                    end: None,
+                });
+            }
+        }
+        for p in self.press_pitches()? {
+            if matches!(p.status.as_str(), "coverage" | "declined" | "none") {
+                continue;
+            }
+            if let Ok(Some(d)) = day(p.follow_up_on.as_deref())
+                && within(d)
+            {
+                out.push(PressCalendarItem {
+                    kind: "pitch".into(),
+                    id: p.id,
+                    title: title(&p.subject_en, &p.subject_fr),
+                    start: day_text(d),
+                    end: None,
+                });
+            }
+        }
+        out.sort_by(|a, b| a.start.cmp(&b.start).then_with(|| a.title.cmp(&b.title)));
+        Ok(out)
+    }
+
+    /// The Desk's counts as of `today` (`YYYY-MM-DD`), from stored rows.
+    ///
+    /// # Errors
+    /// `InvalidPress("bad_date")`; a store failure.
+    pub fn press_desk_counts(&self, today: &str) -> Result<PressDeskCounts> {
+        let today = day(Some(today))?.ok_or_else(|| invalid("bad_date"))?;
+        let week_end = today + Duration::days(6);
+        let month_ago = today - Duration::days(30);
+        let in_week =
+            |v: Option<&str>| matches!(day(v), Ok(Some(d)) if d >= today && d <= week_end);
+        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        Ok(PressDeskCounts {
+            active_campaigns: count(
+                self.press_campaigns()?
+                    .iter()
+                    .filter(|c| c.status == "active")
+                    .count(),
+            ),
+            scheduled_this_week: count(
+                self.press_content()?
+                    .iter()
+                    .filter(|c| c.status == "scheduled" && in_week(c.scheduled_for.as_deref()))
+                    .count()
+                    + self
+                        .press_releases()?
+                        .iter()
+                        .filter(|r| r.state == "scheduled" && in_week(r.scheduled_for.as_deref()))
+                        .count(),
+            ),
+            coverage_last_30_days: count(
+                self.press_mentions()?
+                    .iter()
+                    .filter(|m| {
+                        matches!(day(m.published_at.as_deref()), Ok(Some(d)) if d > month_ago && d <= today)
+                    })
+                    .count(),
+            ),
+            pitches_waiting: count(
+                self.press_pitches()?
+                    .iter()
+                    .filter(|p| p.status == "sent")
+                    .count(),
+            ),
+        })
+    }
+
+    // ------------------------------------------------------------- the sync
+
+    /// Sends what is queued for the active organization, then reads its
+    /// desk again. A refusal stays on its row with the server's code.
+    pub(crate) fn sync_press(&self, session: &mut Session) -> Result<u32> {
+        if let PressDoor::NeedsOrganization = self.press_read_memberships(session)? {
+            return Ok(0);
+        }
+        let Some(m) = self.press_active_membership()? else {
+            return Ok(0);
+        };
+        let org = m.organization_id.clone();
+        let user = session.user_id.clone();
+        let mut pushed = 0;
+        let queued = self.db().press_queued(&org)?;
+        for (kind, id, revision, body) in queued {
+            let mut row = body;
+            row["org_id"] = Value::String(org.clone());
+            if let Some(obj) = row.as_object_mut() {
+                obj.entry("created_by")
+                    .or_insert(Value::String(user.clone()));
+            }
+            let refused = match self.press_call(session, |t| {
+                self.remote.upsert_member_row(t, kind.table(), "id", &row)
+            }) {
+                Ok(()) => None,
+                Err(CoreError::Rejected(code)) => Some(code),
+                Err(e) => return Err(e),
+            };
+            self.db()
+                .press_sent(kind, &id, revision, refused.as_deref())?;
+            if refused.is_none() {
+                pushed += 1;
+            }
+        }
+        let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
+        for kind in Kind::ALL {
+            let path = format!("/rest/v1/{}?select=*&org_id=eq.{org_id}", kind.table());
+            let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
+            let rows = rows.as_array().cloned().unwrap_or_default();
+            self.db().press_apply(kind, &org, &rows)?;
+        }
+        Ok(pushed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::remote::{AuthUser, Remote};
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+    /// Press's project, as far as the door and the sync reach it.
+    #[derive(Default)]
+    struct Server {
+        /// The member's organizations: id, name, slug, role.
+        orgs: Vec<(String, String, String, String)>,
+        tables: BTreeMap<String, BTreeMap<String, Value>>,
+        /// Refuse writes to this table with this code.
+        refuse: Option<(String, String)>,
+        claimed: u32,
+    }
+
+    #[derive(Clone, Default)]
+    struct Fake(Arc<Mutex<Server>>);
+
+    impl Remote for Fake {
+        fn domain(&self) -> &'static str {
+            "press"
+        }
+        fn request_code(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn verify_code(&self, email: &str, _: &str) -> Result<Session> {
+            Ok(Session {
+                access_token: "t".into(),
+                refresh_token: "r".into(),
+                expires_at: i64::MAX / 2,
+                user_id: USER.into(),
+                email: email.into(),
+            })
+        }
+        fn get_user(&self, _: &str) -> Result<AuthUser> {
+            Err(CoreError::Offline)
+        }
+        fn refresh(&self, _: &str) -> Result<Session> {
+            Err(CoreError::SignedOut)
+        }
+        fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_cash_events(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "memory")]
+        fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+            panic!("Press has no personal memory vault")
+        }
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: Option<&str>,
+            _: Option<&str>,
+            _: u32,
+        ) -> Result<Vec<crate::memory::ServerMemory>> {
+            panic!("Press has no personal memory vault")
+        }
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+            panic!("Press has no check-ins")
+        }
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            panic!("Press has no check-ins")
+        }
+        fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
+            let mut s = self.0.lock().unwrap();
+            match name {
+                "claim_press_invitations" => {
+                    s.claimed += 1;
+                    Ok(json!(0))
+                }
+                "press_create_org" => {
+                    let id = Uuid::new_v4().to_string();
+                    let name = args["p_name"].as_str().unwrap().to_owned();
+                    let slug = press_slug(&name);
+                    s.orgs
+                        .push((id.clone(), name, slug.clone(), "owner".into()));
+                    Ok(json!({"id": id, "slug": slug}))
+                }
+                "press_leave_org" => {
+                    let id = args["p_org"].as_str().unwrap();
+                    let at = s.orgs.iter().position(|o| o.0 == id).unwrap();
+                    if s.orgs[at].3 == "owner" {
+                        return Ok(json!({"error": "last_owner"}));
+                    }
+                    s.orgs.remove(at);
+                    Ok(json!({}))
+                }
+                _ => Err(CoreError::Rejected("unknown".into())),
+            }
+        }
+        fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
+            let s = self.0.lock().unwrap();
+            if path.starts_with("/rest/v1/press_access") {
+                assert!(path.contains(&format!("user_id=eq.{USER}")));
+                return Ok(Value::Array(
+                    s.orgs
+                        .iter()
+                        .map(|(id, name, slug, role)| {
+                            json!({"org_id": id, "role": role,
+                                   "press_orgs": {"name": name, "slug": slug}})
+                        })
+                        .collect(),
+                ));
+            }
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap();
+            let org = path.split("org_id=eq.").nth(1).unwrap();
+            Ok(Value::Array(s.tables.get(table).map_or_else(
+                Vec::new,
+                |rows| {
+                    rows.values()
+                        .filter(|r| r["org_id"] == json!(org))
+                        .cloned()
+                        .collect()
+                },
+            )))
+        }
+        fn upsert_member_row(&self, _: &str, table: &str, _: &str, row: &Value) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            if let Some((t, code)) = &s.refuse
+                && t == table
+            {
+                return Err(CoreError::Rejected(code.clone()));
+            }
+            let id = row["id"].as_str().unwrap().to_owned();
+            s.tables
+                .entry(table.into())
+                .or_default()
+                .insert(id, row.clone());
+            Ok(())
+        }
+    }
+
+    fn core(fake: &Fake) -> Core {
+        let core = Core::with_store(
+            Store::open_in_memory(&[7; 32]).unwrap(),
+            Box::new(fake.clone()),
+        );
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core
+    }
+
+    fn refused<T: std::fmt::Debug>(r: Result<T>) -> String {
+        match r {
+            Err(CoreError::InvalidPress(c)) => c,
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_door_makes_a_desk_and_its_creator_owns_it() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        assert_eq!(core.press_door().unwrap(), PressDoor::NeedsOrganization);
+        assert_eq!(refused(core.press_create_organization("  ")), "blank_name");
+        let door = core.press_create_organization(" Érable & Cie ").unwrap();
+        let PressDoor::Member(all) = door else {
+            panic!()
+        };
+        assert_eq!(all[0].name, "Érable & Cie");
+        assert_eq!(all[0].slug, "erable-cie");
+        assert!(all[0].manages());
+        assert_eq!(fake.0.lock().unwrap().claimed, 2);
+        // The last owner stays.
+        assert_eq!(refused(core.press_leave_organization()), "last_owner");
+    }
+
+    #[test]
+    fn a_campaign_moves_only_as_the_desk_allows_and_its_budget_is_exact() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        let c = |status: &str| PressCampaign {
+            name: "Spring launch".into(),
+            status: status.into(),
+            budget_cad: Some("1 500,50 $".into()),
+            starts_on: Some("2026-12-01".into()),
+            ends_on: Some("2026-12-20".into()),
+            ..PressCampaign::default()
+        };
+        assert_eq!(
+            refused(core.press_save_campaign(&c("paused"))),
+            "bad_status"
+        );
+        let id = core.press_save_campaign(&c("draft")).unwrap();
+        let saved = &core.press_campaigns().unwrap()[0];
+        assert_eq!(saved.budget_cad.as_deref(), Some("1500.50"));
+        assert!(saved.sync.pending);
+        let mv = |status: &str| {
+            core.press_save_campaign(&PressCampaign {
+                id: id.clone(),
+                ..c(status)
+            })
+        };
+        assert_eq!(refused(mv("paused")), "bad_status");
+        mv("active").unwrap();
+        mv("paused").unwrap();
+        mv("active").unwrap();
+        mv("done").unwrap();
+        assert_eq!(refused(mv("active")), "bad_status");
+        assert_eq!(
+            refused(core.press_save_campaign(&PressCampaign {
+                ends_on: Some("2026-11-01".into()),
+                ..c("draft")
+            })),
+            "ends_before_start"
+        );
+        assert_eq!(
+            refused(core.press_save_campaign(&PressCampaign {
+                budget_cad: Some("-5".into()),
+                ..c("draft")
+            })),
+            "bad_amount"
+        );
+    }
+
+    #[test]
+    fn a_release_reaches_the_newsroom_only_by_its_act_in_both_languages() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        let id = core
+            .press_save_release(&PressRelease {
+                title_en: "Maple opens in Québec".into(),
+                ..PressRelease::default()
+            })
+            .unwrap();
+        let r = &core.press_releases().unwrap()[0];
+        assert_eq!(r.slug, "maple-opens-in-quebec");
+        assert_eq!(r.newsroom_state, "internal");
+        assert_eq!(
+            refused(core.press_save_release(&PressRelease {
+                title_en: "Maple opens in Québec".into(),
+                ..PressRelease::default()
+            })),
+            "slug_taken"
+        );
+        // Not through a save, and not with one language.
+        assert_eq!(
+            refused(core.press_save_release(&PressRelease {
+                id: id.clone(),
+                title_en: "x".into(),
+                state: "newsroom".into(),
+                ..PressRelease::default()
+            })),
+            "bad_status"
+        );
+        assert_eq!(refused(core.press_publish_release(&id)), "not_bilingual");
+        core.press_save_release(&PressRelease {
+            id: id.clone(),
+            slug: r.slug.clone(),
+            title_en: "Maple opens in Québec".into(),
+            title_fr: "Maple ouvre au Québec".into(),
+            body_en: "Body.".into(),
+            body_fr: "Texte.".into(),
+            ..PressRelease::default()
+        })
+        .unwrap();
+        core.press_publish_release(&id).unwrap();
+        let r = &core.press_releases().unwrap()[0];
+        assert_eq!(
+            (r.state.as_str(), r.newsroom_state.as_str()),
+            ("newsroom", "published")
+        );
+        assert!(r.published_at.is_some());
+        assert_eq!(
+            refused(core.press_save_release(&r.clone())),
+            "published",
+            "a published release is taken back before it changes"
+        );
+        core.press_unpublish_release(&id).unwrap();
+        assert_eq!(core.press_releases().unwrap()[0].state, "draft");
+    }
+
+    #[test]
+    fn a_pitch_is_handed_to_mail_and_marked_by_a_human() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        assert_eq!(
+            refused(core.press_save_contact(&PressContact {
+                name: "Jo".into(),
+                email: "not an email".into(),
+                ..PressContact::default()
+            })),
+            "bad_email"
+        );
+        let jo = core
+            .press_save_contact(&PressContact {
+                name: "Jo Reporter".into(),
+                email: " Jo@Gazette.CA ".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        let id = core
+            .press_save_pitch(&PressPitch {
+                contact_id: Some(jo),
+                subject_en: "A story & more".into(),
+                subject_fr: "Une histoire".into(),
+                body_en: "Hello,\nthere".into(),
+                ..PressPitch::default()
+            })
+            .unwrap();
+        assert_eq!(
+            core.press_pitch_mailto(&id, "en").unwrap(),
+            "mailto:jo@gazette.ca?subject=A%20story%20%26%20more&body=Hello%2C%0Athere"
+        );
+        // French subject; the body falls back to English.
+        assert!(
+            core.press_pitch_mailto(&id, "fr")
+                .unwrap()
+                .contains("subject=Une%20histoire&body=Hello")
+        );
+        assert_eq!(
+            refused(core.press_pitch_outcome(&id, "coverage", "")),
+            "not_sent"
+        );
+        core.press_mark_pitch_sent(&id, None).unwrap();
+        assert_eq!(
+            refused(core.press_mark_pitch_sent(&id, None)),
+            "already_sent"
+        );
+        core.press_pitch_outcome(&id, "coverage", "Ran Tuesday")
+            .unwrap();
+        let p = &core.press_pitches().unwrap()[0];
+        assert_eq!(p.status, "coverage");
+        assert!(p.sent_at.is_some());
+    }
+
+    #[test]
+    fn coverage_is_kept_once_by_its_unwrapped_address() {
+        assert_eq!(
+            press_unwrap_url(
+                "https://www.google.com/url?rct=j&url=https%3A%2F%2FNews.Example.ca%2Fstory%2F%3Futm_source%3Dx%26id%3D7&ct=ga"
+            )
+            .unwrap(),
+            "https://news.example.ca/story?id=7"
+        );
+        assert_eq!(
+            press_unwrap_url("HTTPS://Gazette.ca/a/b/#top").unwrap(),
+            "https://gazette.ca/a/b"
+        );
+        assert_eq!(refused(press_unwrap_url("gazette")), "bad_url");
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        core.press_save_mention(&PressMention {
+            title: "Maple in the news".into(),
+            url: "https://gazette.ca/maple?utm_campaign=x".into(),
+            ..PressMention::default()
+        })
+        .unwrap();
+        assert_eq!(
+            refused(core.press_save_mention(&PressMention {
+                title: "Again".into(),
+                url: "https://GAZETTE.ca/maple/".into(),
+                ..PressMention::default()
+            })),
+            "duplicate"
+        );
+        assert_eq!(
+            core.press_mentions().unwrap()[0].url,
+            "https://gazette.ca/maple"
+        );
+    }
+
+    #[test]
+    fn the_calendar_and_the_desk_count_stored_dates_only() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        core.press_save_campaign(&PressCampaign {
+            name: "Winter".into(),
+            status: "active".into(),
+            starts_on: Some("2026-11-20".into()),
+            ends_on: Some("2026-12-10".into()),
+            ..PressCampaign::default()
+        })
+        .unwrap();
+        core.press_save_content(&PressContent {
+            title_en: "Post".into(),
+            title_fr: "Publication".into(),
+            status: "scheduled".into(),
+            scheduled_for: Some("2026-11-25T14:00:00Z".into()),
+            ..PressContent::default()
+        })
+        .unwrap();
+        assert_eq!(
+            refused(core.press_save_content(&PressContent {
+                title_en: "x".into(),
+                status: "scheduled".into(),
+                ..PressContent::default()
+            })),
+            "no_time"
+        );
+        assert_eq!(
+            refused(core.press_save_content(&PressContent {
+                title_en: "x".into(),
+                status: "published".into(),
+                ..PressContent::default()
+            })),
+            "no_address"
+        );
+        core.press_save_mention(&PressMention {
+            title: "Recent".into(),
+            published_at: Some("2026-11-10T10:00:00Z".into()),
+            ..PressMention::default()
+        })
+        .unwrap();
+        core.press_save_mention(&PressMention {
+            title: "Old".into(),
+            published_at: Some("2026-09-01T10:00:00Z".into()),
+            ..PressMention::default()
+        })
+        .unwrap();
+        let cal = core
+            .press_calendar("2026-11-01", "2026-11-30", "fr")
+            .unwrap();
+        let got: Vec<(&str, &str, &str)> = cal
+            .iter()
+            .map(|i| (i.kind.as_str(), i.title.as_str(), i.start.as_str()))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("campaign", "Winter", "2026-11-20"),
+                ("content", "Publication", "2026-11-25"),
+            ]
+        );
+        let counts = core.press_desk_counts("2026-11-23").unwrap();
+        assert_eq!(
+            counts,
+            PressDeskCounts {
+                active_campaigns: 1,
+                scheduled_this_week: 1,
+                coverage_last_30_days: 1,
+                pitches_waiting: 0,
+            }
+        );
+    }
+
+    #[test]
+    fn the_desk_syncs_and_a_refusal_stays_on_its_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        let org = core
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        core.press_save_campaign(&PressCampaign {
+            name: "Launch".into(),
+            ..PressCampaign::default()
+        })
+        .unwrap();
+        fake.0.lock().unwrap().refuse = Some(("press_media_contacts".into(), "42501".into()));
+        core.press_save_contact(&PressContact {
+            name: "Jo".into(),
+            ..PressContact::default()
+        })
+        .unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let row = s.tables["press_campaigns"].values().next().unwrap();
+            assert_eq!(row["org_id"], json!(org));
+            assert_eq!(row["created_by"], json!(USER));
+            assert!(!s.tables.contains_key("press_media_contacts"));
+        }
+        assert!(!core.press_campaigns().unwrap()[0].sync.pending);
+        let jo = &core.press_contacts().unwrap()[0];
+        assert_eq!(jo.sync.error.as_deref(), Some("42501"));
+        // Another member's work arrives on the next sync.
+        let other = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("press_campaigns")
+            .unwrap()
+            .insert(
+                other.clone(),
+                json!({"id": other, "org_id": org, "name": "Grace's", "status": "draft", "channel": "mixed"}),
+            );
+        core.sync().unwrap();
+        assert_eq!(core.press_campaigns().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn signing_out_wipes_the_desk() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press_create_organization("Maple").unwrap();
+        core.press_save_campaign(&PressCampaign {
+            name: "Launch".into(),
+            ..PressCampaign::default()
+        })
+        .unwrap();
+        core.sign_out().unwrap();
+        core.verify_code("ada@maple.ca", "1").unwrap();
+        assert_eq!(core.press_memberships().unwrap().len(), 0);
+        assert_eq!(core.press_campaigns().unwrap().len(), 0);
+    }
+}

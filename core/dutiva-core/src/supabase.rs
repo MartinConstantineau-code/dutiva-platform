@@ -77,12 +77,19 @@ impl Supabase {
         Self::for_domain(base_url, anon_key, "hr")
     }
 
+    /// Dutiva Press's project (ADR-0022): auth, organizations and their
+    /// desks; no cash ledger, no memory vault of the person's own.
+    #[must_use]
+    pub fn press(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "press")
+    }
+
     /// Whether a new email may make an account by asking for a code.
     /// Wellness is open (ADR-0011: anyone signs up; its cloud AI stays
     /// invite-only, decided by its server), and so is HR (self-serve: an
     /// organization signs itself up, AGENTS.md); Invest stays invite-only.
     fn open_signup(&self) -> bool {
-        matches!(self.domain, "wellness" | "hr")
+        matches!(self.domain, "wellness" | "hr" | "press")
     }
 
     fn for_domain(base_url: &str, anon_key: &str, domain: &'static str) -> Self {

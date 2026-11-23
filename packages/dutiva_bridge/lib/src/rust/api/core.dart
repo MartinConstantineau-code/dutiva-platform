@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_door_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -1138,6 +1138,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// Opens Dutiva Press (ADR-0022): its organizations and their desks.
+  static Future<DutivaCore> openPress({
+    required String dbPath,
+    required List<int> key,
+    required String supabaseUrl,
+    required String anonKey,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenPress(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  );
+
   /// Wellness's core: its own account and memory vault, no cash ledger
   /// (ADR-0002). Give it a database file and key of its own.
   static Future<DutivaCore> openWellness({
@@ -1192,6 +1205,93 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String body,
     String? mediaPath,
   });
+
+  /// The organization the member works in.
+  Future<PressMembership?> pressActiveMembership();
+
+  /// The editorial calendar between two days (offline).
+  Future<List<PressCalendarItem>> pressCalendar({
+    required String from,
+    required String to,
+    required String lang,
+  });
+
+  /// The desk's campaigns (offline).
+  Future<List<PressCampaign>> pressCampaigns();
+
+  /// The desk's contacts (offline).
+  Future<List<PressContact>> pressContacts();
+
+  /// The desk's content (offline).
+  Future<List<PressContent>> pressContent();
+
+  /// Creates the member's organization's desk (self-serve); they own it.
+  Future<PressDoor> pressCreateOrganization({required String name});
+
+  /// The Desk's counts as of `today` (offline).
+  Future<PressDeskCounts> pressDeskCounts({required String today});
+
+  /// Press's door (online): claims any waiting invitation, then reads the
+  /// member's organizations. Run after sign-in.
+  Future<PressDoor> pressDoor();
+
+  /// Leaves the active organization (online); `last_owner` for its only owner.
+  Future<PressDoor> pressLeaveOrganization();
+
+  /// Marks a pitch sent, as the human says it was.
+  Future<void> pressMarkPitchSent({required String id, String? at});
+
+  /// The member's organizations, as last read.
+  Future<List<PressMembership>> pressMemberships();
+
+  /// The desk's mentions (offline).
+  Future<List<PressMention>> pressMentions();
+
+  /// The desk's outlets (offline).
+  Future<List<PressOutlet>> pressOutlets();
+
+  /// The `mailto:` that hands a pitch to the member's own mail.
+  Future<String> pressPitchMailto({required String id, required String lang});
+
+  /// Records what came of a sent pitch.
+  Future<void> pressPitchOutcome({
+    required String id,
+    required String outcome,
+    required String note,
+  });
+
+  /// The desk's pitches (offline).
+  Future<List<PressPitch>> pressPitches();
+
+  /// Publishes a release to the newsroom: the human act.
+  Future<void> pressPublishRelease({required String id});
+
+  /// The desk's releases (offline).
+  Future<List<PressRelease>> pressReleases();
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveCampaign({required PressCampaign campaign});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveContact({required PressContact contact});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveContent({required PressContent content});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveMention({required PressMention mention});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveOutlet({required PressOutlet outlet});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSavePitch({required PressPitch pitch});
+
+  /// Saves one (offline, queued); its id.
+  Future<String> pressSaveRelease({required PressRelease release});
+
+  /// Takes a release back out of the newsroom.
+  Future<void> pressUnpublishRelease({required String id});
 
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
@@ -1454,6 +1554,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required int position,
     required bool done,
   });
+
+  /// Works in another of the member's organizations.
+  Future<void> setPressActiveOrganization({required String organizationId});
 
   /// Shows or hides hard-paywalled sources, on this device only.
   ///
@@ -3658,6 +3761,9 @@ enum FailureKind {
   /// An HR change its rules refuse; `code` names the rule
   /// (`blank_name`, `bad_date`, `not_allowed`, `no_organization`…).
   invalidHr,
+
+  /// A Press change its rules refuse; `code` names the rule.
+  invalidPress,
 
   /// The database key did not open the file.
   storeLocked,
@@ -10387,6 +10493,760 @@ class PostOutcome {
           postId == other.postId &&
           reason == other.reason &&
           crisis == other.crisis;
+}
+
+/// One dated item on the editorial calendar.
+class PressCalendarItem {
+  /// `campaign`, `content`, `release`, `pitch`.
+  final String kind;
+
+  /// The record's id.
+  final String id;
+
+  /// What it says.
+  final String title;
+
+  /// Its first day.
+  final String start;
+
+  /// A campaign's last day.
+  final String? end;
+
+  const PressCalendarItem({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.start,
+    this.end,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ start.hashCode ^ end.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressCalendarItem &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          id == other.id &&
+          title == other.title &&
+          start == other.start &&
+          end == other.end;
+}
+
+/// A campaign.
+class PressCampaign {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+  final String channel;
+
+  /// `draft`, `active`, `paused`, `done`.
+  final String status;
+
+  /// What it is for.
+  final String objective;
+
+  /// Its budget in Canadian dollars, exact (`1500.50`).
+  final String? budgetCad;
+
+  /// First day (`YYYY-MM-DD`).
+  final String? startsOn;
+
+  /// Last day.
+  final String? endsOn;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressCampaign({
+    required this.id,
+    required this.name,
+    required this.channel,
+    required this.status,
+    required this.objective,
+    this.budgetCad,
+    this.startsOn,
+    this.endsOn,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressCampaign> default_() =>
+      RustLib.instance.api.crateApiCorePressCampaignDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      channel.hashCode ^
+      status.hashCode ^
+      objective.hashCode ^
+      budgetCad.hashCode ^
+      startsOn.hashCode ^
+      endsOn.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressCampaign &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          channel == other.channel &&
+          status == other.status &&
+          objective == other.objective &&
+          budgetCad == other.budgetCad &&
+          startsOn == other.startsOn &&
+          endsOn == other.endsOn &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A media contact.
+class PressContact {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Their outlet.
+  final String? outletId;
+
+  /// Their name.
+  final String name;
+
+  /// What they cover.
+  final String beat;
+
+  /// Their email.
+  final String email;
+
+  /// A note.
+  final String note;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressContact({
+    required this.id,
+    this.outletId,
+    required this.name,
+    required this.beat,
+    required this.email,
+    required this.note,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressContact> default_() => RustLib.instance.api.crateApiCorePressContactDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      outletId.hashCode ^
+      name.hashCode ^
+      beat.hashCode ^
+      email.hashCode ^
+      note.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressContact &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          outletId == other.outletId &&
+          name == other.name &&
+          beat == other.beat &&
+          email == other.email &&
+          note == other.note &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A piece of content, EN and FR side by side.
+class PressContent {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// `post`, `ad`, `article`, `brief`.
+  final String kind;
+
+  /// Title in English.
+  final String titleEn;
+
+  /// Title in French.
+  final String titleFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// Where it goes.
+  final String channel;
+
+  /// `draft`, `scheduled`, `published`.
+  final String status;
+
+  /// When it is meant to go out (intent).
+  final String? scheduledFor;
+
+  /// Where a human says it went out.
+  final String publishedUrl;
+
+  /// When a human marked it published.
+  final String? publishedAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressContent({
+    required this.id,
+    this.campaignId,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.channel,
+    required this.status,
+    this.scheduledFor,
+    required this.publishedUrl,
+    this.publishedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressContent> default_() => RustLib.instance.api.crateApiCorePressContentDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      campaignId.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      channel.hashCode ^
+      status.hashCode ^
+      scheduledFor.hashCode ^
+      publishedUrl.hashCode ^
+      publishedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressContent &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          campaignId == other.campaignId &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          channel == other.channel &&
+          status == other.status &&
+          scheduledFor == other.scheduledFor &&
+          publishedUrl == other.publishedUrl &&
+          publishedAt == other.publishedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// The Desk's counts.
+class PressDeskCounts {
+  /// Campaigns now active.
+  final int activeCampaigns;
+
+  /// Content and releases scheduled in the next seven days.
+  final int scheduledThisWeek;
+
+  /// Mentions in the last 30 days.
+  final int coverageLast30Days;
+
+  /// Pitches sent and waiting on an outcome.
+  final int pitchesWaiting;
+
+  const PressDeskCounts({
+    required this.activeCampaigns,
+    required this.scheduledThisWeek,
+    required this.coverageLast30Days,
+    required this.pitchesWaiting,
+  });
+
+  @override
+  int get hashCode =>
+      activeCampaigns.hashCode ^
+      scheduledThisWeek.hashCode ^
+      coverageLast30Days.hashCode ^
+      pitchesWaiting.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDeskCounts &&
+          runtimeType == other.runtimeType &&
+          activeCampaigns == other.activeCampaigns &&
+          scheduledThisWeek == other.scheduledThisWeek &&
+          coverageLast30Days == other.coverageLast30Days &&
+          pitchesWaiting == other.pitchesWaiting;
+}
+
+/// Where the door leaves the member.
+class PressDoor {
+  /// Signed in, in no organization yet.
+  final bool needsOrganization;
+
+  /// The organizations they belong to.
+  final List<PressMembership> memberships;
+
+  const PressDoor({required this.needsOrganization, required this.memberships});
+
+  @override
+  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressDoor &&
+          runtimeType == other.runtimeType &&
+          needsOrganization == other.needsOrganization &&
+          memberships == other.memberships;
+}
+
+/// One of the member's organizations.
+class PressMembership {
+  /// The organization's id.
+  final String organizationId;
+
+  /// Its name.
+  final String name;
+
+  /// Its address-safe name.
+  final String slug;
+
+  /// `owner`, `admin` or `member`.
+  final String role;
+
+  /// Whether this member manages the team.
+  final bool manages;
+
+  const PressMembership({
+    required this.organizationId,
+    required this.name,
+    required this.slug,
+    required this.role,
+    required this.manages,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^ name.hashCode ^ slug.hashCode ^ role.hashCode ^ manages.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressMembership &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          name == other.name &&
+          slug == other.slug &&
+          role == other.role &&
+          manages == other.manages;
+}
+
+/// Coverage the desk logged.
+class PressMention {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its outlet.
+  final String? outletId;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Where it appeared.
+  final String source;
+
+  /// Its headline.
+  final String title;
+
+  /// Its address, unwrapped.
+  final String url;
+
+  /// The human's mark: `positive`, `neutral`, `negative`.
+  final String sentiment;
+
+  /// The machine's suggestion, never blended.
+  final String? sentimentAuto;
+
+  /// When it was published.
+  final String? publishedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressMention({
+    required this.id,
+    this.outletId,
+    this.campaignId,
+    required this.source,
+    required this.title,
+    required this.url,
+    required this.sentiment,
+    this.sentimentAuto,
+    this.publishedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressMention> default_() => RustLib.instance.api.crateApiCorePressMentionDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      outletId.hashCode ^
+      campaignId.hashCode ^
+      source.hashCode ^
+      title.hashCode ^
+      url.hashCode ^
+      sentiment.hashCode ^
+      sentimentAuto.hashCode ^
+      publishedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressMention &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          outletId == other.outletId &&
+          campaignId == other.campaignId &&
+          source == other.source &&
+          title == other.title &&
+          url == other.url &&
+          sentiment == other.sentiment &&
+          sentimentAuto == other.sentimentAuto &&
+          publishedAt == other.publishedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An outlet.
+class PressOutlet {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+  final String kind;
+
+  /// `national`, `regional`, `local`.
+  final String market;
+
+  /// `en`, `fr`, `bilingual`.
+  final String language;
+
+  /// Its website.
+  final String website;
+
+  /// A note.
+  final String note;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressOutlet({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.market,
+    required this.language,
+    required this.website,
+    required this.note,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressOutlet> default_() => RustLib.instance.api.crateApiCorePressOutletDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      kind.hashCode ^
+      market.hashCode ^
+      language.hashCode ^
+      website.hashCode ^
+      note.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressOutlet &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          kind == other.kind &&
+          market == other.market &&
+          language == other.language &&
+          website == other.website &&
+          note == other.note &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A pitch, drafted here and sent by a human.
+class PressPitch {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Who it is for.
+  final String? contactId;
+
+  /// Their outlet.
+  final String? outletId;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Subject in English.
+  final String subjectEn;
+
+  /// Subject in French.
+  final String subjectFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+  final String status;
+
+  /// When a human said they sent it.
+  final String? sentAt;
+
+  /// What came of it.
+  final String outcomeNote;
+
+  /// When to follow up (`YYYY-MM-DD`).
+  final String? followUpOn;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressPitch({
+    required this.id,
+    this.contactId,
+    this.outletId,
+    this.campaignId,
+    required this.subjectEn,
+    required this.subjectFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.status,
+    this.sentAt,
+    required this.outcomeNote,
+    this.followUpOn,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressPitch> default_() => RustLib.instance.api.crateApiCorePressPitchDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      contactId.hashCode ^
+      outletId.hashCode ^
+      campaignId.hashCode ^
+      subjectEn.hashCode ^
+      subjectFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      status.hashCode ^
+      sentAt.hashCode ^
+      outcomeNote.hashCode ^
+      followUpOn.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressPitch &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          contactId == other.contactId &&
+          outletId == other.outletId &&
+          campaignId == other.campaignId &&
+          subjectEn == other.subjectEn &&
+          subjectFr == other.subjectFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          status == other.status &&
+          sentAt == other.sentAt &&
+          outcomeNote == other.outcomeNote &&
+          followUpOn == other.followUpOn &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A press release, bilingual.
+class PressRelease {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its campaign.
+  final String? campaignId;
+
+  /// Its newsroom address, unique per organization.
+  final String slug;
+
+  /// Headline in English.
+  final String titleEn;
+
+  /// Headline in French.
+  final String titleFr;
+
+  /// Body in English.
+  final String bodyEn;
+
+  /// Body in French.
+  final String bodyFr;
+
+  /// `draft`, `scheduled`, `newsroom`.
+  final String state;
+
+  /// When it is meant to go out (intent).
+  final String? scheduledFor;
+
+  /// When a human published it to the newsroom.
+  final String? publishedAt;
+
+  /// `internal` or `published`.
+  final String newsroomState;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const PressRelease({
+    required this.id,
+    this.campaignId,
+    required this.slug,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.state,
+    this.scheduledFor,
+    this.publishedAt,
+    required this.newsroomState,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<PressRelease> default_() => RustLib.instance.api.crateApiCorePressReleaseDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      campaignId.hashCode ^
+      slug.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      state.hashCode ^
+      scheduledFor.hashCode ^
+      publishedAt.hashCode ^
+      newsroomState.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressRelease &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          campaignId == other.campaignId &&
+          slug == other.slug &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          state == other.state &&
+          scheduledFor == other.scheduledFor &&
+          publishedAt == other.publishedAt &&
+          newsroomState == other.newsroomState &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
 }
 
 /// What the provider notes hold: the member's words and counts.

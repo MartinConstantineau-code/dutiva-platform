@@ -80,6 +80,18 @@ pub enum CoreError {
     /// write it), or `not_hr` (another product).
     #[error("invalid_hr: {0}")]
     InvalidHr(String),
+    /// A Press change its rules refuse (`press.rs`, ADR-0022): `blank_name`,
+    /// `blank_title`, `blank_subject`, `too_long`, `bad_channel`,
+    /// `bad_status`, `bad_kind`, `bad_market`, `bad_language`,
+    /// `bad_sentiment`, `bad_amount`, `bad_date`, `ends_before_start`,
+    /// `no_time`, `no_address`, `bad_url`, `bad_email`, `bad_slug`,
+    /// `slug_taken`, `duplicate`, `published`, `not_published`,
+    /// `not_bilingual`, `no_contact`, `no_email`, `already_sent`,
+    /// `not_sent`, `not_found`, `no_organization`, `bad_organization`,
+    /// `not_a_member`, `last_owner`, `not_signed_in`, or `not_press`
+    /// (another product).
+    #[error("invalid_press: {0}")]
+    InvalidPress(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

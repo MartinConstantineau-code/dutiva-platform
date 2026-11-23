@@ -2341,6 +2341,137 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func post(spaceId: String, parentId: String?, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
+     * The organization the member works in.
+     */
+    func pressActiveMembership() throws  -> PressMembership?
+    
+    /**
+     * The editorial calendar between two days (offline).
+     */
+    func pressCalendar(from: String, to: String, lang: String) throws  -> [PressCalendarItem]
+    
+    /**
+     * The desk's campaigns (offline).
+     */
+    func pressCampaigns() throws  -> [PressCampaign]
+    
+    /**
+     * The desk's contacts (offline).
+     */
+    func pressContacts() throws  -> [PressContact]
+    
+    /**
+     * The desk's content (offline).
+     */
+    func pressContent() throws  -> [PressContent]
+    
+    /**
+     * Creates the member's organization's desk (self-serve); they own it.
+     */
+    func pressCreateOrganization(name: String) throws  -> PressDoor
+    
+    /**
+     * The Desk's counts as of `today` (offline).
+     */
+    func pressDeskCounts(today: String) throws  -> PressDeskCounts
+    
+    /**
+     * Press's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+    func pressDoor() throws  -> PressDoor
+    
+    /**
+     * Leaves the active organization (online); `last_owner` for its only owner.
+     */
+    func pressLeaveOrganization() throws  -> PressDoor
+    
+    /**
+     * Marks a pitch sent, as the human says it was.
+     */
+    func pressMarkPitchSent(id: String, at: String?) throws 
+    
+    /**
+     * The member's organizations, as last read.
+     */
+    func pressMemberships() throws  -> [PressMembership]
+    
+    /**
+     * The desk's mentions (offline).
+     */
+    func pressMentions() throws  -> [PressMention]
+    
+    /**
+     * The desk's outlets (offline).
+     */
+    func pressOutlets() throws  -> [PressOutlet]
+    
+    /**
+     * The `mailto:` that hands a pitch to the member's own mail.
+     */
+    func pressPitchMailto(id: String, lang: String) throws  -> String
+    
+    /**
+     * Records what came of a sent pitch.
+     */
+    func pressPitchOutcome(id: String, outcome: String, note: String) throws 
+    
+    /**
+     * The desk's pitches (offline).
+     */
+    func pressPitches() throws  -> [PressPitch]
+    
+    /**
+     * Publishes a release to the newsroom: the human act.
+     */
+    func pressPublishRelease(id: String) throws 
+    
+    /**
+     * The desk's releases (offline).
+     */
+    func pressReleases() throws  -> [PressRelease]
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveCampaign(campaign: PressCampaign) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveContact(contact: PressContact) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveContent(content: PressContent) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveMention(mention: PressMention) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveOutlet(outlet: PressOutlet) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSavePitch(pitch: PressPitch) throws  -> String
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+    func pressSaveRelease(release: PressRelease) throws  -> String
+    
+    /**
+     * Takes a release back out of the newsroom.
+     */
+    func pressUnpublishRelease(id: String) throws 
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -2787,6 +2918,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPractice`, the online errors.
      */
     func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws 
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    func setPressActiveOrganization(organizationId: String) throws 
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -3261,6 +3397,21 @@ public static func openHr(dbPath: String, key: Data, supabaseUrl: String, anonKe
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
+     */
+public static func openPress(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -6490,6 +6641,336 @@ open func post(spaceId: String, parentId: String?, body: String, mediaPath: Stri
 }
     
     /**
+     * The organization the member works in.
+     */
+open func pressActiveMembership()throws  -> PressMembership?  {
+    return try  FfiConverterOptionTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The editorial calendar between two days (offline).
+     */
+open func pressCalendar(from: String, to: String, lang: String)throws  -> [PressCalendarItem]  {
+    return try  FfiConverterSequenceTypePressCalendarItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(from),
+        FfiConverterString.lower(to),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The desk's campaigns (offline).
+     */
+open func pressCampaigns()throws  -> [PressCampaign]  {
+    return try  FfiConverterSequenceTypePressCampaign.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The desk's contacts (offline).
+     */
+open func pressContacts()throws  -> [PressContact]  {
+    return try  FfiConverterSequenceTypePressContact.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The desk's content (offline).
+     */
+open func pressContent()throws  -> [PressContent]  {
+    return try  FfiConverterSequenceTypePressContent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Creates the member's organization's desk (self-serve); they own it.
+     */
+open func pressCreateOrganization(name: String)throws  -> PressDoor  {
+    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The Desk's counts as of `today` (offline).
+     */
+open func pressDeskCounts(today: String)throws  -> PressDeskCounts  {
+    return try  FfiConverterTypePressDeskCounts_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Press's door (online): claims any waiting invitation, then reads the
+     * member's organizations. Run after sign-in.
+     */
+open func pressDoor()throws  -> PressDoor  {
+    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Leaves the active organization (online); `last_owner` for its only owner.
+     */
+open func pressLeaveOrganization()throws  -> PressDoor  {
+    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Marks a pitch sent, as the human says it was.
+     */
+open func pressMarkPitchSent(id: String, at: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(at),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The member's organizations, as last read.
+     */
+open func pressMemberships()throws  -> [PressMembership]  {
+    return try  FfiConverterSequenceTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The desk's mentions (offline).
+     */
+open func pressMentions()throws  -> [PressMention]  {
+    return try  FfiConverterSequenceTypePressMention.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The desk's outlets (offline).
+     */
+open func pressOutlets()throws  -> [PressOutlet]  {
+    return try  FfiConverterSequenceTypePressOutlet.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The `mailto:` that hands a pitch to the member's own mail.
+     */
+open func pressPitchMailto(id: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records what came of a sent pitch.
+     */
+open func pressPitchOutcome(id: String, outcome: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(outcome),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The desk's pitches (offline).
+     */
+open func pressPitches()throws  -> [PressPitch]  {
+    return try  FfiConverterSequenceTypePressPitch.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Publishes a release to the newsroom: the human act.
+     */
+open func pressPublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The desk's releases (offline).
+     */
+open func pressReleases()throws  -> [PressRelease]  {
+    return try  FfiConverterSequenceTypePressRelease.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveCampaign(campaign: PressCampaign)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressCampaign_lower(campaign),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveContact(contact: PressContact)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressContact_lower(contact),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveContent(content: PressContent)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressContent_lower(content),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveMention(mention: PressMention)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressMention_lower(mention),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveOutlet(outlet: PressOutlet)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressOutlet_lower(outlet),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSavePitch(pitch: PressPitch)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressPitch_lower(pitch),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves one (offline, queued); its id.
+     */
+open func pressSaveRelease(release: PressRelease)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(
+            self.uniffiCloneHandle(),
+        FfiConverterTypePressRelease_lower(release),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes a release back out of the newsroom.
+     */
+open func pressUnpublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * What the provider notes hold for the `days` days ending `today`.
      *
      * # Errors
@@ -7386,6 +7867,18 @@ open func setPathStep(enrollmentId: String, position: UInt32, done: Bool)throws 
         FfiConverterString.lower(enrollmentId),
         FfiConverterUInt32.lower(position),
         FfiConverterBool.lower(done),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+open func setPressActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(organizationId),uniffiCallStatus
     )
 }
 }
@@ -27550,6 +28043,1525 @@ public func FfiConverterTypePostOutcome_lower(_ value: PostOutcome) -> RustBuffe
 
 
 /**
+ * One dated item on the editorial calendar.
+ */
+public struct PressCalendarItem: Equatable, Hashable {
+    /**
+     * `campaign`, `content`, `release`, `pitch`.
+     */
+    public var kind: String
+    /**
+     * The record's id.
+     */
+    public var id: String
+    /**
+     * What it says.
+     */
+    public var title: String
+    /**
+     * Its first day.
+     */
+    public var start: String
+    /**
+     * A campaign's last day.
+     */
+    public var end: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `campaign`, `content`, `release`, `pitch`.
+         */kind: String, 
+        /**
+         * The record's id.
+         */id: String, 
+        /**
+         * What it says.
+         */title: String, 
+        /**
+         * Its first day.
+         */start: String, 
+        /**
+         * A campaign's last day.
+         */end: String?) {
+        self.kind = kind
+        self.id = id
+        self.title = title
+        self.start = start
+        self.end = end
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressCalendarItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressCalendarItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressCalendarItem {
+        return
+            try PressCalendarItem(
+                kind: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                start: FfiConverterString.read(from: &buf), 
+                end: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressCalendarItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.start, into: &buf)
+        FfiConverterOptionString.write(value.end, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressCalendarItem_lift(_ buf: RustBuffer) throws -> PressCalendarItem {
+    return try FfiConverterTypePressCalendarItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressCalendarItem_lower(_ value: PressCalendarItem) -> RustBuffer {
+    return FfiConverterTypePressCalendarItem.lower(value)
+}
+
+
+/**
+ * A campaign.
+ */
+public struct PressCampaign: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+     */
+    public var channel: String
+    /**
+     * `draft`, `active`, `paused`, `done`.
+     */
+    public var status: String
+    /**
+     * What it is for.
+     */
+    public var objective: String
+    /**
+     * Its budget in Canadian dollars, exact (`1500.50`).
+     */
+    public var budgetCad: String?
+    /**
+     * First day (`YYYY-MM-DD`).
+     */
+    public var startsOn: String?
+    /**
+     * Last day.
+     */
+    public var endsOn: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+         */channel: String, 
+        /**
+         * `draft`, `active`, `paused`, `done`.
+         */status: String, 
+        /**
+         * What it is for.
+         */objective: String, 
+        /**
+         * Its budget in Canadian dollars, exact (`1500.50`).
+         */budgetCad: String?, 
+        /**
+         * First day (`YYYY-MM-DD`).
+         */startsOn: String?, 
+        /**
+         * Last day.
+         */endsOn: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.channel = channel
+        self.status = status
+        self.objective = objective
+        self.budgetCad = budgetCad
+        self.startsOn = startsOn
+        self.endsOn = endsOn
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressCampaign: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressCampaign: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressCampaign {
+        return
+            try PressCampaign(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                channel: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                objective: FfiConverterString.read(from: &buf), 
+                budgetCad: FfiConverterOptionString.read(from: &buf), 
+                startsOn: FfiConverterOptionString.read(from: &buf), 
+                endsOn: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressCampaign, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.channel, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.objective, into: &buf)
+        FfiConverterOptionString.write(value.budgetCad, into: &buf)
+        FfiConverterOptionString.write(value.startsOn, into: &buf)
+        FfiConverterOptionString.write(value.endsOn, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressCampaign_lift(_ buf: RustBuffer) throws -> PressCampaign {
+    return try FfiConverterTypePressCampaign.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressCampaign_lower(_ value: PressCampaign) -> RustBuffer {
+    return FfiConverterTypePressCampaign.lower(value)
+}
+
+
+/**
+ * A media contact.
+ */
+public struct PressContact: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Their outlet.
+     */
+    public var outletId: String?
+    /**
+     * Their name.
+     */
+    public var name: String
+    /**
+     * What they cover.
+     */
+    public var beat: String
+    /**
+     * Their email.
+     */
+    public var email: String
+    /**
+     * A note.
+     */
+    public var note: String
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Their outlet.
+         */outletId: String?, 
+        /**
+         * Their name.
+         */name: String, 
+        /**
+         * What they cover.
+         */beat: String, 
+        /**
+         * Their email.
+         */email: String, 
+        /**
+         * A note.
+         */note: String, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.outletId = outletId
+        self.name = name
+        self.beat = beat
+        self.email = email
+        self.note = note
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressContact: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressContact: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressContact {
+        return
+            try PressContact(
+                id: FfiConverterString.read(from: &buf), 
+                outletId: FfiConverterOptionString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                beat: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressContact, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.outletId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.beat, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressContact_lift(_ buf: RustBuffer) throws -> PressContact {
+    return try FfiConverterTypePressContact.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressContact_lower(_ value: PressContact) -> RustBuffer {
+    return FfiConverterTypePressContact.lower(value)
+}
+
+
+/**
+ * A piece of content, EN and FR side by side.
+ */
+public struct PressContent: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its campaign.
+     */
+    public var campaignId: String?
+    /**
+     * `post`, `ad`, `article`, `brief`.
+     */
+    public var kind: String
+    /**
+     * Title in English.
+     */
+    public var titleEn: String
+    /**
+     * Title in French.
+     */
+    public var titleFr: String
+    /**
+     * Body in English.
+     */
+    public var bodyEn: String
+    /**
+     * Body in French.
+     */
+    public var bodyFr: String
+    /**
+     * Where it goes.
+     */
+    public var channel: String
+    /**
+     * `draft`, `scheduled`, `published`.
+     */
+    public var status: String
+    /**
+     * When it is meant to go out (intent).
+     */
+    public var scheduledFor: String?
+    /**
+     * Where a human says it went out.
+     */
+    public var publishedUrl: String
+    /**
+     * When a human marked it published.
+     */
+    public var publishedAt: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its campaign.
+         */campaignId: String?, 
+        /**
+         * `post`, `ad`, `article`, `brief`.
+         */kind: String, 
+        /**
+         * Title in English.
+         */titleEn: String, 
+        /**
+         * Title in French.
+         */titleFr: String, 
+        /**
+         * Body in English.
+         */bodyEn: String, 
+        /**
+         * Body in French.
+         */bodyFr: String, 
+        /**
+         * Where it goes.
+         */channel: String, 
+        /**
+         * `draft`, `scheduled`, `published`.
+         */status: String, 
+        /**
+         * When it is meant to go out (intent).
+         */scheduledFor: String?, 
+        /**
+         * Where a human says it went out.
+         */publishedUrl: String, 
+        /**
+         * When a human marked it published.
+         */publishedAt: String?, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.campaignId = campaignId
+        self.kind = kind
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.channel = channel
+        self.status = status
+        self.scheduledFor = scheduledFor
+        self.publishedUrl = publishedUrl
+        self.publishedAt = publishedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressContent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressContent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressContent {
+        return
+            try PressContent(
+                id: FfiConverterString.read(from: &buf), 
+                campaignId: FfiConverterOptionString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                channel: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                scheduledFor: FfiConverterOptionString.read(from: &buf), 
+                publishedUrl: FfiConverterString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressContent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.campaignId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.channel, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.scheduledFor, into: &buf)
+        FfiConverterString.write(value.publishedUrl, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressContent_lift(_ buf: RustBuffer) throws -> PressContent {
+    return try FfiConverterTypePressContent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressContent_lower(_ value: PressContent) -> RustBuffer {
+    return FfiConverterTypePressContent.lower(value)
+}
+
+
+/**
+ * The Desk's counts.
+ */
+public struct PressDeskCounts: Equatable, Hashable {
+    /**
+     * Campaigns now active.
+     */
+    public var activeCampaigns: UInt32
+    /**
+     * Content and releases scheduled in the next seven days.
+     */
+    public var scheduledThisWeek: UInt32
+    /**
+     * Mentions in the last 30 days.
+     */
+    public var coverageLast30Days: UInt32
+    /**
+     * Pitches sent and waiting on an outcome.
+     */
+    public var pitchesWaiting: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Campaigns now active.
+         */activeCampaigns: UInt32, 
+        /**
+         * Content and releases scheduled in the next seven days.
+         */scheduledThisWeek: UInt32, 
+        /**
+         * Mentions in the last 30 days.
+         */coverageLast30Days: UInt32, 
+        /**
+         * Pitches sent and waiting on an outcome.
+         */pitchesWaiting: UInt32) {
+        self.activeCampaigns = activeCampaigns
+        self.scheduledThisWeek = scheduledThisWeek
+        self.coverageLast30Days = coverageLast30Days
+        self.pitchesWaiting = pitchesWaiting
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressDeskCounts: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressDeskCounts: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressDeskCounts {
+        return
+            try PressDeskCounts(
+                activeCampaigns: FfiConverterUInt32.read(from: &buf), 
+                scheduledThisWeek: FfiConverterUInt32.read(from: &buf), 
+                coverageLast30Days: FfiConverterUInt32.read(from: &buf), 
+                pitchesWaiting: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressDeskCounts, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.activeCampaigns, into: &buf)
+        FfiConverterUInt32.write(value.scheduledThisWeek, into: &buf)
+        FfiConverterUInt32.write(value.coverageLast30Days, into: &buf)
+        FfiConverterUInt32.write(value.pitchesWaiting, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDeskCounts_lift(_ buf: RustBuffer) throws -> PressDeskCounts {
+    return try FfiConverterTypePressDeskCounts.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDeskCounts_lower(_ value: PressDeskCounts) -> RustBuffer {
+    return FfiConverterTypePressDeskCounts.lower(value)
+}
+
+
+/**
+ * Where the door leaves the member.
+ */
+public struct PressDoor: Equatable, Hashable {
+    /**
+     * Signed in, in no organization yet.
+     */
+    public var needsOrganization: Bool
+    /**
+     * The organizations they belong to.
+     */
+    public var memberships: [PressMembership]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Signed in, in no organization yet.
+         */needsOrganization: Bool, 
+        /**
+         * The organizations they belong to.
+         */memberships: [PressMembership]) {
+        self.needsOrganization = needsOrganization
+        self.memberships = memberships
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressDoor: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressDoor: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressDoor {
+        return
+            try PressDoor(
+                needsOrganization: FfiConverterBool.read(from: &buf), 
+                memberships: FfiConverterSequenceTypePressMembership.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressDoor, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.needsOrganization, into: &buf)
+        FfiConverterSequenceTypePressMembership.write(value.memberships, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDoor_lift(_ buf: RustBuffer) throws -> PressDoor {
+    return try FfiConverterTypePressDoor.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDoor_lower(_ value: PressDoor) -> RustBuffer {
+    return FfiConverterTypePressDoor.lower(value)
+}
+
+
+/**
+ * One of the member's organizations.
+ */
+public struct PressMembership: Equatable, Hashable {
+    /**
+     * The organization's id.
+     */
+    public var organizationId: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * Its address-safe name.
+     */
+    public var slug: String
+    /**
+     * `owner`, `admin` or `member`.
+     */
+    public var role: String
+    /**
+     * Whether this member manages the team.
+     */
+    public var manages: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The organization's id.
+         */organizationId: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * Its address-safe name.
+         */slug: String, 
+        /**
+         * `owner`, `admin` or `member`.
+         */role: String, 
+        /**
+         * Whether this member manages the team.
+         */manages: Bool) {
+        self.organizationId = organizationId
+        self.name = name
+        self.slug = slug
+        self.role = role
+        self.manages = manages
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressMembership: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressMembership: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressMembership {
+        return
+            try PressMembership(
+                organizationId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                manages: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressMembership, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterBool.write(value.manages, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressMembership_lift(_ buf: RustBuffer) throws -> PressMembership {
+    return try FfiConverterTypePressMembership.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressMembership_lower(_ value: PressMembership) -> RustBuffer {
+    return FfiConverterTypePressMembership.lower(value)
+}
+
+
+/**
+ * Coverage the desk logged.
+ */
+public struct PressMention: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its outlet.
+     */
+    public var outletId: String?
+    /**
+     * Its campaign.
+     */
+    public var campaignId: String?
+    /**
+     * Where it appeared.
+     */
+    public var source: String
+    /**
+     * Its headline.
+     */
+    public var title: String
+    /**
+     * Its address, unwrapped.
+     */
+    public var url: String
+    /**
+     * The human's mark: `positive`, `neutral`, `negative`.
+     */
+    public var sentiment: String
+    /**
+     * The machine's suggestion, never blended.
+     */
+    public var sentimentAuto: String?
+    /**
+     * When it was published.
+     */
+    public var publishedAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its outlet.
+         */outletId: String?, 
+        /**
+         * Its campaign.
+         */campaignId: String?, 
+        /**
+         * Where it appeared.
+         */source: String, 
+        /**
+         * Its headline.
+         */title: String, 
+        /**
+         * Its address, unwrapped.
+         */url: String, 
+        /**
+         * The human's mark: `positive`, `neutral`, `negative`.
+         */sentiment: String, 
+        /**
+         * The machine's suggestion, never blended.
+         */sentimentAuto: String?, 
+        /**
+         * When it was published.
+         */publishedAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.outletId = outletId
+        self.campaignId = campaignId
+        self.source = source
+        self.title = title
+        self.url = url
+        self.sentiment = sentiment
+        self.sentimentAuto = sentimentAuto
+        self.publishedAt = publishedAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressMention: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressMention: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressMention {
+        return
+            try PressMention(
+                id: FfiConverterString.read(from: &buf), 
+                outletId: FfiConverterOptionString.read(from: &buf), 
+                campaignId: FfiConverterOptionString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                sentiment: FfiConverterString.read(from: &buf), 
+                sentimentAuto: FfiConverterOptionString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressMention, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.outletId, into: &buf)
+        FfiConverterOptionString.write(value.campaignId, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.sentiment, into: &buf)
+        FfiConverterOptionString.write(value.sentimentAuto, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressMention_lift(_ buf: RustBuffer) throws -> PressMention {
+    return try FfiConverterTypePressMention.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressMention_lower(_ value: PressMention) -> RustBuffer {
+    return FfiConverterTypePressMention.lower(value)
+}
+
+
+/**
+ * An outlet.
+ */
+public struct PressOutlet: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+     */
+    public var kind: String
+    /**
+     * `national`, `regional`, `local`.
+     */
+    public var market: String
+    /**
+     * `en`, `fr`, `bilingual`.
+     */
+    public var language: String
+    /**
+     * Its website.
+     */
+    public var website: String
+    /**
+     * A note.
+     */
+    public var note: String
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+         */kind: String, 
+        /**
+         * `national`, `regional`, `local`.
+         */market: String, 
+        /**
+         * `en`, `fr`, `bilingual`.
+         */language: String, 
+        /**
+         * Its website.
+         */website: String, 
+        /**
+         * A note.
+         */note: String, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.kind = kind
+        self.market = market
+        self.language = language
+        self.website = website
+        self.note = note
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressOutlet: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressOutlet: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressOutlet {
+        return
+            try PressOutlet(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                market: FfiConverterString.read(from: &buf), 
+                language: FfiConverterString.read(from: &buf), 
+                website: FfiConverterString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressOutlet, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.market, into: &buf)
+        FfiConverterString.write(value.language, into: &buf)
+        FfiConverterString.write(value.website, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressOutlet_lift(_ buf: RustBuffer) throws -> PressOutlet {
+    return try FfiConverterTypePressOutlet.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressOutlet_lower(_ value: PressOutlet) -> RustBuffer {
+    return FfiConverterTypePressOutlet.lower(value)
+}
+
+
+/**
+ * A pitch, drafted here and sent by a human.
+ */
+public struct PressPitch: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Who it is for.
+     */
+    public var contactId: String?
+    /**
+     * Their outlet.
+     */
+    public var outletId: String?
+    /**
+     * Its campaign.
+     */
+    public var campaignId: String?
+    /**
+     * Subject in English.
+     */
+    public var subjectEn: String
+    /**
+     * Subject in French.
+     */
+    public var subjectFr: String
+    /**
+     * Body in English.
+     */
+    public var bodyEn: String
+    /**
+     * Body in French.
+     */
+    public var bodyFr: String
+    /**
+     * `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+     */
+    public var status: String
+    /**
+     * When a human said they sent it.
+     */
+    public var sentAt: String?
+    /**
+     * What came of it.
+     */
+    public var outcomeNote: String
+    /**
+     * When to follow up (`YYYY-MM-DD`).
+     */
+    public var followUpOn: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Who it is for.
+         */contactId: String?, 
+        /**
+         * Their outlet.
+         */outletId: String?, 
+        /**
+         * Its campaign.
+         */campaignId: String?, 
+        /**
+         * Subject in English.
+         */subjectEn: String, 
+        /**
+         * Subject in French.
+         */subjectFr: String, 
+        /**
+         * Body in English.
+         */bodyEn: String, 
+        /**
+         * Body in French.
+         */bodyFr: String, 
+        /**
+         * `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+         */status: String, 
+        /**
+         * When a human said they sent it.
+         */sentAt: String?, 
+        /**
+         * What came of it.
+         */outcomeNote: String, 
+        /**
+         * When to follow up (`YYYY-MM-DD`).
+         */followUpOn: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.contactId = contactId
+        self.outletId = outletId
+        self.campaignId = campaignId
+        self.subjectEn = subjectEn
+        self.subjectFr = subjectFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.status = status
+        self.sentAt = sentAt
+        self.outcomeNote = outcomeNote
+        self.followUpOn = followUpOn
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressPitch: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressPitch: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressPitch {
+        return
+            try PressPitch(
+                id: FfiConverterString.read(from: &buf), 
+                contactId: FfiConverterOptionString.read(from: &buf), 
+                outletId: FfiConverterOptionString.read(from: &buf), 
+                campaignId: FfiConverterOptionString.read(from: &buf), 
+                subjectEn: FfiConverterString.read(from: &buf), 
+                subjectFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                sentAt: FfiConverterOptionString.read(from: &buf), 
+                outcomeNote: FfiConverterString.read(from: &buf), 
+                followUpOn: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressPitch, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.contactId, into: &buf)
+        FfiConverterOptionString.write(value.outletId, into: &buf)
+        FfiConverterOptionString.write(value.campaignId, into: &buf)
+        FfiConverterString.write(value.subjectEn, into: &buf)
+        FfiConverterString.write(value.subjectFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.sentAt, into: &buf)
+        FfiConverterString.write(value.outcomeNote, into: &buf)
+        FfiConverterOptionString.write(value.followUpOn, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPitch_lift(_ buf: RustBuffer) throws -> PressPitch {
+    return try FfiConverterTypePressPitch.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressPitch_lower(_ value: PressPitch) -> RustBuffer {
+    return FfiConverterTypePressPitch.lower(value)
+}
+
+
+/**
+ * A press release, bilingual.
+ */
+public struct PressRelease: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its campaign.
+     */
+    public var campaignId: String?
+    /**
+     * Its newsroom address, unique per organization.
+     */
+    public var slug: String
+    /**
+     * Headline in English.
+     */
+    public var titleEn: String
+    /**
+     * Headline in French.
+     */
+    public var titleFr: String
+    /**
+     * Body in English.
+     */
+    public var bodyEn: String
+    /**
+     * Body in French.
+     */
+    public var bodyFr: String
+    /**
+     * `draft`, `scheduled`, `newsroom`.
+     */
+    public var state: String
+    /**
+     * When it is meant to go out (intent).
+     */
+    public var scheduledFor: String?
+    /**
+     * When a human published it to the newsroom.
+     */
+    public var publishedAt: String?
+    /**
+     * `internal` or `published`.
+     */
+    public var newsroomState: String
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * Its campaign.
+         */campaignId: String?, 
+        /**
+         * Its newsroom address, unique per organization.
+         */slug: String, 
+        /**
+         * Headline in English.
+         */titleEn: String, 
+        /**
+         * Headline in French.
+         */titleFr: String, 
+        /**
+         * Body in English.
+         */bodyEn: String, 
+        /**
+         * Body in French.
+         */bodyFr: String, 
+        /**
+         * `draft`, `scheduled`, `newsroom`.
+         */state: String, 
+        /**
+         * When it is meant to go out (intent).
+         */scheduledFor: String?, 
+        /**
+         * When a human published it to the newsroom.
+         */publishedAt: String?, 
+        /**
+         * `internal` or `published`.
+         */newsroomState: String, 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.campaignId = campaignId
+        self.slug = slug
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.state = state
+        self.scheduledFor = scheduledFor
+        self.publishedAt = publishedAt
+        self.newsroomState = newsroomState
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressRelease: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressRelease: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressRelease {
+        return
+            try PressRelease(
+                id: FfiConverterString.read(from: &buf), 
+                campaignId: FfiConverterOptionString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf), 
+                scheduledFor: FfiConverterOptionString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                newsroomState: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressRelease, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.campaignId, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+        FfiConverterOptionString.write(value.scheduledFor, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterString.write(value.newsroomState, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressRelease_lift(_ buf: RustBuffer) throws -> PressRelease {
+    return try FfiConverterTypePressRelease.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressRelease_lower(_ value: PressRelease) -> RustBuffer {
+    return FfiConverterTypePressRelease.lower(value)
+}
+
+
+/**
  * What the provider notes hold: the member's words and counts.
  */
 public struct ProviderNote: Equatable, Hashable {
@@ -31009,6 +33021,11 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidHr(code: String
     )
     /**
+     * A Press change its rules refuse; `code` names the rule.
+     */
+    case InvalidPress(code: String
+    )
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -31091,19 +33108,22 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 14: return .InvalidHr(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 15: return .StoreLocked
-        case 16: return .SignedOut
-        case 17: return .Offline
-        case 18: return .Rejected(
+        case 15: return .InvalidPress(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 19: return .Server(
+        case 16: return .StoreLocked
+        case 17: return .SignedOut
+        case 18: return .Offline
+        case 19: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 20: return .Store(
+        case 20: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 21: return .LocalVoice(
+        case 21: return .Store(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 22: return .LocalVoice(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -31177,35 +33197,40 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             FfiConverterString.write(code, into: &buf)
             
         
-        case .StoreLocked:
+        case let .InvalidPress(code):
             writeInt(&buf, Int32(15))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(16))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(17))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(18))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(16))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(17))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(18))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(19))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(20))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .LocalVoice(code):
+        case let .Store(code):
             writeInt(&buf, Int32(21))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .LocalVoice(code):
+            writeInt(&buf, Int32(22))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -32370,6 +34395,30 @@ fileprivate struct FfiConverterOptionTypeOwnVoice: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeOwnVoice.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypePressMembership: FfiConverterRustBuffer {
+    typealias SwiftType = PressMembership?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypePressMembership.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypePressMembership.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -35451,6 +37500,231 @@ fileprivate struct FfiConverterSequenceTypePathStep: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePressCalendarItem: FfiConverterRustBuffer {
+    typealias SwiftType = [PressCalendarItem]
+
+    public static func write(_ value: [PressCalendarItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressCalendarItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressCalendarItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressCalendarItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressCalendarItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressCampaign: FfiConverterRustBuffer {
+    typealias SwiftType = [PressCampaign]
+
+    public static func write(_ value: [PressCampaign], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressCampaign.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressCampaign] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressCampaign]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressCampaign.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressContact: FfiConverterRustBuffer {
+    typealias SwiftType = [PressContact]
+
+    public static func write(_ value: [PressContact], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressContact.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressContact] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressContact]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressContact.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressContent: FfiConverterRustBuffer {
+    typealias SwiftType = [PressContent]
+
+    public static func write(_ value: [PressContent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressContent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressContent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressContent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressContent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressMembership: FfiConverterRustBuffer {
+    typealias SwiftType = [PressMembership]
+
+    public static func write(_ value: [PressMembership], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressMembership.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressMembership] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressMembership]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressMembership.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressMention: FfiConverterRustBuffer {
+    typealias SwiftType = [PressMention]
+
+    public static func write(_ value: [PressMention], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressMention.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressMention] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressMention]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressMention.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressOutlet: FfiConverterRustBuffer {
+    typealias SwiftType = [PressOutlet]
+
+    public static func write(_ value: [PressOutlet], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressOutlet.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressOutlet] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressOutlet]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressOutlet.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressPitch: FfiConverterRustBuffer {
+    typealias SwiftType = [PressPitch]
+
+    public static func write(_ value: [PressPitch], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressPitch.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressPitch] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressPitch]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressPitch.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePressRelease: FfiConverterRustBuffer {
+    typealias SwiftType = [PressRelease]
+
+    public static func write(_ value: [PressRelease], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressRelease.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressRelease] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressRelease]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressRelease.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeRecordItem: FfiConverterRustBuffer {
     typealias SwiftType = [RecordItem]
 
@@ -37172,6 +39446,84 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 45658) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership() != 44056) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar() != 53391) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns() != 26306) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts() != 54506) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content() != 30780) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization() != 2124) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts() != 50877) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door() != 48293) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization() != 24576) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent() != 48838) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships() != 57740) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() != 29715) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() != 49522) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() != 3171) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome() != 39228) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches() != 33274) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release() != 63043) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases() != 56421) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign() != 9914) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact() != 38048) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content() != 8636) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention() != 56872) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet() != 26809) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch() != 19139) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() != 19918) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release() != 56164) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() != 46151) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -37335,6 +39687,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() != 41516) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() != 21537) {
@@ -37605,6 +39960,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() != 16377) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() != 49207) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() != 47124) {

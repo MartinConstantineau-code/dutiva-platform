@@ -61,6 +61,9 @@ pub enum DutivaError {
     /// An HR change its rules refuse; `code` names the rule.
     #[error("invalid_hr: {code}")]
     InvalidHr { code: String },
+    /// A Press change its rules refuse; `code` names the rule.
+    #[error("invalid_press: {code}")]
+    InvalidPress { code: String },
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -103,6 +106,7 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidPhoto(code) => Self::InvalidPhoto { code },
             CoreError::InvalidSpeech(code) => Self::InvalidSpeech { code },
             CoreError::InvalidHr(code) => Self::InvalidHr { code },
+            CoreError::InvalidPress(code) => Self::InvalidPress { code },
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -2841,6 +2845,206 @@ impl DutivaCore {
         let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
         let core = dutiva_core::Core::open_hr(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
         Ok(Arc::new(Self(core)))
+    }
+
+    /// Opens Dutiva Press (ADR-0022): its organizations and their desks.
+    #[uniffi::constructor]
+    pub fn open_press(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::Core::open_press(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Press's door (online): claims any waiting invitation, then reads the
+    /// member's organizations. Run after sign-in.
+    pub fn press_door(&self) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_door()?))
+    }
+
+    /// Creates the member's organization's desk (self-serve); they own it.
+    pub fn press_create_organization(&self, name: String) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_create_organization(&name)?))
+    }
+
+    /// Leaves the active organization (online); `last_owner` for its only owner.
+    pub fn press_leave_organization(&self) -> Result<PressDoor> {
+        Ok(press_door_out(self.0.press_leave_organization()?))
+    }
+
+    /// The member's organizations, as last read.
+    pub fn press_memberships(&self) -> Result<Vec<PressMembership>> {
+        Ok(self
+            .0
+            .press_memberships()?
+            .into_iter()
+            .map(press_membership_out)
+            .collect())
+    }
+
+    /// The organization the member works in.
+    pub fn press_active_membership(&self) -> Result<Option<PressMembership>> {
+        Ok(self.0.press_active_membership()?.map(press_membership_out))
+    }
+
+    /// Works in another of the member's organizations.
+    pub fn set_press_active_organization(&self, organization_id: String) -> Result<()> {
+        Ok(self.0.set_press_active_organization(&organization_id)?)
+    }
+
+    /// The desk's campaigns (offline).
+    pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>> {
+        Ok(self
+            .0
+            .press_campaigns()?
+            .into_iter()
+            .map(press_campaign_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_campaign(&self, campaign: PressCampaign) -> Result<String> {
+        Ok(self.0.press_save_campaign(&press_campaign_in(campaign))?)
+    }
+
+    /// The desk's content (offline).
+    pub fn press_content(&self) -> Result<Vec<PressContent>> {
+        Ok(self
+            .0
+            .press_content()?
+            .into_iter()
+            .map(press_content_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_content(&self, content: PressContent) -> Result<String> {
+        Ok(self.0.press_save_content(&press_content_in(content))?)
+    }
+
+    /// The desk's releases (offline).
+    pub fn press_releases(&self) -> Result<Vec<PressRelease>> {
+        Ok(self
+            .0
+            .press_releases()?
+            .into_iter()
+            .map(press_release_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_release(&self, release: PressRelease) -> Result<String> {
+        Ok(self.0.press_save_release(&press_release_in(release))?)
+    }
+
+    /// The desk's outlets (offline).
+    pub fn press_outlets(&self) -> Result<Vec<PressOutlet>> {
+        Ok(self
+            .0
+            .press_outlets()?
+            .into_iter()
+            .map(press_outlet_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_outlet(&self, outlet: PressOutlet) -> Result<String> {
+        Ok(self.0.press_save_outlet(&press_outlet_in(outlet))?)
+    }
+
+    /// The desk's contacts (offline).
+    pub fn press_contacts(&self) -> Result<Vec<PressContact>> {
+        Ok(self
+            .0
+            .press_contacts()?
+            .into_iter()
+            .map(press_contact_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_contact(&self, contact: PressContact) -> Result<String> {
+        Ok(self.0.press_save_contact(&press_contact_in(contact))?)
+    }
+
+    /// The desk's pitches (offline).
+    pub fn press_pitches(&self) -> Result<Vec<PressPitch>> {
+        Ok(self
+            .0
+            .press_pitches()?
+            .into_iter()
+            .map(press_pitch_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_pitch(&self, pitch: PressPitch) -> Result<String> {
+        Ok(self.0.press_save_pitch(&press_pitch_in(pitch))?)
+    }
+
+    /// The desk's mentions (offline).
+    pub fn press_mentions(&self) -> Result<Vec<PressMention>> {
+        Ok(self
+            .0
+            .press_mentions()?
+            .into_iter()
+            .map(press_mention_out)
+            .collect())
+    }
+
+    /// Saves one (offline, queued); its id.
+    pub fn press_save_mention(&self, mention: PressMention) -> Result<String> {
+        Ok(self.0.press_save_mention(&press_mention_in(mention))?)
+    }
+
+    /// Publishes a release to the newsroom: the human act.
+    pub fn press_publish_release(&self, id: String) -> Result<()> {
+        Ok(self.0.press_publish_release(&id)?)
+    }
+
+    /// Takes a release back out of the newsroom.
+    pub fn press_unpublish_release(&self, id: String) -> Result<()> {
+        Ok(self.0.press_unpublish_release(&id)?)
+    }
+
+    /// The `mailto:` that hands a pitch to the member's own mail.
+    pub fn press_pitch_mailto(&self, id: String, lang: String) -> Result<String> {
+        Ok(self.0.press_pitch_mailto(&id, &lang)?)
+    }
+
+    /// Marks a pitch sent, as the human says it was.
+    pub fn press_mark_pitch_sent(&self, id: String, at: Option<String>) -> Result<()> {
+        Ok(self.0.press_mark_pitch_sent(&id, at)?)
+    }
+
+    /// Records what came of a sent pitch.
+    pub fn press_pitch_outcome(&self, id: String, outcome: String, note: String) -> Result<()> {
+        Ok(self.0.press_pitch_outcome(&id, &outcome, &note)?)
+    }
+
+    /// The editorial calendar between two days (offline).
+    pub fn press_calendar(
+        &self,
+        from: String,
+        to: String,
+        lang: String,
+    ) -> Result<Vec<PressCalendarItem>> {
+        Ok(self
+            .0
+            .press_calendar(&from, &to, &lang)?
+            .into_iter()
+            .map(press_calendar_item_out)
+            .collect())
+    }
+
+    /// The Desk's counts as of `today` (offline).
+    pub fn press_desk_counts(&self, today: String) -> Result<PressDeskCounts> {
+        Ok(press_desk_counts_out(self.0.press_desk_counts(&today)?))
     }
 
     /// HR's door (online): claims any waiting invitation, then reads the
@@ -10126,5 +10330,527 @@ fn hr_deadline_out(x: dutiva_core::hr_calendar::HrDeadline) -> HrDeadline {
         id: x.id,
         title: x.title,
         date: x.date,
+    }
+}
+
+// ------------------------------------------------- Press (ADR-0022)
+
+/// One of the member's organizations.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// Its address-safe name.
+    pub slug: String,
+    /// `owner`, `admin` or `member`.
+    pub role: String,
+    /// Whether this member manages the team.
+    pub manages: bool,
+}
+
+/// Where the door leaves the member.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressDoor {
+    /// Signed in, in no organization yet.
+    pub needs_organization: bool,
+    /// The organizations they belong to.
+    pub memberships: Vec<PressMembership>,
+}
+
+/// One dated item on the editorial calendar.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressCalendarItem {
+    /// `campaign`, `content`, `release`, `pitch`.
+    pub kind: String,
+    /// The record's id.
+    pub id: String,
+    /// What it says.
+    pub title: String,
+    /// Its first day.
+    pub start: String,
+    /// A campaign's last day.
+    pub end: Option<String>,
+}
+
+/// The Desk's counts.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PressDeskCounts {
+    /// Campaigns now active.
+    pub active_campaigns: u32,
+    /// Content and releases scheduled in the next seven days.
+    pub scheduled_this_week: u32,
+    /// Mentions in the last 30 days.
+    pub coverage_last_30_days: u32,
+    /// Pitches sent and waiting on an outcome.
+    pub pitches_waiting: u32,
+}
+
+/// A campaign.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressCampaign {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// `mixed`, `social`, `search`, `display`, `email`, `press`, `events`, `other`.
+    pub channel: String,
+    /// `draft`, `active`, `paused`, `done`.
+    pub status: String,
+    /// What it is for.
+    pub objective: String,
+    /// Its budget in Canadian dollars, exact (`1500.50`).
+    pub budget_cad: Option<String>,
+    /// First day (`YYYY-MM-DD`).
+    pub starts_on: Option<String>,
+    /// Last day.
+    pub ends_on: Option<String>,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_campaign_out(x: dutiva_core::press::PressCampaign) -> PressCampaign {
+    PressCampaign {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        name: x.name,
+        channel: x.channel,
+        status: x.status,
+        objective: x.objective,
+        budget_cad: x.budget_cad,
+        starts_on: x.starts_on,
+        ends_on: x.ends_on,
+        created_at: x.created_at,
+    }
+}
+
+fn press_campaign_in(x: PressCampaign) -> dutiva_core::press::PressCampaign {
+    dutiva_core::press::PressCampaign {
+        id: x.id,
+        name: x.name,
+        channel: x.channel,
+        status: x.status,
+        objective: x.objective,
+        budget_cad: x.budget_cad,
+        starts_on: x.starts_on,
+        ends_on: x.ends_on,
+        created_at: x.created_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A piece of content, EN and FR side by side.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressContent {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its campaign.
+    pub campaign_id: Option<String>,
+    /// `post`, `ad`, `article`, `brief`.
+    pub kind: String,
+    /// Title in English.
+    pub title_en: String,
+    /// Title in French.
+    pub title_fr: String,
+    /// Body in English.
+    pub body_en: String,
+    /// Body in French.
+    pub body_fr: String,
+    /// Where it goes.
+    pub channel: String,
+    /// `draft`, `scheduled`, `published`.
+    pub status: String,
+    /// When it is meant to go out (intent).
+    pub scheduled_for: Option<String>,
+    /// Where a human says it went out.
+    pub published_url: String,
+    /// When a human marked it published.
+    pub published_at: Option<String>,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_content_out(x: dutiva_core::press::PressContent) -> PressContent {
+    PressContent {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        campaign_id: x.campaign_id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        channel: x.channel,
+        status: x.status,
+        scheduled_for: x.scheduled_for,
+        published_url: x.published_url,
+        published_at: x.published_at,
+        created_at: x.created_at,
+    }
+}
+
+fn press_content_in(x: PressContent) -> dutiva_core::press::PressContent {
+    dutiva_core::press::PressContent {
+        id: x.id,
+        campaign_id: x.campaign_id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        channel: x.channel,
+        status: x.status,
+        scheduled_for: x.scheduled_for,
+        published_url: x.published_url,
+        published_at: x.published_at,
+        created_at: x.created_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A press release, bilingual.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressRelease {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its campaign.
+    pub campaign_id: Option<String>,
+    /// Its newsroom address, unique per organization.
+    pub slug: String,
+    /// Headline in English.
+    pub title_en: String,
+    /// Headline in French.
+    pub title_fr: String,
+    /// Body in English.
+    pub body_en: String,
+    /// Body in French.
+    pub body_fr: String,
+    /// `draft`, `scheduled`, `newsroom`.
+    pub state: String,
+    /// When it is meant to go out (intent).
+    pub scheduled_for: Option<String>,
+    /// When a human published it to the newsroom.
+    pub published_at: Option<String>,
+    /// `internal` or `published`.
+    pub newsroom_state: String,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_release_out(x: dutiva_core::press::PressRelease) -> PressRelease {
+    PressRelease {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        campaign_id: x.campaign_id,
+        slug: x.slug,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        state: x.state,
+        scheduled_for: x.scheduled_for,
+        published_at: x.published_at,
+        newsroom_state: x.newsroom_state,
+        created_at: x.created_at,
+    }
+}
+
+fn press_release_in(x: PressRelease) -> dutiva_core::press::PressRelease {
+    dutiva_core::press::PressRelease {
+        id: x.id,
+        campaign_id: x.campaign_id,
+        slug: x.slug,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        state: x.state,
+        scheduled_for: x.scheduled_for,
+        published_at: x.published_at,
+        newsroom_state: x.newsroom_state,
+        created_at: x.created_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// An outlet.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressOutlet {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// `print`, `broadcast`, `online`, `podcast`, `newsletter`, `other`.
+    pub kind: String,
+    /// `national`, `regional`, `local`.
+    pub market: String,
+    /// `en`, `fr`, `bilingual`.
+    pub language: String,
+    /// Its website.
+    pub website: String,
+    /// A note.
+    pub note: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_outlet_out(x: dutiva_core::press::PressOutlet) -> PressOutlet {
+    PressOutlet {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        name: x.name,
+        kind: x.kind,
+        market: x.market,
+        language: x.language,
+        website: x.website,
+        note: x.note,
+    }
+}
+
+fn press_outlet_in(x: PressOutlet) -> dutiva_core::press::PressOutlet {
+    dutiva_core::press::PressOutlet {
+        id: x.id,
+        name: x.name,
+        kind: x.kind,
+        market: x.market,
+        language: x.language,
+        website: x.website,
+        note: x.note,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A media contact.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressContact {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Their outlet.
+    pub outlet_id: Option<String>,
+    /// Their name.
+    pub name: String,
+    /// What they cover.
+    pub beat: String,
+    /// Their email.
+    pub email: String,
+    /// A note.
+    pub note: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_contact_out(x: dutiva_core::press::PressContact) -> PressContact {
+    PressContact {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        outlet_id: x.outlet_id,
+        name: x.name,
+        beat: x.beat,
+        email: x.email,
+        note: x.note,
+    }
+}
+
+fn press_contact_in(x: PressContact) -> dutiva_core::press::PressContact {
+    dutiva_core::press::PressContact {
+        id: x.id,
+        outlet_id: x.outlet_id,
+        name: x.name,
+        beat: x.beat,
+        email: x.email,
+        note: x.note,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// A pitch, drafted here and sent by a human.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressPitch {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Who it is for.
+    pub contact_id: Option<String>,
+    /// Their outlet.
+    pub outlet_id: Option<String>,
+    /// Its campaign.
+    pub campaign_id: Option<String>,
+    /// Subject in English.
+    pub subject_en: String,
+    /// Subject in French.
+    pub subject_fr: String,
+    /// Body in English.
+    pub body_en: String,
+    /// Body in French.
+    pub body_fr: String,
+    /// `drafted`, `sent`, `replied`, `coverage`, `declined`, `none`.
+    pub status: String,
+    /// When a human said they sent it.
+    pub sent_at: Option<String>,
+    /// What came of it.
+    pub outcome_note: String,
+    /// When to follow up (`YYYY-MM-DD`).
+    pub follow_up_on: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_pitch_out(x: dutiva_core::press::PressPitch) -> PressPitch {
+    PressPitch {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        contact_id: x.contact_id,
+        outlet_id: x.outlet_id,
+        campaign_id: x.campaign_id,
+        subject_en: x.subject_en,
+        subject_fr: x.subject_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        status: x.status,
+        sent_at: x.sent_at,
+        outcome_note: x.outcome_note,
+        follow_up_on: x.follow_up_on,
+    }
+}
+
+fn press_pitch_in(x: PressPitch) -> dutiva_core::press::PressPitch {
+    dutiva_core::press::PressPitch {
+        id: x.id,
+        contact_id: x.contact_id,
+        outlet_id: x.outlet_id,
+        campaign_id: x.campaign_id,
+        subject_en: x.subject_en,
+        subject_fr: x.subject_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        status: x.status,
+        sent_at: x.sent_at,
+        outcome_note: x.outcome_note,
+        follow_up_on: x.follow_up_on,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+/// Coverage the desk logged.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressMention {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// Its outlet.
+    pub outlet_id: Option<String>,
+    /// Its campaign.
+    pub campaign_id: Option<String>,
+    /// Where it appeared.
+    pub source: String,
+    /// Its headline.
+    pub title: String,
+    /// Its address, unwrapped.
+    pub url: String,
+    /// The human's mark: `positive`, `neutral`, `negative`.
+    pub sentiment: String,
+    /// The machine's suggestion, never blended.
+    pub sentiment_auto: Option<String>,
+    /// When it was published.
+    pub published_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn press_mention_out(x: dutiva_core::press::PressMention) -> PressMention {
+    PressMention {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        outlet_id: x.outlet_id,
+        campaign_id: x.campaign_id,
+        source: x.source,
+        title: x.title,
+        url: x.url,
+        sentiment: x.sentiment,
+        sentiment_auto: x.sentiment_auto,
+        published_at: x.published_at,
+    }
+}
+
+fn press_mention_in(x: PressMention) -> dutiva_core::press::PressMention {
+    dutiva_core::press::PressMention {
+        id: x.id,
+        outlet_id: x.outlet_id,
+        campaign_id: x.campaign_id,
+        source: x.source,
+        title: x.title,
+        url: x.url,
+        sentiment: x.sentiment,
+        sentiment_auto: x.sentiment_auto,
+        published_at: x.published_at,
+        sync: dutiva_core::press::PressSyncState::default(),
+    }
+}
+
+fn press_membership_out(m: dutiva_core::press::PressMembership) -> PressMembership {
+    PressMembership {
+        manages: m.manages(),
+        organization_id: m.organization_id,
+        name: m.name,
+        slug: m.slug,
+        role: m.role,
+    }
+}
+
+fn press_door_out(d: dutiva_core::press::PressDoor) -> PressDoor {
+    match d {
+        dutiva_core::press::PressDoor::Member(m) => PressDoor {
+            needs_organization: false,
+            memberships: m.into_iter().map(press_membership_out).collect(),
+        },
+        dutiva_core::press::PressDoor::NeedsOrganization => PressDoor {
+            needs_organization: true,
+            memberships: Vec::new(),
+        },
+    }
+}
+
+fn press_calendar_item_out(x: dutiva_core::press::PressCalendarItem) -> PressCalendarItem {
+    PressCalendarItem {
+        kind: x.kind,
+        id: x.id,
+        title: x.title,
+        start: x.start,
+        end: x.end,
+    }
+}
+
+fn press_desk_counts_out(x: dutiva_core::press::PressDeskCounts) -> PressDeskCounts {
+    PressDeskCounts {
+        active_campaigns: x.active_campaigns,
+        scheduled_this_week: x.scheduled_this_week,
+        coverage_last_30_days: x.coverage_last_30_days,
+        pitches_waiting: x.pitches_waiting,
     }
 }

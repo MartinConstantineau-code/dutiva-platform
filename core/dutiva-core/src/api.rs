@@ -131,6 +131,21 @@ impl Core {
         )
     }
 
+    /// Opens Dutiva Press (ADR-0022): the member's organizations and their
+    /// desks; no cash ledger, no personal vault. A database file and key of
+    /// its own.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "press_workspace")]
+    pub fn open_press(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::press(url, anon_key)),
+        )
+    }
+
     /// Whether this product keeps a cash ledger (Invest does; Wellness and
     /// HR do not, so their sync never asks for one).
     fn has_ledger(&self) -> bool {
@@ -431,11 +446,18 @@ impl Core {
         // HR has no personal memory vault (its memory is the
         // organization's, ADR-0020): the step is skipped.
         #[cfg(feature = "memory")]
-        let vault = personal && self.remote.domain() != "hr" && self.push_memories(&mut session)?;
+        let vault = personal
+            && !matches!(self.remote.domain(), "hr" | "press")
+            && self.push_memories(&mut session)?;
 
         #[cfg(feature = "hr_workspace")]
         if self.remote.domain() == "hr" {
             report.pushed += self.sync_hr(&mut session)?;
+        }
+
+        #[cfg(feature = "press_workspace")]
+        if self.remote.domain() == "press" {
+            report.pushed += self.sync_press(&mut session)?;
         }
 
         if self.has_ledger() {

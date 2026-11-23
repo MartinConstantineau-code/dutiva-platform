@@ -117,6 +117,8 @@ pub mod own_voice;
 pub mod portfolio;
 #[cfg(feature = "practice")]
 pub mod practice;
+#[cfg(feature = "press_workspace")]
+pub mod press;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "lipsync")]

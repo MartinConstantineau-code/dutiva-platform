@@ -278,6 +278,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
 
   @protected
+  PressCampaign dco_decode_box_autoadd_press_campaign(dynamic raw);
+
+  @protected
+  PressContact dco_decode_box_autoadd_press_contact(dynamic raw);
+
+  @protected
+  PressContent dco_decode_box_autoadd_press_content(dynamic raw);
+
+  @protected
+  PressMembership dco_decode_box_autoadd_press_membership(dynamic raw);
+
+  @protected
+  PressMention dco_decode_box_autoadd_press_mention(dynamic raw);
+
+  @protected
+  PressOutlet dco_decode_box_autoadd_press_outlet(dynamic raw);
+
+  @protected
+  PressPitch dco_decode_box_autoadd_press_pitch(dynamic raw);
+
+  @protected
+  PressRelease dco_decode_box_autoadd_press_release(dynamic raw);
+
+  @protected
   RecordTrade dco_decode_box_autoadd_record_trade(dynamic raw);
 
   @protected
@@ -1106,6 +1130,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PathStep> dco_decode_list_path_step(dynamic raw);
 
   @protected
+  List<PressCalendarItem> dco_decode_list_press_calendar_item(dynamic raw);
+
+  @protected
+  List<PressCampaign> dco_decode_list_press_campaign(dynamic raw);
+
+  @protected
+  List<PressContact> dco_decode_list_press_contact(dynamic raw);
+
+  @protected
+  List<PressContent> dco_decode_list_press_content(dynamic raw);
+
+  @protected
+  List<PressMembership> dco_decode_list_press_membership(dynamic raw);
+
+  @protected
+  List<PressMention> dco_decode_list_press_mention(dynamic raw);
+
+  @protected
+  List<PressOutlet> dco_decode_list_press_outlet(dynamic raw);
+
+  @protected
+  List<PressPitch> dco_decode_list_press_pitch(dynamic raw);
+
+  @protected
+  List<PressRelease> dco_decode_list_press_release(dynamic raw);
+
+  @protected
   Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
 
   @protected
@@ -1337,6 +1388,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnVoice? dco_decode_opt_box_autoadd_own_voice(dynamic raw);
 
   @protected
+  PressMembership? dco_decode_opt_box_autoadd_press_membership(dynamic raw);
+
+  @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
@@ -1377,6 +1431,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PostOutcome dco_decode_post_outcome(dynamic raw);
+
+  @protected
+  PressCalendarItem dco_decode_press_calendar_item(dynamic raw);
+
+  @protected
+  PressCampaign dco_decode_press_campaign(dynamic raw);
+
+  @protected
+  PressContact dco_decode_press_contact(dynamic raw);
+
+  @protected
+  PressContent dco_decode_press_content(dynamic raw);
+
+  @protected
+  PressDeskCounts dco_decode_press_desk_counts(dynamic raw);
+
+  @protected
+  PressDoor dco_decode_press_door(dynamic raw);
+
+  @protected
+  PressMembership dco_decode_press_membership(dynamic raw);
+
+  @protected
+  PressMention dco_decode_press_mention(dynamic raw);
+
+  @protected
+  PressOutlet dco_decode_press_outlet(dynamic raw);
+
+  @protected
+  PressPitch dco_decode_press_pitch(dynamic raw);
+
+  @protected
+  PressRelease dco_decode_press_release(dynamic raw);
 
   @protected
   ProviderNote dco_decode_provider_note(dynamic raw);
@@ -1762,6 +1849,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
+
+  @protected
+  PressCampaign sse_decode_box_autoadd_press_campaign(SseDeserializer deserializer);
+
+  @protected
+  PressContact sse_decode_box_autoadd_press_contact(SseDeserializer deserializer);
+
+  @protected
+  PressContent sse_decode_box_autoadd_press_content(SseDeserializer deserializer);
+
+  @protected
+  PressMembership sse_decode_box_autoadd_press_membership(SseDeserializer deserializer);
+
+  @protected
+  PressMention sse_decode_box_autoadd_press_mention(SseDeserializer deserializer);
+
+  @protected
+  PressOutlet sse_decode_box_autoadd_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  PressPitch sse_decode_box_autoadd_press_pitch(SseDeserializer deserializer);
+
+  @protected
+  PressRelease sse_decode_box_autoadd_press_release(SseDeserializer deserializer);
 
   @protected
   RecordTrade sse_decode_box_autoadd_record_trade(SseDeserializer deserializer);
@@ -2592,6 +2703,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PathStep> sse_decode_list_path_step(SseDeserializer deserializer);
 
   @protected
+  List<PressCalendarItem> sse_decode_list_press_calendar_item(SseDeserializer deserializer);
+
+  @protected
+  List<PressCampaign> sse_decode_list_press_campaign(SseDeserializer deserializer);
+
+  @protected
+  List<PressContact> sse_decode_list_press_contact(SseDeserializer deserializer);
+
+  @protected
+  List<PressContent> sse_decode_list_press_content(SseDeserializer deserializer);
+
+  @protected
+  List<PressMembership> sse_decode_list_press_membership(SseDeserializer deserializer);
+
+  @protected
+  List<PressMention> sse_decode_list_press_mention(SseDeserializer deserializer);
+
+  @protected
+  List<PressOutlet> sse_decode_list_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  List<PressPitch> sse_decode_list_press_pitch(SseDeserializer deserializer);
+
+  @protected
+  List<PressRelease> sse_decode_list_press_release(SseDeserializer deserializer);
+
+  @protected
   Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
 
   @protected
@@ -2823,6 +2961,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnVoice? sse_decode_opt_box_autoadd_own_voice(SseDeserializer deserializer);
 
   @protected
+  PressMembership? sse_decode_opt_box_autoadd_press_membership(SseDeserializer deserializer);
+
+  @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -2863,6 +3004,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
+
+  @protected
+  PressCalendarItem sse_decode_press_calendar_item(SseDeserializer deserializer);
+
+  @protected
+  PressCampaign sse_decode_press_campaign(SseDeserializer deserializer);
+
+  @protected
+  PressContact sse_decode_press_contact(SseDeserializer deserializer);
+
+  @protected
+  PressContent sse_decode_press_content(SseDeserializer deserializer);
+
+  @protected
+  PressDeskCounts sse_decode_press_desk_counts(SseDeserializer deserializer);
+
+  @protected
+  PressDoor sse_decode_press_door(SseDeserializer deserializer);
+
+  @protected
+  PressMembership sse_decode_press_membership(SseDeserializer deserializer);
+
+  @protected
+  PressMention sse_decode_press_mention(SseDeserializer deserializer);
+
+  @protected
+  PressOutlet sse_decode_press_outlet(SseDeserializer deserializer);
+
+  @protected
+  PressPitch sse_decode_press_pitch(SseDeserializer deserializer);
+
+  @protected
+  PressRelease sse_decode_press_release(SseDeserializer deserializer);
 
   @protected
   ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
@@ -3266,6 +3440,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_campaign(PressCampaign self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_contact(PressContact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_content(PressContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_membership(PressMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_mention(PressMention self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_outlet(PressOutlet self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_pitch(PressPitch self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_press_release(PressRelease self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_record_trade(RecordTrade self, SseSerializer serializer);
@@ -4108,6 +4306,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_path_step(List<PathStep> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_press_calendar_item(List<PressCalendarItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_campaign(List<PressCampaign> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_contact(List<PressContact> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_content(List<PressContent> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_membership(List<PressMembership> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_mention(List<PressMention> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_outlet(List<PressOutlet> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_pitch(List<PressPitch> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_release(List<PressRelease> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer);
 
   @protected
@@ -4342,6 +4567,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_own_voice(OwnVoice? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_press_membership(PressMembership? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
@@ -4382,6 +4610,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_calendar_item(PressCalendarItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_campaign(PressCampaign self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_contact(PressContact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_content(PressContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_desk_counts(PressDeskCounts self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_door(PressDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_membership(PressMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_mention(PressMention self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_outlet(PressOutlet self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_pitch(PressPitch self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_release(PressRelease self, SseSerializer serializer);
 
   @protected
   void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);
