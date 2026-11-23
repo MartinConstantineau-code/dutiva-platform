@@ -111,7 +111,7 @@ on-device engine never ships in a web build),
    (ADR-0002).
 
    **Amended 2026-11-23 (the founder's decision), for HR:** HR's web app
-   is served under `hr.dutiva.ca`, the origin its customers already use,
+   is served under `dutiva.ca`, the origin its customers already use,
    not an origin of its own, at `/app` (the cutover, ADR-0020 as amended
    the same day; `/workspace` links redirect there). The isolation
    headers and the app's own content security policy are sent on its
@@ -120,7 +120,11 @@ on-device engine never ships in a web build),
    those pages, so the browser's storage for the origin is too. HR's
    vault stays encrypted under its own non-extractable key (decision
    5), and no other product's web app is served there (ADR-0002 holds:
-   Invest's and Wellness's native web apps get their own origins).
+   Invest's and Wellness's native web apps get their own origins). On that path the app also
+   gets its own permissions policy: the core's browser requests are
+   synchronous (from its workers) and the app lock uses a passkey, both
+   of which the site-wide policy forbids; and the page itself is never
+   cached, so its headers always arrive with it.
 7. **Every screen is checked in a browser before it's called done,** as
    on a device (`AGENTS.md`, rule 8): Chrome and Safari, phone-sized
    and laptop-sized, both themes, both languages, installed and in a

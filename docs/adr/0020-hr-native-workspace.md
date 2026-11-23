@@ -51,7 +51,7 @@ product).
 
    **Amended 2026-11-23 (the founder's decision):** every module in
    decision 1 is native, and the web cutover happens now, before the app
-   is seen on a device or used against the live server: `hr.dutiva.ca/app`
+   is seen on a device or used against the live server: `dutiva.ca/app` (the HR site's address; there is no `hr.dutiva.ca`)
    serves the native web app and `/workspace` links redirect there.
    Android and iOS are on hold; no store release yet. Until decision 10
    is finished, the public signing page (`/sign/<token>`) stays on the
