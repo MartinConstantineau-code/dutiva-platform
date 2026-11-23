@@ -2777,6 +2777,34 @@ impl DutivaCore {
             .collect())
     }
 
+    /// The records of `kind`, for one person when given.
+    pub fn hr_records(
+        &self,
+        kind: String,
+        person_id: Option<String>,
+    ) -> Result<Vec<HrGenericRecord>, Failure> {
+        Ok(self
+            .0
+            .hr_records(&kind, person_id.as_deref())?
+            .into_iter()
+            .map(hr_generic_record_out)
+            .collect())
+    }
+
+    /// Adds (empty id) or changes a record of `kind`; returns its id.
+    pub fn hr_save_record(
+        &self,
+        kind: String,
+        id: String,
+        person_id: Option<String>,
+        values: Vec<HrFieldValue>,
+    ) -> Result<String, Failure> {
+        let values: Vec<_> = values.into_iter().map(hr_field_value_in).collect();
+        Ok(self
+            .0
+            .hr_save_record(&kind, &id, person_id.as_deref(), &values)?)
+    }
+
     /// Puts a vault's saved bytes back at `db_path` before it is opened
     /// there (the browser, ADR-0008); never over a vault already there.
     /// The bytes stay encrypted: only the key that wrote them opens them.
@@ -7717,4 +7745,119 @@ pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
 #[frb(sync)]
 pub fn hr_guide(slug: String, lang: String) -> Result<HrGuide, Failure> {
     Ok(hr_guide_out(dutiva_core::hr_flows::hr_guide(&slug, &lang)?))
+}
+
+// ------------------------------------------- HR schema-driven records (ADR-0020)
+
+/// One field, as the app draws its form.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrFieldSpec {
+    /// Its key (the server's column).
+    pub key: String,
+    /// `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+    pub kind: String,
+    /// It must be filled.
+    pub required: bool,
+    /// The server's words, for `choice`.
+    pub options: Vec<String>,
+    /// The most characters.
+    pub max: Option<u32>,
+}
+
+/// One record kind, as the app draws it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrRecordSpec {
+    /// Its name.
+    pub kind: String,
+    /// Its module.
+    pub module: String,
+    /// It belongs to a person.
+    pub of_person: bool,
+    /// The field that titles it.
+    pub title: String,
+    /// It cannot be changed once saved.
+    pub insert_only: bool,
+    /// Its fields.
+    pub fields: Vec<HrFieldSpec>,
+}
+
+/// One field's value, as words.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrFieldValue {
+    /// The field's key.
+    pub key: String,
+    /// Its value.
+    pub value: String,
+}
+
+/// One record of a kind.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrGenericRecord {
+    /// Its id.
+    pub id: String,
+    /// The person it belongs to.
+    pub person_id: Option<String>,
+    /// Its fields' values.
+    pub values: Vec<HrFieldValue>,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Not yet on the server.
+    pub pending_sync: bool,
+    /// The server's refusal.
+    pub sync_error: Option<String>,
+}
+
+fn hr_field_spec_out(x: dutiva_core::hr_more::HrFieldSpec) -> HrFieldSpec {
+    HrFieldSpec {
+        key: x.key,
+        kind: x.kind,
+        required: x.required,
+        options: x.options,
+        max: x.max,
+    }
+}
+
+fn hr_record_spec_out(x: dutiva_core::hr_more::HrRecordSpec) -> HrRecordSpec {
+    HrRecordSpec {
+        kind: x.kind,
+        module: x.module,
+        of_person: x.of_person,
+        title: x.title,
+        insert_only: x.insert_only,
+        fields: x.fields.into_iter().map(hr_field_spec_out).collect(),
+    }
+}
+
+fn hr_field_value_out(x: dutiva_core::hr_more::HrFieldValue) -> HrFieldValue {
+    HrFieldValue {
+        key: x.key,
+        value: x.value,
+    }
+}
+
+fn hr_field_value_in(x: HrFieldValue) -> dutiva_core::hr_more::HrFieldValue {
+    dutiva_core::hr_more::HrFieldValue {
+        key: x.key,
+        value: x.value,
+    }
+}
+
+fn hr_generic_record_out(x: dutiva_core::hr_more::HrGenericRecord) -> HrGenericRecord {
+    HrGenericRecord {
+        id: x.id,
+        person_id: x.person_id,
+        values: x.values.into_iter().map(hr_field_value_out).collect(),
+        created_at: x.created_at,
+        pending_sync: x.pending_sync,
+        sync_error: x.sync_error,
+    }
+}
+
+/// Every schema-driven HR record kind, with its fields.
+#[frb(sync)]
+pub fn hr_record_specs() -> Vec<HrRecordSpec> {
+    dutiva_core::hr_more::hr_record_specs()
+        .into_iter()
+        .map(hr_record_spec_out)
+        .collect()
 }

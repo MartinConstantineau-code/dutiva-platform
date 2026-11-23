@@ -749,6 +749,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_record_specs(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_render_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_termination_pay(
@@ -975,6 +977,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding(
@@ -984,6 +988,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_record(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task(
     ): Int
@@ -1631,6 +1637,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(`ptr`: Long,`kind`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(`ptr`: Long,`finding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1640,6 +1648,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(`ptr`: Long,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(`ptr`: Long,`policy`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,`values`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(`ptr`: Long,`task`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2105,6 +2115,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(`jurisdiction`: RustBuffer.ByValue,`hoursWorked`: RustBuffer.ByValue,`hourlyRate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_record_specs(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_render_document(`tid`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`ctx`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_termination_pay(`jurisdiction`: RustBuffer.ByValue,`completedMonths`: Int,`annualSalary`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2299,6 +2311,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay() and 0xFFFF) != 18069) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_record_specs() and 0xFFFF) != 3427) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_render_document() and 0xFFFF) != 13905) {
@@ -2640,6 +2655,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies() and 0xFFFF) != 26612) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() and 0xFFFF) != 43990) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2653,6 +2671,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy() and 0xFFFF) != 65398) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_record() and 0xFFFF) != 32773) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task() and 0xFFFF) != 64410) {
@@ -4469,6 +4490,11 @@ public interface DutivaCoreInterface {
     fun `hrPolicies`(): List<HrPolicy>
     
     /**
+     * The records of `kind`, for one person when given.
+     */
+    fun `hrRecords`(`kind`: kotlin.String, `personId`: kotlin.String?): List<HrGenericRecord>
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     fun `hrSaveCase`(`case`: HrCase): kotlin.String
@@ -4492,6 +4518,11 @@ public interface DutivaCoreInterface {
      * Adds or changes a policy; returns its id.
      */
     fun `hrSavePolicy`(`policy`: HrPolicy): kotlin.String
+    
+    /**
+     * Adds (empty id) or changes a record of `kind`; returns its id.
+     */
+    fun `hrSaveRecord`(`kind`: kotlin.String, `id`: kotlin.String, `personId`: kotlin.String?, `values`: List<HrFieldValue>): kotlin.String
     
     /**
      * Adds (empty id) or changes a task; returns its id.
@@ -7773,6 +7804,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The records of `kind`, for one person when given.
+     */
+    @Throws(DutivaException::class)override fun `hrRecords`(`kind`: kotlin.String, `personId`: kotlin.String?): List<HrGenericRecord> {
+            return FfiConverterSequenceTypeHrGenericRecord.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterOptionalString.lower(`personId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     @Throws(DutivaException::class)override fun `hrSaveCase`(`case`: HrCase): kotlin.String {
@@ -7855,6 +7905,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterTypeHrPolicy.lower(`policy`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds (empty id) or changes a record of `kind`; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveRecord`(`kind`: kotlin.String, `id`: kotlin.String, `personId`: kotlin.String?, `values`: List<HrFieldValue>): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_record(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`personId`),
+        FfiConverterSequenceTypeHrFieldValue.lower(`values`),_status)
 }
     }
     )
@@ -17836,6 +17907,124 @@ public object FfiConverterTypeHrDoor: FfiConverterRustBuffer<HrDoor> {
 
 
 /**
+ * One field, as the app draws its form.
+ */
+data class HrFieldSpec (
+    /**
+     * Its key (the server's column).
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * It must be filled.
+     */
+    var `required`: kotlin.Boolean
+    , 
+    /**
+     * The server's words, for `choice`.
+     */
+    var `options`: List<kotlin.String>
+    , 
+    /**
+     * The most characters.
+     */
+    var `max`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFieldSpec: FfiConverterRustBuffer<HrFieldSpec> {
+    override fun read(buf: ByteBuffer): HrFieldSpec {
+        return HrFieldSpec(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFieldSpec) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`required`) +
+            FfiConverterSequenceString.allocationSize(value.`options`) +
+            FfiConverterOptionalUInt.allocationSize(value.`max`)
+    )
+
+    override fun write(value: HrFieldSpec, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`required`, buf)
+            FfiConverterSequenceString.write(value.`options`, buf)
+            FfiConverterOptionalUInt.write(value.`max`, buf)
+    }
+}
+
+
+
+/**
+ * One field's value, as words.
+ */
+data class HrFieldValue (
+    /**
+     * The field's key.
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * Its value.
+     */
+    var `value`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFieldValue: FfiConverterRustBuffer<HrFieldValue> {
+    override fun read(buf: ByteBuffer): HrFieldValue {
+        return HrFieldValue(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFieldValue) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: HrFieldValue, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
  * A compliance finding.
  */
 data class HrFinding (
@@ -18502,6 +18691,85 @@ public object FfiConverterTypeHrFormulaLine: FfiConverterRustBuffer<HrFormulaLin
             FfiConverterString.write(value.`label`, buf)
             FfiConverterString.write(value.`value`, buf)
             FfiConverterOptionalString.write(value.`amount`, buf)
+    }
+}
+
+
+
+/**
+ * One record of a kind.
+ */
+data class HrGenericRecord (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The person it belongs to.
+     */
+    var `personId`: kotlin.String?
+    , 
+    /**
+     * Its fields' values.
+     */
+    var `values`: List<HrFieldValue>
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Not yet on the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGenericRecord: FfiConverterRustBuffer<HrGenericRecord> {
+    override fun read(buf: ByteBuffer): HrGenericRecord {
+        return HrGenericRecord(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHrFieldValue.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGenericRecord) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`personId`) +
+            FfiConverterSequenceTypeHrFieldValue.allocationSize(value.`values`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrGenericRecord, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`personId`, buf)
+            FfiConverterSequenceTypeHrFieldValue.write(value.`values`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -19708,6 +19976,85 @@ public object FfiConverterTypeHrQuestionOption: FfiConverterRustBuffer<HrQuestio
     override fun write(value: HrQuestionOption, buf: ByteBuffer) {
             FfiConverterString.write(value.`value`, buf)
             FfiConverterString.write(value.`label`, buf)
+    }
+}
+
+
+
+/**
+ * One record kind, as the app draws it.
+ */
+data class HrRecordSpec (
+    /**
+     * Its name.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its module.
+     */
+    var `module`: kotlin.String
+    , 
+    /**
+     * It belongs to a person.
+     */
+    var `ofPerson`: kotlin.Boolean
+    , 
+    /**
+     * The field that titles it.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * It cannot be changed once saved.
+     */
+    var `insertOnly`: kotlin.Boolean
+    , 
+    /**
+     * Its fields.
+     */
+    var `fields`: List<HrFieldSpec>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrRecordSpec: FfiConverterRustBuffer<HrRecordSpec> {
+    override fun read(buf: ByteBuffer): HrRecordSpec {
+        return HrRecordSpec(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrFieldSpec.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrRecordSpec) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`module`) +
+            FfiConverterBoolean.allocationSize(value.`ofPerson`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterBoolean.allocationSize(value.`insertOnly`) +
+            FfiConverterSequenceTypeHrFieldSpec.allocationSize(value.`fields`)
+    )
+
+    override fun write(value: HrRecordSpec, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`module`, buf)
+            FfiConverterBoolean.write(value.`ofPerson`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterBoolean.write(value.`insertOnly`, buf)
+            FfiConverterSequenceTypeHrFieldSpec.write(value.`fields`, buf)
     }
 }
 
@@ -28508,6 +28855,62 @@ public object FfiConverterSequenceTypeHrDocument: FfiConverterRustBuffer<List<Hr
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrFieldSpec: FfiConverterRustBuffer<List<HrFieldSpec>> {
+    override fun read(buf: ByteBuffer): List<HrFieldSpec> {
+        val len = buf.getInt()
+        return List<HrFieldSpec>(len) {
+            FfiConverterTypeHrFieldSpec.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFieldSpec>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFieldSpec.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFieldSpec>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFieldSpec.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFieldValue: FfiConverterRustBuffer<List<HrFieldValue>> {
+    override fun read(buf: ByteBuffer): List<HrFieldValue> {
+        val len = buf.getInt()
+        return List<HrFieldValue>(len) {
+            FfiConverterTypeHrFieldValue.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFieldValue>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFieldValue.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFieldValue>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFieldValue.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer<List<HrFinding>> {
     override fun read(buf: ByteBuffer): List<HrFinding> {
         val len = buf.getInt()
@@ -28694,6 +29097,34 @@ public object FfiConverterSequenceTypeHrFormulaLine: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrFormulaLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrGenericRecord: FfiConverterRustBuffer<List<HrGenericRecord>> {
+    override fun read(buf: ByteBuffer): List<HrGenericRecord> {
+        val len = buf.getInt()
+        return List<HrGenericRecord>(len) {
+            FfiConverterTypeHrGenericRecord.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrGenericRecord>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrGenericRecord.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrGenericRecord>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrGenericRecord.write(it, buf)
         }
     }
 }
@@ -29002,6 +29433,34 @@ public object FfiConverterSequenceTypeHrQuestionOption: FfiConverterRustBuffer<L
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrQuestionOption.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrRecordSpec: FfiConverterRustBuffer<List<HrRecordSpec>> {
+    override fun read(buf: ByteBuffer): List<HrRecordSpec> {
+        val len = buf.getInt()
+        return List<HrRecordSpec>(len) {
+            FfiConverterTypeHrRecordSpec.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrRecordSpec>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrRecordSpec.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrRecordSpec>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrRecordSpec.write(it, buf)
         }
     }
 }
@@ -30612,6 +31071,19 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterString.lower(`jurisdiction`),
         FfiConverterString.lower(`hoursWorked`),
         FfiConverterString.lower(`hourlyRate`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Every schema-driven HR record kind, with its fields.
+         */ fun `hrRecordSpecs`(): List<HrRecordSpec> {
+            return FfiConverterSequenceTypeHrRecordSpec.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_record_specs(
+    
+        _status)
 }
     )
     }

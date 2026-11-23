@@ -432,6 +432,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrDoor dco_decode_hr_door(dynamic raw);
 
   @protected
+  HrFieldSpec dco_decode_hr_field_spec(dynamic raw);
+
+  @protected
+  HrFieldValue dco_decode_hr_field_value(dynamic raw);
+
+  @protected
   HrFinding dco_decode_hr_finding(dynamic raw);
 
   @protected
@@ -454,6 +460,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrFormulaLine dco_decode_hr_formula_line(dynamic raw);
+
+  @protected
+  HrGenericRecord dco_decode_hr_generic_record(dynamic raw);
 
   @protected
   HrGuide dco_decode_hr_guide(dynamic raw);
@@ -499,6 +508,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrQuestionOption dco_decode_hr_question_option(dynamic raw);
+
+  @protected
+  HrRecordSpec dco_decode_hr_record_spec(dynamic raw);
 
   @protected
   HrRendered dco_decode_hr_rendered(dynamic raw);
@@ -684,6 +696,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrDocument> dco_decode_list_hr_document(dynamic raw);
 
   @protected
+  List<HrFieldSpec> dco_decode_list_hr_field_spec(dynamic raw);
+
+  @protected
+  List<HrFieldValue> dco_decode_list_hr_field_value(dynamic raw);
+
+  @protected
   List<HrFinding> dco_decode_list_hr_finding(dynamic raw);
 
   @protected
@@ -703,6 +721,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrFormulaLine> dco_decode_list_hr_formula_line(dynamic raw);
+
+  @protected
+  List<HrGenericRecord> dco_decode_list_hr_generic_record(dynamic raw);
 
   @protected
   List<HrGuideBlock> dco_decode_list_hr_guide_block(dynamic raw);
@@ -736,6 +757,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrQuestionOption> dco_decode_list_hr_question_option(dynamic raw);
+
+  @protected
+  List<HrRecordSpec> dco_decode_list_hr_record_spec(dynamic raw);
 
   @protected
   List<HrScoreComponent> dco_decode_list_hr_score_component(dynamic raw);
@@ -1598,6 +1622,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrDoor sse_decode_hr_door(SseDeserializer deserializer);
 
   @protected
+  HrFieldSpec sse_decode_hr_field_spec(SseDeserializer deserializer);
+
+  @protected
+  HrFieldValue sse_decode_hr_field_value(SseDeserializer deserializer);
+
+  @protected
   HrFinding sse_decode_hr_finding(SseDeserializer deserializer);
 
   @protected
@@ -1620,6 +1650,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrFormulaLine sse_decode_hr_formula_line(SseDeserializer deserializer);
+
+  @protected
+  HrGenericRecord sse_decode_hr_generic_record(SseDeserializer deserializer);
 
   @protected
   HrGuide sse_decode_hr_guide(SseDeserializer deserializer);
@@ -1665,6 +1698,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrQuestionOption sse_decode_hr_question_option(SseDeserializer deserializer);
+
+  @protected
+  HrRecordSpec sse_decode_hr_record_spec(SseDeserializer deserializer);
 
   @protected
   HrRendered sse_decode_hr_rendered(SseDeserializer deserializer);
@@ -1850,6 +1886,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrDocument> sse_decode_list_hr_document(SseDeserializer deserializer);
 
   @protected
+  List<HrFieldSpec> sse_decode_list_hr_field_spec(SseDeserializer deserializer);
+
+  @protected
+  List<HrFieldValue> sse_decode_list_hr_field_value(SseDeserializer deserializer);
+
+  @protected
   List<HrFinding> sse_decode_list_hr_finding(SseDeserializer deserializer);
 
   @protected
@@ -1869,6 +1911,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrFormulaLine> sse_decode_list_hr_formula_line(SseDeserializer deserializer);
+
+  @protected
+  List<HrGenericRecord> sse_decode_list_hr_generic_record(SseDeserializer deserializer);
 
   @protected
   List<HrGuideBlock> sse_decode_list_hr_guide_block(SseDeserializer deserializer);
@@ -1902,6 +1947,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrQuestionOption> sse_decode_list_hr_question_option(SseDeserializer deserializer);
+
+  @protected
+  List<HrRecordSpec> sse_decode_list_hr_record_spec(SseDeserializer deserializer);
 
   @protected
   List<HrScoreComponent> sse_decode_list_hr_score_component(SseDeserializer deserializer);
@@ -2781,6 +2829,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_door(HrDoor self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_field_spec(HrFieldSpec self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_field_value(HrFieldValue self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_finding(HrFinding self, SseSerializer serializer);
 
   @protected
@@ -2803,6 +2857,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_formula_line(HrFormulaLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_generic_record(HrGenericRecord self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_guide(HrGuide self, SseSerializer serializer);
@@ -2848,6 +2905,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_question_option(HrQuestionOption self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_record_spec(HrRecordSpec self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_rendered(HrRendered self, SseSerializer serializer);
@@ -3036,6 +3096,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_document(List<HrDocument> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_field_spec(List<HrFieldSpec> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_field_value(List<HrFieldValue> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_finding(List<HrFinding> self, SseSerializer serializer);
 
   @protected
@@ -3055,6 +3121,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_formula_line(List<HrFormulaLine> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_generic_record(List<HrGenericRecord> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_guide_block(List<HrGuideBlock> self, SseSerializer serializer);
@@ -3088,6 +3157,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_question_option(List<HrQuestionOption> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_record_spec(List<HrRecordSpec> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_score_component(List<HrScoreComponent> self, SseSerializer serializer);

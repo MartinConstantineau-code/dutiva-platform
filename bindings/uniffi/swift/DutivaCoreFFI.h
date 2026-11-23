@@ -797,6 +797,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(uint64_t ptr, Rus
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_RECORDS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_RECORDS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(uint64_t ptr, RustBuffer kind, RustBuffer person_id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(uint64_t ptr, RustBuffer case, RustCallStatus *_Nonnull out_status
@@ -820,6 +825,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(uint64_t ptr
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_POLICY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_POLICY
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(uint64_t ptr, RustBuffer policy, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_RECORD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_RECORD
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_record(uint64_t ptr, RustBuffer kind, RustBuffer id, RustBuffer person_id, RustBuffer values, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_TASK
@@ -1985,6 +1995,12 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(RustBuffer jurisdiction,
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(RustBuffer jurisdiction, RustBuffer hours_worked, RustBuffer hourly_rate, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RECORD_SPECS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RECORD_SPECS
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_record_specs(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RENDER_DOCUMENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RENDER_DOCUMENT
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_render_document(RustBuffer tid, RustBuffer answers, RustBuffer ctx, RustCallStatus *_Nonnull out_status
@@ -2413,6 +2429,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RECORD_SPECS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RECORD_SPECS
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_record_specs(void
     
 );
 #endif
@@ -3094,6 +3116,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RECORDS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RECORDS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_CASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_CASE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(void
@@ -3121,6 +3149,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_POLICY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_POLICY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_RECORD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SAVE_RECORD
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_record(void
     
 );
 #endif

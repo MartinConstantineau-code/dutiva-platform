@@ -144,10 +144,12 @@ pub(crate) enum Kind {
     FlowRun,
     /// A change in a watched law (`law_updates`): everyone's, read only.
     LawUpdate,
+    /// One of `hr_more`'s schema-driven kinds, by its place in `SPECS`.
+    More(u8),
 }
 
 impl Kind {
-    const ALL: [Self; 17] = [
+    const FIXED: [Self; 17] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -167,7 +169,24 @@ impl Kind {
         Self::LawUpdate,
     ];
 
+    /// Every kind: the fixed ones, then `hr_more`'s.
+    fn all() -> Vec<Self> {
+        let more =
+            (0..crate::hr_more::SPECS.len()).filter_map(|i| u8::try_from(i).ok().map(Self::More));
+        Self::FIXED.into_iter().chain(more).collect()
+    }
+
+    fn spec(self) -> Option<&'static crate::hr_more::Spec> {
+        match self {
+            Self::More(i) => crate::hr_more::SPECS.get(usize::from(i)),
+            _ => None,
+        }
+    }
+
     pub(crate) fn code(self) -> &'static str {
+        if let Some(s) = self.spec() {
+            return s.kind;
+        }
         match self {
             Self::Person => "person",
             Self::Case => "case",
@@ -186,10 +205,14 @@ impl Kind {
             Self::DocRecipient => "doc_recipient",
             Self::FlowRun => "flow_run",
             Self::LawUpdate => "law_update",
+            Self::More(_) => "",
         }
     }
 
     fn table(self) -> &'static str {
+        if let Some(s) = self.spec() {
+            return s.table;
+        }
         match self {
             Self::Person => "employees",
             Self::Case => "hr_cases",
@@ -205,16 +228,19 @@ impl Kind {
             Self::DocVersion => "hr_document_versions",
             Self::DocAudit => "hr_document_audit_events",
             Self::DocRecipient => "hr_document_recipients",
-            Self::FlowRun => "",
             Self::LawUpdate => "law_updates",
+            Self::FlowRun | Self::More(_) => "",
         }
     }
 
     /// The columns read (the server's names). A change writes back the
     /// row as last read with the member's fields over it, so a column the
     /// app does not edit (a task's `metadata`, say) survives.
-    fn columns(self) -> &'static str {
-        match self {
+    fn columns(self) -> std::borrow::Cow<'static, str> {
+        if let Some(s) = self.spec() {
+            return s.columns().into();
+        }
+        std::borrow::Cow::Borrowed(match self {
             Self::Person => {
                 "id,name,title,email,phone,department,employment_type,jurisdiction,\
                  start_date,probation_end_date,termination_date,status,manager_id,created_at"
@@ -252,12 +278,12 @@ impl Kind {
                 "id,document_id,signature_id,recipient_type,name,email,signing_order,status,\
                  signed_at,viewed_at,created_at"
             }
-            Self::FlowRun => "",
             Self::LawUpdate => {
                 "id,jurisdiction,law_name,url,reference_url,change_summary,ai_analysis_en,\
                  ai_analysis_fr,review_status,detected_at"
             }
-        }
+            Self::FlowRun | Self::More(_) => "",
+        })
     }
 
     /// The module whose scope covers it; `None` for the ambient feed
@@ -276,6 +302,7 @@ impl Kind {
             }
             Self::FlowRun => Some(HrModule::Workflows),
             Self::LawUpdate => Some(HrModule::Knowledge),
+            Self::More(_) => self.spec().map(|s| s.module),
             Self::Notification => None,
         }
     }
@@ -307,6 +334,7 @@ impl Kind {
     /// retry that finds it already there counts as sent.
     fn insert_only(self) -> bool {
         matches!(self, Self::CaseNote | Self::DocVersion | Self::DocAudit)
+            || self.spec().is_some_and(|s| s.insert_only)
     }
 
     /// Whether a sync reads it from the server (a local conversation never).
@@ -680,7 +708,7 @@ impl Store {
             .collect::<std::result::Result<_, _>>()?;
         rows.into_iter()
             .filter_map(|(kind, id, rev, body)| {
-                let kind = Kind::ALL.into_iter().find(|k| k.code() == kind)?;
+                let kind = Kind::all().into_iter().find(|k| k.code() == kind)?;
                 Some(
                     serde_json::from_str(&body)
                         .map(|b| (kind, id, rev, b))
@@ -1159,7 +1187,7 @@ impl Core {
             }
         }
         let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
-        for kind in Kind::ALL {
+        for kind in Kind::all() {
             if !kind.pulled() || !kind_visible(&m, kind) {
                 continue;
             }
@@ -1993,6 +2021,83 @@ mod tests {
         // A run never leaves the device.
         let s = fake.0.lock().unwrap();
         assert!(s.tables.keys().all(|t| !t.is_empty()));
+    }
+
+    #[test]
+    fn schema_kinds_save_for_a_person_and_money_stays_decimal() {
+        use crate::hr_more::HrFieldValue;
+        let v = |k: &str, x: &str| HrFieldValue {
+            key: k.into(),
+            value: x.into(),
+        };
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let ada = core.hr_save_person(person("Ada")).unwrap();
+        assert!(matches!(
+            core.hr_save_record("leave", "", Some(&ada), &[]),
+            Err(CoreError::InvalidHr(c)) if c == "missing_answers"
+        ));
+        core.hr_save_record(
+            "leave",
+            "",
+            Some(&ada),
+            &[
+                v("leave_type", "Parental"),
+                v("is_protected", "true"),
+                v("start_date", "2026-12-01"),
+            ],
+        )
+        .unwrap();
+        core.hr_save_record(
+            "compensation",
+            "",
+            Some(&ada),
+            &[v("base_salary", "62400.5")],
+        )
+        .unwrap();
+        let note = core
+            .hr_save_record(
+                "employee_note",
+                "",
+                Some(&ada),
+                &[v("body", "Asked for a quieter desk.")],
+            )
+            .unwrap();
+        assert!(matches!(
+            core.hr_save_record("employee_note", &note, Some(&ada), &[v("body", "x")]),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+        assert_eq!(core.sync().unwrap().pushed, 4);
+        {
+            let s = fake.0.lock().unwrap();
+            let leave = s.tables["hr_leaves"].values().next().unwrap();
+            assert_eq!(leave["employee_id"], json!(ada));
+            assert_eq!(leave["is_protected"], json!(true));
+            let pay = s.tables["hr_compensation_records"].values().next().unwrap();
+            assert_eq!(pay["base_salary"], json!("62400.50"));
+        }
+        let leaves = core.hr_records("leave", Some(&ada)).unwrap();
+        assert_eq!(leaves.len(), 1);
+        assert!(
+            leaves[0]
+                .values
+                .iter()
+                .any(|x| x.key == "start_date" && x.value == "2026-12-01")
+        );
+        assert_eq!(
+            core.hr_records("leave", Some("someone-else"))
+                .unwrap()
+                .len(),
+            0
+        );
+        let pay = core.hr_records("compensation", None).unwrap();
+        assert!(
+            pay[0]
+                .values
+                .iter()
+                .any(|x| x.key == "base_salary" && x.value == "62400.50")
+        );
     }
 
     #[test]

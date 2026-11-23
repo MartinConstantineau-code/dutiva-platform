@@ -1327,6 +1327,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrPolicies() throws  -> [HrPolicy]
     
     /**
+     * The records of `kind`, for one person when given.
+     */
+    func hrRecords(kind: String, personId: String?) throws  -> [HrGenericRecord]
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     func hrSaveCase(`case`: HrCase) throws  -> String
@@ -1350,6 +1355,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Adds or changes a policy; returns its id.
      */
     func hrSavePolicy(policy: HrPolicy) throws  -> String
+    
+    /**
+     * Adds (empty id) or changes a record of `kind`; returns its id.
+     */
+    func hrSaveRecord(kind: String, id: String, personId: String?, values: [HrFieldValue]) throws  -> String
     
     /**
      * Adds (empty id) or changes a task; returns its id.
@@ -4182,6 +4192,20 @@ open func hrPolicies()throws  -> [HrPolicy]  {
 }
     
     /**
+     * The records of `kind`, for one person when given.
+     */
+open func hrRecords(kind: String, personId: String?)throws  -> [HrGenericRecord]  {
+    return try  FfiConverterSequenceTypeHrGenericRecord.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterOptionString.lower(personId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
 open func hrSaveCase(`case`: HrCase)throws  -> String  {
@@ -4242,6 +4266,22 @@ open func hrSavePolicy(policy: HrPolicy)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(
             self.uniffiCloneHandle(),
         FfiConverterTypeHrPolicy_lower(policy),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds (empty id) or changes a record of `kind`; returns its id.
+     */
+open func hrSaveRecord(kind: String, id: String, personId: String?, values: [HrFieldValue])throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_record(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(personId),
+        FfiConverterSequenceTypeHrFieldValue.lower(values),uniffiCallStatus
     )
 })
 }
@@ -13462,6 +13502,174 @@ public func FfiConverterTypeHrDoor_lower(_ value: HrDoor) -> RustBuffer {
 
 
 /**
+ * One field, as the app draws its form.
+ */
+public struct HrFieldSpec: Equatable, Hashable {
+    /**
+     * Its key (the server's column).
+     */
+    public var key: String
+    /**
+     * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+     */
+    public var kind: String
+    /**
+     * It must be filled.
+     */
+    public var required: Bool
+    /**
+     * The server's words, for `choice`.
+     */
+    public var options: [String]
+    /**
+     * The most characters.
+     */
+    public var max: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its key (the server's column).
+         */key: String, 
+        /**
+         * `text`, `para`, `date`, `whole`, `money`, `choice`, `flag`, `lines` or `person`.
+         */kind: String, 
+        /**
+         * It must be filled.
+         */required: Bool, 
+        /**
+         * The server's words, for `choice`.
+         */options: [String], 
+        /**
+         * The most characters.
+         */max: UInt32?) {
+        self.key = key
+        self.kind = kind
+        self.required = required
+        self.options = options
+        self.max = max
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFieldSpec: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFieldSpec: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFieldSpec {
+        return
+            try HrFieldSpec(
+                key: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                required: FfiConverterBool.read(from: &buf), 
+                options: FfiConverterSequenceString.read(from: &buf), 
+                max: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFieldSpec, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.required, into: &buf)
+        FfiConverterSequenceString.write(value.options, into: &buf)
+        FfiConverterOptionUInt32.write(value.max, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFieldSpec_lift(_ buf: RustBuffer) throws -> HrFieldSpec {
+    return try FfiConverterTypeHrFieldSpec.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFieldSpec_lower(_ value: HrFieldSpec) -> RustBuffer {
+    return FfiConverterTypeHrFieldSpec.lower(value)
+}
+
+
+/**
+ * One field's value, as words.
+ */
+public struct HrFieldValue: Equatable, Hashable {
+    /**
+     * The field's key.
+     */
+    public var key: String
+    /**
+     * Its value.
+     */
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The field's key.
+         */key: String, 
+        /**
+         * Its value.
+         */value: String) {
+        self.key = key
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFieldValue: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFieldValue: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFieldValue {
+        return
+            try HrFieldValue(
+                key: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFieldValue, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFieldValue_lift(_ buf: RustBuffer) throws -> HrFieldValue {
+    return try FfiConverterTypeHrFieldValue.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFieldValue_lower(_ value: HrFieldValue) -> RustBuffer {
+    return FfiConverterTypeHrFieldValue.lower(value)
+}
+
+
+/**
  * A compliance finding.
  */
 public struct HrFinding: Equatable, Hashable {
@@ -14380,6 +14588,115 @@ public func FfiConverterTypeHrFormulaLine_lift(_ buf: RustBuffer) throws -> HrFo
 #endif
 public func FfiConverterTypeHrFormulaLine_lower(_ value: HrFormulaLine) -> RustBuffer {
     return FfiConverterTypeHrFormulaLine.lower(value)
+}
+
+
+/**
+ * One record of a kind.
+ */
+public struct HrGenericRecord: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The person it belongs to.
+     */
+    public var personId: String?
+    /**
+     * Its fields' values.
+     */
+    public var values: [HrFieldValue]
+    /**
+     * When it was made.
+     */
+    public var createdAt: String?
+    /**
+     * Not yet on the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The person it belongs to.
+         */personId: String?, 
+        /**
+         * Its fields' values.
+         */values: [HrFieldValue], 
+        /**
+         * When it was made.
+         */createdAt: String?, 
+        /**
+         * Not yet on the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal.
+         */syncError: String?) {
+        self.id = id
+        self.personId = personId
+        self.values = values
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGenericRecord: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGenericRecord: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGenericRecord {
+        return
+            try HrGenericRecord(
+                id: FfiConverterString.read(from: &buf), 
+                personId: FfiConverterOptionString.read(from: &buf), 
+                values: FfiConverterSequenceTypeHrFieldValue.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGenericRecord, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.personId, into: &buf)
+        FfiConverterSequenceTypeHrFieldValue.write(value.values, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGenericRecord_lift(_ buf: RustBuffer) throws -> HrGenericRecord {
+    return try FfiConverterTypeHrGenericRecord.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGenericRecord_lower(_ value: HrGenericRecord) -> RustBuffer {
+    return FfiConverterTypeHrGenericRecord.lower(value)
 }
 
 
@@ -16033,6 +16350,115 @@ public func FfiConverterTypeHrQuestionOption_lift(_ buf: RustBuffer) throws -> H
 #endif
 public func FfiConverterTypeHrQuestionOption_lower(_ value: HrQuestionOption) -> RustBuffer {
     return FfiConverterTypeHrQuestionOption.lower(value)
+}
+
+
+/**
+ * One record kind, as the app draws it.
+ */
+public struct HrRecordSpec: Equatable, Hashable {
+    /**
+     * Its name.
+     */
+    public var kind: String
+    /**
+     * Its module.
+     */
+    public var module: String
+    /**
+     * It belongs to a person.
+     */
+    public var ofPerson: Bool
+    /**
+     * The field that titles it.
+     */
+    public var title: String
+    /**
+     * It cannot be changed once saved.
+     */
+    public var insertOnly: Bool
+    /**
+     * Its fields.
+     */
+    public var fields: [HrFieldSpec]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its name.
+         */kind: String, 
+        /**
+         * Its module.
+         */module: String, 
+        /**
+         * It belongs to a person.
+         */ofPerson: Bool, 
+        /**
+         * The field that titles it.
+         */title: String, 
+        /**
+         * It cannot be changed once saved.
+         */insertOnly: Bool, 
+        /**
+         * Its fields.
+         */fields: [HrFieldSpec]) {
+        self.kind = kind
+        self.module = module
+        self.ofPerson = ofPerson
+        self.title = title
+        self.insertOnly = insertOnly
+        self.fields = fields
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrRecordSpec: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrRecordSpec: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrRecordSpec {
+        return
+            try HrRecordSpec(
+                kind: FfiConverterString.read(from: &buf), 
+                module: FfiConverterString.read(from: &buf), 
+                ofPerson: FfiConverterBool.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                insertOnly: FfiConverterBool.read(from: &buf), 
+                fields: FfiConverterSequenceTypeHrFieldSpec.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrRecordSpec, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.module, into: &buf)
+        FfiConverterBool.write(value.ofPerson, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterBool.write(value.insertOnly, into: &buf)
+        FfiConverterSequenceTypeHrFieldSpec.write(value.fields, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrRecordSpec_lift(_ buf: RustBuffer) throws -> HrRecordSpec {
+    return try FfiConverterTypeHrRecordSpec.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrRecordSpec_lower(_ value: HrRecordSpec) -> RustBuffer {
+    return FfiConverterTypeHrRecordSpec.lower(value)
 }
 
 
@@ -26259,6 +26685,56 @@ fileprivate struct FfiConverterSequenceTypeHrDocument: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrFieldSpec: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFieldSpec]
+
+    public static func write(_ value: [HrFieldSpec], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFieldSpec.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFieldSpec] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFieldSpec]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFieldSpec.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFieldValue: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFieldValue]
+
+    public static func write(_ value: [HrFieldValue], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFieldValue.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFieldValue] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFieldValue]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFieldValue.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer {
     typealias SwiftType = [HrFinding]
 
@@ -26426,6 +26902,31 @@ fileprivate struct FfiConverterSequenceTypeHrFormulaLine: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrFormulaLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrGenericRecord: FfiConverterRustBuffer {
+    typealias SwiftType = [HrGenericRecord]
+
+    public static func write(_ value: [HrGenericRecord], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrGenericRecord.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrGenericRecord] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrGenericRecord]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrGenericRecord.read(from: &buf))
         }
         return seq
     }
@@ -26701,6 +27202,31 @@ fileprivate struct FfiConverterSequenceTypeHrQuestionOption: FfiConverterRustBuf
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrQuestionOption.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrRecordSpec: FfiConverterRustBuffer {
+    typealias SwiftType = [HrRecordSpec]
+
+    public static func write(_ value: [HrRecordSpec], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrRecordSpec.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrRecordSpec] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrRecordSpec]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrRecordSpec.read(from: &buf))
         }
         return seq
     }
@@ -28123,6 +28649,16 @@ public func hrOvertimePay(jurisdiction: String, hoursWorked: String, hourlyRate:
 })
 }
 /**
+ * Every schema-driven HR record kind, with its fields.
+ */
+public func hrRecordSpecs() -> [HrRecordSpec]  {
+    return try!  FfiConverterSequenceTypeHrRecordSpec.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_record_specs(uniffiCallStatus
+    )
+})
+}
+/**
  * A template filled with `answers` for `ctx`.
  *
  * # Errors
@@ -28388,6 +28924,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay() != 18069) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_record_specs() != 3427) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_hr_render_document() != 13905) {
@@ -28729,6 +29268,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies() != 26612) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() != 43990) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 26903) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -28742,6 +29284,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy() != 65398) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_record() != 32773) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task() != 64410) {
