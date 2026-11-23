@@ -86,7 +86,7 @@ class _ShellState extends State<Shell> {
       context.t(HrCommon.advisor),
       context.t(HrCommon.people),
       context.t(HrCommon.cases),
-      context.t(HrCommon.allAreas),
+      context.t(HrCommon.allAreasTab),
     ];
     final t = DutivaTokens.of(context);
 

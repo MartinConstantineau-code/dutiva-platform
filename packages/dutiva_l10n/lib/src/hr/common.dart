@@ -20,6 +20,10 @@ abstract final class HrCommon {
   static const cases = Msg('Cases', 'Dossiers');
   static const allAreas = Msg('All areas', 'Toutes les sections');
 
+  /// The tab's own name: short enough for a phone's bottom bar in both
+  /// languages; the page keeps [allAreas] as its title.
+  static const allAreasTab = Msg('All areas', 'Sections'); // [FR self-authored]
+
   // The areas beyond the bar, grouped as the prototype groups them
   // [FR self-authored, except Policies, Compliance and Settings, ported].
   static const groupPeople = Msg('People and HR', 'Personnes et RH');
