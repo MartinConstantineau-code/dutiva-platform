@@ -101,6 +101,12 @@ code in this repository. Read it alongside:
   Supabase project, the specs' domain kept with the core holding its
   rules, Paige on ADR-0018, the newsroom as plain HTML outside the app.
   Being built over a fake.
+- [ADR-0024](../adr/0024-sentinel-native.md) (accepted 2026-11-23):
+  Dutiva Sentinel native and self-serve for any organization, its own
+  Supabase project, the specs' checks, gate and findings kept with the
+  core holding their rules, five destinations, Vigil on ADR-0018 at the
+  top of every page, tier-2 port scans only on addresses proven by a
+  file challenge. To be built over a fake.
 - [ADR-0023](../adr/0023-ops-native.md) (accepted 2026-11-23):
   Dutiva Ops native and self-serve for any organization, its own
   Supabase project, the specs' modules kept with the core holding their
