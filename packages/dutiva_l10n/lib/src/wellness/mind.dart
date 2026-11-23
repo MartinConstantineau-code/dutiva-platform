@@ -325,3 +325,140 @@ abstract final class WellnessMind {
     'Utiliser le serveur de Dutiva',
   ); // [FR self-authored]
 }
+
+/// Where Mira thinks (ADR-0018): the shared screen's words, in Wellness's
+/// voice. Every French line is [FR self-authored].
+abstract final class WellnessThinks {
+  static const intro = Msg(
+    'Choose where Mira’s replies are written. This choice is for this device only.',
+    'Choisissez où les réponses de Mira sont écrites. Ce choix vaut pour cet appareil seulement.',
+  ); // [FR self-authored]
+  static const device = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
+  static const deviceHint = Msg(
+    'A model right here, on this phone, computer or browser. What you say stays on it.',
+    'Un modèle ici même, sur ce téléphone, cet ordinateur ou ce navigateur. Ce que vous dites y reste.',
+  ); // [FR self-authored]
+  static const deviceNone = Msg(
+    'This device has no model Mira can use yet.',
+    'Cet appareil n’a pas encore de modèle que Mira peut utiliser.',
+  ); // [FR self-authored]
+  static const own = Msg('Your own model', 'Votre propre modèle'); // [FR self-authored]
+  static const ownHint = Msg(
+    'On your computer or home network, or a provider you choose with your own key.',
+    'Sur votre ordinateur ou votre réseau à la maison, ou un fournisseur que vous choisissez, avec votre propre clé.',
+  ); // [FR self-authored]
+  static const keptHere = Msg(
+    'On this device or with your own model, your conversations stay on this device, and a crisis message never goes to the model: Mira answers with the same safety reply and the 9-8-8 card.',
+    'Sur cet appareil ou avec votre propre modèle, vos conversations restent sur cet appareil, et un message de crise n’est jamais envoyé au modèle : Mira répond avec la même réponse de sécurité et la carte 9-8-8.',
+  ); // [FR self-authored]
+  static const deviceTitle = Msg(
+    'A model on this device',
+    'Un modèle sur cet appareil',
+  ); // [FR self-authored]
+  static const builtInReady = Msg(
+    '{name} is ready on this device.',
+    '{name} est prêt sur cet appareil.',
+  ); // [FR self-authored]
+  static const builtInGetting = Msg(
+    '{name} is getting ready. It can take a few minutes.',
+    '{name} se prépare. Cela peut prendre quelques minutes.',
+  ); // [FR self-authored]
+  static const builtInGet = Msg('Get {name}', 'Obtenir {name}'); // [FR self-authored]
+  static const gemmaIntro = Msg(
+    '{name} is Google’s open model: a one-time download from Hugging Face, checked before it’s used. Only the model is downloaded; nothing about you is sent. Her replies may be shorter and simpler than in the cloud.',
+    '{name} est le modèle ouvert de Google : un téléchargement unique depuis Hugging Face, vérifié avant d’être utilisé. Seul le modèle est téléchargé; rien à votre sujet n’est envoyé. Ses réponses peuvent être plus courtes et plus simples que dans le nuage.',
+  ); // [FR self-authored]
+  static const gemmaGet = Msg(
+    'Download {name} ({size})',
+    'Télécharger {name} ({size})',
+  ); // [FR self-authored]
+  static const gemmaDownloading = Msg(
+    'Downloading: {done} of {total}',
+    'Téléchargement : {done} sur {total}',
+  ); // [FR self-authored]
+  static const gemmaStop = Msg(
+    'Stop the download',
+    'Arrêter le téléchargement',
+  ); // [FR self-authored]
+  static const gemmaReady = Msg(
+    '{name} is on this device.',
+    '{name} est sur cet appareil.',
+  ); // [FR self-authored]
+  static const gemmaRemove = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
+  static const gemmaRemoveAsk = Msg(
+    'Remove {name} from this device? If Mira thinks here, she goes back to Dutiva’s cloud. Your conversations stay.',
+    'Retirer {name} de cet appareil? Si Mira réfléchit ici, elle revient au nuage de Dutiva. Vos conversations restent.',
+  ); // [FR self-authored]
+  static const gemmaNeedsAccess = Msg(
+    'Hugging Face asks for access. Add your token under Advanced, then try again.',
+    'Hugging Face demande un accès. Ajoutez votre jeton sous Avancé, puis réessayez.',
+  ); // [FR self-authored]
+  static const gemmaNoMemory = Msg(
+    'This device has less memory than Gemma needs.',
+    'Cet appareil a moins de mémoire que ce dont Gemma a besoin.',
+  ); // [FR self-authored]
+  static const gemmaNoRoom = Msg(
+    'This device needs more free space to download Gemma.',
+    'Cet appareil doit avoir plus d’espace libre pour télécharger Gemma.',
+  ); // [FR self-authored]
+  static const gemmaToken = Msg(
+    'Your Hugging Face token (optional)',
+    'Votre jeton Hugging Face (facultatif)',
+  ); // [FR self-authored]
+  static const gemmaTokenHint = Msg(
+    'Only needed if Hugging Face asks for it. Sent only to Hugging Face, never kept.',
+    'Nécessaire seulement si Hugging Face le demande. Envoyé seulement à Hugging Face, jamais gardé.',
+  ); // [FR self-authored]
+  static const ownIntro = Msg(
+    'A model you run, or a provider you choose. It’s yours: Dutiva doesn’t review what it says. It sees your words in the conversation and only the memories you let Mira read.',
+    'Un modèle que vous faites tourner, ou un fournisseur que vous choisissez. C’est le vôtre : Dutiva ne révise pas ce qu’il dit. Il voit vos mots dans la conversation et seulement les souvenirs que vous laissez Mira lire.',
+  ); // [FR self-authored]
+  static const found = Msg(
+    'Found {model} at {address}.',
+    '{model} trouvé à {address}.',
+  ); // [FR self-authored]
+  static const noneFound = Msg(
+    'Nothing found yet. Make sure Ollama or LM Studio is open, or put its address under Advanced.',
+    'Rien de trouvé pour l’instant. Vérifiez qu’Ollama ou LM Studio est ouverte, ou inscrivez son adresse sous Avancé.',
+  ); // [FR self-authored]
+  static const addressHint = Msg(
+    'http://localhost:11434 or https://openrouter.ai/api/v1',
+    'http://localhost:11434 ou https://openrouter.ai/api/v1',
+  ); // [FR self-authored]
+  static const key = Msg(
+    'Key or token (only if it asks for one)',
+    'Clé ou jeton (seulement s’il en demande un)',
+  ); // [FR self-authored]
+  static const keyKept = Msg(
+    'A key is kept on this device. Leave this empty to keep it.',
+    'Une clé est gardée sur cet appareil. Laissez ce champ vide pour la garder.',
+  ); // [FR self-authored]
+  static const localNote = Msg(
+    'A model on your computer or home network: what you say stays at home. In a browser, the model app must allow this site (Ollama: OLLAMA_ORIGINS).',
+    'Un modèle sur votre ordinateur ou votre réseau : ce que vous dites reste chez vous. Dans un navigateur, l’app de modèle doit permettre ce site (Ollama : OLLAMA_ORIGINS).',
+  ); // [FR self-authored]
+  static const cloudNote = Msg(
+    'This is a cloud provider: what you say to Mira goes to it, under its terms, with your key. Your key stays on this device and goes only to that address.',
+    'C’est un fournisseur infonuagique : ce que vous dites à Mira lui est envoyé, selon ses conditions, avec votre clé. Votre clé reste sur cet appareil et ne va qu’à cette adresse.',
+  ); // [FR self-authored]
+  static const saved = Msg(
+    'Mira now thinks with your model.',
+    'Mira réfléchit maintenant avec votre modèle.',
+  ); // [FR self-authored]
+  static const onDevice = Msg(
+    'Mira thinks on this device',
+    'Mira réfléchit sur cet appareil',
+  ); // [FR self-authored]
+  static const errDevice = Msg(
+    'The model on this device couldn’t answer. Try again, or choose another place for Mira to think.',
+    'Le modèle sur cet appareil n’a pas pu répondre. Réessayez, ou choisissez un autre endroit où Mira réfléchit.',
+  ); // [FR self-authored]
+  static const errNeedsKey = Msg(
+    'It asks for a key or token. Add it under Advanced.',
+    'Il demande une clé ou un jeton. Ajoutez-le sous Avancé.',
+  ); // [FR self-authored]
+  static const errNotPrivate = Msg(
+    'An http address must be on this computer or your home network. Use https for a provider.',
+    'Une adresse http doit être sur cet ordinateur ou votre réseau à la maison. Utilisez https pour un fournisseur.',
+  ); // [FR self-authored]
+}

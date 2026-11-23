@@ -74,12 +74,15 @@ import Testing
         #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
-    @Test func aMembersOwnModelIsKeptOnlyAtAPrivateAddress() throws {
-        // ADR-0012: the core's rule, so every client refuses the same.
-        #expect(localModelSuggestions().contains("http://localhost:11434"))
-        #expect(try localModelAddress(url: "http://LocalHost:1234/v1/") == "http://localhost:1234")
-        #expect(try localModelAddress(url: "http://192.168.1.20:11434") == "http://192.168.1.20:11434")
-        #expect(throws: (any Error).self) { try localModelAddress(url: "https://api.openai.com") }
+    @Test func aPersonsOwnModelIsPrivateOverHttpOrACloudTheyChose() throws {
+        // ADR-0018: the core's rule, so every client refuses the same.
+        #expect(ownModelSuggestions().contains("http://localhost:11434"))
+        #expect(try ownModelAddress(url: "http://LocalHost:1234/v1/") == "http://localhost:1234/v1")
+        #expect(try ownModelAddress(url: "http://192.168.1.20:11434") == "http://192.168.1.20:11434/v1")
+        #expect(throws: (any Error).self) { try ownModelAddress(url: "http://api.openai.com") }
+        #expect(ownModelIsCloud(url: "https://openrouter.ai/api/v1"))
+        #expect(!ownModelIsCloud(url: "http://localhost:11434"))
+        #expect(try DutivaCore.preview().assistantBrain() == "dutiva")
     }
 
     @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {

@@ -1133,11 +1133,11 @@ class FakeCore implements CorePort {
   // Where Mira thinks and where the words are kept (ADR-0012), as the
   // core holds them.
 
-  /// `dutiva` or `local`.
+  /// `dutiva`, `device` or `own`.
   String brain = 'dutiva';
 
-  /// The member's own model, as kept, and its token (never shown).
-  LocalModel? keptModel;
+  /// The member's own model, as kept, and its key (never shown).
+  OwnModel? keptModel;
   String? keptToken;
 
   /// The model servers on this computer and home network, by address as
@@ -1145,7 +1145,7 @@ class FakeCore implements CorePort {
   /// models, unless a test says otherwise. Any other private address
   /// answers nothing (`Offline`).
   Map<String, List<String>> modelServers = {
-    'http://localhost:11434': ['llama3.2:3b', 'mistral:7b'],
+    'http://localhost:11434/v1': ['llama3.2:3b', 'mistral:7b'],
   };
 
   /// Servers that refuse a probe without an access token.
@@ -1172,24 +1172,24 @@ class FakeCore implements CorePort {
   int clearedLocal = 0;
   bool forgotLocalTalks = false;
 
-  bool get _local => brain == 'local';
+  bool get _local => brain != 'dutiva';
 
   @override
-  Future<String> miraBrain() async => brain;
+  Future<String> assistantBrain() async => brain;
 
   @override
-  Future<void> setMiraBrain(String brain) async {
-    if (brain != 'dutiva' && brain != 'local') {
+  Future<void> setAssistantBrain(String brain) async {
+    if (!const ['dutiva', 'device', 'own'].contains(brain)) {
       throw const Failure(kind: FailureKind.rejected, code: 'unknown_brain');
     }
-    if (brain == 'local' && keptModel == null) {
-      throw const Failure(kind: FailureKind.rejected, code: 'no_local_model');
+    if (brain == 'own' && keptModel == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
     }
     this.brain = brain;
   }
 
   @override
-  Future<LocalModel?> localModel() async => keptModel;
+  Future<OwnModel?> ownModel() async => keptModel;
 
   // The member's own voice (ADR-0014): the core's rules, mirrored so the
   // screen can be driven; the rules themselves are tested in Rust.
@@ -1215,7 +1215,7 @@ class FakeCore implements CorePort {
     if (uri == null || uri.host.isEmpty || !(uri.isScheme('https') || uri.isScheme('http'))) {
       throw const Failure(kind: FailureKind.rejected, code: 'bad_address');
     }
-    if (uri.isScheme('http')) localModelAddress(base);
+    if (uri.isScheme('http')) ownModelAddress(base);
     if (ttsModel.trim().isEmpty && sttModel.trim().isEmpty) {
       throw const Failure(kind: FailureKind.invalidMessage, code: '');
     }
@@ -1260,50 +1260,62 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<void> setLocalModel(String url, String model, {String? token}) async {
-    final base = localModelAddress(url);
+  Future<void> setOwnModel(String url, String model, {String? key}) async {
+    final base = ownModelAddress(url);
     final name = model.trim();
     if (name.isEmpty || name.length > 200) {
       throw const Failure(kind: FailureKind.invalidMessage, code: '');
     }
-    if (token != null) keptToken = token.trim().isEmpty ? null : token.trim();
-    keptModel = LocalModel(url: base, model: name, hasToken: keptToken != null);
+    if (keptModel?.url != base) keptToken = null;
+    if (key != null) keptToken = key.trim().isEmpty ? null : key.trim();
+    keptModel = OwnModel(
+      url: base,
+      model: name,
+      hasKey: keptToken != null,
+      cloud: ownModelIsCloud(base),
+    );
   }
 
   @override
-  Future<void> clearLocalModel({required bool forgetTalks}) async {
+  Future<void> clearOwnModel({required bool forgetTalks}) async {
     clearedLocal++;
     forgotLocalTalks = forgetTalks;
-    brain = 'dutiva';
+    if (brain == 'own') brain = 'dutiva';
     keptModel = null;
     keptToken = null;
     if (forgetTalks) localLog.clear();
   }
 
   @override
-  Future<List<String>> localModelProbe(String url, {String? token}) async {
-    final base = localModelAddress(url);
+  Future<List<String>> ownModelProbe(String url, {String? key}) async {
+    final base = ownModelAddress(url);
     probed.add(base);
     final models = modelServers[base];
     if (probeOffline || models == null) throw const Failure(kind: FailureKind.offline, code: '');
-    final tok = token ?? (keptModel?.url == base ? keptToken : null);
+    final tok = key ?? (keptModel?.url == base ? keptToken : null);
     if (tokenServers.contains(base) && (tok == null || tok.isEmpty)) {
-      throw const Failure(kind: FailureKind.rejected, code: 'needs_token');
+      throw const Failure(kind: FailureKind.rejected, code: 'needs_key');
     }
     return List.of(models);
   }
 
   @override
-  List<String> localModelSuggestions() => const [
+  List<String> ownModelSuggestions() => const [
     'http://localhost:11434',
     'http://localhost:1234',
     'http://localhost:8080',
     'http://localhost:1337',
   ];
 
-  /// The core's `private_endpoint`, as its tests hold it.
   @override
-  String localModelAddress(String url) {
+  bool ownModelIsCloud(String url) {
+    final uri = Uri.tryParse(url.trim());
+    return uri != null && uri.isScheme('https') && !_privateHost(uri.host.toLowerCase());
+  }
+
+  /// The core's `chat_base`, as its tests hold it: `http` only at a
+  /// private address, `https` anywhere; `/v1` added to a bare address.
+  String ownModelAddress(String url) {
     const bad = Failure(kind: FailureKind.rejected, code: 'bad_address');
     final raw = url.trim();
     final at = raw.indexOf('://');
@@ -1323,13 +1335,111 @@ class FakeCore implements CorePort {
           : authority;
       host = host.toLowerCase();
     }
-    if (!_privateHost(host)) {
+    if (scheme == 'http' && !_privateHost(host)) {
       throw const Failure(kind: FailureKind.rejected, code: 'not_private');
     }
-    var base = '$scheme://${authority.toLowerCase()}${rest.substring(authority.length)}';
-    base = base.replaceAll(RegExp(r'/+$'), '');
-    if (base.endsWith('/v1')) base = base.substring(0, base.length - 3);
-    return base;
+    final path = rest.substring(authority.length).replaceAll(RegExp(r'/+$'), '');
+    return '$scheme://${authority.toLowerCase()}${path.isEmpty ? '/v1' : path}';
+  }
+
+  // A model on this device (ADR-0018): the core's hand-off, over the one
+  // local thread. A crisis turn files the fixed reply and has no lines.
+  final deviceAsks = <(String, String)>[];
+  final deviceAsked = <(String, String)>[];
+  String fixedReply = 'I’m really glad you told me. 9-8-8 answers any time.';
+
+  @override
+  Future<AssistantTurn> assistantTurn(String threadId, String text, String lang) async {
+    final n = localLog.length;
+    final crisis = crisisSignal(text);
+    localLog.add(
+      MiraMessage(
+        imageCount: 0,
+        id: 'lm$n',
+        role: 'member',
+        content: text,
+        createdAt: '2026-11-10T09:0$n:00Z',
+        proposals: const [],
+        sources: const [],
+      ),
+    );
+    if (crisis.selfHarm || crisis.others) {
+      localLog.add(
+        MiraMessage(
+          imageCount: 0,
+          id: 'lr$n',
+          role: 'mira',
+          content: fixedReply,
+          createdAt: '2026-11-10T09:0$n:30Z',
+          proposals: const [],
+          sources: const [],
+        ),
+      );
+      return AssistantTurn(
+        kind: 'crisis',
+        others: crisis.others,
+        threadId: threadId,
+        messageId: 'lm$n',
+        replyId: 'lr$n',
+        lines: const [],
+        safetyReply: fixedReply,
+      );
+    }
+    return AssistantTurn(
+      kind: 'turn',
+      others: false,
+      threadId: threadId,
+      messageId: 'lm$n',
+      lines: [
+        const ChatLine(role: 'system', content: 'You are Mira'),
+        ChatLine(role: 'user', content: text),
+      ],
+    );
+  }
+
+  @override
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply) async {
+    final n = localLog.length;
+    final text = reply.trim();
+    localLog.add(
+      MiraMessage(
+        imageCount: 0,
+        id: 'lr$n',
+        role: 'mira',
+        content: text,
+        createdAt: '2026-11-10T09:0$n:30Z',
+        proposals: const [],
+        sources: const [],
+      ),
+    );
+    return AssistantReply(threadId: threadId, messageId: 'lr$n', text: text, proposals: const []);
+  }
+
+  @override
+  Future<String> assistantTakeBack(String threadId, String messageId) async {
+    final i = localLog.indexWhere((m) => m.id == messageId);
+    final words = localLog[i].content;
+    localLog.removeRange(i, localLog.length);
+    return words;
+  }
+
+  @override
+  Future<List<ChatLine>> assistantAsk(String kind, String lang, String today) async {
+    deviceAsks.add((kind, today));
+    if (kind == 'letter' && letter != null) return const [];
+    return [
+      const ChatLine(role: 'system', content: 'You are Mira'),
+      ChatLine(role: 'user', content: 'ask:$kind'),
+    ];
+  }
+
+  @override
+  Future<String?> assistantAsked(String kind, String lang, String today, String reply) async {
+    deviceAsked.add((kind, reply));
+    if (kind == 'letter') {
+      letter = Letter(weekKey: '2026-W46', body: reply, lang: lang);
+    }
+    return reply;
   }
 
   static bool _privateHost(String host) {

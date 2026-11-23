@@ -70,7 +70,6 @@ void main(List<String> args) {
         'passkey_lock.js',
         'push.js',
         'boot.js',
-        'mind/page.js',
         'june/page.js',
         'pkg/dutiva_bridge.js',
         'pkg/dutiva_bridge_bg.wasm',

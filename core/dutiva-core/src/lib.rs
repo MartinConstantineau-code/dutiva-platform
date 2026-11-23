@@ -38,6 +38,8 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(any(feature = "mira", feature = "tally"))]
+pub mod assistant;
 #[cfg(feature = "charter")]
 pub mod charter;
 #[cfg(feature = "charter")]
@@ -54,8 +56,6 @@ mod http;
 pub mod library;
 #[cfg(feature = "live")]
 pub mod live;
-#[cfg(feature = "mira")]
-pub mod local;
 #[cfg(feature = "photo")]
 pub mod media;
 #[cfg(all(feature = "memory", feature = "sync"))]
@@ -94,8 +94,6 @@ pub mod steady;
 pub mod supabase;
 #[cfg(feature = "tally")]
 pub mod tally;
-#[cfg(feature = "tally")]
-pub mod tally_local;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]
@@ -107,6 +105,11 @@ pub mod voice;
 use dutiva_sqlcipher as _;
 
 pub use error::{CoreError, Result};
+
+#[cfg(any(feature = "mira", feature = "tally"))]
+pub use assistant::{
+    AssistantEvent, AssistantReply, AssistantTurn, ChatLine, LocalProposal, OwnModel,
+};
 
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
@@ -130,8 +133,6 @@ pub use checkups::{
 pub use guide::{GuideLine, GuideView};
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
-#[cfg(feature = "mira")]
-pub use local::LocalModel;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]
@@ -150,8 +151,6 @@ pub use safety::{
 pub use steady::SteadyView;
 #[cfg(feature = "tally")]
 pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
-#[cfg(feature = "tally")]
-pub use tally_local::{ChatLine, LocalProposal, TallyLocalTurn, TallyOwnModel};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

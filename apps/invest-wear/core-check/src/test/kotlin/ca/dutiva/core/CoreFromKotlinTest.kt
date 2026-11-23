@@ -99,12 +99,15 @@ class CoreFromKotlinTest {
     }
 
     @Test
-    fun `a member's own model is kept only at a private address`() {
-        // ADR-0012: the core's rule, so every client refuses the same.
-        assertTrue(localModelSuggestions().contains("http://localhost:11434"))
-        assertEquals("http://localhost:1234", localModelAddress("http://LocalHost:1234/v1/"))
-        assertEquals("http://192.168.1.20:11434", localModelAddress("http://192.168.1.20:11434"))
-        assertFailsWith<DutivaException> { localModelAddress("https://api.openai.com") }
+    fun `a person's own model is private over http, or a cloud they chose over https`() {
+        // ADR-0018: the core's rule, so every client refuses the same.
+        assertTrue(ownModelSuggestions().contains("http://localhost:11434"))
+        assertEquals("http://localhost:1234/v1", ownModelAddress("http://LocalHost:1234/v1/"))
+        assertEquals("http://192.168.1.20:11434/v1", ownModelAddress("http://192.168.1.20:11434"))
+        assertFailsWith<DutivaException> { ownModelAddress("http://api.openai.com") }
+        assertTrue(ownModelIsCloud("https://openrouter.ai/api/v1"))
+        assertFalse(ownModelIsCloud("http://localhost:11434"))
+        DutivaCore.preview().use { core -> assertEquals("dutiva", core.assistantBrain()) }
     }
 
     @Test

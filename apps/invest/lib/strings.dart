@@ -110,8 +110,12 @@ abstract final class S {
     'Tally propose; vous décidez. Ses ébauches attendent ici votre accord.',
   );
 
-  // Where Tally thinks (ADR-0015) [FR self-authored].
+  // Where Tally thinks (ADR-0015, ADR-0018) [FR self-authored].
   static const brainTitle = Msg('Where Tally thinks', 'Où Tally réfléchit');
+  static const brainIntro = Msg(
+    'Choose where Tally’s answers are written. This choice is for this device only.',
+    'Choisissez où les réponses de Tally sont écrites. Ce choix vaut pour cet appareil seulement.',
+  );
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaHint = Msg(
     'Dutiva’s servers. Live quotes and news, and your conversations on every device.',
@@ -160,6 +164,36 @@ abstract final class S {
     'Nécessaire seulement si Hugging Face le demande. Envoyé seulement à Hugging Face, jamais gardé.',
   );
   static const deviceGemmaRemove = Msg('Remove {name}', 'Retirer {name}');
+  static const deviceGemmaRemoveAsk = Msg(
+    'Remove {name} from this device? If Tally thinks here, she goes back to Dutiva’s servers. Your conversations stay.',
+    'Retirer {name} de cet appareil? Si Tally réfléchit ici, elle revient aux serveurs de Dutiva. Vos conversations restent.',
+  );
+  static const deviceGemmaWifiOnly = Msg(
+    'Download on Wi-Fi only',
+    'Télécharger en Wi-Fi seulement',
+  );
+  static const deviceGemmaDownloading = Msg(
+    'Downloading: {done} of {total}',
+    'Téléchargement : {done} sur {total}',
+  );
+  static const deviceGemmaWaiting = Msg(
+    'Waiting for Wi-Fi or a connection. It picks up where it left off.',
+    'En attente du Wi-Fi ou d’une connexion. Le téléchargement reprendra là où il s’est arrêté.',
+  );
+  static const deviceGemmaChecking = Msg(
+    'Checking the download…',
+    'Vérification du téléchargement…',
+  );
+  static const deviceGemmaStop = Msg('Stop the download', 'Arrêter le téléchargement');
+  static const deviceGemmaNoMemory = Msg(
+    'This device has less memory than Gemma needs.',
+    'Cet appareil a moins de mémoire que ce dont Gemma a besoin.',
+  );
+  static const deviceGemmaNoRoom = Msg(
+    'This device needs more free space to download Gemma.',
+    'Cet appareil doit avoir plus d’espace libre pour télécharger Gemma.',
+  );
+  static const gigabytes = Msg('{n} GB', '{n} Go');
   static const deviceGemmaFailed = Msg(
     'The download stopped. Try again: it picks up where it left off.',
     'Le téléchargement s’est arrêté. Réessayez : il reprend là où il s’est arrêté.',
@@ -179,10 +213,17 @@ abstract final class S {
     'Une clé est gardée sur cet appareil. Laissez vide pour la garder.',
   );
   static const ownModel = Msg('Model', 'Modèle');
-  static const ownFind = Msg('Find models', 'Trouver les modèles');
+  static const ownIntro = Msg(
+    'A model you run or a provider you choose. Dutiva’s servers don’t check its answers. It sees what Tally sees on this device: your portfolio as of the last sync, the Charter’s read, and the memories you let her read.',
+    'Un modèle que vous faites tourner ou un fournisseur que vous choisissez. Les serveurs de Dutiva ne vérifient pas ses réponses. Il voit ce que Tally voit sur cet appareil : votre portefeuille à la dernière synchronisation, la lecture de la charte, et les souvenirs que vous la laissez lire.',
+  );
+  static const ownFind = Msg('Find it for me', 'Le trouver pour moi');
+  static const ownFinding = Msg('Looking…', 'Recherche…');
+  static const ownFound = Msg('Found {model} at {address}.', '{model} trouvé à {address}.');
+  static const ownAdvanced = Msg('Advanced', 'Avancé');
   static const ownNoneFound = Msg(
-    'No models found there. Type the model’s name instead.',
-    'Aucun modèle trouvé à cette adresse. Tapez plutôt le nom du modèle.',
+    'No model found on this device or network. Start Ollama or LM Studio, or type its address under Advanced.',
+    'Aucun modèle trouvé sur cet appareil ou ce réseau. Lancez Ollama ou LM Studio, ou tapez son adresse sous Avancé.',
   );
   static const ownSave = Msg('Use this model', 'Utiliser ce modèle');
   static const ownForget = Msg('Forget this model', 'Oublier ce modèle');

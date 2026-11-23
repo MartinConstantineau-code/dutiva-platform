@@ -6,11 +6,12 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAi, NoDeviceAi;
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
-import 'phone_mind.dart';
+import 'mira_device.dart';
 import 'mira.dart';
 import 'voice.dart';
 
@@ -20,6 +21,7 @@ class Vault extends ChangeNotifier {
     this.preview = false,
     DateTime Function()? now,
     Stream<List<ConnectivityResult>>? connectivity,
+    this.device = const NoDeviceAi(),
   }) : _now = now ?? DateTime.now {
     // The network's return sends the held crisis turn (ADR-0005,
     // decision 3) — it never waits for the next sync.
@@ -33,12 +35,21 @@ class Vault extends ChangeNotifier {
   final CorePort _core;
   final DateTime Function() _now;
 
+  /// The model on this device (ADR-0018): Mira's mind when she thinks
+  /// here, and the shared "Where Mira thinks" screen's.
+  final DeviceAi device;
+
   /// The clock (a fixed one in tests).
   DateTime get now => _now();
 
   /// Mira's conversation: online, held by the server. A guide line she
   /// proposes is added through the vault, so the guide shows it at once.
-  late final mira = MiraConversation(_core, preview: preview, addGuideLine: keepMiraGuideLine);
+  late final mira = MiraConversation(
+    _core,
+    preview: preview,
+    addGuideLine: keepMiraGuideLine,
+    device: device,
+  );
 
   /// Where the app listens and speaks (ADR-0003), and what it reads aloud.
   late final speech = Speech(_core, preview: preview);
@@ -178,6 +189,12 @@ class Vault extends ChangeNotifier {
     }
     try {
       letter = await _core.sundayLetter(todayKey, lang, write: true);
+      // On this device's model the app writes it (the core asks, keeps).
+      if (letter == null && await _core.assistantBrain() == 'device') {
+        if (await deviceMiraAsk(_core, device, 'letter', lang, todayKey) != null) {
+          letter = await _core.sundayLetter(todayKey, lang, write: false);
+        }
+      }
     } on Failure {
       letter = null;
     }
@@ -196,7 +213,9 @@ class Vault extends ChangeNotifier {
   Future<void> loadGreeting(String lang) async {
     if (preview || !signedIn) return;
     try {
-      greeting = await _core.miraGreeting(lang);
+      greeting = await _core.assistantBrain() == 'device'
+          ? await deviceMiraAsk(_core, device, 'greeting', lang, todayKey)
+          : await _core.miraGreeting(lang);
     } on Failure {
       greeting = null;
     }
@@ -243,8 +262,6 @@ class Vault extends ChangeNotifier {
     email = await _core.signedInEmail();
     await _reload();
     if (signedIn) unawaited(sync());
-    // Mira thinking on this phone (ADR-0016): its model server listens.
-    if (!preview) unawaited(startPhoneMind(_core));
   }
 
   Future<void> requestCode(String email) => _core.requestCode(email);

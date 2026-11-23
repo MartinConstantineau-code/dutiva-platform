@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -84,19 +85,22 @@ class FakeCore implements CorePort {
     linksSent.add(email);
   }
 
-  // ── where Tally thinks (ADR-0015) ──────────────────────────────────
+  // ── where Tally thinks (ADR-0015, ADR-0018) ───────────────────────
   String brain = 'dutiva';
-  TallyOwnModel? own;
+  OwnModel? own;
   List<String> ownModels = const ['gemma4', 'llama3.2'];
   Failure? ownFailure;
 
   /// Conversations kept on this device: id → (role, text) lines.
   final localThreads = <String, List<(String, String)>>{};
 
+  /// Words taken back after a device model could not answer.
+  final takenBack = <String>[];
+
   @override
-  Future<String> tallyBrain() async => brain;
+  Future<String> assistantBrain() async => brain;
   @override
-  Future<void> setTallyBrain(String b) async {
+  Future<void> setAssistantBrain(String b) async {
     if (b == 'own' && own == null) {
       throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
     }
@@ -104,40 +108,54 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<TallyOwnModel?> tallyOwnModel() async => own;
+  Future<OwnModel?> ownModel() async => own;
   @override
-  Future<void> setTallyOwnModel(String url, String model, String? key) async {
+  Future<void> setOwnModel(String url, String model, String? key) async {
     if (url.startsWith('http://') && !url.contains('localhost')) {
       throw const Failure(kind: FailureKind.rejected, code: 'not_private');
     }
-    own = TallyOwnModel(
+    own = OwnModel(
       url: url,
       model: model,
       hasKey: (key ?? '').isNotEmpty || (own?.url == url && own!.hasKey),
-      cloud: url.startsWith('https://'),
+      cloud: ownModelIsCloud(url),
     );
   }
 
   @override
-  Future<void> clearTallyOwnModel() async {
+  Future<void> clearOwnModel() async {
     own = null;
     if (brain == 'own') brain = 'dutiva';
   }
 
   @override
-  Future<List<String>> tallyOwnProbe(String url, String? key) async {
+  Future<List<String>> ownModelProbe(String url, String? key) async {
     if (ownFailure != null) throw ownFailure!;
-    return ownModels;
+    return url.contains('11434') || url.contains('openrouter') ? ownModels : const [];
   }
 
   @override
-  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang) async {
+  List<String> ownModelSuggestions() => const ['http://localhost:11434', 'http://localhost:1234'];
+
+  @override
+  bool ownModelIsCloud(String url) {
+    final u = url.trim().toLowerCase();
+    return u.startsWith('https://') && !u.contains('localhost') && !u.contains('192.168.');
+  }
+
+  @override
+  Future<AssistantTurn> assistantTurn(String? threadId, String text, String lang) async {
     if (text.contains('mourir') || text.contains('kill myself')) {
-      return const TallyLocalTurn(kind: 'crisis', others: false, lines: []);
+      return const AssistantTurn(kind: 'crisis', others: false, lines: []);
     }
-    return TallyLocalTurn(
+    final id = threadId ?? 'local-${localThreads.length + 1}';
+    final lines = localThreads[id] ??= [];
+    lines.add(('user', text));
+    return AssistantTurn(
       kind: 'turn',
       others: false,
+      threadId: id,
+      messageId: '$id-${lines.length}',
       lines: [
         const ChatLine(role: 'system', content: 'rules'),
         ChatLine(role: 'user', content: text),
@@ -146,25 +164,56 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply) async {
-    final id = threadId ?? 'local-${localThreads.length + 1}';
-    (localThreads[id] ??= []).addAll([('user', text), ('assistant', reply)]);
-    return TallySent(kind: 'reply', threadId: id, others: false);
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply) async {
+    localThreads[threadId]!.add(('assistant', reply));
+    return AssistantReply(
+      threadId: threadId,
+      messageId: '$threadId-r',
+      text: reply,
+      proposals: const [],
+    );
+  }
+
+  /// When set, the holder's own model waits here after its first piece.
+  Completer<void>? ownHold;
+
+  @override
+  Stream<AssistantEvent> assistantOwnSend(String? threadId, String text, String lang) async* {
+    if (ownFailure != null) throw ownFailure!;
+    tallyCalls.add(('own', text));
+    final turn = await assistantTurn(threadId, text, lang);
+    yield AssistantEvent(kind: 'turn', text: '', turn: turn);
+    if (turn.kind == 'crisis') return;
+    for (final (i, p) in ['From ', 'your ', 'model.'].indexed) {
+      yield AssistantEvent(kind: 'piece', text: p);
+      if (i == 0 && ownHold != null) await ownHold!.future;
+    }
+    final reply = await assistantAnswer(turn.threadId!, turn.messageId!, 'From your model.');
+    yield AssistantEvent(kind: 'done', text: '', reply: reply);
   }
 
   @override
-  Future<void> forgetTallyThread(String threadId) async => localThreads.remove(threadId);
+  Future<String> assistantTakeBack(String threadId, String messageId) async {
+    final lines = localThreads[threadId]!;
+    final words = lines.removeLast().$2;
+    if (lines.isEmpty) localThreads.remove(threadId);
+    takenBack.add(words);
+    return words;
+  }
+
+  @override
+  Future<void> forgetAssistantThread(String threadId) async => localThreads.remove(threadId);
 
   /// A local Tally's proposals, by thread.
   final localProposals = <String, List<LocalProposal>>{};
   final settled = <(String, int, bool)>[];
 
   @override
-  Future<List<LocalProposal>> tallyLocalProposals(String threadId) async =>
+  Future<List<LocalProposal>> assistantProposals(String threadId) async =>
       List.of(localProposals[threadId] ?? const []);
 
   @override
-  Future<void> settleTallyProposal(String messageId, int index, bool keep) async {
+  Future<void> settleAssistantProposal(String messageId, int index, bool keep) async {
     settled.add((messageId, index, keep));
     for (final list in localProposals.values) {
       for (final (i, p) in list.indexed) {
@@ -1067,7 +1116,9 @@ class FakeCore implements CorePort {
     if (brain == 'own' && (threadId == null || local)) {
       if (ownFailure != null) throw ownFailure!;
       tallyCalls.add(('own', text));
-      return tallyLocalAnswer(threadId, text, 'From your model.');
+      final turn = await assistantTurn(threadId, text, lang);
+      final reply = await assistantAnswer(turn.threadId!, turn.messageId!, 'From your model.');
+      return TallySent(kind: 'reply', threadId: reply.threadId, others: false);
     }
     if (local) throw const Failure(kind: FailureKind.rejected, code: 'thread_on_device');
     await _online();

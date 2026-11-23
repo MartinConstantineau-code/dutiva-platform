@@ -127,3 +127,15 @@ full parity). It runs the same way, with the core unchanged:
   worker's own answer, with no network request and no permission prompt.
   Not yet seen: a turn with the model downloaded on the live site, and
   any phone's browser.
+
+## Amendment (2026-11-22): no server on the phone
+
+[ADR-0018](0018-one-ai-pattern.md)'s amendment of the same day, now
+built, replaces this ADR's model server: `dutiva_mind` and its
+`127.0.0.1` address, and the browser's service-worker relay, are gone. A
+turn on this device is a hand-off: the core builds it, `dutiva_device_ai`
+runs Gemma (or the platform's own model, first) and streams its words to
+the screen, and the core files the reply. What stays: the pinned file and
+its SHA-256 check, the download on the member's say with its size shown,
+Wi-Fi first, freeing the model when idle, Remove, and a crisis turn never
+reaching the model. A model this ADR's build downloaded stays usable.

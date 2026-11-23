@@ -66,7 +66,7 @@ memories.
 | `mira_figure.dart`, `video_call_screen.dart` | Her figure (`package:dutiva_mira`): `CallFigure` on the call strip and in the video call, `TabFigure` on Mira's tab; and `VideoCallScreen`, the video call. |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
-| `mira_data_screen.dart`, `local_model_setup.dart`, `own_server_sheet.dart` | Mira & your data ([below](#mira--your-data)): where Mira thinks and where the words are kept; the setup page for a model of the member's own; the own-server sheet. `ChoiceCard`, `StateChip`, `SectionHeading` and `QuietNote` are its parts. |
+| `mira_data_screen.dart`, `mira_thinks.dart`, `mira_device.dart`, `own_server_sheet.dart` | Mira & your data ([below](#mira--your-data)): where Mira thinks and where the words are kept; the shared "Where Mira thinks" screen in Wellness's words; a turn handed to the model on this device; the own-server sheet. `ChoiceCard`, `StateChip`, `SectionHeading` and `QuietNote` are its parts. |
 | `own_server.dart`, `restart.dart`, `page_address.dart` | A server of the member's own: the connect link's reading (`https` only), which server and which vault the core opens (`serverFor`, `vaultFileName`, `webVaultName`); `RestartHost` and `AppRestart`, which open the app again from a new boot (the page reloads on the web); and the web's address bar (`clearPageQuery`, `reloadPage`). |
 | `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
@@ -386,12 +386,9 @@ the copy and erasing are disabled.
 
 ## Mira & your data
 
-Two choices added 2026-11-21, Android only: **On this phone** (Mira
-thinks with Gemma 4 on the phone, [ADR-0016](../adr/0016-wellness-mind-on-the-phone.md),
-`phone_mind_setup.dart`) and **Mira's own voice** (June on the phone from
-Google Play's packs, ADR-0004, `june_setup.dart`). Each is offered only
-where the phone can run it, downloads once with its size shown, and has
-Remove.
+Mira's own voice (June on the phone from Google Play's packs, ADR-0004,
+`june_setup.dart`), added 2026-11-21, is offered only where the phone can
+run it, downloads once with its size shown, and has Remove.
 
 [ADR-0012](../adr/0012-wellness-own-model-own-storage.md). One row on You
 ("Mira & your data", under the preferences, above Your data; not in the
@@ -402,31 +399,41 @@ check, so the choice reads without colour). Nothing technical shows on
 it: addresses, tokens and keys sit under "Advanced" on the pages it
 opens.
 
-- **Where Mira thinks.** Two cards, side by side from 560 wide, stacked
-  on a phone. "Dutiva's cloud" shows "On", or "Invite only" when the
-  server's `cloud_ai_access` says no (ADR-0011), with a gentle line that
-  a model of the member's own still works; unknown (offline) shows
-  nothing rather than guess. "A model on your computer" opens the setup
-  page; once it answers, a card under the two names the model and its
-  host, with "Switch back to Dutiva's cloud", "Change model" and "Forget
-  this model" (an adaptive dialog: Cancel, keep the conversations, or
-  delete them too: `clear_local_model(forget_talks)`).
-- **The setup page** (`LocalModelSetupScreen`), three numbered cards:
-  install a model app (Ollama and LM Studio, their sites opened in the
-  browser); "Find it for me", which asks each of the core's
-  `local_model_suggestions` in turn with `local_model_probe` and says
-  what it found ("Found Ollama on this computer"), that a token is
-  needed, or "Nothing found yet" with three tips; then the found models
-  as chips, "Try it" (`set_local_model`, then one more probe) and "Use
-  this model" (`set_mira_brain('local')`, with a commit haptic). Under a
-  folded "Advanced": the server's address, checked by the core as it is
-  typed (`local_model_address`: "Only an address on this computer or your
-  home network works here"), the access token (obscured, with a show
-  button; empty keeps a kept one), the model's name, and "Look at this
-  address". On the web only, Advanced also says the model app must allow
-  the site (`OLLAMA_ORIGINS`). A quiet note closes the page: the
-  conversations stay on the device, a crisis message never reaches the
-  model (the 9-8-8 card answers), and the model is the member's own.
+- **Where Mira thinks** ([ADR-0018](../adr/0018-one-ai-pattern.md)).
+  One card names where she thinks now ("Dutiva's cloud", "Mira thinks on
+  this device", or "Your own model" with its name) with "On", or "Invite
+  only" when the server's `cloud_ai_access` says no (ADR-0011), with a
+  gentle line that a model of the member's own still works; unknown
+  (offline) shows nothing rather than guess. It opens the shared "Where
+  Mira thinks" screen (`mira_thinks.dart`: `dutiva_device_ai`'s
+  `WhereItThinks` in Wellness's words, `WellnessThinks`), the same screen
+  Invest's Tally has:
+  - three choices: Dutiva's cloud, this device, your own model;
+  - **this device:** the platform's own model (Gemini Nano, Apple's,
+    Chrome's: "Get" it where it can be fetched), else Gemma 4 E2B,
+    "Download Gemma 4 E2B (2.6 GB)" (2.0 GB in a browser), Wi-Fi only on
+    a phone, its progress, Stop, and Remove (asked first); once it can
+    answer, Mira thinks there;
+  - **your own model:** "Find it for me" tries the core's
+    `own_model_suggestions` and names what it found; the found models
+    as chips; under a folded "Advanced", the address (`http` only on
+    this computer or the home network, `https` for a provider), the key
+    or token (obscured, never filled back; empty keeps a kept one) and
+    the model's name. A plain note says a cloud provider receives what
+    the member says, under its terms; "Use this model" keeps it and
+    switches; "Forget this model" asks first (an adaptive dialog:
+    Cancel, keep the conversations, or delete them too:
+    `clear_own_model(forget_talks)`).
+  Back on Mira & your data after a change, Mira's conversations are the
+  new mind's and a line says so.
+- **A turn on this device** (`mira_device.dart`): the core builds it
+  (`assistant_turn`, after the crisis check, filing the member's words),
+  `dutiva_device_ai` streams the engine's words into her bubble as they
+  come, and the core files the whole reply (`assistant_answer`); a model
+  that can't answer gives the words back to the composer; Stop keeps
+  what had arrived. A crisis turn never reaches the model: the core files
+  the fixed reply and the 9-8-8 card shows. Her greeting on Today and the
+  Sunday letter are asked of the same model (`assistant_ask`).
 - **Where your words are kept.** Three cards: "Synced with Dutiva" (the
   default), "This device only" (asked first in the adaptive confirm, then
   `set_storage_mode('device')`; the card links to Your data for the copy
@@ -435,9 +442,10 @@ opens.
   link (`https://…/app/?server=…&key=…`) and the address and public key
   fill themselves under "Advanced"; "Connect" keeps them and opens the
   app again. "Back to Dutiva's server" asks first, then does the same.
-- **Mira.** While the brain is `local`, her header says "On your
-  computer · <model>" under her presence line and the photo button is
-  gone (a local model reads none; the core refuses `local_no_photos`).
+- **Mira.** On her own model her header says "On your computer ·
+  <model>" under her presence line, on this device "Mira thinks on this
+  device", and the photo button is gone (a local model reads none; the
+  core refuses `local_no_photos`).
   Switching minds reloads her conversation (`MiraConversation.brainChanged`):
   the core answers every Mira call from the mind chosen, so the threads
   shown are that mind's. A model's failures read in plain words

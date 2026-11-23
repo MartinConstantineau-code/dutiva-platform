@@ -1,10 +1,10 @@
 // Mira & your data (ADR-0012), on You: two calm choices, each a set of
-// large cards. Where Mira thinks: Dutiva's cloud (invite-only, ADR-0011;
-// the server says who may), or a model on the member's own computer, set
-// up on its own page. Where the words are kept: synced with Dutiva, this
-// device only, or a server of the member's own. Nothing technical shows
-// on this screen: addresses, tokens and keys are folded under "Advanced"
-// on the setup page and the own-server sheet. The rules are the core's;
+// large cards. Where Mira thinks: one card, opening the shared "Where
+// Mira thinks" screen (ADR-0018: Dutiva's cloud, invite-only by ADR-0011;
+// a model on this device; or the member's own). Where the words are kept:
+// synced with Dutiva, this device only, or a server of the member's own.
+// Nothing technical shows on this screen: addresses, tokens and keys are
+// folded under "Advanced" there and on the own-server sheet. The rules are the core's;
 // switching servers opens the app again, against that server's own vault.
 
 import 'dart:async';
@@ -13,7 +13,6 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
-import 'package:dutiva_mind/dutiva_mind.dart' show PhoneMindState;
 import 'package:dutiva_voice/dutiva_voice.dart' show JunePacks;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,12 +22,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'failures.dart';
 import 'june_setup.dart';
-import 'local_model_setup.dart';
 import 'own_server_sheet.dart';
 
 import 'own_voice_setup.dart';
-import 'phone_mind.dart';
-import 'phone_mind_setup.dart';
+import 'mira_thinks.dart';
 import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
@@ -57,7 +54,7 @@ class MiraDataScreen extends StatefulWidget {
 
 class _MiraDataScreenState extends State<MiraDataScreen> {
   String _brain = 'dutiva';
-  LocalModel? _model;
+  OwnModel? _model;
   String _storage = 'synced';
   OwnVoice? _voice;
 
@@ -72,14 +69,13 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     super.initState();
     unawaited(_load());
     unawaited(_loadJune());
-    unawaited(_loadPhone());
   }
 
   Future<void> _load() async {
     final core = widget.vault.core;
     try {
-      final brain = await core.miraBrain();
-      final model = await core.localModel();
+      final brain = await core.assistantBrain();
+      final model = await core.ownModel();
       final storage = await core.storageMode();
       final voice = await core.ownVoice();
       if (!mounted) return;
@@ -121,54 +117,19 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t(m))));
   }
 
-  /// The conversations and greeting shown are the new mind's.
-  Future<void> _mindChanged() async {
-    final lang = context.isFrench ? 'fr' : 'en';
-    await widget.vault.mira.brainChanged();
-    unawaited(widget.vault.loadGreeting(lang));
-  }
-
-  Future<void> _useCloud() => _run('brain', () async {
-    await widget.vault.core.setMiraBrain('dutiva');
-    Feel.commit();
-    await _mindChanged();
-    _said(WellnessMind.switchedCloud);
-  });
-
-  Future<void> _setUp() async {
-    final switched = await Navigator.of(context).push<bool>(
+  /// Where Mira thinks: the shared screen.
+  Future<void> _thinks() async {
+    final before = _brain;
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => LocalModelSetupScreen(
-          vault: widget.vault,
-          openLink: widget.openLink,
-          web: widget.web ?? kIsWeb,
-        ),
+        builder: (_) =>
+            MiraThinksScreen(vault: widget.vault, onChanged: widget.vault.mira.brainChanged),
       ),
     );
     await _load();
-    if (switched == true) _said(WellnessMind.switchedLocal);
-  }
-
-  /// The phone's model (ADR-0016): offered where the phone can run it, or
-  /// says why it can't (memory, room).
-  PhoneMindState? _phone;
-
-  Future<void> _loadPhone() async {
-    final s = await phoneMind.state();
-    if (mounted) setState(() => _phone = s);
-  }
-
-  Future<void> _phoneMind() async {
-    final switched = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => PhoneMindScreen(vault: widget.vault, web: widget.web),
-      ),
-    );
-    await _load();
-    await _loadPhone();
-    if (switched == true) {
-      await _mindChanged();
-      _said(WellnessMind.switchedLocal);
+    if (_brain != before && mounted) {
+      unawaited(widget.vault.loadGreeting(context.isFrench ? 'fr' : 'en'));
+      _said(_brain == 'dutiva' ? WellnessMind.switchedCloud : WellnessMind.switchedLocal);
     }
   }
 
@@ -199,17 +160,6 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => OwnVoiceScreen(vault: widget.vault)));
     await _load();
-  }
-
-  Future<void> _forget() async {
-    final forgetTalks = await askForgetModel(context);
-    if (forgetTalks == null || !mounted) return;
-    await _run('forget', () async {
-      await widget.vault.core.clearLocalModel(forgetTalks: forgetTalks);
-      Feel.warning();
-      await _mindChanged();
-      _said(WellnessMind.forgotten);
-    });
   }
 
   Future<void> _keepSynced(Prefs? prefs) async {
@@ -270,52 +220,30 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     final t = WellnessTokens.of(context);
     final prefs = PrefsScope.maybeOf(context);
     final own = prefs?.ownServer;
-    final onPhone = _brain == 'local' && isPhoneModel(_model);
-    final local = _brain == 'local' && !onPhone;
     final busy = _busy != null || !_read;
-    final phone = _phone;
     final onWeb = widget.web ?? kIsWeb;
-    // Shown where the phone can run it, or where it says why not.
-    final phoneCard = phone == null || (phone.state == 'unsupported' && phone.why == null)
-        ? null
-        : ChoiceCard(
-            key: const ValueKey('mind-phone'),
-            icon: onWeb ? LucideIcons.monitorSmartphone : LucideIcons.smartphone,
-            title: context.t(onWeb ? WellnessPhoneMind.cardTitleWeb : WellnessPhoneMind.cardTitle),
-            line: context.t(onWeb ? WellnessPhoneMind.cardLineWeb : WellnessPhoneMind.cardLine),
-            selected: onPhone,
-            chip: onPhone
-                ? context.t(WellnessMind.chipOn)
-                : phone.ready
-                ? context.t(WellnessMind.chipReady)
-                : null,
-            onTap: busy ? null : _phoneMind,
-          );
-    final cloud = ChoiceCard(
-      key: const ValueKey('mind-cloud'),
-      icon: LucideIcons.cloud,
-      title: context.t(WellnessMind.cloudTitle),
-      line: context.t(WellnessMind.cloudLine),
-      selected: !local && !onPhone,
-      chip: _access == false
+    final where = ChoiceCard(
+      key: const ValueKey('mind-where'),
+      icon: switch (_brain) {
+        'device' => onWeb ? LucideIcons.monitorSmartphone : LucideIcons.smartphone,
+        'own' => LucideIcons.laptop,
+        _ => LucideIcons.cloud,
+      },
+      title: context.t(switch (_brain) {
+        'device' => WellnessThinks.onDevice,
+        'own' => WellnessThinks.own,
+        _ => WellnessMind.cloudTitle,
+      }),
+      line: switch (_brain) {
+        'device' => context.t(WellnessThinks.deviceHint),
+        'own' => context.tf(WellnessMind.localModelLine, {'model': _model?.model ?? ''}),
+        _ => context.t(WellnessMind.cloudLine),
+      },
+      selected: true,
+      chip: _brain == 'dutiva' && _access == false
           ? context.t(WellnessMind.chipInviteOnly)
-          : !local && !onPhone
-          ? context.t(WellnessMind.chipOn)
-          : null,
-      onTap: busy || (!local && !onPhone) ? null : _useCloud,
-    );
-    final mine = ChoiceCard(
-      key: const ValueKey('mind-local'),
-      icon: LucideIcons.laptop,
-      title: context.t(WellnessMind.localTitle),
-      line: context.t(WellnessMind.localLine),
-      selected: local,
-      chip: local
-          ? context.t(WellnessMind.chipOn)
-          : _model != null
-          ? context.t(WellnessMind.chipReady)
-          : null,
-      onTap: busy ? null : _setUp,
+          : context.t(WellnessMind.chipOn),
+      onTap: busy ? null : _thinks,
     );
     final storage = _storage == 'device'
         ? 'device'
@@ -340,44 +268,13 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
                   line: context.t(WellnessMind.thinksIntro),
                 ),
                 const SizedBox(height: WellnessSpace.md),
-                LayoutBuilder(
-                  builder: (context, box) => box.maxWidth >= 560
-                      ? IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(child: cloud),
-                              const SizedBox(width: WellnessSpace.md),
-                              Expanded(child: mine),
-                            ],
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            cloud,
-                            const SizedBox(height: WellnessSpace.md),
-                            mine,
-                          ],
-                        ),
-                ),
-                if (phoneCard != null) ...[const SizedBox(height: WellnessSpace.md), phoneCard],
+                where,
                 if (_access == false) ...[
                   const SizedBox(height: WellnessSpace.md),
                   QuietNote(
                     key: const ValueKey('mind-not-invited'),
                     icon: LucideIcons.info,
                     text: context.t(WellnessMind.cloudNotInvited),
-                  ),
-                ],
-                if (local && _model != null) ...[
-                  const SizedBox(height: WellnessSpace.md),
-                  _LocalModelCard(
-                    model: _model!,
-                    busy: busy,
-                    onCloud: _useCloud,
-                    onChange: _setUp,
-                    onForget: _forget,
                   ),
                 ],
                 const SizedBox(height: WellnessSpace.xxl),
@@ -525,80 +422,6 @@ Future<bool?> askForgetModel(BuildContext context) => showAdaptiveDialog<bool>(
     ],
   ),
 );
-
-/// The model that answers now, and the three ways on from it.
-class _LocalModelCard extends StatelessWidget {
-  const _LocalModelCard({
-    required this.model,
-    required this.busy,
-    required this.onCloud,
-    required this.onChange,
-    required this.onForget,
-  });
-  final LocalModel model;
-  final bool busy;
-  final VoidCallback onCloud;
-  final VoidCallback onChange;
-  final VoidCallback onForget;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = WellnessTokens.of(context);
-    final host = Uri.tryParse(model.url)?.host ?? model.url;
-    return Card(
-      key: const ValueKey('mind-local-card'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(WellnessSpace.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.t(WellnessMind.localOnTitle),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: WellnessSpace.xs),
-            Text(
-              context.tf(WellnessMind.localModelLine, {'model': model.model}),
-              key: const ValueKey('mind-local-model'),
-              style: TextStyle(color: t.text2),
-            ),
-            Text(
-              context.tf(WellnessMind.localHostLine, {'host': host}),
-              style: TextStyle(color: t.text2),
-            ),
-            const SizedBox(height: WellnessSpace.md),
-            Wrap(
-              spacing: WellnessSpace.sm,
-              runSpacing: WellnessSpace.sm,
-              children: [
-                FilledButton.tonalIcon(
-                  key: const ValueKey('mind-switch-back'),
-                  onPressed: busy ? null : onCloud,
-                  icon: const Icon(LucideIcons.cloud, size: 16),
-                  label: Text(context.t(WellnessMind.switchBack)),
-                ),
-                OutlinedButton.icon(
-                  key: const ValueKey('mind-change-model'),
-                  onPressed: busy ? null : onChange,
-                  icon: const Icon(LucideIcons.refreshCw, size: 16),
-                  label: Text(context.t(WellnessMind.changeModel)),
-                ),
-                TextButton.icon(
-                  key: const ValueKey('mind-forget'),
-                  style: TextButton.styleFrom(foregroundColor: t.clay),
-                  onPressed: busy ? null : onForget,
-                  icon: const Icon(LucideIcons.trash2, size: 16),
-                  label: Text(context.t(WellnessMind.forget)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// A section's heading: a small icon, its title and one plain line.
 class SectionHeading extends StatelessWidget {

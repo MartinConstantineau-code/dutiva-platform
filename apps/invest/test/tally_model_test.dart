@@ -1,15 +1,17 @@
-// Where Tally thinks (ADR-0015): the holder's own model with their key,
-// a model on this device, and the conversations they keep here. Phone and
+// Where Tally thinks (ADR-0015, ADR-0018): the shared screen in Invest's
+// words. The holder's own model with their key, a model on this device
+// (its words streamed), and the conversations they keep here. Phone and
 // laptop, English and French, light and dark.
 
+import 'dart:async';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
-import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAiStatus, GemmaModel;
+import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:dutiva_invest/book.dart';
-import 'package:dutiva_invest/device_model.dart';
 import 'package:dutiva_invest/main.dart';
 import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/strings.dart';
-import 'package:dutiva_invest/tally_model_screen.dart';
+import 'package:dutiva_invest/tally_thinks.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,59 +19,71 @@ import 'package:material_ui/material_ui.dart';
 import 'app_test.dart' show laptop, openTab, phone;
 import 'fake_core.dart';
 
-class FakeEngine implements TallyDeviceEngine {
-  FakeEngine({this.ready = true, this.setup});
-  final bool ready;
-
-  /// When given, ready once Gemma's file is "downloaded" there.
-  final FakeDeviceSetup? setup;
-  final asked = <List<ChatLine>>[];
-
-  @override
-  String get name => 'Gemma';
-  @override
-  Future<bool> available() async => setup?.here ?? ready;
-  @override
-  Future<String> answer(List<ChatLine> lines, {required String lang}) async {
-    asked.add(lines);
-    return 'From this phone.';
-  }
-}
-
-class FakeDeviceSetup implements DeviceSetup {
-  FakeDeviceSetup({this.builtIn = 'unavailable', this.builtInName = '', this.gemmaHere = true});
+/// A device with a model of its own and Gemma, as a test scripts them.
+class FakeDeviceAi implements DeviceAi {
+  FakeDeviceAi({
+    this.builtIn = 'unavailable',
+    this.builtInName = '',
+    this.gemmaHere = true,
+    this.pieces = const ['From ', 'this ', 'phone.'],
+  });
   String builtIn;
   final String builtInName;
   final bool gemmaHere;
-  bool here = false;
+  final List<String> pieces;
+  GemmaState gemma = const GemmaState(state: 'absent');
   String? tokenSent;
+  final asked = <List<DeviceLine>>[];
 
-  @override
-  GemmaModel get gemma => GemmaModel.gemma4E2B;
+  /// When set, the reply waits here after its first piece.
+  Completer<void>? hold;
+  bool fail = false;
+  final _updates = StreamController<GemmaState>.broadcast();
+
   @override
   Future<DeviceAiStatus> status() async =>
       DeviceAiStatus(builtIn: builtIn, builtInName: builtInName, gemma: gemmaHere);
   @override
-  Future<bool> gemmaReady() async => here;
-  @override
   Future<void> prepareBuiltIn() async => builtIn = 'available';
   @override
-  Stream<double> downloadGemma({String? token}) async* {
+  Future<GemmaState> gemmaState() async => gemma;
+  @override
+  Stream<GemmaState> get gemmaUpdates => _updates.stream;
+  @override
+  Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) async {
     tokenSent = token;
-    yield 0.5;
-    here = true;
-    yield 1;
+    _updates.add(gemma = const GemmaState(state: 'downloading', done: 1, total: 2));
+    _updates.add(gemma = const GemmaState(state: 'ready', done: 2, total: 2));
+    return gemma;
   }
 
   @override
-  Future<void> removeGemma() async => here = false;
+  Future<GemmaState> removeGemma() async => gemma = const GemmaState(state: 'absent');
+  @override
+  int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
+  @override
+  bool get wifiChoice => true;
+  @override
+  Future<bool> ready() async => builtIn == 'available' || (gemmaHere && gemma.ready);
+  @override
+  Stream<String> reply(
+    List<DeviceLine> lines, {
+    required String lang,
+    double temperature = 0.7,
+  }) async* {
+    asked.add(lines);
+    if (fail) throw StateError('device_unavailable');
+    for (final (i, p) in pieces.indexed) {
+      yield p;
+      if (i == 0 && hold != null) await hold!.future;
+    }
+  }
 }
 
 Future<void> pumpTally(
   WidgetTester tester, {
   required FakeCore core,
-  List<TallyDeviceEngine> engines = const [],
-  DeviceSetup setup = const NoDeviceSetup(),
+  DeviceAi device = const NoDeviceAi(),
   Size size = phone,
   String language = 'en',
   ThemeMode theme = ThemeMode.light,
@@ -77,7 +91,7 @@ Future<void> pumpTally(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final book = Book(core, deviceEngines: engines, deviceSetup: setup);
+  final book = Book(core, deviceAi: device);
   await book.load();
   final prefs = Prefs(themeMode: theme, language: language, write: (_, _) async {});
   await tester.pumpWidget(InvestApp(boot: Future.value(book), prefs: prefs));
@@ -85,15 +99,29 @@ Future<void> pumpTally(
   await openTab(tester, S.tallyTab, french: language == 'fr');
 }
 
-/// Types into a field that may sit below the fold.
+/// Types into a field that may sit below the fold (opening Advanced first).
 Future<void> type(WidgetTester tester, String key, String text) async {
   final f = find.byKey(ValueKey(key));
+  if (f.evaluate().isEmpty) {
+    final advanced = find.byKey(
+      ValueKey(key.startsWith('device-') ? 'device-gemma-advanced' : 'own-advanced'),
+    );
+    await tester.scrollUntilVisible(advanced, 120, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(advanced);
+    await tester.pumpAndSettle();
+    await tester.tap(advanced);
+    await tester.pumpAndSettle();
+  }
   await tester.scrollUntilVisible(f, 120, scrollable: find.byType(Scrollable).last);
   await tester.enterText(f, text);
   await tester.pumpAndSettle();
 }
 
 Future<void> tap(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    // Below the fold of a list that builds lazily.
+    await tester.scrollUntilVisible(f, 120, scrollable: find.byType(Scrollable).last);
+  }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);
@@ -105,13 +133,14 @@ void main() {
     final core = FakeCore();
     await pumpTally(tester, core: core);
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
-    expect(find.byType(TallyModelScreen), findsOneWidget);
+    expect(find.byType(WhereItThinks), findsOneWidget);
+    expect(find.text(S.brainTitle.en), findsOneWidget);
     // No model on this device in this build: offered, not chosen.
     expect(find.text(S.brainDeviceNone.en), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('brain-own')));
 
     await type(tester, 'own-url', 'https://openrouter.ai/api/v1');
     await type(tester, 'own-key', 'sk-or-test');
-    await tester.pumpAndSettle();
     expect(find.text(S.ownCloudNote.en), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('own-find')));
     await tap(tester, find.byKey(const ValueKey('found-llama3.2')));
@@ -124,13 +153,37 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const ValueKey('tally-new')));
+    core.ownHold = Completer<void>();
     await tester.enterText(find.byKey(const ValueKey('chat-input')), 'Is VTI too big?');
-    await tap(tester, find.byKey(const ValueKey('chat-send')));
+    await tester.tap(find.byKey(const ValueKey('chat-send')));
+    await tester.pump();
+    await tester.pump();
+    // Her first words show while the rest is still being written.
+    expect(find.text('From '), findsOneWidget);
+    core.ownHold!.complete();
+    await tester.pumpAndSettle();
     expect(core.tallyCalls.last, ('own', 'Is VTI too big?'));
     expect(find.text('From your model.'), findsOneWidget);
     expect(find.text(S.onDevice.en), findsOneWidget);
     // Reactions and undo are the server's: none here.
     expect(find.byKey(const ValueKey('react-l1')), findsNothing);
+  });
+
+  testWidgets('"Find it for me" tries the usual local addresses (French, laptop)', (tester) async {
+    final core = FakeCore();
+    await pumpTally(tester, core: core, language: 'fr', size: laptop);
+    await tap(tester, find.byKey(const ValueKey('tally-brain')));
+    await tap(tester, find.byKey(const ValueKey('brain-own')));
+    await tap(tester, find.byKey(const ValueKey('own-find')));
+    final found = find.text('gemma4 trouvé à http://localhost:11434.');
+    await tester.scrollUntilVisible(found, 120, scrollable: find.byType(Scrollable).last);
+    expect(found, findsOneWidget);
+    expect(find.text(S.ownLocalNote.fr), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('own-save')));
+    expect(
+      (core.brain, core.own!.url, core.own!.model),
+      ('own', 'http://localhost:11434', 'gemma4'),
+    );
   });
 
   testWidgets('back on Dutiva, a device conversation reads but does not send (French, dark)', (
@@ -148,22 +201,18 @@ void main() {
     expect(core.localThreads, isEmpty);
   });
 
-  testWidgets('a model on this device answers; a crisis turn reaches none (laptop)', (
+  testWidgets('a model on this device streams its words; a crisis turn reaches none (laptop)', (
     tester,
   ) async {
-    final engine = FakeEngine();
+    final device = FakeDeviceAi(builtIn: 'available', builtInName: 'Gemini Nano')
+      ..hold = Completer<void>();
     final core = FakeCore();
-    await pumpTally(
-      tester,
-      core: core,
-      engines: [engine],
-      setup: FakeDeviceSetup(builtIn: 'available', builtInName: 'Gemini Nano'),
-      size: laptop,
-    );
+    await pumpTally(tester, core: core, device: device, size: laptop);
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
     expect(find.text(S.brainDeviceHint.en), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('brain-device')));
     expect(core.brain, 'device');
+    expect(find.text('Gemini Nano is ready on this device.'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -171,58 +220,74 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('chat-input')), 'I want to kill myself');
     await tap(tester, find.byKey(const ValueKey('chat-send')));
     expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
-    expect(engine.asked, isEmpty);
+    expect(device.asked, isEmpty);
 
     await tester.enterText(find.byKey(const ValueKey('chat-input')), 'How big is XEQT?');
-    await tap(tester, find.byKey(const ValueKey('chat-send')));
-    expect(engine.asked.single.last.content, 'How big is XEQT?');
+    await tester.tap(find.byKey(const ValueKey('chat-send')));
+    await tester.pump();
+    await tester.pump();
+    // Her first words show while the rest is still being written.
+    expect(find.text('From '), findsOneWidget);
+    device.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(device.asked.single.last.content, 'How big is XEQT?');
     expect(find.text('From this phone.'), findsOneWidget);
     expect(core.tallyCalls, isEmpty);
+  });
+
+  testWidgets('a device model that fails gives the words back', (tester) async {
+    final device = FakeDeviceAi(builtIn: 'available')..fail = true;
+    final core = FakeCore()..brain = 'device';
+    await pumpTally(tester, core: core, device: device);
+    await tap(tester, find.byKey(const ValueKey('tally-new')));
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'How big is XEQT?');
+    await tap(tester, find.byKey(const ValueKey('chat-send')));
+    expect(core.takenBack, ['How big is XEQT?']);
+    expect(find.text(S.brainDeviceNone.en), findsWidgets);
+    expect(find.widgetWithText(TextField, 'How big is XEQT?'), findsOneWidget);
   });
 
   testWidgets('Gemma downloads on this device, then Tally thinks there (French, dark)', (
     tester,
   ) async {
-    final setup = FakeDeviceSetup();
-    final engine = FakeEngine(setup: setup);
+    final device = FakeDeviceAi();
     final core = FakeCore();
-    await pumpTally(
-      tester,
-      core: core,
-      engines: [engine],
-      setup: setup,
-      language: 'fr',
-      theme: ThemeMode.dark,
-    );
+    await pumpTally(tester, core: core, device: device, language: 'fr', theme: ThemeMode.dark);
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
     await tap(tester, find.byKey(const ValueKey('brain-device')));
     expect(core.brain, 'dutiva');
     final get = find.byKey(const ValueKey('device-gemma-get'));
     await tester.scrollUntilVisible(get, 120, scrollable: find.byType(Scrollable).last);
+    // The size first, in the holder's language.
     expect(find.text('Télécharger Gemma 4 E2B (2,6 Go)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('device-gemma-wifi')), findsOneWidget);
     await type(tester, 'device-gemma-token', 'hf_test');
     await tap(tester, get);
-    expect(setup.tokenSent, 'hf_test');
+    expect(device.tokenSent, 'hf_test');
     expect(core.brain, 'device');
     expect(find.text('Gemma 4 E2B est sur cet appareil.', skipOffstage: false), findsOneWidget);
 
     await tap(tester, find.byKey(const ValueKey('device-gemma-remove')));
-    expect(setup.here, isFalse);
+    // Asked first, in the platform's own dialog.
+    await tap(tester, find.text('Retirer Gemma 4 E2B').last);
+    expect(device.gemma.ready, isFalse);
     expect(core.brain, 'dutiva');
   });
 
   testWidgets('a phone with Gemini Nano to fetch gets it on a tap', (tester) async {
-    final setup = FakeDeviceSetup(
+    final device = FakeDeviceAi(
       builtIn: 'downloadable',
       builtInName: 'Gemini Nano',
       gemmaHere: false,
     );
     final core = FakeCore();
-    await pumpTally(tester, core: core, engines: [FakeEngine(ready: true)], setup: setup);
+    await pumpTally(tester, core: core, device: device);
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
     await tap(tester, find.byKey(const ValueKey('brain-device')));
+    expect(core.brain, 'dutiva');
+    await tap(tester, find.byKey(const ValueKey('device-builtin-get')));
+    expect(device.builtIn, 'available');
     expect(core.brain, 'device');
-    expect(setup.builtIn, 'downloadable');
   });
 
   testWidgets('a local reply\'s proposals apply only when kept (laptop, dark)', (tester) async {
@@ -248,7 +313,7 @@ void main() {
     await pumpTally(
       tester,
       core: core,
-      engines: [FakeEngine()],
+      device: FakeDeviceAi(builtIn: 'available'),
       size: laptop,
       theme: ThemeMode.dark,
     );
@@ -269,6 +334,7 @@ void main() {
     final core = FakeCore();
     await pumpTally(tester, core: core, language: 'fr');
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
+    await tap(tester, find.byKey(const ValueKey('brain-own')));
     await type(tester, 'own-url', 'http://api.example.com/v1');
     await type(tester, 'own-model', 'gpt');
     await tap(tester, find.byKey(const ValueKey('own-save')));
@@ -277,10 +343,8 @@ void main() {
     expect(find.text(S.ownLocalNote.fr), findsOneWidget);
   });
 
-  test('only a public https address reads as a cloud provider', () {
-    expect(looksCloud('https://openrouter.ai/api/v1'), isTrue);
-    expect(looksCloud('http://localhost:11434'), isFalse);
-    expect(looksCloud('https://192.168.1.4:8443'), isFalse);
+  test('Tally\'s words fill every place on the shared screen', () {
+    expect(tallyThinksWords.title, S.brainTitle);
     expect(InvestTally.newChat.en, isNotEmpty);
   });
 }

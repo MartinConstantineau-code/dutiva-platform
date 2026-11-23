@@ -967,25 +967,6 @@ pub struct OwnSpeechPart {
     pub wav: Vec<u8>,
 }
 
-/// The member's own model, as kept: its server, the model's name, and
-/// whether an access token is kept (never the token itself).
-#[derive(Debug, Clone, uniffi::Record)]
-pub struct LocalModel {
-    pub url: String,
-    pub model: String,
-    pub has_token: bool,
-}
-
-impl From<dutiva_core::LocalModel> for LocalModel {
-    fn from(m: dutiva_core::LocalModel) -> Self {
-        Self {
-            url: m.url,
-            model: m.model,
-            has_token: m.has_token,
-        }
-    }
-}
-
 /// One of the member's conversations with Mira, for the list.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct MiraThreadSummary {
@@ -2031,14 +2012,25 @@ pub struct TallyThread {
     pub on_device: bool,
 }
 
-/// The holder's own model for Tally (ADR-0015): never the key itself.
+/// The person's own model (ADR-0018): never the key itself.
 #[derive(Debug, Clone, uniffi::Record)]
-pub struct TallyOwnModel {
+pub struct OwnModel {
     pub url: String,
     pub model: String,
     pub has_key: bool,
-    /// A cloud provider: what the holder types goes to it.
+    /// A cloud provider: what the person types goes to it.
     pub cloud: bool,
+}
+
+impl From<dutiva_core::OwnModel> for OwnModel {
+    fn from(m: dutiva_core::OwnModel) -> Self {
+        Self {
+            url: m.url,
+            model: m.model,
+            has_key: m.has_key,
+            cloud: m.cloud,
+        }
+    }
 }
 
 /// One line of a turn for a model on this device.
@@ -2049,7 +2041,7 @@ pub struct ChatLine {
     pub content: String,
 }
 
-/// Something a local Tally proposed with a reply (ADR-0015).
+/// Something a local model proposed with a reply (ADR-0018).
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct LocalProposal {
     pub message_id: String,
@@ -2062,14 +2054,106 @@ pub struct LocalProposal {
     pub state: String,
 }
 
-/// A turn built for a model on this device (ADR-0015).
+impl From<dutiva_core::LocalProposal> for LocalProposal {
+    fn from(p: dutiva_core::LocalProposal) -> Self {
+        Self {
+            message_id: p.message_id,
+            index: p.index,
+            kind: p.kind,
+            value: p.value,
+            state: p.state,
+        }
+    }
+}
+
+/// A turn built for a model on this device (ADR-0018).
 #[derive(Debug, Clone, uniffi::Record)]
-pub struct TallyLocalTurn {
+pub struct AssistantTurn {
     /// `turn` (run the model on `lines`) or `crisis` (no model runs).
     pub kind: String,
     /// A crisis turn about someone else: 911 first.
     pub others: bool,
+    /// Where the person's words were filed; none for a crisis turn that
+    /// keeps nothing.
+    pub thread_id: Option<String>,
+    pub message_id: Option<String>,
+    /// A crisis turn's fixed reply, as filed.
+    pub reply_id: Option<String>,
     pub lines: Vec<ChatLine>,
+    pub safety_reply: Option<String>,
+}
+
+impl From<dutiva_core::AssistantTurn> for AssistantTurn {
+    fn from(t: dutiva_core::AssistantTurn) -> Self {
+        Self {
+            kind: t.kind,
+            others: t.others,
+            thread_id: t.thread_id,
+            message_id: t.message_id,
+            reply_id: t.reply_id,
+            lines: t
+                .lines
+                .into_iter()
+                .map(|l| ChatLine {
+                    role: l.role,
+                    content: l.content,
+                })
+                .collect(),
+            safety_reply: t.safety_reply,
+        }
+    }
+}
+
+/// What a streamed turn with the person's own model reports, in order:
+/// `turn` (with `turn`; a crisis turn ends there), `piece` (more of the
+/// reply, in `text`), `done` (with `reply`, as filed).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct AssistantEvent {
+    pub kind: String,
+    pub text: String,
+    pub turn: Option<AssistantTurn>,
+    pub reply: Option<AssistantReply>,
+}
+
+fn assistant_event(e: dutiva_core::AssistantEvent) -> AssistantEvent {
+    let (kind, text, turn, reply) = match e {
+        dutiva_core::AssistantEvent::Turn(t) => ("turn", String::new(), Some(t.into()), None),
+        dutiva_core::AssistantEvent::Piece(p) => ("piece", p, None, None),
+        dutiva_core::AssistantEvent::Done(r) => ("done", String::new(), None, Some(r.into())),
+    };
+    AssistantEvent {
+        kind: kind.to_owned(),
+        text,
+        turn,
+        reply,
+    }
+}
+
+/// Receives a streamed own-model turn's events.
+#[uniffi::export(with_foreign)]
+pub trait AssistantListener: Send + Sync {
+    /// One event; false stops the stream (what arrived is filed).
+    fn on_event(&self, event: AssistantEvent) -> bool;
+}
+
+/// A local model's reply, as filed.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct AssistantReply {
+    pub thread_id: String,
+    pub message_id: String,
+    pub text: String,
+    pub proposals: Vec<LocalProposal>,
+}
+
+impl From<dutiva_core::AssistantReply> for AssistantReply {
+    fn from(r: dutiva_core::AssistantReply) -> Self {
+        Self {
+            thread_id: r.thread_id,
+            message_id: r.message_id,
+            text: r.text,
+            proposals: r.proposals.into_iter().map(LocalProposal::from).collect(),
+        }
+    }
 }
 
 /// One message in a conversation, in the holder's language (Invest).
@@ -3742,151 +3826,197 @@ impl DutivaCore {
         })
     }
 
-    /// Where Tally thinks on this device: `dutiva`, `device` or `own`.
+    // ── Where the assistant thinks (ADR-0018) ─────────────────────────
+
+    /// Where the assistant thinks on this device: `dutiva`, `device` or
+    /// `own`.
     ///
     /// # Errors
-    /// Another product; a vault read.
-    pub fn tally_brain(&self) -> Result<String> {
-        Ok(self.0.tally_brain()?)
+    /// A product without an assistant; a vault read.
+    pub fn assistant_brain(&self) -> Result<String> {
+        Ok(self.0.assistant_brain()?)
     }
 
-    /// Chooses where Tally thinks.
+    /// Chooses where the assistant thinks.
     ///
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-    pub fn set_tally_brain(&self, brain: String) -> Result<()> {
-        Ok(self.0.set_tally_brain(&brain)?)
+    pub fn set_assistant_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_assistant_brain(&brain)?)
     }
 
-    /// The holder's own model, if one is kept.
+    /// The person's own model, if one is kept.
     ///
     /// # Errors
-    /// Another product; a vault read.
-    pub fn tally_own_model(&self) -> Result<Option<TallyOwnModel>> {
-        Ok(self.0.tally_own_model()?.map(|m| TallyOwnModel {
-            url: m.url,
-            model: m.model,
-            has_key: m.has_key,
-            cloud: m.cloud,
-        }))
+    /// A product without an assistant; a vault read.
+    pub fn own_model(&self) -> Result<Option<OwnModel>> {
+        Ok(self.0.own_model()?.map(OwnModel::from))
     }
 
-    /// Keeps the holder's own model and key (`Some("")` forgets the key,
-    /// `None` keeps the one kept for the same address).
+    /// Keeps the person's own model and key or token (`Some("")` forgets
+    /// it, `None` keeps the one kept for the same address).
     ///
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
     /// empty model name; a vault write.
-    pub fn set_tally_own_model(
-        &self,
-        url: String,
-        model: String,
-        key: Option<String>,
-    ) -> Result<()> {
-        Ok(self.0.set_tally_own_model(&url, &model, key)?)
+    pub fn set_own_model(&self, url: String, model: String, key: Option<String>) -> Result<()> {
+        Ok(self.0.set_own_model(&url, &model, key)?)
     }
 
-    /// Forgets the holder's own model and its key.
+    /// Forgets the person's own model and its key; the conversations kept
+    /// here go too when `forget_talks`.
     ///
     /// # Errors
     /// A vault write.
-    pub fn clear_tally_own_model(&self) -> Result<()> {
-        Ok(self.0.clear_tally_own_model()?)
+    pub fn clear_own_model(&self, forget_talks: bool) -> Result<()> {
+        Ok(self.0.clear_own_model(forget_talks)?)
     }
 
     /// The models an address serves.
     ///
     /// # Errors
     /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-    pub fn tally_own_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
-        Ok(self.0.tally_own_probe(&url, key)?)
+    pub fn own_model_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
+        Ok(self.0.own_model_probe(&url, key)?)
     }
 
-    /// Builds a turn for a model on this device; a crisis turn has no
-    /// lines and reaches no model.
+    /// Builds a turn for a model on this device, after the crisis check;
+    /// the person's words are filed (a crisis turn files the fixed reply,
+    /// or nothing).
     ///
     /// # Errors
     /// `Rejected` (`empty_message`, `message_too_long`,
-    /// `thread_not_found`); another product or language.
-    pub fn tally_local_turn(
+    /// `thread_not_found`, `dutiva_brain`); another product or language.
+    pub fn assistant_turn(
         &self,
         thread_id: Option<String>,
         text: String,
         lang: String,
-    ) -> Result<TallyLocalTurn> {
-        let turn = self
+    ) -> Result<AssistantTurn> {
+        Ok(self
             .0
-            .tally_local_turn(thread_id.as_deref(), &text, &lang)?;
-        Ok(TallyLocalTurn {
-            kind: turn.kind,
-            others: turn.others,
-            lines: turn
-                .lines
-                .into_iter()
-                .map(|l| ChatLine {
-                    role: l.role,
-                    content: l.content,
-                })
-                .collect(),
-        })
+            .assistant_turn(thread_id.as_deref(), &text, &lang)?
+            .into())
     }
 
-    /// Files a device model's reply, kept on this device only.
+    /// Files a device model's whole reply, kept on this device only.
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
     /// write.
-    pub fn tally_local_answer(
+    pub fn assistant_answer(
+        &self,
+        thread_id: String,
+        message_id: String,
+        reply: String,
+    ) -> Result<AssistantReply> {
+        Ok(self
+            .0
+            .assistant_answer(&thread_id, &message_id, &reply)?
+            .into())
+    }
+
+    /// A turn with the person's own model, streamed: `turn`, the reply's
+    /// pieces as the model writes them, then `done` with the reply as
+    /// filed. A crisis turn ends after `turn` and reaches no model.
+    ///
+    /// # Errors
+    /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+    /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+    pub fn assistant_own_send(
         &self,
         thread_id: Option<String>,
         text: String,
-        reply: String,
-    ) -> Result<TallySent> {
-        let s = self
+        lang: String,
+        listener: Arc<dyn AssistantListener>,
+    ) -> Result<bool> {
+        Ok(self
             .0
-            .tally_local_answer(thread_id.as_deref(), &text, &reply)?;
-        Ok(TallySent {
-            kind: s.kind,
-            thread_id: s.thread_id,
-            others: s.others,
-        })
+            .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
+                listener.on_event(assistant_event(e))
+            })?)
     }
 
-    /// What a local Tally proposed in one conversation, oldest first.
+    /// Takes back the person's words (the model could not answer); returns
+    /// them.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for words not in that thread; a vault write.
+    pub fn assistant_take_back(&self, thread_id: String, message_id: String) -> Result<String> {
+        Ok(self.0.assistant_take_back(&thread_id, &message_id)?)
+    }
+
+    /// What a local model proposed in one conversation, oldest first.
     ///
     /// # Errors
     /// A vault read.
-    pub fn tally_local_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>> {
+    pub fn assistant_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>> {
         Ok(self
             .0
-            .tally_local_proposals(&thread_id)?
+            .assistant_proposals(&thread_id)?
             .into_iter()
-            .map(|p| LocalProposal {
-                message_id: p.message_id,
-                index: p.index,
-                kind: p.kind,
-                value: p.value,
-                state: p.state,
-            })
+            .map(LocalProposal::from)
             .collect())
     }
 
-    /// The holder's say on one proposal: keeping a fact writes the memory;
+    /// The person's say on one proposal: keeping a fact writes the memory;
     /// keeping a symbol only marks it (the app watches it).
     ///
     /// # Errors
     /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
     /// refusals.
-    pub fn settle_tally_proposal(&self, message_id: String, index: u32, keep: bool) -> Result<()> {
-        Ok(self.0.settle_tally_proposal(&message_id, index, keep)?)
+    pub fn settle_assistant_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        keep: bool,
+    ) -> Result<()> {
+        Ok(self.0.settle_assistant_proposal(&message_id, index, keep)?)
     }
 
     /// Forgets one conversation kept on this device.
     ///
     /// # Errors
     /// `Rejected` (`thread_not_found`); a vault write.
-    pub fn forget_tally_thread(&self, thread_id: String) -> Result<()> {
-        Ok(self.0.forget_tally_thread(&thread_id)?)
+    pub fn forget_assistant_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_assistant_thread(&thread_id)?)
+    }
+
+    /// A one-off ask for a model on this device (`greeting`, `letter` on
+    /// `today`): its lines, or none when there is nothing to ask.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for an unknown ask, language or day.
+    pub fn assistant_ask(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+    ) -> Result<Vec<ChatLine>> {
+        Ok(self
+            .0
+            .assistant_ask(&kind, &lang, &today)?
+            .into_iter()
+            .map(|l| ChatLine {
+                role: l.role,
+                content: l.content,
+            })
+            .collect())
+    }
+
+    /// Files a device model's answer to a one-off ask: the greeting's line,
+    /// or the letter, kept.
+    ///
+    /// # Errors
+    /// As `assistant_ask`; a vault write.
+    pub fn assistant_asked(
+        &self,
+        kind: String,
+        lang: String,
+        today: String,
+        reply: String,
+    ) -> Result<Option<String>> {
+        Ok(self.0.assistant_asked(&kind, &lang, &today, &reply)?)
     }
 
     /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
@@ -5196,39 +5326,6 @@ impl DutivaCore {
         Ok(self.0.rename_mira_thread(&thread_id, &title)?)
     }
 
-    // ── Mira's mind and where the words are kept (ADR-0012) ──────────
-
-    /// Which mind answers Mira's turns: `dutiva` (the product's server) or
-    /// `local` (the member's own model).
-    pub fn mira_brain(&self) -> Result<String> {
-        Ok(self.0.mira_brain()?)
-    }
-
-    /// Chooses Mira's mind; `local` needs a model kept. `Rejected`
-    /// (`unknown_brain`, `no_local_model`).
-    pub fn set_mira_brain(&self, brain: String) -> Result<()> {
-        Ok(self.0.set_mira_brain(&brain)?)
-    }
-
-    /// The member's own model, if one is kept.
-    pub fn local_model(&self) -> Result<Option<LocalModel>> {
-        Ok(self.0.local_model()?.map(LocalModel::from))
-    }
-
-    /// Keeps the member's own model: a private address, the model's name,
-    /// and an access token (`None` keeps the kept one, empty forgets it).
-    /// `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-    /// bad name.
-    pub fn set_local_model(&self, url: String, model: String, token: Option<String>) -> Result<()> {
-        Ok(self.0.set_local_model(&url, &model, token)?)
-    }
-
-    /// Forgets the member's own model (Mira goes back to the product's
-    /// mind); the talks kept with it go too when `forget_talks`.
-    pub fn clear_local_model(&self, forget_talks: bool) -> Result<()> {
-        Ok(self.0.clear_local_model(forget_talks)?)
-    }
-
     // ── the member's own voice (ADR-0014) ─────────────────────────────
 
     /// The member's own speech provider, if one is kept.
@@ -5298,12 +5395,7 @@ impl DutivaCore {
             .collect())
     }
 
-    /// The models a server of the member's own offers. `Rejected`
-    /// (`not_private`, `bad_address`, `needs_token`); `Offline` when
-    /// nothing answers there.
-    pub fn local_model_probe(&self, url: String, token: Option<String>) -> Result<Vec<String>> {
-        Ok(self.0.local_model_probe(&url, token)?)
-    }
+    // ── where the words are kept (ADR-0012) ──────────────────────────
 
     /// Where the member's own records are kept: `synced` or `device`.
     pub fn storage_mode(&self) -> Result<String> {
@@ -6448,22 +6540,30 @@ pub struct CrisisSignal {
     pub others: bool,
 }
 
-/// Where a member's own model usually listens (Ollama, LM Studio, and the
+/// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
 #[uniffi::export]
 #[must_use]
-pub fn local_model_suggestions() -> Vec<String> {
-    dutiva_core::local::LOCAL_MODEL_SUGGESTIONS
+pub fn own_model_suggestions() -> Vec<String> {
+    dutiva_core::assistant::OWN_MODEL_SUGGESTIONS
         .iter()
         .map(|s| (*s).to_owned())
         .collect()
 }
 
-/// A model server's address as the core would keep it, or why not
-/// (`not_private`, `bad_address`): the app checks as the member types.
+/// A model's address as the core would keep it, or why not
+/// (`not_private`, `bad_address`): the app checks as the person types.
 #[uniffi::export]
-pub fn local_model_address(url: String) -> Result<String> {
-    Ok(dutiva_core::local::private_endpoint(&url)?)
+pub fn own_model_address(url: String) -> Result<String> {
+    Ok(dutiva_core::assistant::chat_base(&url)?.0)
+}
+
+/// Whether an address is a cloud provider's (a public `https` one): what
+/// the person types goes to it. False for one the core would refuse.
+#[uniffi::export]
+#[must_use]
+pub fn own_model_is_cloud(url: String) -> bool {
+    dutiva_core::assistant::chat_base(&url).is_ok_and(|(_, cloud)| cloud)
 }
 
 /// The member's words before they go: a crisis signal never waits on the

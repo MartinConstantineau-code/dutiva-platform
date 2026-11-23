@@ -25,8 +25,7 @@ memories and sync.
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_builder.dart` | Writing the Charter: the ten articles (a list on phones, beside the article on wide windows), each article's fields bound to the core's draft by path, the figures under them, what each part becomes, what is left (`lintLine`), and Tally's interview on an article. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
-| `lib/tally_model_screen.dart` | Where Tally thinks: Dutiva, this device, or the holder's own model and key (ADR-0015). |
-| `lib/device_model.dart` | The engines a device model runs on (`TallyDeviceEngine`); none in this build yet. |
+| `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
@@ -430,30 +429,35 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
-- **Where Tally thinks** (ADR-0015; `tally_model_screen.dart`, from the
-  tab's first card): **Dutiva**, **This device** (offered only where an
-  engine can answer; `device_model.dart` lists the engines, none in
-  this build yet) or **Your own model**: an address, their key (kept on
-  the device, never shown again) and the model, with **Find models**.
-  The screen says when the address is a cloud provider (what they type
-  goes to it, under its terms) or their own computer (Ollama must allow
-  the site). With a device or own model, conversations stay on this
-  device, marked **On this device** in the list; they have no reactions
-  or undo, can be deleted, and read without sending while Tally is back
-  on Dutiva's server. A device turn: the core builds it, the engine
-  answers, the core files it; a crisis turn reaches no engine.
-- **This device** (`dutiva_device_ai`, `device_model.dart`): the
-  platform's own model first (Gemini Nano through ML Kit on Android,
-  Apple Intelligence on iOS 26, Chrome's built-in model in a desktop
-  Chrome), then Gemma 4 E2B: **Download** (its size shown; Wi-Fi
-  suggested; an optional Hugging Face token, sent only to Hugging Face
-  and never kept; a broken download resumes), **Remove**. In the browser
-  Gemma runs in the worker Wellness's Mira uses
+- **Where Tally thinks** (ADR-0015, ADR-0018; `tally_thinks.dart`, from
+  the tab's first card): the shared screen (`dutiva_device_ai`'s
+  `WhereItThinks`) in Invest's words, the same one Wellness's Mira has.
+  **Dutiva**, **This device** (offered where the device has a model) or
+  **Your own model**: **Find it for me** tries the usual local addresses
+  and names what it found; under **Advanced**, the address, their key
+  (kept on the device, never shown again) and the model. The screen says
+  when the address is a cloud provider (what they type goes to it, under
+  its terms) or their own computer (Ollama must allow the site). With a
+  device or own model, conversations stay on this device, marked **On
+  this device** in the list; they have no reactions or undo, can be
+  deleted, and read without sending while Tally is back on Dutiva's
+  server.
+- **This device** (`dutiva_device_ai`): the platform's own model first
+  (Gemini Nano through ML Kit on Android, Apple Intelligence on iOS 26,
+  Chrome's built-in model in a desktop Chrome), then Gemma 4 E2B on
+  Android and in the browser (none on iOS): **Download** (its size shown
+  first; Wi-Fi only on a phone; an optional Hugging Face token under
+  Advanced, sent only to Hugging Face and never kept; checked by SHA-256
+  before use), its progress, **Stop**, **Remove** (asked first). In the
+  browser Gemma runs in the shared worker
   (`packages/dutiva_device_ai/web/gemma_worker.js`, installed with
-  LiteRT-LM for the web by `tool/fetch_web_gemma.sh invest`): the pinned
-  web build (2.0 GB), checked by SHA-256, kept in the site's private
-  storage, on WebGPU. Downloading
-  it, or getting the platform's model, puts Tally on this device.
+  LiteRT-LM for the web by `tool/fetch_web_gemma.sh invest`), on WebGPU.
+  Downloading it, or getting the platform's model, puts Tally on this
+  device. A device turn: the core builds it (`assistant_turn`, after the
+  crisis check), the engine streams her words into the conversation as
+  they come, the core files the whole reply (`assistant_answer`); a
+  model that can't answer gives the words back; a crisis turn reaches no
+  engine.
 - **Her proposals** under a local reply: **Keep** a fact (it becomes a
   memory), **Add to watchlist** (the watchlist form opens with the
   symbol; it is marked once saved), **Not now**.

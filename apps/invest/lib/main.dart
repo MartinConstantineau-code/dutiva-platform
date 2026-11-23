@@ -6,7 +6,7 @@ import 'background_sync.dart';
 import 'dart:math';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
-import 'package:dutiva_device_ai/dutiva_device_ai.dart' show setGemmaMirror;
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, setGemmaMirror;
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/wheel_glide.dart';
@@ -22,7 +22,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'book.dart';
 import 'core_port.dart';
-import 'device_model.dart';
 import 'failures.dart';
 import 'home_shell.dart';
 import 'incoming_links.dart';
@@ -109,8 +108,7 @@ Future<Book> _boot(String? link) async {
       RustCore(
         await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null),
       ),
-      deviceEngines: deviceEngines,
-      deviceSetup: const PlatformDeviceSetup(),
+      deviceAi: const PlatformDeviceAi(),
     );
     // An emailed sign-in link opens this build with the session in the
     // address; the core turns it into a session, then it leaves the
@@ -146,11 +144,7 @@ Future<Book> _boot(String? link) async {
     supabaseUrl: _supabaseUrl,
     anonKey: _anonKey,
   );
-  final book = Book(
-    RustCore(core),
-    deviceEngines: deviceEngines,
-    deviceSetup: const PlatformDeviceSetup(),
-  );
+  final book = Book(RustCore(core), deviceAi: const PlatformDeviceAi());
   await book.load();
   return book;
 }

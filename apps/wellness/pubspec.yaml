@@ -17,6 +17,10 @@ dependencies:
     path: ../../packages/dutiva_carry
   dutiva_design:
     path: ../../packages/dutiva_design
+  # A model on this device and the shared Where-Mira-thinks screen
+  # (ADR-0018): replaces dutiva_mind.
+  dutiva_device_ai:
+    path: ../../packages/dutiva_device_ai
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
   # Mira's figure: drawn and animated in code (C1 of docs/plans/mira-avatar.md).
@@ -26,8 +30,6 @@ dependencies:
     path: ../../packages/dutiva_web
   dutiva_voice:
     path: ../../packages/dutiva_voice
-  dutiva_mind:
-    path: ../../packages/dutiva_mind
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0

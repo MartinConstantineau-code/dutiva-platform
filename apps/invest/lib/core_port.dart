@@ -86,19 +86,28 @@ abstract interface class CorePort {
   Future<void> acceptSuggestion(String id);
   Future<void> dismissSuggestion(String id);
 
-  // Where Tally thinks (ADR-0015): Dutiva's server, this device, or the
-  // holder's own model; those conversations stay on this device.
-  Future<String> tallyBrain();
-  Future<void> setTallyBrain(String brain);
-  Future<TallyOwnModel?> tallyOwnModel();
-  Future<void> setTallyOwnModel(String url, String model, String? key);
-  Future<void> clearTallyOwnModel();
-  Future<List<String>> tallyOwnProbe(String url, String? key);
-  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang);
-  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply);
-  Future<void> forgetTallyThread(String threadId);
-  Future<List<LocalProposal>> tallyLocalProposals(String threadId);
-  Future<void> settleTallyProposal(String messageId, int index, bool keep);
+  // Where Tally thinks (ADR-0015, ADR-0018): Dutiva's server, this
+  // device, or the holder's own model; those conversations stay on this
+  // device. A device turn: the core builds it (after the crisis check),
+  // the app's engine streams the reply, the core files it whole.
+  Future<String> assistantBrain();
+  Future<void> setAssistantBrain(String brain);
+  Future<OwnModel?> ownModel();
+  Future<void> setOwnModel(String url, String model, String? key);
+  Future<void> clearOwnModel();
+  Future<List<String>> ownModelProbe(String url, String? key);
+  List<String> ownModelSuggestions();
+  bool ownModelIsCloud(String url);
+  Future<AssistantTurn> assistantTurn(String? threadId, String text, String lang);
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply);
+
+  /// A turn with the holder's own model, streamed: `turn`, the reply's
+  /// pieces, then `done` with the reply as filed.
+  Stream<AssistantEvent> assistantOwnSend(String? threadId, String text, String lang);
+  Future<String> assistantTakeBack(String threadId, String messageId);
+  Future<void> forgetAssistantThread(String threadId);
+  Future<List<LocalProposal>> assistantProposals(String threadId);
+  Future<void> settleAssistantProposal(String messageId, int index, bool keep);
 
   // The Charter (Invest; the server reads it and keeps every change).
   Future<Charter> charter(String now);
@@ -287,33 +296,44 @@ class RustCore implements CorePort {
   Future<TallySent> tallySend(String? threadId, String text, String lang) =>
       _core.tallySend(threadId: threadId, text: text, lang: lang);
   @override
-  Future<String> tallyBrain() => _core.tallyBrain();
+  Future<String> assistantBrain() => _core.assistantBrain();
   @override
-  Future<void> setTallyBrain(String brain) => _core.setTallyBrain(brain: brain);
+  Future<void> setAssistantBrain(String brain) => _core.setAssistantBrain(brain: brain);
   @override
-  Future<TallyOwnModel?> tallyOwnModel() => _core.tallyOwnModel();
+  Future<OwnModel?> ownModel() => _core.ownModel();
   @override
-  Future<void> setTallyOwnModel(String url, String model, String? key) =>
-      _core.setTallyOwnModel(url: url, model: model, key: key);
+  Future<void> setOwnModel(String url, String model, String? key) =>
+      _core.setOwnModel(url: url, model: model, key: key);
   @override
-  Future<void> clearTallyOwnModel() => _core.clearTallyOwnModel();
+  Future<void> clearOwnModel() => _core.clearOwnModel(forgetTalks: false);
   @override
-  Future<List<String>> tallyOwnProbe(String url, String? key) =>
-      _core.tallyOwnProbe(url: url, key: key);
+  Future<List<String>> ownModelProbe(String url, String? key) =>
+      _core.ownModelProbe(url: url, key: key);
   @override
-  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang) =>
-      _core.tallyLocalTurn(threadId: threadId, text: text, lang: lang);
+  List<String> ownModelSuggestions() => _ownModelSuggestions();
   @override
-  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply) =>
-      _core.tallyLocalAnswer(threadId: threadId, text: text, reply: reply);
+  bool ownModelIsCloud(String url) => _ownModelIsCloud(url: url);
   @override
-  Future<void> forgetTallyThread(String threadId) => _core.forgetTallyThread(threadId: threadId);
+  Future<AssistantTurn> assistantTurn(String? threadId, String text, String lang) =>
+      _core.assistantTurn(threadId: threadId, text: text, lang: lang);
   @override
-  Future<List<LocalProposal>> tallyLocalProposals(String threadId) =>
-      _core.tallyLocalProposals(threadId: threadId);
+  Future<AssistantReply> assistantAnswer(String threadId, String messageId, String reply) =>
+      _core.assistantAnswer(threadId: threadId, messageId: messageId, reply: reply);
   @override
-  Future<void> settleTallyProposal(String messageId, int index, bool keep) =>
-      _core.settleTallyProposal(messageId: messageId, index: index, keep: keep);
+  Stream<AssistantEvent> assistantOwnSend(String? threadId, String text, String lang) =>
+      _core.assistantOwnSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<String> assistantTakeBack(String threadId, String messageId) =>
+      _core.assistantTakeBack(threadId: threadId, messageId: messageId);
+  @override
+  Future<void> forgetAssistantThread(String threadId) =>
+      _core.forgetAssistantThread(threadId: threadId);
+  @override
+  Future<List<LocalProposal>> assistantProposals(String threadId) =>
+      _core.assistantProposals(threadId: threadId);
+  @override
+  Future<void> settleAssistantProposal(String messageId, int index, bool keep) =>
+      _core.settleAssistantProposal(messageId: messageId, index: index, keep: keep);
   @override
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _core.tallyReact(threadId: threadId, messageId: messageId, event: event);
@@ -379,3 +399,7 @@ class RustCore implements CorePort {
 /// The core's own cleaning (a synchronous call), outside the class so the
 /// name reaches the binding's function, not the method.
 String? _carried(String raw) => carriedText(raw: raw);
+
+// The core's free functions, under names the port's own don't shadow.
+List<String> _ownModelSuggestions() => ownModelSuggestions();
+bool _ownModelIsCloud({required String url}) => ownModelIsCloud(url: url);

@@ -1,5 +1,5 @@
 name: dutiva_device_ai
-description: "A model on this device for an app's assistant (ADR-0015): the platform's own (Gemini Nano through ML Kit, Apple Foundation Models, Chrome's built-in model) or Gemma, downloaded once and run by LiteRT-LM on Android or WebGPU in the browser. Thin platform code; every rule stays in the core."
+description: "A model on this device for an app's assistant (ADR-0018): the platform's own (Gemini Nano through ML Kit, Apple Foundation Models, Chrome's built-in model) or Gemma, downloaded once and run by LiteRT-LM on Android or WebGPU in the browser, its words streamed; and the shared Where-it-thinks screen. Thin platform code; every rule stays in the core."
 version: 0.0.1
 publish_to: none
 
@@ -12,9 +12,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Where a downloaded model file lives on a phone (app-private storage;
-  # already the apps' choice).
-  path_provider: ^2.1.6
+  # The shared "Where [assistant] thinks" screen: the shared look and the
+  # products' words (both workspace packages), and the widgets and icons
+  # every app already uses (no new dependency for an app).
+  cupertino_ui: ^1.1.7
+  dutiva_design:
+    path: ../dutiva_design
+  dutiva_l10n:
+    path: ../dutiva_l10n
+  lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

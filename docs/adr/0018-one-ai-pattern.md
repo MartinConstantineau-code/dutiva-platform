@@ -1,8 +1,10 @@
 # ADR-0018: One AI pattern across the Dutiva apps
 
 **Status:** Accepted (2026-11-22) for the pattern; the founder chose
-that every app's assistant works the same way. The build order below is
-not built.
+that every app's assistant works the same way. Built 2026-11-22 as
+amended (one change: the core's `assistant.rs`, both bindings,
+`dutiva_device_ai`, both apps and the shared screen); not yet run on a
+phone or an iPhone.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant: Wellness's Mira, Invest's
@@ -179,6 +181,12 @@ Where they differ from the decision above, these stand.
    apps and the shared "Where [assistant] thinks" screen land together.
 
 ## Build order
+
+Built 2026-11-22, in one change as the amendment's point 5 asks, and by
+the amendment where it differs from the steps below (no local address:
+step 2 moved the engine, not the server; step 3 made Invest's hand-off
+stream rather than move it onto a server). See
+[Memory and AI](../wiki/Memory-and-AI.md#on-the-device).
 
 1. Rename Wellness's `local` to `own` in the core, keeping a migration
    for the stored choice.

@@ -1,12 +1,17 @@
-// What every platform's side shares: the status, the Gemma files, and how
-// a turn's lines become one prompt for a runtime that takes a string.
+// What every platform's side shares: the status, Gemma's state and file,
+// and how a turn's lines become one prompt for a runtime that takes a
+// string.
+
+/// One line of a turn, as the core built it: `system`, `user` or
+/// `assistant`.
+typedef DeviceLine = ({String role, String content});
 
 /// What this device can run now.
 class DeviceAiStatus {
   const DeviceAiStatus({required this.builtIn, required this.builtInName, required this.gemma});
 
   /// The platform's own model: `available`, `downloadable` (it can fetch
-  /// it on the member's say), `downloading`, or `unavailable`.
+  /// it on the person's say), `downloading`, or `unavailable`.
   final String builtIn;
 
   /// Its name for the screen: `Gemini Nano`, `Apple Intelligence`,
@@ -14,14 +19,56 @@ class DeviceAiStatus {
   final String builtInName;
 
   /// Whether Gemma can run here at all (LiteRT-LM on Android, WebGPU in the
-  /// browser).
+  /// browser; never on iOS).
   final bool gemma;
+
+  /// Whether this device offers a model at all.
+  bool get offers => builtIn != 'unavailable' || gemma;
 
   static const none = DeviceAiStatus(builtIn: 'unavailable', builtInName: '', gemma: false);
 }
 
+/// Where Gemma's file stands on this device.
+class GemmaState {
+  const GemmaState({required this.state, this.done = 0, this.total = 0, this.why});
+
+  /// No plugin, or a platform without Gemma.
+  static const unsupported = GemmaState(state: 'unsupported', why: 'platform');
+
+  /// `unsupported` (this device can't run it: [why] is `memory`, `abi`,
+  /// `room`, `webgpu` or `platform`), `absent`, `downloading`, `waiting`
+  /// (paused by the system: no Wi-Fi or no network), `checking`, `failed`,
+  /// `ready`.
+  final String state;
+
+  /// Bytes downloaded so far, and the whole file.
+  final int done;
+  final int total;
+
+  /// Why: the device's shortfall, or the failure's code (`needs_access`
+  /// for a gated file without the person's Hugging Face access).
+  final String? why;
+
+  bool get ready => state == 'ready';
+
+  /// A download or its check is under way.
+  bool get moving => state == 'downloading' || state == 'waiting' || state == 'checking';
+
+  static GemmaState from(Object? raw) {
+    if (raw is! Map) return unsupported;
+    final m = Map<String, Object?>.from(raw);
+    return GemmaState(
+      state: (m['state'] as String?) ?? 'unsupported',
+      done: (m['done'] as num?)?.toInt() ?? 0,
+      total: (m['total'] as num?)?.toInt() ?? 0,
+      why: m['why'] as String?,
+    );
+  }
+}
+
 /// One Gemma build, as published by Google's LiteRT community on Hugging
-/// Face (Apache-2.0, not gated).
+/// Face (Apache-2.0, not gated), pinned by revision (ADR-0016). Each
+/// platform's side checks the file by SHA-256 before it runs it.
 class GemmaModel {
   const GemmaModel({
     required this.name,
@@ -39,8 +86,7 @@ class GemmaModel {
   /// The Hugging Face repository.
   final String repo;
 
-  /// The repository's commit the files are pinned to (Wellness's phone
-  /// and both browsers download from the same one).
+  /// The repository's commit the files are pinned to.
   final String revision;
 
   /// The file a phone runs (LiteRT-LM), and its size.
@@ -48,7 +94,7 @@ class GemmaModel {
   final int deviceBytes;
 
   /// The file a browser runs (WebGPU; LiteRT-LM's web build), and its
-  /// size. The browser's worker checks it by SHA-256.
+  /// size.
   final String webFile;
   final int webBytes;
 
@@ -70,16 +116,16 @@ class GemmaModel {
   );
 }
 
-/// A turn's lines (`system` first, then the conversation, the member's
+/// A turn's lines (`system` first, then the conversation, the person's
 /// words last) as a system instruction and one prompt, for runtimes that
 /// take one string: the earlier turns are written out, labelled.
-({String system, String prompt}) flatten(List<({String role, String content})> lines) {
+({String system, String prompt}) flatten(List<DeviceLine> lines) {
   final system = lines.where((l) => l.role == 'system').map((l) => l.content).join('\n\n');
   final talk = lines.where((l) => l.role != 'system').toList();
   if (talk.length <= 1) return (system: system, prompt: talk.isEmpty ? '' : talk.last.content);
   final b = StringBuffer('Conversation so far:\n');
   for (final l in talk.take(talk.length - 1)) {
-    b.writeln('${l.role == 'user' ? 'Holder' : 'Tally'}: ${l.content}');
+    b.writeln('${l.role == 'user' ? 'User' : 'Assistant'}: ${l.content}');
   }
   b
     ..writeln()

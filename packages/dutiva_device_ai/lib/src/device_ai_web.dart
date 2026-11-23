@@ -1,8 +1,10 @@
-// The browser: the page's `dutivaDeviceAi` (the app's web/device_ai.js)
-// runs Chrome's built-in model, or Gemma on WebGPU in the worker it shares
-// with Wellness (LiteRT-LM). A page without it has no model here.
+// The browser: the page's `dutivaDeviceAi` (the app's web/device_ai.js,
+// copied from this package's web/) runs Chrome's built-in model, or Gemma
+// on WebGPU in its worker (LiteRT-LM). A page without it has no model
+// here. Each turn's words come as they are written.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:js_interop';
 
 import 'device_ai_types.dart';
@@ -13,29 +15,37 @@ external _Ai? get _ai;
 extension type _Ai(JSObject _) implements JSObject {
   external JSPromise<JSString> builtInStatus();
   external JSPromise<JSAny?> prepareBuiltIn();
-  external JSPromise<JSString> askBuiltIn(JSString system, JSString prompt, JSString lang);
+  external _Turn streamBuiltIn(JSString system, JSString prompt, JSString lang, JSFunction onPiece);
   external JSBoolean gemmaSupported();
-  external JSPromise<JSBoolean> gemmaReady(JSString url);
-  external JSPromise<JSAny?> downloadGemma(
-    JSString url,
-    JSString? token,
-    JSNumber total,
-    JSFunction onProgress,
-  );
-  external JSPromise<JSAny?> removeGemma(JSString url);
-  external JSPromise<JSString> askGemma(JSString url, JSString system, JSString prompt);
+  external JSPromise<JSAny?> gemmaState();
+  external JSPromise<JSAny?> downloadGemma(JSString url, JSString? token);
+  external JSPromise<JSAny?> removeGemma();
+  external void onGemmaUpdate(JSFunction f);
+  external _Turn streamGemma(JSString lines, JSNumber temperature, JSFunction onPiece);
+}
+
+extension type _Turn(JSObject _) implements JSObject {
+  external JSPromise<JSAny?> get done;
+  external void cancel();
 }
 
 _Ai _need() => _ai ?? (throw StateError('unavailable'));
 
 String? _mirror;
+StreamController<GemmaState>? _updates;
 
 /// An address the app names for Gemma's files instead of Hugging Face
 /// (none: Hugging Face).
 void setGemmaMirror(String? mirror) => _mirror = mirror;
 
-/// Where this page downloads [m] from.
-String _url(GemmaModel m) => m.source(m.webFile, mirror: _mirror).toString();
+/// A browser can't tell Wi-Fi from mobile data.
+const gemmaWifiChoice = false;
+
+/// Gemma's file size here.
+int gemmaBytes(GemmaModel m) => m.webBytes;
+
+String _url() =>
+    GemmaModel.gemma4E2B.source(GemmaModel.gemma4E2B.webFile, mirror: _mirror).toString();
 
 /// What this browser can run now.
 Future<DeviceAiStatus> deviceAiStatus() async {
@@ -52,49 +62,68 @@ Future<DeviceAiStatus> deviceAiStatus() async {
 /// Has Chrome fetch its model.
 Future<void> prepareBuiltIn() => _need().prepareBuiltIn().toDart;
 
-/// Chrome's model's reply.
-Future<String> askBuiltIn({
-  required String system,
-  required String prompt,
-  required String lang,
-}) async => (await _need().askBuiltIn(system.toJS, prompt.toJS, lang.toJS).toDart).toDart;
-
-/// Whether [m]'s file is in this browser's cache.
-Future<bool> gemmaReady(GemmaModel m) async {
-  final ai = _ai;
-  return ai != null && (await ai.gemmaReady(_url(m).toJS).toDart).toDart;
+/// Gemma's download and its check, as they move.
+Stream<GemmaState> get gemmaUpdates {
+  var u = _updates;
+  if (u == null) {
+    u = _updates = StreamController<GemmaState>.broadcast();
+    _ai?.onGemmaUpdate(((JSAny? s) => u!.add(GemmaState.from(s.dartify()))).toJS);
+  }
+  return u.stream;
 }
 
-/// Downloads [m]'s web file into this site's cache. Progress is 0 to 1.
-Stream<double> downloadGemma(GemmaModel m, {String? token}) {
-  final out = StreamController<double>();
-  _need()
-      .downloadGemma(
-        _url(m).toJS,
-        token?.toJS,
-        m.webBytes.toJS,
-        ((JSNumber p) => out.add(p.toDartDouble)).toJS,
-      )
-      .toDart
-      .then(
-        (_) {
-          out.add(1);
-          return out.close();
-        },
+/// Where Gemma's file stands in this browser.
+Future<GemmaState> gemmaState() async {
+  final ai = _ai;
+  if (ai == null) return GemmaState.unsupported;
+  return GemmaState.from((await ai.gemmaState().toDart).dartify());
+}
+
+/// Starts Gemma's download into this site's private storage; its progress
+/// comes on [gemmaUpdates]. [token]: the person's own Hugging Face access.
+Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) async {
+  final ai = _ai;
+  if (ai == null) return GemmaState.unsupported;
+  gemmaUpdates; // listening before the first update
+  return GemmaState.from((await ai.downloadGemma(_url().toJS, token?.toJS).toDart).dartify());
+}
+
+/// Stops a download, or removes Gemma's file from this browser.
+Future<GemmaState> removeGemma() async {
+  final ai = _ai;
+  if (ai == null) return GemmaState.unsupported;
+  return GemmaState.from((await ai.removeGemma().toDart).dartify());
+}
+
+Stream<String> _stream(_Turn Function(JSFunction onPiece) start) {
+  late final StreamController<String> out;
+  _Turn? turn;
+  out = StreamController<String>(
+    onListen: () {
+      turn = start(((JSString p) => out.add(p.toDart)).toJS);
+      turn!.done.toDart.then(
+        (_) => out.close(),
         onError: (Object e) {
           out.addError(e);
           return out.close();
         },
       );
+    },
+    onCancel: () => turn?.cancel(),
+  );
   return out.stream;
 }
 
-/// Removes [m]'s file from this browser.
-Future<void> removeGemma(GemmaModel m) async {
-  await _ai?.removeGemma(_url(m).toJS).toDart;
+/// Chrome's model's reply, as it comes.
+Stream<String> streamBuiltIn(List<DeviceLine> lines, {required String lang}) {
+  final f = flatten(lines);
+  return _stream((on) => _need().streamBuiltIn(f.system.toJS, f.prompt.toJS, lang.toJS, on));
 }
 
-/// Gemma's reply, run in this browser (LiteRT-LM applies the model's own
-/// chat format).
-Future<String> askGemma(GemmaModel m, {required String system, required String prompt}) async =>
-    (await _need().askGemma(_url(m).toJS, system.toJS, prompt.toJS).toDart).toDart;
+/// Gemma's reply, as it comes.
+Stream<String> streamGemma(List<DeviceLine> lines, {double temperature = 0.7}) {
+  final json = jsonEncode([
+    for (final l in lines) {'role': l.role, 'content': l.content},
+  ]);
+  return _stream((on) => _need().streamGemma(json.toJS, temperature.toJS, on));
+}

@@ -18,7 +18,7 @@ import 'book.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
-import 'tally_model_screen.dart';
+import 'tally_thinks.dart';
 import 'trades_screen.dart' show showWatchForm;
 
 void _say(BuildContext context, String text) =>
@@ -114,7 +114,7 @@ class TallyScreen extends StatelessWidget {
                               trailing: Icon(LucideIcons.chevronRight, color: t.text3),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => TallyModelScreen(book: book),
+                                  builder: (_) => TallyThinksScreen(book: book),
                                 ),
                               ),
                             ),
@@ -233,6 +233,10 @@ class _ChatScreenState extends State<ChatScreen> {
   List<LocalProposal> _proposals = const [];
   final _crises = <_Crisis>[];
   bool _sending = false;
+
+  /// The words being sent, and a device model's reply as it is written.
+  String? _asking;
+  String _streamed = '';
   bool? _french;
 
   Book get book => widget.book;
@@ -307,12 +311,23 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _send() async {
     final text = _text.text.trim();
     if (text.isEmpty || _sending) return;
-    setState(() => _sending = true);
+    setState(() {
+      _sending = true;
+      _asking = text;
+      _streamed = '';
+    });
     try {
       final interview = widget.interview;
       final sent = interview != null && _thread == null
           ? await book.tallyInterview(null, text, interview, french: context.isFrench)
-          : await book.tallySend(_thread, text, french: context.isFrench);
+          : await book.tallySend(
+              _thread,
+              text,
+              french: context.isFrench,
+              onWords: (soFar) {
+                if (mounted) setState(() => _streamed = soFar);
+              },
+            );
       _text.clear();
       if (sent.kind == 'crisis' && sent.threadId == null) {
         Feel.warning();
@@ -334,7 +349,13 @@ class _ChatScreenState extends State<ChatScreen> {
       // The words stay in the composer; nothing is sent again on its own.
       if (mounted) _explain(context, f);
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _asking = null;
+          _streamed = '';
+        });
+      }
     }
   }
 
@@ -428,7 +449,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         _Bubble.user(text: c.text),
                         CrisisCard(others: c.others, kept: true),
                       ],
-                      if (_sending)
+                      if (_sending && _streamed.isNotEmpty) ...[
+                        if (_asking case final asked?) _Bubble.user(text: asked),
+                        _Bubble.reply(text: _streamed),
+                      ] else if (_sending)
                         Padding(
                           padding: const EdgeInsets.all(Space.md),
                           child: Row(
@@ -558,19 +582,33 @@ class _ProposalCard extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required TallyMessage this.message, this.onReact, this.onUndo}) : text = null;
-  const _Bubble.user({required this.text}) : message = null, onReact = null, onUndo = null;
+  const _Bubble({required TallyMessage this.message, this.onReact, this.onUndo})
+    : text = null,
+      fromTally = false;
+  const _Bubble.user({required this.text})
+    : message = null,
+      onReact = null,
+      onUndo = null,
+      fromTally = false;
+
+  /// Tally's words as a model on this device writes them.
+  const _Bubble.reply({required this.text})
+    : message = null,
+      onReact = null,
+      onUndo = null,
+      fromTally = true;
 
   final TallyMessage? message;
   final String? text;
   final ValueChanged<String>? onReact;
   final VoidCallback? onUndo;
+  final bool fromTally;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final m = message;
-    final mine = m == null || m.role == 'user';
+    final mine = m == null ? !fromTally : m.role == 'user';
     final words = m?.text ?? text ?? '';
     final bubble = Container(
       constraints: const BoxConstraints(maxWidth: 560),

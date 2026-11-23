@@ -203,8 +203,8 @@ const DEVICE_TABLES: &[&str] = &[
     "guide_lines",
     "letters",
     "journey_privacy",
-    "local_mira_threads",
-    "local_mira_messages",
+    "assistant_threads",
+    "assistant_messages",
 ];
 
 /// Rows per request: the server's default ceiling, so a page this full
@@ -643,7 +643,7 @@ impl Core {
             // Conversations with a device model or the holder's own
             // (ADR-0015): kept nowhere else.
             #[cfg(feature = "tally")]
-            if let Ok(threads) = db.local_tally_export() {
+            if let Ok(threads) = db.assistant_export() {
                 device.insert("tally_conversations".to_owned(), threads);
             }
         }

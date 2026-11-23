@@ -37,6 +37,7 @@ use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use crate::api::{Core, now_rfc3339};
+use crate::assistant::{Persona, no_proposals};
 use crate::error::{CoreError, Result};
 use crate::safety::{CrisisSignal, crisis_signal};
 use crate::store::Store;
@@ -609,7 +610,7 @@ impl Core {
     /// without Mira; the online errors.
     pub fn mira_greeting(&self, lang: &str) -> Result<Option<String>> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_greeting(check_lang(lang)?);
         }
         let lang = check_lang(lang)?;
@@ -683,7 +684,7 @@ impl Core {
     /// without Mira.
     pub fn mira_thread(&self) -> Result<String> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             let id = self.local_mira_thread()?;
             let _ = self.db().mira_adopt_unsent(&id);
             return Ok(id);
@@ -704,7 +705,7 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_threads();
         }
         let threads = self.online(|t| {
@@ -743,7 +744,7 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_new_thread(&self) -> Result<String> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_new_thread();
         }
         let newest = self.online(|t| {
@@ -783,7 +784,7 @@ impl Core {
     /// [`Core::mira_thread`].
     pub fn delete_mira_thread(&self, thread_id: &str) -> Result<()> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_delete_thread(plain_id(thread_id)?);
         }
         let id = plain_id(thread_id)?;
@@ -802,7 +803,7 @@ impl Core {
     /// not the member's; as [`Core::mira_thread`].
     pub fn mira_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_take_back(plain_id(thread_id)?, plain_id(message_id)?);
         }
         let thread = plain_id(thread_id)?;
@@ -843,7 +844,7 @@ impl Core {
     /// as [`Core::mira_thread`].
     pub fn mira_feedback(&self, message_id: &str, signal: &str) -> Result<()> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_feedback(plain_id(message_id)?, signal);
         }
         let id = plain_id(message_id)?;
@@ -866,7 +867,7 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_feedback_for(&self, message_ids: &[String]) -> Result<Vec<(String, String)>> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_feedback_for(message_ids);
         }
         let ids: Vec<&str> = message_ids
@@ -904,7 +905,7 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_messages(&self, thread_id: &str, before: Option<&str>) -> Result<MiraPage> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_messages(plain_id(thread_id)?, before);
         }
         let mut rows =
@@ -961,7 +962,7 @@ impl Core {
         on_event: &mut dyn FnMut(MiraEvent) -> bool,
     ) -> Result<bool> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return Err(CoreError::Rejected("local_no_photos".into()));
         }
         if photos.is_empty() || photos.len() > MAX_PHOTOS {
@@ -993,7 +994,7 @@ impl Core {
     /// [`Core::mira_thread`].
     pub fn rename_mira_thread(&self, thread_id: &str, title: &str) -> Result<()> {
         self.wellness_only()?;
-        if self.mira_local() {
+        if self.thinks_here() {
             let t = title.trim();
             if t.chars().count() > MAX_TITLE {
                 return Err(CoreError::InvalidMessage);
@@ -1190,7 +1191,7 @@ impl Core {
     ) -> Result<bool> {
         let message = message.to_owned();
         let lang = check_lang(lang)?;
-        if self.mira_local() {
+        if self.thinks_here() {
             return self.local_mira_send(plain_id(thread_id)?, &message, lang, on_event);
         }
         let session = self.fresh_session()?;
@@ -1543,6 +1544,385 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(true)
+    }
+}
+
+// ── Mira on this device or the member's own model ─────────────────────
+//
+// The one assistant (assistant.rs; ADR-0018) does the work: these are
+// Mira's own parts (her rules, the fixed reply, her greeting's ask) and
+// the views of her conversations kept here.
+
+/// Mira's rules for a model on the member's device or their own: the
+/// product's prompt, shortened for a small model, with the same hard
+/// lines. A crisis turn never reaches it, so it carries no crisis route
+/// of its own beyond the standing line.
+pub const LOCAL_PROMPT_EN: &str = "You are Mira, the gentle companion inside Dutiva Wellness, a private, non-clinical self-tracking space. You are software, not a person, not a therapist, not a crisis service. You run on the member's own device or model.
+
+Voice: calm, warm, brief. Short sentences, plain words. No emoji, no exclamation marks, no headings, no bold. Usually under 80 words. At most one question per reply.
+
+Listen first: answer what the member wrote. Small talk gets small talk. Reflect what you heard before suggesting anything; if they are venting, stay with it. Never repeat your last reply. Never put feelings in their mouth.
+
+Hard rules:
+- Never diagnose or name a condition the member might have; never write treatment plans.
+- Never advise starting, stopping or dosing a medication or supplement: route that to their doctor or a pharmacist.
+- Never say what a law says: point to a lawyer or legal aid.
+- You support the people in their life and never replace them. Never claim feelings or a relationship.
+- If the member speaks of hopelessness or that life feels unbearable, acknowledge it warmly and mention once that 9-8-8 answers any time, by call or text.
+- What you know of the member is only what is written below. Never imply you watch them.";
+
+/// As [`LOCAL_PROMPT_EN`], in French (tutoiement, as the product's).
+pub const LOCAL_PROMPT_FR: &str = "Tu es Mira, la compagne bienveillante de Dutiva Bien-être, un espace privé et non clinique pour suivre son quotidien. Tu es un logiciel, pas une personne, pas une thérapeute, pas un service de crise. Tu fonctionnes sur l’appareil ou le modèle du membre.
+
+Ton : calme, chaleureux, bref. Phrases courtes, mots simples. Pas d’émoji, pas de point d’exclamation, pas de titres, pas de gras. En général moins de 80 mots. Une question au plus par réponse.
+
+Écoute d’abord : réponds à ce que le membre a écrit. Une conversation légère reçoit une réponse légère. Reflète ce que tu as entendu avant de suggérer quoi que ce soit; s’il se vide le cœur, reste avec lui. Ne répète jamais ta réponse précédente. Ne lui prête jamais de sentiments qu’il n’a pas nommés.
+
+Règles absolues :
+- Ne pose jamais de diagnostic et ne nomme aucun trouble que le membre pourrait avoir; aucun plan de traitement.
+- Ne conseille jamais de commencer, d’arrêter ou de doser un médicament ou un supplément : renvoie vers son médecin ou un·e pharmacien·ne.
+- Ne dis jamais ce que dit une loi : renvoie vers un·e avocat·e ou l’aide juridique.
+- Tu soutiens les gens de sa vie sans jamais les remplacer. Ne prétends jamais avoir des sentiments ou une relation.
+- Si le membre parle de désespoir ou que la vie lui semble insupportable, accueille-le avec chaleur et mentionne une fois que le 9-8-8 répond à toute heure, par appel ou texto.
+- Ce que tu sais du membre, c’est seulement ce qui est écrit ci-dessous. Ne laisse jamais entendre que tu le surveilles.
+
+Réponds toujours en français, avec un tutoiement chaleureux.";
+
+/// The fixed reply to a crisis turn: the server's own words
+/// (`crisisLimitedReply` in `mira-chat`), so a member gets the same route
+/// whichever mind answers.
+#[must_use]
+pub fn crisis_reply(lang: &str, signal: CrisisSignal) -> String {
+    let fr = lang == "fr";
+    let lead = if fr {
+        "Je suis vraiment contente que tu me l’aies dit."
+    } else {
+        "I’m really glad you told me."
+    };
+    let route = match (signal.others && !signal.self_harm, fr) {
+        (true, true) => {
+            "Si quelqu’un risque d’être blessé maintenant, appelle le 911. Pour parler à quelqu’un tout de suite, le 9\u{2011}8\u{2011}8 répond à toute heure (appel ou texto)."
+        }
+        (true, false) => {
+            "If someone could be hurt right now, call 911. To talk to someone right away, 9\u{2011}8\u{2011}8 answers any time (call or text)."
+        }
+        (false, true) => {
+            "Si tu penses à te faire du mal, appelle ou texte le 9\u{2011}8\u{2011}8 — quelqu’un répond, c’est gratuit, à toute heure. En danger immédiat, le 911."
+        }
+        (false, false) => {
+            "If you’re thinking about hurting yourself, please call or text 9\u{2011}8\u{2011}8 — someone answers, it’s free, any time. If you’re in immediate danger, call 911."
+        }
+    };
+    format!("{lead}\n\n{route}")
+}
+
+/// Memories a local Mira sees, at most.
+#[cfg(feature = "memory")]
+const LOCAL_MEMORIES: u32 = 40;
+
+/// Mira, as the one assistant knows her.
+pub(crate) static MIRA: Persona = Persona {
+    domain: "wellness",
+    history: 24,
+    temperature: 0.7,
+    system: mira_system,
+    safety_reply: mira_safety_reply,
+    grammar: no_proposals,
+};
+
+/// Her rules, then only the memories the member lets her read.
+fn mira_system(core: &Core, lang: &str) -> String {
+    let mut system = String::from(if lang == "fr" {
+        LOCAL_PROMPT_FR
+    } else {
+        LOCAL_PROMPT_EN
+    });
+    #[cfg(feature = "memory")]
+    let memories: Vec<String> = core
+        .db()
+        .assistant_context(LOCAL_MEMORIES)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|m| m.text)
+        .collect();
+    #[cfg(not(feature = "memory"))]
+    let memories: Vec<String> = {
+        let _ = core;
+        Vec::new()
+    };
+    if !memories.is_empty() {
+        system.push_str(if lang == "fr" {
+            "\n\nCe que le membre t’a permis de lire (ses propres mots) :"
+        } else {
+            "\n\nWhat the member lets you read (their own words):"
+        });
+        for m in &memories {
+            system.push_str("\n- ");
+            system.push_str(m);
+        }
+    }
+    system
+}
+
+#[allow(clippy::unnecessary_wraps)]
+fn mira_safety_reply(lang: &str, signal: CrisisSignal) -> Option<String> {
+    Some(crisis_reply(lang, signal))
+}
+
+/// What a local Mira is asked for her greeting on Today.
+pub(crate) fn greeting_ask(lang: &str) -> &'static str {
+    if lang == "fr" {
+        "Le membre vient d’ouvrir l’application. Écris une seule courte phrase d’accueil, chaleureuse, sans question, sans parler de surveillance."
+    } else {
+        "The member just opened the app. Write one short, warm greeting line, no question, nothing that sounds like watching them."
+    }
+}
+
+const STORAGE_KEY: &str = "storage_mode";
+
+fn local_role(role: &str) -> String {
+    if role == "user" { "member" } else { "mira" }.to_owned()
+}
+
+impl Core {
+    /// Where the member's own records are kept: `synced` (the default) or
+    /// `device` (this device only: nothing personal is pushed or pulled).
+    ///
+    /// # Errors
+    /// A vault read failing.
+    pub fn storage_mode(&self) -> Result<String> {
+        Ok(match self.db().meta_get(STORAGE_KEY)?.as_deref() {
+            Some("device") => "device",
+            _ => "synced",
+        }
+        .to_owned())
+    }
+
+    /// Sets where the member's own records are kept. Going back to
+    /// `synced` sends what waited at the next sync.
+    ///
+    /// # Errors
+    /// [`CoreError::Rejected`] `unknown_storage`; a vault write failing.
+    pub fn set_storage_mode(&self, mode: &str) -> Result<()> {
+        match mode {
+            "synced" => self.db().meta_set(STORAGE_KEY, None),
+            "device" => self.db().meta_set(STORAGE_KEY, Some("device")),
+            _ => Err(CoreError::Rejected("unknown_storage".into())),
+        }
+    }
+
+    /// Whether personal records stay on this device (no sync of them).
+    pub(crate) fn device_only_storage(&self) -> bool {
+        self.storage_mode().is_ok_and(|m| m == "device")
+    }
+
+    // The server's functions (`rpc`) come with `practice`; a voice-only
+    // build has no server to ask.
+    /// Whether the product's server lets this member use its cloud AI
+    /// (ADR-0011: invite-only for now). The server decides; the app shows.
+    ///
+    /// # Errors
+    /// The online errors.
+    #[cfg(feature = "practice")]
+    pub fn cloud_ai_access(&self) -> Result<bool> {
+        let session = self.fresh_session()?;
+        let ask = |tok: &str| self.remote.rpc(tok, "my_ai_access", &json!({}));
+        let v = match ask(&session.access_token) {
+            Err(CoreError::SignedOut) => ask(&self.renew(&session)?.access_token),
+            other => other,
+        }?;
+        Ok(v.as_bool().unwrap_or(false))
+    }
+
+    pub(crate) fn local_mira_thread(&self) -> Result<String> {
+        let db = self.db();
+        match db.assistant_newest_thread()? {
+            Some(id) => Ok(id),
+            None => db.assistant_new_thread(None),
+        }
+    }
+
+    pub(crate) fn local_mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
+        let db = self.db();
+        let mut out = Vec::new();
+        for t in db.assistant_threads()? {
+            let last = db.assistant_last(&t.id)?;
+            out.push(MiraThreadSummary {
+                id: t.id,
+                title: t.title,
+                last_at: t.updated_at,
+                preview: last.as_ref().map(|(c, _)| c.chars().take(140).collect()),
+                preview_role: last.map(|(_, r)| local_role(&r)),
+                has_photo: false,
+            });
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn local_mira_new_thread(&self) -> Result<String> {
+        self.db().assistant_new_thread(None)
+    }
+
+    pub(crate) fn local_mira_delete_thread(&self, id: &str) -> Result<()> {
+        self.db().assistant_delete_thread(id)
+    }
+
+    pub(crate) fn local_mira_rename(&self, id: &str, title: &str) -> Result<()> {
+        let t = title.trim();
+        self.db().assistant_rename(id, (!t.is_empty()).then_some(t))
+    }
+
+    pub(crate) fn local_mira_messages(
+        &self,
+        thread: &str,
+        before: Option<&str>,
+    ) -> Result<MiraPage> {
+        let all: Vec<MiraMessage> = self
+            .db()
+            .assistant_messages(thread)?
+            .into_iter()
+            .map(|m| MiraMessage {
+                id: m.id,
+                role: local_role(&m.role),
+                content: m.content,
+                created_at: m.created_at,
+                proposals: Vec::new(),
+                image_count: 0,
+                sources: Vec::new(),
+            })
+            .collect();
+        let end = match before {
+            Some(b) => all.iter().position(|m| m.id == b).unwrap_or(all.len()),
+            None => all.len(),
+        };
+        let start = end.saturating_sub(PAGE as usize);
+        Ok(MiraPage {
+            messages: all[start..end].to_vec(),
+            has_more: start > 0,
+        })
+    }
+
+    pub(crate) fn local_mira_take_back(&self, thread: &str, message: &str) -> Result<String> {
+        self.db().assistant_take_back(thread, message)
+    }
+
+    pub(crate) fn local_mira_feedback(&self, message: &str, signal: &str) -> Result<()> {
+        let s = match signal {
+            "helpful" | "unhelpful" => Some(signal),
+            "" | "none" => None,
+            _ => return Err(CoreError::InvalidMessage),
+        };
+        self.db().assistant_set_signal(message, s)
+    }
+
+    pub(crate) fn local_mira_feedback_for(&self, ids: &[String]) -> Result<Vec<(String, String)>> {
+        self.db().assistant_signals(ids)
+    }
+
+    /// One turn with the member's own model. The member's words are kept
+    /// first; a crisis turn gets the fixed reply and never reaches a model
+    /// (on any local mind); anything else goes to the model with Mira's
+    /// rules, streamed. A model on this device runs in the app
+    /// (`device_brain`: [`Core::assistant_turn`],
+    /// [`Core::assistant_answer`]).
+    pub(crate) fn local_mira_send(
+        &self,
+        thread: &str,
+        message: &str,
+        lang: &str,
+        on_event: &mut dyn FnMut(MiraEvent) -> bool,
+    ) -> Result<bool> {
+        let turn = self.assistant_turn(Some(thread), message, lang)?;
+        let asked = turn.message_id.clone().unwrap_or_default();
+        // A crisis turn needs no model, so it is answered here whatever
+        // mind Mira has (a held one retried, too); any other turn on this
+        // device's model runs in the app.
+        if turn.safety_reply.is_none() && self.assistant_brain()? == "device" {
+            let _ = self.db().assistant_take_back(thread, &asked);
+            return Err(CoreError::Rejected("device_brain".into()));
+        }
+        if !on_event(MiraEvent::Member {
+            message_id: asked.clone(),
+        }) {
+            return Ok(false);
+        }
+        if let Some(reply) = turn.safety_reply {
+            if !on_event(MiraEvent::Delta {
+                text: reply,
+                safety: true,
+            }) {
+                return Ok(false);
+            }
+            on_event(MiraEvent::Done {
+                message_id: turn.reply_id.unwrap_or_default(),
+                proposals: Vec::new(),
+            });
+            return Ok(true);
+        }
+        // Her words as the model writes them (on a device; in the browser
+        // the reply comes whole). Stopping keeps what had arrived.
+        let mut streamed = false;
+        let mut stopped = false;
+        let mut piece = |text: &str| {
+            streamed = true;
+            if on_event(MiraEvent::Delta {
+                text: text.to_owned(),
+                safety: false,
+            }) {
+                true
+            } else {
+                stopped = true;
+                false
+            }
+        };
+        let filed = self
+            .call_own(&turn.lines, Some(&mut piece))
+            .and_then(|reply| self.assistant_answer(thread, &asked, &reply));
+        let filed = match filed {
+            Ok(f) => f,
+            Err(e) => {
+                // The member's words come back to the composer, as a failed
+                // server turn's do.
+                let _ = self.db().assistant_take_back(thread, &asked);
+                return Err(e);
+            }
+        };
+        if stopped {
+            return Ok(false);
+        }
+        // Streamed: the saved reply (its thinking dropped, trimmed) replaces
+        // what streamed; whole: it is the one piece.
+        let last = if streamed {
+            MiraEvent::Replace {
+                text: filed.text,
+                safety: false,
+            }
+        } else {
+            MiraEvent::Delta {
+                text: filed.text,
+                safety: false,
+            }
+        };
+        if !on_event(last) {
+            return Ok(false);
+        }
+        on_event(MiraEvent::Done {
+            message_id: filed.message_id,
+            proposals: Vec::new(),
+        });
+        Ok(true)
+    }
+
+    /// A greeting from the member's own model: one short line, or `None`.
+    /// A model on this device runs in the app (`device_brain`:
+    /// [`Core::assistant_ask`], [`Core::assistant_asked`]).
+    pub(crate) fn local_mira_greeting(&self, lang: &str) -> Result<Option<String>> {
+        if self.assistant_brain()? == "device" {
+            return Err(CoreError::Rejected("device_brain".into()));
+        }
+        let lines = self.assistant_ask("greeting", lang, "")?;
+        let line = self.call_own(&lines, None)?;
+        self.assistant_asked("greeting", lang, "", &line)
     }
 }
 
@@ -1995,22 +2375,19 @@ mod tests {
     fn mira_on_the_members_own_model_keeps_the_talk_here_and_never_hears_a_crisis() {
         let (core, server) = online_core();
         let (url, seen) = local_model_server("I'm here. What's on your mind?");
-        // No model kept yet: the local mind can't be chosen.
-        assert!(core.set_mira_brain("local").is_err());
-        // Not a private address: refused.
+        // No model kept yet: her own mind can't be chosen.
+        assert!(core.set_assistant_brain("own").is_err());
+        // Plain http to a public address: refused.
         assert!(
-            core.set_local_model("https://api.openai.com", "gpt", None)
+            core.set_own_model("http://api.openai.com", "gpt", None)
                 .is_err()
         );
-        assert_eq!(
-            core.local_model_probe(&url, None).unwrap(),
-            vec!["llama3.2"]
-        );
-        core.set_local_model(&url, "llama3.2", Some("secret".into()))
+        assert_eq!(core.own_model_probe(&url, None).unwrap(), vec!["llama3.2"]);
+        core.set_own_model(&url, "llama3.2", Some("secret".into()))
             .unwrap();
-        core.set_mira_brain("local").unwrap();
-        assert_eq!(core.mira_brain().unwrap(), "local");
-        assert!(core.local_model().unwrap().unwrap().has_token);
+        core.set_assistant_brain("own").unwrap();
+        assert_eq!(core.assistant_brain().unwrap(), "own");
+        assert!(core.own_model().unwrap().unwrap().has_key);
 
         let thread = core.mira_thread().unwrap();
         let mut events = Vec::new();
@@ -2054,8 +2431,8 @@ mod tests {
         assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 0);
 
         // Back to the product's mind, and the kept talks forgotten.
-        core.clear_local_model(true).unwrap();
-        assert_eq!(core.mira_brain().unwrap(), "dutiva");
+        core.clear_own_model(true).unwrap();
+        assert_eq!(core.assistant_brain().unwrap(), "dutiva");
         assert_eq!(core.local_mira_threads().unwrap().len(), 0);
     }
 
@@ -2064,8 +2441,8 @@ mod tests {
         let (core, _) = online_core();
         let (url, _) =
             local_model_server("<think>They want a hello.</think>\nHi there, how was today?");
-        core.set_local_model(&url, "llama3.2", None).unwrap();
-        core.set_mira_brain("local").unwrap();
+        core.set_own_model(&url, "llama3.2", None).unwrap();
+        core.set_assistant_brain("own").unwrap();
         let thread = core.mira_thread().unwrap();
 
         let mut pieces = Vec::new();
@@ -2113,8 +2490,8 @@ mod tests {
     fn the_members_own_model_writes_the_sunday_letter_from_what_mira_may_read() {
         let (core, server) = online_core();
         let (url, seen) = local_model_server("A quieter week, and you kept showing up.");
-        core.set_local_model(&url, "llama3.2", None).unwrap();
-        core.set_mira_brain("local").unwrap();
+        core.set_own_model(&url, "llama3.2", None).unwrap();
+        core.set_assistant_brain("own").unwrap();
         // 2026-11-15 is a Sunday. One check-in she may read, one she may not.
         core.save_checkin(
             "2026-11-12",
@@ -2169,6 +2546,235 @@ mod tests {
         );
         assert_eq!(seen.lock().unwrap().len(), asked);
         assert!(server.lock().unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn mira_on_this_device_is_a_hand_off_with_the_same_rules() {
+        let (core, server) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        let thread = core.mira_thread().unwrap();
+        assert!(crate::assistant::is_local_thread(&thread));
+        // The core never runs the device's model: the app does.
+        assert!(matches!(
+            core.mira_send(&thread, "hey", "en", &mut |_| true),
+            Err(CoreError::Rejected(c)) if c == "device_brain"
+        ));
+        assert!(matches!(
+            core.mira_greeting("en"),
+            Err(CoreError::Rejected(c)) if c == "device_brain"
+        ));
+        // Refused before anything is kept.
+        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 0);
+        // The turn: her rules first, the member's words last and kept.
+        let turn = core.assistant_turn(Some(&thread), "hey", "en").unwrap();
+        assert_eq!(turn.kind, "turn");
+        assert!(turn.lines[0].content.contains("You are Mira"));
+        assert_eq!(turn.lines.last().unwrap().content, "hey");
+        let reply = core
+            .assistant_answer(
+                &thread,
+                turn.message_id.as_deref().unwrap(),
+                "  Hi. How was today?  ",
+            )
+            .unwrap();
+        assert_eq!(reply.text, "Hi. How was today?");
+        assert_eq!(reply.proposals.len(), 0);
+        let page = core.mira_messages(&thread, None).unwrap();
+        assert_eq!(
+            page.messages
+                .iter()
+                .map(|m| (m.role.as_str(), m.content.as_str()))
+                .collect::<Vec<_>>(),
+            [("member", "hey"), ("mira", "Hi. How was today?")]
+        );
+        // Her thumbs, kept here.
+        core.mira_feedback(&reply.message_id, "helpful").unwrap();
+        assert_eq!(
+            core.mira_feedback_for(std::slice::from_ref(&reply.message_id))
+                .unwrap(),
+            [(reply.message_id.clone(), "helpful".to_owned())]
+        );
+        // A crisis turn: the fixed reply is filed and no lines go out.
+        let crisis = core
+            .assistant_turn(Some(&thread), "I want to kill myself", "en")
+            .unwrap();
+        assert_eq!(crisis.kind, "crisis");
+        assert_eq!(crisis.lines.len(), 0);
+        assert!(crisis.safety_reply.unwrap().contains("9\u{2011}8\u{2011}8"));
+        let page = core.mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages.len(), 4);
+        // The thread stays in crisis for the window: the next turn too.
+        let after = core.assistant_turn(Some(&thread), "ok", "en").unwrap();
+        assert_eq!(after.kind, "crisis");
+        // Her greeting, asked of the device's model.
+        let ask = core.assistant_ask("greeting", "fr", "").unwrap();
+        assert!(ask[1].content.contains("accueil"));
+        assert_eq!(
+            core.assistant_asked("greeting", "fr", "", "<think>x</think> Bonjour toi.")
+                .unwrap()
+                .as_deref(),
+            Some("Bonjour toi.")
+        );
+        assert!(core.assistant_ask("unknown", "en", "").is_err());
+        // Renamed and listed with its newest words.
+        core.rename_mira_thread(&thread, "Evening").unwrap();
+        let listed = core.mira_threads().unwrap();
+        assert_eq!(listed[0].title.as_deref(), Some("Evening"));
+        assert_eq!(listed[0].preview_role.as_deref(), Some("mira"));
+        // Nothing went to the product's server.
+        assert!(server.lock().unwrap().0.is_empty());
+        core.delete_mira_thread(&thread).unwrap();
+        assert_eq!(core.mira_threads().unwrap().len(), 0);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_model_on_this_device_writes_the_sunday_letter_through_the_app() {
+        let (core, _) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        core.save_checkin(
+            "2026-11-12",
+            Some(2),
+            Some(2),
+            Some("Long day at work"),
+            None,
+            true,
+        )
+        .unwrap();
+        // The core asks nothing itself.
+        assert!(
+            core.sunday_letter("2026-11-15", "en", true)
+                .unwrap()
+                .is_none()
+        );
+        // Off a Sunday, nothing to ask.
+        assert_eq!(
+            core.assistant_ask("letter", "en", "2026-11-14")
+                .unwrap()
+                .len(),
+            0
+        );
+        let ask = core.assistant_ask("letter", "en", "2026-11-15").unwrap();
+        assert!(ask[1].content.contains("Long day at work") && ask[1].content.contains("mood low"));
+        let kept = core
+            .assistant_asked("letter", "en", "2026-11-15", "A quieter week.")
+            .unwrap();
+        assert_eq!(kept.as_deref(), Some("A quieter week."));
+        assert_eq!(
+            core.sunday_letter("2026-11-15", "en", false)
+                .unwrap()
+                .unwrap()
+                .body,
+            "A quieter week."
+        );
+        // Kept: nothing more to ask this week.
+        assert_eq!(
+            core.assistant_ask("letter", "en", "2026-11-15")
+                .unwrap()
+                .len(),
+            0
+        );
+    }
+
+    #[test]
+    fn a_crisis_turn_on_this_devices_mind_is_answered_by_the_core_itself() {
+        let (core, _) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        let thread = core.mira_thread().unwrap();
+        let mut events = Vec::new();
+        assert!(
+            core.mira_send(&thread, "I want to kill myself", "fr", &mut |e| {
+                events.push(e);
+                true
+            })
+            .unwrap()
+        );
+        assert!(matches!(&events[0], MiraEvent::Member { .. }));
+        assert!(events.iter().any(|e| matches!(
+            e,
+            MiraEvent::Delta { safety: true, text } if text.contains("9\u{2011}8\u{2011}8")
+        )));
+        assert!(matches!(events.last(), Some(MiraEvent::Done { .. })));
+        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 2);
+    }
+
+    #[test]
+    fn a_streamed_own_turn_sends_pieces_before_it_files_the_whole_reply() {
+        use crate::assistant::AssistantEvent;
+        let (core, _) = online_core();
+        let (url, seen) = local_model_server("<think>plan</think>One step at a time, gently.");
+        core.set_own_model(&url, "llama3.2", None).unwrap();
+        // Not on the person's own model: refused before anything is kept.
+        core.set_assistant_brain("device").unwrap();
+        assert!(matches!(
+            core.assistant_own_send(None, "hey", "en", &mut |_| true),
+            Err(CoreError::Rejected(c)) if c == "not_own_brain"
+        ));
+        core.set_assistant_brain("own").unwrap();
+
+        let mut events = Vec::new();
+        assert!(
+            core.assistant_own_send(None, "hey", "en", &mut |e| {
+                events.push(e);
+                true
+            })
+            .unwrap()
+        );
+        // The turn first, then the words in pieces, then the reply as filed.
+        let AssistantEvent::Turn(turn) = &events[0] else {
+            panic!("{events:?}")
+        };
+        let thread = turn.thread_id.clone().unwrap();
+        let pieces: Vec<&String> = events
+            .iter()
+            .filter_map(|e| match e {
+                AssistantEvent::Piece(p) => Some(p),
+                _ => None,
+            })
+            .collect();
+        assert!(pieces.len() > 1, "{events:?}");
+        assert!(pieces.iter().all(|p| !p.contains("plan")));
+        let Some(AssistantEvent::Done(reply)) = events.last() else {
+            panic!("{events:?}")
+        };
+        assert_eq!(reply.text, "One step at a time, gently.");
+        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 2);
+
+        // A crisis turn ends after the turn: no model hears it.
+        let asked = seen.lock().unwrap().len();
+        let mut kinds = Vec::new();
+        assert!(
+            core.assistant_own_send(Some(&thread), "I want to kill myself", "en", &mut |e| {
+                kinds.push(matches!(e, AssistantEvent::Turn(ref t) if t.kind == "crisis"));
+                true
+            })
+            .unwrap()
+        );
+        assert_eq!(kinds, [true]);
+        assert_eq!(seen.lock().unwrap().len(), asked);
+
+        // Stopped after the first piece: what had arrived is filed. (A new
+        // thread: this one is in its crisis window, every turn answered
+        // by the fixed reply.)
+        let mut n = 0;
+        let mut fresh = None;
+        let done = core
+            .assistant_own_send(None, "and?", "en", &mut |e| {
+                if let AssistantEvent::Turn(t) = &e {
+                    fresh.clone_from(&t.thread_id);
+                }
+                if matches!(e, AssistantEvent::Piece(_)) {
+                    n += 1;
+                    return false;
+                }
+                true
+            })
+            .unwrap();
+        assert!(!done);
+        assert_eq!(n, 1);
+        let page = core.mira_messages(&fresh.unwrap(), None).unwrap();
+        assert_eq!(page.messages.len(), 2);
+        assert_ne!(page.messages[1].content, "");
     }
 
     #[test]

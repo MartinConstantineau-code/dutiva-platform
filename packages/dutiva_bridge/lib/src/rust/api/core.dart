@@ -7,22 +7,27 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_overtime`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_overtime`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
 List<String> guideSectionKinds({required String section}) =>
     RustLib.instance.api.crateApiCoreGuideSectionKinds(section: section);
 
-/// Where a member's own model usually listens (Ollama, LM Studio, and the
+/// Where a person's own model usually listens (Ollama, LM Studio, and the
 /// common local ports), for "find it for me".
-List<String> localModelSuggestions() => RustLib.instance.api.crateApiCoreLocalModelSuggestions();
+List<String> ownModelSuggestions() => RustLib.instance.api.crateApiCoreOwnModelSuggestions();
 
-/// A model server's address as the core would keep it, or why not
-/// (`not_private`, `bad_address`): the app checks as the member types.
-String localModelAddress({required String url}) =>
-    RustLib.instance.api.crateApiCoreLocalModelAddress(url: url);
+/// A model's address as the core would keep it, or why not
+/// (`not_private`, `bad_address`): the app checks as the person types.
+String ownModelAddress({required String url}) =>
+    RustLib.instance.api.crateApiCoreOwnModelAddress(url: url);
+
+/// Whether an address is a cloud provider's (a public `https` one): what
+/// the person types goes to it. False for one the core would refuse.
+bool ownModelIsCloud({required String url}) =>
+    RustLib.instance.api.crateApiCoreOwnModelIsCloud(url: url);
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -263,7 +268,88 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
   Future<void> approveTrade({required String id});
 
+  /// Files a device model's whole reply, kept on this device only.
+  ///
+  /// # Errors
+  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+  /// write.
+  Future<AssistantReply> assistantAnswer({
+    required String threadId,
+    required String messageId,
+    required String reply,
+  });
+
+  /// A one-off ask for a model on this device (`greeting`, `letter` on
+  /// `today`): its lines, or none when there is nothing to ask.
+  ///
+  /// # Errors
+  /// `InvalidMessage` for an unknown ask, language or day.
+  Future<List<ChatLine>> assistantAsk({
+    required String kind,
+    required String lang,
+    required String today,
+  });
+
+  /// Files a device model's answer to a one-off ask: the greeting's line,
+  /// or the letter, kept.
+  ///
+  /// # Errors
+  /// As `assistant_ask`; a vault write.
+  Future<String?> assistantAsked({
+    required String kind,
+    required String lang,
+    required String today,
+    required String reply,
+  });
+
+  /// Where the assistant thinks on this device: `dutiva`, `device` or
+  /// `own`.
+  ///
+  /// # Errors
+  /// A product without an assistant; a vault read.
+  Future<String> assistantBrain();
+
   Future<List<Memory>> assistantContext({required int limit});
+
+  /// A turn with the person's own model, streamed: `turn`, the reply's
+  /// pieces as the model writes them, then `done` with the reply as
+  /// filed. A crisis turn ends after `turn` and reaches no model.
+  /// Cancelling the stream stops it; what arrived is filed.
+  ///
+  /// # Errors
+  /// `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+  /// `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+  Stream<AssistantEvent> assistantOwnSend({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// What a local model proposed in one conversation, oldest first.
+  ///
+  /// # Errors
+  /// A vault read.
+  Future<List<LocalProposal>> assistantProposals({required String threadId});
+
+  /// Takes back the person's words (the model could not answer); returns
+  /// them.
+  ///
+  /// # Errors
+  /// `InvalidMessage` for words not in that thread; a vault write.
+  Future<String> assistantTakeBack({required String threadId, required String messageId});
+
+  /// Builds a turn for a model on this device, after the crisis check;
+  /// the person's words are filed (a crisis turn files the fixed reply,
+  /// or nothing).
+  ///
+  /// # Errors
+  /// `Rejected` (`empty_message`, `message_too_long`,
+  /// `thread_not_found`, `dutiva_brain`); another product or language.
+  Future<AssistantTurn> assistantTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
 
   /// Blocks the other member in a thread.
   Future<void> blockInThread({required String threadId});
@@ -306,18 +392,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Another product, a bad language or time; a store failure.
   Future<Checkups> checkups({required String lang, required String now});
 
-  /// Forgets the member's own model (Mira goes back to the product's
-  /// mind); the talks kept with it go too when `forget_talks`.
-  Future<void> clearLocalModel({required bool forgetTalks});
-
-  /// Forgets the member's provider, its key and both switches.
-  Future<void> clearOwnVoice();
-
-  /// Forgets the holder's own model and its key.
+  /// Forgets the person's own model and its key; the conversations kept
+  /// here go too when `forget_talks`.
   ///
   /// # Errors
   /// A vault write.
-  Future<void> clearTallyOwnModel();
+  Future<void> clearOwnModel({required bool forgetTalks});
+
+  /// Forgets the member's provider, its key and both switches.
+  Future<void> clearOwnVoice();
 
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
@@ -436,16 +519,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? closing,
   });
 
-  Future<void> forgetMemory({required String id});
-
-  /// Deletes every money check-in on this device; the settings stay.
-  Future<void> forgetMoneyFeelings();
-
   /// Forgets one conversation kept on this device.
   ///
   /// # Errors
   /// `Rejected` (`thread_not_found`); a vault write.
-  Future<void> forgetTallyThread({required String threadId});
+  Future<void> forgetAssistantThread({required String threadId});
+
+  Future<void> forgetMemory({required String id});
+
+  /// Deletes every money check-in on this device; the settings stay.
+  Future<void> forgetMoneyFeelings();
 
   /// The glance for the seven days ending `today`.
   Future<Glance> glance({required String today});
@@ -521,14 +604,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// its own thread; cancelling the stream stops it within a heartbeat.
   Stream<LiveEvent> liveWatch({required String topic, String? id});
 
-  /// The member's own model, if one is kept.
-  Future<LocalModel?> localModel();
-
-  /// The models a server of the member's own offers. `Rejected`
-  /// (`not_private`, `bad_address`, `needs_token`); `Offline` when
-  /// nothing answers there.
-  Future<List<String>> localModelProbe({required String url, String? token});
-
   /// The name on the member's account, if they gave one.
   Future<String?> memberName();
 
@@ -537,10 +612,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Memory>> memoriesDueForReview();
 
   Future<Memory> memory({required String id});
-
-  /// Which mind answers Mira's turns: `dutiva` (the product's server) or
-  /// `local` (the member's own model).
-  Future<String> miraBrain();
 
   /// Mira's reflection on the check-in just saved, or `None`.
   Future<String?> miraCheckinReflection({
@@ -670,6 +741,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// What changed overnight, in `lang` (`en` or `fr`), at most five.
   Future<List<OvernightItem>> overnight({required String lang});
+
+  /// The person's own model, if one is kept.
+  ///
+  /// # Errors
+  /// A product without an assistant; a vault read.
+  Future<OwnModel?> ownModel();
+
+  /// The models an address serves.
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+  Future<List<String>> ownModelProbe({required String url, String? key});
 
   /// What Mira says in the member's voice: one part per sentence, in order.
   Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
@@ -879,6 +962,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// `Rejected("invalid_status")`, the online errors.
   Future<void> setAlertStatus({required String id, required String status});
 
+  /// Chooses where the assistant thinks.
+  ///
+  /// # Errors
+  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+  Future<void> setAssistantBrain({required String brain});
+
   /// Gives or takes back consent to services outside Canada.
   Future<void> setCloudAiConsent({required bool allow});
 
@@ -906,24 +995,22 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Opens or closes one part of the journey to Mira (S7).
   Future<void> setJourneyPrivacy({required String part_, required bool allowed});
 
-  /// Keeps the member's own model: a private address, the model's name,
-  /// and an access token (`None` keeps the kept one, empty forgets it).
-  /// `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-  /// bad name.
-  Future<void> setLocalModel({required String url, required String model, String? token});
-
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
   Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
 
-  /// Chooses Mira's mind; `local` needs a model kept. `Rejected`
-  /// (`unknown_brain`, `no_local_model`).
-  Future<void> setMiraBrain({required String brain});
-
   /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
   /// or `skipped`. Stays on this device.
   Future<Steady> setMoneyFeeling({required String day, required String feeling});
+
+  /// Keeps the person's own model and key or token (`Some("")` forgets
+  /// it, `None` keeps the one kept for the same address).
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+  /// empty model name; a vault write.
+  Future<void> setOwnModel({required String url, required String model, String? key});
 
   /// Keeps the member's own provider: `https` anywhere or `http` at a private
   /// address, the models and the voice's name, and their key (`None` keeps
@@ -962,27 +1049,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// (`unknown_storage`).
   Future<void> setStorageMode({required String mode});
 
-  /// Chooses where Tally thinks.
-  ///
-  /// # Errors
-  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-  Future<void> setTallyBrain({required String brain});
-
-  /// Keeps the holder's own model and key (`Some("")` forgets the key,
-  /// `None` keeps the one kept for the same address).
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-  /// empty model name; a vault write.
-  Future<void> setTallyOwnModel({required String url, required String model, String? key});
-
-  /// The holder's say on one proposal: keeping a fact writes the memory;
+  /// The person's say on one proposal: keeping a fact writes the memory;
   /// keeping a symbol only marks it (the app watches it).
   ///
   /// # Errors
   /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
   /// refusals.
-  Future<void> settleTallyProposal({
+  Future<void> settleAssistantProposal({
     required String messageId,
     required int index,
     required bool keep,
@@ -1079,12 +1152,6 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The online errors.
   Future<bool> tallyAvailable();
 
-  /// Where Tally thinks on this device: `dutiva`, `device` or `own`.
-  ///
-  /// # Errors
-  /// Another product; a vault read.
-  Future<String> tallyBrain();
-
   /// Tally interviews the holder on one article of the draft.
   ///
   /// # Errors
@@ -1097,52 +1164,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String article,
   });
 
-  /// Files a device model's reply, kept on this device only.
-  ///
-  /// # Errors
-  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-  /// write.
-  Future<TallySent> tallyLocalAnswer({
-    String? threadId,
-    required String text,
-    required String reply,
-  });
-
-  /// What a local Tally proposed in one conversation, oldest first.
-  ///
-  /// # Errors
-  /// A vault read.
-  Future<List<LocalProposal>> tallyLocalProposals({required String threadId});
-
-  /// Builds a turn for a model on this device; a crisis turn has no
-  /// lines and reaches no model.
-  ///
-  /// # Errors
-  /// `Rejected` (`empty_message`, `message_too_long`,
-  /// `thread_not_found`); another product or language.
-  Future<TallyLocalTurn> tallyLocalTurn({
-    String? threadId,
-    required String text,
-    required String lang,
-  });
-
   /// One conversation's messages, oldest first, in `lang`.
   ///
   /// # Errors
   /// Another product or language; a store failure.
   Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
-
-  /// The holder's own model, if one is kept.
-  ///
-  /// # Errors
-  /// Another product; a vault read.
-  Future<TallyOwnModel?> tallyOwnModel();
-
-  /// The models an address serves.
-  ///
-  /// # Errors
-  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-  Future<List<String>> tallyOwnProbe({required String url, String? key});
 
   /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
   ///
@@ -1156,7 +1182,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Sends a message to Tally, asked in `lang`; a crisis turn is never
-  /// sent. It goes where Tally thinks (`tally_brain`).
+  /// sent. It goes where Tally thinks (`assistant_brain`).
   ///
   /// # Errors
   /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
@@ -1553,6 +1579,111 @@ class AlertRule {
           cadence == other.cadence &&
           lastRunAt == other.lastRunAt &&
           lastRunStatus == other.lastRunStatus;
+}
+
+/// What a streamed turn with the person's own model reports, in order:
+/// `turn` (with `turn`; a crisis turn ends there), `piece` (more of the
+/// reply, in `text`), `done` (with `reply`, as filed).
+class AssistantEvent {
+  final String kind;
+  final String text;
+  final AssistantTurn? turn;
+  final AssistantReply? reply;
+
+  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
+
+  @override
+  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantEvent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text &&
+          turn == other.turn &&
+          reply == other.reply;
+}
+
+/// A local model's reply, as filed.
+class AssistantReply {
+  final String threadId;
+  final String messageId;
+  final String text;
+  final List<LocalProposal> proposals;
+
+  const AssistantReply({
+    required this.threadId,
+    required this.messageId,
+    required this.text,
+    required this.proposals,
+  });
+
+  @override
+  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantReply &&
+          runtimeType == other.runtimeType &&
+          threadId == other.threadId &&
+          messageId == other.messageId &&
+          text == other.text &&
+          proposals == other.proposals;
+}
+
+/// A turn built for a model on this device (ADR-0018).
+class AssistantTurn {
+  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+  final String kind;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+
+  /// Where the person's words were filed; none for a crisis turn that
+  /// keeps nothing.
+  final String? threadId;
+  final String? messageId;
+
+  /// A crisis turn's fixed reply, as filed.
+  final String? replyId;
+  final List<ChatLine> lines;
+  final String? safetyReply;
+
+  const AssistantTurn({
+    required this.kind,
+    required this.others,
+    this.threadId,
+    this.messageId,
+    this.replyId,
+    required this.lines,
+    this.safetyReply,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      others.hashCode ^
+      threadId.hashCode ^
+      messageId.hashCode ^
+      replyId.hashCode ^
+      lines.hashCode ^
+      safetyReply.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AssistantTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          threadId == other.threadId &&
+          messageId == other.messageId &&
+          replyId == other.replyId &&
+          lines == other.lines &&
+          safetyReply == other.safetyReply;
 }
 
 /// One text in both languages.
@@ -4288,29 +4419,7 @@ class LocalFacts {
           cpuDotprodFp16 == other.cpuDotprodFp16;
 }
 
-/// The member's own model, as kept: its server, the model's name, and
-/// whether an access token is kept (never the token itself).
-class LocalModel {
-  final String url;
-  final String model;
-  final bool hasToken;
-
-  const LocalModel({required this.url, required this.model, required this.hasToken});
-
-  @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasToken.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is LocalModel &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          model == other.model &&
-          hasToken == other.hasToken;
-}
-
-/// Something a local Tally proposed with a reply (ADR-0015).
+/// Something a local model proposed with a reply (ADR-0018).
 class LocalProposal {
   final String messageId;
   final int index;
@@ -5348,6 +5457,36 @@ class OvernightItem {
           runtimeType == other.runtimeType &&
           id == other.id &&
           text == other.text;
+}
+
+/// The person's own model (ADR-0018): never the key itself.
+class OwnModel {
+  final String url;
+  final String model;
+  final bool hasKey;
+
+  /// A cloud provider: what the person types goes to it.
+  final bool cloud;
+
+  const OwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
 }
 
 /// An own rule's compile result (Invest).
@@ -6698,30 +6837,6 @@ class Tally {
           readAt == other.readAt;
 }
 
-/// A turn built for a model on this device (ADR-0015).
-class TallyLocalTurn {
-  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
-  final String kind;
-
-  /// A crisis turn about someone else: 911 first.
-  final bool others;
-  final List<ChatLine> lines;
-
-  const TallyLocalTurn({required this.kind, required this.others, required this.lines});
-
-  @override
-  int get hashCode => kind.hashCode ^ others.hashCode ^ lines.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TallyLocalTurn &&
-          runtimeType == other.runtimeType &&
-          kind == other.kind &&
-          others == other.others &&
-          lines == other.lines;
-}
-
 /// One message in a conversation, in the holder's language (Invest).
 class TallyMessage {
   final String id;
@@ -6780,36 +6895,6 @@ class TallyMessage {
           feedback == other.feedback &&
           crisis == other.crisis &&
           createdAt == other.createdAt;
-}
-
-/// The holder's own model for Tally (ADR-0015): never the key itself.
-class TallyOwnModel {
-  final String url;
-  final String model;
-  final bool hasKey;
-
-  /// A cloud provider: what the holder types goes to it.
-  final bool cloud;
-
-  const TallyOwnModel({
-    required this.url,
-    required this.model,
-    required this.hasKey,
-    required this.cloud,
-  });
-
-  @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TallyOwnModel &&
-          runtimeType == other.runtimeType &&
-          url == other.url &&
-          model == other.model &&
-          hasKey == other.hasKey &&
-          cloud == other.cloud;
 }
 
 /// How sending a message went (Invest): `reply` or `crisis`.

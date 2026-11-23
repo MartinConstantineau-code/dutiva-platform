@@ -8,11 +8,13 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAi, NoDeviceAi;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/widgets.dart';
 
 import 'core_port.dart';
+import 'mira_device.dart';
 
 enum MiraStatus { idle, loading, sending }
 
@@ -27,9 +29,17 @@ class MiraTurnListener {
 }
 
 class MiraConversation extends ChangeNotifier {
-  MiraConversation(this._core, {required this.preview, this.addGuideLine});
+  MiraConversation(
+    this._core, {
+    required this.preview,
+    this.addGuideLine,
+    this.device = const NoDeviceAi(),
+  });
 
   final CorePort _core;
+
+  /// The model on this device (ADR-0018), when Mira thinks there.
+  final DeviceAi device;
 
   /// Adds a guide line Mira proposed (the vault's, so the guide shows it
   /// at once); the core's own call when not given.
@@ -61,23 +71,25 @@ class MiraConversation extends ChangeNotifier {
   String? threadId;
   List<MiraMessage> messages = const [];
 
-  /// Which mind answers (ADR-0012): `dutiva` (the product's server) or
-  /// `local` (the member's own model, through the core). The core routes
-  /// every call itself; the screen only says so and leaves photos out.
+  /// Which mind answers (ADR-0012, ADR-0018): `dutiva` (the product's
+  /// server), `device` (a model on this device: its turns are handed to
+  /// it here) or `own` (the member's own model, through the core). The
+  /// core keeps those conversations; the screen says so and leaves photos
+  /// out.
   String brain = 'dutiva';
 
   /// The member's own model's name, while it answers.
   String? localModelName;
 
-  /// The member's own model answers now.
-  bool get local => brain == 'local';
+  /// A mind other than Dutiva's answers now: the talk is kept here.
+  bool get local => brain != 'dutiva';
 
   /// Reads which mind answers (local: the vault, no network).
   Future<void> refreshBrain() async {
     if (preview) return;
     try {
-      final now = await _core.miraBrain();
-      final name = now == 'local' ? (await _core.localModel())?.model : null;
+      final now = await _core.assistantBrain();
+      final name = now == 'own' ? (await _core.ownModel())?.model : null;
       if (now == brain && name == localModelName) return;
       brain = now;
       localModelName = name;
@@ -733,7 +745,9 @@ class MiraConversation extends ChangeNotifier {
 
     _turn =
         (sending.isEmpty
-                ? _core.miraSend(thread, text, lang)
+                ? (brain == 'device'
+                      ? deviceMiraSend(_core, device, thread, text, lang)
+                      : _core.miraSend(thread, text, lang))
                 : _core.miraSendWithPhotos(thread, text, lang, sending))
             .listen(
               (e) {
@@ -895,10 +909,11 @@ Msg miraFailure(Failure f) => switch ((f.kind, f.code)) {
   (FailureKind.rejected, 'rate_limited') => WellnessMira.errorRateLimited,
   (FailureKind.server, 'mira_not_configured') => WellnessMira.errorNotConfigured,
   // The member's own model (ADR-0012).
-  (FailureKind.rejected, 'local_model_unreachable') => WellnessMind.errUnreachable,
-  (FailureKind.rejected, 'local_model_missing') => WellnessMind.errModelMissing,
+  (FailureKind.rejected, 'own_model_unreachable') => WellnessMind.errUnreachable,
+  (FailureKind.rejected, 'own_model_missing') => WellnessMind.errModelMissing,
+  (FailureKind.rejected, 'device_unavailable' || 'device_brain') => WellnessThinks.errDevice,
   (FailureKind.rejected, 'local_no_photos') => WellnessMind.errNoPhotos,
-  (FailureKind.rejected, 'needs_token') => WellnessMind.errNeedsToken,
-  (FailureKind.rejected, 'no_local_model') => WellnessMind.errModelMissing,
+  (FailureKind.rejected, 'needs_key') => WellnessThinks.errNeedsKey,
+  (FailureKind.rejected, 'no_own_model') => WellnessMind.errModelMissing,
   _ => WellnessMira.error,
 };

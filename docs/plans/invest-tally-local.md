@@ -5,12 +5,12 @@ Each phase lands whole: core, both bindings, the app, tests, the wiki.
 
 ## Phase 1: the holder's own model (done, 2026-11-21)
 
-- The core: `tally_local.rs` (where Tally thinks, the holder's own model
+- The core: `tally_local.rs` (since 2026-11-22 folded into `assistant.rs`, ADR-0018) (where Tally thinks, the holder's own model
   and key, the turn for a device model and its reply filed, conversations
   in the vault, migration 20) and `model_api.rs` (the address rules and
   stream reading, shared with Mira and the own voice).
 - Both bindings carry the calls; `tally_send` takes the language.
-- The app: "Where Tally thinks" (`tally_model_screen.dart`), the
+- The app: "Where Tally thinks" (`tally_model_screen.dart`, since 2026-11-22 the shared screen in `tally_thinks.dart`), the
   conversations kept on the device, the `TallyDeviceEngine` seam with no
   engine yet.
 

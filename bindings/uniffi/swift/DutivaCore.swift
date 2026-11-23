@@ -640,6 +640,217 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 
 
 /**
+ * Receives a streamed own-model turn's events.
+ */
+public protocol AssistantListener: AnyObject, Sendable {
+    
+    /**
+     * One event; false stops the stream (what arrived is filed).
+     */
+    func onEvent(event: AssistantEvent)  -> Bool
+    
+}
+/**
+ * Receives a streamed own-model turn's events.
+ */
+open class AssistantListenerImpl: AssistantListener, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_assistantlistener(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_assistantlistener(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * One event; false stops the stream (what arrived is filed).
+     */
+open func onEvent(event: AssistantEvent) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_assistantlistener_on_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeAssistantEvent_lower(event),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceAssistantListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceAssistantListener = UniffiVTableCallbackInterfaceAssistantListener(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeAssistantListener.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface AssistantListener: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeAssistantListener.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface AssistantListener: handle missing in uniffiClone")
+            }
+        },
+        onEvent: { (
+            uniffiHandle: UInt64,
+            event: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterTypeAssistantListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onEvent(
+                     event: try FfiConverterTypeAssistantEvent_lift(event)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceAssistantListener> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceAssistantListener>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitAssistantListener() {
+    uniffi_dutiva_uniffi_fn_init_callback_vtable_assistantlistener(UniffiCallbackInterfaceAssistantListener.vtablePtr)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAssistantListener: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<AssistantListener>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = AssistantListener
+
+    public static func lift(_ handle: UInt64) throws -> AssistantListener {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return AssistantListenerImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: AssistantListener) -> UInt64 {
+         if let rustImpl = value as? AssistantListenerImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AssistantListener {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: AssistantListener, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantListener_lift(_ handle: UInt64) throws -> AssistantListener {
+    return try FfiConverterTypeAssistantListener.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantListener_lower(_ value: AssistantListener) -> UInt64 {
+    return FfiConverterTypeAssistantListener.lower(value)
+}
+
+
+
+
+
+
+/**
  * The core for one product on one device. Thread-safe; hold one for the
  * app's lifetime.
  */
@@ -766,12 +977,87 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func approveTrade(id: String) throws 
     
     /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    func assistantAnswer(threadId: String, messageId: String, reply: String) throws  -> AssistantReply
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+    func assistantAsk(kind: String, lang: String, today: String) throws  -> [ChatLine]
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+    func assistantAsked(kind: String, lang: String, today: String, reply: String) throws  -> String?
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    func assistantBrain() throws  -> String
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
      * A store failure.
      */
     func assistantContext(limit: UInt32) throws  -> [Memory]
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+    func assistantOwnSend(threadId: String?, text: String, lang: String, listener: AssistantListener) throws  -> Bool
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+    func assistantProposals(threadId: String) throws  -> [LocalProposal]
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+    func assistantTakeBack(threadId: String, messageId: String) throws  -> String
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+    func assistantTurn(threadId: String?, text: String, lang: String) throws  -> AssistantTurn
     
     /**
      * Blocks the other member in a thread.
@@ -849,10 +1135,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func checkups(lang: String, now: String) throws  -> Checkups
     
     /**
-     * Forgets the member's own model (Mira goes back to the product's
-     * mind); the talks kept with it go too when `forget_talks`.
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
      */
-    func clearLocalModel(forgetTalks: Bool) throws 
+    func clearOwnModel(forgetTalks: Bool) throws 
     
     /**
      * Forgets the member's provider, its key and both switches.
@@ -861,14 +1150,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage` for another product.
      */
     func clearOwnVoice() throws 
-    
-    /**
-     * Forgets the holder's own model and its key.
-     *
-     * # Errors
-     * A vault write.
-     */
-    func clearTallyOwnModel() throws 
     
     /**
      * Whether the product's server lets this member use its cloud AI
@@ -1105,6 +1386,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?) throws 
     
     /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    func forgetAssistantThread(threadId: String) throws 
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -1119,14 +1408,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func forgetMoneyFeelings() throws 
-    
-    /**
-     * Forgets one conversation kept on this device.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`); a vault write.
-     */
-    func forgetTallyThread(threadId: String) throws 
     
     /**
      * The glance for the seven days ending `today`.
@@ -1290,18 +1571,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func liveWatch(topic: String, id: String?, listener: LiveListener) throws 
     
     /**
-     * The member's own model, if one is kept.
-     */
-    func localModel() throws  -> LocalModel?
-    
-    /**
-     * The models a server of the member's own offers. `Rejected`
-     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
-     * nothing answers there.
-     */
-    func localModelProbe(url: String, token: String?) throws  -> [String]
-    
-    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -1332,12 +1601,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `MemoryNotFound`.
      */
     func memory(id: String) throws  -> Memory
-    
-    /**
-     * Which mind answers Mira's turns: `dutiva` (the product's server) or
-     * `local` (the member's own model).
-     */
-    func miraBrain() throws  -> String
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -1511,6 +1774,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func overnight(lang: String) throws  -> [OvernightItem]
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+    func ownModel() throws  -> OwnModel?
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    func ownModelProbe(url: String, key: String?) throws  -> [String]
     
     /**
      * What Mira says in the member's voice: one part per sentence, in order.
@@ -1859,6 +2138,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setAlertStatus(id: String, status: String) throws 
     
     /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    func setAssistantBrain(brain: String) throws 
+    
+    /**
      * Gives or takes back consent to services outside Canada.
      *
      * # Errors
@@ -1932,14 +2219,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setJourneyPrivacy(part: String, allowed: Bool) throws 
     
     /**
-     * Keeps the member's own model: a private address, the model's name,
-     * and an access token (`None` keeps the kept one, empty forgets it).
-     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-     * bad name.
-     */
-    func setLocalModel(url: String, model: String, token: String?) throws 
-    
-    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -1956,12 +2235,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMemoryDeviceOnly(id: String, deviceOnly: Bool) throws  -> String
     
     /**
-     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
-     * (`unknown_brain`, `no_local_model`).
-     */
-    func setMiraBrain(brain: String) throws 
-    
-    /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
      *
@@ -1970,6 +2243,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * product.
      */
     func setMoneyFeeling(day: String, feeling: String) throws  -> Steady
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    func setOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Keeps the member's own provider: `https` anywhere or `http` at a private
@@ -2029,32 +2312,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setStorageMode(mode: String) throws 
     
     /**
-     * Chooses where Tally thinks.
-     *
-     * # Errors
-     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-     */
-    func setTallyBrain(brain: String) throws 
-    
-    /**
-     * Keeps the holder's own model and key (`Some("")` forgets the key,
-     * `None` keeps the one kept for the same address).
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-     * empty model name; a vault write.
-     */
-    func setTallyOwnModel(url: String, model: String, key: String?) throws 
-    
-    /**
-     * The holder's say on one proposal: keeping a fact writes the memory;
+     * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
      *
      * # Errors
      * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
      * refusals.
      */
-    func settleTallyProposal(messageId: String, index: UInt32, keep: Bool) throws 
+    func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool) throws 
     
     /**
      * Lets Mira read an entry, or takes that back.
@@ -2235,14 +2500,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func tallyAvailable() throws  -> Bool
     
     /**
-     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-    func tallyBrain() throws  -> String
-    
-    /**
      * Tally interviews the holder on one article of the draft.
      *
      * # Errors
@@ -2252,55 +2509,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func tallyInterview(threadId: String?, text: String, lang: String, article: String) throws  -> TallySent
     
     /**
-     * Files a device model's reply, kept on this device only.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-     * write.
-     */
-    func tallyLocalAnswer(threadId: String?, text: String, reply: String) throws  -> TallySent
-    
-    /**
-     * What a local Tally proposed in one conversation, oldest first.
-     *
-     * # Errors
-     * A vault read.
-     */
-    func tallyLocalProposals(threadId: String) throws  -> [LocalProposal]
-    
-    /**
-     * Builds a turn for a model on this device; a crisis turn has no
-     * lines and reaches no model.
-     *
-     * # Errors
-     * `Rejected` (`empty_message`, `message_too_long`,
-     * `thread_not_found`); another product or language.
-     */
-    func tallyLocalTurn(threadId: String?, text: String, lang: String) throws  -> TallyLocalTurn
-    
-    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
      * Another product or language; a store failure.
      */
     func tallyMessages(threadId: String, lang: String) throws  -> [TallyMessage]
-    
-    /**
-     * The holder's own model, if one is kept.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-    func tallyOwnModel() throws  -> TallyOwnModel?
-    
-    /**
-     * The models an address serves.
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-     */
-    func tallyOwnProbe(url: String, key: String?) throws  -> [String]
     
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
@@ -2819,6 +3033,80 @@ open func approveTrade(id: String)throws   {try rustCallWithError(FfiConverterTy
 }
     
     /**
+     * Files a device model's whole reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+open func assistantAnswer(threadId: String, messageId: String, reply: String)throws  -> AssistantReply  {
+    return try  FfiConverterTypeAssistantReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A one-off ask for a model on this device (`greeting`, `letter` on
+     * `today`): its lines, or none when there is nothing to ask.
+     *
+     * # Errors
+     * `InvalidMessage` for an unknown ask, language or day.
+     */
+open func assistantAsk(kind: String, lang: String, today: String)throws  -> [ChatLine]  {
+    return try  FfiConverterSequenceTypeChatLine.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_ask(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a device model's answer to a one-off ask: the greeting's line,
+     * or the letter, kept.
+     *
+     * # Errors
+     * As `assistant_ask`; a vault write.
+     */
+open func assistantAsked(kind: String, lang: String, today: String, reply: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_asked(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(today),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Where the assistant thinks on this device: `dutiva`, `device` or
+     * `own`.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+open func assistantBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
@@ -2830,6 +3118,83 @@ open func assistantContext(limit: UInt32)throws  -> [Memory]  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(
             self.uniffiCloneHandle(),
         FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A turn with the person's own model, streamed: `turn`, the reply's
+     * pieces as the model writes them, then `done` with the reply as
+     * filed. A crisis turn ends after `turn` and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`not_own_brain`, `empty_message`, `thread_not_found`,
+     * `needs_key`, `own_model_unreachable`, `own_model_missing`), `Server`.
+     */
+open func assistantOwnSend(threadId: String?, text: String, lang: String, listener: AssistantListener)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_own_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterTypeAssistantListener_lower(listener),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a local model proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+open func assistantProposals(threadId: String)throws  -> [LocalProposal]  {
+    return try  FfiConverterSequenceTypeLocalProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_proposals(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back the person's words (the model could not answer); returns
+     * them.
+     *
+     * # Errors
+     * `InvalidMessage` for words not in that thread; a vault write.
+     */
+open func assistantTakeBack(threadId: String, messageId: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_take_back(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Builds a turn for a model on this device, after the crisis check;
+     * the person's words are filed (a crisis turn files the fixed reply,
+     * or nothing).
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`, `dutiva_brain`); another product or language.
+     */
+open func assistantTurn(threadId: String?, text: String, lang: String)throws  -> AssistantTurn  {
+    return try  FfiConverterTypeAssistantTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -2979,12 +3344,15 @@ open func checkups(lang: String, now: String)throws  -> Checkups  {
 }
     
     /**
-     * Forgets the member's own model (Mira goes back to the product's
-     * mind); the talks kept with it go too when `forget_talks`.
+     * Forgets the person's own model and its key; the conversations kept
+     * here go too when `forget_talks`.
+     *
+     * # Errors
+     * A vault write.
      */
-open func clearLocalModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func clearOwnModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_model(
             self.uniffiCloneHandle(),
         FfiConverterBool.lower(forgetTalks),uniffiCallStatus
     )
@@ -3000,20 +3368,6 @@ open func clearLocalModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiC
 open func clearOwnVoice()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Forgets the holder's own model and its key.
-     *
-     * # Errors
-     * A vault write.
-     */
-open func clearTallyOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
@@ -3471,6 +3825,21 @@ open func finishExercise(runId: String, answers: [ExerciseAnswer], closing: Stri
 }
     
     /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+open func forgetAssistantThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_assistant_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -3495,21 +3864,6 @@ open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeD
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
             self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Forgets one conversation kept on this device.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`); a vault write.
-     */
-open func forgetTallyThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
     )
 }
 }
@@ -3834,34 +4188,6 @@ open func liveWatch(topic: String, id: String?, listener: LiveListener)throws   
 }
     
     /**
-     * The member's own model, if one is kept.
-     */
-open func localModel()throws  -> LocalModel?  {
-    return try  FfiConverterOptionTypeLocalModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The models a server of the member's own offers. `Rejected`
-     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
-     * nothing answers there.
-     */
-open func localModelProbe(url: String, token: String?)throws  -> [String]  {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterOptionString.lower(token),uniffiCallStatus
-    )
-})
-}
-    
-    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -3918,19 +4244,6 @@ open func memory(id: String)throws  -> Memory  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Which mind answers Mira's turns: `dutiva` (the product's server) or
-     * `local` (the member's own model).
-     */
-open func miraBrain()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(
-            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -4279,6 +4592,38 @@ open func overnight(lang: String)throws  -> [OvernightItem]  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The person's own model, if one is kept.
+     *
+     * # Errors
+     * A product without an assistant; a vault read.
+     */
+open func ownModel()throws  -> OwnModel?  {
+    return try  FfiConverterOptionTypeOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+open func ownModelProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_own_model_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 })
 }
@@ -4974,6 +5319,21 @@ open func setAlertStatus(id: String, status: String)throws   {try rustCallWithEr
 }
     
     /**
+     * Chooses where the assistant thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+open func setAssistantBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Gives or takes back consent to services outside Canada.
      *
      * # Errors
@@ -5120,23 +5480,6 @@ open func setJourneyPrivacy(part: String, allowed: Bool)throws   {try rustCallWi
 }
     
     /**
-     * Keeps the member's own model: a private address, the model's name,
-     * and an access token (`None` keeps the kept one, empty forgets it).
-     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
-     * bad name.
-     */
-open func setLocalModel(url: String, model: String, token: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterString.lower(model),
-        FfiConverterOptionString.lower(token),uniffiCallStatus
-    )
-}
-}
-    
-    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -5170,19 +5513,6 @@ open func setMemoryDeviceOnly(id: String, deviceOnly: Bool)throws  -> String  {
 }
     
     /**
-     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
-     * (`unknown_brain`, `no_local_model`).
-     */
-open func setMiraBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(brain),uniffiCallStatus
-    )
-}
-}
-    
-    /**
      * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
      * or `skipped`. Stays on this device.
      *
@@ -5199,6 +5529,25 @@ open func setMoneyFeeling(day: String, feeling: String)throws  -> Steady  {
         FfiConverterString.lower(feeling),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Keeps the person's own model and key or token (`Some("")` forgets
+     * it, `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+open func setOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -5317,50 +5666,16 @@ open func setStorageMode(mode: String)throws   {try rustCallWithError(FfiConvert
 }
     
     /**
-     * Chooses where Tally thinks.
-     *
-     * # Errors
-     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
-     */
-open func setTallyBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(brain),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Keeps the holder's own model and key (`Some("")` forgets the key,
-     * `None` keeps the one kept for the same address).
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
-     * empty model name; a vault write.
-     */
-open func setTallyOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterString.lower(model),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The holder's say on one proposal: keeping a fact writes the memory;
+     * The person's say on one proposal: keeping a fact writes the memory;
      * keeping a symbol only marks it (the app watches it).
      *
      * # Errors
      * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
      * refusals.
      */
-open func settleTallyProposal(messageId: String, index: UInt32, keep: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func settleAssistantProposal(messageId: String, index: UInt32, keep: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_settle_tally_proposal(
+    uniffi_dutiva_uniffi_fn_method_dutivacore_settle_assistant_proposal(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(messageId),
         FfiConverterUInt32.lower(index),
@@ -5722,21 +6037,6 @@ open func tallyAvailable()throws  -> Bool  {
 }
     
     /**
-     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-open func tallyBrain()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
      * Tally interviews the holder on one article of the draft.
      *
      * # Errors
@@ -5757,61 +6057,6 @@ open func tallyInterview(threadId: String?, text: String, lang: String, article:
 }
     
     /**
-     * Files a device model's reply, kept on this device only.
-     *
-     * # Errors
-     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
-     * write.
-     */
-open func tallyLocalAnswer(threadId: String?, text: String, reply: String)throws  -> TallySent  {
-    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(reply),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * What a local Tally proposed in one conversation, oldest first.
-     *
-     * # Errors
-     * A vault read.
-     */
-open func tallyLocalProposals(threadId: String)throws  -> [LocalProposal]  {
-    return try  FfiConverterSequenceTypeLocalProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_proposals(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Builds a turn for a model on this device; a crisis turn has no
-     * lines and reaches no model.
-     *
-     * # Errors
-     * `Rejected` (`empty_message`, `message_too_long`,
-     * `thread_not_found`); another product or language.
-     */
-open func tallyLocalTurn(threadId: String?, text: String, lang: String)throws  -> TallyLocalTurn  {
-    return try  FfiConverterTypeTallyLocalTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
@@ -5824,38 +6069,6 @@ open func tallyMessages(threadId: String, lang: String)throws  -> [TallyMessage]
             self.uniffiCloneHandle(),
         FfiConverterString.lower(threadId),
         FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The holder's own model, if one is kept.
-     *
-     * # Errors
-     * Another product; a vault read.
-     */
-open func tallyOwnModel()throws  -> TallyOwnModel?  {
-    return try  FfiConverterOptionTypeTallyOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The models an address serves.
-     *
-     * # Errors
-     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
-     */
-open func tallyOwnProbe(url: String, key: String?)throws  -> [String]  {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 })
 }
@@ -8120,6 +8333,241 @@ public func FfiConverterTypeAlertRule_lift(_ buf: RustBuffer) throws -> AlertRul
 #endif
 public func FfiConverterTypeAlertRule_lower(_ value: AlertRule) -> RustBuffer {
     return FfiConverterTypeAlertRule.lower(value)
+}
+
+
+/**
+ * What a streamed turn with the person's own model reports, in order:
+ * `turn` (with `turn`; a crisis turn ends there), `piece` (more of the
+ * reply, in `text`), `done` (with `reply`, as filed).
+ */
+public struct AssistantEvent: Equatable, Hashable {
+    public var kind: String
+    public var text: String
+    public var turn: AssistantTurn?
+    public var reply: AssistantReply?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, text: String, turn: AssistantTurn?, reply: AssistantReply?) {
+        self.kind = kind
+        self.text = text
+        self.turn = turn
+        self.reply = reply
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AssistantEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAssistantEvent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AssistantEvent {
+        return
+            try AssistantEvent(
+                kind: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                turn: FfiConverterOptionTypeAssistantTurn.read(from: &buf), 
+                reply: FfiConverterOptionTypeAssistantReply.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AssistantEvent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionTypeAssistantTurn.write(value.turn, into: &buf)
+        FfiConverterOptionTypeAssistantReply.write(value.reply, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantEvent_lift(_ buf: RustBuffer) throws -> AssistantEvent {
+    return try FfiConverterTypeAssistantEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantEvent_lower(_ value: AssistantEvent) -> RustBuffer {
+    return FfiConverterTypeAssistantEvent.lower(value)
+}
+
+
+/**
+ * A local model's reply, as filed.
+ */
+public struct AssistantReply: Equatable, Hashable {
+    public var threadId: String
+    public var messageId: String
+    public var text: String
+    public var proposals: [LocalProposal]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(threadId: String, messageId: String, text: String, proposals: [LocalProposal]) {
+        self.threadId = threadId
+        self.messageId = messageId
+        self.text = text
+        self.proposals = proposals
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AssistantReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAssistantReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AssistantReply {
+        return
+            try AssistantReply(
+                threadId: FfiConverterString.read(from: &buf), 
+                messageId: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                proposals: FfiConverterSequenceTypeLocalProposal.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AssistantReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.messageId, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterSequenceTypeLocalProposal.write(value.proposals, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantReply_lift(_ buf: RustBuffer) throws -> AssistantReply {
+    return try FfiConverterTypeAssistantReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantReply_lower(_ value: AssistantReply) -> RustBuffer {
+    return FfiConverterTypeAssistantReply.lower(value)
+}
+
+
+/**
+ * A turn built for a model on this device (ADR-0018).
+ */
+public struct AssistantTurn: Equatable, Hashable {
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    public var kind: String
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    public var others: Bool
+    /**
+     * Where the person's words were filed; none for a crisis turn that
+     * keeps nothing.
+     */
+    public var threadId: String?
+    public var messageId: String?
+    /**
+     * A crisis turn's fixed reply, as filed.
+     */
+    public var replyId: String?
+    public var lines: [ChatLine]
+    public var safetyReply: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` (run the model on `lines`) or `crisis` (no model runs).
+         */kind: String, 
+        /**
+         * A crisis turn about someone else: 911 first.
+         */others: Bool, 
+        /**
+         * Where the person's words were filed; none for a crisis turn that
+         * keeps nothing.
+         */threadId: String?, messageId: String?, 
+        /**
+         * A crisis turn's fixed reply, as filed.
+         */replyId: String?, lines: [ChatLine], safetyReply: String?) {
+        self.kind = kind
+        self.others = others
+        self.threadId = threadId
+        self.messageId = messageId
+        self.replyId = replyId
+        self.lines = lines
+        self.safetyReply = safetyReply
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AssistantTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAssistantTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AssistantTurn {
+        return
+            try AssistantTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                messageId: FfiConverterOptionString.read(from: &buf), 
+                replyId: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypeChatLine.read(from: &buf), 
+                safetyReply: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AssistantTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterOptionString.write(value.messageId, into: &buf)
+        FfiConverterOptionString.write(value.replyId, into: &buf)
+        FfiConverterSequenceTypeChatLine.write(value.lines, into: &buf)
+        FfiConverterOptionString.write(value.safetyReply, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantTurn_lift(_ buf: RustBuffer) throws -> AssistantTurn {
+    return try FfiConverterTypeAssistantTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAssistantTurn_lower(_ value: AssistantTurn) -> RustBuffer {
+    return FfiConverterTypeAssistantTurn.lower(value)
 }
 
 
@@ -13258,69 +13706,7 @@ public func FfiConverterTypeLocalFacts_lower(_ value: LocalFacts) -> RustBuffer 
 
 
 /**
- * The member's own model, as kept: its server, the model's name, and
- * whether an access token is kept (never the token itself).
- */
-public struct LocalModel: Equatable, Hashable {
-    public var url: String
-    public var model: String
-    public var hasToken: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(url: String, model: String, hasToken: Bool) {
-        self.url = url
-        self.model = model
-        self.hasToken = hasToken
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension LocalModel: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeLocalModel: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalModel {
-        return
-            try LocalModel(
-                url: FfiConverterString.read(from: &buf), 
-                model: FfiConverterString.read(from: &buf), 
-                hasToken: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: LocalModel, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.url, into: &buf)
-        FfiConverterString.write(value.model, into: &buf)
-        FfiConverterBool.write(value.hasToken, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLocalModel_lift(_ buf: RustBuffer) throws -> LocalModel {
-    return try FfiConverterTypeLocalModel.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLocalModel_lower(_ value: LocalModel) -> RustBuffer {
-    return FfiConverterTypeLocalModel.lower(value)
-}
-
-
-/**
- * Something a local Tally proposed with a reply (ADR-0015).
+ * Something a local model proposed with a reply (ADR-0018).
  */
 public struct LocalProposal: Equatable, Hashable {
     public var messageId: String
@@ -15367,6 +15753,77 @@ public func FfiConverterTypeOvernightItem_lift(_ buf: RustBuffer) throws -> Over
 #endif
 public func FfiConverterTypeOvernightItem_lower(_ value: OvernightItem) -> RustBuffer {
     return FfiConverterTypeOvernightItem.lower(value)
+}
+
+
+/**
+ * The person's own model (ADR-0018): never the key itself.
+ */
+public struct OwnModel: Equatable, Hashable {
+    public var url: String
+    public var model: String
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the person types goes to it.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, model: String, hasKey: Bool, 
+        /**
+         * A cloud provider: what the person types goes to it.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnModel {
+        return
+            try OwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnModel_lift(_ buf: RustBuffer) throws -> OwnModel {
+    return try FfiConverterTypeOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnModel_lower(_ value: OwnModel) -> RustBuffer {
+    return FfiConverterTypeOwnModel.lower(value)
 }
 
 
@@ -18107,79 +18564,6 @@ public func FfiConverterTypeTally_lower(_ value: Tally) -> RustBuffer {
 
 
 /**
- * A turn built for a model on this device (ADR-0015).
- */
-public struct TallyLocalTurn: Equatable, Hashable {
-    /**
-     * `turn` (run the model on `lines`) or `crisis` (no model runs).
-     */
-    public var kind: String
-    /**
-     * A crisis turn about someone else: 911 first.
-     */
-    public var others: Bool
-    public var lines: [ChatLine]
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * `turn` (run the model on `lines`) or `crisis` (no model runs).
-         */kind: String, 
-        /**
-         * A crisis turn about someone else: 911 first.
-         */others: Bool, lines: [ChatLine]) {
-        self.kind = kind
-        self.others = others
-        self.lines = lines
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension TallyLocalTurn: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeTallyLocalTurn: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyLocalTurn {
-        return
-            try TallyLocalTurn(
-                kind: FfiConverterString.read(from: &buf), 
-                others: FfiConverterBool.read(from: &buf), 
-                lines: FfiConverterSequenceTypeChatLine.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: TallyLocalTurn, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.kind, into: &buf)
-        FfiConverterBool.write(value.others, into: &buf)
-        FfiConverterSequenceTypeChatLine.write(value.lines, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeTallyLocalTurn_lift(_ buf: RustBuffer) throws -> TallyLocalTurn {
-    return try FfiConverterTypeTallyLocalTurn.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeTallyLocalTurn_lower(_ value: TallyLocalTurn) -> RustBuffer {
-    return FfiConverterTypeTallyLocalTurn.lower(value)
-}
-
-
-/**
  * One message in a conversation, in the holder's language (Invest).
  */
 public struct TallyMessage: Equatable, Hashable {
@@ -18277,77 +18661,6 @@ public func FfiConverterTypeTallyMessage_lift(_ buf: RustBuffer) throws -> Tally
 #endif
 public func FfiConverterTypeTallyMessage_lower(_ value: TallyMessage) -> RustBuffer {
     return FfiConverterTypeTallyMessage.lower(value)
-}
-
-
-/**
- * The holder's own model for Tally (ADR-0015): never the key itself.
- */
-public struct TallyOwnModel: Equatable, Hashable {
-    public var url: String
-    public var model: String
-    public var hasKey: Bool
-    /**
-     * A cloud provider: what the holder types goes to it.
-     */
-    public var cloud: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(url: String, model: String, hasKey: Bool, 
-        /**
-         * A cloud provider: what the holder types goes to it.
-         */cloud: Bool) {
-        self.url = url
-        self.model = model
-        self.hasKey = hasKey
-        self.cloud = cloud
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension TallyOwnModel: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeTallyOwnModel: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyOwnModel {
-        return
-            try TallyOwnModel(
-                url: FfiConverterString.read(from: &buf), 
-                model: FfiConverterString.read(from: &buf), 
-                hasKey: FfiConverterBool.read(from: &buf), 
-                cloud: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: TallyOwnModel, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.url, into: &buf)
-        FfiConverterString.write(value.model, into: &buf)
-        FfiConverterBool.write(value.hasKey, into: &buf)
-        FfiConverterBool.write(value.cloud, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeTallyOwnModel_lift(_ buf: RustBuffer) throws -> TallyOwnModel {
-    return try FfiConverterTypeTallyOwnModel.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeTallyOwnModel_lower(_ value: TallyOwnModel) -> RustBuffer {
-    return FfiConverterTypeTallyOwnModel.lower(value)
 }
 
 
@@ -20385,6 +20698,54 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeAssistantReply: FfiConverterRustBuffer {
+    typealias SwiftType = AssistantReply?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAssistantReply.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAssistantReply.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeAssistantTurn: FfiConverterRustBuffer {
+    typealias SwiftType = AssistantTurn?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeAssistantTurn.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeAssistantTurn.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeBiText: FfiConverterRustBuffer {
     typealias SwiftType = BiText?
 
@@ -20649,30 +21010,6 @@ fileprivate struct FfiConverterOptionTypeLocalFacts: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionTypeLocalModel: FfiConverterRustBuffer {
-    typealias SwiftType = LocalModel?
-
-    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
-        guard let value = value else {
-            writeInt(&buf, Int8(0))
-            return
-        }
-        writeInt(&buf, Int8(1))
-        FfiConverterTypeLocalModel.write(value, into: &buf)
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
-        switch try readInt(&buf) as Int8 {
-        case 0: return nil
-        case 1: return try FfiConverterTypeLocalModel.read(from: &buf)
-        default: throw UniffiInternalError.unexpectedOptionalTag
-        }
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
 fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
     typealias SwiftType = MiraUnsent?
 
@@ -20689,6 +21026,30 @@ fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeMiraUnsent.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = OwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeOwnModel.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -20737,30 +21098,6 @@ fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeSpeechPart.read(from: &buf)
-        default: throw UniffiInternalError.unexpectedOptionalTag
-        }
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-fileprivate struct FfiConverterOptionTypeTallyOwnModel: FfiConverterRustBuffer {
-    typealias SwiftType = TallyOwnModel?
-
-    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
-        guard let value = value else {
-            writeInt(&buf, Int8(0))
-            return
-        }
-        writeInt(&buf, Int8(1))
-        FfiConverterTypeTallyOwnModel.write(value, into: &buf)
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
-        switch try readInt(&buf) as Int8 {
-        case 0: return nil
-        case 1: return try FfiConverterTypeTallyOwnModel.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -23022,25 +23359,37 @@ public func lipsyncSpokenForm(caption: String, lang: String) -> String  {
 })
 }
 /**
- * A model server's address as the core would keep it, or why not
- * (`not_private`, `bad_address`): the app checks as the member types.
+ * A model's address as the core would keep it, or why not
+ * (`not_private`, `bad_address`): the app checks as the person types.
  */
-public func localModelAddress(url: String)throws  -> String  {
+public func ownModelAddress(url: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_local_model_address(
+    uniffi_dutiva_uniffi_fn_func_own_model_address(
         FfiConverterString.lower(url),uniffiCallStatus
     )
 })
 }
 /**
- * Where a member's own model usually listens (Ollama, LM Studio, and the
+ * Whether an address is a cloud provider's (a public `https` one): what
+ * the person types goes to it. False for one the core would refuse.
+ */
+public func ownModelIsCloud(url: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+})
+}
+/**
+ * Where a person's own model usually listens (Ollama, LM Studio, and the
  * common local ports), for "find it for me".
  */
-public func localModelSuggestions() -> [String]  {
+public func ownModelSuggestions() -> [String]  {
     return try!  FfiConverterSequenceString.lift(try! rustCall() {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_local_model_suggestions(uniffiCallStatus
+    uniffi_dutiva_uniffi_fn_func_own_model_suggestions(uniffiCallStatus
     )
 })
 }
@@ -23222,10 +23571,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() != 2327) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_func_local_model_address() != 5388) {
+    if (uniffi_dutiva_uniffi_checksum_func_own_model_address() != 18227) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_func_local_model_suggestions() != 59228) {
+    if (uniffi_dutiva_uniffi_checksum_func_own_model_is_cloud() != 24826) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_own_model_suggestions() != 46482) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_think_source() != 3643) {
@@ -23256,6 +23608,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voices_match() != 43349) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_assistantlistener_on_event() != 56089) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() != 39338) {
@@ -23300,7 +23655,31 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_approve_trade() != 1195) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_answer() != 19902) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_ask() != 45751) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_asked() != 9402) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_brain() != 44572) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() != 43152) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_own_send() != 3705) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_proposals() != 8602) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_take_back() != 28161) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_turn() != 53273) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() != 21410) {
@@ -23330,13 +23709,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() != 20582) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() != 53562) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model() != 61301) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() != 5541) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model() != 52040) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
@@ -23426,13 +23802,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_assistant_thread() != 49027) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() != 50792) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread() != 33319) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() != 11331) {
@@ -23495,12 +23871,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() != 41526) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model() != 56948) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe() != 62615) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() != 13514) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -23511,9 +23881,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain() != 48124) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() != 43727) {
@@ -23574,6 +23941,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() != 45544) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model() != 32586) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model_probe() != 18980) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() != 60616) {
@@ -23702,6 +24075,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() != 51600) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain() != 55372) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() != 51183) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -23729,19 +24105,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() != 19401) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model() != 32200) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() != 32373) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() != 47295) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() != 9974) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() != 9974) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() != 21218) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice() != 38756) {
@@ -23765,13 +24138,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() != 41577) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain() != 65060) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model() != 23826) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_tally_proposal() != 10450) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_assistant_proposal() != 19099) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() != 65228) {
@@ -23840,28 +24207,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() != 33597) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() != 27574) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview() != 6287) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() != 53329) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_proposals() != 62413) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn() != 4960) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() != 31703) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model() != 57651) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe() != 23604) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() != 34032) {
@@ -24072,6 +24421,7 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
 
+    uniffiCallbackInitAssistantListener()
     uniffiCallbackInitLiveListener()
     uniffiCallbackInitMiraListener()
     return InitializationResult.ok

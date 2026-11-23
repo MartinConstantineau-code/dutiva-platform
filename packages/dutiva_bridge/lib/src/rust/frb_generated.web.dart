@@ -128,6 +128,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<AssistantEvent> dco_decode_StreamSink_assistant_event_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<LiveEvent> dco_decode_StreamSink_live_event_Sse(dynamic raw);
 
   @protected
@@ -143,6 +146,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AlertRule dco_decode_alert_rule(dynamic raw);
 
   @protected
+  AssistantEvent dco_decode_assistant_event(dynamic raw);
+
+  @protected
+  AssistantReply dco_decode_assistant_reply(dynamic raw);
+
+  @protected
+  AssistantTurn dco_decode_assistant_turn(dynamic raw);
+
+  @protected
   BiText dco_decode_bi_text(dynamic raw);
 
   @protected
@@ -150,6 +162,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  AssistantReply dco_decode_box_autoadd_assistant_reply(dynamic raw);
+
+  @protected
+  AssistantTurn dco_decode_box_autoadd_assistant_turn(dynamic raw);
 
   @protected
   BiText dco_decode_box_autoadd_bi_text(dynamic raw);
@@ -191,9 +209,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts dco_decode_box_autoadd_local_facts(dynamic raw);
 
   @protected
-  LocalModel dco_decode_box_autoadd_local_model(dynamic raw);
-
-  @protected
   LocalVoiceAssets dco_decode_box_autoadd_local_voice_assets(dynamic raw);
 
   @protected
@@ -207,6 +222,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade dco_decode_box_autoadd_new_trade(dynamic raw);
+
+  @protected
+  OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
 
   @protected
   OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
@@ -228,9 +246,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SpeechPart dco_decode_box_autoadd_speech_part(dynamic raw);
-
-  @protected
-  TallyOwnModel dco_decode_box_autoadd_tally_own_model(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -695,9 +710,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts dco_decode_local_facts(dynamic raw);
 
   @protected
-  LocalModel dco_decode_local_model(dynamic raw);
-
-  @protected
   LocalProposal dco_decode_local_proposal(dynamic raw);
 
   @protected
@@ -776,6 +788,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  AssistantReply? dco_decode_opt_box_autoadd_assistant_reply(dynamic raw);
+
+  @protected
+  AssistantTurn? dco_decode_opt_box_autoadd_assistant_turn(dynamic raw);
+
+  @protected
   BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
 
   @protected
@@ -812,19 +830,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts? dco_decode_opt_box_autoadd_local_facts(dynamic raw);
 
   @protected
-  LocalModel? dco_decode_opt_box_autoadd_local_model(dynamic raw);
+  MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
 
   @protected
-  MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
+  OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
 
   @protected
   OwnVoice? dco_decode_opt_box_autoadd_own_voice(dynamic raw);
 
   @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
-
-  @protected
-  TallyOwnModel? dco_decode_opt_box_autoadd_tally_own_model(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
@@ -837,6 +852,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OvernightItem dco_decode_overnight_item(dynamic raw);
+
+  @protected
+  OwnModel dco_decode_own_model(dynamic raw);
 
   @protected
   OwnRule dco_decode_own_rule(dynamic raw);
@@ -947,13 +965,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Tally dco_decode_tally(dynamic raw);
 
   @protected
-  TallyLocalTurn dco_decode_tally_local_turn(dynamic raw);
-
-  @protected
   TallyMessage dco_decode_tally_message(dynamic raw);
-
-  @protected
-  TallyOwnModel dco_decode_tally_own_model(dynamic raw);
 
   @protected
   TallySent dco_decode_tally_sent(dynamic raw);
@@ -1102,6 +1114,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<AssistantEvent> sse_decode_StreamSink_assistant_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<LiveEvent> sse_decode_StreamSink_live_event_Sse(SseDeserializer deserializer);
 
   @protected
@@ -1117,6 +1134,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AlertRule sse_decode_alert_rule(SseDeserializer deserializer);
 
   @protected
+  AssistantEvent sse_decode_assistant_event(SseDeserializer deserializer);
+
+  @protected
+  AssistantReply sse_decode_assistant_reply(SseDeserializer deserializer);
+
+  @protected
+  AssistantTurn sse_decode_assistant_turn(SseDeserializer deserializer);
+
+  @protected
   BiText sse_decode_bi_text(SseDeserializer deserializer);
 
   @protected
@@ -1124,6 +1150,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  AssistantReply sse_decode_box_autoadd_assistant_reply(SseDeserializer deserializer);
+
+  @protected
+  AssistantTurn sse_decode_box_autoadd_assistant_turn(SseDeserializer deserializer);
 
   @protected
   BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
@@ -1165,9 +1197,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts sse_decode_box_autoadd_local_facts(SseDeserializer deserializer);
 
   @protected
-  LocalModel sse_decode_box_autoadd_local_model(SseDeserializer deserializer);
-
-  @protected
   LocalVoiceAssets sse_decode_box_autoadd_local_voice_assets(SseDeserializer deserializer);
 
   @protected
@@ -1181,6 +1210,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer);
+
+  @protected
+  OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
   OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
@@ -1202,9 +1234,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SpeechPart sse_decode_box_autoadd_speech_part(SseDeserializer deserializer);
-
-  @protected
-  TallyOwnModel sse_decode_box_autoadd_tally_own_model(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -1669,9 +1698,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts sse_decode_local_facts(SseDeserializer deserializer);
 
   @protected
-  LocalModel sse_decode_local_model(SseDeserializer deserializer);
-
-  @protected
   LocalProposal sse_decode_local_proposal(SseDeserializer deserializer);
 
   @protected
@@ -1750,6 +1776,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  AssistantReply? sse_decode_opt_box_autoadd_assistant_reply(SseDeserializer deserializer);
+
+  @protected
+  AssistantTurn? sse_decode_opt_box_autoadd_assistant_turn(SseDeserializer deserializer);
+
+  @protected
   BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
@@ -1786,19 +1818,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalFacts? sse_decode_opt_box_autoadd_local_facts(SseDeserializer deserializer);
 
   @protected
-  LocalModel? sse_decode_opt_box_autoadd_local_model(SseDeserializer deserializer);
+  MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(SseDeserializer deserializer);
 
   @protected
-  MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(SseDeserializer deserializer);
+  OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
   OwnVoice? sse_decode_opt_box_autoadd_own_voice(SseDeserializer deserializer);
 
   @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
-
-  @protected
-  TallyOwnModel? sse_decode_opt_box_autoadd_tally_own_model(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -1811,6 +1840,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OvernightItem sse_decode_overnight_item(SseDeserializer deserializer);
+
+  @protected
+  OwnModel sse_decode_own_model(SseDeserializer deserializer);
 
   @protected
   OwnRule sse_decode_own_rule(SseDeserializer deserializer);
@@ -1921,13 +1953,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Tally sse_decode_tally(SseDeserializer deserializer);
 
   @protected
-  TallyLocalTurn sse_decode_tally_local_turn(SseDeserializer deserializer);
-
-  @protected
   TallyMessage sse_decode_tally_message(SseDeserializer deserializer);
-
-  @protected
-  TallyOwnModel sse_decode_tally_own_model(SseDeserializer deserializer);
 
   @protected
   TallySent sse_decode_tally_sent(SseDeserializer deserializer);
@@ -2087,6 +2113,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_assistant_event_Sse(
+    RustStreamSink<AssistantEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_live_event_Sse(
     RustStreamSink<LiveEvent> self,
     SseSerializer serializer,
@@ -2108,6 +2140,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_alert_rule(AlertRule self, SseSerializer serializer);
 
   @protected
+  void sse_encode_assistant_event(AssistantEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_assistant_reply(AssistantReply self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_assistant_turn(AssistantTurn self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bi_text(BiText self, SseSerializer serializer);
 
   @protected
@@ -2115,6 +2156,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_assistant_reply(AssistantReply self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_assistant_turn(AssistantTurn self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
@@ -2156,9 +2203,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_local_facts(LocalFacts self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_local_model(LocalModel self, SseSerializer serializer);
-
-  @protected
   void sse_encode_box_autoadd_local_voice_assets(LocalVoiceAssets self, SseSerializer serializer);
 
   @protected
@@ -2172,6 +2216,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_new_trade(NewTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_own_model(OwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
@@ -2193,9 +2240,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_speech_part(SpeechPart self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_box_autoadd_tally_own_model(TallyOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -2663,9 +2707,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_local_facts(LocalFacts self, SseSerializer serializer);
 
   @protected
-  void sse_encode_local_model(LocalModel self, SseSerializer serializer);
-
-  @protected
   void sse_encode_local_proposal(LocalProposal self, SseSerializer serializer);
 
   @protected
@@ -2744,6 +2785,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_assistant_reply(AssistantReply? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_assistant_turn(AssistantTurn? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_bi_text(BiText? self, SseSerializer serializer);
 
   @protected
@@ -2783,19 +2830,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_local_facts(LocalFacts? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_local_model(LocalModel? self, SseSerializer serializer);
+  void sse_encode_opt_box_autoadd_mira_unsent(MiraUnsent? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_mira_unsent(MiraUnsent? self, SseSerializer serializer);
+  void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_own_voice(OwnVoice? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_box_autoadd_tally_own_model(TallyOwnModel? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
@@ -2808,6 +2852,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_overnight_item(OvernightItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_own_model(OwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_own_rule(OwnRule self, SseSerializer serializer);
@@ -2918,13 +2965,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tally(Tally self, SseSerializer serializer);
 
   @protected
-  void sse_encode_tally_local_turn(TallyLocalTurn self, SseSerializer serializer);
-
-  @protected
   void sse_encode_tally_message(TallyMessage self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_tally_own_model(TallyOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_tally_sent(TallySent self, SseSerializer serializer);

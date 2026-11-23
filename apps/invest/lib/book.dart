@@ -4,23 +4,22 @@
 import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
-import 'device_model.dart';
 
 class Book extends ChangeNotifier {
   Book(
     this._core, {
     this.preview = false,
     DateTime Function()? clock,
-    List<TallyDeviceEngine>? deviceEngines,
-    this.deviceSetup = const NoDeviceSetup(),
-  }) : _clock = clock ?? DateTime.now,
-       deviceEngines = deviceEngines ?? const [];
+    this.deviceAi = const NoDeviceAi(),
+  }) : _clock = clock ?? DateTime.now;
 
-  /// Setting up a model on this device (the settings screen's).
-  final DeviceSetup deviceSetup;
+  /// The model on this device (ADR-0018): the platform's own first, then
+  /// Gemma once downloaded.
+  final DeviceAi deviceAi;
 
   final CorePort _core;
   final DateTime Function() _clock;
@@ -272,31 +271,82 @@ class Book extends ChangeNotifier {
   Future<List<TallyMessage>> tallyMessages(String threadId, {required bool french}) =>
       _core.tallyMessages(threadId, french ? 'fr' : 'en');
 
-  /// Sends to where Tally thinks: Dutiva's server or the holder's own
-  /// model (the core calls both), or a model on this device (the core
-  /// builds the turn, the engine answers, the core files it here).
-  Future<TallySent> tallySend(String? threadId, String text, {required bool french}) {
+  /// Sends to where Tally thinks: Dutiva's server, the holder's own model
+  /// (the core calls it and streams its words to [onWords] as they come),
+  /// or a model on this device (the core builds the turn, the engine
+  /// streams its words to [onWords], the core files the whole reply
+  /// here).
+  Future<TallySent> tallySend(
+    String? threadId,
+    String text, {
+    required bool french,
+    void Function(String soFar)? onWords,
+  }) {
     final lang = french ? 'fr' : 'en';
     if (interviewOf(threadId) case final article?) {
       return tallyInterview(threadId, text, article, french: french);
     }
     if (tallyBrain == 'device' && (threadId == null || isOnDevice(threadId))) {
-      return _online(() => _deviceTurn(threadId, text, lang));
+      return _online(() => _deviceTurn(threadId, text, lang, onWords));
+    }
+    if (tallyBrain == 'own' && (threadId == null || isOnDevice(threadId))) {
+      return _online(() => _ownTurn(threadId, text, lang, onWords));
     }
     return _online(() => _core.tallySend(threadId, text, lang));
   }
 
-  Future<TallySent> _deviceTurn(String? threadId, String text, String lang) async {
-    final turn = await _core.tallyLocalTurn(threadId, text, lang);
-    if (turn.kind == 'crisis') {
+  /// The holder's own model, its words as they come (the core calls it,
+  /// with their key, and files the reply).
+  Future<TallySent> _ownTurn(
+    String? threadId,
+    String text,
+    String lang,
+    void Function(String soFar)? onWords,
+  ) async {
+    final words = StringBuffer();
+    var sent = const TallySent(kind: 'crisis', others: false);
+    await for (final e in _core.assistantOwnSend(threadId, text, lang)) {
+      switch (e.kind) {
+        case 'turn' when e.turn?.kind == 'crisis':
+          sent = TallySent(kind: 'crisis', others: e.turn!.others);
+        case 'piece':
+          words.write(e.text);
+          onWords?.call(words.toString());
+        case 'done':
+          sent = TallySent(kind: 'reply', threadId: e.reply?.threadId, others: false);
+      }
+    }
+    return sent;
+  }
+
+  Future<TallySent> _deviceTurn(
+    String? threadId,
+    String text,
+    String lang,
+    void Function(String soFar)? onWords,
+  ) async {
+    final turn = await _core.assistantTurn(threadId, text, lang);
+    final (thread, asked) = (turn.threadId, turn.messageId);
+    if (turn.kind == 'crisis' || thread == null || asked == null) {
       return TallySent(kind: 'crisis', threadId: null, others: turn.others);
     }
-    final engine = await firstAvailable(deviceEngines);
-    if (engine == null) {
+    final words = StringBuffer();
+    try {
+      await for (final piece in deviceAi.reply(
+        [for (final l in turn.lines) (role: l.role, content: l.content)],
+        lang: lang,
+        temperature: 0.4,
+      )) {
+        words.write(piece);
+        onWords?.call(words.toString());
+      }
+    } on Object {
+      // The words go back to the composer, as a failed server turn's do.
+      await _core.assistantTakeBack(thread, asked);
       throw const Failure(kind: FailureKind.rejected, code: 'device_unavailable');
     }
-    final reply = await engine.answer(turn.lines, lang: lang);
-    return _core.tallyLocalAnswer(threadId, text, reply);
+    final reply = await _core.assistantAnswer(thread, asked, words.toString());
+    return TallySent(kind: 'reply', threadId: reply.threadId, others: false);
   }
 
   /// A conversation kept on this device (a device model's or the
@@ -309,38 +359,40 @@ class Book extends ChangeNotifier {
   String tallyBrain = 'dutiva';
 
   /// The holder's own model, when one is kept (never its key).
-  TallyOwnModel? tallyOwn;
-
-  /// The engines this build carries for a model on this device.
-  final List<TallyDeviceEngine> deviceEngines;
+  OwnModel? tallyOwn;
 
   /// Whether a model on this device can answer now.
-  Future<bool> deviceModelReady() async => await firstAvailable(deviceEngines) != null;
+  Future<bool> deviceModelReady() => deviceAi.ready();
 
-  Future<void> setTallyBrain(String brain) => _online(() => _core.setTallyBrain(brain));
+  Future<void> setTallyBrain(String brain) => _online(() => _core.setAssistantBrain(brain));
 
   /// Keeps the holder's own model and has Tally use it.
   Future<void> useOwnModel(String url, String model, String? key) => _online(() async {
-    await _core.setTallyOwnModel(url, model, key);
-    await _core.setTallyBrain('own');
+    await _core.setOwnModel(url, model, key);
+    await _core.setAssistantBrain('own');
   });
 
-  Future<void> forgetOwnModel() => _online(_core.clearTallyOwnModel);
+  Future<void> forgetOwnModel() => _online(_core.clearOwnModel);
 
-  Future<List<String>> findOwnModels(String url, String? key) => _core.tallyOwnProbe(url, key);
+  Future<List<String>> findOwnModels(String url, String? key) => _core.ownModelProbe(url, key);
+
+  /// The usual local addresses of a model of the holder's own.
+  List<String> ownModelSuggestions() => _core.ownModelSuggestions();
+
+  /// A cloud provider's address: what the holder types goes to it.
+  bool ownModelIsCloud(String url) => _core.ownModelIsCloud(url);
 
   Future<void> forgetTallyThread(String threadId) =>
-      _online(() => _core.forgetTallyThread(threadId));
+      _online(() => _core.forgetAssistantThread(threadId));
 
   /// What a local Tally proposed in one conversation.
-  Future<List<LocalProposal>> tallyProposals(String threadId) =>
-      _core.tallyLocalProposals(threadId);
+  Future<List<LocalProposal>> tallyProposals(String threadId) => _core.assistantProposals(threadId);
 
   /// The holder's say on one proposal: a kept fact becomes a memory; a
   /// kept symbol goes on the watchlist first (the server checks it), then
   /// is marked.
   Future<void> settleTallyProposal(LocalProposal p, {required bool keep}) =>
-      _online(() => _core.settleTallyProposal(p.messageId, p.index, keep));
+      _online(() => _core.settleAssistantProposal(p.messageId, p.index, keep));
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _online(() => _core.tallyReact(threadId, messageId, event));
   Future<void> tallyUndo(String threadId, String messageId) =>
@@ -552,8 +604,8 @@ class Book extends ChangeNotifier {
     _tallyEn = await _core.tally('en');
     _tallyFr = await _core.tally('fr');
     if (!preview) {
-      tallyBrain = await _core.tallyBrain();
-      tallyOwn = await _core.tallyOwnModel();
+      tallyBrain = await _core.assistantBrain();
+      tallyOwn = await _core.ownModel();
     }
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');

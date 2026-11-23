@@ -2054,7 +2054,7 @@ mod tests {
         );
         // The device's own copy, and whether the last sync went through.
         assert!(copy["on_this_device"]["checkins"].is_array());
-        assert!(copy["on_this_device"]["local_mira_messages"].is_array());
+        assert!(copy["on_this_device"]["assistant_messages"].is_array());
         assert!(copy["sync"].is_string());
     }
 
@@ -4065,33 +4065,46 @@ mod tests {
     #[cfg(feature = "tally")]
     #[test]
     fn tally_on_the_device_keeps_her_words_here_and_never_a_crisis_turn() {
+        use crate::assistant::is_local_thread;
         let (core, fake) = signed_in();
-        assert_eq!(core.tally_brain().unwrap(), "dutiva");
+        assert_eq!(core.assistant_brain().unwrap(), "dutiva");
+        // On the server's mind, no turn is built here.
         assert!(matches!(
-            core.set_tally_brain("own"),
+            core.assistant_turn(None, "How big is XEQT?", "en"),
+            Err(CoreError::Rejected(c)) if c == "dutiva_brain"
+        ));
+        assert!(matches!(
+            core.set_assistant_brain("own"),
             Err(CoreError::Rejected(c)) if c == "no_own_model"
         ));
-        core.set_tally_brain("device").unwrap();
+        assert!(matches!(
+            core.set_assistant_brain("phone"),
+            Err(CoreError::Rejected(c)) if c == "unknown_brain"
+        ));
+        core.set_assistant_brain("device").unwrap();
 
         // The server is never asked: the app runs the device's model.
         assert!(matches!(
             core.tally_send(None, "How big is XEQT?", "en"),
             Err(CoreError::Rejected(c)) if c == "device_brain"
         ));
-        let turn = core
-            .tally_local_turn(None, "How big is XEQT?", "fr")
-            .unwrap();
+        let turn = core.assistant_turn(None, "How big is XEQT?", "fr").unwrap();
         assert_eq!(turn.kind, "turn");
         assert_eq!(turn.lines.first().unwrap().role, "system");
         assert!(turn.lines[0].content.contains("Répondez en français"));
         assert_eq!(turn.lines.last().unwrap().content, "How big is XEQT?");
+        let thread = turn.thread_id.clone().unwrap();
+        assert!(is_local_thread(&thread));
 
         // Its reply lands in a conversation kept on this device only.
-        let sent = core
-            .tally_local_answer(None, "How big is XEQT?", "<think>sum</think>About a third.")
+        let reply = core
+            .assistant_answer(
+                &thread,
+                turn.message_id.as_deref().unwrap(),
+                "<think>sum</think>About a third.",
+            )
             .unwrap();
-        let thread = sent.thread_id.unwrap();
-        assert!(crate::tally_local::is_local_thread(&thread));
+        assert_eq!(reply.text, "About a third.");
         let listed = core.tally("en").unwrap().threads;
         assert!(listed.iter().any(|t| t.id == thread && t.on_device));
         let messages = core.tally_messages(&thread, "en").unwrap();
@@ -4101,24 +4114,49 @@ mod tests {
         );
         assert!(fake.ai_calls.lock().unwrap().is_empty());
 
-        // The next turn sees the conversation; a crisis turn reaches no
-        // model, in the thread as in a new one.
+        // The next turn sees the conversation; a model that can't answer
+        // gives the words back.
         let next = core
-            .tally_local_turn(Some(&thread), "And VTI?", "en")
+            .assistant_turn(Some(&thread), "And VTI?", "en")
             .unwrap();
         assert_eq!(next.lines.len(), 4);
+        assert_eq!(
+            core.assistant_take_back(&thread, next.message_id.as_deref().unwrap())
+                .unwrap(),
+            "And VTI?"
+        );
+        // An empty reply takes the words back too.
+        let empty = core.assistant_turn(Some(&thread), "Hm?", "en").unwrap();
+        assert!(matches!(
+            core.assistant_answer(&thread, empty.message_id.as_deref().unwrap(), "<think>x</think>"),
+            Err(CoreError::Server(c)) if c == "local_empty"
+        ));
+        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
+
+        // A crisis turn reaches no model and, with no fixed reply of
+        // Tally's, keeps nothing: in the thread as in a new one.
         let crisis = core
-            .tally_local_turn(Some(&thread), "I want to kill myself", "en")
+            .assistant_turn(Some(&thread), "I want to kill myself", "en")
             .unwrap();
         assert_eq!((crisis.kind.as_str(), crisis.lines.len()), ("crisis", 0));
+        assert!(crisis.thread_id.is_none() && crisis.safety_reply.is_none());
+        let fresh = core
+            .assistant_turn(None, "I want to kill myself", "en")
+            .unwrap();
+        assert_eq!(fresh.kind, "crisis");
+        assert_eq!(core.tally_messages(&thread, "en").unwrap().len(), 2);
 
         // Back on the server, the device's conversation stays here.
-        core.set_tally_brain("dutiva").unwrap();
+        core.set_assistant_brain("dutiva").unwrap();
         assert!(matches!(
             core.tally_send(Some(&thread), "And VTI?", "en"),
             Err(CoreError::Rejected(c)) if c == "thread_on_device"
         ));
-        core.forget_tally_thread(&thread).unwrap();
+        assert!(matches!(
+            core.tally_interview(Some(&thread), "Hi", "en", "a1"),
+            Err(CoreError::Rejected(c)) if c == "interview_on_server"
+        ));
+        core.forget_assistant_thread(&thread).unwrap();
         assert!(
             core.tally("en")
                 .unwrap()
@@ -4132,18 +4170,22 @@ mod tests {
     #[test]
     fn a_local_tallys_proposals_apply_only_on_the_holders_say() {
         let (core, _) = signed_in();
-        core.set_tally_brain("device").unwrap();
-        let sent = core
-            .tally_local_answer(
-                None,
-                "What should I keep in mind?",
+        core.set_assistant_brain("device").unwrap();
+        let turn = core
+            .assistant_turn(None, "What should I keep in mind?", "en")
+            .unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        let reply = core
+            .assistant_answer(
+                &thread,
+                turn.message_id.as_deref().unwrap(),
                 "You said you save for a house.\nREMEMBER: Saves for a house by 2030\nWATCH: vfv.to",
             )
             .unwrap();
-        let thread = sent.thread_id.unwrap();
+        assert_eq!(reply.proposals.len(), 2);
         let messages = core.tally_messages(&thread, "en").unwrap();
         assert_eq!(messages[1].text, "You said you save for a house.");
-        let proposals = core.tally_local_proposals(&thread).unwrap();
+        let proposals = core.assistant_proposals(&thread).unwrap();
         assert_eq!(
             proposals
                 .iter()
@@ -4157,19 +4199,23 @@ mod tests {
         // Nothing applied yet: no memory until the holder keeps it.
         let before = core.memories().unwrap().len();
         let reply = &proposals[0].message_id;
-        core.settle_tally_proposal(reply, 0, true).unwrap();
+        core.settle_assistant_proposal(reply, 0, true).unwrap();
         let kept = core.memories().unwrap();
         assert_eq!(kept.len(), before + 1);
         assert!(kept.iter().any(|m| m.text == "Saves for a house by 2030"
             && m.confirmed
             && m.source == "model_proposed"));
-        core.settle_tally_proposal(reply, 1, false).unwrap();
+        core.settle_assistant_proposal(reply, 1, false).unwrap();
         assert!(matches!(
-            core.settle_tally_proposal(reply, 1, true),
+            core.settle_assistant_proposal(reply, 1, true),
             Err(CoreError::Rejected(c)) if c == "proposal_settled"
         ));
+        assert!(matches!(
+            core.settle_assistant_proposal(reply, 5, true),
+            Err(CoreError::Rejected(c)) if c == "proposal_not_found"
+        ));
         let states: Vec<String> = core
-            .tally_local_proposals(&thread)
+            .assistant_proposals(&thread)
             .unwrap()
             .into_iter()
             .map(|p| p.state)
@@ -4181,34 +4227,55 @@ mod tests {
     #[test]
     fn the_holders_own_model_keeps_their_key_for_its_address_only() {
         let (core, _) = signed_in();
-        core.set_tally_own_model(
+        core.set_own_model(
             "https://openrouter.ai/api/v1",
             "google/gemma-4",
             Some("sk-or-test".into()),
         )
         .unwrap();
-        let own = core.tally_own_model().unwrap().unwrap();
+        let own = core.own_model().unwrap().unwrap();
         assert_eq!(
             (own.url.as_str(), own.has_key, own.cloud),
             ("https://openrouter.ai/api/v1", true, true)
         );
-        core.set_tally_brain("own").unwrap();
-        // Another address forgets the key; a public http one is refused.
-        core.set_tally_own_model("http://localhost:11434", "gemma4", None)
+        core.set_assistant_brain("own").unwrap();
+        // The same address keeps the key when none is typed.
+        core.set_own_model("https://openrouter.ai/api/v1/", "google/gemma-4b", None)
             .unwrap();
-        let own = core.tally_own_model().unwrap().unwrap();
+        assert!(core.own_model().unwrap().unwrap().has_key);
+        // Another address forgets the key; a public http one is refused.
+        core.set_own_model("http://localhost:11434", "gemma4", None)
+            .unwrap();
+        let own = core.own_model().unwrap().unwrap();
         assert_eq!(
             (own.url.as_str(), own.has_key, own.cloud),
             ("http://localhost:11434/v1", false, false)
         );
         assert!(matches!(
-            core.set_tally_own_model("http://api.openai.com/v1", "gpt", None),
+            core.set_own_model("http://api.openai.com/v1", "gpt", None),
             Err(CoreError::Rejected(c)) if c == "not_private"
         ));
         // Forgetting it puts Tally back on Dutiva's server.
-        core.clear_tally_own_model().unwrap();
-        assert_eq!(core.tally_brain().unwrap(), "dutiva");
-        assert!(core.tally_own_model().unwrap().is_none());
+        core.clear_own_model(false).unwrap();
+        assert_eq!(core.assistant_brain().unwrap(), "dutiva");
+        assert!(core.own_model().unwrap().is_none());
+    }
+
+    #[cfg(all(feature = "tally", feature = "journal"))]
+    #[test]
+    fn the_device_conversations_go_with_the_export_and_leave_with_sign_out() {
+        let (core, fake) = signed_in();
+        *fake.export_rows.lock().unwrap() = 1;
+        core.set_assistant_brain("device").unwrap();
+        let turn = core.assistant_turn(None, "How big is XEQT?", "en").unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        core.assistant_answer(&thread, turn.message_id.as_deref().unwrap(), "A third.")
+            .unwrap();
+        let copy: serde_json::Value = serde_json::from_str(&core.export_data().unwrap()).unwrap();
+        let talks = &copy["on_this_device"]["tally_conversations"];
+        assert_eq!(talks[0]["messages"][1]["content"], "A third.");
+        core.sign_out().unwrap();
+        assert!(core.db().assistant_threads().unwrap().is_empty());
     }
 
     #[cfg(all(feature = "journal", feature = "trades"))]
