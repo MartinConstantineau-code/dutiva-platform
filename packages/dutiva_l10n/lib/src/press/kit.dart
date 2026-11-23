@@ -11,7 +11,10 @@ abstract final class PressLists {
   static const name = Msg('Name', 'Nom'); // [FR self-authored]
   static const note = Msg('What it is for', 'À quoi elle sert'); // [FR self-authored]
   static const members = Msg('On this list', 'Dans cette liste'); // [FR self-authored]
-  static const noMembers = Msg('Nobody on this list yet.', 'Personne dans cette liste pour l’instant.'); // [FR self-authored]
+  static const noMembers = Msg(
+    'Nobody on this list yet.',
+    'Personne dans cette liste pour l’instant.',
+  ); // [FR self-authored]
   static const addContact = Msg('Add a contact', 'Ajouter un contact'); // [FR self-authored]
   static const remove = Msg('Take off the list', 'Retirer de la liste'); // [FR self-authored]
   static const count = Msg('{n} on the list', '{n} dans la liste'); // [FR self-authored]
@@ -24,7 +27,10 @@ abstract final class PressKit {
     'No press-kit item yet. Start with your boilerplate in both languages.',
     'Aucun élément du dossier de presse pour l’instant. Commencez par votre présentation dans les deux langues.',
   ); // [FR self-authored]
-  static const newAsset = Msg('New press-kit item', 'Nouvel élément du dossier'); // [FR self-authored]
+  static const newAsset = Msg(
+    'New press-kit item',
+    'Nouvel élément du dossier',
+  ); // [FR self-authored]
   static const title = Msg('Title', 'Titre'); // [FR self-authored]
   static const kind = Msg('Kind', 'Type'); // [FR self-authored]
   static const textEn = Msg('Text (English)', 'Texte (anglais)'); // [FR self-authored]
@@ -40,14 +46,26 @@ abstract final class PressKit {
     'Adding the file itself comes later; for now a logo or photo is kept as a record.',
     'L’ajout du fichier lui-même viendra plus tard; pour l’instant, un logo ou une photo est gardé comme fiche.',
   ); // [FR self-authored]
-  static const inNewsroom = Msg('Shown in the newsroom', 'Affiché dans la salle de presse'); // [FR self-authored]
-  static const show = Msg('Show in the newsroom', 'Afficher dans la salle de presse'); // [FR self-authored]
-  static const showAsk = Msg('Show this in the newsroom?', 'Afficher ceci dans la salle de presse?'); // [FR self-authored]
+  static const inNewsroom = Msg(
+    'Shown in the newsroom',
+    'Affiché dans la salle de presse',
+  ); // [FR self-authored]
+  static const show = Msg(
+    'Show in the newsroom',
+    'Afficher dans la salle de presse',
+  ); // [FR self-authored]
+  static const showAsk = Msg(
+    'Show this in the newsroom?',
+    'Afficher ceci dans la salle de presse?',
+  ); // [FR self-authored]
   static const showBody = Msg(
     'It appears in your public newsroom for anyone to read, in English and French.',
     'Il paraît dans votre salle de presse publique, en anglais et en français, et tout le monde peut le lire.',
   ); // [FR self-authored]
-  static const hide = Msg('Take it out of the newsroom', 'Retirer de la salle de presse'); // [FR self-authored]
+  static const hide = Msg(
+    'Take it out of the newsroom',
+    'Retirer de la salle de presse',
+  ); // [FR self-authored]
 
   static const briefs = Msg('Briefs', 'Notes d’information'); // [FR self-authored]
   static const noBriefs = Msg(
@@ -71,10 +89,16 @@ abstract final class PressSearch {
   ); // [FR self-authored]
   static const newOne = Msg('Track a keyword', 'Suivre un mot-clé'); // [FR self-authored]
   static const keyword = Msg('Keyword', 'Mot-clé'); // [FR self-authored]
-  static const target = Msg('Page meant to rank (optional)', 'Page qui devrait se classer (facultatif)'); // [FR self-authored]
+  static const target = Msg(
+    'Page meant to rank (optional)',
+    'Page qui devrait se classer (facultatif)',
+  ); // [FR self-authored]
   static const check = Msg('Record a check', 'Noter une vérification'); // [FR self-authored]
   static const position = Msg('Rank (1 to 100)', 'Rang (1 à 100)'); // [FR self-authored]
-  static const notRanked = Msg('Not in the first 100', 'Pas dans les 100 premiers'); // [FR self-authored]
+  static const notRanked = Msg(
+    'Not in the first 100',
+    'Pas dans les 100 premiers',
+  ); // [FR self-authored]
   static const unchecked = Msg('Not checked yet', 'Pas encore vérifié'); // [FR self-authored]
   static const rank = Msg('Rank {n}', 'Rang {n}'); // [FR self-authored]
   static const up = Msg('up {n}', 'en hausse de {n}'); // [FR self-authored]
@@ -94,7 +118,10 @@ abstract final class PressAnswers {
     'Aucune question suivie pour l’instant. Ajoutez les questions que les gens posent sur votre domaine.',
   ); // [FR self-authored]
   static const newOne = Msg('Track a prompt', 'Suivre une question'); // [FR self-authored]
-  static const prompt = Msg('What a person would ask', 'Ce qu’une personne demanderait'); // [FR self-authored]
+  static const prompt = Msg(
+    'What a person would ask',
+    'Ce qu’une personne demanderait',
+  ); // [FR self-authored]
   static const engine = Msg('Where to check it', 'Où la vérifier'); // [FR self-authored]
   static const engines = {
     'chatgpt': Msg('ChatGPT', 'ChatGPT'),
@@ -110,10 +137,19 @@ abstract final class PressAnswers {
     'absent': Msg('Not there', 'Absente'), // [FR self-authored]
   };
   static const check = Msg('Record a spot-check', 'Noter une vérification'); // [FR self-authored]
-  static const result = Msg('What the answer did', 'Ce que la réponse a fait'); // [FR self-authored]
+  static const result = Msg(
+    'What the answer did',
+    'Ce que la réponse a fait',
+  ); // [FR self-authored]
   static const note = Msg('Note', 'Note'); // [FR self-authored]
-  static const byYou = Msg('checked by a person', 'vérifiée par une personne'); // [FR self-authored]
-  static const bySweep = Msg('checked by the sweep', 'vérifiée par la veille'); // [FR self-authored]
+  static const byYou = Msg(
+    'checked by a person',
+    'vérifiée par une personne',
+  ); // [FR self-authored]
+  static const bySweep = Msg(
+    'checked by the sweep',
+    'vérifiée par la veille',
+  ); // [FR self-authored]
   static const hedge = Msg(
     'An answer differs by person and by day; a check is one reading, not a ranking.',
     'Une réponse varie selon la personne et le jour; une vérification est une lecture, pas un classement.',
@@ -128,10 +164,16 @@ abstract final class PressFeeds {
     'Aucun fil pour l’instant. Collez une alerte de nouvelles ou l’adresse RSS d’un média; la veille le lit pour trouver des retombées.',
   ); // [FR self-authored]
   static const newOne = Msg('Add a feed', 'Ajouter un fil'); // [FR self-authored]
-  static const url = Msg('Feed address (https://…)', 'Adresse du fil (https://…)'); // [FR self-authored]
+  static const url = Msg(
+    'Feed address (https://…)',
+    'Adresse du fil (https://…)',
+  ); // [FR self-authored]
   static const label = Msg('What to call it', 'Comment l’appeler'); // [FR self-authored]
   static const neverRead = Msg('Not read yet', 'Pas encore lu'); // [FR self-authored]
-  static const lastRead = Msg('Read {when}, {n} items', 'Lu le {when}, {n} éléments'); // [FR self-authored]
+  static const lastRead = Msg(
+    'Read {when}, {n} items',
+    'Lu le {when}, {n} éléments',
+  ); // [FR self-authored]
 }
 
 /// The month's report, in Signal.
@@ -152,8 +194,14 @@ abstract final class PressReportText {
   static const checked = Msg('Checked', 'Vérifiés'); // [FR self-authored]
   static const better = Msg('Ranking better', 'Mieux classés'); // [FR self-authored]
   static const worse = Msg('Ranking worse', 'Moins bien classés'); // [FR self-authored]
-  static const flat = Msg('Same, or first check', 'Pareils, ou première vérification'); // [FR self-authored]
-  static const answers = Msg('AI-answer checks', 'Vérifications des réponses d’IA'); // [FR self-authored]
+  static const flat = Msg(
+    'Same, or first check',
+    'Pareils, ou première vérification',
+  ); // [FR self-authored]
+  static const answers = Msg(
+    'AI-answer checks',
+    'Vérifications des réponses d’IA',
+  ); // [FR self-authored]
   static const bySweep = Msg('By the sweep', 'Par la veille'); // [FR self-authored]
   static const byPeople = Msg('By people', 'Par des personnes'); // [FR self-authored]
 }
@@ -176,13 +224,22 @@ abstract final class PressNewsroom {
     'Les communiqués que vous publiez et les éléments du dossier que vous affichez y paraissent, et tout le monde peut les lire.',
   ); // [FR self-authored]
   static const open = Msg('Open the newsroom', 'Ouvrir la salle de presse'); // [FR self-authored]
-  static const openRelease = Msg('Open it in the newsroom', 'L’ouvrir dans la salle de presse'); // [FR self-authored]
-  static const contact = Msg('Press contact email', 'Courriel des relations de presse'); // [FR self-authored]
+  static const openRelease = Msg(
+    'Open it in the newsroom',
+    'L’ouvrir dans la salle de presse',
+  ); // [FR self-authored]
+  static const contact = Msg(
+    'Press contact email',
+    'Courriel des relations de presse',
+  ); // [FR self-authored]
   static const contactNote = Msg(
     'Shown in the newsroom as an email link. Leave it empty to show none.',
     'Affiché dans la salle de presse comme lien de courriel. Laissez-le vide pour n’en afficher aucun.',
   ); // [FR self-authored]
-  static const noContact = Msg('No press contact shown.', 'Aucun contact de presse affiché.'); // [FR self-authored]
+  static const noContact = Msg(
+    'No press contact shown.',
+    'Aucun contact de presse affiché.',
+  ); // [FR self-authored]
   static const onlyManagers = Msg(
     'Owners and admins set the press contact.',
     'Les propriétaires et les administrateurs choisissent le contact de presse.',

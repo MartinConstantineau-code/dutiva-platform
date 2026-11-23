@@ -1,0 +1,275 @@
+// What the Sentinel app needs from the core. The real one is the Rust core
+// over flutter_rust_bridge (`BridgeCore`); tests use an in-memory fake, so
+// every screen is checked in both languages and themes without the native
+// library.
+//
+// Every rule is the core's (`sentinel.rs`, `sentinel_book.rs`, ADR-0024):
+// an identifier's canonical form, who widens a probe policy, what triage may
+// do, the probe gate. The server writes every verdict. The app only asks,
+// and shows the core's refusal codes in words.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+
+export 'package:dutiva_bridge/dutiva_bridge.dart'
+    show
+        Failure,
+        FailureKind,
+        SentinelAddressProof,
+        SentinelAsset,
+        SentinelAttestation,
+        SentinelChallenge,
+        SentinelCheck,
+        SentinelCheckParams,
+        SentinelControl,
+        SentinelDoor,
+        SentinelFinding,
+        SentinelFindingEvent,
+        SentinelGate,
+        SentinelImport,
+        SentinelIntelItem,
+        SentinelInvite,
+        SentinelMembership,
+        SentinelPostureMark,
+        SentinelProbeRun,
+        SentinelRiskAccept,
+        SentinelScope,
+        SentinelStackItem,
+        SentinelSuggestion,
+        SentinelSweepRun,
+        SentinelTeamMember,
+        SentinelVerification,
+        SentinelVerifyOutcome,
+        SentinelWatchItem,
+        SentinelWatchSummary,
+        SyncResult;
+
+abstract interface class CorePort {
+  /// The signed-in email, if anyone is signed in on this device.
+  Future<String?> signedInEmail();
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+
+  /// Erases this device's copy of the estate.
+  Future<void> signOut();
+  Future<SyncResult> sync();
+
+  /// Claims waiting invitations and reads the member's organizations.
+  Future<SentinelDoor> door();
+  Future<SentinelDoor> createOrganization(String name);
+  Future<SentinelDoor> leaveOrganization();
+  Future<List<SentinelMembership>> memberships();
+  Future<SentinelMembership?> activeMembership();
+  Future<void> setActiveOrganization(String organizationId);
+
+  // The estate (offline, queued).
+  Future<List<SentinelAsset>> assets({bool includeArchived = false});
+  Future<String> saveAsset(SentinelAsset a);
+  Future<void> archiveAsset(String id, bool archived);
+  Future<void> deleteAsset(String id);
+  Future<List<SentinelVerification>> verifications(String assetId);
+  Future<List<SentinelAddressProof>> addressProofs(String assetId);
+  Future<SentinelChallenge> startVerification(String assetId, String method);
+  Future<SentinelVerifyOutcome> checkVerification(String assetId);
+  Future<SentinelGate> gate(String assetId, String checkKind);
+
+  Future<List<SentinelCheck>> checks();
+  Future<String> saveCheck(SentinelCheck c);
+  Future<void> deleteCheck(String id);
+  Future<List<SentinelAsset>> checkTargets(String checkId);
+
+  Future<List<SentinelWatchItem>> watchItems();
+  Future<String> saveWatchItem(SentinelWatchItem w);
+  Future<void> deleteWatchItem(String id);
+
+  // Findings.
+  Future<List<SentinelFinding>> findings();
+  Future<List<SentinelFindingEvent>> findingEvents(String findingId);
+  Future<void> triage(String id, String status, String note);
+  Future<String> acceptRisk(String findingId, String reason, String expiresAt);
+  Future<List<SentinelRiskAccept>> riskAccepts();
+  Future<void> revokeRiskAccept(String id);
+
+  // Intel and Standing.
+  Future<List<SentinelIntelItem>> intel();
+  Future<List<SentinelControl>> controls(String framework);
+  Future<void> assessControl(String controlId, String status, String note);
+  Future<List<SentinelAttestation>> attestations();
+  Future<String> saveAttestation(SentinelAttestation a);
+  Future<void> deleteAttestation(String id);
+  Future<List<SentinelPostureMark>> postureMarks();
+
+  // What the sweep wrote, and Watch.
+  Future<List<SentinelSweepRun>> sweepRuns();
+  Future<List<SentinelProbeRun>> probeRuns({String? assetId});
+  Future<List<SentinelImport>> imports();
+  Future<SentinelWatchSummary> watchSummary(String now);
+  Future<List<SentinelSuggestion>> suggestions();
+  Future<void> dismissSuggestion(String id);
+  Future<String?> acceptSuggestion(String id);
+
+  // Online acts.
+  Future<String?> runChecks();
+  Future<SentinelImport> importReport(String fileName, String content);
+  Future<void> setScanCeiling(int tier);
+  Future<List<SentinelTeamMember>> team();
+  Future<List<SentinelInvite>> invites();
+  Future<void> invite(String email, String role);
+  Future<void> withdrawInvite(String id);
+  Future<void> setRole(String userId, String role);
+  Future<void> removeMember(String userId);
+  Future<void> requestDeletion(String typedName);
+  Future<void> cancelDeletion();
+  Future<String> exportJson();
+}
+
+class BridgeCore implements CorePort {
+  BridgeCore(this._core);
+
+  final DutivaCore _core;
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> signOut() => _core.signOut();
+  @override
+  Future<SyncResult> sync() => _core.sync_();
+
+  @override
+  Future<SentinelDoor> door() => _core.sentinelDoor();
+  @override
+  Future<SentinelDoor> createOrganization(String name) =>
+      _core.sentinelCreateOrganization(name: name);
+  @override
+  Future<SentinelDoor> leaveOrganization() => _core.sentinelLeaveOrganization();
+  @override
+  Future<List<SentinelMembership>> memberships() => _core.sentinelMemberships();
+  @override
+  Future<SentinelMembership?> activeMembership() => _core.sentinelActiveMembership();
+  @override
+  Future<void> setActiveOrganization(String organizationId) =>
+      _core.setSentinelActiveOrganization(organizationId: organizationId);
+
+  @override
+  Future<List<SentinelAsset>> assets({bool includeArchived = false}) =>
+      _core.sentinelAssets(includeArchived: includeArchived);
+  @override
+  Future<String> saveAsset(SentinelAsset a) => _core.sentinelSaveAsset(a: a);
+  @override
+  Future<void> archiveAsset(String id, bool archived) =>
+      _core.sentinelArchiveAsset(id: id, archived: archived);
+  @override
+  Future<void> deleteAsset(String id) => _core.sentinelDeleteAsset(id: id);
+  @override
+  Future<List<SentinelVerification>> verifications(String assetId) =>
+      _core.sentinelVerifications(assetId: assetId);
+  @override
+  Future<List<SentinelAddressProof>> addressProofs(String assetId) =>
+      _core.sentinelAddressProofs(assetId: assetId);
+  @override
+  Future<SentinelChallenge> startVerification(String assetId, String method) =>
+      _core.sentinelStartVerification(assetId: assetId, method: method);
+  @override
+  Future<SentinelVerifyOutcome> checkVerification(String assetId) =>
+      _core.sentinelCheckVerification(assetId: assetId);
+  @override
+  Future<SentinelGate> gate(String assetId, String checkKind) =>
+      _core.sentinelGate(assetId: assetId, checkKind: checkKind);
+
+  @override
+  Future<List<SentinelCheck>> checks() => _core.sentinelChecks();
+  @override
+  Future<String> saveCheck(SentinelCheck c) => _core.sentinelSaveCheck(c: c);
+  @override
+  Future<void> deleteCheck(String id) => _core.sentinelDeleteCheck(id: id);
+  @override
+  Future<List<SentinelAsset>> checkTargets(String checkId) =>
+      _core.sentinelCheckTargets(checkId: checkId);
+
+  @override
+  Future<List<SentinelWatchItem>> watchItems() => _core.sentinelWatchItems();
+  @override
+  Future<String> saveWatchItem(SentinelWatchItem w) => _core.sentinelSaveWatchItem(w: w);
+  @override
+  Future<void> deleteWatchItem(String id) => _core.sentinelDeleteWatchItem(id: id);
+
+  @override
+  Future<List<SentinelFinding>> findings() => _core.sentinelFindings();
+  @override
+  Future<List<SentinelFindingEvent>> findingEvents(String findingId) =>
+      _core.sentinelFindingEvents(findingId: findingId);
+  @override
+  Future<void> triage(String id, String status, String note) =>
+      _core.sentinelTriage(id: id, status: status, note: note);
+  @override
+  Future<String> acceptRisk(String findingId, String reason, String expiresAt) =>
+      _core.sentinelAcceptRisk(findingId: findingId, reason: reason, expiresAt: expiresAt);
+  @override
+  Future<List<SentinelRiskAccept>> riskAccepts() => _core.sentinelRiskAccepts();
+  @override
+  Future<void> revokeRiskAccept(String id) => _core.sentinelRevokeRiskAccept(id: id);
+
+  @override
+  Future<List<SentinelIntelItem>> intel() => _core.sentinelIntel();
+  @override
+  Future<List<SentinelControl>> controls(String framework) =>
+      _core.sentinelControls(framework: framework);
+  @override
+  Future<void> assessControl(String controlId, String status, String note) =>
+      _core.sentinelAssessControl(controlId: controlId, status: status, note: note);
+  @override
+  Future<List<SentinelAttestation>> attestations() => _core.sentinelAttestations();
+  @override
+  Future<String> saveAttestation(SentinelAttestation a) => _core.sentinelSaveAttestation(a: a);
+  @override
+  Future<void> deleteAttestation(String id) => _core.sentinelDeleteAttestation(id: id);
+  @override
+  Future<List<SentinelPostureMark>> postureMarks() => _core.sentinelPostureMarks();
+
+  @override
+  Future<List<SentinelSweepRun>> sweepRuns() => _core.sentinelSweepRuns();
+  @override
+  Future<List<SentinelProbeRun>> probeRuns({String? assetId}) =>
+      _core.sentinelProbeRuns(assetId: assetId);
+  @override
+  Future<List<SentinelImport>> imports() => _core.sentinelImports();
+  @override
+  Future<SentinelWatchSummary> watchSummary(String now) => _core.sentinelWatchSummary(now: now);
+  @override
+  Future<List<SentinelSuggestion>> suggestions() => _core.sentinelSuggestions();
+  @override
+  Future<void> dismissSuggestion(String id) => _core.sentinelDismissSuggestion(id: id);
+  @override
+  Future<String?> acceptSuggestion(String id) => _core.sentinelAcceptSuggestion(id: id);
+
+  @override
+  Future<String?> runChecks() => _core.sentinelRunChecks();
+  @override
+  Future<SentinelImport> importReport(String fileName, String content) =>
+      _core.sentinelImportReport(fileName: fileName, content: content);
+  @override
+  Future<void> setScanCeiling(int tier) => _core.sentinelSetScanCeiling(tier: tier);
+  @override
+  Future<List<SentinelTeamMember>> team() => _core.sentinelTeam();
+  @override
+  Future<List<SentinelInvite>> invites() => _core.sentinelInvites();
+  @override
+  Future<void> invite(String email, String role) => _core.sentinelInvite(email: email, role: role);
+  @override
+  Future<void> withdrawInvite(String id) => _core.sentinelWithdrawInvite(id: id);
+  @override
+  Future<void> setRole(String userId, String role) =>
+      _core.sentinelSetRole(userId: userId, role: role);
+  @override
+  Future<void> removeMember(String userId) => _core.sentinelRemoveMember(userId: userId);
+  @override
+  Future<void> requestDeletion(String typedName) =>
+      _core.sentinelRequestDeletion(typedName: typedName);
+  @override
+  Future<void> cancelDeletion() => _core.sentinelCancelDeletion();
+  @override
+  Future<String> exportJson() => _core.sentinelExportJson();
+}

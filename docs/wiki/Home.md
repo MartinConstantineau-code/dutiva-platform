@@ -144,6 +144,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, screens, preview mode, settings |
 | [HR app](HR-App.md) | The HR Flutter app (ADR-0019): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
 | [Press app](Press-App.md) | The Press Flutter app (ADR-0022): the five destinations, the newsroom's own act, pitches sent from the person's mail, the fake it is built over |
+| [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0024): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves, the fake it is built over |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |

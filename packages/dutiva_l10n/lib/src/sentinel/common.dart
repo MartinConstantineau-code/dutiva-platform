@@ -1,0 +1,229 @@
+part of '../../sentinel.dart';
+
+/// The app, its shell, signing in, the door and settings.
+abstract final class SentinelCommon {
+  // The product's name is a name: the same in both languages.
+  static const appName = Msg('Dutiva Sentinel', 'Dutiva Sentinel');
+
+  // The five destinations.
+  static const watch = Msg('Watch', 'Veille'); // [FR self-authored]
+  static const estate = Msg('Estate', 'Parc'); // [FR self-authored]
+  static const findings = Msg('Findings', 'Constats'); // [FR self-authored]
+  static const intel = Msg('Intel', 'Menaces'); // [FR self-authored]
+  static const standing = Msg('Standing', 'Bilan'); // [FR self-authored]
+
+  // Signing in.
+  static const signInTitle = Msg(
+    'Sign in to Dutiva Sentinel',
+    'Connexion à Dutiva Sentinel',
+  ); // [FR self-authored]
+  static const signInIntro = Msg(
+    // [FR self-authored]
+    'We will email you a 6-digit code. No password needed.',
+    'Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe.',
+  );
+  static const email = Msg('Work email', 'Courriel professionnel'); // [FR self-authored]
+  static const sendCode = Msg('Email me a code', 'M’envoyer un code'); // [FR self-authored]
+  static const codeTitle = Msg('Check your email', 'Vérifiez vos courriels'); // [FR self-authored]
+  static const codeIntro = Msg(
+    'Enter the 6-digit code we sent to {email}.',
+    'Entrez le code à 6 chiffres envoyé à {email}.',
+  ); // [FR self-authored]
+  static const code = Msg('Code', 'Code'); // [FR self-authored]
+  static const verify = Msg('Sign in', 'Se connecter'); // [FR self-authored]
+  static const otherEmail = Msg(
+    'Use another email',
+    'Utiliser un autre courriel',
+  ); // [FR self-authored]
+  static const badEmail = Msg(
+    'Enter a valid email.',
+    'Entrez un courriel valide.',
+  ); // [FR self-authored]
+  static const badCode = Msg(
+    'That code did not work. Check it, or ask for a new one.',
+    'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
+  ); // [FR self-authored]
+  static const tooMany = Msg(
+    'Too many tries. Wait a minute, then try again.',
+    'Trop d’essais. Attendez une minute, puis réessayez.',
+  ); // [FR self-authored]
+  static const offline = Msg(
+    'You are offline. Connect, then try again.',
+    'Vous êtes hors ligne. Connectez-vous, puis réessayez.',
+  ); // [FR self-authored]
+  static const serverError = Msg(
+    'Something went wrong on our side. Try again in a moment.',
+    'Un problème est survenu de notre côté. Réessayez dans un moment.',
+  ); // [FR self-authored]
+  static const notConfigured = Msg(
+    'This build has no server set, so it cannot open an estate.',
+    'Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir de parc.',
+  ); // [FR self-authored]
+  static const openElsewhere = Msg(
+    'Dutiva Sentinel is open in another window or tab. Use it here instead, and that one steps aside.',
+    'Dutiva Sentinel est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+  ); // [FR self-authored]
+  static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
+  static const storeError = Msg(
+    'This device’s copy could not be opened.',
+    'La copie de cet appareil n’a pas pu être ouverte.',
+  ); // [FR self-authored]
+
+  // The door.
+  static const doorTitle = Msg(
+    'Name your organization',
+    'Nommez votre organisation',
+  ); // [FR self-authored]
+  static const doorIntro = Msg(
+    // [FR self-authored]
+    'Sentinel keeps the register of what your organization owns and checks it on a schedule. You will be its owner, and you can invite your team.',
+    'Sentinel tient le registre de ce que possède votre organisation et le vérifie selon un horaire. Vous en serez propriétaire et pourrez inviter votre équipe.',
+  );
+  static const orgName = Msg('Organization name', 'Nom de l’organisation'); // [FR self-authored]
+  static const createOrg = Msg(
+    'Create the organization',
+    'Créer l’organisation',
+  ); // [FR self-authored]
+  static const signOut = Msg('Sign out', 'Se déconnecter'); // [FR self-authored]
+
+  // Shared words.
+  static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
+  static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
+  static const add = Msg('Add', 'Ajouter'); // [FR self-authored]
+  static const delete = Msg('Delete', 'Supprimer'); // [FR self-authored]
+  static const failed = Msg(
+    'That did not go through. Try again.',
+    'Cela n’a pas fonctionné. Réessayez.',
+  ); // [FR self-authored]
+  static const pending = Msg(
+    'Waiting to sync',
+    'En attente de synchronisation',
+  ); // [FR self-authored]
+  static const refused = Msg(
+    'Not accepted by the server',
+    'Refusé par le serveur',
+  ); // [FR self-authored]
+  static const syncFailed = Msg(
+    'Not synced. Your changes are kept on this device.',
+    'Non synchronisé. Vos changements sont gardés sur cet appareil.',
+  ); // [FR self-authored]
+  static const syncNow = Msg('Sync now', 'Synchroniser'); // [FR self-authored]
+  static const none = Msg('None', 'Aucun'); // [FR self-authored]
+  static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
+  static const adminOnly = Msg(
+    'Only an owner or admin can change this.',
+    'Seul un propriétaire ou un administrateur peut changer ceci.',
+  ); // [FR self-authored]
+  static const deleteAsk = Msg('Delete this?', 'Supprimer ceci?'); // [FR self-authored]
+  static const deleteBody = Msg(
+    'It is removed for everyone in the organization.',
+    'Il est retiré pour tout le monde dans l’organisation.',
+  ); // [FR self-authored]
+  static const disclaimer = Msg(
+    // [FR self-authored]
+    'Sentinel is informational tooling. It detects and reports within the checks that ran; it does not guarantee security, and nothing detected never means nothing is there.',
+    'Sentinel est un outil d’information. Il détecte et signale dans les limites des vérifications effectuées; il ne garantit pas la sécurité, et rien de détecté ne veut jamais dire qu’il n’y a rien.',
+  );
+}
+
+/// Settings: the person's choices, the team, the organization.
+abstract final class SentinelSettings {
+  static const title = Msg('Settings', 'Paramètres'); // [FR self-authored]
+  static const language = Msg('Language', 'Langue'); // [FR self-authored]
+  static const systemLanguage = Msg('As the device', 'Comme l’appareil'); // [FR self-authored]
+  static const theme = Msg('Theme', 'Thème'); // [FR self-authored]
+  static const themeSystem = Msg('As the device', 'Comme l’appareil'); // [FR self-authored]
+  static const themeLight = Msg('Light', 'Clair'); // [FR self-authored]
+  static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
+  static const organization = Msg('Organization', 'Organisation'); // [FR self-authored]
+  static const switchOrg = Msg(
+    'Switch organization',
+    'Changer d’organisation',
+  ); // [FR self-authored]
+  static const role = Msg('Your role: {role}', 'Votre rôle : {role}'); // [FR self-authored]
+  static const roles = {
+    'owner': Msg('Owner', 'Propriétaire'), // [FR self-authored]
+    'admin': Msg('Admin', 'Administrateur'), // [FR self-authored]
+    'member': Msg('Member', 'Membre'), // [FR self-authored]
+  };
+  static const team = Msg('Team', 'Équipe'); // [FR self-authored]
+  static const invite = Msg('Invite', 'Inviter'); // [FR self-authored]
+  static const inviteEmail = Msg('Their email', 'Son courriel'); // [FR self-authored]
+  static const inviteRole = Msg('Role', 'Rôle'); // [FR self-authored]
+  static const invited = Msg('Invited: {email}', 'Invitation : {email}'); // [FR self-authored]
+  static const withdraw = Msg('Withdraw', 'Retirer'); // [FR self-authored]
+  static const remove = Msg('Remove from the team', 'Retirer de l’équipe'); // [FR self-authored]
+  static const teamOffline = Msg(
+    'The team is read from the server. Connect to see it.',
+    'L’équipe est lue sur le serveur. Connectez-vous pour la voir.',
+  ); // [FR self-authored]
+  static const ceiling = Msg(
+    'How far probes may go',
+    'Jusqu’où les sondes peuvent aller',
+  ); // [FR self-authored]
+  static const ceilingIntro = Msg(
+    // [FR self-authored]
+    'The most any check may do to a verified asset. Each asset can be held lower.',
+    'Le maximum qu’une vérification peut faire sur un actif vérifié. Chaque actif peut être limité davantage.',
+  );
+  static const tiers = {
+    0: Msg(
+      'Passive only: public records, no contact',
+      'Passif seulement : registres publics, aucun contact',
+    ), // [FR self-authored]
+    1: Msg(
+      'Fetch: what a browser does',
+      'Lecture : ce que fait un navigateur',
+    ), // [FR self-authored]
+    2: Msg(
+      'Port check: connect to declared ports',
+      'Ports : connexion aux ports déclarés',
+    ), // [FR self-authored]
+  };
+  static const exportData = Msg('Export the estate', 'Exporter le parc'); // [FR self-authored]
+  static const exportBody = Msg(
+    'Everything this device holds for the organization, as JSON.',
+    'Tout ce que cet appareil garde pour l’organisation, en JSON.',
+  ); // [FR self-authored]
+  static const exported = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+  static const leave = Msg(
+    'Leave the organization',
+    'Quitter l’organisation',
+  ); // [FR self-authored]
+  static const leaveAsk = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
+  static const leaveBody = Msg(
+    'The estate stays with the organization. Your own memories and conversations in it go with you.',
+    'Le parc reste à l’organisation. Vos propres souvenirs et conversations s’en vont avec vous.',
+  ); // [FR self-authored]
+  static const deleteOrg = Msg(
+    'Delete the organization',
+    'Supprimer l’organisation',
+  ); // [FR self-authored]
+  static const deleteOrgBody = Msg(
+    'Type its name. It is deleted 30 days from now, with everything in it, unless an owner takes it back.',
+    'Tapez son nom. Elle sera supprimée dans 30 jours, avec tout son contenu, à moins qu’un propriétaire n’annule.',
+  ); // [FR self-authored]
+  static const deletionPending = Msg(
+    'Deletion asked on {when}. It goes 30 days after.',
+    'Suppression demandée le {when}. Elle a lieu 30 jours après.',
+  ); // [FR self-authored]
+  static const keep = Msg('Keep it', 'La garder'); // [FR self-authored]
+  static const about = Msg('About', 'À propos'); // [FR self-authored]
+  static const access = Msg('Sensory and access', 'Sensoriel et accès'); // [FR self-authored]
+  static const lowStimulationHint = Msg(
+    'Taps leave no ripple and nothing casts a shadow.',
+    'Les touches ne laissent aucune onde et rien ne projette d’ombre.',
+  ); // [FR self-authored]
+  static const reduceMotionHint = Msg(
+    'Screens change at once, with no movement.',
+    'Les écrans changent aussitôt, sans mouvement.',
+  ); // [FR self-authored]
+  static const hideCountsHint = Msg(
+    'Watch leaves out the day’s counts; the findings stay where they are.',
+    'La veille omet les décomptes du jour; les constats restent où ils sont.',
+  ); // [FR self-authored]
+  static const focusModeHint = Msg(
+    'Watch shows the mark and the triage queue only.',
+    'La veille montre seulement la note et la file de tri.',
+  ); // [FR self-authored]
+}

@@ -23,15 +23,22 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Each web app and the token its page is painted with.
-const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor', 'press': 'floor'};
+const _apps = {
+  'wellness': 'bg',
+  'invest': 'floor',
+  'hr': 'floor',
+  'press': 'floor',
+  'sentinel': 'floor',
+};
 
-/// Apps painted with another file's colours (Press wears the shared base,
-/// ADR-0022).
-const _tokens = {'press': 'dutiva'};
+/// Apps painted with another file's colours (Press and Sentinel wear the
+/// shared base, ADR-0022 and ADR-0024).
+const _tokens = {'press': 'dutiva', 'sentinel': 'dutiva'};
 
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
-/// destination; Press keeps no memory yet, ADR-0022).
-const _noCarry = {'hr', 'press'};
+/// destination; Press and Sentinel keep no memory to carry, ADR-0022 and
+/// ADR-0024).
+const _noCarry = {'hr', 'press', 'sentinel'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.

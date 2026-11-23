@@ -4,10 +4,22 @@ part of '../../press.dart';
 abstract final class PressDesk {
   static const title = Msg('Today at the desk', 'Aujourd’hui au bureau'); // [FR self-authored]
   static const activeCampaigns = Msg('Active campaigns', 'Campagnes actives'); // [FR self-authored]
-  static const scheduledWeek = Msg('Scheduled this week', 'Prévu cette semaine'); // [FR self-authored]
-  static const coverage30 = Msg('Coverage, last 30 days', 'Retombées, 30 derniers jours'); // [FR self-authored]
-  static const pitchesWaiting = Msg('Pitches awaiting a reply', 'Propositions en attente'); // [FR self-authored]
-  static const promptsCited = Msg('AI answers citing you', 'Réponses d’IA qui vous citent'); // [FR self-authored]
+  static const scheduledWeek = Msg(
+    'Scheduled this week',
+    'Prévu cette semaine',
+  ); // [FR self-authored]
+  static const coverage30 = Msg(
+    'Coverage, last 30 days',
+    'Retombées, 30 derniers jours',
+  ); // [FR self-authored]
+  static const pitchesWaiting = Msg(
+    'Pitches awaiting a reply',
+    'Propositions en attente',
+  ); // [FR self-authored]
+  static const promptsCited = Msg(
+    'AI answers citing you',
+    'Réponses d’IA qui vous citent',
+  ); // [FR self-authored]
   static const comingUp = Msg('Coming up', 'À venir'); // [FR self-authored]
   static const nothingComing = Msg(
     'Nothing is scheduled in the next two weeks.',
@@ -31,7 +43,10 @@ abstract final class PressCalendar {
   static const title = Msg('Calendar', 'Calendrier'); // [FR self-authored]
   static const previous = Msg('Previous month', 'Mois précédent'); // [FR self-authored]
   static const next = Msg('Next month', 'Mois suivant'); // [FR self-authored]
-  static const none = Msg('Nothing dated this month.', 'Rien de daté ce mois-ci.'); // [FR self-authored]
+  static const none = Msg(
+    'Nothing dated this month.',
+    'Rien de daté ce mois-ci.',
+  ); // [FR self-authored]
   static const note = Msg(
     // [FR self-authored]
     'Campaign spans, scheduled content, release dates and pitch follow-ups. Dates change in their own records.',

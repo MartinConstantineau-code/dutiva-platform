@@ -10,6 +10,7 @@ workspace:
   - apps/invest
   - apps/hr
   - apps/press
+  - apps/sentinel
   - apps/wellness
   - packages/dutiva_design
   - packages/dutiva_l10n

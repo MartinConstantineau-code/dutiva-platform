@@ -1,0 +1,101 @@
+# Sentinel app
+
+Back to [Home](Home.md). Dutiva Sentinel's Flutter app (`apps/sentinel`,
+package `dutiva_sentinel`), the native Sentinel product of
+[ADR-0024](../adr/0024-sentinel-native.md): phone first, a rail on wide
+windows, and the same app installed from the browser
+([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
+It reads and writes the estate through the core's `sentinel_workspace`
+feature (`sentinel.rs` and `sentinel_book.rs`, see
+[Core](Core.md#sentinel)); every rule is the core's, every verdict the
+server's, and the app shows the core's refusal codes in words
+(`SentinelRules.codes`).
+
+Its backend (its own Supabase project) lives in the
+`dutiva-canada/cyber-security` repo. Until that project exists, the app
+is built and tested over the in-memory fake
+(`apps/sentinel/test/fake_core.dart`); a build with no server set says so.
+
+Sentinel is informational tooling: it detects and reports. A clean board
+says "nothing detected" within the checks that ran, never that anything
+is safe, and nothing in the app changes anything outside Sentinel.
+
+## What it shows
+
+- **Sign-in with an emailed code**, then **the door**: a member in no
+  organization names one and becomes its owner
+  (`sentinel_create_organization`). Waiting invitations are claimed at
+  the door. There is no demo. Open in another window or tab, the browser
+  says so and offers Use it here (`takeOverVault`).
+- **Five destinations**: Watch, Estate, Findings, Intel, Standing. A
+  bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
+  on wide windows; each tab keeps its own stack. Vigil joins at the top of
+  every page with ADR-0024's step 5; Settings opens from Watch.
+- **Watch**: the latest posture mark and its band (a status colour from
+  the tokens, always with its word), the change since the mark before,
+  what changed in a day, what lapses soon, assets not yet proven, the
+  sweep's heartbeat (late after 26 hours) with **Run the checks**, the
+  triage queue (reopened above new) and the review inbox (accept goes
+  through the server, dismiss is queued). Before the first mark it says
+  how one gets made. Hide counts drops the day's numbers; focus mode
+  leaves the mark and the queue.
+- **Estate**: the register (archived assets on request), each asset with
+  its proof: a domain's TXT record or a server's or service's file
+  challenge, minted by the server and copied from the screen, then
+  **Check now** (`sentinel-bot`'s `verify-asset`); a server's proven
+  addresses and their dates; its probe policy and probe log, refused
+  attempts included. The asset form puts the identifier in its canonical
+  form and fixes it once registered; the probe policy is an owner's or
+  admin's to widen (the core says so when a member tries). Checks with
+  their kind's own settings, what they look at (kinds or assets) and how
+  often; a probing check is an owner's or admin's to turn on. The watch
+  list, and importing an nmap XML report the organization ran itself.
+- **Findings**: open and closed, worst first; a finding's evidence
+  (observed, expected, the bilingual line), first and last seen, its
+  history, and triage (acknowledge or dismiss, with a note). A resolved
+  finding offers nothing: it is its check's. Owners and admins accept a
+  risk with a reason and a date within a year, and revoke it.
+- **Intel**: the items the estate's open findings cite first, with the
+  assets they touch, flagged when known to be exploited; then the public
+  feed. A feed's English-only title says so in French.
+- **Standing**: the last 30 marks as bars (one label reads them out), the
+  latest mark's four components, the compliance ledger by framework
+  (CyberSecure Canada, Dutiva's set) with each control's state and whose
+  it is; an owner or admin assesses, a member reads. Attestations, at most
+  90 days.
+- **Settings**: the organization and the member's role, switching
+  organization, how far probes may go (an owner's or admin's), the team
+  and invitations, language, theme, sensory and access, export (the
+  estate as JSON), deleting the organization (an owner, by its name, 30
+  days on, taken back with Keep it), leaving (the last owner stays) and
+  signing out.
+
+## Native feel
+
+As every app (AGENTS.md rule 8): the platform's navigation, adaptive
+switches, dialogs and progress, haptics on choices and commits,
+edge-to-edge drawing, tabular figures for the score and counts, and the
+shared look's shapes (pill chips, 16 px cards). Status colours come from
+`tokens.status(...)`; Sentinel's words (`verified`, `critical`,
+`reopened`, `gap`…) are added to the shared roles in
+`packages/dutiva_design/tokens/dutiva.json`.
+
+## The web app
+
+`apps/sentinel/web` is Press's shell renamed: an installable, offline web
+app (`tool/check_pwa.dart`), its copy of the estate kept by
+`dutiva_web` (window lock, OPFS bytes, a WebCrypto-wrapped key), and
+`noindex`: nothing in Sentinel is for crawlers.
+
+## Tests
+
+`apps/sentinel/test/app_test.dart` drives the whole app over the fake:
+the shell at phone and laptop size, every destination in English and
+French, light and dark; the door; Watch's mark, queue, inbox and run;
+proving a domain; a member refused a wider probe policy and a probing
+check; triage that never offers `resolved`; risk-accepts; Intel's order;
+the ledger and assessments; attestations; settings, the team, the scan
+ceiling, the last owner and deleting the organization.
+`packages/dutiva_l10n/test/sentinel_test.dart` checks the catalogue: both
+languages, the same placeholders, no emoji, no unhedged claim, and words
+for every refusal the core names.
