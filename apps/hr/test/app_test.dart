@@ -42,6 +42,7 @@ import 'package:dutiva_hr/core_port.dart'
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -316,6 +317,22 @@ void main() {
       await tester.pumpWidget(HrApp(boot: boot, prefs: Prefs()));
       await tester.pumpAndSettle();
       expect(find.text(HrAccess.notConfigured.en), findsOneWidget);
+    });
+
+    testWidgets('open in another window, it says so and offers to take it, in French', (
+      tester,
+    ) async {
+      final boot = Future<Workspace>.error(const VaultOpenElsewhere())..ignore();
+      await tester.pumpWidget(
+        HrApp(
+          boot: boot,
+          prefs: Prefs(locale: supportedLocales.last),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(HrAccess.openElsewhere.fr), findsOneWidget);
+      expect(find.text(HrAccess.useHere.fr), findsOneWidget);
+      expect(find.text(HrAccess.storeError.fr), findsNothing);
     });
   });
 

@@ -8,6 +8,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/services.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
 import 'shell.dart';
@@ -134,9 +135,16 @@ class PressApp extends StatelessWidget {
         future: boot,
         builder: (context, snap) {
           if (snap.hasError) {
-            return _Message(
-              snap.error is NotConfigured ? PressCommon.notConfigured : PressCommon.storeError,
-            );
+            return switch (snap.error) {
+              NotConfigured() => const _Message(PressCommon.notConfigured),
+              // Another window has the copy: say so, and offer to take it.
+              VaultOpenElsewhere() => const _Message(
+                PressCommon.openElsewhere,
+                action: PressCommon.useHere,
+                onAction: _useHere,
+              ),
+              _ => const _Message(PressCommon.storeError),
+            };
           }
           final w = snap.data;
           if (w == null) {
@@ -159,15 +167,35 @@ class PressApp extends StatelessWidget {
   );
 }
 
+void _useHere() => takeOverVault('press');
+
 class _Message extends StatelessWidget {
-  const _Message(this.text);
+  const _Message(this.text, {this.action, this.onAction});
   final Msg text;
+  final Msg? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Center(
-        child: Padding(padding: const EdgeInsets.all(Space.lg), child: Quiet(context.t(text))),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Quiet(context.t(text)),
+              if (action case final a?) ...[
+                const SizedBox(height: Space.lg),
+                FilledButton(
+                  key: const ValueKey('use-here'),
+                  onPressed: onAction,
+                  child: Text(context.t(a)),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     ),
   );

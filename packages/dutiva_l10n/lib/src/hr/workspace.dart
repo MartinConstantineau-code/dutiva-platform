@@ -71,6 +71,11 @@ abstract final class HrAccess {
     'This device’s copy could not be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',
   );
+  static const openElsewhere = Msg(
+    'Dutiva HR is open in another window or tab. Use it here instead, and that one steps aside.',
+    'Dutiva RH est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+  ); // [FR self-authored]
+  static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const notConfigured = Msg(
     'This build has no Dutiva HR server set.',
     'Cette version n’a aucun serveur Dutiva RH configuré.',

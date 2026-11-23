@@ -6,6 +6,7 @@ import 'package:dutiva_press/app.dart';
 import 'package:dutiva_press/core_port.dart';
 import 'package:dutiva_press/media.dart' as media;
 import 'package:dutiva_press/workspace.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,6 +117,22 @@ void main() {
       await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));
       await tester.pumpAndSettle();
       expect(find.text(PressCommon.notConfigured.en), findsOneWidget);
+    });
+
+    testWidgets('open in another window, it says so and offers to take it, in French', (
+      tester,
+    ) async {
+      final boot = Future<Workspace>.error(const VaultOpenElsewhere())..ignore();
+      await tester.pumpWidget(
+        PressApp(
+          boot: boot,
+          prefs: Prefs(locale: supportedLocales.last),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(PressCommon.openElsewhere.fr), findsOneWidget);
+      expect(find.text(PressCommon.useHere.fr), findsOneWidget);
+      expect(find.text(PressCommon.storeError.fr), findsNothing);
     });
   });
 

@@ -17,7 +17,9 @@ project exists, the app is built and tested over the in-memory fake
 
 - **Sign-in with an emailed code**, then **the door**: a member in no
   organization names one and opens its desk (`press_create_organization`).
-  Waiting invitations are claimed at the door. There is no demo.
+  Waiting invitations are claimed at the door. There is no demo. Open
+  in another window or tab, the browser says so and offers Use it here
+  (`takeOverVault`).
 - **Five destinations**: Desk, Plan, Studio, Media, Signal. A bottom bar
   on phones (the Cupertino tab bar on iOS), a navigation rail on wide
   windows; each tab keeps its own stack. Paige joins later.

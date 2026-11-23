@@ -49,6 +49,11 @@ abstract final class PressCommon {
     'This build has no server set, so it cannot open a desk.',
     'Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir de bureau.',
   ); // [FR self-authored]
+  static const openElsewhere = Msg(
+    'Dutiva Press is open in another window or tab. Use it here instead, and that one steps aside.',
+    'Dutiva Presse est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+  ); // [FR self-authored]
+  static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const storeError = Msg(
     'This device’s copy could not be opened.',
     'La copie de cet appareil n’a pas pu être ouverte.',

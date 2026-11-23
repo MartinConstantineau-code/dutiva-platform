@@ -22,7 +22,9 @@ statutory estimates.
   door**: a member in no organization names one and starts with an
   empty workspace (self-serve, `create_organization`); a full platform
   puts them on the waitlist, said plainly. A build with no server set
-  says so; there is no demo to fall back on.
+  says so; there is no demo to fall back on. Open in another window or
+  tab, the browser says so and offers Use it here, which takes the copy
+  over (`takeOverVault`), as Invest does.
 - **People and Cases from the core's copy.** The lists read the
   device's encrypted copy, so the app opens offline. Owners and admins
   add and edit people (a manager picked from the team, never someone
