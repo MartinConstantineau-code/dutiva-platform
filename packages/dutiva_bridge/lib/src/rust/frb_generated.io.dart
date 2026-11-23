@@ -333,6 +333,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
 
   @protected
+  SentinelAsset dco_decode_box_autoadd_sentinel_asset(dynamic raw);
+
+  @protected
+  SentinelAttestation dco_decode_box_autoadd_sentinel_attestation(dynamic raw);
+
+  @protected
+  SentinelCheck dco_decode_box_autoadd_sentinel_check(dynamic raw);
+
+  @protected
+  SentinelMembership dco_decode_box_autoadd_sentinel_membership(dynamic raw);
+
+  @protected
+  SentinelPostureMark dco_decode_box_autoadd_sentinel_posture_mark(dynamic raw);
+
+  @protected
+  SentinelWatchItem dco_decode_box_autoadd_sentinel_watch_item(dynamic raw);
+
+  @protected
   SpeakFacts dco_decode_box_autoadd_speak_facts(dynamic raw);
 
   @protected
@@ -1263,6 +1281,66 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Scenario> dco_decode_list_scenario(dynamic raw);
 
   @protected
+  List<SentinelAddressProof> dco_decode_list_sentinel_address_proof(dynamic raw);
+
+  @protected
+  List<SentinelAsset> dco_decode_list_sentinel_asset(dynamic raw);
+
+  @protected
+  List<SentinelAttestation> dco_decode_list_sentinel_attestation(dynamic raw);
+
+  @protected
+  List<SentinelCheck> dco_decode_list_sentinel_check(dynamic raw);
+
+  @protected
+  List<SentinelControl> dco_decode_list_sentinel_control(dynamic raw);
+
+  @protected
+  List<SentinelFinding> dco_decode_list_sentinel_finding(dynamic raw);
+
+  @protected
+  List<SentinelFindingEvent> dco_decode_list_sentinel_finding_event(dynamic raw);
+
+  @protected
+  List<SentinelImport> dco_decode_list_sentinel_import(dynamic raw);
+
+  @protected
+  List<SentinelIntelItem> dco_decode_list_sentinel_intel_item(dynamic raw);
+
+  @protected
+  List<SentinelInvite> dco_decode_list_sentinel_invite(dynamic raw);
+
+  @protected
+  List<SentinelMembership> dco_decode_list_sentinel_membership(dynamic raw);
+
+  @protected
+  List<SentinelPostureMark> dco_decode_list_sentinel_posture_mark(dynamic raw);
+
+  @protected
+  List<SentinelProbeRun> dco_decode_list_sentinel_probe_run(dynamic raw);
+
+  @protected
+  List<SentinelRiskAccept> dco_decode_list_sentinel_risk_accept(dynamic raw);
+
+  @protected
+  List<SentinelStackItem> dco_decode_list_sentinel_stack_item(dynamic raw);
+
+  @protected
+  List<SentinelSuggestion> dco_decode_list_sentinel_suggestion(dynamic raw);
+
+  @protected
+  List<SentinelSweepRun> dco_decode_list_sentinel_sweep_run(dynamic raw);
+
+  @protected
+  List<SentinelTeamMember> dco_decode_list_sentinel_team_member(dynamic raw);
+
+  @protected
+  List<SentinelVerification> dco_decode_list_sentinel_verification(dynamic raw);
+
+  @protected
+  List<SentinelWatchItem> dco_decode_list_sentinel_watch_item(dynamic raw);
+
+  @protected
   List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
 
   @protected
@@ -1461,6 +1539,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressPaigeAction? dco_decode_opt_box_autoadd_press_paige_action(dynamic raw);
 
   @protected
+  SentinelMembership? dco_decode_opt_box_autoadd_sentinel_membership(dynamic raw);
+
+  @protected
+  SentinelPostureMark? dco_decode_opt_box_autoadd_sentinel_posture_mark(dynamic raw);
+
+  @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
@@ -1651,6 +1735,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Scenario dco_decode_scenario(dynamic raw);
+
+  @protected
+  SentinelAddressProof dco_decode_sentinel_address_proof(dynamic raw);
+
+  @protected
+  SentinelAsset dco_decode_sentinel_asset(dynamic raw);
+
+  @protected
+  SentinelAttestation dco_decode_sentinel_attestation(dynamic raw);
+
+  @protected
+  SentinelChallenge dco_decode_sentinel_challenge(dynamic raw);
+
+  @protected
+  SentinelCheck dco_decode_sentinel_check(dynamic raw);
+
+  @protected
+  SentinelCheckParams dco_decode_sentinel_check_params(dynamic raw);
+
+  @protected
+  SentinelControl dco_decode_sentinel_control(dynamic raw);
+
+  @protected
+  SentinelDoor dco_decode_sentinel_door(dynamic raw);
+
+  @protected
+  SentinelFinding dco_decode_sentinel_finding(dynamic raw);
+
+  @protected
+  SentinelFindingEvent dco_decode_sentinel_finding_event(dynamic raw);
+
+  @protected
+  SentinelGate dco_decode_sentinel_gate(dynamic raw);
+
+  @protected
+  SentinelImport dco_decode_sentinel_import(dynamic raw);
+
+  @protected
+  SentinelIntelItem dco_decode_sentinel_intel_item(dynamic raw);
+
+  @protected
+  SentinelInvite dco_decode_sentinel_invite(dynamic raw);
+
+  @protected
+  SentinelMembership dco_decode_sentinel_membership(dynamic raw);
+
+  @protected
+  SentinelPostureMark dco_decode_sentinel_posture_mark(dynamic raw);
+
+  @protected
+  SentinelProbeRun dco_decode_sentinel_probe_run(dynamic raw);
+
+  @protected
+  SentinelRiskAccept dco_decode_sentinel_risk_accept(dynamic raw);
+
+  @protected
+  SentinelScope dco_decode_sentinel_scope(dynamic raw);
+
+  @protected
+  SentinelStackItem dco_decode_sentinel_stack_item(dynamic raw);
+
+  @protected
+  SentinelSuggestion dco_decode_sentinel_suggestion(dynamic raw);
+
+  @protected
+  SentinelSweepRun dco_decode_sentinel_sweep_run(dynamic raw);
+
+  @protected
+  SentinelTeamMember dco_decode_sentinel_team_member(dynamic raw);
+
+  @protected
+  SentinelVerification dco_decode_sentinel_verification(dynamic raw);
+
+  @protected
+  SentinelVerifyOutcome dco_decode_sentinel_verify_outcome(dynamic raw);
+
+  @protected
+  SentinelWatchItem dco_decode_sentinel_watch_item(dynamic raw);
+
+  @protected
+  SentinelWatchSummary dco_decode_sentinel_watch_summary(dynamic raw);
 
   @protected
   SpeakFacts dco_decode_speak_facts(dynamic raw);
@@ -2039,6 +2204,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(SseDeserializer deserializer);
+
+  @protected
+  SentinelAsset sse_decode_box_autoadd_sentinel_asset(SseDeserializer deserializer);
+
+  @protected
+  SentinelAttestation sse_decode_box_autoadd_sentinel_attestation(SseDeserializer deserializer);
+
+  @protected
+  SentinelCheck sse_decode_box_autoadd_sentinel_check(SseDeserializer deserializer);
+
+  @protected
+  SentinelMembership sse_decode_box_autoadd_sentinel_membership(SseDeserializer deserializer);
+
+  @protected
+  SentinelPostureMark sse_decode_box_autoadd_sentinel_posture_mark(SseDeserializer deserializer);
+
+  @protected
+  SentinelWatchItem sse_decode_box_autoadd_sentinel_watch_item(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_box_autoadd_speak_facts(SseDeserializer deserializer);
@@ -2971,6 +3154,66 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Scenario> sse_decode_list_scenario(SseDeserializer deserializer);
 
   @protected
+  List<SentinelAddressProof> sse_decode_list_sentinel_address_proof(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelAsset> sse_decode_list_sentinel_asset(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelAttestation> sse_decode_list_sentinel_attestation(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelCheck> sse_decode_list_sentinel_check(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelControl> sse_decode_list_sentinel_control(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelFinding> sse_decode_list_sentinel_finding(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelFindingEvent> sse_decode_list_sentinel_finding_event(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelImport> sse_decode_list_sentinel_import(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelIntelItem> sse_decode_list_sentinel_intel_item(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelInvite> sse_decode_list_sentinel_invite(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelMembership> sse_decode_list_sentinel_membership(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelPostureMark> sse_decode_list_sentinel_posture_mark(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelProbeRun> sse_decode_list_sentinel_probe_run(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelRiskAccept> sse_decode_list_sentinel_risk_accept(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelStackItem> sse_decode_list_sentinel_stack_item(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelSuggestion> sse_decode_list_sentinel_suggestion(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelSweepRun> sse_decode_list_sentinel_sweep_run(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelTeamMember> sse_decode_list_sentinel_team_member(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelVerification> sse_decode_list_sentinel_verification(SseDeserializer deserializer);
+
+  @protected
+  List<SentinelWatchItem> sse_decode_list_sentinel_watch_item(SseDeserializer deserializer);
+
+  @protected
   List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
 
   @protected
@@ -3169,6 +3412,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressPaigeAction? sse_decode_opt_box_autoadd_press_paige_action(SseDeserializer deserializer);
 
   @protected
+  SentinelMembership? sse_decode_opt_box_autoadd_sentinel_membership(SseDeserializer deserializer);
+
+  @protected
+  SentinelPostureMark? sse_decode_opt_box_autoadd_sentinel_posture_mark(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -3359,6 +3610,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Scenario sse_decode_scenario(SseDeserializer deserializer);
+
+  @protected
+  SentinelAddressProof sse_decode_sentinel_address_proof(SseDeserializer deserializer);
+
+  @protected
+  SentinelAsset sse_decode_sentinel_asset(SseDeserializer deserializer);
+
+  @protected
+  SentinelAttestation sse_decode_sentinel_attestation(SseDeserializer deserializer);
+
+  @protected
+  SentinelChallenge sse_decode_sentinel_challenge(SseDeserializer deserializer);
+
+  @protected
+  SentinelCheck sse_decode_sentinel_check(SseDeserializer deserializer);
+
+  @protected
+  SentinelCheckParams sse_decode_sentinel_check_params(SseDeserializer deserializer);
+
+  @protected
+  SentinelControl sse_decode_sentinel_control(SseDeserializer deserializer);
+
+  @protected
+  SentinelDoor sse_decode_sentinel_door(SseDeserializer deserializer);
+
+  @protected
+  SentinelFinding sse_decode_sentinel_finding(SseDeserializer deserializer);
+
+  @protected
+  SentinelFindingEvent sse_decode_sentinel_finding_event(SseDeserializer deserializer);
+
+  @protected
+  SentinelGate sse_decode_sentinel_gate(SseDeserializer deserializer);
+
+  @protected
+  SentinelImport sse_decode_sentinel_import(SseDeserializer deserializer);
+
+  @protected
+  SentinelIntelItem sse_decode_sentinel_intel_item(SseDeserializer deserializer);
+
+  @protected
+  SentinelInvite sse_decode_sentinel_invite(SseDeserializer deserializer);
+
+  @protected
+  SentinelMembership sse_decode_sentinel_membership(SseDeserializer deserializer);
+
+  @protected
+  SentinelPostureMark sse_decode_sentinel_posture_mark(SseDeserializer deserializer);
+
+  @protected
+  SentinelProbeRun sse_decode_sentinel_probe_run(SseDeserializer deserializer);
+
+  @protected
+  SentinelRiskAccept sse_decode_sentinel_risk_accept(SseDeserializer deserializer);
+
+  @protected
+  SentinelScope sse_decode_sentinel_scope(SseDeserializer deserializer);
+
+  @protected
+  SentinelStackItem sse_decode_sentinel_stack_item(SseDeserializer deserializer);
+
+  @protected
+  SentinelSuggestion sse_decode_sentinel_suggestion(SseDeserializer deserializer);
+
+  @protected
+  SentinelSweepRun sse_decode_sentinel_sweep_run(SseDeserializer deserializer);
+
+  @protected
+  SentinelTeamMember sse_decode_sentinel_team_member(SseDeserializer deserializer);
+
+  @protected
+  SentinelVerification sse_decode_sentinel_verification(SseDeserializer deserializer);
+
+  @protected
+  SentinelVerifyOutcome sse_decode_sentinel_verify_outcome(SseDeserializer deserializer);
+
+  @protected
+  SentinelWatchItem sse_decode_sentinel_watch_item(SseDeserializer deserializer);
+
+  @protected
+  SentinelWatchSummary sse_decode_sentinel_watch_summary(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
@@ -3765,6 +4097,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_asset(SentinelAsset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_attestation(
+    SentinelAttestation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_check(SentinelCheck self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_membership(
+    SentinelMembership self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_posture_mark(
+    SentinelPostureMark self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_watch_item(SentinelWatchItem self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_speak_facts(SpeakFacts self, SseSerializer serializer);
@@ -4709,6 +5068,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_scenario(List<Scenario> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_sentinel_address_proof(
+    List<SentinelAddressProof> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_asset(List<SentinelAsset> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_attestation(
+    List<SentinelAttestation> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_check(List<SentinelCheck> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_control(List<SentinelControl> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_finding(List<SentinelFinding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_finding_event(
+    List<SentinelFindingEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_import(List<SentinelImport> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_intel_item(List<SentinelIntelItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_invite(List<SentinelInvite> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_membership(List<SentinelMembership> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_posture_mark(
+    List<SentinelPostureMark> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_probe_run(List<SentinelProbeRun> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_risk_accept(
+    List<SentinelRiskAccept> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_stack_item(List<SentinelStackItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_suggestion(List<SentinelSuggestion> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_sweep_run(List<SentinelSweepRun> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_sentinel_team_member(
+    List<SentinelTeamMember> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_verification(
+    List<SentinelVerification> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_sentinel_watch_item(List<SentinelWatchItem> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
 
   @protected
@@ -4913,6 +5353,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_sentinel_membership(
+    SentinelMembership? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_sentinel_posture_mark(
+    SentinelPostureMark? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
@@ -5103,6 +5555,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_scenario(Scenario self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_address_proof(SentinelAddressProof self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_asset(SentinelAsset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_attestation(SentinelAttestation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_challenge(SentinelChallenge self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_check(SentinelCheck self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_check_params(SentinelCheckParams self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_control(SentinelControl self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_door(SentinelDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_finding(SentinelFinding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_finding_event(SentinelFindingEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_gate(SentinelGate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_import(SentinelImport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_intel_item(SentinelIntelItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_invite(SentinelInvite self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_membership(SentinelMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_posture_mark(SentinelPostureMark self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_probe_run(SentinelProbeRun self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_risk_accept(SentinelRiskAccept self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_scope(SentinelScope self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_stack_item(SentinelStackItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_suggestion(SentinelSuggestion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_sweep_run(SentinelSweepRun self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_team_member(SentinelTeamMember self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_verification(SentinelVerification self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_verify_outcome(SentinelVerifyOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_watch_item(SentinelWatchItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_watch_summary(SentinelWatchSummary self, SseSerializer serializer);
 
   @protected
   void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);

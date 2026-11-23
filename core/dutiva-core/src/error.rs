@@ -92,6 +92,22 @@ pub enum CoreError {
     /// (another product).
     #[error("invalid_press: {0}")]
     InvalidPress(String),
+    /// A Sentinel change its rules refuse (`sentinel.rs`,
+    /// `sentinel_book.rs`, ADR-0024): `bad_kind`, `bad_identifier`,
+    /// `identifier_fixed`, `kind_fixed`, `duplicate`, `bad_criticality`,
+    /// `bad_stack`, `bad_policy`, `bad_port`, `too_many_ports`, `bad_tag`,
+    /// `bad_cadence`, `bad_severity`, `bad_scope`, `bad_params`,
+    /// `blank_title`, `blank_value`, `blank_reason`, `blank_name`,
+    /// `too_long`, `bad_status`, `resolved`, `revoked`, `bad_expiry`,
+    /// `bad_claim`, `no_subject`, `bad_framework`, `bad_method`,
+    /// `verified`, `archived`, `no_challenge`, `empty_file`,
+    /// `file_too_large`, `bad_format`, `bad_email`, `bad_role`,
+    /// `bad_date`, `admin_only` (an owner's or admin's), `not_allowed`,
+    /// `name_mismatch`, `not_requested`, `last_owner`, `not_found`,
+    /// `no_organization`, `bad_organization`, `not_a_member`,
+    /// `not_signed_in`, or `not_sentinel` (another product).
+    #[error("invalid_sentinel: {0}")]
+    InvalidSentinel(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

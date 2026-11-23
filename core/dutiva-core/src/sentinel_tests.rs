@@ -1,0 +1,1249 @@
+//! Sentinel's core against a fake server (ADR-0024): the door, the rules,
+//! what leaves the device and what the server's rows become.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+use serde_json::{Value, json};
+use time::{Duration, OffsetDateTime};
+use uuid::Uuid;
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::remote::{AuthUser, Remote, Session};
+use crate::sentinel::*;
+use crate::store::Store;
+
+const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+/// Sentinel's project, as far as the core reaches it.
+#[derive(Default)]
+struct Server {
+    /// The member's organizations: id, name, role, scan ceiling.
+    orgs: Vec<(String, String, String, u32)>,
+    /// Rows by table, then id.
+    tables: BTreeMap<String, BTreeMap<String, Value>>,
+    /// Refuse writes to this table with this code.
+    refuse: Option<(String, String)>,
+    /// Every write: (method, table or path, body).
+    writes: Vec<(String, String, Value)>,
+    /// Every function called: its name and body.
+    calls: Vec<(String, Value)>,
+}
+
+#[derive(Clone, Default)]
+struct Fake(Arc<Mutex<Server>>);
+
+fn table_of(path: &str) -> String {
+    path.trim_start_matches("/rest/v1/")
+        .split('?')
+        .next()
+        .unwrap()
+        .to_owned()
+}
+
+fn param<'a>(path: &'a str, key: &str) -> Option<&'a str> {
+    path.split(['?', '&'])
+        .find_map(|p| p.strip_prefix(&format!("{key}=eq.")))
+}
+
+impl Remote for Fake {
+    fn domain(&self) -> &'static str {
+        "sentinel"
+    }
+    fn request_code(&self, _: &str) -> Result<()> {
+        Ok(())
+    }
+    fn verify_code(&self, email: &str, _: &str) -> Result<Session> {
+        Ok(Session {
+            access_token: "t".into(),
+            refresh_token: "r".into(),
+            expires_at: i64::MAX / 2,
+            user_id: USER.into(),
+            email: email.into(),
+        })
+    }
+    fn get_user(&self, _: &str) -> Result<AuthUser> {
+        Err(CoreError::Offline)
+    }
+    fn refresh(&self, _: &str) -> Result<Session> {
+        Err(CoreError::SignedOut)
+    }
+    fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+        Err(CoreError::Offline)
+    }
+    fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+        Err(CoreError::Offline)
+    }
+    fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+        Err(CoreError::Offline)
+    }
+    #[cfg(feature = "memory")]
+    fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+        panic!("Sentinel has no personal memory vault")
+    }
+    #[cfg(feature = "memory")]
+    fn fetch_memory_changes(
+        &self,
+        _: &str,
+        _: Option<&str>,
+        _: Option<&str>,
+        _: u32,
+    ) -> Result<Vec<crate::memory::ServerMemory>> {
+        panic!("Sentinel has no personal memory vault")
+    }
+    #[cfg(feature = "checkin")]
+    fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        panic!("Sentinel has no check-ins")
+    }
+    #[cfg(feature = "checkin")]
+    fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        panic!("Sentinel has no check-ins")
+    }
+    fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
+        let mut s = self.0.lock().unwrap();
+        s.calls.push((name.to_owned(), args.clone()));
+        match name {
+            "sentinel_claim_invitations" => Ok(json!(0)),
+            "sentinel_memberships" => Ok(Value::Array(
+                s.orgs
+                    .iter()
+                    .map(|(id, name, role, tier)| {
+                        json!({"organization_id": id, "name": name, "role": role,
+                               "scan_max_tier": tier, "deletion_requested_at": null})
+                    })
+                    .collect(),
+            )),
+            "sentinel_create_org" => {
+                let id = Uuid::new_v4().to_string();
+                let name = args["p_name"].as_str().unwrap().to_owned();
+                s.orgs.push((id.clone(), name, "owner".into(), 1));
+                Ok(json!({"id": id}))
+            }
+            "sentinel_leave_org" => {
+                let id = args["p_org"].as_str().unwrap();
+                let at = s.orgs.iter().position(|o| o.0 == id).unwrap();
+                if s.orgs[at].2 == "owner" {
+                    return Ok(json!({"error": "last_owner"}));
+                }
+                s.orgs.remove(at);
+                Ok(json!({}))
+            }
+            "sentinel_start_verification" => {
+                let asset = args["p_asset"].as_str().unwrap().to_owned();
+                if let Some(a) = s
+                    .tables
+                    .get_mut("sentinel_assets")
+                    .and_then(|t| t.get_mut(&asset))
+                {
+                    a["verification"] = json!("pending");
+                }
+                Ok(json!({
+                "verification_id": "11111111-1111-4111-8111-111111111111",
+                "token": "ab".repeat(20),
+                "record_name": "_sentinel-verify.maple.ca",
+                "record_value": format!("sentinel-verification={}", "ab".repeat(20)),
+                "file_path": null,
+                "expires_at": "2026-11-25T12:00:00Z",
+                }))
+            }
+            "sentinel_team" => Ok(json!([
+                {"user_id": USER, "email": "ada@maple.ca", "role": "owner",
+                 "joined_at": "2026-11-23T00:00:00Z"}
+            ])),
+            _ => Err(CoreError::Rejected("unknown".into())),
+        }
+    }
+    fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
+        let s = self.0.lock().unwrap();
+        let table = table_of(path);
+        let org = param(path, "organization_id");
+        Ok(Value::Array(s.tables.get(&table).map_or_else(
+            Vec::new,
+            |rows| {
+                rows.values()
+                    .filter(|r| org.is_none_or(|o| r["organization_id"] == json!(o)))
+                    .cloned()
+                    .collect()
+            },
+        )))
+    }
+    fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+        let mut s = self.0.lock().unwrap();
+        s.calls.push((name.to_owned(), body.clone()));
+        match (name, body["action"].as_str(), body["kind"].as_str()) {
+            ("sentinel-bot", Some("verify-asset"), _) => Ok(json!({
+                "verified": false, "result": "not_found", "proven_addresses": []})),
+            ("sentinel-bot", Some("run"), _) => Ok(json!({"run_id": "r-1"})),
+            ("sentinel-ai", _, Some("accept-suggestion")) => Ok(json!({"ref_id": "c-1"})),
+            _ => Err(CoreError::Rejected("unknown".into())),
+        }
+    }
+    fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
+        let mut s = self.0.lock().unwrap();
+        assert!(
+            param(path, "organization_id").is_some(),
+            "a delete is scoped to the organization"
+        );
+        let table = table_of(path);
+        let id = param(path, "id").unwrap().to_owned();
+        s.writes.push(("delete".into(), table.clone(), json!(id)));
+        if let Some(rows) = s.tables.get_mut(&table) {
+            rows.remove(&id);
+        }
+        Ok(())
+    }
+    fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {
+        let mut s = self.0.lock().unwrap();
+        let table = table_of(path);
+        s.writes
+            .push(("patch".into(), path.to_owned(), fields.clone()));
+        if let Some(id) = param(path, "id")
+            && let Some(row) = s.tables.get_mut(&table).and_then(|t| t.get_mut(id))
+            && let (Some(r), Some(f)) = (row.as_object_mut(), fields.as_object())
+        {
+            for (k, v) in f {
+                r.insert(k.clone(), v.clone());
+            }
+        }
+        Ok(())
+    }
+    fn insert_member_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
+        let mut s = self.0.lock().unwrap();
+        s.writes
+            .push(("insert".into(), table.to_owned(), row.clone()));
+        let id = row["id"]
+            .as_str()
+            .map_or_else(|| Uuid::new_v4().to_string(), str::to_owned);
+        s.tables
+            .entry(table.into())
+            .or_default()
+            .insert(id, row.clone());
+        Ok(())
+    }
+    fn upsert_member_row(&self, _: &str, table: &str, conflict: &str, row: &Value) -> Result<()> {
+        let mut s = self.0.lock().unwrap();
+        if let Some((t, code)) = &s.refuse
+            && t == table
+        {
+            return Err(CoreError::Rejected(code.clone()));
+        }
+        s.writes
+            .push((format!("upsert:{conflict}"), table.to_owned(), row.clone()));
+        let id = row["id"]
+            .as_str()
+            .or_else(|| row["control_id"].as_str())
+            .unwrap()
+            .to_owned();
+        // As Postgres would: an update keeps the columns not sent; a new
+        // asset takes the server's defaults.
+        let rows = s.tables.entry(table.into()).or_default();
+        let merged = match rows.get(&id) {
+            Some(old) => {
+                let mut m = old.clone();
+                for (k, v) in row.as_object().unwrap() {
+                    m[k] = v.clone();
+                }
+                m
+            }
+            None if table == "sentinel_assets" => {
+                let mut m = row.clone();
+                m["verification"] = json!("unverified");
+                m["source"] = json!("manual");
+                m
+            }
+            None => row.clone(),
+        };
+        rows.insert(id, merged);
+        Ok(())
+    }
+}
+
+fn core(fake: &Fake) -> Core {
+    let core = Core::with_store(
+        Store::open_in_memory(&[7; 32]).unwrap(),
+        Box::new(fake.clone()),
+    );
+    core.verify_code("ada@maple.ca", "123456").unwrap();
+    core
+}
+
+fn refused<T: std::fmt::Debug>(r: Result<T>) -> String {
+    match r {
+        Err(CoreError::InvalidSentinel(c)) => c,
+        other => panic!("{other:?}"),
+    }
+}
+
+/// A member of an organization named Maple, with `role`.
+fn member(role: &str) -> (Fake, Core, String) {
+    let fake = Fake::default();
+    let core = core(&fake);
+    core.sentinel_create_organization("Maple").unwrap();
+    let org = core.sentinel_active().unwrap().organization_id;
+    fake.0.lock().unwrap().orgs[0].2 = role.into();
+    core.sentinel_door().unwrap();
+    (fake, core, org)
+}
+
+/// A row the server wrote, put on the fake and read into the device.
+fn server_row(fake: &Fake, core: &Core, table: &str, row: Value) {
+    let id = row["id"]
+        .as_str()
+        .or_else(|| row["control_id"].as_str())
+        .unwrap()
+        .to_owned();
+    fake.0
+        .lock()
+        .unwrap()
+        .tables
+        .entry(table.into())
+        .or_default()
+        .insert(id, row);
+    core.sync().unwrap();
+}
+
+fn writes(fake: &Fake) -> Vec<(String, String, Value)> {
+    std::mem::take(&mut fake.0.lock().unwrap().writes)
+}
+
+fn domain(id: &str) -> SentinelAsset {
+    SentinelAsset {
+        id: id.into(),
+        kind: "domain".into(),
+        identifier: "maple.ca".into(),
+        ..SentinelAsset::default()
+    }
+}
+
+#[test]
+fn the_door_makes_an_organization_and_its_creator_owns_it() {
+    let fake = Fake::default();
+    let core = core(&fake);
+    assert_eq!(
+        core.sentinel_door().unwrap(),
+        SentinelDoor::NeedsOrganization
+    );
+    assert_eq!(
+        refused(core.sentinel_create_organization("  ")),
+        "blank_name"
+    );
+    let SentinelDoor::Member(all) = core.sentinel_create_organization(" Érable & Cie ").unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(all[0].name, "Érable & Cie");
+    assert!(all[0].manages());
+    assert_eq!(all[0].scan_max_tier, 1);
+    assert_eq!(refused(core.sentinel_leave_organization()), "last_owner");
+    assert_eq!(core.sentinel_team().unwrap()[0].email, "ada@maple.ca");
+}
+
+#[test]
+fn identifiers_take_the_canonical_form_the_server_keeps() {
+    let c = |k: &str, i: &str| sentinel_canonical_identifier(k, i);
+    assert_eq!(
+        c("domain", " HTTPS://Maple.CA./about?x=1 ").unwrap(),
+        "maple.ca"
+    );
+    assert_eq!(c("domain", "app.maple.ca").unwrap(), "app.maple.ca");
+    for bad in [
+        "maple",
+        "-maple.ca",
+        "maple.ca:443",
+        "*.maple.ca",
+        "érable.ca",
+        "a@maple.ca",
+        "maple.123",
+    ] {
+        assert_eq!(refused(c("domain", bad)), "bad_identifier", "{bad}");
+    }
+    assert_eq!(c("host", "203.0.113.7").unwrap(), "203.0.113.7");
+    // IPv6 as Postgres writes it (`host(inet)`): lowercase, compressed.
+    assert_eq!(c("host", "[2001:DB8:0:0:0:0:0:7]").unwrap(), "2001:db8::7");
+    assert_eq!(c("host", "NS1.Maple.ca").unwrap(), "ns1.maple.ca");
+    assert_eq!(
+        c("service", "app.maple.ca/login").unwrap(),
+        "https://app.maple.ca"
+    );
+    assert_eq!(
+        c("service", "https://app.maple.ca:443").unwrap(),
+        "https://app.maple.ca"
+    );
+    assert_eq!(
+        c("service", "http://app.maple.ca:8080/").unwrap(),
+        "http://app.maple.ca:8080"
+    );
+    assert_eq!(
+        refused(c("service", "ftp://app.maple.ca")),
+        "bad_identifier"
+    );
+    assert_eq!(
+        refused(c("service", "https://user@app.maple.ca")),
+        "bad_identifier"
+    );
+    assert_eq!(
+        c("repo", "https://GitLab.com/Maple/Site.git/").unwrap(),
+        "gitlab.com/maple/site"
+    );
+    assert_eq!(
+        refused(c("repo", "gitlab.com/maple/../x")),
+        "bad_identifier"
+    );
+    assert_eq!(refused(c("repo", "gitlab.com")), "bad_identifier");
+    assert_eq!(c("device", "  Ada's laptop ").unwrap(), "Ada's laptop");
+    assert_eq!(refused(c("account", "")), "bad_identifier");
+    assert_eq!(refused(c("email", "a@maple.ca")), "bad_kind");
+}
+
+#[test]
+fn a_probe_reaches_only_public_unicast_addresses() {
+    for public in [
+        "93.184.215.14",
+        "8.8.8.8",
+        "2606:4700::1111",
+        "::ffff:8.8.8.8",
+    ] {
+        assert!(sentinel_address_public(public), "{public}");
+    }
+    for private in [
+        "10.0.0.4",
+        "172.16.3.1",
+        "192.168.1.1",
+        "127.0.0.1",
+        "169.254.169.254",
+        "100.64.0.1",
+        "0.0.0.0",
+        "224.0.0.1",
+        "255.255.255.255",
+        "192.0.2.1",
+        "198.51.100.1",
+        "203.0.113.7",
+        "198.18.0.1",
+        "240.0.0.1",
+        "::1",
+        "fe80::1",
+        "fc00::1",
+        "fd12:3456::1",
+        "2001:db8::7",
+        "2002::1",
+        "64:ff9b::808:808",
+        "::ffff:10.0.0.1",
+        "ff02::1",
+        "not an address",
+    ] {
+        assert!(!sentinel_address_public(private), "{private}");
+    }
+}
+
+#[test]
+fn the_gate_needs_verification_policy_ports_and_a_current_proof() {
+    let now = OffsetDateTime::now_utc();
+    let later = rfc3339(now + Duration::days(10));
+    let earlier = rfc3339(now - Duration::days(1));
+    let mut host = SentinelAsset {
+        id: "h".into(),
+        kind: "host".into(),
+        identifier: "93.184.215.14".into(),
+        verification: "unverified".into(),
+        probe_max_tier: 2,
+        probe_ports: vec![443],
+        ..SentinelAsset::default()
+    };
+    let proof = |addr: &str, until: &str| SentinelAddressProof {
+        asset_id: "h".into(),
+        address: addr.into(),
+        expires_at: Some(until.into()),
+        ..SentinelAddressProof::default()
+    };
+    let gate = |a: &SentinelAsset, ceiling: u32, kind: &str, proofs: &[SentinelAddressProof]| {
+        sentinel_probe_gate(a, ceiling, kind, proofs, now)
+            .reason
+            .unwrap_or_else(|| "ok".into())
+    };
+    // Passive checks always evaluate.
+    assert_eq!(gate(&host, 0, "dns_record", &[]), "ok");
+    assert_eq!(gate(&host, 2, "http_surface", &[]), "not_verified");
+    host.verification = "verified".into();
+    assert_eq!(
+        gate(&host, 0, "http_surface", &[]),
+        "over_policy",
+        "the ceiling caps it"
+    );
+    assert_eq!(gate(&host, 1, "http_surface", &[]), "ok");
+    assert_eq!(gate(&host, 1, "port_surface", &[]), "over_policy");
+    assert_eq!(gate(&host, 2, "port_surface", &[]), "no_proof");
+    assert_eq!(
+        gate(
+            &host,
+            2,
+            "port_surface",
+            &[proof("93.184.215.14", &earlier)]
+        ),
+        "no_proof",
+        "a lapsed proof"
+    );
+    assert_eq!(
+        gate(&host, 2, "port_surface", &[proof("10.0.0.4", &later)]),
+        "no_proof",
+        "a private address proves nothing"
+    );
+    assert_eq!(
+        gate(&host, 2, "port_surface", &[proof("93.184.215.14", &later)]),
+        "ok"
+    );
+    host.probe_ports.clear();
+    assert_eq!(
+        gate(&host, 2, "port_surface", &[proof("93.184.215.14", &later)]),
+        "no_ports"
+    );
+    host.internal = true;
+    assert_eq!(gate(&host, 2, "http_surface", &[]), "internal");
+    let g = sentinel_probe_gate(&host, 2, "port_surface", &[], now);
+    assert_eq!((g.tier, g.allowed_tier, g.allowed), (2, 0, false));
+}
+
+#[test]
+fn rules_label_the_server_numbers() {
+    assert_eq!(sentinel_posture_band(100), "strong");
+    assert_eq!(sentinel_posture_band(85), "strong");
+    assert_eq!(sentinel_posture_band(84), "guarded");
+    assert_eq!(sentinel_posture_band(65), "guarded");
+    assert_eq!(sentinel_posture_band(64), "exposed");
+    assert_eq!(sentinel_posture_band(40), "exposed");
+    assert_eq!(sentinel_posture_band(39), "critical");
+    assert_eq!(sentinel_severity_rank("critical"), 0);
+    assert_eq!(sentinel_severity_rank("info"), 4);
+    assert!(sentinel_triage_allowed("new", "acknowledged"));
+    assert!(sentinel_triage_allowed("reopened", "dismissed"));
+    assert!(sentinel_triage_allowed("dismissed", "acknowledged"));
+    assert!(!sentinel_triage_allowed("new", "resolved"));
+    assert!(!sentinel_triage_allowed("resolved", "acknowledged"));
+    assert!(!sentinel_triage_allowed("acknowledged", "reopened"));
+    let now = OffsetDateTime::now_utc();
+    assert_eq!(
+        sentinel_expiry_state(Some(&rfc3339(now + Duration::days(30))), now),
+        "current"
+    );
+    assert_eq!(
+        sentinel_expiry_state(Some(&rfc3339(now + Duration::days(3))), now),
+        "expiring"
+    );
+    assert_eq!(
+        sentinel_expiry_state(Some(&rfc3339(now - Duration::days(1))), now),
+        "lapsed"
+    );
+    assert_eq!(sentinel_check_tier("port_surface"), 2);
+}
+
+#[test]
+fn an_asset_registers_unverified_and_only_its_member_columns_leave_the_device() {
+    let (fake, core, org) = member("member");
+    let id = core
+        .sentinel_save_asset(&SentinelAsset {
+            identifier: "HTTPS://Maple.ca/".into(),
+            tags: vec!["Prod".into(), "prod".into()],
+            stack: vec![SentinelStackItem {
+                ecosystem: "npm".into(),
+                name: "next".into(),
+                version: Some("15.0.0".into()),
+            }],
+            ..domain("")
+        })
+        .unwrap();
+    let a = core.sentinel_asset(&id).unwrap();
+    assert_eq!(
+        (a.identifier.as_str(), a.verification.as_str()),
+        ("maple.ca", "unverified")
+    );
+    assert_eq!(a.tags, vec!["prod"]);
+    assert!(a.sync.pending);
+    assert_eq!(refused(core.sentinel_save_asset(&domain(""))), "duplicate");
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let (method, table, row) = w.iter().find(|w| w.1 == "sentinel_assets").unwrap();
+    assert_eq!(
+        (method.as_str(), table.as_str()),
+        ("upsert:id", "sentinel_assets")
+    );
+    assert_eq!(row["organization_id"], json!(org));
+    for server_only in [
+        "verification",
+        "verified_at",
+        "verification_method",
+        "source",
+        "created_at",
+    ] {
+        assert!(
+            row.get(server_only).is_none(),
+            "{server_only} is the server's"
+        );
+    }
+    // The server verifies; an edit afterwards still sends none of it.
+    let mut verified = fake.0.lock().unwrap().tables["sentinel_assets"][&id].clone();
+    verified["verification"] = json!("verified");
+    verified["verification_method"] = json!("dns_txt");
+    verified["verified_at"] = json!("2026-11-23T10:00:00Z");
+    server_row(&fake, &core, "sentinel_assets", verified);
+    assert_eq!(core.sentinel_asset(&id).unwrap().verification, "verified");
+    core.sentinel_save_asset(&SentinelAsset {
+        note: "Apex".into(),
+        ..domain(&id)
+    })
+    .unwrap();
+    assert_eq!(core.sentinel_asset(&id).unwrap().verification, "verified");
+    core.sync().unwrap();
+    let w = writes(&fake);
+    assert!(w.iter().all(|(_, _, r)| r.get("verification").is_none()));
+    // Fixed once written.
+    assert_eq!(
+        refused(core.sentinel_save_asset(&SentinelAsset {
+            identifier: "victim.ca".into(),
+            ..domain(&id)
+        })),
+        "identifier_fixed"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_asset(&SentinelAsset {
+            kind: "host".into(),
+            ..domain(&id)
+        })),
+        "identifier_fixed"
+    );
+}
+
+#[test]
+fn only_an_admin_widens_a_probe_policy_and_anyone_narrows_it() {
+    let (_, core, _) = member("member");
+    let host = |id: &str, tier: u32, ports: Vec<u32>| SentinelAsset {
+        id: id.into(),
+        kind: "host".into(),
+        identifier: "93.184.215.14".into(),
+        probe_max_tier: tier,
+        probe_ports: ports,
+        ..SentinelAsset::default()
+    };
+    assert_eq!(
+        refused(core.sentinel_save_asset(&host("", 2, vec![443]))),
+        "admin_only"
+    );
+    let id = core.sentinel_save_asset(&host("", 0, vec![])).unwrap();
+    assert_eq!(
+        refused(core.sentinel_save_asset(&host(&id, 1, vec![]))),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_asset(&SentinelAsset {
+            internal: true,
+            ..host(&id, 0, vec![])
+        })),
+        "admin_only"
+    );
+    assert_eq!(refused(core.sentinel_delete_asset(&id)), "admin_only");
+    assert_eq!(refused(core.sentinel_set_scan_ceiling(2)), "admin_only");
+
+    let (_, core, _) = member("admin");
+    let id = core
+        .sentinel_save_asset(&host("", 2, vec![443, 22, 22]))
+        .unwrap();
+    assert_eq!(core.sentinel_asset(&id).unwrap().probe_ports, vec![22, 443]);
+    assert_eq!(
+        refused(core.sentinel_save_asset(&host(&id, 3, vec![22]))),
+        "bad_policy"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_asset(&host(&id, 2, vec![0]))),
+        "bad_port"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_asset(&host(&id, 2, (1..=65).collect()))),
+        "too_many_ports"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_asset(&SentinelAsset {
+            internal: true,
+            ..host(&id, 1, vec![])
+        })),
+        "bad_policy",
+        "an internal asset is never probed"
+    );
+    core.sentinel_save_asset(&host(&id, 1, vec![443])).unwrap();
+    core.sentinel_delete_asset(&id).unwrap();
+    assert_eq!(core.sentinel_assets(true).unwrap(), Vec::new());
+}
+
+#[test]
+fn a_check_keeps_only_its_kinds_thresholds_and_a_probing_one_needs_an_admin() {
+    let (fake, core, _) = member("member");
+    let dom = core.sentinel_save_asset(&domain("")).unwrap();
+    let mut c = SentinelCheck {
+        kind: "dns_record".into(),
+        title: "Mail auth".into(),
+        enabled: true,
+        scope: SentinelScope {
+            asset_ids: vec![dom.clone()],
+            ..SentinelScope::default()
+        },
+        params: SentinelCheckParams {
+            assert: "dmarc_present".into(),
+            allowed_ports: vec![22],
+            days_to_expiry: Some(9),
+            ..SentinelCheckParams::default()
+        },
+        ..SentinelCheck::default()
+    };
+    let id = core.sentinel_save_check(&c).unwrap();
+    let saved = &core.sentinel_checks().unwrap()[0];
+    assert_eq!(saved.params.assert, "dmarc_present");
+    assert!(saved.params.allowed_ports.is_empty() && saved.params.days_to_expiry.is_none());
+    assert_eq!(saved.cadence, "daily");
+    assert_eq!(core.sentinel_check_targets(&id).unwrap().len(), 1);
+    c.id = id.clone();
+    c.kind = "port_surface".into();
+    assert_eq!(refused(core.sentinel_save_check(&c)), "kind_fixed");
+    c.params.assert = "expected_mx".into();
+    c.kind = "dns_record".into();
+    assert_eq!(
+        refused(core.sentinel_save_check(&c)),
+        "bad_params",
+        "expected hosts needed"
+    );
+    c.params.expected = vec!["MX1.Maple.ca.".into()];
+    core.sentinel_save_check(&c).unwrap();
+    assert_eq!(
+        core.sentinel_checks().unwrap()[0].params.expected,
+        vec!["mx1.maple.ca"]
+    );
+
+    let ports = SentinelCheck {
+        kind: "port_surface".into(),
+        title: "Ports".into(),
+        enabled: true,
+        params: SentinelCheckParams {
+            allowed_ports: vec![443],
+            ..SentinelCheckParams::default()
+        },
+        ..SentinelCheck::default()
+    };
+    assert_eq!(refused(core.sentinel_save_check(&ports)), "admin_only");
+    let pid = core
+        .sentinel_save_check(&SentinelCheck {
+            enabled: false,
+            ..ports.clone()
+        })
+        .unwrap();
+    assert_eq!(
+        refused(core.sentinel_save_check(&SentinelCheck {
+            id: pid.clone(),
+            ..ports.clone()
+        })),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_check(&SentinelCheck {
+            scope: SentinelScope {
+                asset_ids: vec![Uuid::new_v4().to_string()],
+                ..SentinelScope::default()
+            },
+            ..c.clone()
+        })),
+        "bad_scope"
+    );
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let row = &w.iter().find(|w| w.1 == "sentinel_checks").unwrap().2;
+    assert!(
+        row.get("last_evaluated_at").is_none(),
+        "the sweep keeps the clock"
+    );
+    assert_eq!(row["params"]["assert"], json!("expected_mx"));
+
+    let (_, core, _) = member("admin");
+    let pid = core.sentinel_save_check(&ports).unwrap();
+    assert!(
+        core.sentinel_checks()
+            .unwrap()
+            .iter()
+            .any(|c| c.id == pid && c.enabled)
+    );
+}
+
+fn finding(fake: &Fake, core: &Core, org: &str, status: &str, severity: &str) -> String {
+    let id = Uuid::new_v4().to_string();
+    let resolved_at = if status == "resolved" {
+        json!(rfc3339(OffsetDateTime::now_utc()))
+    } else {
+        Value::Null
+    };
+    server_row(
+        fake,
+        core,
+        "sentinel_findings",
+        json!({
+            "id": id, "organization_id": org, "kind": "dns_record", "severity": severity,
+            "status": status, "signature": "dmarc_missing", "dedupe_key": format!("k-{id}"),
+            "title_en": "DMARC is missing", "title_fr": "DMARC est absent",
+            "eval_detail": {"observed": null, "expected": "v=DMARC1", "lineEn": "No record",
+                            "lineFr": "Aucun enregistrement"},
+            "first_seen_at": rfc3339(OffsetDateTime::now_utc() - Duration::hours(2)),
+            "last_seen_at": rfc3339(OffsetDateTime::now_utc()),
+            "resolved_at": resolved_at,
+        }),
+    );
+    id
+}
+
+#[test]
+fn triage_never_reaches_resolved_and_sends_only_the_triage() {
+    let (fake, core, org) = member("member");
+    let f = finding(&fake, &core, &org, "new", "medium");
+    let done = finding(&fake, &core, &org, "resolved", "high");
+    let got = core.sentinel_finding(&f).unwrap();
+    assert_eq!(got.observed, "");
+    assert_eq!(got.expected, "v=DMARC1");
+    assert_eq!(got.line_fr, "Aucun enregistrement");
+    assert_eq!(
+        refused(core.sentinel_triage(&f, "resolved", "")),
+        "bad_status"
+    );
+    assert_eq!(refused(core.sentinel_triage(&f, "new", "")), "bad_status");
+    assert_eq!(
+        refused(core.sentinel_triage(&done, "acknowledged", "")),
+        "resolved"
+    );
+    core.sentinel_triage(&f, "dismissed", "Staging box")
+        .unwrap();
+    let got = core.sentinel_finding(&f).unwrap();
+    assert_eq!(got.status, "dismissed");
+    assert!(got.sync.pending);
+    writes(&fake);
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let (method, path, fields) = w.iter().find(|w| w.0 == "patch").unwrap();
+    assert_eq!(method, "patch");
+    assert!(path.starts_with("/rest/v1/sentinel_findings?id=eq."));
+    assert!(path.contains(&format!("organization_id=eq.{org}")));
+    assert_eq!(
+        fields,
+        &json!({"status": "dismissed", "triage_note": "Staging box"})
+    );
+}
+
+#[test]
+fn a_risk_accept_is_an_admins_within_a_year_and_dismisses_its_finding() {
+    let (fake, core, org) = member("member");
+    let f = finding(&fake, &core, &org, "new", "high");
+    let in_days = |d: i64| rfc3339(OffsetDateTime::now_utc() + Duration::days(d));
+    assert_eq!(
+        refused(core.sentinel_accept_risk(&f, "Isolated", &in_days(30))),
+        "admin_only"
+    );
+
+    let (fake, core, org) = member("owner");
+    let f = finding(&fake, &core, &org, "new", "high");
+    assert_eq!(
+        refused(core.sentinel_accept_risk(&f, " ", &in_days(30))),
+        "blank_reason"
+    );
+    assert_eq!(
+        refused(core.sentinel_accept_risk(&f, "x", &in_days(400))),
+        "bad_expiry"
+    );
+    assert_eq!(
+        refused(core.sentinel_accept_risk(&f, "x", &in_days(-1))),
+        "bad_expiry"
+    );
+    let ra = core
+        .sentinel_accept_risk(&f, "Legacy device, isolated VLAN", &in_days(90))
+        .unwrap();
+    let got = core.sentinel_finding(&f).unwrap();
+    assert_eq!(
+        (got.status.as_str(), got.risk_accept_id.as_deref()),
+        ("dismissed", Some(ra.as_str()))
+    );
+    assert!(
+        !got.sync.pending,
+        "the finding's dismissal is the server's, not a triage"
+    );
+    writes(&fake);
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let (method, table, row) = w.iter().find(|w| w.1 == "sentinel_risk_accepts").unwrap();
+    assert_eq!(
+        (method.as_str(), table.as_str()),
+        ("insert", "sentinel_risk_accepts")
+    );
+    let mut keys: Vec<&str> = row
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    assert_eq!(
+        keys,
+        [
+            "expires_at",
+            "finding_id",
+            "id",
+            "organization_id",
+            "reason"
+        ]
+    );
+    assert!(
+        w.iter()
+            .all(|w| w.1 != "sentinel_findings" && !w.1.contains("sentinel_findings"))
+    );
+    core.sentinel_revoke_risk_accept(&ra).unwrap();
+    assert_eq!(refused(core.sentinel_revoke_risk_accept(&ra)), "revoked");
+}
+
+#[test]
+fn an_assessment_is_an_admins_keyed_by_its_control() {
+    let (fake, core, org) = member("member");
+    let ctl = Uuid::new_v4().to_string();
+    server_row(
+        &fake,
+        &core,
+        "sentinel_controls",
+        json!({"id": ctl, "framework": "cybersecure_ca", "code": "BC.5", "pillar": "Protect",
+               "title_en": "Strong user authentication", "title_fr": "Authentification forte",
+               "evidence_kinds": ["attestation:mfa"], "sort": 50}),
+    );
+    let rows = core.sentinel_controls("cybersecure_ca").unwrap();
+    assert_eq!((rows.len(), rows[0].status.as_str()), (1, "unassessed"));
+    assert_eq!(
+        refused(core.sentinel_assess_control(&ctl, "met", "")),
+        "admin_only"
+    );
+    assert_eq!(refused(core.sentinel_controls("nist")), "bad_framework");
+
+    let (fake, core, org2) = member("admin");
+    assert_ne!(org, org2);
+    server_row(
+        &fake,
+        &core,
+        "sentinel_controls",
+        json!({"id": ctl, "framework": "cybersecure_ca", "code": "BC.5", "title_en": "x",
+               "title_fr": "x", "sort": 50}),
+    );
+    core.sentinel_assess_control(&ctl, "met", "MFA everywhere")
+        .unwrap();
+    let c = &core.sentinel_controls("cybersecure_ca").unwrap()[0];
+    assert_eq!((c.status.as_str(), c.assessed_by.as_str()), ("met", "user"));
+    writes(&fake);
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let (method, _, row) = w.iter().find(|w| w.1 == "sentinel_control_states").unwrap();
+    assert_eq!(method, "upsert:organization_id,control_id");
+    assert!(row.get("id").is_none() && row.get("evidence").is_none());
+    assert_eq!(row["status"], json!("met"));
+}
+
+#[test]
+fn an_attestation_lasts_at_most_ninety_days() {
+    let (_, core, _) = member("member");
+    let a = |until: Option<String>| SentinelAttestation {
+        subject: "Google Workspace".into(),
+        claim: "mfa".into(),
+        attested_until: until,
+        ..SentinelAttestation::default()
+    };
+    let in_days = |d: i64| Some(rfc3339(OffsetDateTime::now_utc() + Duration::days(d)));
+    assert_eq!(
+        refused(core.sentinel_save_attestation(&a(in_days(120)))),
+        "bad_expiry"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_attestation(&SentinelAttestation {
+            subject: String::new(),
+            ..a(None)
+        })),
+        "no_subject"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_attestation(&SentinelAttestation {
+            claim: "vibes".into(),
+            ..a(None)
+        })),
+        "bad_claim"
+    );
+    core.sentinel_save_attestation(&a(None)).unwrap();
+    let saved = &core.sentinel_attestations().unwrap()[0];
+    let until = parse_time(saved.attested_until.as_deref()).unwrap();
+    assert!(until - OffsetDateTime::now_utc() > Duration::days(89));
+}
+
+#[test]
+fn a_refusal_stays_on_its_row_and_is_not_sent_again() {
+    let (fake, core, _) = member("member");
+    fake.0.lock().unwrap().refuse = Some(("sentinel_watch".into(), "admin_only".into()));
+    core.sentinel_save_watch_item(&SentinelWatchItem {
+        kind: "product".into(),
+        value: "nginx".into(),
+        ..SentinelWatchItem::default()
+    })
+    .unwrap();
+    assert_eq!(
+        refused(core.sentinel_save_watch_item(&SentinelWatchItem {
+            kind: "product".into(),
+            value: "NGINX".into(),
+            ..SentinelWatchItem::default()
+        })),
+        "duplicate"
+    );
+    core.sync().unwrap();
+    let w = &core.sentinel_watch_items().unwrap()[0];
+    assert_eq!(w.sync.error.as_deref(), Some("admin_only"));
+    assert!(!w.sync.pending);
+    fake.0.lock().unwrap().refuse = None;
+    core.sync().unwrap();
+    assert!(writes(&fake).iter().all(|w| w.1 != "sentinel_watch"));
+    // A lookalike watch keeps the domain's canonical form.
+    core.sentinel_save_watch_item(&SentinelWatchItem {
+        kind: "domain_lookalike".into(),
+        value: "HTTPS://Maple.CA".into(),
+        ..SentinelWatchItem::default()
+    })
+    .unwrap();
+    assert!(
+        core.sentinel_watch_items()
+            .unwrap()
+            .iter()
+            .any(|w| w.value == "maple.ca")
+    );
+}
+
+#[test]
+fn watch_counts_from_the_stored_rows_and_the_heartbeat_tells_a_late_sweep() {
+    let (fake, core, org) = member("member");
+    let now = OffsetDateTime::now_utc();
+    let s = core.sentinel_watch_summary(&rfc3339(now)).unwrap();
+    assert!(s.mark.is_none() && s.heartbeat_late);
+    finding(&fake, &core, &org, "new", "critical");
+    finding(&fake, &core, &org, "reopened", "low");
+    finding(&fake, &core, &org, "resolved", "high");
+    for (date, score) in [("2026-11-22", 70), ("2026-11-23", 80)] {
+        server_row(
+            &fake,
+            &core,
+            "sentinel_posture_marks",
+            json!({"id": Uuid::new_v4().to_string(), "organization_id": org, "mark_date": date,
+                   "score": score, "band": sentinel_posture_band(score),
+                   "components": {"exposure": 90, "vulnerabilities": 60, "hygiene": 100, "compliance": 70},
+                   "severity_counts": {"critical": 1, "low": 1}}),
+        );
+    }
+    server_row(
+        &fake,
+        &core,
+        "sentinel_sweep_runs",
+        json!({"id": Uuid::new_v4().to_string(), "organization_id": org,
+               "started_at": rfc3339(now - Duration::hours(3)), "status": "ok",
+               "warning_details": [{"code": "feed_stalled"}]}),
+    );
+    let s = core.sentinel_watch_summary(&rfc3339(now)).unwrap();
+    let mark = s.mark.unwrap();
+    assert_eq!(
+        (
+            mark.score,
+            mark.band.as_str(),
+            mark.vulnerabilities,
+            mark.critical
+        ),
+        (80, "guarded", 60, 1)
+    );
+    assert_eq!(s.previous_score, Some(70));
+    assert_eq!(s.open_by_severity, vec![1, 0, 0, 1, 0]);
+    assert_eq!((s.new_today, s.reopened, s.resolved_today), (2, 1, 1));
+    assert!(!s.heartbeat_late);
+    assert_eq!(
+        core.sentinel_sweep_runs().unwrap()[0].warnings,
+        vec!["feed_stalled"]
+    );
+    let queue = core.sentinel_triage_queue().unwrap();
+    assert_eq!(
+        queue.iter().map(|f| f.status.as_str()).collect::<Vec<_>>(),
+        ["reopened", "new"],
+        "reopened ranks above new"
+    );
+    let s = core
+        .sentinel_watch_summary(&rfc3339(now + Duration::hours(30)))
+        .unwrap();
+    assert!(s.heartbeat_late);
+}
+
+#[test]
+fn the_intel_stream_puts_the_estates_matches_first() {
+    let (fake, core, org) = member("member");
+    let dom = core.sentinel_save_asset(&domain("")).unwrap();
+    core.sync().unwrap();
+    for (id, ext, exploited, published) in [
+        (
+            "a0000000-0000-4000-8000-000000000001",
+            "CVE-2026-0001",
+            false,
+            "2026-11-22T00:00:00Z",
+        ),
+        (
+            "a0000000-0000-4000-8000-000000000002",
+            "CVE-2026-0002",
+            true,
+            "2026-11-01T00:00:00Z",
+        ),
+        (
+            "a0000000-0000-4000-8000-000000000003",
+            "CVE-2026-0003",
+            false,
+            "2026-10-01T00:00:00Z",
+        ),
+    ] {
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("sentinel_intel".into())
+            .or_default()
+            .insert(
+                id.into(),
+                json!({"id": id, "source": "nvd", "external_id": ext, "kind": "cve",
+                       "severity": "high", "cvss": 9.8, "exploited": exploited,
+                       "published_at": published, "title_en": ext}),
+            );
+    }
+    server_row(
+        &fake,
+        &core,
+        "sentinel_findings",
+        json!({"id": Uuid::new_v4().to_string(), "organization_id": org, "asset_id": dom,
+               "intel_id": "a0000000-0000-4000-8000-000000000003", "kind": "vuln_match",
+               "severity": "high", "status": "new", "title_en": "x", "title_fr": "x"}),
+    );
+    let intel = core.sentinel_intel().unwrap();
+    assert_eq!(
+        intel
+            .iter()
+            .map(|i| i.external_id.as_str())
+            .collect::<Vec<_>>(),
+        ["CVE-2026-0003", "CVE-2026-0002", "CVE-2026-0001"]
+    );
+    assert_eq!(intel[0].matched_asset_ids, vec![dom]);
+    assert_eq!(intel[0].cvss.as_deref(), Some("9.8"));
+}
+
+#[test]
+fn the_shared_feed_is_kept_for_each_organization() {
+    let (fake, core, first) = member("member");
+    fake.0
+        .lock()
+        .unwrap()
+        .tables
+        .entry("sentinel_intel".into())
+        .or_default()
+        .insert(
+            "i".into(),
+            json!({"id": "i", "source": "kev", "external_id": "CVE-1", "kind": "kev"}),
+        );
+    core.sync().unwrap();
+    core.sentinel_create_organization("Other").unwrap();
+    let second = core.sentinel_active().unwrap().organization_id;
+    assert_ne!(first, second);
+    core.sync().unwrap();
+    assert_eq!(core.sentinel_intel().unwrap().len(), 1);
+    core.set_sentinel_active_organization(&first).unwrap();
+    assert_eq!(core.sentinel_intel().unwrap().len(), 1);
+}
+
+#[test]
+fn verification_starts_on_the_server_and_only_the_server_verifies() {
+    let (fake, core, _) = member("member");
+    let dom = core.sentinel_save_asset(&domain("")).unwrap();
+    core.sync().unwrap();
+    assert_eq!(
+        refused(core.sentinel_start_verification(&dom, "guess")),
+        "bad_method"
+    );
+    let ch = core.sentinel_start_verification(&dom, "dns_txt").unwrap();
+    assert_eq!(ch.record_name.as_deref(), Some("_sentinel-verify.maple.ca"));
+    assert_eq!(core.sentinel_asset(&dom).unwrap().verification, "pending");
+    assert_eq!(core.sentinel_verifications(&dom).unwrap().len(), 1);
+    assert!(
+        !core.sentinel_asset(&dom).unwrap().sync.pending,
+        "nothing to send"
+    );
+    let out = core.sentinel_check_verification(&dom).unwrap();
+    assert!(!out.verified);
+    assert_eq!(out.result.as_deref(), Some("not_found"));
+    let calls = fake.0.lock().unwrap().calls.clone();
+    assert!(
+        calls
+            .iter()
+            .any(|(n, b)| n == "sentinel-bot" && b["action"] == json!("verify-asset"))
+    );
+}
+
+#[test]
+fn a_suggestion_is_dismissed_here_and_accepted_by_the_server() {
+    let (fake, core, org) = member("member");
+    let sg = Uuid::new_v4().to_string();
+    server_row(
+        &fake,
+        &core,
+        "sentinel_suggestions",
+        json!({"id": sg, "organization_id": org, "kind": "check_add", "status": "pending",
+               "title_en": "Watch the certificate", "title_fr": "Surveiller le certificat",
+               "payload": {"kind": "tls_cert"}, "filed_by": "sweep", "dedupe_key": "k"}),
+    );
+    assert_eq!(
+        core.sentinel_suggestions().unwrap()[0].payload_json,
+        r#"{"kind":"tls_cert"}"#
+    );
+    assert_eq!(
+        core.sentinel_accept_suggestion(&sg).unwrap().as_deref(),
+        Some("c-1")
+    );
+    core.sentinel_dismiss_suggestion(&sg).unwrap();
+    assert_eq!(core.sentinel_suggestions().unwrap(), Vec::new());
+    writes(&fake);
+    core.sync().unwrap();
+    let w = writes(&fake);
+    assert!(
+        w.iter()
+            .any(|w| w.0 == "patch" && w.2 == json!({"status": "dismissed"}))
+    );
+}
+
+#[test]
+fn deletes_are_scoped_and_export_holds_the_estate() {
+    let (fake, core, org) = member("admin");
+    let dom = core.sentinel_save_asset(&domain("")).unwrap();
+    core.sync().unwrap();
+    core.sentinel_delete_asset(&dom).unwrap();
+    core.sync().unwrap();
+    assert!(
+        writes(&fake)
+            .iter()
+            .any(|w| w.0 == "delete" && w.1 == "sentinel_assets")
+    );
+    core.sentinel_save_asset(&domain("")).unwrap();
+    let export: Value = serde_json::from_str(&core.sentinel_export_json().unwrap()).unwrap();
+    assert_eq!(export["organization"]["id"], json!(org));
+    assert_eq!(export["asset"].as_array().unwrap().len(), 1);
+    assert!(
+        export.get("intel").is_none(),
+        "the shared feed is no one's data"
+    );
+}
+
+#[test]
+fn an_import_needs_an_nmap_report() {
+    let (_, core, _) = member("member");
+    assert_eq!(
+        refused(core.sentinel_import_report("scan.xml", " ")),
+        "empty_file"
+    );
+    assert_eq!(
+        refused(core.sentinel_import_report("scan.xml", "<html/>")),
+        "bad_format"
+    );
+}

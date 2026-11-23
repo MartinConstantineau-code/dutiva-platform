@@ -53,6 +53,9 @@ pub enum FailureKind {
     InvalidHr,
     /// A Press change its rules refuse; `code` names the rule.
     InvalidPress,
+    /// A Sentinel change its rules refuse; `code` names the rule
+    /// (`bad_identifier`, `admin_only`, `no_organization`…).
+    InvalidSentinel,
     /// The database key did not open the file.
     StoreLocked,
     /// Sign in again; nothing on the device is lost.
@@ -116,6 +119,10 @@ impl From<CoreError> for Failure {
             },
             CoreError::InvalidPress(code) => Self {
                 kind: FailureKind::InvalidPress,
+                code,
+            },
+            CoreError::InvalidSentinel(code) => Self {
+                kind: FailureKind::InvalidSentinel,
                 code,
             },
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
@@ -2863,6 +2870,474 @@ impl DutivaCore {
             .map(DutivaCore)
             .map_err(Into::into)
     }
+
+    /// Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+    pub fn open_sentinel(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
+        dutiva_core::Core::open_sentinel(Path::new(&db_path), &key, &supabase_url, &anon_key)
+            .map(DutivaCore)
+            .map_err(Into::into)
+    }
+
+    // ------------------------------------------- Sentinel (ADR-0024) begin
+
+    /// The organizations this member belongs to, as last read (offline).
+    pub fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>, Failure> {
+        Ok(self
+            .0
+            .sentinel_memberships()?
+            .into_iter()
+            .map(sentinel_membership_out)
+            .collect())
+    }
+
+    /// The organization the member works in: the one chosen, else the first.
+    pub fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>, Failure> {
+        Ok(self
+            .0
+            .sentinel_active_membership()?
+            .map(sentinel_membership_out))
+    }
+
+    /// Works in another of the member's organizations.
+    pub fn set_sentinel_active_organization(&self, organization_id: String) -> Result<(), Failure> {
+        Ok(self.0.set_sentinel_active_organization(&organization_id)?)
+    }
+
+    /// The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+    pub fn sentinel_door(&self) -> Result<SentinelDoor, Failure> {
+        Ok(sentinel_door_out(self.0.sentinel_door()?))
+    }
+
+    /// Creates the member's organization (self-serve); they are its owner and work in it.
+    pub fn sentinel_create_organization(&self, name: String) -> Result<SentinelDoor, Failure> {
+        Ok(sentinel_door_out(
+            self.0.sentinel_create_organization(&name)?,
+        ))
+    }
+
+    /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+    pub fn sentinel_leave_organization(&self) -> Result<SentinelDoor, Failure> {
+        Ok(sentinel_door_out(self.0.sentinel_leave_organization()?))
+    }
+
+    /// The register (offline): by kind, then identifier; archived assets only when asked for.
+    pub fn sentinel_assets(&self, include_archived: bool) -> Result<Vec<SentinelAsset>, Failure> {
+        Ok(self
+            .0
+            .sentinel_assets(include_archived)?
+            .into_iter()
+            .map(sentinel_asset_out)
+            .collect())
+    }
+
+    /// One asset (offline).
+    pub fn sentinel_asset(&self, id: String) -> Result<SentinelAsset, Failure> {
+        Ok(sentinel_asset_out(self.0.sentinel_asset(&id)?))
+    }
+
+    /// Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+    pub fn sentinel_save_asset(&self, a: SentinelAsset) -> Result<String, Failure> {
+        Ok(self.0.sentinel_save_asset(&sentinel_asset_in(a))?)
+    }
+
+    /// Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+    pub fn sentinel_archive_asset(&self, id: String, archived: bool) -> Result<(), Failure> {
+        Ok(self.0.sentinel_archive_asset(&id, archived)?)
+    }
+
+    /// Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+    pub fn sentinel_delete_asset(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_delete_asset(&id)?)
+    }
+
+    /// An asset's verification challenges, newest first (offline).
+    pub fn sentinel_verifications(
+        &self,
+        asset_id: String,
+    ) -> Result<Vec<SentinelVerification>, Failure> {
+        Ok(self
+            .0
+            .sentinel_verifications(&asset_id)?
+            .into_iter()
+            .map(sentinel_verification_out)
+            .collect())
+    }
+
+    /// An asset's address proofs (offline).
+    pub fn sentinel_address_proofs(
+        &self,
+        asset_id: String,
+    ) -> Result<Vec<SentinelAddressProof>, Failure> {
+        Ok(self
+            .0
+            .sentinel_address_proofs(&asset_id)?
+            .into_iter()
+            .map(sentinel_address_proof_out)
+            .collect())
+    }
+
+    /// Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+    pub fn sentinel_start_verification(
+        &self,
+        asset_id: String,
+        method: String,
+    ) -> Result<SentinelChallenge, Failure> {
+        Ok(sentinel_challenge_out(
+            self.0.sentinel_start_verification(&asset_id, &method)?,
+        ))
+    }
+
+    /// Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+    pub fn sentinel_check_verification(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelVerifyOutcome, Failure> {
+        Ok(sentinel_verify_outcome_out(
+            self.0.sentinel_check_verification(&asset_id)?,
+        ))
+    }
+
+    /// The checks (offline): by kind, then title.
+    pub fn sentinel_checks(&self) -> Result<Vec<SentinelCheck>, Failure> {
+        Ok(self
+            .0
+            .sentinel_checks()?
+            .into_iter()
+            .map(sentinel_check_out)
+            .collect())
+    }
+
+    /// Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+    pub fn sentinel_save_check(&self, c: SentinelCheck) -> Result<String, Failure> {
+        Ok(self.0.sentinel_save_check(&sentinel_check_in(c))?)
+    }
+
+    /// Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+    pub fn sentinel_delete_check(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_delete_check(&id)?)
+    }
+
+    /// The assets a check reaches now (offline).
+    pub fn sentinel_check_targets(&self, check_id: String) -> Result<Vec<SentinelAsset>, Failure> {
+        Ok(self
+            .0
+            .sentinel_check_targets(&check_id)?
+            .into_iter()
+            .map(sentinel_asset_out)
+            .collect())
+    }
+
+    /// Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+    pub fn sentinel_gate(
+        &self,
+        asset_id: String,
+        check_kind: String,
+    ) -> Result<SentinelGate, Failure> {
+        Ok(sentinel_gate_out(
+            self.0.sentinel_gate(&asset_id, &check_kind)?,
+        ))
+    }
+
+    /// The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+    pub fn sentinel_findings(&self) -> Result<Vec<SentinelFinding>, Failure> {
+        Ok(self
+            .0
+            .sentinel_findings()?
+            .into_iter()
+            .map(sentinel_finding_out)
+            .collect())
+    }
+
+    /// One finding (offline).
+    pub fn sentinel_finding(&self, id: String) -> Result<SentinelFinding, Failure> {
+        Ok(sentinel_finding_out(self.0.sentinel_finding(&id)?))
+    }
+
+    /// A finding's history, oldest first (offline).
+    pub fn sentinel_finding_events(
+        &self,
+        finding_id: String,
+    ) -> Result<Vec<SentinelFindingEvent>, Failure> {
+        Ok(self
+            .0
+            .sentinel_finding_events(&finding_id)?
+            .into_iter()
+            .map(sentinel_finding_event_out)
+            .collect())
+    }
+
+    /// Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+    pub fn sentinel_triage(&self, id: String, status: String, note: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_triage(&id, &status, &note)?)
+    }
+
+    /// Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+    pub fn sentinel_accept_risk(
+        &self,
+        finding_id: String,
+        reason: String,
+        expires_at: String,
+    ) -> Result<String, Failure> {
+        Ok(self
+            .0
+            .sentinel_accept_risk(&finding_id, &reason, &expires_at)?)
+    }
+
+    /// The organization's risk-accepts, newest first (offline).
+    pub fn sentinel_risk_accepts(&self) -> Result<Vec<SentinelRiskAccept>, Failure> {
+        Ok(self
+            .0
+            .sentinel_risk_accepts()?
+            .into_iter()
+            .map(sentinel_risk_accept_out)
+            .collect())
+    }
+
+    /// Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+    pub fn sentinel_revoke_risk_accept(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_revoke_risk_accept(&id)?)
+    }
+
+    /// The watch list (offline): by kind, then value.
+    pub fn sentinel_watch_items(&self) -> Result<Vec<SentinelWatchItem>, Failure> {
+        Ok(self
+            .0
+            .sentinel_watch_items()?
+            .into_iter()
+            .map(sentinel_watch_item_out)
+            .collect())
+    }
+
+    /// Adds or edits a watch item (offline, queued); a lookalike watch keeps the domain's canonical form, each value once per kind.
+    pub fn sentinel_save_watch_item(&self, w: SentinelWatchItem) -> Result<String, Failure> {
+        Ok(self
+            .0
+            .sentinel_save_watch_item(&sentinel_watch_item_in(w))?)
+    }
+
+    /// Removes a watch item (offline, queued).
+    pub fn sentinel_delete_watch_item(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_delete_watch_item(&id)?)
+    }
+
+    /// The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+    pub fn sentinel_intel(&self) -> Result<Vec<SentinelIntelItem>, Failure> {
+        Ok(self
+            .0
+            .sentinel_intel()?
+            .into_iter()
+            .map(sentinel_intel_item_out)
+            .collect())
+    }
+
+    /// A framework's controls with the organization's state (offline), in the catalogue's order.
+    pub fn sentinel_controls(&self, framework: String) -> Result<Vec<SentinelControl>, Failure> {
+        Ok(self
+            .0
+            .sentinel_controls(&framework)?
+            .into_iter()
+            .map(sentinel_control_out)
+            .collect())
+    }
+
+    /// Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+    pub fn sentinel_assess_control(
+        &self,
+        control_id: String,
+        status: String,
+        note: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_assess_control(&control_id, &status, &note)?)
+    }
+
+    /// The attestations (offline): soonest to lapse first.
+    pub fn sentinel_attestations(&self) -> Result<Vec<SentinelAttestation>, Failure> {
+        Ok(self
+            .0
+            .sentinel_attestations()?
+            .into_iter()
+            .map(sentinel_attestation_out)
+            .collect())
+    }
+
+    /// Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+    pub fn sentinel_save_attestation(&self, a: SentinelAttestation) -> Result<String, Failure> {
+        Ok(self
+            .0
+            .sentinel_save_attestation(&sentinel_attestation_in(a))?)
+    }
+
+    /// Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+    pub fn sentinel_delete_attestation(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_delete_attestation(&id)?)
+    }
+
+    /// The posture marks, newest first (offline): the Standing curve.
+    pub fn sentinel_posture_marks(&self) -> Result<Vec<SentinelPostureMark>, Failure> {
+        Ok(self
+            .0
+            .sentinel_posture_marks()?
+            .into_iter()
+            .map(sentinel_posture_mark_out)
+            .collect())
+    }
+
+    /// The sweep's runs, newest first (offline).
+    pub fn sentinel_sweep_runs(&self) -> Result<Vec<SentinelSweepRun>, Failure> {
+        Ok(self
+            .0
+            .sentinel_sweep_runs()?
+            .into_iter()
+            .map(sentinel_sweep_run_out)
+            .collect())
+    }
+
+    /// The probe log, newest first (offline): an asset's, or all.
+    pub fn sentinel_probe_runs(
+        &self,
+        asset_id: Option<String>,
+    ) -> Result<Vec<SentinelProbeRun>, Failure> {
+        Ok(self
+            .0
+            .sentinel_probe_runs(asset_id.as_deref())?
+            .into_iter()
+            .map(sentinel_probe_run_out)
+            .collect())
+    }
+
+    /// The imported reports, newest first (offline).
+    pub fn sentinel_imports(&self) -> Result<Vec<SentinelImport>, Failure> {
+        Ok(self
+            .0
+            .sentinel_imports()?
+            .into_iter()
+            .map(sentinel_import_out)
+            .collect())
+    }
+
+    /// The review queue, newest first (offline): pending items only.
+    pub fn sentinel_suggestions(&self) -> Result<Vec<SentinelSuggestion>, Failure> {
+        Ok(self
+            .0
+            .sentinel_suggestions()?
+            .into_iter()
+            .map(sentinel_suggestion_out)
+            .collect())
+    }
+
+    /// Dismisses a suggestion (offline, queued).
+    pub fn sentinel_dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_dismiss_suggestion(&id)?)
+    }
+
+    /// Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+    pub fn sentinel_accept_suggestion(&self, id: String) -> Result<Option<String>, Failure> {
+        Ok(self.0.sentinel_accept_suggestion(&id)?)
+    }
+
+    /// What Watch shows at `now` (RFC 3339), from the stored rows only.
+    pub fn sentinel_watch_summary(&self, now: String) -> Result<SentinelWatchSummary, Failure> {
+        Ok(sentinel_watch_summary_out(
+            self.0.sentinel_watch_summary(&now)?,
+        ))
+    }
+
+    /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+    pub fn sentinel_triage_queue(&self) -> Result<Vec<SentinelFinding>, Failure> {
+        Ok(self
+            .0
+            .sentinel_triage_queue()?
+            .into_iter()
+            .map(sentinel_finding_out)
+            .collect())
+    }
+
+    /// Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+    pub fn sentinel_run_checks(&self) -> Result<Option<String>, Failure> {
+        Ok(self.0.sentinel_run_checks()?)
+    }
+
+    /// Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+    pub fn sentinel_import_report(
+        &self,
+        file_name: String,
+        content: String,
+    ) -> Result<SentinelImport, Failure> {
+        Ok(sentinel_import_out(
+            self.0.sentinel_import_report(&file_name, &content)?,
+        ))
+    }
+
+    /// Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+    pub fn sentinel_set_scan_ceiling(&self, tier: u32) -> Result<(), Failure> {
+        Ok(self.0.sentinel_set_scan_ceiling(tier)?)
+    }
+
+    /// The team (online): every member with their email and role.
+    pub fn sentinel_team(&self) -> Result<Vec<SentinelTeamMember>, Failure> {
+        Ok(self
+            .0
+            .sentinel_team()?
+            .into_iter()
+            .map(sentinel_team_member_out)
+            .collect())
+    }
+
+    /// The invitations waiting to be claimed (online): an owner's or admin's view.
+    pub fn sentinel_invites(&self) -> Result<Vec<SentinelInvite>, Failure> {
+        Ok(self
+            .0
+            .sentinel_invites()?
+            .into_iter()
+            .map(sentinel_invite_out)
+            .collect())
+    }
+
+    /// Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+    pub fn sentinel_invite(&self, email: String, role: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_invite(&email, &role)?)
+    }
+
+    /// Withdraws an invitation (online).
+    pub fn sentinel_withdraw_invite(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_withdraw_invite(&id)?)
+    }
+
+    /// Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+    pub fn sentinel_set_role(&self, user_id: String, role: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_set_role(&user_id, &role)?)
+    }
+
+    /// Removes a member (online).
+    pub fn sentinel_remove_member(&self, user_id: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_remove_member(&user_id)?)
+    }
+
+    /// Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+    pub fn sentinel_request_deletion(&self, typed_name: String) -> Result<(), Failure> {
+        Ok(self.0.sentinel_request_deletion(&typed_name)?)
+    }
+
+    /// Takes back a deletion request (online).
+    pub fn sentinel_cancel_deletion(&self) -> Result<(), Failure> {
+        Ok(self.0.sentinel_cancel_deletion()?)
+    }
+
+    /// The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+    pub fn sentinel_export_json(&self) -> Result<String, Failure> {
+        Ok(self.0.sentinel_export_json()?)
+    }
+    // ------------------------------------------- Sentinel (ADR-0024) end
 
     /// Press's door (online): claims any waiting invitation, then reads the
     /// member's organizations. Run after sign-in.
@@ -11708,4 +12183,1147 @@ fn attachments_in(files: Vec<PressAttachment>) -> Vec<dutiva_core::press_ops::Pr
             bytes: f.bytes,
         })
         .collect()
+}
+
+// ------------------------------------------------- Sentinel (ADR-0024)
+
+/// Where the door leaves the member.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelDoor {
+    /// Signed in, in no organization yet.
+    pub needs_organization: bool,
+    /// The organizations they belong to.
+    pub memberships: Vec<SentinelMembership>,
+}
+
+fn sentinel_door_out(d: dutiva_core::sentinel::SentinelDoor) -> SentinelDoor {
+    match d {
+        dutiva_core::sentinel::SentinelDoor::Member(m) => SentinelDoor {
+            needs_organization: false,
+            memberships: m.into_iter().map(sentinel_membership_out).collect(),
+        },
+        dutiva_core::sentinel::SentinelDoor::NeedsOrganization => SentinelDoor {
+            needs_organization: true,
+            memberships: Vec::new(),
+        },
+    }
+}
+
+/// One of the member's organizations, as last read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// `owner`, `admin` or `member`.
+    pub role: String,
+    /// The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+    pub scan_max_tier: u32,
+    /// When an owner asked to delete it (it goes 30 days on), if they did.
+    pub deletion_requested_at: Option<String>,
+    /// Whether this member is an owner or admin.
+    pub manages: bool,
+}
+
+fn sentinel_membership_out(x: dutiva_core::sentinel::SentinelMembership) -> SentinelMembership {
+    SentinelMembership {
+        manages: x.manages(),
+        organization_id: x.organization_id,
+        name: x.name,
+        role: x.role,
+        scan_max_tier: x.scan_max_tier,
+        deletion_requested_at: x.deletion_requested_at,
+    }
+}
+
+/// One item of an asset's declared stack, for vulnerability matching.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelStackItem {
+    /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+    pub ecosystem: String,
+    /// The package or product name.
+    pub name: String,
+    /// Its version, if declared.
+    pub version: Option<String>,
+}
+
+fn sentinel_stack_item_out(x: dutiva_core::sentinel::SentinelStackItem) -> SentinelStackItem {
+    SentinelStackItem {
+        ecosystem: x.ecosystem,
+        name: x.name,
+        version: x.version,
+    }
+}
+
+fn sentinel_stack_item_in(x: SentinelStackItem) -> dutiva_core::sentinel::SentinelStackItem {
+    dutiva_core::sentinel::SentinelStackItem {
+        ecosystem: x.ecosystem,
+        name: x.name,
+        version: x.version,
+    }
+}
+
+/// An asset in the register (`sentinel_assets`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelAsset {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
+    pub kind: String,
+    /// Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
+    pub identifier: String,
+    /// The server's: `unverified`, `pending`, `verified`.
+    pub verification: String,
+    /// The server's: `dns_txt` or `file_challenge`, once verified.
+    pub verification_method: Option<String>,
+    /// The server's: when it was verified.
+    pub verified_at: Option<String>,
+    /// `standard`, `high`, `crown_jewel`.
+    pub criticality: String,
+    /// The declared stack.
+    pub stack: Vec<SentinelStackItem>,
+    /// The probe policy's tier: 0, 1 or 2.
+    pub probe_max_tier: u32,
+    /// The probe policy's ports (tier 2 connects to these only).
+    pub probe_ports: Vec<u32>,
+    /// Declared not publicly reachable: never probed.
+    pub internal: bool,
+    /// Its tags.
+    pub tags: Vec<String>,
+    /// A note.
+    pub note: String,
+    /// `manual` or `import`.
+    pub source: String,
+    /// When it was archived, if it was.
+    pub archived_at: Option<String>,
+    /// When it was registered.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_asset_out(x: dutiva_core::sentinel::SentinelAsset) -> SentinelAsset {
+    SentinelAsset {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        identifier: x.identifier,
+        verification: x.verification,
+        verification_method: x.verification_method,
+        verified_at: x.verified_at,
+        criticality: x.criticality,
+        stack: x.stack.into_iter().map(sentinel_stack_item_out).collect(),
+        probe_max_tier: x.probe_max_tier,
+        probe_ports: x.probe_ports,
+        internal: x.internal,
+        tags: x.tags,
+        note: x.note,
+        source: x.source,
+        archived_at: x.archived_at,
+        created_at: x.created_at,
+    }
+}
+
+fn sentinel_asset_in(x: SentinelAsset) -> dutiva_core::sentinel::SentinelAsset {
+    dutiva_core::sentinel::SentinelAsset {
+        id: x.id,
+        kind: x.kind,
+        identifier: x.identifier,
+        verification: x.verification,
+        verification_method: x.verification_method,
+        verified_at: x.verified_at,
+        criticality: x.criticality,
+        stack: x.stack.into_iter().map(sentinel_stack_item_in).collect(),
+        probe_max_tier: x.probe_max_tier,
+        probe_ports: x.probe_ports,
+        internal: x.internal,
+        tags: x.tags,
+        note: x.note,
+        source: x.source,
+        archived_at: x.archived_at,
+        created_at: x.created_at,
+        sync: dutiva_core::sentinel::SentinelSyncState::default(),
+    }
+}
+
+/// A verification challenge (`sentinel_verifications`), read only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelVerification {
+    /// Its id.
+    pub id: String,
+    /// The asset it proves.
+    pub asset_id: String,
+    /// `dns_txt` or `file_challenge`.
+    pub method: String,
+    /// The token to publish.
+    pub token: String,
+    /// When it was minted.
+    pub issued_at: Option<String>,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+    /// When the server found it, if it did.
+    pub verified_at: Option<String>,
+    /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+    pub last_result: Option<String>,
+}
+
+fn sentinel_verification_out(
+    x: dutiva_core::sentinel::SentinelVerification,
+) -> SentinelVerification {
+    SentinelVerification {
+        id: x.id,
+        asset_id: x.asset_id,
+        method: x.method,
+        token: x.token,
+        issued_at: x.issued_at,
+        expires_at: x.expires_at,
+        verified_at: x.verified_at,
+        last_result: x.last_result,
+    }
+}
+
+/// An address proof (`sentinel_address_proofs`), read only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelAddressProof {
+    /// Its id.
+    pub id: String,
+    /// The asset whose challenge answered.
+    pub asset_id: String,
+    /// The address that answered (`203.0.113.7`).
+    pub address: String,
+    /// When.
+    pub proven_at: Option<String>,
+    /// When it lapses (30 days on).
+    pub expires_at: Option<String>,
+}
+
+fn sentinel_address_proof_out(
+    x: dutiva_core::sentinel::SentinelAddressProof,
+) -> SentinelAddressProof {
+    SentinelAddressProof {
+        id: x.id,
+        asset_id: x.asset_id,
+        address: x.address,
+        proven_at: x.proven_at,
+        expires_at: x.expires_at,
+    }
+}
+
+/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelScope {
+    /// These assets.
+    pub asset_ids: Vec<String>,
+    /// Every asset of these kinds.
+    pub kinds: Vec<String>,
+    /// Every asset with one of these tags.
+    pub tags: Vec<String>,
+}
+
+fn sentinel_scope_out(x: dutiva_core::sentinel::SentinelScope) -> SentinelScope {
+    SentinelScope {
+        asset_ids: x.asset_ids,
+        kinds: x.kinds,
+        tags: x.tags,
+    }
+}
+
+fn sentinel_scope_in(x: SentinelScope) -> dutiva_core::sentinel::SentinelScope {
+    dutiva_core::sentinel::SentinelScope {
+        asset_ids: x.asset_ids,
+        kinds: x.kinds,
+        tags: x.tags,
+    }
+}
+
+/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelCheckParams {
+    /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+    pub assert: String,
+    /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+    pub expected: Vec<String>,
+    /// `tls_cert`: warn this many days before expiry (default 30).
+    pub days_to_expiry: Option<u32>,
+    /// `tls_cert`: a change of issuer is a finding.
+    pub issuer_changed: bool,
+    /// `http_surface`: the headers that must be sent.
+    pub require_headers: Vec<String>,
+    /// `http_surface`: plain HTTP must redirect to HTTPS.
+    pub https_redirect: bool,
+    /// `http_surface`: the server must not name its software.
+    pub no_server_leak: bool,
+    /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+    pub forbidden_paths: Vec<String>,
+    /// `port_surface`: the ports meant to answer.
+    pub allowed_ports: Vec<u32>,
+    /// `vuln_match`: the least severity that files (default `medium`).
+    pub min_severity: String,
+    /// `vuln_match`: only actively exploited vulnerabilities (KEV).
+    pub kev_only: bool,
+    /// `vuln_match`: these ecosystems only (empty: all).
+    pub ecosystems: Vec<String>,
+    /// `hygiene` with `patch_window`: the longest a device goes unpatched.
+    pub max_patch_age_days: Option<u32>,
+    /// `attestation_due`: the claims to keep current.
+    pub claims: Vec<String>,
+    /// `attestation_due`: warn this many days before a claim lapses.
+    pub warn_days: Option<u32>,
+}
+
+fn sentinel_check_params_out(x: dutiva_core::sentinel::SentinelCheckParams) -> SentinelCheckParams {
+    SentinelCheckParams {
+        assert: x.assert,
+        expected: x.expected,
+        days_to_expiry: x.days_to_expiry,
+        issuer_changed: x.issuer_changed,
+        require_headers: x.require_headers,
+        https_redirect: x.https_redirect,
+        no_server_leak: x.no_server_leak,
+        forbidden_paths: x.forbidden_paths,
+        allowed_ports: x.allowed_ports,
+        min_severity: x.min_severity,
+        kev_only: x.kev_only,
+        ecosystems: x.ecosystems,
+        max_patch_age_days: x.max_patch_age_days,
+        claims: x.claims,
+        warn_days: x.warn_days,
+    }
+}
+
+fn sentinel_check_params_in(x: SentinelCheckParams) -> dutiva_core::sentinel::SentinelCheckParams {
+    dutiva_core::sentinel::SentinelCheckParams {
+        assert: x.assert,
+        expected: x.expected,
+        days_to_expiry: x.days_to_expiry,
+        issuer_changed: x.issuer_changed,
+        require_headers: x.require_headers,
+        https_redirect: x.https_redirect,
+        no_server_leak: x.no_server_leak,
+        forbidden_paths: x.forbidden_paths,
+        allowed_ports: x.allowed_ports,
+        min_severity: x.min_severity,
+        kev_only: x.kev_only,
+        ecosystems: x.ecosystems,
+        max_patch_age_days: x.max_patch_age_days,
+        claims: x.claims,
+        warn_days: x.warn_days,
+    }
+}
+
+/// A scheduled check (`sentinel_checks`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelCheck {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+    pub kind: String,
+    /// What it is called.
+    pub title: String,
+    /// What it looks at.
+    pub scope: SentinelScope,
+    /// Its thresholds.
+    pub params: SentinelCheckParams,
+    /// A floor its misses never rank below, if any.
+    pub severity: Option<String>,
+    /// Whether the sweep runs it.
+    pub enabled: bool,
+    /// `manual`, `daily`, `weekly`.
+    pub cadence: String,
+    /// Where it came from: `tpl:*`, `ai-draft` or empty.
+    pub template: String,
+    /// The server's: when it last ran.
+    pub last_evaluated_at: Option<String>,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_check_out(x: dutiva_core::sentinel::SentinelCheck) -> SentinelCheck {
+    SentinelCheck {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        scope: sentinel_scope_out(x.scope),
+        params: sentinel_check_params_out(x.params),
+        severity: x.severity,
+        enabled: x.enabled,
+        cadence: x.cadence,
+        template: x.template,
+        last_evaluated_at: x.last_evaluated_at,
+        created_at: x.created_at,
+    }
+}
+
+fn sentinel_check_in(x: SentinelCheck) -> dutiva_core::sentinel::SentinelCheck {
+    dutiva_core::sentinel::SentinelCheck {
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        scope: sentinel_scope_in(x.scope),
+        params: sentinel_check_params_in(x.params),
+        severity: x.severity,
+        enabled: x.enabled,
+        cadence: x.cadence,
+        template: x.template,
+        last_evaluated_at: x.last_evaluated_at,
+        created_at: x.created_at,
+        sync: dutiva_core::sentinel::SentinelSyncState::default(),
+    }
+}
+
+/// A finding (`sentinel_findings`): the server's, triaged by a person.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelFinding {
+    /// Its id.
+    pub id: String,
+    /// The asset it is about; none for an organization-wide finding.
+    pub asset_id: Option<String>,
+    /// The check that found it, if one did.
+    pub check_id: Option<String>,
+    /// The intel item it matches, if any.
+    pub intel_id: Option<String>,
+    /// The check kind, or `import`, `insight`, `control`, `alert`.
+    pub kind: String,
+    /// `critical`, `high`, `medium`, `low`, `info`: the server's.
+    pub severity: String,
+    /// `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+    pub status: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// Its body in English.
+    pub body_en: String,
+    /// Its body in French.
+    pub body_fr: String,
+    /// What was observed.
+    pub observed: String,
+    /// What was expected.
+    pub expected: String,
+    /// The evidence line in English.
+    pub line_en: String,
+    /// The evidence line in French.
+    pub line_fr: String,
+    /// The probe run behind it, if any.
+    pub probe_run_id: Option<String>,
+    /// When it was first seen in this cycle.
+    pub first_seen_at: Option<String>,
+    /// When it was last seen.
+    pub last_seen_at: Option<String>,
+    /// When a passing check resolved it.
+    pub resolved_at: Option<String>,
+    /// When it was dismissed.
+    pub dismissed_at: Option<String>,
+    /// The triage note.
+    pub triage_note: String,
+    /// When it was last triaged.
+    pub triaged_at: Option<String>,
+    /// The risk-accept holding it, if any.
+    pub risk_accept_id: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_finding_out(x: dutiva_core::sentinel::SentinelFinding) -> SentinelFinding {
+    SentinelFinding {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        asset_id: x.asset_id,
+        check_id: x.check_id,
+        intel_id: x.intel_id,
+        kind: x.kind,
+        severity: x.severity,
+        status: x.status,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        observed: x.observed,
+        expected: x.expected,
+        line_en: x.line_en,
+        line_fr: x.line_fr,
+        probe_run_id: x.probe_run_id,
+        first_seen_at: x.first_seen_at,
+        last_seen_at: x.last_seen_at,
+        resolved_at: x.resolved_at,
+        dismissed_at: x.dismissed_at,
+        triage_note: x.triage_note,
+        triaged_at: x.triaged_at,
+        risk_accept_id: x.risk_accept_id,
+    }
+}
+
+/// A line of a finding's history (`sentinel_finding_events`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelFindingEvent {
+    /// Its id.
+    pub id: String,
+    /// The finding.
+    pub finding_id: String,
+    /// When.
+    pub at: Option<String>,
+    /// From this status (none when it was filed).
+    pub from_status: Option<String>,
+    /// To this one.
+    pub to_status: String,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// The note, or `risk_accepted`.
+    pub note: String,
+}
+
+fn sentinel_finding_event_out(
+    x: dutiva_core::sentinel::SentinelFindingEvent,
+) -> SentinelFindingEvent {
+    SentinelFindingEvent {
+        id: x.id,
+        finding_id: x.finding_id,
+        at: x.at,
+        from_status: x.from_status,
+        to_status: x.to_status,
+        actor: x.actor,
+        note: x.note,
+    }
+}
+
+/// A risk-accept (`sentinel_risk_accepts`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelRiskAccept {
+    /// Its id.
+    pub id: String,
+    /// The finding it holds.
+    pub finding_id: String,
+    /// Why.
+    pub reason: String,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+    /// When an admin revoked it.
+    pub revoked_at: Option<String>,
+    /// When it was filed.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_risk_accept_out(x: dutiva_core::sentinel::SentinelRiskAccept) -> SentinelRiskAccept {
+    SentinelRiskAccept {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        finding_id: x.finding_id,
+        reason: x.reason,
+        expires_at: x.expires_at,
+        revoked_at: x.revoked_at,
+        created_at: x.created_at,
+    }
+}
+
+/// A watch item (`sentinel_watch`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelWatchItem {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `product`, `vendor`, `keyword`, `domain_lookalike`.
+    pub kind: String,
+    /// What is watched.
+    pub value: String,
+    /// The least severity that files.
+    pub min_severity: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_watch_item_out(x: dutiva_core::sentinel::SentinelWatchItem) -> SentinelWatchItem {
+    SentinelWatchItem {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        value: x.value,
+        min_severity: x.min_severity,
+    }
+}
+
+fn sentinel_watch_item_in(x: SentinelWatchItem) -> dutiva_core::sentinel::SentinelWatchItem {
+    dutiva_core::sentinel::SentinelWatchItem {
+        id: x.id,
+        kind: x.kind,
+        value: x.value,
+        min_severity: x.min_severity,
+        sync: dutiva_core::sentinel::SentinelSyncState::default(),
+    }
+}
+
+/// An item of the shared intel feed (`sentinel_intel`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelIntelItem {
+    /// Its id.
+    pub id: String,
+    /// `nvd`, `kev`, `ghsa`, `advisory`.
+    pub source: String,
+    /// Its identifier there (`CVE-2026-0001`).
+    pub external_id: String,
+    /// `cve`, `kev`, `advisory`.
+    pub kind: String,
+    /// Its severity.
+    pub severity: String,
+    /// Its CVSS score as published (`9.8`), if any.
+    pub cvss: Option<String>,
+    /// Known to be exploited.
+    pub exploited: bool,
+    /// When it was published.
+    pub published_at: Option<String>,
+    /// Where it is described.
+    pub url: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French (empty when the feed has none).
+    pub title_fr: String,
+    /// Its summary, as the feed wrote it.
+    pub summary: String,
+    /// The assets whose open findings cite it: the estate's relevance.
+    pub matched_asset_ids: Vec<String>,
+}
+
+fn sentinel_intel_item_out(x: dutiva_core::sentinel::SentinelIntelItem) -> SentinelIntelItem {
+    SentinelIntelItem {
+        id: x.id,
+        source: x.source,
+        external_id: x.external_id,
+        kind: x.kind,
+        severity: x.severity,
+        cvss: x.cvss,
+        exploited: x.exploited,
+        published_at: x.published_at,
+        url: x.url,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        summary: x.summary,
+        matched_asset_ids: x.matched_asset_ids,
+    }
+}
+
+/// A control of the shared catalogue, with the organization's state.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelControl {
+    /// The control's id.
+    pub id: String,
+    /// `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+    pub framework: String,
+    /// Its code (`BC.5`).
+    pub code: String,
+    /// Its pillar.
+    pub pillar: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// What it asks, in English.
+    pub body_en: String,
+    /// What it asks, in French.
+    pub body_fr: String,
+    /// What closes it: `check:<kind>`, `attestation:<claim>`.
+    pub evidence_kinds: Vec<String>,
+    /// The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
+    pub status: String,
+    /// Whose: `sweep` or `user`.
+    pub assessed_by: String,
+    /// When it was assessed.
+    pub assessed_at: Option<String>,
+    /// The assessment's note.
+    pub note: String,
+    /// How many pieces of evidence the sweep filed.
+    pub evidence_count: u32,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_control_out(x: dutiva_core::sentinel::SentinelControl) -> SentinelControl {
+    SentinelControl {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        framework: x.framework,
+        code: x.code,
+        pillar: x.pillar,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        evidence_kinds: x.evidence_kinds,
+        status: x.status,
+        assessed_by: x.assessed_by,
+        assessed_at: x.assessed_at,
+        note: x.note,
+        evidence_count: x.evidence_count,
+    }
+}
+
+/// An attestation (`sentinel_attestations`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SentinelAttestation {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The asset it is about, if any.
+    pub asset_id: Option<String>,
+    /// What it is about otherwise (`Google Workspace`).
+    pub subject: String,
+    /// `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
+    pub claim: String,
+    /// Until when it holds (at most 90 days on).
+    pub attested_until: Option<String>,
+    /// A note.
+    pub note: String,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_attestation_out(x: dutiva_core::sentinel::SentinelAttestation) -> SentinelAttestation {
+    SentinelAttestation {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        asset_id: x.asset_id,
+        subject: x.subject,
+        claim: x.claim,
+        attested_until: x.attested_until,
+        note: x.note,
+        created_at: x.created_at,
+    }
+}
+
+fn sentinel_attestation_in(x: SentinelAttestation) -> dutiva_core::sentinel::SentinelAttestation {
+    dutiva_core::sentinel::SentinelAttestation {
+        id: x.id,
+        asset_id: x.asset_id,
+        subject: x.subject,
+        claim: x.claim,
+        attested_until: x.attested_until,
+        note: x.note,
+        created_at: x.created_at,
+        sync: dutiva_core::sentinel::SentinelSyncState::default(),
+    }
+}
+
+/// A day's posture mark (`sentinel_posture_marks`), the server's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelPostureMark {
+    /// The day (`YYYY-MM-DD`).
+    pub mark_date: String,
+    /// The score, 0–100.
+    pub score: u32,
+    /// `strong`, `guarded`, `exposed`, `critical`.
+    pub band: String,
+    /// The exposure component, 0–100.
+    pub exposure: u32,
+    /// The vulnerabilities component.
+    pub vulnerabilities: u32,
+    /// The hygiene component.
+    pub hygiene: u32,
+    /// The compliance component.
+    pub compliance: u32,
+    /// Open critical findings it was computed from.
+    pub critical: u32,
+    /// Open high ones.
+    pub high: u32,
+    /// Open medium ones.
+    pub medium: u32,
+    /// Open low ones.
+    pub low: u32,
+    /// Open info ones.
+    pub info: u32,
+}
+
+fn sentinel_posture_mark_out(x: dutiva_core::sentinel::SentinelPostureMark) -> SentinelPostureMark {
+    SentinelPostureMark {
+        mark_date: x.mark_date,
+        score: x.score,
+        band: x.band,
+        exposure: x.exposure,
+        vulnerabilities: x.vulnerabilities,
+        hygiene: x.hygiene,
+        compliance: x.compliance,
+        critical: x.critical,
+        high: x.high,
+        medium: x.medium,
+        low: x.low,
+        info: x.info,
+    }
+}
+
+/// A sweep run (`sentinel_sweep_runs`), the server's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelSweepRun {
+    /// Its id.
+    pub id: String,
+    /// `schedule` or `manual`.
+    pub trigger: String,
+    /// When it started.
+    pub started_at: Option<String>,
+    /// How many checks it evaluated.
+    pub checks_evaluated: u32,
+    /// Findings it filed new.
+    pub findings_new: u32,
+    /// Findings a passing check resolved.
+    pub findings_resolved: u32,
+    /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+    pub warnings: Vec<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+    /// `ok`, `partial`, `failed`.
+    pub status: String,
+}
+
+fn sentinel_sweep_run_out(x: dutiva_core::sentinel::SentinelSweepRun) -> SentinelSweepRun {
+    SentinelSweepRun {
+        id: x.id,
+        trigger: x.trigger,
+        started_at: x.started_at,
+        checks_evaluated: x.checks_evaluated,
+        findings_new: x.findings_new,
+        findings_resolved: x.findings_resolved,
+        warnings: x.warnings,
+        duration_ms: x.duration_ms,
+        status: x.status,
+    }
+}
+
+/// A line of the probe log (`sentinel_probe_runs`), the server's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelProbeRun {
+    /// Its id.
+    pub id: String,
+    /// The check it served, if any.
+    pub check_id: Option<String>,
+    /// The asset.
+    pub asset_id: String,
+    /// Its tier.
+    pub tier: u32,
+    /// The asset's identifier as stored.
+    pub target: String,
+    /// What was contacted (none on a refusal).
+    pub addresses: Vec<String>,
+    /// The ports tried.
+    pub ports: Vec<u32>,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// `ok`, `partial`, `failed`, `refused`.
+    pub status: String,
+    /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+    pub reason: Option<String>,
+    /// When.
+    pub ran_at: Option<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+}
+
+fn sentinel_probe_run_out(x: dutiva_core::sentinel::SentinelProbeRun) -> SentinelProbeRun {
+    SentinelProbeRun {
+        id: x.id,
+        check_id: x.check_id,
+        asset_id: x.asset_id,
+        tier: x.tier,
+        target: x.target,
+        addresses: x.addresses,
+        ports: x.ports,
+        actor: x.actor,
+        status: x.status,
+        reason: x.reason,
+        ran_at: x.ran_at,
+        duration_ms: x.duration_ms,
+    }
+}
+
+/// An imported scan report (`sentinel_imports`), the server's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelImport {
+    /// Its id.
+    pub id: String,
+    /// `nmap_xml`.
+    pub format: String,
+    /// The file's name.
+    pub file_name: String,
+    /// `ok` or `failed`.
+    pub status: String,
+    /// Hosts it held.
+    pub hosts: u32,
+    /// Open ports it held.
+    pub ports: u32,
+    /// Findings it filed or touched.
+    pub findings: u32,
+    /// Its parse errors, if it failed.
+    pub errors: Vec<String>,
+    /// When.
+    pub created_at: Option<String>,
+}
+
+fn sentinel_import_out(x: dutiva_core::sentinel::SentinelImport) -> SentinelImport {
+    SentinelImport {
+        id: x.id,
+        format: x.format,
+        file_name: x.file_name,
+        status: x.status,
+        hosts: x.hosts,
+        ports: x.ports,
+        findings: x.findings,
+        errors: x.errors,
+        created_at: x.created_at,
+    }
+}
+
+/// An item of the review queue (`sentinel_suggestions`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelSuggestion {
+    /// Its id.
+    pub id: String,
+    /// `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
+    pub kind: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// What accepting it would write, as JSON (camelCase).
+    pub payload_json: String,
+    /// `sweep` or `vigil`.
+    pub filed_by: String,
+    /// When it was filed.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_suggestion_out(x: dutiva_core::sentinel::SentinelSuggestion) -> SentinelSuggestion {
+    SentinelSuggestion {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        payload_json: x.payload_json,
+        filed_by: x.filed_by,
+        created_at: x.created_at,
+    }
+}
+
+/// The probe gate's answer for one check on one asset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelGate {
+    /// Whether the probe may run.
+    pub allowed: bool,
+    /// The tier the check needs.
+    pub tier: u32,
+    /// The tier the asset and the organization allow.
+    pub allowed_tier: u32,
+    /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+    pub reason: Option<String>,
+}
+
+fn sentinel_gate_out(x: dutiva_core::sentinel::SentinelGate) -> SentinelGate {
+    SentinelGate {
+        allowed: x.allowed,
+        tier: x.tier,
+        allowed_tier: x.allowed_tier,
+        reason: x.reason,
+    }
+}
+
+/// A challenge to publish, as `sentinel_start_verification` minted it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelChallenge {
+    /// The challenge's id.
+    pub verification_id: String,
+    /// The token.
+    pub token: String,
+    /// For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+    pub record_name: Option<String>,
+    /// For `dns_txt`: its value (`sentinel-verification=<token>`).
+    pub record_value: Option<String>,
+    /// For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+    pub file_path: Option<String>,
+    /// When it lapses (48 hours on).
+    pub expires_at: Option<String>,
+}
+
+fn sentinel_challenge_out(x: dutiva_core::sentinel_book::SentinelChallenge) -> SentinelChallenge {
+    SentinelChallenge {
+        verification_id: x.verification_id,
+        token: x.token,
+        record_name: x.record_name,
+        record_value: x.record_value,
+        file_path: x.file_path,
+        expires_at: x.expires_at,
+    }
+}
+
+/// What a verification check found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelVerifyOutcome {
+    /// Whether the asset is now verified.
+    pub verified: bool,
+    /// Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+    pub result: Option<String>,
+    /// The addresses proven by a file challenge.
+    pub proven_addresses: Vec<String>,
+}
+
+fn sentinel_verify_outcome_out(
+    x: dutiva_core::sentinel_book::SentinelVerifyOutcome,
+) -> SentinelVerifyOutcome {
+    SentinelVerifyOutcome {
+        verified: x.verified,
+        result: x.result,
+        proven_addresses: x.proven_addresses,
+    }
+}
+
+/// A member of the organization's team.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelTeamMember {
+    /// Their account.
+    pub user_id: String,
+    /// Their email.
+    pub email: String,
+    /// `owner`, `admin`, `member`.
+    pub role: String,
+    /// When they joined.
+    pub joined_at: Option<String>,
+}
+
+fn sentinel_team_member_out(
+    x: dutiva_core::sentinel_book::SentinelTeamMember,
+) -> SentinelTeamMember {
+    SentinelTeamMember {
+        user_id: x.user_id,
+        email: x.email,
+        role: x.role,
+        joined_at: x.joined_at,
+    }
+}
+
+/// An invitation waiting to be claimed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelInvite {
+    /// Its id.
+    pub id: String,
+    /// Who it is for.
+    pub email: String,
+    /// `admin` or `member`.
+    pub role: String,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+}
+
+fn sentinel_invite_out(x: dutiva_core::sentinel_book::SentinelInvite) -> SentinelInvite {
+    SentinelInvite {
+        id: x.id,
+        email: x.email,
+        role: x.role,
+        expires_at: x.expires_at,
+    }
+}
+
+/// What Watch shows, from the stored rows only.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelWatchSummary {
+    /// The latest posture mark, if the sweep has written one.
+    pub mark: Option<SentinelPostureMark>,
+    /// The mark before it, for the change.
+    pub previous_score: Option<u32>,
+    /// Open findings (new, acknowledged, reopened) by severity, worst first.
+    pub open_by_severity: Vec<u32>,
+    /// Findings first seen in the last 24 hours.
+    pub new_today: u32,
+    /// Findings reopened and still open.
+    pub reopened: u32,
+    /// Findings a passing check resolved in the last 24 hours.
+    pub resolved_today: u32,
+    /// Attestations within 14 days of their end.
+    pub attestations_expiring: u32,
+    /// Risk-accepts within 14 days of their end.
+    pub risk_accepts_expiring: u32,
+    /// Items waiting in the review queue.
+    pub pending_suggestions: u32,
+    /// Assets registered and not yet verified.
+    pub unverified_assets: u32,
+    /// When the last sweep ran.
+    pub last_run_at: Option<String>,
+    /// No sweep in 26 hours (or none yet): the heartbeat is late.
+    pub heartbeat_late: bool,
+}
+
+fn sentinel_watch_summary_out(
+    x: dutiva_core::sentinel_book::SentinelWatchSummary,
+) -> SentinelWatchSummary {
+    SentinelWatchSummary {
+        mark: x.mark.map(sentinel_posture_mark_out),
+        previous_score: x.previous_score,
+        open_by_severity: x.open_by_severity,
+        new_today: x.new_today,
+        reopened: x.reopened,
+        resolved_today: x.resolved_today,
+        attestations_expiring: x.attestations_expiring,
+        risk_accepts_expiring: x.risk_accepts_expiring,
+        pending_suggestions: x.pending_suggestions,
+        unverified_assets: x.unverified_assets,
+        last_run_at: x.last_run_at,
+        heartbeat_late: x.heartbeat_late,
+    }
+}
+
+/// An asset's identifier in the canonical form the server keeps (ADR-0024).
+#[frb(sync)]
+pub fn sentinel_canonical_identifier(kind: String, input: String) -> Result<String, Failure> {
+    Ok(dutiva_core::sentinel::sentinel_canonical_identifier(
+        &kind, &input,
+    )?)
+}
+
+/// The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
+#[frb(sync)]
+pub fn sentinel_posture_band(score: u32) -> String {
+    dutiva_core::sentinel::sentinel_posture_band(score).to_owned()
+}
+
+/// A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
+#[frb(sync)]
+pub fn sentinel_check_tier(kind: String) -> u32 {
+    dutiva_core::sentinel::sentinel_check_tier(&kind)
+}
+
+/// Whether a person may move a finding from `from` to `to`.
+#[frb(sync)]
+pub fn sentinel_triage_allowed(from: String, to: String) -> bool {
+    dutiva_core::sentinel::sentinel_triage_allowed(&from, &to)
+}
+
+/// Whether a probe may contact this address (public unicast only).
+#[frb(sync)]
+pub fn sentinel_address_public(address: String) -> bool {
+    dutiva_core::sentinel::sentinel_address_public(&address)
 }

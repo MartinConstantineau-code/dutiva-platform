@@ -105,7 +105,8 @@ pub mod mira;
     feature = "tally",
     feature = "voice",
     feature = "hr_workspace",
-    feature = "press_workspace"
+    feature = "press_workspace",
+    feature = "sentinel_workspace"
 ))]
 pub(crate) mod model_api;
 #[cfg(feature = "news")]
@@ -136,6 +137,12 @@ pub mod reminders;
 pub mod remote;
 #[cfg(feature = "safety")]
 pub mod safety;
+#[cfg(feature = "sentinel_workspace")]
+pub mod sentinel;
+#[cfg(feature = "sentinel_workspace")]
+pub mod sentinel_book;
+#[cfg(all(test, feature = "sentinel_workspace"))]
+mod sentinel_tests;
 #[cfg(feature = "sync")]
 pub mod snapshot;
 #[cfg(feature = "voice")]
