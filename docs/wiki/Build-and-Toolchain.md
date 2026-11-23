@@ -47,6 +47,16 @@ table, not this page, when a version moves.
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page).
+  HR's web app is served at `dutiva.ca/app` from the HR repo's Vercel
+  project (ADR-0008 and ADR-0020 as amended): after the core,
+  `tool/deploy_hr_web.sh <hr repo> [--preview]` builds it with base
+  `/app/` (with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
+  project's public address and anon key), copies it into the HR repo's
+  `public/app/` (ignored by Git there; the Vercel CLI uploads it anyway)
+  and deploys. The HR repo's `vercel.json` gives `/app` its own headers:
+  cross-origin isolation, a security policy that allows the Wasm build's
+  code evaluation, a permissions policy that allows the core's
+  synchronous requests and the lock's passkey, and an uncached page.
   Wellness's web app also needs, before `flutter build web`, the
   device's own models' runtimes (all git-ignored):
   `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_gemma.sh
