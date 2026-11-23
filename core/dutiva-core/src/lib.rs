@@ -40,6 +40,8 @@ pub mod store;
 pub mod api;
 #[cfg(feature = "charter")]
 pub mod charter;
+#[cfg(feature = "charter")]
+pub mod charter_draft;
 #[cfg(feature = "checkups")]
 pub mod checkups;
 #[cfg(feature = "community")]
@@ -62,6 +64,8 @@ pub mod memory;
 pub mod mira;
 #[cfg(any(feature = "mira", feature = "tally", feature = "voice"))]
 pub(crate) mod model_api;
+#[cfg(feature = "news")]
+pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
 #[cfg(feature = "voice")]
@@ -107,7 +111,14 @@ pub use error::{CoreError, Result};
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
 #[cfg(feature = "charter")]
-pub use charter::{CharterView, DecisionView, DropLineView, MonitorView, WaitingView};
+pub use charter::{
+    CharterView, DecisionView, DropLineView, GoalReadView, MonitorView, WaitingView,
+};
+#[cfg(feature = "charter")]
+pub use charter_draft::{
+    CapacityFactorView, CharterArticleView, CharterDraftView, CharterFinding, CharterMathView,
+    CompiledLine, GoalMathView, OwnRuleView, RehearsalDropView, RiskReadView, RulesPackView,
+};
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub use checkin::CheckinView;
 #[cfg(feature = "checkups")]
@@ -125,6 +136,8 @@ pub use local::LocalModel;
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
+#[cfg(feature = "news")]
+pub use news::{HeadlineView, NewsDayView, NewsView};
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
 #[cfg(feature = "portfolio")]

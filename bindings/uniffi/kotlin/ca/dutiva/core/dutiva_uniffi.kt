@@ -809,6 +809,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_charter(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
@@ -849,6 +851,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion(
@@ -856,6 +860,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line(
     ): Int
@@ -963,6 +969,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_news(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
@@ -1033,6 +1043,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
@@ -1085,6 +1097,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings(
@@ -1109,11 +1123,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(
     ): Int
@@ -1138,6 +1156,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer(
     ): Int
@@ -1166,6 +1186,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch(
     ): Int
@@ -1363,6 +1385,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_charter(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1403,6 +1427,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1411,6 +1437,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(`ptr`: Long,`op`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1517,6 +1545,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_news(`ptr`: Long,`symbol`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,`expanded`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1587,6 +1619,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1639,6 +1673,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_steady_settings(`ptr`: Long,`checkinOn`: Byte,`hideAmounts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1663,11 +1699,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter_review(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_charter_draft(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_exercise(`ptr`: Long,`exerciseId`: RustBuffer.ByValue,`proposedByMira`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1692,6 +1732,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_interview(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`article`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1720,6 +1762,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_transcribe(`ptr`: Long,`pcm`: RustBuffer.ByValue,`sampleRate`: Int,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(`ptr`: Long,`source`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unwatch(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2163,6 +2207,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_charter() and 0xFFFF) != 3930) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft() and 0xFFFF) != 54246) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2223,6 +2270,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() and 0xFFFF) != 24972) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft() and 0xFFFF) != 59861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() and 0xFFFF) != 52252) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2233,6 +2283,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() and 0xFFFF) != 5338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft() and 0xFFFF) != 31992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() and 0xFFFF) != 17147) {
@@ -2394,6 +2447,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() and 0xFFFF) != 48966) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() and 0xFFFF) != 37456) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_news() and 0xFFFF) != 41455) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() and 0xFFFF) != 12234) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2499,6 +2558,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft() and 0xFFFF) != 55672) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2577,6 +2639,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() and 0xFFFF) != 21537) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() and 0xFFFF) != 3970) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2613,6 +2678,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter() and 0xFFFF) != 2973) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review() and 0xFFFF) != 35822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2620,6 +2688,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces() and 0xFFFF) != 15427) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft() and 0xFFFF) != 59848) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise() and 0xFFFF) != 22383) {
@@ -2656,6 +2727,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() and 0xFFFF) != 27574) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview() and 0xFFFF) != 6287) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() and 0xFFFF) != 53329) {
@@ -2698,6 +2772,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() and 0xFFFF) != 57738) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() and 0xFFFF) != 48010) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch() and 0xFFFF) != 4510) {
@@ -3566,6 +3643,15 @@ public interface DutivaCoreInterface {
     fun `charter`(`now`: kotlin.String): Charter
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    fun `charterDraft`(`now`: kotlin.String): CharterDraft?
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -3724,6 +3810,14 @@ public interface DutivaCoreInterface {
     fun `deleteScenario`(`id`: kotlin.String)
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    fun `discardCharterDraft`()
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -3756,6 +3850,15 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `dropPushEndpoint`(`endpoint`: kotlin.String)
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    fun `editCharterDraft`(`op`: kotlin.String, `path`: kotlin.String, `value`: kotlin.String, `now`: kotlin.String): CharterDraft
     
     /**
      * Changes a line's words and kind; new words re-affirm it.
@@ -4188,6 +4291,24 @@ public interface DutivaCoreInterface {
     fun `miraUnsent`(`threadId`: kotlin.String?): MiraUnsent?
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    fun `muteNewsSource`(`source`: kotlin.String)
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    fun `news`(`symbol`: kotlin.String, `now`: kotlin.String, `expanded`: kotlin.Boolean): News
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -4473,6 +4594,14 @@ public interface DutivaCoreInterface {
     fun `revokeAllMemoryConsent`()
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    fun `saveCharterDraft`()
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -4690,6 +4819,14 @@ public interface DutivaCoreInterface {
     fun `setPathStep`(`enrollmentId`: kotlin.String, `position`: kotlin.UInt, `done`: kotlin.Boolean)
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    fun `setShowPaywalled`(`show`: kotlin.Boolean)
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -4791,6 +4928,15 @@ public interface DutivaCoreInterface {
     fun `signCharter`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?)
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -4813,6 +4959,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `spaces`(): List<CommunitySpace>
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `startCharterDraft`(`now`: kotlin.String): CharterDraft
     
     /**
      * Starts a run of an exercise; returns its id.
@@ -4907,6 +5061,15 @@ public interface DutivaCoreInterface {
      * Another product; a vault read.
      */
     fun `tallyBrain`(): kotlin.String
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+    fun `tallyInterview`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `article`: kotlin.String): TallySent
     
     /**
      * Files a device model's reply, kept on this device only.
@@ -5026,6 +5189,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `unblock`(`key`: kotlin.String)
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `unmuteNewsSource`(`source`: kotlin.String)
     
     /**
      * Takes an instrument off the watchlist.
@@ -5665,6 +5836,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `charterDraft`(`now`: kotlin.String): CharterDraft? {
+            return FfiConverterOptionalTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -6064,6 +6257,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `discardCharterDraft`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -6143,6 +6355,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    @Throws(DutivaException::class)override fun `editCharterDraft`(`op`: kotlin.String, `path`: kotlin.String, `value`: kotlin.String, `now`: kotlin.String): CharterDraft {
+            return FfiConverterTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`op`),
+        FfiConverterString.lower(`path`),
+        FfiConverterString.lower(`value`),
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -7272,6 +7509,51 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `muteNewsSource`(`source`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(
+        it,
+        
+        FfiConverterString.lower(`source`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `news`(`symbol`: kotlin.String, `now`: kotlin.String, `expanded`: kotlin.Boolean): News {
+            return FfiConverterTypeNews.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_news(
+        it,
+        
+        FfiConverterString.lower(`symbol`),
+        FfiConverterString.lower(`now`),
+        FfiConverterBoolean.lower(`expanded`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -8016,6 +8298,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    @Throws(DutivaException::class)override fun `saveCharterDraft`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -8583,6 +8884,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `setShowPaywalled`(`show`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(
+        it,
+        
+        FfiConverterBoolean.lower(`show`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -8840,6 +9161,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `signCharterReview`(`draftId`: kotlin.String, `name`: kotlin.String, `reason`: kotlin.String?, `answers`: List<ReviewAnswer>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter_review(
+        it,
+        
+        FfiConverterString.lower(`draftId`),
+        FfiConverterString.lower(`name`),
+        FfiConverterOptionalString.lower(`reason`),
+        FfiConverterSequenceTypeReviewAnswer.lower(`answers`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -8891,6 +9236,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `startCharterDraft`(`now`: kotlin.String): CharterDraft {
+            return FfiConverterTypeCharterDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_start_charter_draft(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
 }
     }
     )
@@ -9140,6 +9506,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+    @Throws(DutivaException::class)override fun `tallyInterview`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `article`: kotlin.String): TallySent {
+            return FfiConverterTypeTallySent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_interview(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`article`),_status)
 }
     }
     )
@@ -9452,6 +9843,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `unmuteNewsSource`(`source`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(
+        it,
+        
+        FfiConverterString.lower(`source`),_status)
 }
     }
     
@@ -12892,6 +13303,52 @@ public object FfiConverterTypeCallView: FfiConverterRustBuffer<CallView> {
 
 
 /**
+ * One capacity factor's points (Invest).
+ */
+data class CapacityFactor (
+    var `id`: kotlin.String
+    , 
+    var `points`: kotlin.UInt
+    , 
+    var `max`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCapacityFactor: FfiConverterRustBuffer<CapacityFactor> {
+    override fun read(buf: ByteBuffer): CapacityFactor {
+        return CapacityFactor(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CapacityFactor) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterUInt.allocationSize(value.`points`) +
+            FfiConverterUInt.allocationSize(value.`max`)
+    )
+
+    override fun write(value: CapacityFactor, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterUInt.write(value.`points`, buf)
+            FfiConverterUInt.write(value.`max`, buf)
+    }
+}
+
+
+
+/**
  * Cash in one currency across every account. Currencies never mix.
  */
 data class CashTotal (
@@ -12989,6 +13446,8 @@ data class Charter (
     , 
     var `due`: kotlin.UInt
     , 
+    var `goals`: List<CharterGoalRead>
+    , 
     var `readAt`: kotlin.String?
     
 ){
@@ -13023,6 +13482,7 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceTypeCharterDecision.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCharterGoalRead.read(buf),
             FfiConverterOptionalString.read(buf),
         )
     }
@@ -13045,6 +13505,7 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.allocationSize(value.`needsReason`) +
             FfiConverterSequenceTypeCharterDecision.allocationSize(value.`decisions`) +
             FfiConverterUInt.allocationSize(value.`due`) +
+            FfiConverterSequenceTypeCharterGoalRead.allocationSize(value.`goals`) +
             FfiConverterOptionalString.allocationSize(value.`readAt`)
     )
 
@@ -13066,7 +13527,59 @@ public object FfiConverterTypeCharter: FfiConverterRustBuffer<Charter> {
             FfiConverterBoolean.write(value.`needsReason`, buf)
             FfiConverterSequenceTypeCharterDecision.write(value.`decisions`, buf)
             FfiConverterUInt.write(value.`due`, buf)
+            FfiConverterSequenceTypeCharterGoalRead.write(value.`goals`, buf)
             FfiConverterOptionalString.write(value.`readAt`, buf)
+    }
+}
+
+
+
+/**
+ * One of the draft's ten articles (Invest).
+ */
+data class CharterArticle (
+    var `id`: kotlin.String
+    , 
+    var `errors`: kotlin.UInt
+    , 
+    var `warns`: kotlin.UInt
+    , 
+    var `compiled`: List<CompiledLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterArticle: FfiConverterRustBuffer<CharterArticle> {
+    override fun read(buf: ByteBuffer): CharterArticle {
+        return CharterArticle(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCompiledLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterArticle) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterUInt.allocationSize(value.`errors`) +
+            FfiConverterUInt.allocationSize(value.`warns`) +
+            FfiConverterSequenceTypeCompiledLine.allocationSize(value.`compiled`)
+    )
+
+    override fun write(value: CharterArticle, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterUInt.write(value.`errors`, buf)
+            FfiConverterUInt.write(value.`warns`, buf)
+            FfiConverterSequenceTypeCompiledLine.write(value.`compiled`, buf)
     }
 }
 
@@ -13148,6 +13661,341 @@ public object FfiConverterTypeCharterDecision: FfiConverterRustBuffer<CharterDec
             FfiConverterOptionalString.write(value.`outcome`, buf)
             FfiConverterOptionalString.write(value.`note`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A Charter draft, as the builder shows it (Invest).
+ */
+data class CharterDraft (
+    var `id`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    , 
+    var `unsent`: kotlin.Boolean
+    , 
+    var `currency`: kotlin.String
+    , 
+    var `findings`: List<CharterFinding>
+    , 
+    var `ready`: kotlin.Boolean
+    , 
+    var `articles`: List<CharterArticle>
+    , 
+    var `math`: CharterMath
+    , 
+    /**
+     * The articles that differ from the Charter in force.
+     */
+    var `changed`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft> {
+    override fun read(buf: ByteBuffer): CharterDraft {
+        return CharterDraft(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeCharterFinding.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeCharterArticle.read(buf),
+            FfiConverterTypeCharterMath.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterDraft) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterBoolean.allocationSize(value.`unsent`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterSequenceTypeCharterFinding.allocationSize(value.`findings`) +
+            FfiConverterBoolean.allocationSize(value.`ready`) +
+            FfiConverterSequenceTypeCharterArticle.allocationSize(value.`articles`) +
+            FfiConverterTypeCharterMath.allocationSize(value.`math`) +
+            FfiConverterSequenceString.allocationSize(value.`changed`)
+    )
+
+    override fun write(value: CharterDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterBoolean.write(value.`unsent`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterSequenceTypeCharterFinding.write(value.`findings`, buf)
+            FfiConverterBoolean.write(value.`ready`, buf)
+            FfiConverterSequenceTypeCharterArticle.write(value.`articles`, buf)
+            FfiConverterTypeCharterMath.write(value.`math`, buf)
+            FfiConverterSequenceString.write(value.`changed`, buf)
+    }
+}
+
+
+
+/**
+ * One thing left before signing, or worth improving (Invest).
+ */
+data class CharterFinding (
+    var `id`: kotlin.String
+    , 
+    var `severity`: kotlin.String
+    , 
+    var `article`: kotlin.String
+    , 
+    var `subject`: kotlin.String?
+    , 
+    var `count`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterFinding: FfiConverterRustBuffer<CharterFinding> {
+    override fun read(buf: ByteBuffer): CharterFinding {
+        return CharterFinding(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterFinding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`severity`) +
+            FfiConverterString.allocationSize(value.`article`) +
+            FfiConverterOptionalString.allocationSize(value.`subject`) +
+            FfiConverterOptionalUInt.allocationSize(value.`count`)
+    )
+
+    override fun write(value: CharterFinding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`severity`, buf)
+            FfiConverterString.write(value.`article`, buf)
+            FfiConverterOptionalString.write(value.`subject`, buf)
+            FfiConverterOptionalUInt.write(value.`count`, buf)
+    }
+}
+
+
+
+/**
+ * One goal as the server last read it (Invest).
+ */
+data class CharterGoalRead (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    /**
+     * `on_track`, `drifting`, `broken` or `unscanned`.
+     */
+    var `status`: kotlin.String
+    , 
+    var `fundedPct`: kotlin.String?
+    , 
+    var `requiredPct`: kotlin.String?
+    , 
+    var `basePct`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterGoalRead: FfiConverterRustBuffer<CharterGoalRead> {
+    override fun read(buf: ByteBuffer): CharterGoalRead {
+        return CharterGoalRead(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterGoalRead) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`fundedPct`) +
+            FfiConverterOptionalString.allocationSize(value.`requiredPct`) +
+            FfiConverterOptionalString.allocationSize(value.`basePct`)
+    )
+
+    override fun write(value: CharterGoalRead, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`fundedPct`, buf)
+            FfiConverterOptionalString.write(value.`requiredPct`, buf)
+            FfiConverterOptionalString.write(value.`basePct`, buf)
+    }
+}
+
+
+
+/**
+ * Every figure the articles show under their fields (Invest).
+ */
+data class CharterMath (
+    var `runwayMonths`: kotlin.String?
+    , 
+    var `savingsRatePct`: kotlin.String?
+    , 
+    var `goals`: List<GoalMath>
+    , 
+    var `rehearsalValue`: kotlin.String
+    , 
+    var `rehearsalHasValue`: kotlin.Boolean
+    , 
+    var `rehearsal`: List<RehearsalDrop>
+    , 
+    var `speculationValue`: kotlin.String?
+    , 
+    var `speculationLoss`: kotlin.String?
+    , 
+    var `risk`: RiskRead
+    , 
+    var `equityPct`: kotlin.String
+    , 
+    var `sleeveSumPct`: kotlin.String
+    , 
+    var `sleeveSumOff`: kotlin.Boolean
+    , 
+    var `plannedMonthly`: kotlin.String?
+    , 
+    var `goalsMonthly`: kotlin.String
+    , 
+    var `feeValue`: kotlin.String?
+    , 
+    var `feePct`: kotlin.String?
+    , 
+    var `feeDollars`: kotlin.String?
+    , 
+    var `feeDrag`: kotlin.String?
+    , 
+    var `feeOver`: kotlin.Boolean
+    , 
+    var `ownRules`: List<OwnRule>
+    , 
+    var `pack`: RulesPack
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCharterMath: FfiConverterRustBuffer<CharterMath> {
+    override fun read(buf: ByteBuffer): CharterMath {
+        return CharterMath(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeGoalMath.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeRehearsalDrop.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterTypeRiskRead.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeOwnRule.read(buf),
+            FfiConverterTypeRulesPack.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CharterMath) = (
+            FfiConverterOptionalString.allocationSize(value.`runwayMonths`) +
+            FfiConverterOptionalString.allocationSize(value.`savingsRatePct`) +
+            FfiConverterSequenceTypeGoalMath.allocationSize(value.`goals`) +
+            FfiConverterString.allocationSize(value.`rehearsalValue`) +
+            FfiConverterBoolean.allocationSize(value.`rehearsalHasValue`) +
+            FfiConverterSequenceTypeRehearsalDrop.allocationSize(value.`rehearsal`) +
+            FfiConverterOptionalString.allocationSize(value.`speculationValue`) +
+            FfiConverterOptionalString.allocationSize(value.`speculationLoss`) +
+            FfiConverterTypeRiskRead.allocationSize(value.`risk`) +
+            FfiConverterString.allocationSize(value.`equityPct`) +
+            FfiConverterString.allocationSize(value.`sleeveSumPct`) +
+            FfiConverterBoolean.allocationSize(value.`sleeveSumOff`) +
+            FfiConverterOptionalString.allocationSize(value.`plannedMonthly`) +
+            FfiConverterString.allocationSize(value.`goalsMonthly`) +
+            FfiConverterOptionalString.allocationSize(value.`feeValue`) +
+            FfiConverterOptionalString.allocationSize(value.`feePct`) +
+            FfiConverterOptionalString.allocationSize(value.`feeDollars`) +
+            FfiConverterOptionalString.allocationSize(value.`feeDrag`) +
+            FfiConverterBoolean.allocationSize(value.`feeOver`) +
+            FfiConverterSequenceTypeOwnRule.allocationSize(value.`ownRules`) +
+            FfiConverterTypeRulesPack.allocationSize(value.`pack`)
+    )
+
+    override fun write(value: CharterMath, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`runwayMonths`, buf)
+            FfiConverterOptionalString.write(value.`savingsRatePct`, buf)
+            FfiConverterSequenceTypeGoalMath.write(value.`goals`, buf)
+            FfiConverterString.write(value.`rehearsalValue`, buf)
+            FfiConverterBoolean.write(value.`rehearsalHasValue`, buf)
+            FfiConverterSequenceTypeRehearsalDrop.write(value.`rehearsal`, buf)
+            FfiConverterOptionalString.write(value.`speculationValue`, buf)
+            FfiConverterOptionalString.write(value.`speculationLoss`, buf)
+            FfiConverterTypeRiskRead.write(value.`risk`, buf)
+            FfiConverterString.write(value.`equityPct`, buf)
+            FfiConverterString.write(value.`sleeveSumPct`, buf)
+            FfiConverterBoolean.write(value.`sleeveSumOff`, buf)
+            FfiConverterOptionalString.write(value.`plannedMonthly`, buf)
+            FfiConverterString.write(value.`goalsMonthly`, buf)
+            FfiConverterOptionalString.write(value.`feeValue`, buf)
+            FfiConverterOptionalString.write(value.`feePct`, buf)
+            FfiConverterOptionalString.write(value.`feeDollars`, buf)
+            FfiConverterOptionalString.write(value.`feeDrag`, buf)
+            FfiConverterBoolean.write(value.`feeOver`, buf)
+            FfiConverterSequenceTypeOwnRule.write(value.`ownRules`, buf)
+            FfiConverterTypeRulesPack.write(value.`pack`, buf)
     }
 }
 
@@ -14031,6 +14879,52 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
 
 
 /**
+ * What one answer became: a number, a rule or a reason (Invest).
+ */
+data class CompiledLine (
+    var `kind`: kotlin.String
+    , 
+    var `key`: kotlin.String
+    , 
+    var `args`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCompiledLine: FfiConverterRustBuffer<CompiledLine> {
+    override fun read(buf: ByteBuffer): CompiledLine {
+        return CompiledLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CompiledLine) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterSequenceString.allocationSize(value.`args`)
+    )
+
+    override fun write(value: CompiledLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterSequenceString.write(value.`args`, buf)
+    }
+}
+
+
+
+/**
  * What a text carries (feature `safety`, ADR-0005): the core's port of
  * the server's crisis rule — self-harm and harm-to-others.
  */
@@ -14636,6 +15530,77 @@ public object FfiConverterTypeGlanceDay: FfiConverterRustBuffer<GlanceDay> {
 
 
 /**
+ * A goal's math: the return it needs and the levers (Invest).
+ */
+data class GoalMath (
+    var `id`: kotlin.String
+    , 
+    var `required`: kotlin.String
+    , 
+    var `requiredPct`: kotlin.String?
+    , 
+    var `fundedPct`: kotlin.String?
+    , 
+    var `basePct`: kotlin.String
+    , 
+    var `addMonthly`: kotlin.String?
+    , 
+    var `delayMonths`: kotlin.UInt?
+    , 
+    var `reduceTarget`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGoalMath: FfiConverterRustBuffer<GoalMath> {
+    override fun read(buf: ByteBuffer): GoalMath {
+        return GoalMath(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GoalMath) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`required`) +
+            FfiConverterOptionalString.allocationSize(value.`requiredPct`) +
+            FfiConverterOptionalString.allocationSize(value.`fundedPct`) +
+            FfiConverterString.allocationSize(value.`basePct`) +
+            FfiConverterOptionalString.allocationSize(value.`addMonthly`) +
+            FfiConverterOptionalUInt.allocationSize(value.`delayMonths`) +
+            FfiConverterOptionalString.allocationSize(value.`reduceTarget`)
+    )
+
+    override fun write(value: GoalMath, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`required`, buf)
+            FfiConverterOptionalString.write(value.`requiredPct`, buf)
+            FfiConverterOptionalString.write(value.`fundedPct`, buf)
+            FfiConverterString.write(value.`basePct`, buf)
+            FfiConverterOptionalString.write(value.`addMonthly`, buf)
+            FfiConverterOptionalUInt.write(value.`delayMonths`, buf)
+            FfiConverterOptionalString.write(value.`reduceTarget`, buf)
+    }
+}
+
+
+
+/**
  * A path in the catalogue.
  */
 data class GrowthPath (
@@ -15016,6 +15981,89 @@ public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
     override fun write(value: HabitKeep, buf: ByteBuffer) {
             FfiConverterString.write(value.`name`, buf)
             FfiConverterUInt.write(value.`days`, buf)
+    }
+}
+
+
+
+/**
+ * One headline, as a row shows it (Invest).
+ */
+data class Headline (
+    var `id`: kotlin.String
+    , 
+    /**
+     * Word for word.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Set only for a link a browser may open (`http`, `https`).
+     */
+    var `url`: kotlin.String?
+    , 
+    var `source`: kotlin.String?
+    , 
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * `event`, `news`, `view`, `move` or `filing`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The instrument's chip; none for the general market.
+     */
+    var `symbol`: kotlin.String?
+    , 
+    var `viaTheme`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHeadline: FfiConverterRustBuffer<Headline> {
+    override fun read(buf: ByteBuffer): Headline {
+        return Headline(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Headline) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`symbol`) +
+            FfiConverterOptionalString.allocationSize(value.`viaTheme`)
+    )
+
+    override fun write(value: Headline, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`symbol`, buf)
+            FfiConverterOptionalString.write(value.`viaTheme`, buf)
     }
 }
 
@@ -17234,6 +18282,163 @@ public object FfiConverterTypeNewTrade: FfiConverterRustBuffer<NewTrade> {
 
 
 /**
+ * Headlines for Today or one holding (Invest).
+ */
+data class News (
+    /**
+     * `owned`, `market` or `holding`.
+     */
+    var `scope`: kotlin.String
+    , 
+    /**
+     * Today draws none: `anxious` or `drop`.
+     */
+    var `hidden`: kotlin.String?
+    , 
+    var `empty`: kotlin.Boolean
+    , 
+    var `days`: List<NewsDay>
+    , 
+    var `more`: kotlin.UInt
+    , 
+    var `canShowFewer`: kotlin.Boolean
+    , 
+    /**
+     * A holding's price stories, folded last.
+     */
+    var `price`: List<Headline>
+    , 
+    var `noBusiness`: kotlin.Boolean
+    , 
+    var `paywalledHidden`: kotlin.UInt
+    , 
+    var `paywalledSources`: List<kotlin.String>
+    , 
+    var `showPaywalled`: kotlin.Boolean
+    , 
+    var `muted`: List<kotlin.String>
+    , 
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNews: FfiConverterRustBuffer<News> {
+    override fun read(buf: ByteBuffer): News {
+        return News(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeNewsDay.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHeadline.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: News) = (
+            FfiConverterString.allocationSize(value.`scope`) +
+            FfiConverterOptionalString.allocationSize(value.`hidden`) +
+            FfiConverterBoolean.allocationSize(value.`empty`) +
+            FfiConverterSequenceTypeNewsDay.allocationSize(value.`days`) +
+            FfiConverterUInt.allocationSize(value.`more`) +
+            FfiConverterBoolean.allocationSize(value.`canShowFewer`) +
+            FfiConverterSequenceTypeHeadline.allocationSize(value.`price`) +
+            FfiConverterBoolean.allocationSize(value.`noBusiness`) +
+            FfiConverterUInt.allocationSize(value.`paywalledHidden`) +
+            FfiConverterSequenceString.allocationSize(value.`paywalledSources`) +
+            FfiConverterBoolean.allocationSize(value.`showPaywalled`) +
+            FfiConverterSequenceString.allocationSize(value.`muted`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: News, buf: ByteBuffer) {
+            FfiConverterString.write(value.`scope`, buf)
+            FfiConverterOptionalString.write(value.`hidden`, buf)
+            FfiConverterBoolean.write(value.`empty`, buf)
+            FfiConverterSequenceTypeNewsDay.write(value.`days`, buf)
+            FfiConverterUInt.write(value.`more`, buf)
+            FfiConverterBoolean.write(value.`canShowFewer`, buf)
+            FfiConverterSequenceTypeHeadline.write(value.`price`, buf)
+            FfiConverterBoolean.write(value.`noBusiness`, buf)
+            FfiConverterUInt.write(value.`paywalledHidden`, buf)
+            FfiConverterSequenceString.write(value.`paywalledSources`, buf)
+            FfiConverterBoolean.write(value.`showPaywalled`, buf)
+            FfiConverterSequenceString.write(value.`muted`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
+    }
+}
+
+
+
+/**
+ * One day of headlines (Invest).
+ */
+data class NewsDay (
+    /**
+     * `today`, `yesterday`, `earlier` or `undated`.
+     */
+    var `when`: kotlin.String
+    , 
+    /**
+     * `YYYY-MM-DD`, the holder's day; none when undated.
+     */
+    var `day`: kotlin.String?
+    , 
+    var `rows`: List<Headline>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNewsDay: FfiConverterRustBuffer<NewsDay> {
+    override fun read(buf: ByteBuffer): NewsDay {
+        return NewsDay(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHeadline.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NewsDay) = (
+            FfiConverterString.allocationSize(value.`when`) +
+            FfiConverterOptionalString.allocationSize(value.`day`) +
+            FfiConverterSequenceTypeHeadline.allocationSize(value.`rows`)
+    )
+
+    override fun write(value: NewsDay, buf: ByteBuffer) {
+            FfiConverterString.write(value.`when`, buf)
+            FfiConverterOptionalString.write(value.`day`, buf)
+            FfiConverterSequenceTypeHeadline.write(value.`rows`, buf)
+    }
+}
+
+
+
+/**
  * A check-in note in the provider notes.
  */
 data class NoteLine (
@@ -17642,6 +18847,47 @@ public object FfiConverterTypeOvernightItem: FfiConverterRustBuffer<OvernightIte
     override fun write(value: OvernightItem, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
+ * An own rule's compile result (Invest).
+ */
+data class OwnRule (
+    var `id`: kotlin.String
+    , 
+    var `missing`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnRule: FfiConverterRustBuffer<OwnRule> {
+    override fun read(buf: ByteBuffer): OwnRule {
+        return OwnRule(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnRule) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`missing`)
+    )
+
+    override fun write(value: OwnRule, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`missing`, buf)
     }
 }
 
@@ -18477,6 +19723,62 @@ public object FfiConverterTypeRecurringInput: FfiConverterRustBuffer<RecurringIn
 
 
 /**
+ * One rehearsal drop in the holder's dollars (Invest).
+ */
+data class RehearsalDrop (
+    var `level`: kotlin.UInt
+    , 
+    var `loss`: kotlin.String
+    , 
+    var `after`: kotlin.String
+    , 
+    var `months`: kotlin.String?
+    , 
+    var `answer`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRehearsalDrop: FfiConverterRustBuffer<RehearsalDrop> {
+    override fun read(buf: ByteBuffer): RehearsalDrop {
+        return RehearsalDrop(
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RehearsalDrop) = (
+            FfiConverterUInt.allocationSize(value.`level`) +
+            FfiConverterString.allocationSize(value.`loss`) +
+            FfiConverterString.allocationSize(value.`after`) +
+            FfiConverterOptionalString.allocationSize(value.`months`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`)
+    )
+
+    override fun write(value: RehearsalDrop, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`level`, buf)
+            FfiConverterString.write(value.`loss`, buf)
+            FfiConverterString.write(value.`after`, buf)
+            FfiConverterOptionalString.write(value.`months`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+    }
+}
+
+
+
+/**
  * The member's reminder settings (Wellness): one quiet daily push at
  * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
  * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -18529,6 +19831,50 @@ public object FfiConverterTypeReminderPrefs: FfiConverterRustBuffer<ReminderPref
             FfiConverterString.write(value.`timeLocal`, buf)
             FfiConverterUByte.write(value.`days`, buf)
             FfiConverterOptionalString.write(value.`quietUntil`, buf)
+    }
+}
+
+
+
+/**
+ * A falsification test's answer at the annual review (Invest).
+ */
+data class ReviewAnswer (
+    var `id`: kotlin.String
+    , 
+    /**
+     * `held`, `failed` or `unclear`.
+     */
+    var `result`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewAnswer: FfiConverterRustBuffer<ReviewAnswer> {
+    override fun read(buf: ByteBuffer): ReviewAnswer {
+        return ReviewAnswer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewAnswer) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`result`)
+    )
+
+    override fun write(value: ReviewAnswer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`result`, buf)
     }
 }
 
@@ -18859,6 +20205,158 @@ public object FfiConverterTypeReviewTopic: FfiConverterRustBuffer<ReviewTopic> {
             FfiConverterSequenceString.write(value.`flags`, buf)
             FfiConverterOptionalString.write(value.`reviewNote`, buf)
             FfiConverterSequenceTypeReviewSource.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * The risk read: tolerance, capacity, the binding level (Invest).
+ */
+data class RiskRead (
+    var `tolerancePct`: kotlin.String?
+    , 
+    var `capacityPct`: kotlin.String
+    , 
+    var `capacityScore`: kotlin.UInt
+    , 
+    var `factors`: List<CapacityFactor>
+    , 
+    var `bindingPct`: kotlin.String?
+    , 
+    var `profile`: kotlin.String?
+    , 
+    var `needPct`: kotlin.String?
+    , 
+    var `profileReturnPct`: kotlin.String?
+    , 
+    var `mismatches`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRiskRead: FfiConverterRustBuffer<RiskRead> {
+    override fun read(buf: ByteBuffer): RiskRead {
+        return RiskRead(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCapacityFactor.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RiskRead) = (
+            FfiConverterOptionalString.allocationSize(value.`tolerancePct`) +
+            FfiConverterString.allocationSize(value.`capacityPct`) +
+            FfiConverterUInt.allocationSize(value.`capacityScore`) +
+            FfiConverterSequenceTypeCapacityFactor.allocationSize(value.`factors`) +
+            FfiConverterOptionalString.allocationSize(value.`bindingPct`) +
+            FfiConverterOptionalString.allocationSize(value.`profile`) +
+            FfiConverterOptionalString.allocationSize(value.`needPct`) +
+            FfiConverterOptionalString.allocationSize(value.`profileReturnPct`) +
+            FfiConverterSequenceString.allocationSize(value.`mismatches`)
+    )
+
+    override fun write(value: RiskRead, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`tolerancePct`, buf)
+            FfiConverterString.write(value.`capacityPct`, buf)
+            FfiConverterUInt.write(value.`capacityScore`, buf)
+            FfiConverterSequenceTypeCapacityFactor.write(value.`factors`, buf)
+            FfiConverterOptionalString.write(value.`bindingPct`, buf)
+            FfiConverterOptionalString.write(value.`profile`, buf)
+            FfiConverterOptionalString.write(value.`needPct`, buf)
+            FfiConverterOptionalString.write(value.`profileReturnPct`, buf)
+            FfiConverterSequenceString.write(value.`mismatches`, buf)
+    }
+}
+
+
+
+/**
+ * The rules pack's tax figures (Invest).
+ */
+data class RulesPack (
+    var `version`: kotlin.String
+    , 
+    var `retrieved`: kotlin.String
+    , 
+    var `tfsaLimit`: kotlin.String
+    , 
+    var `rrspPct`: kotlin.String
+    , 
+    var `rrspLimit`: kotlin.String
+    , 
+    var `rrspDeadline`: kotlin.String
+    , 
+    var `fhsaAnnual`: kotlin.String
+    , 
+    var `fhsaLifetime`: kotlin.String
+    , 
+    var `foreignThreshold`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRulesPack: FfiConverterRustBuffer<RulesPack> {
+    override fun read(buf: ByteBuffer): RulesPack {
+        return RulesPack(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RulesPack) = (
+            FfiConverterString.allocationSize(value.`version`) +
+            FfiConverterString.allocationSize(value.`retrieved`) +
+            FfiConverterString.allocationSize(value.`tfsaLimit`) +
+            FfiConverterString.allocationSize(value.`rrspPct`) +
+            FfiConverterString.allocationSize(value.`rrspLimit`) +
+            FfiConverterString.allocationSize(value.`rrspDeadline`) +
+            FfiConverterString.allocationSize(value.`fhsaAnnual`) +
+            FfiConverterString.allocationSize(value.`fhsaLifetime`) +
+            FfiConverterString.allocationSize(value.`foreignThreshold`)
+    )
+
+    override fun write(value: RulesPack, buf: ByteBuffer) {
+            FfiConverterString.write(value.`version`, buf)
+            FfiConverterString.write(value.`retrieved`, buf)
+            FfiConverterString.write(value.`tfsaLimit`, buf)
+            FfiConverterString.write(value.`rrspPct`, buf)
+            FfiConverterString.write(value.`rrspLimit`, buf)
+            FfiConverterString.write(value.`rrspDeadline`, buf)
+            FfiConverterString.write(value.`fhsaAnnual`, buf)
+            FfiConverterString.write(value.`fhsaLifetime`, buf)
+            FfiConverterString.write(value.`foreignThreshold`, buf)
     }
 }
 
@@ -21563,6 +23061,38 @@ public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCharterDraft: FfiConverterRustBuffer<CharterDraft?> {
+    override fun read(buf: ByteBuffer): CharterDraft? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCharterDraft.read(buf)
+    }
+
+    override fun allocationSize(value: CharterDraft?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCharterDraft.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CharterDraft?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCharterDraft.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeCharterWaiting: FfiConverterRustBuffer<CharterWaiting?> {
     override fun read(buf: ByteBuffer): CharterWaiting? {
         if (buf.get().toInt() == 0) {
@@ -22295,6 +23825,34 @@ public object FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer<List<Ca
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCapacityFactor: FfiConverterRustBuffer<List<CapacityFactor>> {
+    override fun read(buf: ByteBuffer): List<CapacityFactor> {
+        val len = buf.getInt()
+        return List<CapacityFactor>(len) {
+            FfiConverterTypeCapacityFactor.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CapacityFactor>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCapacityFactor.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CapacityFactor>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCapacityFactor.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<CashTotal>> {
     override fun read(buf: ByteBuffer): List<CashTotal> {
         val len = buf.getInt()
@@ -22323,6 +23881,34 @@ public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<Cas
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCharterArticle: FfiConverterRustBuffer<List<CharterArticle>> {
+    override fun read(buf: ByteBuffer): List<CharterArticle> {
+        val len = buf.getInt()
+        return List<CharterArticle>(len) {
+            FfiConverterTypeCharterArticle.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterArticle>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterArticle.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterArticle>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterArticle.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuffer<List<CharterDecision>> {
     override fun read(buf: ByteBuffer): List<CharterDecision> {
         val len = buf.getInt()
@@ -22341,6 +23927,62 @@ public object FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCharterDecision.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCharterFinding: FfiConverterRustBuffer<List<CharterFinding>> {
+    override fun read(buf: ByteBuffer): List<CharterFinding> {
+        val len = buf.getInt()
+        return List<CharterFinding>(len) {
+            FfiConverterTypeCharterFinding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterFinding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterFinding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterFinding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterFinding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCharterGoalRead: FfiConverterRustBuffer<List<CharterGoalRead>> {
+    override fun read(buf: ByteBuffer): List<CharterGoalRead> {
+        val len = buf.getInt()
+        return List<CharterGoalRead>(len) {
+            FfiConverterTypeCharterGoalRead.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CharterGoalRead>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCharterGoalRead.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CharterGoalRead>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCharterGoalRead.write(it, buf)
         }
     }
 }
@@ -22547,6 +24189,34 @@ public object FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCompiledLine: FfiConverterRustBuffer<List<CompiledLine>> {
+    override fun read(buf: ByteBuffer): List<CompiledLine> {
+        val len = buf.getInt()
+        return List<CompiledLine>(len) {
+            FfiConverterTypeCompiledLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CompiledLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCompiledLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CompiledLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCompiledLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeDayCard: FfiConverterRustBuffer<List<DayCard>> {
     override fun read(buf: ByteBuffer): List<DayCard> {
         val len = buf.getInt()
@@ -22715,6 +24385,34 @@ public object FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer<List<Gla
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeGoalMath: FfiConverterRustBuffer<List<GoalMath>> {
+    override fun read(buf: ByteBuffer): List<GoalMath> {
+        val len = buf.getInt()
+        return List<GoalMath>(len) {
+            FfiConverterTypeGoalMath.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GoalMath>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGoalMath.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GoalMath>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGoalMath.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeGrowthPath: FfiConverterRustBuffer<List<GrowthPath>> {
     override fun read(buf: ByteBuffer): List<GrowthPath> {
         val len = buf.getInt()
@@ -22845,6 +24543,34 @@ public object FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer<List<Hab
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHabitKeep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHeadline: FfiConverterRustBuffer<List<Headline>> {
+    override fun read(buf: ByteBuffer): List<Headline> {
+        val len = buf.getInt()
+        return List<Headline>(len) {
+            FfiConverterTypeHeadline.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Headline>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHeadline.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Headline>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHeadline.write(it, buf)
         }
     }
 }
@@ -23275,6 +25001,34 @@ public object FfiConverterSequenceTypeMiraThreadSummary: FfiConverterRustBuffer<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeNewsDay: FfiConverterRustBuffer<List<NewsDay>> {
+    override fun read(buf: ByteBuffer): List<NewsDay> {
+        val len = buf.getInt()
+        return List<NewsDay>(len) {
+            FfiConverterTypeNewsDay.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NewsDay>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNewsDay.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NewsDay>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNewsDay.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeNoteLine: FfiConverterRustBuffer<List<NoteLine>> {
     override fun read(buf: ByteBuffer): List<NoteLine> {
         val len = buf.getInt()
@@ -23405,6 +25159,34 @@ public object FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOvernightItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOwnRule: FfiConverterRustBuffer<List<OwnRule>> {
+    override fun read(buf: ByteBuffer): List<OwnRule> {
+        val len = buf.getInt()
+        return List<OwnRule>(len) {
+            FfiConverterTypeOwnRule.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OwnRule>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOwnRule.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OwnRule>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOwnRule.write(it, buf)
         }
     }
 }
@@ -23573,6 +25355,62 @@ public object FfiConverterSequenceTypeRecurring: FfiConverterRustBuffer<List<Rec
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeRecurring.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRehearsalDrop: FfiConverterRustBuffer<List<RehearsalDrop>> {
+    override fun read(buf: ByteBuffer): List<RehearsalDrop> {
+        val len = buf.getInt()
+        return List<RehearsalDrop>(len) {
+            FfiConverterTypeRehearsalDrop.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RehearsalDrop>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRehearsalDrop.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RehearsalDrop>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRehearsalDrop.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewAnswer: FfiConverterRustBuffer<List<ReviewAnswer>> {
+    override fun read(buf: ByteBuffer): List<ReviewAnswer> {
+        val len = buf.getInt()
+        return List<ReviewAnswer>(len) {
+            FfiConverterTypeReviewAnswer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewAnswer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewAnswer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewAnswer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewAnswer.write(it, buf)
         }
     }
 }

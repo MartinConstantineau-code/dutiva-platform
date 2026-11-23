@@ -36,6 +36,8 @@ use crate::store::Store;
 pub(crate) const DECISIONS_KEPT: u32 = 200;
 /// What a decision's outcome may be.
 pub const OUTCOMES: &[&str] = &["as_expected", "partly", "not_as_expected"];
+/// What a falsification test's result may be at a review.
+pub const REVIEW_RESULTS: &[&str] = &["held", "failed", "unclear"];
 /// The fewest words a change's reason takes (`CHANGE_REASON_MIN_WORDS`).
 pub const CHANGE_REASON_MIN_WORDS: u32 = 20;
 
@@ -217,8 +219,58 @@ pub struct CharterView {
     pub decisions: Vec<DecisionView>,
     /// Decisions asking how they went.
     pub due: u32,
+    /// Each goal as the server last read it at the base case.
+    pub goals: Vec<GoalReadView>,
     /// When this device last read it; none before the first sync.
     pub read_at: Option<String>,
+}
+
+/// One goal as the server last read it (`eval_detail.goals`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GoalReadView {
+    /// The goal.
+    pub id: String,
+    /// Its name, as the Charter has it.
+    pub name: String,
+    /// `on_track`, `drifting`, `broken` or `unscanned`.
+    pub status: String,
+    /// Funded at the base case, percent.
+    pub funded_pct: Option<String>,
+    /// The yearly return it needs, percent; none when funded or unknown.
+    pub required_pct: Option<String>,
+    /// The base case it was read at, percent.
+    pub base_pct: Option<String>,
+}
+
+const DAY_S: i64 = 86_400;
+
+/// When the next annual review falls (`reviewClock`): a year after the
+/// last one logged, else the Charter's own review day, else a year after
+/// its own last review or its signing.
+fn next_review(
+    body: Option<&Value>,
+    signed_at: Option<&str>,
+    logged: Option<&str>,
+) -> Option<OffsetDateTime> {
+    let own = body
+        .and_then(|b| b.pointer("/governance/lastReviewAt"))
+        .and_then(Value::as_str)
+        .and_then(instant);
+    let logged = logged
+        .and_then(instant)
+        .filter(|l| own.is_none_or(|o| *l > o));
+    if let Some(l) = logged {
+        return Some(l + time::Duration::seconds(365 * DAY_S));
+    }
+    if let Some(day) = body
+        .and_then(|b| b.pointer("/governance/annualReview"))
+        .and_then(Value::as_str)
+        .and_then(instant)
+    {
+        return Some(day);
+    }
+    own.or_else(|| signed_at.and_then(instant))
+        .map(|t| t + time::Duration::seconds(365 * DAY_S))
 }
 
 fn instant(s: &str) -> Option<OffsetDateTime> {
@@ -353,10 +405,59 @@ fn view(c: &ServerCharters, now: OffsetDateTime) -> CharterView {
         .and_then(|b| b.pointer("/governance/annualReview"))
         .and_then(Value::as_str)
         .map(str::to_owned);
-    let review_due = annual_review
-        .as_deref()
-        .and_then(instant)
-        .is_some_and(|d| d <= now);
+    // Due from thirty days before its day (`reviewDue`).
+    let logged = c
+        .decisions
+        .iter()
+        .filter(|d| d.kind == "review")
+        .map(|d| d.created_at.as_str())
+        .max();
+    let review_due = in_force.is_some_and(|a| {
+        next_review(Some(&a.body), a.signed_at.as_deref(), logged)
+            .is_some_and(|next| next - time::Duration::seconds(30 * DAY_S) <= now)
+    });
+    let names: Vec<(String, String)> = body
+        .and_then(|b| b.get("goals"))
+        .and_then(Value::as_array)
+        .map_or_default(|a| {
+            a.iter()
+                .filter_map(|g| {
+                    Some((
+                        g.get("id")?.as_str()?.to_owned(),
+                        g.get("name")
+                            .and_then(Value::as_str)
+                            .unwrap_or_default()
+                            .to_owned(),
+                    ))
+                })
+                .collect()
+        });
+    let goals = detail
+        .and_then(|d| d.get("goals"))
+        .and_then(Value::as_array)
+        .map_or_default(|a| {
+            a.iter()
+                .filter_map(|g| {
+                    let id = g.get("id")?.as_str()?.to_owned();
+                    let name = names.iter().find(|(i, _)| *i == id)?.1.clone();
+                    Some(GoalReadView {
+                        status: g
+                            .get("status")
+                            .and_then(Value::as_str)
+                            .unwrap_or("unscanned")
+                            .into(),
+                        funded_pct: g
+                            .get("fundedRatio")
+                            .and_then(Value::as_f64)
+                            .map(|r| crate::charter_draft::num(r * 100.0, 0)),
+                        required_pct: number(g.get("requiredPct").filter(|v| !v.is_null())),
+                        base_pct: number(g.get("basePct").filter(|v| !v.is_null())),
+                        id,
+                        name,
+                    })
+                })
+                .collect()
+        });
     let wait = waiting(&c.charters).map(|w| WaitingView {
         id: w.id.clone(),
         version: w.version,
@@ -426,6 +527,7 @@ fn view(c: &ServerCharters, now: OffsetDateTime) -> CharterView {
         needs_reason: in_force.is_some(),
         decisions,
         due,
+        goals,
         read_at: None,
     }
 }
@@ -493,6 +595,15 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// The Charter in force reads `stress`: the server says a drop line
+    /// was crossed (drop mode).
+    pub(crate) fn charter_in_stress(&self) -> Result<bool> {
+        Ok(state_is(
+            active(&self.stored_charters()?.charters),
+            "stress",
+        ))
     }
 
     pub(crate) fn stored_charters(&self) -> Result<ServerCharters> {
@@ -571,8 +682,13 @@ impl Core {
     /// Reads the Charter whole and replaces the device's copy (a step of
     /// Invest's sync). A failed read keeps the last copy.
     pub(crate) fn read_charters(&self, session: &crate::remote::Session) -> Result<()> {
+        // The draft's unsent edits go first; offline they stay on the
+        // device, kept over the server's copy.
+        let _ = self.save_charter_draft();
+        let unsent = self.unsent_draft()?;
         let c = self.remote.fetch_charters(&session.access_token)?;
-        self.db().replace_charters(&c)
+        self.db().replace_charters(&c)?;
+        self.keep_unsent_draft(unsent)
     }
 
     /// The Charter as of `now` (RFC 3339; the device's clock when empty).
@@ -637,11 +753,79 @@ impl Core {
         {
             return Err(CoreError::Rejected("reason_required".into()));
         }
+        // What was typed last is what gets signed.
+        self.save_charter_draft()?;
         self.charter_bot(&json!({
             "action": "sign-charter",
             "draftId": draft_id,
             "name": name,
             "reason": reason,
+        }))
+    }
+
+    /// Signs the draft as the annual review (`sign-charter` with
+    /// `review`): every falsification test answered `held`, `failed` or
+    /// `unclear`. The server sets the next review a year on and logs the
+    /// review in the decision log.
+    ///
+    /// # Errors
+    /// `Rejected`: `review_incomplete`, and [`Core::sign_charter`]'s.
+    pub fn sign_charter_review(
+        &self,
+        draft_id: &str,
+        name: &str,
+        reason: Option<&str>,
+        answers: &[(String, String)],
+    ) -> Result<()> {
+        self.charter_only()?;
+        let stored = self.db().stored_charters()?;
+        let draft = stored
+            .charters
+            .iter()
+            .find(|c| c.id == draft_id && c.status == "draft")
+            .ok_or_else(|| CoreError::Rejected("draft_not_found".into()))?;
+        // The tests of the version being signed: the ones the server checks.
+        let tests: Vec<&str> = draft
+            .body
+            .pointer("/governance/falsification")
+            .and_then(Value::as_array)
+            .map_or_default(|a| {
+                a.iter()
+                    .filter(|t| {
+                        t.get("text")
+                            .and_then(Value::as_str)
+                            .is_some_and(|x| !x.trim().is_empty())
+                    })
+                    .filter_map(|t| t.get("id").and_then(Value::as_str))
+                    .collect()
+            });
+        let mut review = Vec::new();
+        for id in tests {
+            let Some((_, result)) = answers.iter().find(|(a, _)| a == id) else {
+                return Err(CoreError::Rejected("review_incomplete".into()));
+            };
+            if !REVIEW_RESULTS.contains(&result.as_str()) {
+                return Err(CoreError::Rejected("review_incomplete".into()));
+            }
+            review.push(json!({ "id": id, "result": result }));
+        }
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(CoreError::Rejected("name_required".into()));
+        }
+        let reason = reason.map_or_default(str::trim);
+        if active(&stored.charters).is_some()
+            && crate::trades::reason_words(reason) < CHANGE_REASON_MIN_WORDS
+        {
+            return Err(CoreError::Rejected("reason_required".into()));
+        }
+        self.save_charter_draft()?;
+        self.charter_bot(&json!({
+            "action": "sign-charter",
+            "draftId": draft_id,
+            "name": name,
+            "reason": reason,
+            "review": review,
         }))
     }
 

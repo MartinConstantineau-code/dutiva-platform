@@ -42,6 +42,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `tally_local.rs` | `tally` | Tally on the device or the holder's own model ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md)): where she thinks (`dutiva`, `device`, `own`), the holder's own `OpenAI`-style model (`chat_base`: `https` anywhere with their own key, `http` at a private address only), the turn built for a device model (rules, the portfolio's shares, the Charter's read, readable memories) and its reply filed, conversations kept in the vault only (migration 20, ids `local-…`). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
+| `news.rs` | `news` (with `charter`, `steady`) | Invest's headlines: the shared feed for what the holder holds and watches plus the general market, and their muted sources, read on every sync; the web's `newsDedupe` ported (one copy per canonical link, junk and muted sources dropped, same-day clusters with the free copy winning, a symbol recovered from a ticker or the company's name, the day sort), the hard-paywall list, and when Today hides them (an anxious day, drop mode). See [Headlines](#headlines). |
+| `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's save path (on the device at once, sent after). See [Writing the Charter](#writing-the-charter). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
@@ -179,6 +181,15 @@ Every app and both adapters hold one `Core` per product per device.
 | `sign_charter(draft_id, name, reason)` | Signs the draft (`sign-charter`); a reason of twenty words once a Charter is in force. | `Rejected` (`draft_not_found`, `name_required`, `reason_required`, the server's own), online errors |
 | `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
 | `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
+| `charter_draft(now)` | The draft: its body (JSON), whether it has unsent edits, what is left (errors first) and whether it is ready, each article's counts and what it becomes, and the figures under the fields. None without a draft. | `InvalidMessage`, `Store` |
+| `start_charter_draft(now)` | Starts the draft on the server, from the Charter in force or blank; an existing draft is returned. | online errors |
+| `edit_charter_draft(op, path, value, now)` | One edit on the device: `set`, `add`, `remove`, `up`, `down`, each field through its rule. | `Rejected` (`no_draft`, `unknown_field`, `unknown_list`, `unknown_edit`, `bad_number`, `bad_date`, `bad_time`, `bad_choice`) |
+| `save_charter_draft()`, `discard_charter_draft()` | Sends the unsent edits; deletes the draft. | online errors; `Rejected` (`no_draft`) |
+| `sign_charter_review(draft_id, name, reason, answers)` | Signs the draft as the annual review, every written test answered `held`, `failed` or `unclear`. | `Rejected` (`review_incomplete`, `name_required`, `reason_required`, the server's own), online errors |
+| `tally_interview(thread_id, text, lang, article)` | A chat turn in interview mode on one article; Tally's clauses wait in the review inbox. | `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`), `tally_send`'s |
+| `news(symbol, now, expanded)` | Headlines for Today (`symbol` empty: about what the holder owns, else the general market; five at most; none on an anxious day or in drop mode, `hidden` says which) or one holding (five, twelve once `expanded`, its price stories apart), a day at a time in the holder's own day, with what is hidden behind the paywall and the muted sources. | `InvalidMessage` (another product, a bad time), `Store` |
+| `mute_news_source(source)`, `unmute_news_source(source)` | Hides or shows a publisher's headlines (`invest_news_source_mutes`, owner RLS); lands on the device once the server has it. | `Rejected` (`source_required`), online errors |
+| `set_show_paywalled(show)` | Shows hard-paywalled sources, on this device only. | `InvalidMessage`, `Store` |
 | `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
 | `tally_send(thread_id, text, lang)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise where Tally thinks: `invest-ai` `chat`, then the thread is read again; or the holder's own model, kept on this device. A device model's turn is the app's (`device_brain`). A thread kept on this device stays there. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, `device_brain`, `thread_on_device`, `no_own_model`, `needs_key`, `own_model_unreachable`, `own_model_missing`, the server's own), online errors |
 | `tally_brain()`, `set_tally_brain(brain)` | Where Tally thinks on this device: `dutiva` (the default), `device` or `own`; never synced. | `Rejected` (`unknown_brain`, `no_own_model`) |
@@ -941,7 +952,108 @@ edit waits (`waitingCharter`) and whether its wait is over
 Writes go to `invest-bot` and land after a sync: `sign-charter` (a
 draft written on the web or with Tally; a reason of twenty words once
 a Charter is in force), `confirm-charter`, `withdraw-charter`,
-`answer-decision`. Writing the Charter itself stays on the web.
+`answer-decision`; a draft's unsent edits go out before signing.
+
+## Writing the Charter
+
+`charter_draft.rs` is phase 8 of the native Invest plan
+([plan](../plans/invest-native.md)). It ports the Invest repo's
+`charterTypes.ts` (the body), `charterRules.ts` (the blank body with
+the spec's defaults, `normalizeBody`, the clause compiler),
+`charterMath.ts` (runway, savings rate, required return by bisection,
+funded ratio, the shortfall levers, the horizon glide, the rehearsal's
+tolerance, capacity with its six factors, the binding profile and its
+mismatches), `charterLint.ts` (CH1 to CH25 and the rehearsal, with the
+same live context: what is invested, the whole portfolio, held
+check-ups and logged overrides), `rulesPack.ts`, and the builder's
+`compiled.ts`, whose lines come out as keys and values for the app to
+word. The server stays the judge: `sign-charter` lints the draft again
+against the live portfolio; the port is so the holder sees what it
+will say.
+
+A draft is the `invest_charters` row with `status = 'draft'` (one per
+holder, owner RLS). `start_charter_draft` inserts it, from the Charter
+in force or blank; a draft written elsewhere wins and is read. Each
+edit (`edit_charter_draft`: `set` a field by path, `add` to or `remove`
+from one of eight lists, move a waterfall step `up` or `down`) goes
+through the field's own rule, as the web's article code applies it:
+numbers read as decimals (`1 234,50`, `$500`) and converted once to the
+body's JSON number, empty meaning the field's default or nothing,
+cooling-off kept between 24 and 72 hours, the momentum window at 30
+days at most (CH24), dependants whole, tier caps only positive, a
+rehearsal answer stamping the day and the value it was shown with, a
+new pre-commitment taking the next level and, first, the rehearsal's
+words. An unknown path, list, choice, date or time is refused. Edits
+land in the store at once and mark the draft unsent (meta
+`charter.draft_dirty`); `save_charter_draft` sends the body, and a sync
+sends it first and keeps it over the server's copy when it can't, so an
+edit made offline is never lost. Signing sends it too.
+`discard_charter_draft` deletes it. A stored body that doesn't read
+shows as CH0 and is never read as clean.
+
+`Core::tally_interview` sends a chat turn with `mode: "interview"` and
+the article (`a1` to `a10`): only on Dutiva's server, only with a
+draft, the draft sent first so Tally reads what was typed.
+
+Quiet hours keep the zone they were set in (A8.3): turning them on or
+setting either hour stamps the device's IANA zone, read by
+`iana-time-zone` (the system's on a device, `Intl`'s in the browser).
+The draft view names the articles that differ from the Charter in force
+(`changedArticles`), for the review's "what changes".
+
+The annual review: `CharterView.review_due` follows the web's
+`reviewDue` (from thirty days before the next review, which is a year
+after the last one logged, else the Charter's own review day, else a
+year after its last review or its signing), and `goals` carries the
+server's goal reads. `sign_charter_review` signs the draft with every
+written falsification test answered `held`, `failed` or `unclear`
+(`review_incomplete` otherwise); the server sets the next review and
+logs it.
+
+## Headlines
+
+`news.rs` is phase 7 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync, after the
+trades (the watchlist says what to ask for), reads up to 100 headlines
+from the shared `invest_market_news` for the symbols held and watched
+plus the general rows (`symbol = ''`, asked as `or(eq,in)` because
+PostgREST drops an empty member from `in()`), newest first, and the
+holder's muted sources, through `Remote::fetch_news` (migration 21).
+Sign-out wipes them.
+
+Every rule that shapes a list is the web's, ported from the Invest
+repo's `src/data/newsDedupe.ts` and `listNews`, and lives here: a
+title's mojibake repaired; one copy per symbol and canonical link
+(tracking parameters, `www.`, `http` and fragments don't count); junk
+page titles dropped (`JUNK_HEADLINE`, kept in step with the server's
+`_shared/news.ts`); a muted source matched after normalizing, so
+"Reuters" also hides "Reuters Canada"; a publisher's sign-off trimmed
+from the title when it repeats the source; a row with no symbol
+recovering one from a ticker in parentheses or the company's name
+(never a bare word); same-day stories clustered on shared words
+(Jaccard 0.35, two words at least, against the cluster's first story),
+the free copy winning over a hard-paywalled one and a symbol the holder
+owns over one they don't; and within a day, stories about what the
+holder owns first, template price churn last, then by kind (event,
+news, analysis, price move, filing). A stored `news` kind is read again
+from the title; stronger kinds stand. Only an `http` or `https` link is
+handed to a screen.
+
+Today shows five at most and never grows: stories filed under what the
+holder owns, or the general market's when there are none. A holding's
+list shows five, twelve once expanded, its price stories apart and its
+own ticker left off. Steadying ([ADR-0013](../adr/0013-invest-steadying.md))
+is the core's call too: on a day the holder answered `anxious`, or
+while the Charter is in `stress`, Today's `news` is `hidden` and
+carries no row; "Show amounts anyway" brings back amounts only. Hard-
+paywalled sources hide unless the holder chose to see them, a setting
+in the store's meta that never syncs.
+
+Muting and unmuting write `invest_news_source_mutes` directly under
+owner RLS, as the web does (an insert that ignores a duplicate, a
+delete by source), and land on the device once the server answers;
+nothing is queued offline. Tally's news digest is not built: D26 has it
+switched off on the web too.
 
 ## Tally
 

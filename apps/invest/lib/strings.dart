@@ -92,10 +92,16 @@ abstract final class S {
     'You’re all caught up. This list ends here.',
     'Vous êtes à jour. Cette liste s’arrête ici.',
   );
-  // [FR self-authored]
-  static const todayComing = Msg(
-    'Trades and headlines come to this app next. The web app has them now.',
-    'Les opérations et les manchettes arrivent bientôt dans cette app. L’app Web les a déjà.',
+  // Headlines (phase 7). The web's words where it has them; the rest is
+  // native only [FR self-authored].
+  static const newsManage = Msg('Manage in Your plan', 'Gérer dans Votre plan');
+  static const newsShowPaywalled = Msg(
+    'Show subscription-only sources',
+    'Afficher les sources payantes',
+  );
+  static const newsShowPaywalledHint = Msg(
+    'For sources you subscribe to. On this device only.',
+    'Pour les sources auxquelles vous êtes abonné. Sur cet appareil seulement.',
   );
 
   // Tally [FR self-authored].

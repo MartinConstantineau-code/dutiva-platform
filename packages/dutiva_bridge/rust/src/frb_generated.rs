@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1993211820;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2020696527;
 
 // Section: executor
 
@@ -1192,6 +1192,57 @@ fn wire__crate__api__core__DutivaCore_charter_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_now = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::core::DutivaCore::charter_draft(&*api_that_guard, api_now)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_checkin_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2217,6 +2268,56 @@ fn wire__crate__api__core__DutivaCore_delete_scenario_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_discard_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_discard_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::core::DutivaCore::discard_charter_draft(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_dismiss_rejected_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2418,6 +2519,65 @@ fn wire__crate__api__core__DutivaCore_drop_push_endpoint_impl(
                     let output_ok = crate::api::core::DutivaCore::drop_push_endpoint(
                         &*api_that_guard,
                         api_endpoint,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_edit_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_edit_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_op = <String>::sse_decode(&mut deserializer);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_value = <String>::sse_decode(&mut deserializer);
+            let api_now = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::edit_charter_draft(
+                        &*api_that_guard,
+                        api_op,
+                        api_path,
+                        api_value,
+                        api_now,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -5233,6 +5393,116 @@ fn wire__crate__api__core__DutivaCore_mira_unsent_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_mute_news_source_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_mute_news_source",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_source = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::mute_news_source(
+                        &*api_that_guard,
+                        api_source,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_news_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_news",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_symbol = <String>::sse_decode(&mut deserializer);
+            let api_now = <String>::sse_decode(&mut deserializer);
+            let api_expanded = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::news(
+                        &*api_that_guard,
+                        api_symbol,
+                        api_now,
+                        api_expanded,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_note_thread_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7246,6 +7516,56 @@ fn wire__crate__api__core__DutivaCore_revoke_all_memory_consent_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_save_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_save_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::core::DutivaCore::save_charter_draft(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_save_checkin_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -8683,6 +9003,59 @@ fn wire__crate__api__core__DutivaCore_set_path_step_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_set_show_paywalled_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_set_show_paywalled",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_show = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::set_show_paywalled(
+                        &*api_that_guard,
+                        api_show,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_set_space_joined_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -9330,6 +9703,65 @@ fn wire__crate__api__core__DutivaCore_sign_charter_impl(
         },
     )
 }
+fn wire__crate__api__core__DutivaCore_sign_charter_review_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_sign_charter_review",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_draft_id = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_reason = <Option<String>>::sse_decode(&mut deserializer);
+            let api_answers = <Vec<crate::api::core::ReviewAnswer>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::sign_charter_review(
+                        &*api_that_guard,
+                        api_draft_id,
+                        api_name,
+                        api_reason,
+                        api_answers,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__DutivaCore_sign_out_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -9472,6 +9904,59 @@ fn wire__crate__api__core__DutivaCore_spaces_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::core::DutivaCore::spaces(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_start_charter_draft_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_start_charter_draft",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_now = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::start_charter_draft(
+                        &*api_that_guard,
+                        api_now,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -10090,6 +10575,65 @@ fn wire__crate__api__core__DutivaCore_tally_brain_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::core::DutivaCore::tally_brain(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_tally_interview_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_tally_interview",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            let api_lang = <String>::sse_decode(&mut deserializer);
+            let api_article = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::tally_interview(
+                        &*api_that_guard,
+                        api_thread_id,
+                        api_text,
+                        api_lang,
+                        api_article,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -10851,6 +11395,59 @@ fn wire__crate__api__core__DutivaCore_unblock_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::core::DutivaCore::unblock(&*api_that_guard, api_key)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_unmute_news_source_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_unmute_news_source",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_source = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::unmute_news_source(
+                        &*api_that_guard,
+                        api_source,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -14729,6 +15326,20 @@ impl SseDecode for crate::api::core::CallView {
     }
 }
 
+impl SseDecode for crate::api::core::CapacityFactor {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_points = <u32>::sse_decode(deserializer);
+        let mut var_max = <u32>::sse_decode(deserializer);
+        return crate::api::core::CapacityFactor {
+            id: var_id,
+            points: var_points,
+            max: var_max,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::CashMove {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -14779,6 +15390,7 @@ impl SseDecode for crate::api::core::Charter {
         let mut var_needsReason = <bool>::sse_decode(deserializer);
         let mut var_decisions = <Vec<crate::api::core::CharterDecision>>::sse_decode(deserializer);
         let mut var_due = <u32>::sse_decode(deserializer);
+        let mut var_goals = <Vec<crate::api::core::CharterGoalRead>>::sse_decode(deserializer);
         let mut var_readAt = <Option<String>>::sse_decode(deserializer);
         return crate::api::core::Charter {
             state: var_state,
@@ -14798,7 +15410,24 @@ impl SseDecode for crate::api::core::Charter {
             needs_reason: var_needsReason,
             decisions: var_decisions,
             due: var_due,
+            goals: var_goals,
             read_at: var_readAt,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CharterArticle {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_errors = <u32>::sse_decode(deserializer);
+        let mut var_warns = <u32>::sse_decode(deserializer);
+        let mut var_compiled = <Vec<crate::api::core::CompiledLine>>::sse_decode(deserializer);
+        return crate::api::core::CharterArticle {
+            id: var_id,
+            errors: var_errors,
+            warns: var_warns,
+            compiled: var_compiled,
         };
     }
 }
@@ -14827,6 +15456,120 @@ impl SseDecode for crate::api::core::CharterDecision {
             outcome: var_outcome,
             note: var_note,
             created_at: var_createdAt,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CharterDraft {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_body = <String>::sse_decode(deserializer);
+        let mut var_unsent = <bool>::sse_decode(deserializer);
+        let mut var_currency = <String>::sse_decode(deserializer);
+        let mut var_findings = <Vec<crate::api::core::CharterFinding>>::sse_decode(deserializer);
+        let mut var_ready = <bool>::sse_decode(deserializer);
+        let mut var_articles = <Vec<crate::api::core::CharterArticle>>::sse_decode(deserializer);
+        let mut var_math = <crate::api::core::CharterMath>::sse_decode(deserializer);
+        let mut var_changed = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::core::CharterDraft {
+            id: var_id,
+            body: var_body,
+            unsent: var_unsent,
+            currency: var_currency,
+            findings: var_findings,
+            ready: var_ready,
+            articles: var_articles,
+            math: var_math,
+            changed: var_changed,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CharterFinding {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_severity = <String>::sse_decode(deserializer);
+        let mut var_article = <String>::sse_decode(deserializer);
+        let mut var_subject = <Option<String>>::sse_decode(deserializer);
+        let mut var_count = <Option<u32>>::sse_decode(deserializer);
+        return crate::api::core::CharterFinding {
+            id: var_id,
+            severity: var_severity,
+            article: var_article,
+            subject: var_subject,
+            count: var_count,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CharterGoalRead {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_status = <String>::sse_decode(deserializer);
+        let mut var_fundedPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_requiredPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_basePct = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::CharterGoalRead {
+            id: var_id,
+            name: var_name,
+            status: var_status,
+            funded_pct: var_fundedPct,
+            required_pct: var_requiredPct,
+            base_pct: var_basePct,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CharterMath {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_runwayMonths = <Option<String>>::sse_decode(deserializer);
+        let mut var_savingsRatePct = <Option<String>>::sse_decode(deserializer);
+        let mut var_goals = <Vec<crate::api::core::GoalMath>>::sse_decode(deserializer);
+        let mut var_rehearsalValue = <String>::sse_decode(deserializer);
+        let mut var_rehearsalHasValue = <bool>::sse_decode(deserializer);
+        let mut var_rehearsal = <Vec<crate::api::core::RehearsalDrop>>::sse_decode(deserializer);
+        let mut var_speculationValue = <Option<String>>::sse_decode(deserializer);
+        let mut var_speculationLoss = <Option<String>>::sse_decode(deserializer);
+        let mut var_risk = <crate::api::core::RiskRead>::sse_decode(deserializer);
+        let mut var_equityPct = <String>::sse_decode(deserializer);
+        let mut var_sleeveSumPct = <String>::sse_decode(deserializer);
+        let mut var_sleeveSumOff = <bool>::sse_decode(deserializer);
+        let mut var_plannedMonthly = <Option<String>>::sse_decode(deserializer);
+        let mut var_goalsMonthly = <String>::sse_decode(deserializer);
+        let mut var_feeValue = <Option<String>>::sse_decode(deserializer);
+        let mut var_feePct = <Option<String>>::sse_decode(deserializer);
+        let mut var_feeDollars = <Option<String>>::sse_decode(deserializer);
+        let mut var_feeDrag = <Option<String>>::sse_decode(deserializer);
+        let mut var_feeOver = <bool>::sse_decode(deserializer);
+        let mut var_ownRules = <Vec<crate::api::core::OwnRule>>::sse_decode(deserializer);
+        let mut var_pack = <crate::api::core::RulesPack>::sse_decode(deserializer);
+        return crate::api::core::CharterMath {
+            runway_months: var_runwayMonths,
+            savings_rate_pct: var_savingsRatePct,
+            goals: var_goals,
+            rehearsal_value: var_rehearsalValue,
+            rehearsal_has_value: var_rehearsalHasValue,
+            rehearsal: var_rehearsal,
+            speculation_value: var_speculationValue,
+            speculation_loss: var_speculationLoss,
+            risk: var_risk,
+            equity_pct: var_equityPct,
+            sleeve_sum_pct: var_sleeveSumPct,
+            sleeve_sum_off: var_sleeveSumOff,
+            planned_monthly: var_plannedMonthly,
+            goals_monthly: var_goalsMonthly,
+            fee_value: var_feeValue,
+            fee_pct: var_feePct,
+            fee_dollars: var_feeDollars,
+            fee_drag: var_feeDrag,
+            fee_over: var_feeOver,
+            own_rules: var_ownRules,
+            pack: var_pack,
         };
     }
 }
@@ -15109,6 +15852,20 @@ impl SseDecode for crate::api::core::CommunityThread {
     }
 }
 
+impl SseDecode for crate::api::core::CompiledLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <String>::sse_decode(deserializer);
+        let mut var_key = <String>::sse_decode(deserializer);
+        let mut var_args = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::core::CompiledLine {
+            kind: var_kind,
+            key: var_key,
+            args: var_args,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::CrisisSignal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -15340,6 +16097,30 @@ impl SseDecode for crate::api::core::GlanceDay {
     }
 }
 
+impl SseDecode for crate::api::core::GoalMath {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_required_ = <String>::sse_decode(deserializer);
+        let mut var_requiredPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_fundedPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_basePct = <String>::sse_decode(deserializer);
+        let mut var_addMonthly = <Option<String>>::sse_decode(deserializer);
+        let mut var_delayMonths = <Option<u32>>::sse_decode(deserializer);
+        let mut var_reduceTarget = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::GoalMath {
+            id: var_id,
+            required: var_required_,
+            required_pct: var_requiredPct,
+            funded_pct: var_fundedPct,
+            base_pct: var_basePct,
+            add_monthly: var_addMonthly,
+            delay_months: var_delayMonths,
+            reduce_target: var_reduceTarget,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::GrowthPath {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -15450,6 +16231,30 @@ impl SseDecode for crate::api::core::HabitKeep {
         return crate::api::core::HabitKeep {
             name: var_name,
             days: var_days,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::Headline {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_url = <Option<String>>::sse_decode(deserializer);
+        let mut var_source = <Option<String>>::sse_decode(deserializer);
+        let mut var_publishedAt = <Option<String>>::sse_decode(deserializer);
+        let mut var_kind = <String>::sse_decode(deserializer);
+        let mut var_symbol = <Option<String>>::sse_decode(deserializer);
+        let mut var_viaTheme = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::Headline {
+            id: var_id,
+            title: var_title,
+            url: var_url,
+            source: var_source,
+            published_at: var_publishedAt,
+            kind: var_kind,
+            symbol: var_symbol,
+            via_theme: var_viaTheme,
         };
     }
 }
@@ -15870,6 +16675,18 @@ impl SseDecode for Vec<crate::api::core::CallAction> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::CapacityFactor> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CapacityFactor>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::CashTotal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -15882,6 +16699,18 @@ impl SseDecode for Vec<crate::api::core::CashTotal> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::CharterArticle> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CharterArticle>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::CharterDecision> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -15889,6 +16718,32 @@ impl SseDecode for Vec<crate::api::core::CharterDecision> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::CharterDecision>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::CharterFinding> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CharterFinding>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::CharterGoalRead> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CharterGoalRead>::sse_decode(
                 deserializer,
             ));
         }
@@ -15982,6 +16837,18 @@ impl SseDecode for Vec<crate::api::core::CommunitySpace> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::CompiledLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CompiledLine>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::DayCard> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -16054,6 +16921,18 @@ impl SseDecode for Vec<crate::api::core::GlanceDay> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::GoalMath> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::GoalMath>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::GrowthPath> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -16109,6 +16988,18 @@ impl SseDecode for Vec<crate::api::core::HabitKeep> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::HabitKeep>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::Headline> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::Headline>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -16310,6 +17201,18 @@ impl SseDecode for Vec<crate::api::core::MiraThreadSummary> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::NewsDay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::NewsDay>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::NoteLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -16365,6 +17268,18 @@ impl SseDecode for Vec<crate::api::core::OvernightItem> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::OvernightItem>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::OwnRule> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::OwnRule>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -16461,6 +17376,30 @@ impl SseDecode for Vec<crate::api::core::Recurring> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Recurring>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::RehearsalDrop> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::RehearsalDrop>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::ReviewAnswer> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::ReviewAnswer>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -17052,6 +17991,54 @@ impl SseDecode for crate::api::core::NewTrade {
     }
 }
 
+impl SseDecode for crate::api::core::News {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scope = <String>::sse_decode(deserializer);
+        let mut var_hidden = <Option<String>>::sse_decode(deserializer);
+        let mut var_empty = <bool>::sse_decode(deserializer);
+        let mut var_days = <Vec<crate::api::core::NewsDay>>::sse_decode(deserializer);
+        let mut var_more = <u32>::sse_decode(deserializer);
+        let mut var_canShowFewer = <bool>::sse_decode(deserializer);
+        let mut var_price = <Vec<crate::api::core::Headline>>::sse_decode(deserializer);
+        let mut var_noBusiness = <bool>::sse_decode(deserializer);
+        let mut var_paywalledHidden = <u32>::sse_decode(deserializer);
+        let mut var_paywalledSources = <Vec<String>>::sse_decode(deserializer);
+        let mut var_showPaywalled = <bool>::sse_decode(deserializer);
+        let mut var_muted = <Vec<String>>::sse_decode(deserializer);
+        let mut var_readAt = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::News {
+            scope: var_scope,
+            hidden: var_hidden,
+            empty: var_empty,
+            days: var_days,
+            more: var_more,
+            can_show_fewer: var_canShowFewer,
+            price: var_price,
+            no_business: var_noBusiness,
+            paywalled_hidden: var_paywalledHidden,
+            paywalled_sources: var_paywalledSources,
+            show_paywalled: var_showPaywalled,
+            muted: var_muted,
+            read_at: var_readAt,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::NewsDay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_when = <String>::sse_decode(deserializer);
+        let mut var_day = <Option<String>>::sse_decode(deserializer);
+        let mut var_rows = <Vec<crate::api::core::Headline>>::sse_decode(deserializer);
+        return crate::api::core::NewsDay {
+            when: var_when,
+            day: var_day,
+            rows: var_rows,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::NoteLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -17186,6 +18173,17 @@ impl SseDecode for Option<crate::api::core::BiText> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::BiText>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::core::CharterDraft> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::core::CharterDraft>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -17400,6 +18398,18 @@ impl SseDecode for crate::api::core::OvernightItem {
         return crate::api::core::OvernightItem {
             id: var_id,
             text: var_text,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::OwnRule {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_missing = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::OwnRule {
+            id: var_id,
+            missing: var_missing,
         };
     }
 }
@@ -17664,6 +18674,24 @@ impl SseDecode for crate::api::core::RecurringInput {
     }
 }
 
+impl SseDecode for crate::api::core::RehearsalDrop {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_level = <u32>::sse_decode(deserializer);
+        let mut var_loss = <String>::sse_decode(deserializer);
+        let mut var_after = <String>::sse_decode(deserializer);
+        let mut var_months = <Option<String>>::sse_decode(deserializer);
+        let mut var_answer = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::RehearsalDrop {
+            level: var_level,
+            loss: var_loss,
+            after: var_after,
+            months: var_months,
+            answer: var_answer,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::ReminderPrefs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -17678,6 +18706,18 @@ impl SseDecode for crate::api::core::ReminderPrefs {
             time_local: var_timeLocal,
             days: var_days,
             quiet_until: var_quietUntil,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::ReviewAnswer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_result = <String>::sse_decode(deserializer);
+        return crate::api::core::ReviewAnswer {
+            id: var_id,
+            result: var_result,
         };
     }
 }
@@ -17788,6 +18828,58 @@ impl SseDecode for crate::api::core::ReviewTopic {
             flags: var_flags,
             review_note: var_reviewNote,
             sources: var_sources,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::RiskRead {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_tolerancePct = <Option<String>>::sse_decode(deserializer);
+        let mut var_capacityPct = <String>::sse_decode(deserializer);
+        let mut var_capacityScore = <u32>::sse_decode(deserializer);
+        let mut var_factors = <Vec<crate::api::core::CapacityFactor>>::sse_decode(deserializer);
+        let mut var_bindingPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_profile = <Option<String>>::sse_decode(deserializer);
+        let mut var_needPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_profileReturnPct = <Option<String>>::sse_decode(deserializer);
+        let mut var_mismatches = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::core::RiskRead {
+            tolerance_pct: var_tolerancePct,
+            capacity_pct: var_capacityPct,
+            capacity_score: var_capacityScore,
+            factors: var_factors,
+            binding_pct: var_bindingPct,
+            profile: var_profile,
+            need_pct: var_needPct,
+            profile_return_pct: var_profileReturnPct,
+            mismatches: var_mismatches,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::RulesPack {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_version = <String>::sse_decode(deserializer);
+        let mut var_retrieved = <String>::sse_decode(deserializer);
+        let mut var_tfsaLimit = <String>::sse_decode(deserializer);
+        let mut var_rrspPct = <String>::sse_decode(deserializer);
+        let mut var_rrspLimit = <String>::sse_decode(deserializer);
+        let mut var_rrspDeadline = <String>::sse_decode(deserializer);
+        let mut var_fhsaAnnual = <String>::sse_decode(deserializer);
+        let mut var_fhsaLifetime = <String>::sse_decode(deserializer);
+        let mut var_foreignThreshold = <String>::sse_decode(deserializer);
+        return crate::api::core::RulesPack {
+            version: var_version,
+            retrieved: var_retrieved,
+            tfsa_limit: var_tfsaLimit,
+            rrsp_pct: var_rrspPct,
+            rrsp_limit: var_rrspLimit,
+            rrsp_deadline: var_rrspDeadline,
+            fhsa_annual: var_fhsaAnnual,
+            fhsa_lifetime: var_fhsaLifetime,
+            foreign_threshold: var_foreignThreshold,
         };
     }
 }
@@ -18485,825 +19577,883 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__core__DutivaCore_cash_totals_impl(port, ptr, rust_vec_len, data_len)
         }
         21 => wire__crate__api__core__DutivaCore_charter_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__core__DutivaCore_checkin_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__core__DutivaCore_checkups_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__core__DutivaCore_clear_local_model_impl(
+        22 => {
+            wire__crate__api__core__DutivaCore_charter_draft_impl(port, ptr, rust_vec_len, data_len)
+        }
+        23 => wire__crate__api__core__DutivaCore_checkin_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__core__DutivaCore_checkups_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__core__DutivaCore_clear_local_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__core__DutivaCore_clear_own_voice_impl(
+        26 => wire__crate__api__core__DutivaCore_clear_own_voice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__core__DutivaCore_clear_tally_own_model_impl(
+        27 => wire__crate__api__core__DutivaCore_clear_tally_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__core__DutivaCore_cloud_ai_access_impl(
+        28 => wire__crate__api__core__DutivaCore_cloud_ai_access_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__core__DutivaCore_cloud_ai_consent_impl(
+        29 => wire__crate__api__core__DutivaCore_cloud_ai_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => {
+        30 => {
             wire__crate__api__core__DutivaCore_community_me_impl(port, ptr, rust_vec_len, data_len)
         }
-        30 => wire__crate__api__core__DutivaCore_community_pulse_impl(
+        31 => wire__crate__api__core__DutivaCore_community_pulse_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__core__DutivaCore_confirm_charter_impl(
+        32 => wire__crate__api__core__DutivaCore_confirm_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__core__DutivaCore_confirm_memory_impl(
+        33 => wire__crate__api__core__DutivaCore_confirm_memory_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => {
+        34 => {
             wire__crate__api__core__DutivaCore_create_handle_impl(port, ptr, rust_vec_len, data_len)
         }
-        34 => wire__crate__api__core__DutivaCore_decline_memory_impl(
+        35 => wire__crate__api__core__DutivaCore_decline_memory_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__core__DutivaCore_decline_mira_proposal_impl(
+        36 => wire__crate__api__core__DutivaCore_decline_mira_proposal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__core__DutivaCore_delete_account_impl(
+        37 => wire__crate__api__core__DutivaCore_delete_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__core__DutivaCore_delete_journal_entry_impl(
+        38 => wire__crate__api__core__DutivaCore_delete_journal_entry_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__core__DutivaCore_delete_mira_thread_impl(
+        39 => wire__crate__api__core__DutivaCore_delete_mira_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => {
+        40 => {
             wire__crate__api__core__DutivaCore_delete_post_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => wire__crate__api__core__DutivaCore_delete_recurring_impl(
+        41 => wire__crate__api__core__DutivaCore_delete_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__core__DutivaCore_delete_scenario_impl(
+        42 => wire__crate__api__core__DutivaCore_delete_scenario_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__core__DutivaCore_dismiss_rejected_impl(
+        43 => wire__crate__api__core__DutivaCore_discard_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__core__DutivaCore_dismiss_suggestion_impl(
+        44 => wire__crate__api__core__DutivaCore_dismiss_rejected_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => {
+        45 => wire__crate__api__core__DutivaCore_dismiss_suggestion_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        46 => {
             wire__crate__api__core__DutivaCore_draft_trade_impl(port, ptr, rust_vec_len, data_len)
         }
-        45 => wire__crate__api__core__DutivaCore_drop_push_endpoint_impl(
+        47 => wire__crate__api__core__DutivaCore_drop_push_endpoint_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__core__DutivaCore_edit_guide_line_impl(
+        48 => wire__crate__api__core__DutivaCore_edit_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__core__DutivaCore_edit_journal_entry_impl(
+        49 => wire__crate__api__core__DutivaCore_edit_guide_line_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => {
+        50 => wire__crate__api__core__DutivaCore_edit_journal_entry_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        51 => {
             wire__crate__api__core__DutivaCore_edit_memory_impl(port, ptr, rust_vec_len, data_len)
         }
-        49 => wire__crate__api__core__DutivaCore_edit_post_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__core__DutivaCore_entries_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__core__DutivaCore_exercises_impl(port, ptr, rust_vec_len, data_len),
-        52 => {
+        52 => wire__crate__api__core__DutivaCore_edit_post_impl(port, ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__core__DutivaCore_entries_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__core__DutivaCore_exercises_impl(port, ptr, rust_vec_len, data_len),
+        55 => {
             wire__crate__api__core__DutivaCore_export_data_impl(port, ptr, rust_vec_len, data_len)
         }
-        53 => wire__crate__api__core__DutivaCore_finish_exercise_impl(
+        56 => wire__crate__api__core__DutivaCore_finish_exercise_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => {
+        57 => {
             wire__crate__api__core__DutivaCore_forget_memory_impl(port, ptr, rust_vec_len, data_len)
         }
-        55 => wire__crate__api__core__DutivaCore_forget_money_feelings_impl(
+        58 => wire__crate__api__core__DutivaCore_forget_money_feelings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__core__DutivaCore_forget_tally_thread_impl(
+        59 => wire__crate__api__core__DutivaCore_forget_tally_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__core__DutivaCore_glance_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__core__DutivaCore_guide_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__core__DutivaCore_guide_versions_impl(
+        60 => wire__crate__api__core__DutivaCore_glance_impl(port, ptr, rust_vec_len, data_len),
+        61 => wire__crate__api__core__DutivaCore_guide_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__core__DutivaCore_guide_versions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__core__DutivaCore_habits_impl(port, ptr, rust_vec_len, data_len),
-        61 => wire__crate__api__core__DutivaCore_hide_bots_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__core__DutivaCore_index_reviewed_knowledge_impl(
+        63 => wire__crate__api__core__DutivaCore_habits_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__core__DutivaCore_hide_bots_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__core__DutivaCore_index_reviewed_knowledge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => wire__crate__api__core__DutivaCore_journal_entries_impl(
+        66 => wire__crate__api__core__DutivaCore_journal_entries_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        64 => wire__crate__api__core__DutivaCore_journey_privacy_impl(
+        67 => wire__crate__api__core__DutivaCore_journey_privacy_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => {
+        68 => {
             wire__crate__api__core__DutivaCore_keep_carried_impl(port, ptr, rust_vec_len, data_len)
         }
-        66 => wire__crate__api__core__DutivaCore_keep_mira_exercise_impl(
+        69 => wire__crate__api__core__DutivaCore_keep_mira_exercise_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__core__DutivaCore_keep_mira_guide_line_impl(
+        70 => wire__crate__api__core__DutivaCore_keep_mira_guide_line_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__core__DutivaCore_keep_mira_path_impl(
+        71 => wire__crate__api__core__DutivaCore_keep_mira_path_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => wire__crate__api__core__DutivaCore_keep_mira_proposal_impl(
+        72 => wire__crate__api__core__DutivaCore_keep_mira_proposal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => wire__crate__api__core__DutivaCore_knowledge_review_impl(
+        73 => wire__crate__api__core__DutivaCore_knowledge_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__core__DutivaCore_knowledge_staff_impl(
+        74 => wire__crate__api__core__DutivaCore_knowledge_staff_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__core__DutivaCore_knowledge_topics_impl(
+        75 => wire__crate__api__core__DutivaCore_knowledge_topics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => {
+        76 => {
             wire__crate__api__core__DutivaCore_last_sync_at_impl(port, ptr, rust_vec_len, data_len)
         }
-        74 => wire__crate__api__core__DutivaCore_leave_path_impl(port, ptr, rust_vec_len, data_len),
-        75 => {
+        77 => wire__crate__api__core__DutivaCore_leave_path_impl(port, ptr, rust_vec_len, data_len),
+        78 => {
             wire__crate__api__core__DutivaCore_library_reads_impl(port, ptr, rust_vec_len, data_len)
         }
-        76 => wire__crate__api__core__DutivaCore_live_watch_impl(port, ptr, rust_vec_len, data_len),
-        77 => {
+        79 => wire__crate__api__core__DutivaCore_live_watch_impl(port, ptr, rust_vec_len, data_len),
+        80 => {
             wire__crate__api__core__DutivaCore_local_model_impl(port, ptr, rust_vec_len, data_len)
         }
-        78 => wire__crate__api__core__DutivaCore_local_model_probe_impl(
+        81 => wire__crate__api__core__DutivaCore_local_model_probe_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => {
+        82 => {
             wire__crate__api__core__DutivaCore_member_name_impl(port, ptr, rust_vec_len, data_len)
         }
-        80 => wire__crate__api__core__DutivaCore_memories_impl(port, ptr, rust_vec_len, data_len),
-        81 => wire__crate__api__core__DutivaCore_memories_due_for_review_impl(
+        83 => wire__crate__api__core__DutivaCore_memories_impl(port, ptr, rust_vec_len, data_len),
+        84 => wire__crate__api__core__DutivaCore_memories_due_for_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__core__DutivaCore_memory_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__core__DutivaCore_mira_brain_impl(port, ptr, rust_vec_len, data_len),
-        84 => wire__crate__api__core__DutivaCore_mira_checkin_reflection_impl(
+        85 => wire__crate__api__core__DutivaCore_memory_impl(port, ptr, rust_vec_len, data_len),
+        86 => wire__crate__api__core__DutivaCore_mira_brain_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__core__DutivaCore_mira_checkin_reflection_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__core__DutivaCore_mira_clear_unsent_impl(
+        88 => wire__crate__api__core__DutivaCore_mira_clear_unsent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => {
+        89 => {
             wire__crate__api__core__DutivaCore_mira_feedback_impl(port, ptr, rust_vec_len, data_len)
         }
-        87 => wire__crate__api__core__DutivaCore_mira_feedback_for_impl(
+        90 => wire__crate__api__core__DutivaCore_mira_feedback_for_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => {
+        91 => {
             wire__crate__api__core__DutivaCore_mira_greeting_impl(port, ptr, rust_vec_len, data_len)
         }
-        89 => wire__crate__api__core__DutivaCore_mira_hold_unsent_impl(
+        92 => wire__crate__api__core__DutivaCore_mira_hold_unsent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => {
+        93 => {
             wire__crate__api__core__DutivaCore_mira_messages_impl(port, ptr, rust_vec_len, data_len)
         }
-        91 => wire__crate__api__core__DutivaCore_mira_new_thread_impl(
+        94 => wire__crate__api__core__DutivaCore_mira_new_thread_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__core__DutivaCore_mira_retry_unsent_impl(
+        95 => wire__crate__api__core__DutivaCore_mira_retry_unsent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__core__DutivaCore_mira_send_impl(port, ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__core__DutivaCore_mira_send_with_photos_impl(
+        96 => wire__crate__api__core__DutivaCore_mira_send_impl(port, ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__core__DutivaCore_mira_send_with_photos_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__core__DutivaCore_mira_take_back_impl(
+        98 => wire__crate__api__core__DutivaCore_mira_take_back_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => {
+        99 => {
             wire__crate__api__core__DutivaCore_mira_thread_impl(port, ptr, rust_vec_len, data_len)
         }
-        97 => {
+        100 => {
             wire__crate__api__core__DutivaCore_mira_threads_impl(port, ptr, rust_vec_len, data_len)
         }
-        98 => {
+        101 => {
             wire__crate__api__core__DutivaCore_mira_unsent_impl(port, ptr, rust_vec_len, data_len)
         }
-        99 => {
+        102 => wire__crate__api__core__DutivaCore_mute_news_source_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        103 => wire__crate__api__core__DutivaCore_news_impl(port, ptr, rust_vec_len, data_len),
+        104 => {
             wire__crate__api__core__DutivaCore_note_thread_impl(port, ptr, rust_vec_len, data_len)
         }
-        100 => wire__crate__api__core__DutivaCore_notes_impl(port, ptr, rust_vec_len, data_len),
-        101 => wire__crate__api__core__DutivaCore_open_impl(port, ptr, rust_vec_len, data_len),
-        102 => {
+        105 => wire__crate__api__core__DutivaCore_notes_impl(port, ptr, rust_vec_len, data_len),
+        106 => wire__crate__api__core__DutivaCore_open_impl(port, ptr, rust_vec_len, data_len),
+        107 => {
             wire__crate__api__core__DutivaCore_open_wellness_impl(port, ptr, rust_vec_len, data_len)
         }
-        103 => wire__crate__api__core__DutivaCore_overnight_impl(port, ptr, rust_vec_len, data_len),
-        104 => {
+        108 => wire__crate__api__core__DutivaCore_overnight_impl(port, ptr, rust_vec_len, data_len),
+        109 => {
             wire__crate__api__core__DutivaCore_own_speech_impl(port, ptr, rust_vec_len, data_len)
         }
-        105 => wire__crate__api__core__DutivaCore_own_voice_impl(port, ptr, rust_vec_len, data_len),
-        106 => wire__crate__api__core__DutivaCore_pair_guide_line_impl(
+        110 => wire__crate__api__core__DutivaCore_own_voice_impl(port, ptr, rust_vec_len, data_len),
+        111 => wire__crate__api__core__DutivaCore_pair_guide_line_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => wire__crate__api__core__DutivaCore_paths_impl(port, ptr, rust_vec_len, data_len),
-        108 => wire__crate__api__core__DutivaCore_photo_url_impl(port, ptr, rust_vec_len, data_len),
-        109 => wire__crate__api__core__DutivaCore_portfolio_impl(port, ptr, rust_vec_len, data_len),
-        110 => wire__crate__api__core__DutivaCore_post_impl(port, ptr, rust_vec_len, data_len),
-        111 => wire__crate__api__core__DutivaCore_preview_impl(port, ptr, rust_vec_len, data_len),
-        112 => {
+        112 => wire__crate__api__core__DutivaCore_paths_impl(port, ptr, rust_vec_len, data_len),
+        113 => wire__crate__api__core__DutivaCore_photo_url_impl(port, ptr, rust_vec_len, data_len),
+        114 => wire__crate__api__core__DutivaCore_portfolio_impl(port, ptr, rust_vec_len, data_len),
+        115 => wire__crate__api__core__DutivaCore_post_impl(port, ptr, rust_vec_len, data_len),
+        116 => wire__crate__api__core__DutivaCore_preview_impl(port, ptr, rust_vec_len, data_len),
+        117 => {
             wire__crate__api__core__DutivaCore_provider_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        113 => {
+        118 => {
             wire__crate__api__core__DutivaCore_realized_csv_impl(port, ptr, rust_vec_len, data_len)
         }
-        115 => wire__crate__api__core__DutivaCore_recent_checkins_impl(
+        120 => wire__crate__api__core__DutivaCore_recent_checkins_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        116 => {
+        121 => {
             wire__crate__api__core__DutivaCore_record_cash_impl(port, ptr, rust_vec_len, data_len)
         }
-        117 => wire__crate__api__core__DutivaCore_record_dividend_impl(
+        122 => wire__crate__api__core__DutivaCore_record_dividend_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        118 => {
+        123 => {
             wire__crate__api__core__DutivaCore_record_items_impl(port, ptr, rust_vec_len, data_len)
         }
-        119 => wire__crate__api__core__DutivaCore_record_past_trade_impl(
+        124 => wire__crate__api__core__DutivaCore_record_past_trade_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        120 => {
+        125 => {
             wire__crate__api__core__DutivaCore_record_split_impl(port, ptr, rust_vec_len, data_len)
         }
-        121 => {
+        126 => {
             wire__crate__api__core__DutivaCore_record_trade_impl(port, ptr, rust_vec_len, data_len)
         }
-        122 => wire__crate__api__core__DutivaCore_remember_impl(port, ptr, rust_vec_len, data_len),
-        123 => wire__crate__api__core__DutivaCore_reminder_prefs_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        124 => {
-            wire__crate__api__core__DutivaCore_remove_check_impl(port, ptr, rust_vec_len, data_len)
-        }
-        125 => wire__crate__api__core__DutivaCore_remove_guide_line_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        126 => {
-            wire__crate__api__core__DutivaCore_remove_habit_impl(port, ptr, rust_vec_len, data_len)
-        }
-        127 => wire__crate__api__core__DutivaCore_remove_record_item_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        128 => wire__crate__api__core__DutivaCore_rename_mira_thread_impl(
+        127 => wire__crate__api__core__DutivaCore_remember_impl(port, ptr, rust_vec_len, data_len),
+        128 => wire__crate__api__core__DutivaCore_reminder_prefs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         129 => {
+            wire__crate__api__core__DutivaCore_remove_check_impl(port, ptr, rust_vec_len, data_len)
+        }
+        130 => wire__crate__api__core__DutivaCore_remove_guide_line_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        131 => {
+            wire__crate__api__core__DutivaCore_remove_habit_impl(port, ptr, rust_vec_len, data_len)
+        }
+        132 => wire__crate__api__core__DutivaCore_remove_record_item_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        133 => wire__crate__api__core__DutivaCore_rename_mira_thread_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        134 => {
             wire__crate__api__core__DutivaCore_report_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        130 => {
+        135 => {
             wire__crate__api__core__DutivaCore_report_post_impl(port, ptr, rust_vec_len, data_len)
         }
-        131 => {
+        136 => {
             wire__crate__api__core__DutivaCore_request_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        132 => {
+        137 => {
             wire__crate__api__core__DutivaCore_request_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        133 => {
+        138 => {
             wire__crate__api__core__DutivaCore_respond_note_impl(port, ptr, rust_vec_len, data_len)
         }
-        134 => wire__crate__api__core__DutivaCore_restore_guide_version_impl(
+        139 => wire__crate__api__core__DutivaCore_restore_guide_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        135 => wire__crate__api__core__DutivaCore_restore_vault_snapshot_impl(
+        140 => wire__crate__api__core__DutivaCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        136 => wire__crate__api__core__DutivaCore_review_knowledge_item_impl(
+        141 => wire__crate__api__core__DutivaCore_review_knowledge_item_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        137 => wire__crate__api__core__DutivaCore_revoke_all_memory_consent_impl(
+        142 => wire__crate__api__core__DutivaCore_revoke_all_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        138 => {
+        143 => wire__crate__api__core__DutivaCore_save_charter_draft_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        144 => {
             wire__crate__api__core__DutivaCore_save_checkin_impl(port, ptr, rust_vec_len, data_len)
         }
-        139 => wire__crate__api__core__DutivaCore_save_guide_version_impl(
+        145 => wire__crate__api__core__DutivaCore_save_guide_version_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        140 => wire__crate__api__core__DutivaCore_save_push_endpoint_impl(
+        146 => wire__crate__api__core__DutivaCore_save_push_endpoint_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        141 => wire__crate__api__core__DutivaCore_save_recurring_impl(
+        147 => wire__crate__api__core__DutivaCore_save_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        142 => wire__crate__api__core__DutivaCore_save_reminder_prefs_impl(
+        148 => wire__crate__api__core__DutivaCore_save_reminder_prefs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        143 => {
+        149 => {
             wire__crate__api__core__DutivaCore_save_scenario_impl(port, ptr, rust_vec_len, data_len)
         }
-        144 => {
+        150 => {
             wire__crate__api__core__DutivaCore_search_room_impl(port, ptr, rust_vec_len, data_len)
         }
-        145 => wire__crate__api__core__DutivaCore_send_note_impl(port, ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__core__DutivaCore_set_alert_status_impl(
+        151 => wire__crate__api__core__DutivaCore_send_note_impl(port, ptr, rust_vec_len, data_len),
+        152 => wire__crate__api__core__DutivaCore_set_alert_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        147 => wire__crate__api__core__DutivaCore_set_cloud_ai_consent_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        148 => {
-            wire__crate__api__core__DutivaCore_set_day_mode_impl(port, ptr, rust_vec_len, data_len)
-        }
-        149 => wire__crate__api__core__DutivaCore_set_guide_line_link_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        150 => wire__crate__api__core__DutivaCore_set_guide_line_provider_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        151 => wire__crate__api__core__DutivaCore_set_guide_section_shared_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        152 => wire__crate__api__core__DutivaCore_set_habit_done_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        153 => wire__crate__api__core__DutivaCore_set_habit_small_version_impl(
+        153 => wire__crate__api__core__DutivaCore_set_cloud_ai_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         154 => {
+            wire__crate__api__core__DutivaCore_set_day_mode_impl(port, ptr, rust_vec_len, data_len)
+        }
+        155 => wire__crate__api__core__DutivaCore_set_guide_line_link_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        156 => wire__crate__api__core__DutivaCore_set_guide_line_provider_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        157 => wire__crate__api__core__DutivaCore_set_guide_section_shared_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        158 => wire__crate__api__core__DutivaCore_set_habit_done_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        159 => wire__crate__api__core__DutivaCore_set_habit_small_version_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        160 => {
             wire__crate__api__core__DutivaCore_set_hide_bots_impl(port, ptr, rust_vec_len, data_len)
         }
-        155 => wire__crate__api__core__DutivaCore_set_journey_privacy_impl(
+        161 => wire__crate__api__core__DutivaCore_set_journey_privacy_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        156 => wire__crate__api__core__DutivaCore_set_local_model_impl(
+        162 => wire__crate__api__core__DutivaCore_set_local_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        157 => wire__crate__api__core__DutivaCore_set_memory_consent_impl(
+        163 => wire__crate__api__core__DutivaCore_set_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        158 => wire__crate__api__core__DutivaCore_set_memory_device_only_impl(
+        164 => wire__crate__api__core__DutivaCore_set_memory_device_only_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        159 => wire__crate__api__core__DutivaCore_set_mira_brain_impl(
+        165 => wire__crate__api__core__DutivaCore_set_mira_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        160 => wire__crate__api__core__DutivaCore_set_money_feeling_impl(
+        166 => wire__crate__api__core__DutivaCore_set_money_feeling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        161 => {
+        167 => {
             wire__crate__api__core__DutivaCore_set_own_voice_impl(port, ptr, rust_vec_len, data_len)
         }
-        162 => wire__crate__api__core__DutivaCore_set_own_voice_use_impl(
+        168 => wire__crate__api__core__DutivaCore_set_own_voice_use_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        163 => {
+        169 => {
             wire__crate__api__core__DutivaCore_set_path_step_impl(port, ptr, rust_vec_len, data_len)
         }
-        164 => wire__crate__api__core__DutivaCore_set_space_joined_impl(
+        170 => wire__crate__api__core__DutivaCore_set_show_paywalled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        165 => wire__crate__api__core__DutivaCore_set_steady_settings_impl(
+        171 => wire__crate__api__core__DutivaCore_set_space_joined_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        166 => wire__crate__api__core__DutivaCore_set_storage_mode_impl(
+        172 => wire__crate__api__core__DutivaCore_set_steady_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        167 => wire__crate__api__core__DutivaCore_set_tally_brain_impl(
+        173 => wire__crate__api__core__DutivaCore_set_storage_mode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        168 => wire__crate__api__core__DutivaCore_set_tally_own_model_impl(
+        174 => wire__crate__api__core__DutivaCore_set_tally_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        169 => wire__crate__api__core__DutivaCore_settle_tally_proposal_impl(
+        175 => wire__crate__api__core__DutivaCore_set_tally_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        170 => wire__crate__api__core__DutivaCore_share_journal_entry_impl(
+        176 => wire__crate__api__core__DutivaCore_settle_tally_proposal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        171 => wire__crate__api__core__DutivaCore_share_record_item_impl(
+        177 => wire__crate__api__core__DutivaCore_share_journal_entry_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        172 => wire__crate__api__core__DutivaCore_share_to_square_impl(
+        178 => wire__crate__api__core__DutivaCore_share_record_item_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        173 => wire__crate__api__core__DutivaCore_shared_with_mira_count_impl(
+        179 => wire__crate__api__core__DutivaCore_share_to_square_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        174 => wire__crate__api__core__DutivaCore_show_amounts_today_impl(
+        180 => wire__crate__api__core__DutivaCore_shared_with_mira_count_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        175 => {
+        181 => wire__crate__api__core__DutivaCore_show_amounts_today_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        182 => {
             wire__crate__api__core__DutivaCore_sign_charter_impl(port, ptr, rust_vec_len, data_len)
         }
-        176 => wire__crate__api__core__DutivaCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        177 => wire__crate__api__core__DutivaCore_signed_in_email_impl(
+        183 => wire__crate__api__core__DutivaCore_sign_charter_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        178 => wire__crate__api__core__DutivaCore_spaces_impl(port, ptr, rust_vec_len, data_len),
-        179 => wire__crate__api__core__DutivaCore_start_exercise_impl(
+        184 => wire__crate__api__core__DutivaCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        185 => wire__crate__api__core__DutivaCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        180 => {
+        186 => wire__crate__api__core__DutivaCore_spaces_impl(port, ptr, rust_vec_len, data_len),
+        187 => wire__crate__api__core__DutivaCore_start_charter_draft_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        188 => wire__crate__api__core__DutivaCore_start_exercise_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        189 => {
             wire__crate__api__core__DutivaCore_start_path_impl(port, ptr, rust_vec_len, data_len)
         }
-        181 => wire__crate__api__core__DutivaCore_steady_impl(port, ptr, rust_vec_len, data_len),
-        182 => wire__crate__api__core__DutivaCore_stop_sharing_everything_impl(
+        190 => wire__crate__api__core__DutivaCore_steady_impl(port, ptr, rust_vec_len, data_len),
+        191 => wire__crate__api__core__DutivaCore_stop_sharing_everything_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        183 => {
+        192 => {
             wire__crate__api__core__DutivaCore_storage_mode_impl(port, ptr, rust_vec_len, data_len)
         }
-        184 => wire__crate__api__core__DutivaCore_stress_impl(port, ptr, rust_vec_len, data_len),
-        185 => {
+        193 => wire__crate__api__core__DutivaCore_stress_impl(port, ptr, rust_vec_len, data_len),
+        194 => {
             wire__crate__api__core__DutivaCore_sunday_letter_impl(port, ptr, rust_vec_len, data_len)
         }
-        186 => wire__crate__api__core__DutivaCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        187 => {
+        195 => wire__crate__api__core__DutivaCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        196 => {
             wire__crate__api__core__DutivaCore_synthesize_impl(port, ptr, rust_vec_len, data_len)
         }
-        188 => wire__crate__api__core__DutivaCore_tally_impl(port, ptr, rust_vec_len, data_len),
-        189 => wire__crate__api__core__DutivaCore_tally_available_impl(
+        197 => wire__crate__api__core__DutivaCore_tally_impl(port, ptr, rust_vec_len, data_len),
+        198 => wire__crate__api__core__DutivaCore_tally_available_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        190 => {
+        199 => {
             wire__crate__api__core__DutivaCore_tally_brain_impl(port, ptr, rust_vec_len, data_len)
         }
-        191 => wire__crate__api__core__DutivaCore_tally_local_answer_impl(
+        200 => wire__crate__api__core__DutivaCore_tally_interview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        192 => wire__crate__api__core__DutivaCore_tally_local_proposals_impl(
+        201 => wire__crate__api__core__DutivaCore_tally_local_answer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        193 => wire__crate__api__core__DutivaCore_tally_local_turn_impl(
+        202 => wire__crate__api__core__DutivaCore_tally_local_proposals_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        194 => wire__crate__api__core__DutivaCore_tally_messages_impl(
+        203 => wire__crate__api__core__DutivaCore_tally_local_turn_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        195 => wire__crate__api__core__DutivaCore_tally_own_model_impl(
+        204 => wire__crate__api__core__DutivaCore_tally_messages_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        196 => wire__crate__api__core__DutivaCore_tally_own_probe_impl(
+        205 => wire__crate__api__core__DutivaCore_tally_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        197 => {
+        206 => wire__crate__api__core__DutivaCore_tally_own_probe_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        207 => {
             wire__crate__api__core__DutivaCore_tally_react_impl(port, ptr, rust_vec_len, data_len)
         }
-        198 => {
+        208 => {
             wire__crate__api__core__DutivaCore_tally_send_impl(port, ptr, rust_vec_len, data_len)
         }
-        199 => {
+        209 => {
             wire__crate__api__core__DutivaCore_tally_undo_impl(port, ptr, rust_vec_len, data_len)
         }
-        200 => wire__crate__api__core__DutivaCore_thread_impl(port, ptr, rust_vec_len, data_len),
-        201 => wire__crate__api__core__DutivaCore_threads_impl(port, ptr, rust_vec_len, data_len),
-        202 => wire__crate__api__core__DutivaCore_trades_impl(port, ptr, rust_vec_len, data_len),
-        203 => {
+        210 => wire__crate__api__core__DutivaCore_thread_impl(port, ptr, rust_vec_len, data_len),
+        211 => wire__crate__api__core__DutivaCore_threads_impl(port, ptr, rust_vec_len, data_len),
+        212 => wire__crate__api__core__DutivaCore_trades_impl(port, ptr, rust_vec_len, data_len),
+        213 => {
             wire__crate__api__core__DutivaCore_transcribe_impl(port, ptr, rust_vec_len, data_len)
         }
-        204 => wire__crate__api__core__DutivaCore_unblock_impl(port, ptr, rust_vec_len, data_len),
-        205 => wire__crate__api__core__DutivaCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
-        206 => {
+        214 => wire__crate__api__core__DutivaCore_unblock_impl(port, ptr, rust_vec_len, data_len),
+        215 => wire__crate__api__core__DutivaCore_unmute_news_source_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        216 => wire__crate__api__core__DutivaCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
+        217 => {
             wire__crate__api__core__DutivaCore_upload_photo_impl(port, ptr, rust_vec_len, data_len)
         }
-        207 => {
+        218 => {
             wire__crate__api__core__DutivaCore_value_trend_impl(port, ptr, rust_vec_len, data_len)
         }
-        208 => {
+        219 => {
             wire__crate__api__core__DutivaCore_vault_changes_impl(port, ptr, rust_vec_len, data_len)
         }
-        209 => wire__crate__api__core__DutivaCore_vault_snapshot_impl(
+        220 => wire__crate__api__core__DutivaCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        210 => {
+        221 => {
             wire__crate__api__core__DutivaCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        211 => {
+        222 => {
             wire__crate__api__core__DutivaCore_voice_caps_impl(port, ptr, rust_vec_len, data_len)
         }
-        212 => wire__crate__api__core__DutivaCore_voice_server_voice_impl(
+        223 => wire__crate__api__core__DutivaCore_voice_server_voice_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        213 => wire__crate__api__core__DutivaCore_watch_impl(port, ptr, rust_vec_len, data_len),
-        214 => wire__crate__api__core__DutivaCore_wellness_preview_impl(
+        224 => wire__crate__api__core__DutivaCore_watch_impl(port, ptr, rust_vec_len, data_len),
+        225 => wire__crate__api__core__DutivaCore_wellness_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        215 => wire__crate__api__core__DutivaCore_withdraw_charter_impl(
+        226 => wire__crate__api__core__DutivaCore_withdraw_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        216 => wire__crate__api__core__DutivaCore_your_days_impl(port, ptr, rust_vec_len, data_len),
-        230 => wire__crate__api__core__LocalVoice_cancel_impl(port, ptr, rust_vec_len, data_len),
-        232 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
-        233 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
-        234 => wire__crate__api__core__LocalVoice_tune_impl(port, ptr, rust_vec_len, data_len),
-        235 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
-        239 => {
+        227 => wire__crate__api__core__DutivaCore_your_days_impl(port, ptr, rust_vec_len, data_len),
+        241 => wire__crate__api__core__LocalVoice_cancel_impl(port, ptr, rust_vec_len, data_len),
+        243 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
+        244 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
+        245 => wire__crate__api__core__LocalVoice_tune_impl(port, ptr, rust_vec_len, data_len),
+        246 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
+        250 => {
             wire__crate__api__core__SpeechStream_next_part_impl(port, ptr, rust_vec_len, data_len)
         }
-        240 => {
+        251 => {
             wire__crate__api__core__SpeechStream_push_bytes_impl(port, ptr, rust_vec_len, data_len)
         }
-        241 => {
+        252 => {
             wire__crate__api__core__SpeechStream_push_line_impl(port, ptr, rust_vec_len, data_len)
         }
-        242 => {
+        253 => {
             wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
         }
-        272 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        283 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -19316,67 +20466,67 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        114 => wire__crate__api__core__DutivaCore_reason_words_impl(ptr, rust_vec_len, data_len),
-        217 => wire__crate__api__core__LipsyncLine_add_part_impl(ptr, rust_vec_len, data_len),
-        218 => wire__crate__api__core__LipsyncLine_device_impl(ptr, rust_vec_len, data_len),
-        219 => wire__crate__api__core__LipsyncLine_exact_impl(ptr, rust_vec_len, data_len),
-        220 => wire__crate__api__core__LipsyncLine_frame_impl(ptr, rust_vec_len, data_len),
-        221 => wire__crate__api__core__LipsyncLine_frame_heard_impl(ptr, rust_vec_len, data_len),
-        222 => wire__crate__api__core__LipsyncLine_learned_pace_impl(ptr, rust_vec_len, data_len),
-        223 => wire__crate__api__core__LipsyncLine_on_voice_end_impl(ptr, rust_vec_len, data_len),
-        224 => wire__crate__api__core__LipsyncLine_on_voice_start_impl(ptr, rust_vec_len, data_len),
-        225 => wire__crate__api__core__LipsyncLine_on_word_impl(ptr, rust_vec_len, data_len),
-        226 => wire__crate__api__core__LipsyncLine_set_complete_impl(ptr, rust_vec_len, data_len),
-        227 => wire__crate__api__core__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len),
-        228 => wire__crate__api__core__LipsyncLine_spoken_form_impl(ptr, rust_vec_len, data_len),
-        229 => wire__crate__api__core__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
-        231 => wire__crate__api__core__LocalVoice_fits_impl(ptr, rust_vec_len, data_len),
-        236 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
-        237 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
-        238 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
-        243 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
-        244 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
-        245 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
-        246 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
-        247 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
-        248 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
-        249 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
-        250 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
-        251 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
-        252 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
-        253 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
-        254 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
-        255 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
-        256 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
-        257 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
-        258 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
-        259 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
-        260 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
-        261 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        262 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
-        263 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        264 => wire__crate__api__core__crisis_signal_impl(ptr, rust_vec_len, data_len),
-        265 => wire__crate__api__core__crisis_window_impl(ptr, rust_vec_len, data_len),
-        266 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
-        267 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
-        268 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
-        269 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
-        270 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
-        271 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
-        273 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        274 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        275 => wire__crate__api__core__local_model_address_impl(ptr, rust_vec_len, data_len),
-        276 => wire__crate__api__core__local_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        277 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        278 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        279 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        280 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        281 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        282 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        283 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        284 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        285 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        286 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        119 => wire__crate__api__core__DutivaCore_reason_words_impl(ptr, rust_vec_len, data_len),
+        228 => wire__crate__api__core__LipsyncLine_add_part_impl(ptr, rust_vec_len, data_len),
+        229 => wire__crate__api__core__LipsyncLine_device_impl(ptr, rust_vec_len, data_len),
+        230 => wire__crate__api__core__LipsyncLine_exact_impl(ptr, rust_vec_len, data_len),
+        231 => wire__crate__api__core__LipsyncLine_frame_impl(ptr, rust_vec_len, data_len),
+        232 => wire__crate__api__core__LipsyncLine_frame_heard_impl(ptr, rust_vec_len, data_len),
+        233 => wire__crate__api__core__LipsyncLine_learned_pace_impl(ptr, rust_vec_len, data_len),
+        234 => wire__crate__api__core__LipsyncLine_on_voice_end_impl(ptr, rust_vec_len, data_len),
+        235 => wire__crate__api__core__LipsyncLine_on_voice_start_impl(ptr, rust_vec_len, data_len),
+        236 => wire__crate__api__core__LipsyncLine_on_word_impl(ptr, rust_vec_len, data_len),
+        237 => wire__crate__api__core__LipsyncLine_set_complete_impl(ptr, rust_vec_len, data_len),
+        238 => wire__crate__api__core__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len),
+        239 => wire__crate__api__core__LipsyncLine_spoken_form_impl(ptr, rust_vec_len, data_len),
+        240 => wire__crate__api__core__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
+        242 => wire__crate__api__core__LocalVoice_fits_impl(ptr, rust_vec_len, data_len),
+        247 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
+        248 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
+        249 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
+        254 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
+        255 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
+        256 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
+        257 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
+        258 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
+        259 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
+        260 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
+        261 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
+        262 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
+        263 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
+        264 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
+        265 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
+        266 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
+        267 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
+        268 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
+        269 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
+        270 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
+        271 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
+        272 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
+        273 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
+        274 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        275 => wire__crate__api__core__crisis_signal_impl(ptr, rust_vec_len, data_len),
+        276 => wire__crate__api__core__crisis_window_impl(ptr, rust_vec_len, data_len),
+        277 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
+        278 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
+        279 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
+        280 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
+        281 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
+        282 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
+        284 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        285 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        286 => wire__crate__api__core__local_model_address_impl(ptr, rust_vec_len, data_len),
+        287 => wire__crate__api__core__local_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        288 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        289 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        290 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        291 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        292 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        293 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        294 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        295 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        296 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        297 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -19609,6 +20759,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CallView> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CapacityFactor {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.points.into_into_dart().into_dart(),
+            self.max.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CapacityFactor
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CapacityFactor>
+    for crate::api::core::CapacityFactor
+{
+    fn into_into_dart(self) -> crate::api::core::CapacityFactor {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::CashMove {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -19666,6 +20838,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Charter {
             self.needs_reason.into_into_dart().into_dart(),
             self.decisions.into_into_dart().into_dart(),
             self.due.into_into_dart().into_dart(),
+            self.goals.into_into_dart().into_dart(),
             self.read_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -19674,6 +20847,29 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Charter {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Charter {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Charter> for crate::api::core::Charter {
     fn into_into_dart(self) -> crate::api::core::Charter {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CharterArticle {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.errors.into_into_dart().into_dart(),
+            self.warns.into_into_dart().into_dart(),
+            self.compiled.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CharterArticle
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterArticle>
+    for crate::api::core::CharterArticle
+{
+    fn into_into_dart(self) -> crate::api::core::CharterArticle {
         self
     }
 }
@@ -19703,6 +20899,120 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterDecision>
     for crate::api::core::CharterDecision
 {
     fn into_into_dart(self) -> crate::api::core::CharterDecision {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CharterDraft {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.body.into_into_dart().into_dart(),
+            self.unsent.into_into_dart().into_dart(),
+            self.currency.into_into_dart().into_dart(),
+            self.findings.into_into_dart().into_dart(),
+            self.ready.into_into_dart().into_dart(),
+            self.articles.into_into_dart().into_dart(),
+            self.math.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CharterDraft
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterDraft>
+    for crate::api::core::CharterDraft
+{
+    fn into_into_dart(self) -> crate::api::core::CharterDraft {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CharterFinding {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.severity.into_into_dart().into_dart(),
+            self.article.into_into_dart().into_dart(),
+            self.subject.into_into_dart().into_dart(),
+            self.count.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CharterFinding
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterFinding>
+    for crate::api::core::CharterFinding
+{
+    fn into_into_dart(self) -> crate::api::core::CharterFinding {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CharterGoalRead {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.funded_pct.into_into_dart().into_dart(),
+            self.required_pct.into_into_dart().into_dart(),
+            self.base_pct.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CharterGoalRead
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterGoalRead>
+    for crate::api::core::CharterGoalRead
+{
+    fn into_into_dart(self) -> crate::api::core::CharterGoalRead {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CharterMath {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.runway_months.into_into_dart().into_dart(),
+            self.savings_rate_pct.into_into_dart().into_dart(),
+            self.goals.into_into_dart().into_dart(),
+            self.rehearsal_value.into_into_dart().into_dart(),
+            self.rehearsal_has_value.into_into_dart().into_dart(),
+            self.rehearsal.into_into_dart().into_dart(),
+            self.speculation_value.into_into_dart().into_dart(),
+            self.speculation_loss.into_into_dart().into_dart(),
+            self.risk.into_into_dart().into_dart(),
+            self.equity_pct.into_into_dart().into_dart(),
+            self.sleeve_sum_pct.into_into_dart().into_dart(),
+            self.sleeve_sum_off.into_into_dart().into_dart(),
+            self.planned_monthly.into_into_dart().into_dart(),
+            self.goals_monthly.into_into_dart().into_dart(),
+            self.fee_value.into_into_dart().into_dart(),
+            self.fee_pct.into_into_dart().into_dart(),
+            self.fee_dollars.into_into_dart().into_dart(),
+            self.fee_drag.into_into_dart().into_dart(),
+            self.fee_over.into_into_dart().into_dart(),
+            self.own_rules.into_into_dart().into_dart(),
+            self.pack.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CharterMath {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CharterMath>
+    for crate::api::core::CharterMath
+{
+    fn into_into_dart(self) -> crate::api::core::CharterMath {
         self
     }
 }
@@ -20015,6 +21325,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CommunityThread>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CompiledLine {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.key.into_into_dart().into_dart(),
+            self.args.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::CompiledLine
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CompiledLine>
+    for crate::api::core::CompiledLine
+{
+    fn into_into_dart(self) -> crate::api::core::CompiledLine {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::CrisisSignal {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -20277,6 +21609,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GlanceDay>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::GoalMath {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.required.into_into_dart().into_dart(),
+            self.required_pct.into_into_dart().into_dart(),
+            self.funded_pct.into_into_dart().into_dart(),
+            self.base_pct.into_into_dart().into_dart(),
+            self.add_monthly.into_into_dart().into_dart(),
+            self.delay_months.into_into_dart().into_dart(),
+            self.reduce_target.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::GoalMath {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::GoalMath> for crate::api::core::GoalMath {
+    fn into_into_dart(self) -> crate::api::core::GoalMath {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::GrowthPath {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -20401,6 +21755,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HabitKeep>
     for crate::api::core::HabitKeep
 {
     fn into_into_dart(self) -> crate::api::core::HabitKeep {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::Headline {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.url.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
+            self.published_at.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.symbol.into_into_dart().into_dart(),
+            self.via_theme.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Headline {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Headline> for crate::api::core::Headline {
+    fn into_into_dart(self) -> crate::api::core::Headline {
         self
     }
 }
@@ -21188,6 +22564,50 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NewTrade> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::News {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.scope.into_into_dart().into_dart(),
+            self.hidden.into_into_dart().into_dart(),
+            self.empty.into_into_dart().into_dart(),
+            self.days.into_into_dart().into_dart(),
+            self.more.into_into_dart().into_dart(),
+            self.can_show_fewer.into_into_dart().into_dart(),
+            self.price.into_into_dart().into_dart(),
+            self.no_business.into_into_dart().into_dart(),
+            self.paywalled_hidden.into_into_dart().into_dart(),
+            self.paywalled_sources.into_into_dart().into_dart(),
+            self.show_paywalled.into_into_dart().into_dart(),
+            self.muted.into_into_dart().into_dart(),
+            self.read_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::News {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::News> for crate::api::core::News {
+    fn into_into_dart(self) -> crate::api::core::News {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::NewsDay {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.when.into_into_dart().into_dart(),
+            self.day.into_into_dart().into_dart(),
+            self.rows.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::NewsDay {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::NewsDay> for crate::api::core::NewsDay {
+    fn into_into_dart(self) -> crate::api::core::NewsDay {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::NoteLine {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -21352,6 +22772,22 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OvernightItem>
     for crate::api::core::OvernightItem
 {
     fn into_into_dart(self) -> crate::api::core::OvernightItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::OwnRule {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.missing.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::OwnRule {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::OwnRule> for crate::api::core::OwnRule {
+    fn into_into_dart(self) -> crate::api::core::OwnRule {
         self
     }
 }
@@ -21648,6 +23084,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RecurringInput>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::RehearsalDrop {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.level.into_into_dart().into_dart(),
+            self.loss.into_into_dart().into_dart(),
+            self.after.into_into_dart().into_dart(),
+            self.months.into_into_dart().into_dart(),
+            self.answer.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::RehearsalDrop
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RehearsalDrop>
+    for crate::api::core::RehearsalDrop
+{
+    fn into_into_dart(self) -> crate::api::core::RehearsalDrop {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::ReminderPrefs {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -21668,6 +23128,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReminderPrefs>
     for crate::api::core::ReminderPrefs
 {
     fn into_into_dart(self) -> crate::api::core::ReminderPrefs {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::ReviewAnswer {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.result.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::ReviewAnswer
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReviewAnswer>
+    for crate::api::core::ReviewAnswer
+{
+    fn into_into_dart(self) -> crate::api::core::ReviewAnswer {
         self
     }
 }
@@ -21792,6 +23273,54 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReviewTopic>
     for crate::api::core::ReviewTopic
 {
     fn into_into_dart(self) -> crate::api::core::ReviewTopic {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::RiskRead {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.tolerance_pct.into_into_dart().into_dart(),
+            self.capacity_pct.into_into_dart().into_dart(),
+            self.capacity_score.into_into_dart().into_dart(),
+            self.factors.into_into_dart().into_dart(),
+            self.binding_pct.into_into_dart().into_dart(),
+            self.profile.into_into_dart().into_dart(),
+            self.need_pct.into_into_dart().into_dart(),
+            self.profile_return_pct.into_into_dart().into_dart(),
+            self.mismatches.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::RiskRead {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RiskRead> for crate::api::core::RiskRead {
+    fn into_into_dart(self) -> crate::api::core::RiskRead {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::RulesPack {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.version.into_into_dart().into_dart(),
+            self.retrieved.into_into_dart().into_dart(),
+            self.tfsa_limit.into_into_dart().into_dart(),
+            self.rrsp_pct.into_into_dart().into_dart(),
+            self.rrsp_limit.into_into_dart().into_dart(),
+            self.rrsp_deadline.into_into_dart().into_dart(),
+            self.fhsa_annual.into_into_dart().into_dart(),
+            self.fhsa_lifetime.into_into_dart().into_dart(),
+            self.foreign_threshold.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::RulesPack {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::RulesPack>
+    for crate::api::core::RulesPack
+{
+    fn into_into_dart(self) -> crate::api::core::RulesPack {
         self
     }
 }
@@ -22644,6 +24173,15 @@ impl SseEncode for crate::api::core::CallView {
     }
 }
 
+impl SseEncode for crate::api::core::CapacityFactor {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <u32>::sse_encode(self.points, serializer);
+        <u32>::sse_encode(self.max, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::CashMove {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -22691,7 +24229,18 @@ impl SseEncode for crate::api::core::Charter {
         <bool>::sse_encode(self.needs_reason, serializer);
         <Vec<crate::api::core::CharterDecision>>::sse_encode(self.decisions, serializer);
         <u32>::sse_encode(self.due, serializer);
+        <Vec<crate::api::core::CharterGoalRead>>::sse_encode(self.goals, serializer);
         <Option<String>>::sse_encode(self.read_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CharterArticle {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <u32>::sse_encode(self.errors, serializer);
+        <u32>::sse_encode(self.warns, serializer);
+        <Vec<crate::api::core::CompiledLine>>::sse_encode(self.compiled, serializer);
     }
 }
 
@@ -22708,6 +24257,71 @@ impl SseEncode for crate::api::core::CharterDecision {
         <Option<String>>::sse_encode(self.outcome, serializer);
         <Option<String>>::sse_encode(self.note, serializer);
         <String>::sse_encode(self.created_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CharterDraft {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.body, serializer);
+        <bool>::sse_encode(self.unsent, serializer);
+        <String>::sse_encode(self.currency, serializer);
+        <Vec<crate::api::core::CharterFinding>>::sse_encode(self.findings, serializer);
+        <bool>::sse_encode(self.ready, serializer);
+        <Vec<crate::api::core::CharterArticle>>::sse_encode(self.articles, serializer);
+        <crate::api::core::CharterMath>::sse_encode(self.math, serializer);
+        <Vec<String>>::sse_encode(self.changed, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CharterFinding {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.severity, serializer);
+        <String>::sse_encode(self.article, serializer);
+        <Option<String>>::sse_encode(self.subject, serializer);
+        <Option<u32>>::sse_encode(self.count, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CharterGoalRead {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.status, serializer);
+        <Option<String>>::sse_encode(self.funded_pct, serializer);
+        <Option<String>>::sse_encode(self.required_pct, serializer);
+        <Option<String>>::sse_encode(self.base_pct, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::CharterMath {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.runway_months, serializer);
+        <Option<String>>::sse_encode(self.savings_rate_pct, serializer);
+        <Vec<crate::api::core::GoalMath>>::sse_encode(self.goals, serializer);
+        <String>::sse_encode(self.rehearsal_value, serializer);
+        <bool>::sse_encode(self.rehearsal_has_value, serializer);
+        <Vec<crate::api::core::RehearsalDrop>>::sse_encode(self.rehearsal, serializer);
+        <Option<String>>::sse_encode(self.speculation_value, serializer);
+        <Option<String>>::sse_encode(self.speculation_loss, serializer);
+        <crate::api::core::RiskRead>::sse_encode(self.risk, serializer);
+        <String>::sse_encode(self.equity_pct, serializer);
+        <String>::sse_encode(self.sleeve_sum_pct, serializer);
+        <bool>::sse_encode(self.sleeve_sum_off, serializer);
+        <Option<String>>::sse_encode(self.planned_monthly, serializer);
+        <String>::sse_encode(self.goals_monthly, serializer);
+        <Option<String>>::sse_encode(self.fee_value, serializer);
+        <Option<String>>::sse_encode(self.fee_pct, serializer);
+        <Option<String>>::sse_encode(self.fee_dollars, serializer);
+        <Option<String>>::sse_encode(self.fee_drag, serializer);
+        <bool>::sse_encode(self.fee_over, serializer);
+        <Vec<crate::api::core::OwnRule>>::sse_encode(self.own_rules, serializer);
+        <crate::api::core::RulesPack>::sse_encode(self.pack, serializer);
     }
 }
 
@@ -22876,6 +24490,15 @@ impl SseEncode for crate::api::core::CommunityThread {
     }
 }
 
+impl SseEncode for crate::api::core::CompiledLine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.key, serializer);
+        <Vec<String>>::sse_encode(self.args, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::CrisisSignal {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23036,6 +24659,20 @@ impl SseEncode for crate::api::core::GlanceDay {
     }
 }
 
+impl SseEncode for crate::api::core::GoalMath {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.required, serializer);
+        <Option<String>>::sse_encode(self.required_pct, serializer);
+        <Option<String>>::sse_encode(self.funded_pct, serializer);
+        <String>::sse_encode(self.base_pct, serializer);
+        <Option<String>>::sse_encode(self.add_monthly, serializer);
+        <Option<u32>>::sse_encode(self.delay_months, serializer);
+        <Option<String>>::sse_encode(self.reduce_target, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::GrowthPath {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23102,6 +24739,20 @@ impl SseEncode for crate::api::core::HabitKeep {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
         <u32>::sse_encode(self.days, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::Headline {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <Option<String>>::sse_encode(self.url, serializer);
+        <Option<String>>::sse_encode(self.source, serializer);
+        <Option<String>>::sse_encode(self.published_at, serializer);
+        <String>::sse_encode(self.kind, serializer);
+        <Option<String>>::sse_encode(self.symbol, serializer);
+        <Option<String>>::sse_encode(self.via_theme, serializer);
     }
 }
 
@@ -23376,6 +25027,16 @@ impl SseEncode for Vec<crate::api::core::CallAction> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::CapacityFactor> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CapacityFactor>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::CashTotal> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23386,12 +25047,42 @@ impl SseEncode for Vec<crate::api::core::CashTotal> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::CharterArticle> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CharterArticle>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::CharterDecision> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::CharterDecision>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::CharterFinding> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CharterFinding>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::CharterGoalRead> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CharterGoalRead>::sse_encode(item, serializer);
         }
     }
 }
@@ -23466,6 +25157,16 @@ impl SseEncode for Vec<crate::api::core::CommunitySpace> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::CompiledLine> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CompiledLine>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::DayCard> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23526,6 +25227,16 @@ impl SseEncode for Vec<crate::api::core::GlanceDay> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::GoalMath> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::GoalMath>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::GrowthPath> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23572,6 +25283,16 @@ impl SseEncode for Vec<crate::api::core::HabitKeep> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::HabitKeep>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::Headline> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::Headline>::sse_encode(item, serializer);
         }
     }
 }
@@ -23736,6 +25457,16 @@ impl SseEncode for Vec<crate::api::core::MiraThreadSummary> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::NewsDay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::NewsDay>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::NoteLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23782,6 +25513,16 @@ impl SseEncode for Vec<crate::api::core::OvernightItem> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::OvernightItem>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::OwnRule> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::OwnRule>::sse_encode(item, serializer);
         }
     }
 }
@@ -23862,6 +25603,26 @@ impl SseEncode for Vec<crate::api::core::Recurring> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Recurring>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::RehearsalDrop> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::RehearsalDrop>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::ReviewAnswer> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::ReviewAnswer>::sse_encode(item, serializer);
         }
     }
 }
@@ -24291,6 +26052,34 @@ impl SseEncode for crate::api::core::NewTrade {
     }
 }
 
+impl SseEncode for crate::api::core::News {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.scope, serializer);
+        <Option<String>>::sse_encode(self.hidden, serializer);
+        <bool>::sse_encode(self.empty, serializer);
+        <Vec<crate::api::core::NewsDay>>::sse_encode(self.days, serializer);
+        <u32>::sse_encode(self.more, serializer);
+        <bool>::sse_encode(self.can_show_fewer, serializer);
+        <Vec<crate::api::core::Headline>>::sse_encode(self.price, serializer);
+        <bool>::sse_encode(self.no_business, serializer);
+        <u32>::sse_encode(self.paywalled_hidden, serializer);
+        <Vec<String>>::sse_encode(self.paywalled_sources, serializer);
+        <bool>::sse_encode(self.show_paywalled, serializer);
+        <Vec<String>>::sse_encode(self.muted, serializer);
+        <Option<String>>::sse_encode(self.read_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::NewsDay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.when, serializer);
+        <Option<String>>::sse_encode(self.day, serializer);
+        <Vec<crate::api::core::Headline>>::sse_encode(self.rows, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::NoteLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24380,6 +26169,16 @@ impl SseEncode for Option<crate::api::core::BiText> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::BiText>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::core::CharterDraft> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::core::CharterDraft>::sse_encode(value, serializer);
         }
     }
 }
@@ -24572,6 +26371,14 @@ impl SseEncode for crate::api::core::OvernightItem {
     }
 }
 
+impl SseEncode for crate::api::core::OwnRule {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <Option<String>>::sse_encode(self.missing, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::OwnSpeechPart {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24728,6 +26535,17 @@ impl SseEncode for crate::api::core::RecurringInput {
     }
 }
 
+impl SseEncode for crate::api::core::RehearsalDrop {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.level, serializer);
+        <String>::sse_encode(self.loss, serializer);
+        <String>::sse_encode(self.after, serializer);
+        <Option<String>>::sse_encode(self.months, serializer);
+        <Option<String>>::sse_encode(self.answer, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::ReminderPrefs {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24736,6 +26554,14 @@ impl SseEncode for crate::api::core::ReminderPrefs {
         <String>::sse_encode(self.time_local, serializer);
         <u8>::sse_encode(self.days, serializer);
         <Option<String>>::sse_encode(self.quiet_until, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::ReviewAnswer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.result, serializer);
     }
 }
 
@@ -24801,6 +26627,36 @@ impl SseEncode for crate::api::core::ReviewTopic {
         <Vec<String>>::sse_encode(self.flags, serializer);
         <Option<String>>::sse_encode(self.review_note, serializer);
         <Vec<crate::api::core::ReviewSource>>::sse_encode(self.sources, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::RiskRead {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.tolerance_pct, serializer);
+        <String>::sse_encode(self.capacity_pct, serializer);
+        <u32>::sse_encode(self.capacity_score, serializer);
+        <Vec<crate::api::core::CapacityFactor>>::sse_encode(self.factors, serializer);
+        <Option<String>>::sse_encode(self.binding_pct, serializer);
+        <Option<String>>::sse_encode(self.profile, serializer);
+        <Option<String>>::sse_encode(self.need_pct, serializer);
+        <Option<String>>::sse_encode(self.profile_return_pct, serializer);
+        <Vec<String>>::sse_encode(self.mismatches, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::RulesPack {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.version, serializer);
+        <String>::sse_encode(self.retrieved, serializer);
+        <String>::sse_encode(self.tfsa_limit, serializer);
+        <String>::sse_encode(self.rrsp_pct, serializer);
+        <String>::sse_encode(self.rrsp_limit, serializer);
+        <String>::sse_encode(self.rrsp_deadline, serializer);
+        <String>::sse_encode(self.fhsa_annual, serializer);
+        <String>::sse_encode(self.fhsa_lifetime, serializer);
+        <String>::sse_encode(self.foreign_threshold, serializer);
     }
 }
 

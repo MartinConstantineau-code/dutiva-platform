@@ -192,17 +192,30 @@ class TallyScreen extends StatelessWidget {
 }
 
 /// A conversation, or a new one when [threadId] is null.
-Future<void> openChat(BuildContext context, Book book, String? threadId) => Navigator.of(context)
-    .push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatScreen(book: book, threadId: threadId),
-      ),
-    );
+Future<void> openChat(
+  BuildContext context,
+  Book book,
+  String? threadId, {
+  String? interview,
+  String? opening,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) =>
+        ChatScreen(book: book, threadId: threadId, interview: interview, opening: opening),
+  ),
+);
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.book, this.threadId});
+  const ChatScreen({super.key, required this.book, this.threadId, this.interview, this.opening});
   final Book book;
   final String? threadId;
+
+  /// A new conversation that interviews on this Charter article (`a1` to
+  /// `a10`); its clauses wait in the review inbox.
+  final String? interview;
+
+  /// Words already in the composer, to send or change.
+  final String? opening;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -213,7 +226,7 @@ class ChatScreen extends StatefulWidget {
 typedef _Crisis = ({String text, bool others});
 
 class _ChatScreenState extends State<ChatScreen> {
-  final _text = TextEditingController();
+  late final _text = TextEditingController(text: widget.opening);
   final _scroll = ScrollController();
   late String? _thread = widget.threadId;
   List<TallyMessage> _messages = const [];
@@ -296,7 +309,10 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     try {
-      final sent = await book.tallySend(_thread, text, french: context.isFrench);
+      final interview = widget.interview;
+      final sent = interview != null && _thread == null
+          ? await book.tallyInterview(null, text, interview, french: context.isFrench)
+          : await book.tallySend(_thread, text, french: context.isFrench);
       _text.clear();
       if (sent.kind == 'crisis' && sent.threadId == null) {
         Feel.warning();

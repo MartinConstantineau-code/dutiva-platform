@@ -100,6 +100,7 @@ class _HomeShellState extends State<HomeShell> {
                 book: book,
                 openTally: () => _select(_tallyTab),
                 openCheckups: () => _select(2),
+                openPlan: () => _select(4),
               ),
             ),
             _stack(1, LedgerScreen(book: book)),

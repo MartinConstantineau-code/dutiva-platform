@@ -1,7 +1,8 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1 to 6 built (2026-11-21).
+phases 1 to 6 built (2026-11-21); phase 7, headlines, built
+(2026-11-22); phase 8, writing the Charter, built (2026-11-22).
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -128,6 +129,121 @@ Today on the watch. The web build is served beside the Invest repo's
 web app at `/app/` rather than in its place: writing a check-up or the
 Charter, attachments and managing conversations are still the web
 app's, so it is not yet parity.
+
+**7. Headlines (built, 2026-11-22).** The one part of Today the
+shape promises that no phase built. What the web does now (Invest repo,
+`src/components/NewsList.tsx`, `src/data/newsDedupe.ts`,
+`listNews` in `src/data/provider.ts`): it reads `invest_market_news`
+(shared; `symbol = ''` is the general market) for the symbols held and
+watched plus the general rows, newest first, 100 at most, and drops
+the holder's muted sources (`invest_news_source_mutes`, matched after
+normalizing, so "Reuters" catches "Reuters Canada") and junk page titles.
+It then dedupes by canonical URL, clusters same-day stories, recovers a
+symbol tag from the company's name, and sorts each day so stories about
+what you own come first, template price churn sinks, then by kind (event,
+analysis, filing, price move). Headlines are third-party and shown word
+for word. Hard-paywall sources hide behind a per-device preference.
+
+- **Core `news.rs`** (feature `news`, migration 21; watch builds leave
+  it out). Each Invest sync reads the two tables into the store, so the
+  list reads offline. All of `newsDedupe.ts` moves into the core: the
+  junk filter, URL canonicalizing, mojibake repair, the kind fallback,
+  churn and price-story tests, clustering, symbol recovery, source
+  normalizing, the paywall list, and the day sort. Nothing of it lives
+  in Dart (rule 1). The core also owns the link rule: only `http` and
+  `https` URLs open (the web's `safeHref`). The paywall preference is a
+  device setting in the store, next to `steady.rs`'s, and never syncs.
+- **Mutes** go straight to the table (insert and delete under RLS, as
+  the web does). Check-ups' writes set the precedent: there is no
+  operation id, so nothing is queued offline. Muting shows "Hid {source}
+  headlines" with Undo. A failed mute read never unmutes anything: the
+  list then shows the read's failure instead of unfiltered rows, as the
+  web does.
+- **Today: "Headlines about what you own"**, below what changed
+  overnight. At most five rows, never a feed and never an endless
+  scroll. With no story about what you own, the card shows general
+  market headlines under the web's "market news" title. Each row has
+  the title (two lines, opening in the browser), its kind as a plain
+  grey label (never a status colour), the ticker chip, source, age and
+  "via {theme}", and a row menu with "Hide {source} headlines". Under
+  the card: the third-party note, the paywalled count with its toggle,
+  and "Muted: …" linking to Your plan.
+- **Steadying (ADR-0013).** The card is not drawn on a day the holder
+  answered *anxious*, or while the Charter is in `stress` (drop mode).
+  The core answers whether headlines show today, from the day's
+  check-in and the Charter's state, so the screen holds no rule. "Show amounts anyway" brings back amounts only, not headlines:
+  this is a proposal, and the founder's to confirm. Hard-paywalled
+  sources stay hidden by the same rule on Today and on a holding.
+- **Check-ups: a holding's headlines**, opened from its card (**News**,
+  a sheet on phones and a dialog when wide, as the web's drawer tab).
+  Five shown, the rest
+  behind "{n} more headlines — show", 12 at most, its own ticker chip
+  left off, and price stories last under "Price moves", folded (a
+  check-up watches the business, not the price).
+- **Your plan: muted sources**, each with Unmute, beside the other
+  preferences, plus the "show paywalled sources" switch
+  (`Switch.adaptive`).
+- **Words.** The ported `InvestCommon.news*` strings. New, and marked
+  `[FR self-authored]`: "Manage in Your plan", replacing the web's
+  "Manage on You", which names a tab this app doesn't have. When this
+  lands, `S.todayComing` goes: trades shipped in phase 3, and headlines
+  now ship here.
+- **Tests.** Rust: the dedupe and sort rules ported with the web's
+  `newsDedupe` cases, mutes against the fake server, the offline read,
+  and when headlines are hidden. Widgets, over `FakeCore`: Today's card,
+  the holding's list, the mutes, and the hidden states, at phone and
+  laptop size, in EN and FR, light and dark. Both bindings regenerated.
+  The wiki's Invest app and Core pages updated in the same commit.
+
+Not built: Tally's news digest (`invest-ai` `news-digest`), which
+D26 switches off on the web too. Left on the web for now: the Topics
+news context (15 rows keyed by theme), and the "may bear on"
+note on a holding's rows. No server work is needed: the tables, RLS
+and the hourly rebuild of `invest_market_news` are already there.
+
+**8. Writing the Charter (built, 2026-11-22).** Phase 5 left
+writing the Charter on the web, but every sign-in now lands on `/app`,
+so no holder can reach the web's builder: the live database holds no
+Charter at all, and Your plan can only say "No Charter yet. Write it on
+the web app". This is a self-serve gap (AGENTS.md), and it blocks
+everything the Charter carries: drop mode, the trade gate's plan, the
+decision log. What the web does (Invest repo): a draft is one row in
+`invest_charters` (`status = 'draft'`, one per holder, owner RLS),
+written in place as the holder types (`saveCharterDraft`), from
+`emptyCharterBody` (`src/data/charterRules.ts`); ten articles, A1 to
+A10 (`src/surfaces/charter/articles/`); what's left before signing is
+`lintCharter` (`src/data/charterLint.ts`, about 300 lines, shared with
+the server's `charterContext.ts`); Tally can interview the holder one
+article at a time (`invest-ai` `chat` with `mode: "interview"` and the
+article), and each clause she proposes waits in the review inbox until
+the holder accepts it into the draft. Signing is native already.
+
+- **8a. Start a draft and write it with Tally.** Core: the empty body
+  ported (`emptyCharterBody`), `start_charter_draft` (insert, or the
+  existing draft), `discard_charter_draft`, the lint ported whole so
+  "what's left" is the core's and the same as the server's, and
+  `tally_send` taking an interview article. App: the Charter screen with
+  no Charter offers **Start my Charter**; a draft shows its ten
+  articles, each with what's left and **Talk it through with Tally**,
+  which opens an interview conversation; accepted clauses land in the
+  draft on the next read; **Sign** appears once nothing blocks it. The
+  card's words stop pointing at the web.
+- **8b. The builder.** The ten articles as native forms (sheets on
+  phones, a two-pane view on wide windows with what each answer became),
+  saving the draft as the holder types; money as the core's decimal at
+  the boundary (the body's JSON numbers converted on the one path), about
+  450 strings ported from the web's `articles/messages.ts` and
+  `messages.ts`. With 8b the holder can write it without Tally.
+
+Built as core `charter_draft.rs` (in the `charter` feature, no new
+migration: the draft is the `charters` row it always was) and the app's
+`charter_builder.dart`; both parts landed together. The strings are the
+web's own, French included (`InvestCharterArticles`,
+`InvestCharterChecks`, `InvestCharterBuilder`). Then (2026-11-22, the web
+app being the native one from now on) the last two pieces: quiet hours
+keep the device's zone (`iana-time-zone`), and the guided annual review
+(`charter_review.dart`, `sign_charter_review`) signs with every test
+answered. Nothing of writing the Charter is left on the old web app.
 
 ## Server work this needs (Invest repo)
 

@@ -23,12 +23,14 @@ memories and sync.
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
+| `lib/charter_builder.dart` | Writing the Charter: the ten articles (a list on phones, beside the article on wide windows), each article's fields bound to the core's draft by path, the figures under them, what each part becomes, what is left (`lintLine`), and Tally's interview on an article. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
 | `lib/tally_model_screen.dart` | Where Tally thinks: Dutiva, this device, or the holder's own model and key (ADR-0015). |
 | `lib/device_model.dart` | The engines a device model runs on (`TallyDeviceEngine`); none in this build yet. |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed sign-in link. |
@@ -300,6 +302,18 @@ to hide amounts (`Core::steady`); the app draws it.
   only), and **Delete my check-ins** after a confirm.
 - **The one next step:** Tally's waiting items with **Open Tally**, or
   "Nothing needs you today" and "This list ends here".
+- **Headlines about what you own,** last
+  ([Core, Headlines](Core.md#headlines)): five at most, never a feed,
+  or **Market news** when no story is about what the holder owns. Each
+  row has the title word for word (two lines; a tap opens it in the
+  browser), its kind as a plain grey label (never a status colour), the
+  ticker, the source, how long ago, and a menu with **Hide {source}
+  headlines** (then a note with **Undo**). Under the list: the
+  third-party note, the count of subscription-only stories hidden with
+  a way to show them, and "Muted: …" with **Manage in Your plan**. The
+  card is not drawn on a day the holder answered *anxious* (Show
+  amounts anyway doesn't bring it back), in drop mode, or before the
+  first read; the core says which.
 
 ### Check-ups
 
@@ -324,6 +338,11 @@ question comes back ([Core](Core.md#check-ups)).
   windows: the question (200 characters at most) and what a "no"
   means. **Remove** asks first; a reached one then asks why, and the
   reason goes to the check-up's history.
+- **News** on each card opens that holding's headlines (a sheet on
+  phones, a dialog when wide): five, then "{n} more headlines — show"
+  up to twelve, its own ticker left off its rows, and stories mostly
+  about the price last under **Price moves**, folded ("Your check-up
+  watches the business"). Muting works as on Today.
 - **Goals** show the server's status and the web's sentence ("Now
   11.8%. Target: at least 10%."); a portfolio-value goal hides its
   amounts on an anxious day. **Topics** say their theme, effect and
@@ -352,15 +371,43 @@ went.
 - **A risk edit's wait:** a change signed while markets are down says
   when it may be confirmed; then **Confirm the change** or **Keep the
   version in force**.
-- **A draft** (written on the web or with Tally) is signed here with
-  the holder's name and, once a Charter is in force, what changed and
-  why in twenty words at least.
+- **Writing it** (phase 8, [Core, Writing the Charter](Core.md#writing-the-charter)):
+  with no Charter, "You don't have a Charter yet" and **Write your
+  Charter**; with one in force, **Change your Charter** (the draft starts
+  from it); with a draft, how many items are left, **Continue your
+  draft** and **Discard the draft** (after the platform's question).
+  The builder (`charter_builder.dart`) lists the ten articles with what
+  is left in each: on a phone each opens its own page, on a wide window
+  it sits beside the list. Each article has the web's fields in the
+  web's words (chips for choices, the platform's date and time pickers,
+  cards for list rows), the figures under them (runway, savings rate,
+  each goal's needed return and levers, the rehearsal in the holder's
+  dollars, the risk read with every capacity factor, the fee drag),
+  **What this part becomes**, what is left in it, and **Ask Tally about
+  this**, which opens an interview conversation on that article (every
+  turn carries it; Tally's clauses wait in the review inbox). Each
+  change goes through the core and is sent 700 ms after the last one,
+  and on leaving; the status line says saving, saved or why not.
+- **A draft** is signed here with the holder's name and, once a Charter
+  is in force, what changed and why in twenty words at least; until
+  nothing blocks it, the screen says to finish the items marked To
+  finish instead of offering to sign.
 - **The decision log:** each out-of-plan trade or rule passed, why and
   what was expected; when its day comes, **As I expected**, **Partly**
   or **Not as I expected**, with a note.
 
-Left on the web for now: writing and editing the Charter (the builder
-and Tally's interview).
+- **The annual review** (`charter_review.dart`): due from thirty days
+  before its day, the Charter screen says so with **Start the annual
+  review**. It runs on a draft started from the Charter in force, in the
+  web's order: did your tests hold (Held, Failed, Unclear for each
+  written test, before anything that could colour the answer), where
+  your goals stand as the server last read them, the drop rehearsed
+  again (the builder's A3), what changes (the parts that differ, and why
+  in twenty words at least), then **Sign it again** with your name. The
+  server sets the next review a year on and logs it.
+
+Quiet hours keep the device's own zone (the core reads it), as the web
+does.
 
 ### Tally
 
@@ -567,6 +614,9 @@ The second tab, top to bottom:
 - **Memories**, with what is waiting.
 - **Appearance:** follow the system, light or dark.
 - **Language:** follow the system, English or French.
+- **Muted news sources** (Your plan, after the preferences): each with
+  its remove button ("Showing again: …"), **Mute a source** by name,
+  and **Show subscription-only sources**, on this device only.
 - **Account,** outside preview: "Signed in as" the email, and **Sign
   out** (in `neg`).
 - **The core's version** and the standing disclaimer.

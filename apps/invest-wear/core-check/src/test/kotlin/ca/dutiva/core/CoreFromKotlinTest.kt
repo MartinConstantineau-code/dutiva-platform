@@ -577,6 +577,37 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the preview's headlines read empty, the paywall choice stays, a mute needs a sign-in`() {
+        DutivaCore.preview().use { core ->
+            val today = core.news("", "2026-11-22T12:00:00-05:00", false)
+            assertEquals(true, today.empty)
+            assertEquals(null, today.hidden)
+            assertEquals(null, today.readAt)
+            assertEquals("holding", core.news("XEQT.TO", "", true).scope)
+            core.setShowPaywalled(true)
+            assertEquals(true, core.news("", "", false).showPaywalled)
+            assertFailsWith<DutivaException.SignedOut> { core.muteNewsSource("CBC") }
+            assertEquals(emptyList(), core.news("", "", false).muted)
+        }
+    }
+
+    @Test
+    fun `the preview has no Charter draft, and starting one needs a sign-in`() {
+        DutivaCore.preview().use { core ->
+            assertEquals(null, core.charterDraft("2026-11-22T12:00:00-05:00"))
+            assertFailsWith<DutivaException.SignedOut> { core.startCharterDraft("") }
+            assertFailsWith<DutivaException.Rejected> {
+                core.editCharterDraft("set", "position.netWorth", "1", "")
+            }
+            core.saveCharterDraft()
+            assertFailsWith<DutivaException.Rejected> {
+                core.signCharterReview("none", "Sam", null, listOf(ReviewAnswer("f1", "held")))
+            }
+            assertEquals(emptyList(), core.charter("").goals)
+        }
+    }
+
+    @Test
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
     }

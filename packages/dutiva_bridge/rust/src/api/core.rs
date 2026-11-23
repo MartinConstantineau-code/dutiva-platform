@@ -1523,6 +1523,354 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     }
 }
 
+/// One headline, as a row shows it (Invest).
+#[derive(Debug, Clone)]
+pub struct Headline {
+    pub id: String,
+    /// Word for word.
+    pub title: String,
+    /// Set only for a link a browser may open (`http`, `https`).
+    pub url: Option<String>,
+    pub source: Option<String>,
+    pub published_at: Option<String>,
+    /// `event`, `news`, `view`, `move` or `filing`.
+    pub kind: String,
+    /// The instrument's chip; none for the general market.
+    pub symbol: Option<String>,
+    pub via_theme: Option<String>,
+}
+
+/// One day of headlines (Invest).
+#[derive(Debug, Clone)]
+pub struct NewsDay {
+    /// `today`, `yesterday`, `earlier` or `undated`.
+    pub when: String,
+    /// `YYYY-MM-DD`, the holder's day; none when undated.
+    pub day: Option<String>,
+    pub rows: Vec<Headline>,
+}
+
+/// Headlines for Today or one holding (Invest).
+#[derive(Debug, Clone)]
+pub struct News {
+    /// `owned`, `market` or `holding`.
+    pub scope: String,
+    /// Today draws none: `anxious` or `drop`.
+    pub hidden: Option<String>,
+    pub empty: bool,
+    pub days: Vec<NewsDay>,
+    pub more: u32,
+    pub can_show_fewer: bool,
+    /// A holding's price stories, folded last.
+    pub price: Vec<Headline>,
+    pub no_business: bool,
+    pub paywalled_hidden: u32,
+    pub paywalled_sources: Vec<String>,
+    pub show_paywalled: bool,
+    pub muted: Vec<String>,
+    pub read_at: Option<String>,
+}
+
+fn headline(h: dutiva_core::HeadlineView) -> Headline {
+    Headline {
+        id: h.id,
+        title: h.title,
+        url: h.url,
+        source: h.source,
+        published_at: h.published_at,
+        kind: h.kind,
+        symbol: h.symbol,
+        via_theme: h.via_theme,
+    }
+}
+
+/// One thing left before signing, or worth improving (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterFinding {
+    pub id: String,
+    pub severity: String,
+    pub article: String,
+    pub subject: Option<String>,
+    pub count: Option<u32>,
+}
+
+/// What one answer became: a number, a rule or a reason (Invest).
+#[derive(Debug, Clone)]
+pub struct CompiledLine {
+    pub kind: String,
+    pub key: String,
+    pub args: Vec<String>,
+}
+
+/// One of the draft's ten articles (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterArticle {
+    pub id: String,
+    pub errors: u32,
+    pub warns: u32,
+    pub compiled: Vec<CompiledLine>,
+}
+
+/// One capacity factor's points (Invest).
+#[derive(Debug, Clone)]
+pub struct CapacityFactor {
+    pub id: String,
+    pub points: u32,
+    pub max: u32,
+}
+
+/// The risk read: tolerance, capacity, the binding level (Invest).
+#[derive(Debug, Clone)]
+pub struct RiskRead {
+    pub tolerance_pct: Option<String>,
+    pub capacity_pct: String,
+    pub capacity_score: u32,
+    pub factors: Vec<CapacityFactor>,
+    pub binding_pct: Option<String>,
+    pub profile: Option<String>,
+    pub need_pct: Option<String>,
+    pub profile_return_pct: Option<String>,
+    pub mismatches: Vec<String>,
+}
+
+/// One rehearsal drop in the holder's dollars (Invest).
+#[derive(Debug, Clone)]
+pub struct RehearsalDrop {
+    pub level: u32,
+    pub loss: String,
+    pub after: String,
+    pub months: Option<String>,
+    pub answer: Option<String>,
+}
+
+/// A goal's math: the return it needs and the levers (Invest).
+#[derive(Debug, Clone)]
+pub struct GoalMath {
+    pub id: String,
+    pub required: String,
+    pub required_pct: Option<String>,
+    pub funded_pct: Option<String>,
+    pub base_pct: String,
+    pub add_monthly: Option<String>,
+    pub delay_months: Option<u32>,
+    pub reduce_target: Option<String>,
+}
+
+/// An own rule's compile result (Invest).
+#[derive(Debug, Clone)]
+pub struct OwnRule {
+    pub id: String,
+    pub missing: Option<String>,
+}
+
+/// The rules pack's tax figures (Invest).
+#[derive(Debug, Clone)]
+pub struct RulesPack {
+    pub version: String,
+    pub retrieved: String,
+    pub tfsa_limit: String,
+    pub rrsp_pct: String,
+    pub rrsp_limit: String,
+    pub rrsp_deadline: String,
+    pub fhsa_annual: String,
+    pub fhsa_lifetime: String,
+    pub foreign_threshold: String,
+}
+
+/// Every figure the articles show under their fields (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterMath {
+    pub runway_months: Option<String>,
+    pub savings_rate_pct: Option<String>,
+    pub goals: Vec<GoalMath>,
+    pub rehearsal_value: String,
+    pub rehearsal_has_value: bool,
+    pub rehearsal: Vec<RehearsalDrop>,
+    pub speculation_value: Option<String>,
+    pub speculation_loss: Option<String>,
+    pub risk: RiskRead,
+    pub equity_pct: String,
+    pub sleeve_sum_pct: String,
+    pub sleeve_sum_off: bool,
+    pub planned_monthly: Option<String>,
+    pub goals_monthly: String,
+    pub fee_value: Option<String>,
+    pub fee_pct: Option<String>,
+    pub fee_dollars: Option<String>,
+    pub fee_drag: Option<String>,
+    pub fee_over: bool,
+    pub own_rules: Vec<OwnRule>,
+    pub pack: RulesPack,
+}
+
+/// A Charter draft, as the builder shows it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterDraft {
+    pub id: String,
+    pub body: String,
+    pub unsent: bool,
+    pub currency: String,
+    pub findings: Vec<CharterFinding>,
+    pub ready: bool,
+    pub articles: Vec<CharterArticle>,
+    pub math: CharterMath,
+    /// The articles that differ from the Charter in force.
+    pub changed: Vec<String>,
+}
+
+fn draft_charter_finding(v: dutiva_core::CharterFinding) -> CharterFinding {
+    CharterFinding {
+        id: v.id,
+        severity: v.severity,
+        article: v.article,
+        subject: v.subject,
+        count: v.count.and_then(|c| u32::try_from(c).ok()),
+    }
+}
+
+fn draft_compiled_line(v: dutiva_core::CompiledLine) -> CompiledLine {
+    CompiledLine {
+        kind: v.kind,
+        key: v.key,
+        args: v.args,
+    }
+}
+
+fn draft_charter_article(v: dutiva_core::CharterArticleView) -> CharterArticle {
+    CharterArticle {
+        id: v.id,
+        errors: v.errors,
+        warns: v.warns,
+        compiled: v.compiled.into_iter().map(draft_compiled_line).collect(),
+    }
+}
+
+fn draft_capacity_factor(v: dutiva_core::CapacityFactorView) -> CapacityFactor {
+    CapacityFactor {
+        id: v.id,
+        points: v.points,
+        max: v.max,
+    }
+}
+
+fn draft_risk_read(v: dutiva_core::RiskReadView) -> RiskRead {
+    RiskRead {
+        tolerance_pct: v.tolerance_pct,
+        capacity_pct: v.capacity_pct,
+        capacity_score: v.capacity_score,
+        factors: v.factors.into_iter().map(draft_capacity_factor).collect(),
+        binding_pct: v.binding_pct,
+        profile: v.profile,
+        need_pct: v.need_pct,
+        profile_return_pct: v.profile_return_pct,
+        mismatches: v.mismatches,
+    }
+}
+
+fn draft_rehearsal_drop(v: dutiva_core::RehearsalDropView) -> RehearsalDrop {
+    RehearsalDrop {
+        level: v.level,
+        loss: v.loss,
+        after: v.after,
+        months: v.months,
+        answer: v.answer,
+    }
+}
+
+fn draft_goal_math(v: dutiva_core::GoalMathView) -> GoalMath {
+    GoalMath {
+        id: v.id,
+        required: v.required,
+        required_pct: v.required_pct,
+        funded_pct: v.funded_pct,
+        base_pct: v.base_pct,
+        add_monthly: v.add_monthly,
+        delay_months: v.delay_months,
+        reduce_target: v.reduce_target,
+    }
+}
+
+fn draft_own_rule(v: dutiva_core::OwnRuleView) -> OwnRule {
+    OwnRule {
+        id: v.id,
+        missing: v.missing,
+    }
+}
+
+fn draft_rules_pack(v: dutiva_core::RulesPackView) -> RulesPack {
+    RulesPack {
+        version: v.version,
+        retrieved: v.retrieved,
+        tfsa_limit: v.tfsa_limit,
+        rrsp_pct: v.rrsp_pct,
+        rrsp_limit: v.rrsp_limit,
+        rrsp_deadline: v.rrsp_deadline,
+        fhsa_annual: v.fhsa_annual,
+        fhsa_lifetime: v.fhsa_lifetime,
+        foreign_threshold: v.foreign_threshold,
+    }
+}
+
+fn draft_charter_math(v: dutiva_core::CharterMathView) -> CharterMath {
+    CharterMath {
+        runway_months: v.runway_months,
+        savings_rate_pct: v.savings_rate_pct,
+        goals: v.goals.into_iter().map(draft_goal_math).collect(),
+        rehearsal_value: v.rehearsal_value,
+        rehearsal_has_value: v.rehearsal_has_value,
+        rehearsal: v.rehearsal.into_iter().map(draft_rehearsal_drop).collect(),
+        speculation_value: v.speculation_value,
+        speculation_loss: v.speculation_loss,
+        risk: draft_risk_read(v.risk),
+        equity_pct: v.equity_pct,
+        sleeve_sum_pct: v.sleeve_sum_pct,
+        sleeve_sum_off: v.sleeve_sum_off,
+        planned_monthly: v.planned_monthly,
+        goals_monthly: v.goals_monthly,
+        fee_value: v.fee_value,
+        fee_pct: v.fee_pct,
+        fee_dollars: v.fee_dollars,
+        fee_drag: v.fee_drag,
+        fee_over: v.fee_over,
+        own_rules: v.own_rules.into_iter().map(draft_own_rule).collect(),
+        pack: draft_rules_pack(v.pack),
+    }
+}
+
+fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
+    CharterDraft {
+        id: v.id,
+        body: v.body,
+        unsent: v.unsent,
+        currency: v.currency,
+        findings: v.findings.into_iter().map(draft_charter_finding).collect(),
+        ready: v.ready,
+        articles: v.articles.into_iter().map(draft_charter_article).collect(),
+        math: draft_charter_math(v.math),
+        changed: v.changed,
+    }
+}
+
+/// One goal as the server last read it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterGoalRead {
+    pub id: String,
+    pub name: String,
+    /// `on_track`, `drifting`, `broken` or `unscanned`.
+    pub status: String,
+    pub funded_pct: Option<String>,
+    pub required_pct: Option<String>,
+    pub base_pct: Option<String>,
+}
+
+/// A falsification test's answer at the annual review (Invest).
+#[derive(Debug, Clone)]
+pub struct ReviewAnswer {
+    pub id: String,
+    /// `held`, `failed` or `unclear`.
+    pub result: String,
+}
+
 /// A drop line the holder set, and their words for it (Invest).
 #[derive(Debug, Clone)]
 pub struct DropLine {
@@ -1589,6 +1937,7 @@ pub struct Charter {
     pub needs_reason: bool,
     pub decisions: Vec<CharterDecision>,
     pub due: u32,
+    pub goals: Vec<CharterGoalRead>,
     pub read_at: Option<String>,
 }
 
@@ -3010,6 +3359,18 @@ impl DutivaCore {
                 })
                 .collect(),
             due: v.due,
+            goals: v
+                .goals
+                .into_iter()
+                .map(|g| CharterGoalRead {
+                    id: g.id,
+                    name: g.name,
+                    status: g.status,
+                    funded_pct: g.funded_pct,
+                    required_pct: g.required_pct,
+                    base_pct: g.base_pct,
+                })
+                .collect(),
             read_at: v.read_at,
         })
     }
@@ -3026,6 +3387,25 @@ impl DutivaCore {
         reason: Option<String>,
     ) -> Result<(), Failure> {
         Ok(self.0.sign_charter(&draft_id, &name, reason.as_deref())?)
+    }
+
+    /// Signs the draft as the annual review: every test answered.
+    ///
+    /// # Errors
+    /// `Rejected` (`review_incomplete`, `name_required`,
+    /// `reason_required`, the server's own), the online errors.
+    pub fn sign_charter_review(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+        answers: Vec<ReviewAnswer>,
+    ) -> Result<(), Failure> {
+        let answers: Vec<(String, String)> =
+            answers.into_iter().map(|a| (a.id, a.result)).collect();
+        Ok(self
+            .0
+            .sign_charter_review(&draft_id, &name, reason.as_deref(), &answers)?)
     }
 
     /// Confirms a risk edit once its wait is over.
@@ -3056,6 +3436,139 @@ impl DutivaCore {
         note: Option<String>,
     ) -> Result<(), Failure> {
         Ok(self.0.answer_decision(&id, &outcome, note.as_deref())?)
+    }
+
+    // ── writing the Charter (Invest) ──────────────────────────────────
+
+    /// The draft as of `now` (RFC 3339 with the holder's offset; empty for
+    /// the device's clock); none when there is no draft.
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    pub fn charter_draft(&self, now: String) -> Result<Option<CharterDraft>, Failure> {
+        Ok(self.0.charter_draft(&now)?.map(draft_charter_draft))
+    }
+
+    /// Starts a draft on the server, from the Charter in force or blank.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn start_charter_draft(&self, now: String) -> Result<CharterDraft, Failure> {
+        Ok(draft_charter_draft(self.0.start_charter_draft(&now)?))
+    }
+
+    /// One edit to the draft, on this device at once: `set`, `add`,
+    /// `remove`, `up`, `down`.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+    pub fn edit_charter_draft(
+        &self,
+        op: String,
+        path: String,
+        value: String,
+        now: String,
+    ) -> Result<CharterDraft, Failure> {
+        Ok(draft_charter_draft(
+            self.0.edit_charter_draft(&op, &path, &value, &now)?,
+        ))
+    }
+
+    /// Sends the draft's unsent changes.
+    ///
+    /// # Errors
+    /// The online errors; the changes stay for the next try.
+    pub fn save_charter_draft(&self) -> Result<(), Failure> {
+        Ok(self.0.save_charter_draft()?)
+    }
+
+    /// Deletes the draft; the Charter in force stays.
+    ///
+    /// # Errors
+    /// `Rejected` (`no_draft`), the online errors.
+    pub fn discard_charter_draft(&self) -> Result<(), Failure> {
+        Ok(self.0.discard_charter_draft()?)
+    }
+
+    /// Tally interviews the holder on one article of the draft.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+    /// and `tally_send`'s.
+    pub fn tally_interview(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        article: String,
+    ) -> Result<TallySent, Failure> {
+        let s = self
+            .0
+            .tally_interview(thread_id.as_deref(), &text, &lang, &article)?;
+        Ok(TallySent {
+            kind: s.kind,
+            thread_id: s.thread_id,
+            others: s.others,
+        })
+    }
+
+    // ── headlines (Invest) ────────────────────────────────────────────
+
+    /// Headlines for Today (`symbol` empty) or one holding, as of `now`
+    /// (RFC 3339 with the holder's offset; empty for the device's clock).
+    /// `expanded` shows a holding's rows past the first ones.
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    pub fn news(&self, symbol: String, now: String, expanded: bool) -> Result<News, Failure> {
+        let v = self.0.news(&symbol, &now, expanded)?;
+        Ok(News {
+            scope: v.scope,
+            hidden: v.hidden,
+            empty: v.empty,
+            days: v
+                .days
+                .into_iter()
+                .map(|d| NewsDay {
+                    when: d.when,
+                    day: d.day,
+                    rows: d.rows.into_iter().map(headline).collect(),
+                })
+                .collect(),
+            more: v.more,
+            can_show_fewer: v.can_show_fewer,
+            price: v.price.into_iter().map(headline).collect(),
+            no_business: v.no_business,
+            paywalled_hidden: v.paywalled_hidden,
+            paywalled_sources: v.paywalled_sources,
+            show_paywalled: v.show_paywalled,
+            muted: v.muted,
+            read_at: v.read_at,
+        })
+    }
+
+    /// Hides a publisher's headlines (through the server).
+    ///
+    /// # Errors
+    /// `Rejected` (`source_required`), the online errors.
+    pub fn mute_news_source(&self, source: String) -> Result<(), Failure> {
+        Ok(self.0.mute_news_source(&source)?)
+    }
+
+    /// Shows a muted publisher's headlines again (through the server).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn unmute_news_source(&self, source: String) -> Result<(), Failure> {
+        Ok(self.0.unmute_news_source(&source)?)
+    }
+
+    /// Shows or hides hard-paywalled sources, on this device only.
+    ///
+    /// # Errors
+    /// Another product; a store failure.
+    pub fn set_show_paywalled(&self, show: bool) -> Result<(), Failure> {
+        Ok(self.0.set_show_paywalled(show)?)
     }
 
     // ── Tally (Invest) ────────────────────────────────────────────────

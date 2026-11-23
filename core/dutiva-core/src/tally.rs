@@ -561,6 +561,49 @@ impl Core {
             }
             _ => {}
         }
+        self.server_turn(thread_id, text, None)
+    }
+
+    /// Tally interviews the holder on one article of their Charter draft
+    /// (`a1` to `a10`; `invest-ai` `chat` with `mode: "interview"`). Each
+    /// clause she proposes waits in the review inbox; accepting it writes
+    /// it into the draft. The interview is Dutiva's server's: on this
+    /// device or the holder's own model it is refused.
+    ///
+    /// # Errors
+    /// `Rejected`: `unknown_article`, `interview_on_server` (Tally thinks
+    /// elsewhere), `no_draft`, and [`Core::tally_send`]'s.
+    pub fn tally_interview(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        lang: &str,
+        article: &str,
+    ) -> Result<TallySent> {
+        self.tally_only()?;
+        lang_ok(lang)?;
+        if !crate::charter_draft::valid_article(article) {
+            return Err(CoreError::Rejected("unknown_article".into()));
+        }
+        if self.tally_brain()? != "dutiva"
+            || thread_id.is_some_and(crate::tally_local::is_local_thread)
+        {
+            return Err(CoreError::Rejected("interview_on_server".into()));
+        }
+        if self.charter_draft("")?.is_none() {
+            return Err(CoreError::Rejected("no_draft".into()));
+        }
+        // Tally reads the draft as the server has it.
+        self.save_charter_draft()?;
+        self.server_turn(thread_id, text, Some(article))
+    }
+
+    fn server_turn(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        interview: Option<&str>,
+    ) -> Result<TallySent> {
         let text = text.trim();
         if text.is_empty() {
             return Err(CoreError::Rejected("empty_message".into()));
@@ -576,7 +619,11 @@ impl Core {
                 others: signal.others && !signal.self_harm,
             });
         }
-        let body = json!({ "action": "chat", "text": text, "threadId": thread_id });
+        let mut body = json!({ "action": "chat", "text": text, "threadId": thread_id });
+        if let Some(article) = interview {
+            body["mode"] = json!("interview");
+            body["article"] = json!(article);
+        }
         let (status, answer) = self.tally_online(|token| self.remote.invest_ai(token, &body))?;
         if !(200..300).contains(&status) {
             return Err(refusal(&answer));

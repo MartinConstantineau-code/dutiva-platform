@@ -538,6 +538,35 @@ import Testing
         #expect(c.due == 1)
     }
 
+    @Test func thePreviewsHeadlinesReadEmptyThePaywallChoiceStaysAMuteNeedsASignIn() throws {
+        let core = try DutivaCore.preview()
+        let today = try core.news(symbol: "", now: "2026-11-22T12:00:00-05:00", expanded: false)
+        #expect(today.empty)
+        #expect(today.hidden == nil)
+        #expect(today.readAt == nil)
+        #expect(try core.news(symbol: "XEQT.TO", now: "", expanded: true).scope == "holding")
+        try core.setShowPaywalled(show: true)
+        #expect(try core.news(symbol: "", now: "", expanded: false).showPaywalled)
+        #expect(throws: DutivaError.SignedOut) { try core.muteNewsSource(source: "CBC") }
+        #expect(try core.news(symbol: "", now: "", expanded: false).muted.isEmpty)
+    }
+
+    @Test func thePreviewHasNoCharterDraftAndStartingOneNeedsASignIn() throws {
+        let core = try DutivaCore.preview()
+        #expect(try core.charterDraft(now: "2026-11-22T12:00:00-05:00") == nil)
+        #expect(throws: DutivaError.SignedOut) { try core.startCharterDraft(now: "") }
+        #expect(throws: DutivaError.self) {
+            try core.editCharterDraft(op: "set", path: "position.netWorth", value: "1", now: "")
+        }
+        try core.saveCharterDraft()
+        #expect(throws: DutivaError.self) {
+            try core.signCharterReview(
+                draftId: "none", name: "Sam", reason: nil,
+                answers: [ReviewAnswer(id: "f1", result: "held")])
+        }
+        #expect(try core.charter(now: "").goals.isEmpty)
+    }
+
     @Test func theVersionIsTheCores() {
         #expect(coreVersion() == "0.1.0")
     }

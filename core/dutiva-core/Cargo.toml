@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "hr"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -92,11 +92,20 @@ trades = ["checkups"]
 # Tally (Invest): conversations and the review inbox, read on every
 # sync; a message goes through the crisis check before it leaves the
 # device, and a crisis turn is never sent.
-tally = ["trades", "safety"]
+tally = ["trades", "safety", "charter"]
 # The Charter (Invest): every version with the server's read of it, the
 # decision log and drop mode, read on every sync; signing, confirming and
-# answering go through the server.
-charter = ["trades"]
+# answering go through the server. Writing a draft: its ten articles,
+# what each answer becomes and the web's lint (`regex` compiles the
+# holder's own clauses; `iana-time-zone` names the device's zone, which
+# quiet hours keep, A8.3).
+charter = ["trades", "dep:regex", "dep:iana-time-zone"]
+# Headlines (Invest): the shared feed for what the holder holds and
+# watches, deduped, clustered and sorted as the web does, read on every
+# sync; muting a source goes through the server. Today hides them on an
+# anxious day and in drop mode (`steady`, `charter`). `regex` reads a
+# headline's kind and its junk.
+news = ["charter", "steady", "dep:regex"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 
@@ -113,6 +122,9 @@ image = { version = "0.25.10", default-features = false, features = ["jpeg", "pn
 # so safety.rs spells the boundary checks itself (see the module docs).
 regex = { version = "1.13.1", optional = true }
 unicode-normalization = { version = "0.1.24", optional = true }
+# The device's IANA zone name (the system's on a device, Intl's in the
+# browser), for the Charter's quiet hours.
+iana-time-zone = { version = "0.1.65", optional = true }
 
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen

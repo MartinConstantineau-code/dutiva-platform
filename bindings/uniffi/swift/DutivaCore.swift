@@ -823,6 +823,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func charter(now: String) throws  -> Charter
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func charterDraft(now: String) throws  -> CharterDraft?
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -981,6 +990,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func deleteScenario(id: String) throws 
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+    func discardCharterDraft() throws 
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -1013,6 +1030,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func dropPushEndpoint(endpoint: String) throws 
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+    func editCharterDraft(op: String, path: String, value: String, now: String) throws  -> CharterDraft
     
     /**
      * Changes a line's words and kind; new words re-affirm it.
@@ -1445,6 +1471,24 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func miraUnsent(threadId: String?) throws  -> MiraUnsent?
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+    func muteNewsSource(source: String) throws 
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+    func news(symbol: String, now: String, expanded: Bool) throws  -> News
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -1730,6 +1774,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func revokeAllMemoryConsent() throws 
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+    func saveCharterDraft() throws 
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -1947,6 +1999,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws 
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+    func setShowPaywalled(show: Bool) throws 
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -2048,6 +2108,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func signCharter(draftId: String, name: String, reason: String?) throws 
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+    func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer]) throws 
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -2070,6 +2139,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func spaces() throws  -> [CommunitySpace]
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func startCharterDraft(now: String) throws  -> CharterDraft
     
     /**
      * Starts a run of an exercise; returns its id.
@@ -2164,6 +2241,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Another product; a vault read.
      */
     func tallyBrain() throws  -> String
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+    func tallyInterview(threadId: String?, text: String, lang: String, article: String) throws  -> TallySent
     
     /**
      * Files a device model's reply, kept on this device only.
@@ -2283,6 +2369,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func unblock(key: String) throws 
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+    func unmuteNewsSource(source: String) throws 
     
     /**
      * Takes an instrument off the watchlist.
@@ -2834,6 +2928,23 @@ open func charter(now: String)throws  -> Charter  {
 }
     
     /**
+     * The draft as of `now` (RFC 3339 with the holder's offset; empty for
+     * the device's clock); none when there is no draft.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func charterDraft(now: String)throws  -> CharterDraft?  {
+    return try  FfiConverterOptionTypeCharterDraft.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The check-in for `day` (`YYYY-MM-DD`), if there is one.
      *
      * # Errors
@@ -3133,6 +3244,20 @@ open func deleteScenario(id: String)throws   {try rustCallWithError(FfiConverter
 }
     
     /**
+     * Deletes the draft; the Charter in force stays.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`), the online errors.
+     */
+open func discardCharterDraft()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_discard_charter_draft(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -3193,6 +3318,26 @@ open func dropPushEndpoint(endpoint: String)throws   {try rustCallWithError(FfiC
         FfiConverterString.lower(endpoint),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * One edit to the draft, on this device at once: `set`, `add`,
+     * `remove`, `up`, `down`.
+     *
+     * # Errors
+     * `Rejected` (`no_draft`, `unknown_field`, `bad_number`, ...).
+     */
+open func editCharterDraft(op: String, path: String, value: String, now: String)throws  -> CharterDraft  {
+    return try  FfiConverterTypeCharterDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(op),
+        FfiConverterString.lower(path),
+        FfiConverterString.lower(value),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -4056,6 +4201,41 @@ open func miraUnsent(threadId: String?)throws  -> MiraUnsent?  {
 }
     
     /**
+     * Hides a publisher's headlines (through the server).
+     *
+     * # Errors
+     * `Rejected` (`source_required`), the online errors.
+     */
+open func muteNewsSource(source: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mute_news_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(source),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Headlines for Today (`symbol` empty) or one holding, as of `now`
+     * (RFC 3339 with the holder's offset; empty for the device's clock).
+     * `expanded` shows a holding's rows past the first ones.
+     *
+     * # Errors
+     * Another product or a bad time; a store failure.
+     */
+open func news(symbol: String, now: String, expanded: Bool)throws  -> News  {
+    return try  FfiConverterTypeNews_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_news(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(symbol),
+        FfiConverterString.lower(now),
+        FfiConverterBool.lower(expanded),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * A thread's notes, oldest first; older with `before`.
      *
      * # Errors
@@ -4626,6 +4806,20 @@ open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTy
 }
     
     /**
+     * Sends the draft's unsent changes.
+     *
+     * # Errors
+     * The online errors; the changes stay for the next try.
+     */
+open func saveCharterDraft()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_charter_draft(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
@@ -5063,6 +5257,21 @@ open func setPathStep(enrollmentId: String, position: UInt32, done: Bool)throws 
 }
     
     /**
+     * Shows or hides hard-paywalled sources, on this device only.
+     *
+     * # Errors
+     * Another product; a store failure.
+     */
+open func setShowPaywalled(show: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(show),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Joins or leaves a room.
      *
      * # Errors
@@ -5260,6 +5469,25 @@ open func signCharter(draftId: String, name: String, reason: String?)throws   {t
 }
     
     /**
+     * Signs the draft as the annual review: every test answered.
+     *
+     * # Errors
+     * `Rejected` (`review_incomplete`, `name_required`,
+     * `reason_required`, the server's own), the online errors.
+     */
+open func signCharterReview(draftId: String, name: String, reason: String?, answers: [ReviewAnswer])throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter_review(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(draftId),
+        FfiConverterString.lower(name),
+        FfiConverterOptionString.lower(reason),
+        FfiConverterSequenceTypeReviewAnswer.lower(answers),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -5299,6 +5527,22 @@ open func spaces()throws  -> [CommunitySpace]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a draft on the server, from the Charter in force or blank.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func startCharterDraft(now: String)throws  -> CharterDraft  {
+    return try  FfiConverterTypeCharterDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_start_charter_draft(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
     )
 })
 }
@@ -5488,6 +5732,26 @@ open func tallyBrain()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Tally interviews the holder on one article of the draft.
+     *
+     * # Errors
+     * `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`)
+     * and `tally_send`'s.
+     */
+open func tallyInterview(threadId: String?, text: String, lang: String, article: String)throws  -> TallySent  {
+    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_interview(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(article),uniffiCallStatus
     )
 })
 }
@@ -5729,6 +5993,21 @@ open func unblock(key: String)throws   {try rustCallWithError(FfiConverterTypeDu
     uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Shows a muted publisher's headlines again (through the server).
+     *
+     * # Errors
+     * The online errors.
+     */
+open func unmuteNewsSource(source: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_unmute_news_source(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(source),uniffiCallStatus
     )
 }
 }
@@ -8226,6 +8505,67 @@ public func FfiConverterTypeCallView_lower(_ value: CallView) -> RustBuffer {
 
 
 /**
+ * One capacity factor's points (Invest).
+ */
+public struct CapacityFactor: Equatable, Hashable {
+    public var id: String
+    public var points: UInt32
+    public var max: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, points: UInt32, max: UInt32) {
+        self.id = id
+        self.points = points
+        self.max = max
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CapacityFactor: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCapacityFactor: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CapacityFactor {
+        return
+            try CapacityFactor(
+                id: FfiConverterString.read(from: &buf), 
+                points: FfiConverterUInt32.read(from: &buf), 
+                max: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CapacityFactor, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterUInt32.write(value.points, into: &buf)
+        FfiConverterUInt32.write(value.max, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCapacityFactor_lift(_ buf: RustBuffer) throws -> CapacityFactor {
+    return try FfiConverterTypeCapacityFactor.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCapacityFactor_lower(_ value: CapacityFactor) -> RustBuffer {
+    return FfiConverterTypeCapacityFactor.lower(value)
+}
+
+
+/**
  * Cash in one currency across every account. Currencies never mix.
  */
 public struct CashTotal: Equatable, Hashable {
@@ -8319,6 +8659,7 @@ public struct Charter: Equatable, Hashable {
     public var needsReason: Bool
     public var decisions: [CharterDecision]
     public var due: UInt32
+    public var goals: [CharterGoalRead]
     public var readAt: String?
 
     // Default memberwise initializers are never public by default, so we
@@ -8327,7 +8668,7 @@ public struct Charter: Equatable, Hashable {
         /**
          * `none`, `draft`, `unscanned`, or the server's read: `in_policy`,
          * `drifting`, `breach`, `stale`, `stress`.
-         */state: String, version: Int64?, signedAt: String?, signedName: String?, stale: String?, drawdownPct: String?, fired: DropLine?, dropLines: [DropLine], rules: [CharterRule], coolingOffHours: UInt32?, annualReview: String?, reviewDue: Bool, waiting: CharterWaiting?, draftId: String?, needsReason: Bool, decisions: [CharterDecision], due: UInt32, readAt: String?) {
+         */state: String, version: Int64?, signedAt: String?, signedName: String?, stale: String?, drawdownPct: String?, fired: DropLine?, dropLines: [DropLine], rules: [CharterRule], coolingOffHours: UInt32?, annualReview: String?, reviewDue: Bool, waiting: CharterWaiting?, draftId: String?, needsReason: Bool, decisions: [CharterDecision], due: UInt32, goals: [CharterGoalRead], readAt: String?) {
         self.state = state
         self.version = version
         self.signedAt = signedAt
@@ -8345,6 +8686,7 @@ public struct Charter: Equatable, Hashable {
         self.needsReason = needsReason
         self.decisions = decisions
         self.due = due
+        self.goals = goals
         self.readAt = readAt
     }
 
@@ -8381,6 +8723,7 @@ public struct FfiConverterTypeCharter: FfiConverterRustBuffer {
                 needsReason: FfiConverterBool.read(from: &buf), 
                 decisions: FfiConverterSequenceTypeCharterDecision.read(from: &buf), 
                 due: FfiConverterUInt32.read(from: &buf), 
+                goals: FfiConverterSequenceTypeCharterGoalRead.read(from: &buf), 
                 readAt: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -8403,6 +8746,7 @@ public struct FfiConverterTypeCharter: FfiConverterRustBuffer {
         FfiConverterBool.write(value.needsReason, into: &buf)
         FfiConverterSequenceTypeCharterDecision.write(value.decisions, into: &buf)
         FfiConverterUInt32.write(value.due, into: &buf)
+        FfiConverterSequenceTypeCharterGoalRead.write(value.goals, into: &buf)
         FfiConverterOptionString.write(value.readAt, into: &buf)
     }
 }
@@ -8420,6 +8764,71 @@ public func FfiConverterTypeCharter_lift(_ buf: RustBuffer) throws -> Charter {
 #endif
 public func FfiConverterTypeCharter_lower(_ value: Charter) -> RustBuffer {
     return FfiConverterTypeCharter.lower(value)
+}
+
+
+/**
+ * One of the draft's ten articles (Invest).
+ */
+public struct CharterArticle: Equatable, Hashable {
+    public var id: String
+    public var errors: UInt32
+    public var warns: UInt32
+    public var compiled: [CompiledLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, errors: UInt32, warns: UInt32, compiled: [CompiledLine]) {
+        self.id = id
+        self.errors = errors
+        self.warns = warns
+        self.compiled = compiled
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CharterArticle: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCharterArticle: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CharterArticle {
+        return
+            try CharterArticle(
+                id: FfiConverterString.read(from: &buf), 
+                errors: FfiConverterUInt32.read(from: &buf), 
+                warns: FfiConverterUInt32.read(from: &buf), 
+                compiled: FfiConverterSequenceTypeCompiledLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CharterArticle, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterUInt32.write(value.errors, into: &buf)
+        FfiConverterUInt32.write(value.warns, into: &buf)
+        FfiConverterSequenceTypeCompiledLine.write(value.compiled, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterArticle_lift(_ buf: RustBuffer) throws -> CharterArticle {
+    return try FfiConverterTypeCharterArticle.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterArticle_lower(_ value: CharterArticle) -> RustBuffer {
+    return FfiConverterTypeCharterArticle.lower(value)
 }
 
 
@@ -8509,6 +8918,378 @@ public func FfiConverterTypeCharterDecision_lift(_ buf: RustBuffer) throws -> Ch
 #endif
 public func FfiConverterTypeCharterDecision_lower(_ value: CharterDecision) -> RustBuffer {
     return FfiConverterTypeCharterDecision.lower(value)
+}
+
+
+/**
+ * A Charter draft, as the builder shows it (Invest).
+ */
+public struct CharterDraft: Equatable, Hashable {
+    public var id: String
+    public var body: String
+    public var unsent: Bool
+    public var currency: String
+    public var findings: [CharterFinding]
+    public var ready: Bool
+    public var articles: [CharterArticle]
+    public var math: CharterMath
+    /**
+     * The articles that differ from the Charter in force.
+     */
+    public var changed: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, body: String, unsent: Bool, currency: String, findings: [CharterFinding], ready: Bool, articles: [CharterArticle], math: CharterMath, 
+        /**
+         * The articles that differ from the Charter in force.
+         */changed: [String]) {
+        self.id = id
+        self.body = body
+        self.unsent = unsent
+        self.currency = currency
+        self.findings = findings
+        self.ready = ready
+        self.articles = articles
+        self.math = math
+        self.changed = changed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CharterDraft: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCharterDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CharterDraft {
+        return
+            try CharterDraft(
+                id: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                unsent: FfiConverterBool.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf), 
+                findings: FfiConverterSequenceTypeCharterFinding.read(from: &buf), 
+                ready: FfiConverterBool.read(from: &buf), 
+                articles: FfiConverterSequenceTypeCharterArticle.read(from: &buf), 
+                math: FfiConverterTypeCharterMath.read(from: &buf), 
+                changed: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CharterDraft, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterBool.write(value.unsent, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+        FfiConverterSequenceTypeCharterFinding.write(value.findings, into: &buf)
+        FfiConverterBool.write(value.ready, into: &buf)
+        FfiConverterSequenceTypeCharterArticle.write(value.articles, into: &buf)
+        FfiConverterTypeCharterMath.write(value.math, into: &buf)
+        FfiConverterSequenceString.write(value.changed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterDraft_lift(_ buf: RustBuffer) throws -> CharterDraft {
+    return try FfiConverterTypeCharterDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterDraft_lower(_ value: CharterDraft) -> RustBuffer {
+    return FfiConverterTypeCharterDraft.lower(value)
+}
+
+
+/**
+ * One thing left before signing, or worth improving (Invest).
+ */
+public struct CharterFinding: Equatable, Hashable {
+    public var id: String
+    public var severity: String
+    public var article: String
+    public var subject: String?
+    public var count: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, severity: String, article: String, subject: String?, count: UInt32?) {
+        self.id = id
+        self.severity = severity
+        self.article = article
+        self.subject = subject
+        self.count = count
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CharterFinding: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCharterFinding: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CharterFinding {
+        return
+            try CharterFinding(
+                id: FfiConverterString.read(from: &buf), 
+                severity: FfiConverterString.read(from: &buf), 
+                article: FfiConverterString.read(from: &buf), 
+                subject: FfiConverterOptionString.read(from: &buf), 
+                count: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CharterFinding, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.severity, into: &buf)
+        FfiConverterString.write(value.article, into: &buf)
+        FfiConverterOptionString.write(value.subject, into: &buf)
+        FfiConverterOptionUInt32.write(value.count, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterFinding_lift(_ buf: RustBuffer) throws -> CharterFinding {
+    return try FfiConverterTypeCharterFinding.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterFinding_lower(_ value: CharterFinding) -> RustBuffer {
+    return FfiConverterTypeCharterFinding.lower(value)
+}
+
+
+/**
+ * One goal as the server last read it (Invest).
+ */
+public struct CharterGoalRead: Equatable, Hashable {
+    public var id: String
+    public var name: String
+    /**
+     * `on_track`, `drifting`, `broken` or `unscanned`.
+     */
+    public var status: String
+    public var fundedPct: String?
+    public var requiredPct: String?
+    public var basePct: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, 
+        /**
+         * `on_track`, `drifting`, `broken` or `unscanned`.
+         */status: String, fundedPct: String?, requiredPct: String?, basePct: String?) {
+        self.id = id
+        self.name = name
+        self.status = status
+        self.fundedPct = fundedPct
+        self.requiredPct = requiredPct
+        self.basePct = basePct
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CharterGoalRead: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCharterGoalRead: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CharterGoalRead {
+        return
+            try CharterGoalRead(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                fundedPct: FfiConverterOptionString.read(from: &buf), 
+                requiredPct: FfiConverterOptionString.read(from: &buf), 
+                basePct: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CharterGoalRead, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.fundedPct, into: &buf)
+        FfiConverterOptionString.write(value.requiredPct, into: &buf)
+        FfiConverterOptionString.write(value.basePct, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterGoalRead_lift(_ buf: RustBuffer) throws -> CharterGoalRead {
+    return try FfiConverterTypeCharterGoalRead.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterGoalRead_lower(_ value: CharterGoalRead) -> RustBuffer {
+    return FfiConverterTypeCharterGoalRead.lower(value)
+}
+
+
+/**
+ * Every figure the articles show under their fields (Invest).
+ */
+public struct CharterMath: Equatable, Hashable {
+    public var runwayMonths: String?
+    public var savingsRatePct: String?
+    public var goals: [GoalMath]
+    public var rehearsalValue: String
+    public var rehearsalHasValue: Bool
+    public var rehearsal: [RehearsalDrop]
+    public var speculationValue: String?
+    public var speculationLoss: String?
+    public var risk: RiskRead
+    public var equityPct: String
+    public var sleeveSumPct: String
+    public var sleeveSumOff: Bool
+    public var plannedMonthly: String?
+    public var goalsMonthly: String
+    public var feeValue: String?
+    public var feePct: String?
+    public var feeDollars: String?
+    public var feeDrag: String?
+    public var feeOver: Bool
+    public var ownRules: [OwnRule]
+    public var pack: RulesPack
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(runwayMonths: String?, savingsRatePct: String?, goals: [GoalMath], rehearsalValue: String, rehearsalHasValue: Bool, rehearsal: [RehearsalDrop], speculationValue: String?, speculationLoss: String?, risk: RiskRead, equityPct: String, sleeveSumPct: String, sleeveSumOff: Bool, plannedMonthly: String?, goalsMonthly: String, feeValue: String?, feePct: String?, feeDollars: String?, feeDrag: String?, feeOver: Bool, ownRules: [OwnRule], pack: RulesPack) {
+        self.runwayMonths = runwayMonths
+        self.savingsRatePct = savingsRatePct
+        self.goals = goals
+        self.rehearsalValue = rehearsalValue
+        self.rehearsalHasValue = rehearsalHasValue
+        self.rehearsal = rehearsal
+        self.speculationValue = speculationValue
+        self.speculationLoss = speculationLoss
+        self.risk = risk
+        self.equityPct = equityPct
+        self.sleeveSumPct = sleeveSumPct
+        self.sleeveSumOff = sleeveSumOff
+        self.plannedMonthly = plannedMonthly
+        self.goalsMonthly = goalsMonthly
+        self.feeValue = feeValue
+        self.feePct = feePct
+        self.feeDollars = feeDollars
+        self.feeDrag = feeDrag
+        self.feeOver = feeOver
+        self.ownRules = ownRules
+        self.pack = pack
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CharterMath: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCharterMath: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CharterMath {
+        return
+            try CharterMath(
+                runwayMonths: FfiConverterOptionString.read(from: &buf), 
+                savingsRatePct: FfiConverterOptionString.read(from: &buf), 
+                goals: FfiConverterSequenceTypeGoalMath.read(from: &buf), 
+                rehearsalValue: FfiConverterString.read(from: &buf), 
+                rehearsalHasValue: FfiConverterBool.read(from: &buf), 
+                rehearsal: FfiConverterSequenceTypeRehearsalDrop.read(from: &buf), 
+                speculationValue: FfiConverterOptionString.read(from: &buf), 
+                speculationLoss: FfiConverterOptionString.read(from: &buf), 
+                risk: FfiConverterTypeRiskRead.read(from: &buf), 
+                equityPct: FfiConverterString.read(from: &buf), 
+                sleeveSumPct: FfiConverterString.read(from: &buf), 
+                sleeveSumOff: FfiConverterBool.read(from: &buf), 
+                plannedMonthly: FfiConverterOptionString.read(from: &buf), 
+                goalsMonthly: FfiConverterString.read(from: &buf), 
+                feeValue: FfiConverterOptionString.read(from: &buf), 
+                feePct: FfiConverterOptionString.read(from: &buf), 
+                feeDollars: FfiConverterOptionString.read(from: &buf), 
+                feeDrag: FfiConverterOptionString.read(from: &buf), 
+                feeOver: FfiConverterBool.read(from: &buf), 
+                ownRules: FfiConverterSequenceTypeOwnRule.read(from: &buf), 
+                pack: FfiConverterTypeRulesPack.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CharterMath, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.runwayMonths, into: &buf)
+        FfiConverterOptionString.write(value.savingsRatePct, into: &buf)
+        FfiConverterSequenceTypeGoalMath.write(value.goals, into: &buf)
+        FfiConverterString.write(value.rehearsalValue, into: &buf)
+        FfiConverterBool.write(value.rehearsalHasValue, into: &buf)
+        FfiConverterSequenceTypeRehearsalDrop.write(value.rehearsal, into: &buf)
+        FfiConverterOptionString.write(value.speculationValue, into: &buf)
+        FfiConverterOptionString.write(value.speculationLoss, into: &buf)
+        FfiConverterTypeRiskRead.write(value.risk, into: &buf)
+        FfiConverterString.write(value.equityPct, into: &buf)
+        FfiConverterString.write(value.sleeveSumPct, into: &buf)
+        FfiConverterBool.write(value.sleeveSumOff, into: &buf)
+        FfiConverterOptionString.write(value.plannedMonthly, into: &buf)
+        FfiConverterString.write(value.goalsMonthly, into: &buf)
+        FfiConverterOptionString.write(value.feeValue, into: &buf)
+        FfiConverterOptionString.write(value.feePct, into: &buf)
+        FfiConverterOptionString.write(value.feeDollars, into: &buf)
+        FfiConverterOptionString.write(value.feeDrag, into: &buf)
+        FfiConverterBool.write(value.feeOver, into: &buf)
+        FfiConverterSequenceTypeOwnRule.write(value.ownRules, into: &buf)
+        FfiConverterTypeRulesPack.write(value.pack, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterMath_lift(_ buf: RustBuffer) throws -> CharterMath {
+    return try FfiConverterTypeCharterMath.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCharterMath_lower(_ value: CharterMath) -> RustBuffer {
+    return FfiConverterTypeCharterMath.lower(value)
 }
 
 
@@ -9573,6 +10354,67 @@ public func FfiConverterTypeCommunityThread_lower(_ value: CommunityThread) -> R
 
 
 /**
+ * What one answer became: a number, a rule or a reason (Invest).
+ */
+public struct CompiledLine: Equatable, Hashable {
+    public var kind: String
+    public var key: String
+    public var args: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, key: String, args: [String]) {
+        self.kind = kind
+        self.key = key
+        self.args = args
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CompiledLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCompiledLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CompiledLine {
+        return
+            try CompiledLine(
+                kind: FfiConverterString.read(from: &buf), 
+                key: FfiConverterString.read(from: &buf), 
+                args: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CompiledLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterSequenceString.write(value.args, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCompiledLine_lift(_ buf: RustBuffer) throws -> CompiledLine {
+    return try FfiConverterTypeCompiledLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCompiledLine_lower(_ value: CompiledLine) -> RustBuffer {
+    return FfiConverterTypeCompiledLine.lower(value)
+}
+
+
+/**
  * What a text carries (feature `safety`, ADR-0005): the core's port of
  * the server's crisis rule — self-harm and harm-to-others.
  */
@@ -10346,6 +11188,87 @@ public func FfiConverterTypeGlanceDay_lower(_ value: GlanceDay) -> RustBuffer {
 
 
 /**
+ * A goal's math: the return it needs and the levers (Invest).
+ */
+public struct GoalMath: Equatable, Hashable {
+    public var id: String
+    public var required: String
+    public var requiredPct: String?
+    public var fundedPct: String?
+    public var basePct: String
+    public var addMonthly: String?
+    public var delayMonths: UInt32?
+    public var reduceTarget: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, required: String, requiredPct: String?, fundedPct: String?, basePct: String, addMonthly: String?, delayMonths: UInt32?, reduceTarget: String?) {
+        self.id = id
+        self.required = required
+        self.requiredPct = requiredPct
+        self.fundedPct = fundedPct
+        self.basePct = basePct
+        self.addMonthly = addMonthly
+        self.delayMonths = delayMonths
+        self.reduceTarget = reduceTarget
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GoalMath: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGoalMath: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GoalMath {
+        return
+            try GoalMath(
+                id: FfiConverterString.read(from: &buf), 
+                required: FfiConverterString.read(from: &buf), 
+                requiredPct: FfiConverterOptionString.read(from: &buf), 
+                fundedPct: FfiConverterOptionString.read(from: &buf), 
+                basePct: FfiConverterString.read(from: &buf), 
+                addMonthly: FfiConverterOptionString.read(from: &buf), 
+                delayMonths: FfiConverterOptionUInt32.read(from: &buf), 
+                reduceTarget: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GoalMath, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.required, into: &buf)
+        FfiConverterOptionString.write(value.requiredPct, into: &buf)
+        FfiConverterOptionString.write(value.fundedPct, into: &buf)
+        FfiConverterString.write(value.basePct, into: &buf)
+        FfiConverterOptionString.write(value.addMonthly, into: &buf)
+        FfiConverterOptionUInt32.write(value.delayMonths, into: &buf)
+        FfiConverterOptionString.write(value.reduceTarget, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGoalMath_lift(_ buf: RustBuffer) throws -> GoalMath {
+    return try FfiConverterTypeGoalMath.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGoalMath_lower(_ value: GoalMath) -> RustBuffer {
+    return FfiConverterTypeGoalMath.lower(value)
+}
+
+
+/**
  * A path in the catalogue.
  */
 public struct GrowthPath: Equatable, Hashable {
@@ -10837,6 +11760,111 @@ public func FfiConverterTypeHabitKeep_lift(_ buf: RustBuffer) throws -> HabitKee
 #endif
 public func FfiConverterTypeHabitKeep_lower(_ value: HabitKeep) -> RustBuffer {
     return FfiConverterTypeHabitKeep.lower(value)
+}
+
+
+/**
+ * One headline, as a row shows it (Invest).
+ */
+public struct Headline: Equatable, Hashable {
+    public var id: String
+    /**
+     * Word for word.
+     */
+    public var title: String
+    /**
+     * Set only for a link a browser may open (`http`, `https`).
+     */
+    public var url: String?
+    public var source: String?
+    public var publishedAt: String?
+    /**
+     * `event`, `news`, `view`, `move` or `filing`.
+     */
+    public var kind: String
+    /**
+     * The instrument's chip; none for the general market.
+     */
+    public var symbol: String?
+    public var viaTheme: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * Word for word.
+         */title: String, 
+        /**
+         * Set only for a link a browser may open (`http`, `https`).
+         */url: String?, source: String?, publishedAt: String?, 
+        /**
+         * `event`, `news`, `view`, `move` or `filing`.
+         */kind: String, 
+        /**
+         * The instrument's chip; none for the general market.
+         */symbol: String?, viaTheme: String?) {
+        self.id = id
+        self.title = title
+        self.url = url
+        self.source = source
+        self.publishedAt = publishedAt
+        self.kind = kind
+        self.symbol = symbol
+        self.viaTheme = viaTheme
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Headline: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHeadline: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Headline {
+        return
+            try Headline(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                url: FfiConverterOptionString.read(from: &buf), 
+                source: FfiConverterOptionString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                symbol: FfiConverterOptionString.read(from: &buf), 
+                viaTheme: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Headline, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.url, into: &buf)
+        FfiConverterOptionString.write(value.source, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.symbol, into: &buf)
+        FfiConverterOptionString.write(value.viaTheme, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeadline_lift(_ buf: RustBuffer) throws -> Headline {
+    return try FfiConverterTypeHeadline.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHeadline_lower(_ value: Headline) -> RustBuffer {
+    return FfiConverterTypeHeadline.lower(value)
 }
 
 
@@ -13626,6 +14654,198 @@ public func FfiConverterTypeNewTrade_lower(_ value: NewTrade) -> RustBuffer {
 
 
 /**
+ * Headlines for Today or one holding (Invest).
+ */
+public struct News: Equatable, Hashable {
+    /**
+     * `owned`, `market` or `holding`.
+     */
+    public var scope: String
+    /**
+     * Today draws none: `anxious` or `drop`.
+     */
+    public var hidden: String?
+    public var empty: Bool
+    public var days: [NewsDay]
+    public var more: UInt32
+    public var canShowFewer: Bool
+    /**
+     * A holding's price stories, folded last.
+     */
+    public var price: [Headline]
+    public var noBusiness: Bool
+    public var paywalledHidden: UInt32
+    public var paywalledSources: [String]
+    public var showPaywalled: Bool
+    public var muted: [String]
+    public var readAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `owned`, `market` or `holding`.
+         */scope: String, 
+        /**
+         * Today draws none: `anxious` or `drop`.
+         */hidden: String?, empty: Bool, days: [NewsDay], more: UInt32, canShowFewer: Bool, 
+        /**
+         * A holding's price stories, folded last.
+         */price: [Headline], noBusiness: Bool, paywalledHidden: UInt32, paywalledSources: [String], showPaywalled: Bool, muted: [String], readAt: String?) {
+        self.scope = scope
+        self.hidden = hidden
+        self.empty = empty
+        self.days = days
+        self.more = more
+        self.canShowFewer = canShowFewer
+        self.price = price
+        self.noBusiness = noBusiness
+        self.paywalledHidden = paywalledHidden
+        self.paywalledSources = paywalledSources
+        self.showPaywalled = showPaywalled
+        self.muted = muted
+        self.readAt = readAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension News: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNews: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> News {
+        return
+            try News(
+                scope: FfiConverterString.read(from: &buf), 
+                hidden: FfiConverterOptionString.read(from: &buf), 
+                empty: FfiConverterBool.read(from: &buf), 
+                days: FfiConverterSequenceTypeNewsDay.read(from: &buf), 
+                more: FfiConverterUInt32.read(from: &buf), 
+                canShowFewer: FfiConverterBool.read(from: &buf), 
+                price: FfiConverterSequenceTypeHeadline.read(from: &buf), 
+                noBusiness: FfiConverterBool.read(from: &buf), 
+                paywalledHidden: FfiConverterUInt32.read(from: &buf), 
+                paywalledSources: FfiConverterSequenceString.read(from: &buf), 
+                showPaywalled: FfiConverterBool.read(from: &buf), 
+                muted: FfiConverterSequenceString.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: News, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.scope, into: &buf)
+        FfiConverterOptionString.write(value.hidden, into: &buf)
+        FfiConverterBool.write(value.empty, into: &buf)
+        FfiConverterSequenceTypeNewsDay.write(value.days, into: &buf)
+        FfiConverterUInt32.write(value.more, into: &buf)
+        FfiConverterBool.write(value.canShowFewer, into: &buf)
+        FfiConverterSequenceTypeHeadline.write(value.price, into: &buf)
+        FfiConverterBool.write(value.noBusiness, into: &buf)
+        FfiConverterUInt32.write(value.paywalledHidden, into: &buf)
+        FfiConverterSequenceString.write(value.paywalledSources, into: &buf)
+        FfiConverterBool.write(value.showPaywalled, into: &buf)
+        FfiConverterSequenceString.write(value.muted, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNews_lift(_ buf: RustBuffer) throws -> News {
+    return try FfiConverterTypeNews.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNews_lower(_ value: News) -> RustBuffer {
+    return FfiConverterTypeNews.lower(value)
+}
+
+
+/**
+ * One day of headlines (Invest).
+ */
+public struct NewsDay: Equatable, Hashable {
+    /**
+     * `today`, `yesterday`, `earlier` or `undated`.
+     */
+    public var when: String
+    /**
+     * `YYYY-MM-DD`, the holder's day; none when undated.
+     */
+    public var day: String?
+    public var rows: [Headline]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `today`, `yesterday`, `earlier` or `undated`.
+         */when: String, 
+        /**
+         * `YYYY-MM-DD`, the holder's day; none when undated.
+         */day: String?, rows: [Headline]) {
+        self.when = when
+        self.day = day
+        self.rows = rows
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NewsDay: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNewsDay: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NewsDay {
+        return
+            try NewsDay(
+                when: FfiConverterString.read(from: &buf), 
+                day: FfiConverterOptionString.read(from: &buf), 
+                rows: FfiConverterSequenceTypeHeadline.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NewsDay, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.when, into: &buf)
+        FfiConverterOptionString.write(value.day, into: &buf)
+        FfiConverterSequenceTypeHeadline.write(value.rows, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNewsDay_lift(_ buf: RustBuffer) throws -> NewsDay {
+    return try FfiConverterTypeNewsDay.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNewsDay_lower(_ value: NewsDay) -> RustBuffer {
+    return FfiConverterTypeNewsDay.lower(value)
+}
+
+
+/**
  * A check-in note in the provider notes.
  */
 public struct NoteLine: Equatable, Hashable {
@@ -14147,6 +15367,63 @@ public func FfiConverterTypeOvernightItem_lift(_ buf: RustBuffer) throws -> Over
 #endif
 public func FfiConverterTypeOvernightItem_lower(_ value: OvernightItem) -> RustBuffer {
     return FfiConverterTypeOvernightItem.lower(value)
+}
+
+
+/**
+ * An own rule's compile result (Invest).
+ */
+public struct OwnRule: Equatable, Hashable {
+    public var id: String
+    public var missing: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, missing: String?) {
+        self.id = id
+        self.missing = missing
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnRule: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnRule: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnRule {
+        return
+            try OwnRule(
+                id: FfiConverterString.read(from: &buf), 
+                missing: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnRule, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.missing, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnRule_lift(_ buf: RustBuffer) throws -> OwnRule {
+    return try FfiConverterTypeOwnRule.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnRule_lower(_ value: OwnRule) -> RustBuffer {
+    return FfiConverterTypeOwnRule.lower(value)
 }
 
 
@@ -15169,6 +16446,75 @@ public func FfiConverterTypeRecurringInput_lower(_ value: RecurringInput) -> Rus
 
 
 /**
+ * One rehearsal drop in the holder's dollars (Invest).
+ */
+public struct RehearsalDrop: Equatable, Hashable {
+    public var level: UInt32
+    public var loss: String
+    public var after: String
+    public var months: String?
+    public var answer: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(level: UInt32, loss: String, after: String, months: String?, answer: String?) {
+        self.level = level
+        self.loss = loss
+        self.after = after
+        self.months = months
+        self.answer = answer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RehearsalDrop: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRehearsalDrop: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RehearsalDrop {
+        return
+            try RehearsalDrop(
+                level: FfiConverterUInt32.read(from: &buf), 
+                loss: FfiConverterString.read(from: &buf), 
+                after: FfiConverterString.read(from: &buf), 
+                months: FfiConverterOptionString.read(from: &buf), 
+                answer: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RehearsalDrop, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.level, into: &buf)
+        FfiConverterString.write(value.loss, into: &buf)
+        FfiConverterString.write(value.after, into: &buf)
+        FfiConverterOptionString.write(value.months, into: &buf)
+        FfiConverterOptionString.write(value.answer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRehearsalDrop_lift(_ buf: RustBuffer) throws -> RehearsalDrop {
+    return try FfiConverterTypeRehearsalDrop.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRehearsalDrop_lower(_ value: RehearsalDrop) -> RustBuffer {
+    return FfiConverterTypeRehearsalDrop.lower(value)
+}
+
+
+/**
  * The member's reminder settings (Wellness): one quiet daily push at
  * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
  * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -15236,6 +16582,69 @@ public func FfiConverterTypeReminderPrefs_lift(_ buf: RustBuffer) throws -> Remi
 #endif
 public func FfiConverterTypeReminderPrefs_lower(_ value: ReminderPrefs) -> RustBuffer {
     return FfiConverterTypeReminderPrefs.lower(value)
+}
+
+
+/**
+ * A falsification test's answer at the annual review (Invest).
+ */
+public struct ReviewAnswer: Equatable, Hashable {
+    public var id: String
+    /**
+     * `held`, `failed` or `unclear`.
+     */
+    public var result: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * `held`, `failed` or `unclear`.
+         */result: String) {
+        self.id = id
+        self.result = result
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ReviewAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReviewAnswer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReviewAnswer {
+        return
+            try ReviewAnswer(
+                id: FfiConverterString.read(from: &buf), 
+                result: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReviewAnswer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.result, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReviewAnswer_lift(_ buf: RustBuffer) throws -> ReviewAnswer {
+    return try FfiConverterTypeReviewAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReviewAnswer_lower(_ value: ReviewAnswer) -> RustBuffer {
+    return FfiConverterTypeReviewAnswer.lower(value)
 }
 
 
@@ -15621,6 +17030,176 @@ public func FfiConverterTypeReviewTopic_lift(_ buf: RustBuffer) throws -> Review
 #endif
 public func FfiConverterTypeReviewTopic_lower(_ value: ReviewTopic) -> RustBuffer {
     return FfiConverterTypeReviewTopic.lower(value)
+}
+
+
+/**
+ * The risk read: tolerance, capacity, the binding level (Invest).
+ */
+public struct RiskRead: Equatable, Hashable {
+    public var tolerancePct: String?
+    public var capacityPct: String
+    public var capacityScore: UInt32
+    public var factors: [CapacityFactor]
+    public var bindingPct: String?
+    public var profile: String?
+    public var needPct: String?
+    public var profileReturnPct: String?
+    public var mismatches: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(tolerancePct: String?, capacityPct: String, capacityScore: UInt32, factors: [CapacityFactor], bindingPct: String?, profile: String?, needPct: String?, profileReturnPct: String?, mismatches: [String]) {
+        self.tolerancePct = tolerancePct
+        self.capacityPct = capacityPct
+        self.capacityScore = capacityScore
+        self.factors = factors
+        self.bindingPct = bindingPct
+        self.profile = profile
+        self.needPct = needPct
+        self.profileReturnPct = profileReturnPct
+        self.mismatches = mismatches
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RiskRead: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRiskRead: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RiskRead {
+        return
+            try RiskRead(
+                tolerancePct: FfiConverterOptionString.read(from: &buf), 
+                capacityPct: FfiConverterString.read(from: &buf), 
+                capacityScore: FfiConverterUInt32.read(from: &buf), 
+                factors: FfiConverterSequenceTypeCapacityFactor.read(from: &buf), 
+                bindingPct: FfiConverterOptionString.read(from: &buf), 
+                profile: FfiConverterOptionString.read(from: &buf), 
+                needPct: FfiConverterOptionString.read(from: &buf), 
+                profileReturnPct: FfiConverterOptionString.read(from: &buf), 
+                mismatches: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RiskRead, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.tolerancePct, into: &buf)
+        FfiConverterString.write(value.capacityPct, into: &buf)
+        FfiConverterUInt32.write(value.capacityScore, into: &buf)
+        FfiConverterSequenceTypeCapacityFactor.write(value.factors, into: &buf)
+        FfiConverterOptionString.write(value.bindingPct, into: &buf)
+        FfiConverterOptionString.write(value.profile, into: &buf)
+        FfiConverterOptionString.write(value.needPct, into: &buf)
+        FfiConverterOptionString.write(value.profileReturnPct, into: &buf)
+        FfiConverterSequenceString.write(value.mismatches, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRiskRead_lift(_ buf: RustBuffer) throws -> RiskRead {
+    return try FfiConverterTypeRiskRead.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRiskRead_lower(_ value: RiskRead) -> RustBuffer {
+    return FfiConverterTypeRiskRead.lower(value)
+}
+
+
+/**
+ * The rules pack's tax figures (Invest).
+ */
+public struct RulesPack: Equatable, Hashable {
+    public var version: String
+    public var retrieved: String
+    public var tfsaLimit: String
+    public var rrspPct: String
+    public var rrspLimit: String
+    public var rrspDeadline: String
+    public var fhsaAnnual: String
+    public var fhsaLifetime: String
+    public var foreignThreshold: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(version: String, retrieved: String, tfsaLimit: String, rrspPct: String, rrspLimit: String, rrspDeadline: String, fhsaAnnual: String, fhsaLifetime: String, foreignThreshold: String) {
+        self.version = version
+        self.retrieved = retrieved
+        self.tfsaLimit = tfsaLimit
+        self.rrspPct = rrspPct
+        self.rrspLimit = rrspLimit
+        self.rrspDeadline = rrspDeadline
+        self.fhsaAnnual = fhsaAnnual
+        self.fhsaLifetime = fhsaLifetime
+        self.foreignThreshold = foreignThreshold
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RulesPack: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRulesPack: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RulesPack {
+        return
+            try RulesPack(
+                version: FfiConverterString.read(from: &buf), 
+                retrieved: FfiConverterString.read(from: &buf), 
+                tfsaLimit: FfiConverterString.read(from: &buf), 
+                rrspPct: FfiConverterString.read(from: &buf), 
+                rrspLimit: FfiConverterString.read(from: &buf), 
+                rrspDeadline: FfiConverterString.read(from: &buf), 
+                fhsaAnnual: FfiConverterString.read(from: &buf), 
+                fhsaLifetime: FfiConverterString.read(from: &buf), 
+                foreignThreshold: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RulesPack, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.version, into: &buf)
+        FfiConverterString.write(value.retrieved, into: &buf)
+        FfiConverterString.write(value.tfsaLimit, into: &buf)
+        FfiConverterString.write(value.rrspPct, into: &buf)
+        FfiConverterString.write(value.rrspLimit, into: &buf)
+        FfiConverterString.write(value.rrspDeadline, into: &buf)
+        FfiConverterString.write(value.fhsaAnnual, into: &buf)
+        FfiConverterString.write(value.fhsaLifetime, into: &buf)
+        FfiConverterString.write(value.foreignThreshold, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRulesPack_lift(_ buf: RustBuffer) throws -> RulesPack {
+    return try FfiConverterTypeRulesPack.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRulesPack_lower(_ value: RulesPack) -> RustBuffer {
+    return FfiConverterTypeRulesPack.lower(value)
 }
 
 
@@ -18830,6 +20409,30 @@ fileprivate struct FfiConverterOptionTypeBiText: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeCharterDraft: FfiConverterRustBuffer {
+    typealias SwiftType = CharterDraft?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCharterDraft.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCharterDraft.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeCharterWaiting: FfiConverterRustBuffer {
     typealias SwiftType = CharterWaiting?
 
@@ -19415,6 +21018,31 @@ fileprivate struct FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCapacityFactor: FfiConverterRustBuffer {
+    typealias SwiftType = [CapacityFactor]
+
+    public static func write(_ value: [CapacityFactor], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCapacityFactor.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CapacityFactor] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CapacityFactor]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCapacityFactor.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer {
     typealias SwiftType = [CashTotal]
 
@@ -19440,6 +21068,31 @@ fileprivate struct FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCharterArticle: FfiConverterRustBuffer {
+    typealias SwiftType = [CharterArticle]
+
+    public static func write(_ value: [CharterArticle], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCharterArticle.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CharterArticle] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CharterArticle]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCharterArticle.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuffer {
     typealias SwiftType = [CharterDecision]
 
@@ -19457,6 +21110,56 @@ fileprivate struct FfiConverterSequenceTypeCharterDecision: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCharterDecision.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCharterFinding: FfiConverterRustBuffer {
+    typealias SwiftType = [CharterFinding]
+
+    public static func write(_ value: [CharterFinding], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCharterFinding.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CharterFinding] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CharterFinding]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCharterFinding.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCharterGoalRead: FfiConverterRustBuffer {
+    typealias SwiftType = [CharterGoalRead]
+
+    public static func write(_ value: [CharterGoalRead], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCharterGoalRead.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CharterGoalRead] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CharterGoalRead]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCharterGoalRead.read(from: &buf))
         }
         return seq
     }
@@ -19640,6 +21343,31 @@ fileprivate struct FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCompiledLine: FfiConverterRustBuffer {
+    typealias SwiftType = [CompiledLine]
+
+    public static func write(_ value: [CompiledLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCompiledLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CompiledLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CompiledLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCompiledLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeDayCard: FfiConverterRustBuffer {
     typealias SwiftType = [DayCard]
 
@@ -19790,6 +21518,31 @@ fileprivate struct FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeGoalMath: FfiConverterRustBuffer {
+    typealias SwiftType = [GoalMath]
+
+    public static func write(_ value: [GoalMath], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGoalMath.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GoalMath] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GoalMath]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGoalMath.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeGrowthPath: FfiConverterRustBuffer {
     typealias SwiftType = [GrowthPath]
 
@@ -19907,6 +21660,31 @@ fileprivate struct FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHabitKeep.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHeadline: FfiConverterRustBuffer {
+    typealias SwiftType = [Headline]
+
+    public static func write(_ value: [Headline], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHeadline.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Headline] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Headline]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHeadline.read(from: &buf))
         }
         return seq
     }
@@ -20290,6 +22068,31 @@ fileprivate struct FfiConverterSequenceTypeMiraThreadSummary: FfiConverterRustBu
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeNewsDay: FfiConverterRustBuffer {
+    typealias SwiftType = [NewsDay]
+
+    public static func write(_ value: [NewsDay], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNewsDay.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NewsDay] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NewsDay]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNewsDay.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeNoteLine: FfiConverterRustBuffer {
     typealias SwiftType = [NoteLine]
 
@@ -20407,6 +22210,31 @@ fileprivate struct FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeOvernightItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOwnRule: FfiConverterRustBuffer {
+    typealias SwiftType = [OwnRule]
+
+    public static func write(_ value: [OwnRule], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOwnRule.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OwnRule] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OwnRule]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOwnRule.read(from: &buf))
         }
         return seq
     }
@@ -20557,6 +22385,56 @@ fileprivate struct FfiConverterSequenceTypeRecurring: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeRecurring.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRehearsalDrop: FfiConverterRustBuffer {
+    typealias SwiftType = [RehearsalDrop]
+
+    public static func write(_ value: [RehearsalDrop], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRehearsalDrop.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RehearsalDrop] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RehearsalDrop]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRehearsalDrop.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeReviewAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = [ReviewAnswer]
+
+    public static func write(_ value: [ReviewAnswer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeReviewAnswer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ReviewAnswer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ReviewAnswer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeReviewAnswer.read(from: &buf))
         }
         return seq
     }
@@ -21443,6 +23321,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_charter() != 3930) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_charter_draft() != 54246) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() != 61882) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21503,6 +23384,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() != 24972) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_discard_charter_draft() != 59861) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21513,6 +23397,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() != 5338) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft() != 31992) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() != 17147) {
@@ -21674,6 +23561,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() != 48966) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mute_news_source() != 37456) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_news() != 41455) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() != 12234) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21779,6 +23672,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_charter_draft() != 55672) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 54233) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21857,6 +23753,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() != 21537) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21893,6 +23792,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter() != 2973) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter_review() != 35822) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21900,6 +23802,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces() != 15427) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_charter_draft() != 59848) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise() != 22383) {
@@ -21936,6 +23841,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() != 27574) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_interview() != 6287) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() != 53329) {
@@ -21978,6 +23886,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() != 57738) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unmute_news_source() != 48010) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unwatch() != 4510) {

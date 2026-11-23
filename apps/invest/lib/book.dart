@@ -84,6 +84,16 @@ class Book extends ChangeNotifier {
   /// The Charter as the server reads it, the decision log, drop mode.
   Charter? charter;
 
+  /// Headlines for Today, as the core shapes them (hidden on a hard day).
+  News? headlines;
+
+  /// The Charter being written: its body, what is left, the figures
+  /// under each article (the core's). None when there is no draft.
+  CharterDraft? draft;
+
+  /// The draft's last send failed; its edits wait on the device.
+  Failure? draftSaveFailure;
+
   /// The server says a drop line was crossed: Today opens plan-first.
   bool get dropMode => charter?.state == 'stress';
 
@@ -267,6 +277,9 @@ class Book extends ChangeNotifier {
   /// builds the turn, the engine answers, the core files it here).
   Future<TallySent> tallySend(String? threadId, String text, {required bool french}) {
     final lang = french ? 'fr' : 'en';
+    if (interviewOf(threadId) case final article?) {
+      return tallyInterview(threadId, text, article, french: french);
+    }
     if (tallyBrain == 'device' && (threadId == null || isOnDevice(threadId))) {
       return _online(() => _deviceTurn(threadId, text, lang));
     }
@@ -352,10 +365,94 @@ class Book extends ChangeNotifier {
 
   Future<void> signCharter(String draftId, String name, String? reason) =>
       _online(() => _core.signCharter(draftId, name, reason));
+
+  /// Signs the draft as the annual review, every test answered.
+  Future<void> signCharterReview(
+    String draftId,
+    String name,
+    String? reason,
+    List<ReviewAnswer> answers,
+  ) => _online(() => _core.signCharterReview(draftId, name, reason, answers));
   Future<void> confirmCharter(String id) => _online(() => _core.confirmCharter(id));
   Future<void> withdrawCharter(String id) => _online(() => _core.withdrawCharter(id));
   Future<void> answerDecision(String id, String outcome, String? note) =>
       _online(() => _core.answerDecision(id, outcome, note));
+
+  // ── headlines (mutes straight to the server; never queued) ─────────
+
+  /// One holding's headlines, as of now in the holder's own day.
+  Future<News> holdingNews(String symbol, {bool expanded = false}) =>
+      _core.news(symbol, _localNow(), expanded: expanded);
+
+  Future<void> muteNewsSource(String source) => _online(() => _core.muteNewsSource(source));
+  Future<void> unmuteNewsSource(String source) => _online(() => _core.unmuteNewsSource(source));
+
+  /// Shows or hides subscription-only sources, on this device only.
+  Future<void> setShowPaywalled(bool show) => _online(() => _core.setShowPaywalled(show));
+
+  // ── writing the Charter (edits on the device, sent a moment later) ──
+
+  Timer? _draftSave;
+
+  /// How long after the last edit the draft is sent (the web's 700 ms).
+  static const draftSaveDelay = Duration(milliseconds: 700);
+
+  /// Starts a draft on the server (from the Charter in force, or blank).
+  Future<void> startCharterDraft() => _online(() => _core.startCharterDraft(_localNow()));
+
+  /// One edit, on the device at once; sent a moment after the last one.
+  Future<void> editDraft(String op, String path, [String value = '']) async {
+    draft = await _core.editCharterDraft(op, path, value, _localNow());
+    notifyListeners();
+    _draftSave?.cancel();
+    _draftSave = Timer(draftSaveDelay, () => unawaited(saveDraft()));
+  }
+
+  /// Sends the draft's unsent edits now (also when leaving the builder).
+  Future<void> saveDraft() async {
+    _draftSave?.cancel();
+    try {
+      await _core.saveCharterDraft();
+      draftSaveFailure = null;
+    } on Failure catch (f) {
+      draftSaveFailure = f;
+    }
+    draft = await _core.charterDraft(_localNow());
+    notifyListeners();
+  }
+
+  Future<void> discardCharterDraft() async {
+    _draftSave?.cancel();
+    await _online(_core.discardCharterDraft);
+  }
+
+  /// Conversations that are interviews on a Charter article: every turn
+  /// carries the article (the server decides the mode from it). Kept for
+  /// this session.
+  final _interviews = <String, String>{};
+
+  /// The article a conversation interviews on, if it is one.
+  String? interviewOf(String? threadId) => threadId == null ? null : _interviews[threadId];
+
+  /// Tally's interview on one article of the draft (on Dutiva's server).
+  Future<TallySent> tallyInterview(
+    String? threadId,
+    String text,
+    String article, {
+    required bool french,
+  }) async {
+    final sent = await _online(
+      () => _core.tallyInterview(threadId, text, french ? 'fr' : 'en', article),
+    );
+    if (sent.threadId case final id?) _interviews[id] = article;
+    return sent;
+  }
+
+  @override
+  void dispose() {
+    _draftSave?.cancel();
+    super.dispose();
+  }
 
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
@@ -450,6 +547,8 @@ class Book extends ChangeNotifier {
     _checkupsFr = await _core.checkups('fr', now);
     trades = await _core.trades(now);
     charter = await _core.charter(now);
+    draft = await _core.charterDraft(_localNow());
+    headlines = await _core.news('', _localNow(), expanded: false);
     _tallyEn = await _core.tally('en');
     _tallyFr = await _core.tally('fr');
     if (!preview) {

@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'book.dart';
 import 'charter_screen.dart' show CharterCard;
+import 'headlines.dart';
 import 'settings.dart';
 import 'your_data.dart';
 import 'strings.dart';
@@ -73,6 +74,15 @@ class PlanScreen extends StatelessWidget {
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),
                     if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
+                    // Headlines: muted sources and the paywall choice.
+                    const SizedBox(height: Space.md),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(Space.lg),
+                        child: MutedSources(book: book),
+                      ),
+                    ),
                     if (!book.preview) ...[
                       const SizedBox(height: Space.xl),
                       Text(context.t(S.account), style: TextStyle(color: t.text2)),

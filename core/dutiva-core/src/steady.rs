@@ -89,7 +89,7 @@ impl Store {
         Ok(self.meta_get(key)?.map_or(default, |v| v == "1"))
     }
 
-    fn steady(&self, day: &str) -> Result<SteadyView> {
+    pub(crate) fn steady(&self, day: &str) -> Result<SteadyView> {
         let row: Option<(Option<String>, bool)> = self
             .conn
             .query_row(

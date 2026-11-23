@@ -413,6 +413,9 @@ impl Core {
             self.read_tally(&session)?;
             #[cfg(feature = "charter")]
             self.read_charters(&session)?;
+            // After the trades: the watchlist says which headlines to read.
+            #[cfg(feature = "news")]
+            self.read_news(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -735,6 +738,17 @@ mod tests {
         /// The Charter as the server holds it.
         #[cfg(feature = "charter")]
         charters: Mutex<crate::charter::ServerCharters>,
+        /// Draft writes fail as if offline.
+        #[cfg(feature = "charter")]
+        charter_writes_fail: Mutex<bool>,
+        /// The headlines and mutes the server holds, the symbols the last
+        /// read asked for, and how the next mute write fails.
+        #[cfg(feature = "news")]
+        news: Mutex<crate::news::ServerNews>,
+        #[cfg(feature = "news")]
+        news_asked: Mutex<Vec<String>>,
+        #[cfg(feature = "news")]
+        mute_fails: Mutex<Option<CoreError>>,
     }
 
     impl Fake {
@@ -993,6 +1007,33 @@ mod tests {
             }
             row["created_at"] = serde_json::json!(self.0.tick());
             let id = row["id"].as_str().unwrap().to_string();
+            #[cfg(feature = "charter")]
+            if table == "invest_charters" {
+                if *self.0.charter_writes_fail.lock().unwrap() {
+                    return Err(CoreError::Offline);
+                }
+                let mut c = self.0.charters.lock().unwrap();
+                if let Some(old) = c.charters.iter_mut().find(|x| x.id == id) {
+                    old.body = row["body"].clone();
+                } else {
+                    c.charters.push(crate::charter::ServerCharter {
+                        id: id.clone(),
+                        version: 0,
+                        status: "draft".into(),
+                        body: row["body"].clone(),
+                        change_reason: None,
+                        signed_at: None,
+                        signed_name: None,
+                        stress_edit: false,
+                        effective_at: None,
+                        confirmed_at: None,
+                        eval_state: None,
+                        eval_detail: None,
+                        last_evaluated_at: None,
+                    });
+                }
+                return Ok(row);
+            }
             match table {
                 "invest_orders" => {
                     // As PostgREST does: numbers come back as numbers.
@@ -1031,6 +1072,13 @@ mod tests {
                 .lock()
                 .unwrap()
                 .push((format!("delete {table}"), serde_json::json!(id)));
+            #[cfg(feature = "charter")]
+            self.0
+                .charters
+                .lock()
+                .unwrap()
+                .charters
+                .retain(|c| c.id != id);
             let mut t = self.0.trades.lock().unwrap();
             t.watchlist.retain(|w| w.id != id);
             t.recurring.retain(|w| w.id != id);
@@ -1159,6 +1207,42 @@ mod tests {
         #[cfg(feature = "charter")]
         fn fetch_charters(&self, _: &str) -> Result<crate::charter::ServerCharters> {
             Ok(self.0.charters.lock().unwrap().clone())
+        }
+        #[cfg(feature = "news")]
+        fn fetch_news(&self, _: &str, symbols: &[String]) -> Result<crate::news::ServerNews> {
+            *self.0.news_asked.lock().unwrap() = symbols.to_vec();
+            let n = self.0.news.lock().unwrap().clone();
+            Ok(crate::news::ServerNews {
+                headlines: n
+                    .headlines
+                    .into_iter()
+                    .filter(|h| h.symbol.is_empty() || symbols.contains(&h.symbol))
+                    .collect(),
+                mutes: n.mutes,
+            })
+        }
+        #[cfg(feature = "news")]
+        fn put_news_mute(&self, _: &str, _: &str, source: &str) -> Result<()> {
+            if let Some(e) = self.0.mute_fails.lock().unwrap().take() {
+                return Err(e);
+            }
+            let mut n = self.0.news.lock().unwrap();
+            if !n.mutes.iter().any(|m| m.source == source) {
+                n.mutes.push(crate::news::ServerMute {
+                    source: source.into(),
+                });
+            }
+            Ok(())
+        }
+        #[cfg(feature = "news")]
+        fn delete_news_mute(&self, _: &str, _: &str, source: &str) -> Result<()> {
+            self.0
+                .news
+                .lock()
+                .unwrap()
+                .mutes
+                .retain(|m| m.source != source);
+            Ok(())
         }
         #[cfg(feature = "tally")]
         fn dismiss_suggestion(&self, _: &str, id: &str) -> Result<()> {
@@ -4216,6 +4300,255 @@ mod tests {
             core.confirm_charter("c1"),
             Err(CoreError::Rejected(c)) if c == "nothing_waiting"
         ));
+    }
+
+    #[cfg(feature = "news")]
+    #[test]
+    fn headlines_are_read_on_sync_muting_goes_through_the_server_and_a_hard_day_hides_them() {
+        use crate::news::{ServerHeadline, ServerNews};
+        use crate::portfolio::{ServerPortfolio, ServerPosition};
+        let fake = Fake::new();
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![ServerPosition {
+                id: "p1".into(),
+                account_id: "a1".into(),
+                asset_class: "equity".into(),
+                symbol: "SHOP.TO".into(),
+                quantity: "10".into(),
+                avg_cost: "100".into(),
+                currency: "CAD".into(),
+                target_weight_pct: None,
+                last_price: None,
+            }],
+            ..ServerPortfolio::default()
+        };
+        let headline = |id: &str, symbol: &str, title: &str, source: &str| ServerHeadline {
+            id: id.into(),
+            symbol: symbol.into(),
+            title: title.into(),
+            url: format!("https://news.example/{id}?utm_source=feed"),
+            source: Some(source.into()),
+            published_at: Some("2026-11-22T13:00:00Z".into()),
+            via_theme: None,
+            kind: None,
+        };
+        *fake.news.lock().unwrap() = ServerNews {
+            headlines: vec![
+                headline("1", "SHOP.TO", "Shopify launches a new checkout", "CBC"),
+                headline("2", "SHOP.TO", "Shopify opens a Montreal office", "Globe"),
+                headline("3", "", "Bank of Canada holds its rate", "CBC"),
+                headline("4", "OTHER", "Someone else's story", "CBC"),
+            ],
+            mutes: Vec::new(),
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        // Before the first sync: nothing yet, and no failure.
+        assert!(core.news("", "", false).unwrap().empty);
+        core.sync().unwrap();
+        assert_eq!(*fake.news_asked.lock().unwrap(), ["SHOP.TO"]);
+        let now = "2026-11-22T15:00:00-05:00";
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.scope, "owned");
+        assert_eq!(v.days[0].when, "today");
+        assert_eq!(v.days[0].rows.len(), 2);
+        assert!(v.read_at.is_some());
+        assert_eq!(
+            v.days[0].rows[0].url.as_deref(),
+            Some("https://news.example/1?utm_source=feed")
+        );
+
+        // Muting lands once the server has it, and hides the source.
+        core.mute_news_source(" Globe ").unwrap();
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.muted, ["Globe"]);
+        assert_eq!(v.days[0].rows.len(), 1);
+        assert_eq!(fake.news.lock().unwrap().mutes.len(), 1);
+        // A failed write leaves the device as it was.
+        *fake.mute_fails.lock().unwrap() = Some(CoreError::Offline);
+        assert!(matches!(
+            core.mute_news_source("CBC"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(core.news("", now, false).unwrap().muted, ["Globe"]);
+        assert!(matches!(
+            core.mute_news_source("  "),
+            Err(CoreError::Rejected(c)) if c == "source_required"
+        ));
+        core.unmute_news_source("Globe").unwrap();
+        assert_eq!(
+            core.news("", now, false).unwrap().muted,
+            Vec::<String>::new()
+        );
+        // A sync keeps the server's mutes.
+        core.sync().unwrap();
+        assert_eq!(
+            core.news("", now, false).unwrap().muted,
+            Vec::<String>::new()
+        );
+
+        // A holding's own list, its chip left off.
+        let mine = core.news("shop.to", now, false).unwrap();
+        assert_eq!(mine.scope, "holding");
+        assert!(mine.days[0].rows.iter().all(|r| r.symbol.is_none()));
+
+        // An anxious day hides Today's headlines, not a holding's.
+        core.set_money_feeling("2026-11-22", "anxious").unwrap();
+        core.show_amounts_today("2026-11-22").unwrap();
+        let v = core.news("", now, false).unwrap();
+        assert_eq!(v.hidden.as_deref(), Some("anxious"));
+        assert_eq!(v.days, Vec::new());
+        assert!(core.news("SHOP.TO", now, false).unwrap().hidden.is_none());
+
+        // Paywalled sources are a setting on this device.
+        core.set_show_paywalled(true).unwrap();
+        assert!(core.news("SHOP.TO", now, false).unwrap().show_paywalled);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn the_annual_review_starts_from_the_charter_in_force_and_signs_with_every_test_answered() {
+        use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+        let fake = Fake::new();
+        let body = serde_json::json!({
+            "governance": {
+                "annualReview": "2026-12-01",
+                "falsification": [
+                    { "id": "f1", "text": "If the house fund falls behind two years running." },
+                    { "id": "f2", "text": "  " },
+                ],
+            },
+            "goals": [{ "id": "g1", "name": "House" }],
+        });
+        *fake.charters.lock().unwrap() = ServerCharters {
+            charters: vec![ServerCharter {
+                id: "c1".into(),
+                version: 1,
+                status: "signed".into(),
+                body,
+                change_reason: None,
+                signed_at: Some("2025-12-01T10:00:00Z".into()),
+                signed_name: Some("Sam".into()),
+                stress_edit: false,
+                effective_at: None,
+                confirmed_at: None,
+                eval_state: Some("in_policy".into()),
+                eval_detail: Some(serde_json::json!({
+                    "goals": [{ "id": "g1", "fundedRatio": 0.82, "requiredPct": 5.4, "basePct": 4.6, "status": "drifting" }],
+                })),
+                last_evaluated_at: None,
+            }],
+            decisions: vec![ServerDecision {
+                id: "r0".into(),
+                kind: "review".into(),
+                what: "Annual review".into(),
+                why: "…".into(),
+                expected: None,
+                check_at: None,
+                outcome: None,
+                outcome_note: None,
+                created_at: "2025-12-05T10:00:00Z".into(),
+            }],
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        // Due from thirty days before its day; the goal reads come along.
+        let v = core.charter("2026-11-22T12:00:00Z").unwrap();
+        assert!(v.review_due);
+        assert_eq!(v.goals[0].name, "House");
+        assert_eq!(v.goals[0].funded_pct.as_deref(), Some("82"));
+        assert!(!core.charter("2026-10-01T12:00:00Z").unwrap().review_due);
+
+        let d = core.start_charter_draft("2026-11-22T12:00:00Z").unwrap();
+        assert_eq!(d.changed, Vec::<String>::new());
+        let reason = "My goals moved and my tests held, so I keep the plan and sign it again for another year of the same rules.";
+        // Every written test needs its answer; a blank one isn't a test.
+        assert!(matches!(
+            core.sign_charter_review(&d.id, "Sam", Some(reason), &[]),
+            Err(CoreError::Rejected(c)) if c == "review_incomplete"
+        ));
+        assert!(matches!(
+            core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "maybe".into())]),
+            Err(CoreError::Rejected(c)) if c == "review_incomplete"
+        ));
+        core.sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
+            .unwrap();
+        let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(sent["action"], "sign-charter");
+        assert_eq!(
+            sent["review"],
+            serde_json::json!([{ "id": "f1", "result": "held" }])
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_charter_draft_is_started_written_offline_kept_through_a_sync_and_sent() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        assert!(core.charter_draft(now).unwrap().is_none());
+        assert!(matches!(
+            core.edit_charter_draft("set", "position.netWorth", "1", now),
+            Err(CoreError::Rejected(c)) if c == "no_draft"
+        ));
+        // No Charter yet: the draft starts blank, on the server.
+        let d = core.start_charter_draft(now).unwrap();
+        assert!(!d.ready);
+        assert!(!d.unsent);
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        // Starting again returns the same draft.
+        assert_eq!(core.start_charter_draft(now).unwrap().id, d.id);
+
+        // An edit lands on the device at once, unsent.
+        let v = core
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        assert!(v.unsent);
+        assert!(v.body.contains("\"takeHomeMonthly\":5000"));
+        // A sync sends it first.
+        core.sync().unwrap();
+        let server = fake.charters.lock().unwrap().charters[0].body.clone();
+        assert_eq!(server["position"]["takeHomeMonthly"], 5000.0);
+        assert!(!core.charter_draft(now).unwrap().unwrap().unsent);
+
+        // Offline, an edit stays on the device through a sync that reads
+        // the server's copy, and goes out with the next save.
+        core.edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        *fake.charter_writes_fail.lock().unwrap() = true;
+        core.sync().unwrap();
+        assert!(matches!(core.save_charter_draft(), Err(CoreError::Offline)));
+        *fake.charter_writes_fail.lock().unwrap() = false;
+        let mid = core.charter_draft(now).unwrap().unwrap();
+        assert!(mid.unsent);
+        assert!(mid.body.contains("\"dependants\":2"));
+        core.save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
+            2.0
+        );
+
+        // Tally's interview carries the article; the server writes the
+        // clauses she proposes.
+        core.tally_interview(None, "Help me with my goals", "en", "a2")
+            .unwrap();
+        let sent = fake.ai_calls.lock().unwrap().last().unwrap().clone();
+        assert_eq!(
+            (sent["mode"].as_str(), sent["article"].as_str()),
+            (Some("interview"), Some("a2"))
+        );
+        assert!(matches!(
+            core.tally_interview(None, "x", "en", "a11"),
+            Err(CoreError::Rejected(c)) if c == "unknown_article"
+        ));
+
+        core.discard_charter_draft().unwrap();
+        assert!(core.charter_draft(now).unwrap().is_none());
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 0);
     }
 
     #[cfg(feature = "trades")]

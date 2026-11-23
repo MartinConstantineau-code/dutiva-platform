@@ -13,10 +13,6 @@ abstract final class InvestCharter {
     'The plan you wrote for your money while things were calm, so a hard day can be checked against it.',
     'Le plan que vous avez écrit pour votre argent à tête reposée, pour qu\'une journée difficile se compare à lui.',
   ); // [FR self-authored]
-  static const none = Msg(
-    'No Charter yet. Write it on the web app, with Tally if you like; it shows here after the next sync.',
-    'Pas encore de charte. Rédigez-la dans l\'app Web, avec Tally si vous voulez; elle s\'affiche ici après la prochaine synchronisation.',
-  ); // [FR self-authored]
   static const states = {
     'none': Msg('Not written yet', 'Pas encore écrite'),
     'draft': Msg('Written, not signed', 'Écrite, pas signée'),
@@ -104,10 +100,6 @@ abstract final class InvestCharter {
   static const review = Msg(
     'Annual review: {date}',
     'Révision annuelle : {date}',
-  ); // [FR self-authored]
-  static const reviewDue = Msg(
-    'Your annual review is due. Go over it on the web app, with Tally if you like.',
-    'Votre révision annuelle est due. Revoyez-la dans l\'app Web, avec Tally si vous voulez.',
   ); // [FR self-authored]
 
   // ── a risk edit's wait ─────────────────────────────────────────────

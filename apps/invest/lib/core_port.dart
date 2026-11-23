@@ -103,9 +103,32 @@ abstract interface class CorePort {
   // The Charter (Invest; the server reads it and keeps every change).
   Future<Charter> charter(String now);
   Future<void> signCharter(String draftId, String name, String? reason);
+  Future<void> signCharterReview(
+    String draftId,
+    String name,
+    String? reason,
+    List<ReviewAnswer> answers,
+  );
   Future<void> confirmCharter(String id);
   Future<void> withdrawCharter(String id);
   Future<void> answerDecision(String id, String outcome, String? note);
+
+  // Headlines (Invest): the core's copy of the shared feed, shaped as the
+  // web shapes it; Today's are hidden on a hard day. Mutes go straight to
+  // the server; the paywall choice stays on this device.
+  Future<News> news(String symbol, String now, {required bool expanded});
+  Future<void> muteNewsSource(String source);
+  Future<void> unmuteNewsSource(String source);
+  Future<void> setShowPaywalled(bool show);
+
+  // Writing the Charter (Invest): the draft and its ten articles. Edits
+  // land on the device at once; `saveCharterDraft` sends them.
+  Future<CharterDraft?> charterDraft(String now);
+  Future<CharterDraft> startCharterDraft(String now);
+  Future<CharterDraft> editCharterDraft(String op, String path, String value, String now);
+  Future<void> saveCharterDraft();
+  Future<void> discardCharterDraft();
+  Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article);
 
   // Your data: a copy of everything, and erasing the account.
   Future<String> exportData();
@@ -308,12 +331,44 @@ class RustCore implements CorePort {
   Future<void> signCharter(String draftId, String name, String? reason) =>
       _core.signCharter(draftId: draftId, name: name, reason: reason);
   @override
+  Future<void> signCharterReview(
+    String draftId,
+    String name,
+    String? reason,
+    List<ReviewAnswer> answers,
+  ) => _core.signCharterReview(draftId: draftId, name: name, reason: reason, answers: answers);
+  @override
   Future<void> confirmCharter(String id) => _core.confirmCharter(id: id);
   @override
   Future<void> withdrawCharter(String id) => _core.withdrawCharter(id: id);
   @override
   Future<void> answerDecision(String id, String outcome, String? note) =>
       _core.answerDecision(id: id, outcome: outcome, note: note);
+
+  @override
+  Future<News> news(String symbol, String now, {required bool expanded}) =>
+      _core.news(symbol: symbol, now: now, expanded: expanded);
+  @override
+  Future<void> muteNewsSource(String source) => _core.muteNewsSource(source: source);
+  @override
+  Future<void> unmuteNewsSource(String source) => _core.unmuteNewsSource(source: source);
+  @override
+  Future<void> setShowPaywalled(bool show) => _core.setShowPaywalled(show_: show);
+
+  @override
+  Future<CharterDraft?> charterDraft(String now) => _core.charterDraft(now: now);
+  @override
+  Future<CharterDraft> startCharterDraft(String now) => _core.startCharterDraft(now: now);
+  @override
+  Future<CharterDraft> editCharterDraft(String op, String path, String value, String now) =>
+      _core.editCharterDraft(op: op, path: path, value: value, now: now);
+  @override
+  Future<void> saveCharterDraft() => _core.saveCharterDraft();
+  @override
+  Future<void> discardCharterDraft() => _core.discardCharterDraft();
+  @override
+  Future<TallySent> tallyInterview(String? threadId, String text, String lang, String article) =>
+      _core.tallyInterview(threadId: threadId, text: text, lang: lang, article: article);
 
   @override
   Future<String> exportData() => _core.exportData();
