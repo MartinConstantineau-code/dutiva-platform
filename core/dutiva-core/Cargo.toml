@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -31,6 +31,12 @@ hr_workspace = ["hr", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide"
 # that gets them one (self-serve), the desk's records cached on the device
 # and synced through the per-row revision outbox, and the desk's rules.
 press_workspace = ["sync", "safety"]
+# Dutiva Ops (ADR-0023): the member's organizations, the door that gets
+# them one (self-serve), what each role and a consultant's grant reach,
+# the four modules' records cached on the device and synced through the
+# per-row revision outbox, and their lifecycles; money in decimal with its
+# currency. `sha2` is a document version's content hash (the dedupe warn).
+ops_workspace = ["sync", "safety", "dep:sha2"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read

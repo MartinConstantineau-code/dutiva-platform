@@ -1217,6 +1217,184 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activate_plan(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_drafts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_contacts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_deals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_duplicates(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_links(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_versions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents_for(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_finance_decisions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_decisions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_leave_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_filing_filed(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_knowledge_reviewed(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_notification_read(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_merge_contact(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_move_plan_step(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_movements(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_my_member_id(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_notifications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_officers(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_opportunities(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_parties(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plan_steps(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plans(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_request_approval(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_account(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_activity(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_capital_call(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_commitment(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_draft(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_company(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_contact(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_deal(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document_link(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_decision(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_record(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_holding(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_knowledge(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_movement(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_officer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_opportunity(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_party(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan_step(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_shareholder(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_task(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_task_status(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflow_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflows(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_model(
@@ -1479,6 +1657,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice(
@@ -1673,6 +1853,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
@@ -1731,6 +1913,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -2148,6 +2332,184 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balance(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activate_plan(`ptr`: Long,`id`: RustBuffer.ByValue,`start`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activities(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_add_document_version(`ptr`: Long,`documentId`: RustBuffer.ByValue,`storagePath`: RustBuffer.ByValue,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_approvals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_audit_events(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_commitments(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_drafts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_log(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_companies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_contacts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_deals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_decide_approval(`ptr`: Long,`id`: RustBuffer.ByValue,`approve`: Byte,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_duplicates(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_links(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_versions(`ptr`: Long,`documentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents_for(`ptr`: Long,`entityType`: RustBuffer.ByValue,`entityId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_entities(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_filings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_finance_decisions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_decisions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_records(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_holdings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_home(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_filing_filed(`ptr`: Long,`id`: RustBuffer.ByValue,`on`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_knowledge_reviewed(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_notification_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_merge_contact(`ptr`: Long,`from`: RustBuffer.ByValue,`into`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_move_plan_step(`ptr`: Long,`id`: RustBuffer.ByValue,`position`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_movements(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_my_member_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_notifications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_officers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_opportunities(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_parties(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plan_steps(`ptr`: Long,`planId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plans(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_comms_sent(`ptr`: Long,`id`: RustBuffer.ByValue,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_remove_member(`ptr`: Long,`userId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_request_approval(`ptr`: Long,`subjectType`: RustBuffer.ByValue,`subjectId`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_account(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_activity(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_capital_call(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_commitment(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_draft(`ptr`: Long,`d`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_log(`ptr`: Long,`l`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_company(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_contact(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_deal(`ptr`: Long,`d`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document(`ptr`: Long,`d`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document_link(`ptr`: Long,`l`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_entity(`ptr`: Long,`e`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_filing(`ptr`: Long,`f`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_finance_decision(`ptr`: Long,`d`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_decision(`ptr`: Long,`d`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_record(`ptr`: Long,`r`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_holding(`ptr`: Long,`h`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_knowledge(`ptr`: Long,`k`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_movement(`ptr`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_officer(`ptr`: Long,`o`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_opportunity(`ptr`: Long,`o`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_party(`ptr`: Long,`p`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan(`ptr`: Long,`p`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan_step(`ptr`: Long,`s`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_shareholder(`ptr`: Long,`h`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_task(`ptr`: Long,`t`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_workflow(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_task_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_shareholders(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_withdraw_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflow_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflows(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2410,6 +2772,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`ttsModel`: RustBuffer.ByValue,`voice`: RustBuffer.ByValue,`sttModel`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3539,6 +3903,273 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() and 0xFFFF) != 13149) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance() and 0xFFFF) != 63534) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts() and 0xFFFF) != 52995) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activate_plan() and 0xFFFF) != 63694) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_active_membership() and 0xFFFF) != 1301) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities() and 0xFFFF) != 64169) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() and 0xFFFF) != 33296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() and 0xFFFF) != 42150) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events() and 0xFFFF) != 51866) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls() and 0xFFFF) != 45039) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments() and 0xFFFF) != 6867) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_drafts() and 0xFFFF) != 13591) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log() and 0xFFFF) != 57371) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() and 0xFFFF) != 23681) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies() and 0xFFFF) != 3807) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_contacts() and 0xFFFF) != 46546) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_create_organization() and 0xFFFF) != 14467) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_deals() and 0xFFFF) != 29861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval() and 0xFFFF) != 27064) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() and 0xFFFF) != 58848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_duplicates() and 0xFFFF) != 50567) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_links() and 0xFFFF) != 42773) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_versions() and 0xFFFF) != 4450) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents() and 0xFFFF) != 49829) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_documents_for() and 0xFFFF) != 21678) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_door() and 0xFFFF) != 62433) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities() and 0xFFFF) != 43450) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings() and 0xFFFF) != 53795) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_finance_decisions() and 0xFFFF) != 18901) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_decisions() and 0xFFFF) != 551) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records() and 0xFFFF) != 25080) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals() and 0xFFFF) != 25006) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings() and 0xFFFF) != 58587) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home() and 0xFFFF) != 47158) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations() and 0xFFFF) != 59358) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() and 0xFFFF) != 24086) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge() and 0xFFFF) != 18421) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_leave_organization() and 0xFFFF) != 29920) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_filing_filed() and 0xFFFF) != 31892) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_knowledge_reviewed() and 0xFFFF) != 4990) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_mark_notification_read() and 0xFFFF) != 11034) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_memberships() and 0xFFFF) != 1888) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_merge_contact() and 0xFFFF) != 30355) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_move_plan_step() and 0xFFFF) != 20091) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_movements() and 0xFFFF) != 59854) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_my_member_id() and 0xFFFF) != 63752) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_notifications() and 0xFFFF) != 21679) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_officers() and 0xFFFF) != 39497) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_opportunities() and 0xFFFF) != 30368) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_parties() and 0xFFFF) != 5179) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plan_steps() and 0xFFFF) != 60487) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plans() and 0xFFFF) != 28238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent() and 0xFFFF) != 6927) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member() and 0xFFFF) != 23788) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_request_approval() and 0xFFFF) != 37228) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_account() and 0xFFFF) != 34969) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_activity() and 0xFFFF) != 65363) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_capital_call() and 0xFFFF) != 30264) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_commitment() and 0xFFFF) != 36054) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_draft() and 0xFFFF) != 12197) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_comms_log() and 0xFFFF) != 45426) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_company() and 0xFFFF) != 13920) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_contact() and 0xFFFF) != 11711) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_deal() and 0xFFFF) != 24425) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document() and 0xFFFF) != 20142) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_document_link() and 0xFFFF) != 51688) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity() and 0xFFFF) != 30856) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() and 0xFFFF) != 64659) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision() and 0xFFFF) != 13818) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_decision() and 0xFFFF) != 32937) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_gov_record() and 0xFFFF) != 23292) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_holding() and 0xFFFF) != 54910) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_knowledge() and 0xFFFF) != 9540) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_movement() and 0xFFFF) != 64644) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_officer() and 0xFFFF) != 8919) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_opportunity() and 0xFFFF) != 61352) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_party() and 0xFFFF) != 10197) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan() and 0xFFFF) != 6556) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_plan_step() and 0xFFFF) != 28817) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_shareholder() and 0xFFFF) != 50675) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_task() and 0xFFFF) != 10078) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() and 0xFFFF) != 19621) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role() and 0xFFFF) != 15784) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_task_status() and 0xFFFF) != 16730) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders() and 0xFFFF) != 19305) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks() and 0xFFFF) != 47385) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team() and 0xFFFF) != 51327) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation() and 0xFFFF) != 35269) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflow_runs() and 0xFFFF) != 48890) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_workflows() and 0xFFFF) != 33282) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() and 0xFFFF) != 45544) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3932,6 +4563,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() and 0xFFFF) != 9974) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization() and 0xFFFF) != 27266) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() and 0xFFFF) != 21218) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4221,6 +4855,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops() and 0xFFFF) != 24954) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() and 0xFFFF) != 49207) {
@@ -6506,6 +7143,451 @@ public interface DutivaCoreInterface {
     fun `notes`(): NotesInbox
     
     /**
+     * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+     */
+    fun `opsAccountBalance`(`accountId`: kotlin.String): kotlin.String
+    
+    /**
+     * The accounts, by name (offline).
+     */
+    fun `opsAccounts`(): List<OpsAccount>
+    
+    /**
+     * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+     */
+    fun `opsActivatePlan`(`id`: kotlin.String, `start`: kotlin.String): List<kotlin.String>
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    fun `opsActiveMembership`(): OpsMembership?
+    
+    /**
+     * The organization's activities, latest first (offline).
+     */
+    fun `opsActivities`(): List<OpsActivity>
+    
+    /**
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     */
+    fun `opsAddDocumentVersion`(`documentId`: kotlin.String, `storagePath`: kotlin.String, `content`: kotlin.String): kotlin.String
+    
+    /**
+     * The approvals, pending first, then newest (offline).
+     */
+    fun `opsApprovals`(): List<OpsApproval>
+    
+    /**
+     * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+     */
+    fun `opsAuditEvents`(): List<OpsAuditEvent>
+    
+    /**
+     * The capital calls, by due day (offline).
+     */
+    fun `opsCapitalCalls`(): List<OpsCapitalCall>
+    
+    /**
+     * The commitments, each with `called` the exact sum of its received calls (offline).
+     */
+    fun `opsCommitments`(): List<OpsCommitment>
+    
+    /**
+     * The organization's comms drafts, newest first (offline).
+     */
+    fun `opsCommsDrafts`(): List<OpsCommsDraft>
+    
+    /**
+     * The organization's comms log, latest first (offline).
+     */
+    fun `opsCommsLog`(): List<OpsCommsLog>
+    
+    /**
+     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     */
+    fun `opsCommsMailto`(`id`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): kotlin.String
+    
+    /**
+     * The organization's companies, by name (offline).
+     */
+    fun `opsCompanies`(): List<OpsCompany>
+    
+    /**
+     * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+     */
+    fun `opsContacts`(): List<OpsContact>
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    fun `opsCreateOrganization`(`name`: kotlin.String): OpsDoor
+    
+    /**
+     * The deals, newest first (offline).
+     */
+    fun `opsDeals`(): List<OpsDeal>
+    
+    /**
+     * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+     */
+    fun `opsDecideApproval`(`id`: kotlin.String, `approve`: kotlin.Boolean, `note`: kotlin.String)
+    
+    /**
+     * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+     */
+    fun `opsDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
+    
+    /**
+     * Other documents with the same content as this one (a warning; never merged).
+     */
+    fun `opsDocumentDuplicates`(`id`: kotlin.String): List<kotlin.String>
+    
+    /**
+     * The links from documents to records (offline).
+     */
+    fun `opsDocumentLinks`(): List<OpsDocumentLink>
+    
+    /**
+     * A document's versions, by number (offline).
+     */
+    fun `opsDocumentVersions`(`documentId`: kotlin.String): List<OpsDocumentVersion>
+    
+    /**
+     * The documents, the latest changed first (offline).
+     */
+    fun `opsDocuments`(): List<OpsDocument>
+    
+    /**
+     * The documents linked to a record (offline): records surface their documents by link.
+     */
+    fun `opsDocumentsFor`(`entityType`: kotlin.String, `entityId`: kotlin.String): List<OpsDocument>
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+     */
+    fun `opsDoor`(): OpsDoor
+    
+    /**
+     * The entities, by legal name (offline).
+     */
+    fun `opsEntities`(): List<OpsEntity>
+    
+    /**
+     * The filings, by due day (offline).
+     */
+    fun `opsFilings`(): List<OpsFiling>
+    
+    /**
+     * The decision journal, latest first (offline).
+     */
+    fun `opsFinanceDecisions`(): List<OpsFinanceDecision>
+    
+    /**
+     * The governance decisions, latest first (offline).
+     */
+    fun `opsGovDecisions`(): List<OpsGovDecision>
+    
+    /**
+     * The minute book, latest first (offline).
+     */
+    fun `opsGovRecords`(): List<OpsGovRecord>
+    
+    /**
+     * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+     */
+    fun `opsHelmProposals`(): List<OpsHelmProposal>
+    
+    /**
+     * The holdings (offline).
+     */
+    fun `opsHoldings`(): List<OpsHolding>
+    
+    /**
+     * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+     */
+    fun `opsHome`(`now`: kotlin.String): OpsHome
+    
+    /**
+     * The active organization's open invitations (online; owners and admins).
+     */
+    fun `opsInvitations`(): List<OpsInvitation>
+    
+    /**
+     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     */
+    fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * The knowledge entries, by title (offline).
+     */
+    fun `opsKnowledge`(): List<OpsKnowledgeEntry>
+    
+    /**
+     * Leaves the active organization (online; an expired member may too); its records leave this device.
+     */
+    fun `opsLeaveOrganization`(): OpsDoor
+    
+    /**
+     * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+     */
+    fun `opsMarkFilingFiled`(`id`: kotlin.String, `on`: kotlin.String?)
+    
+    /**
+     * Marks a knowledge entry reviewed now (offline, queued).
+     */
+    fun `opsMarkKnowledgeReviewed`(`id`: kotlin.String)
+    
+    /**
+     * Marks a notification read (offline, queued).
+     */
+    fun `opsMarkNotificationRead`(`id`: kotlin.String)
+    
+    /**
+     * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+     */
+    fun `opsMemberships`(): List<OpsMembership>
+    
+    /**
+     * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+     */
+    fun `opsMergeContact`(`from`: kotlin.String, `into`: kotlin.String)
+    
+    /**
+     * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+     */
+    fun `opsMovePlanStep`(`id`: kotlin.String, `position`: kotlin.UInt)
+    
+    /**
+     * The movements, latest booked first (offline).
+     */
+    fun `opsMovements`(): List<OpsMovement>
+    
+    /**
+     * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+     */
+    fun `opsMyMemberId`(): kotlin.String?
+    
+    /**
+     * The member's notifications, newest first (offline).
+     */
+    fun `opsNotifications`(): List<OpsNotification>
+    
+    /**
+     * The directors and officers (offline): serving ones first.
+     */
+    fun `opsOfficers`(): List<OpsOfficer>
+    
+    /**
+     * The organization's opportunities, newest first (offline).
+     */
+    fun `opsOpportunities`(): List<OpsOpportunity>
+    
+    /**
+     * The parties, by name (offline).
+     */
+    fun `opsParties`(): List<OpsParty>
+    
+    /**
+     * A plan's steps, in order (offline).
+     */
+    fun `opsPlanSteps`(`planId`: kotlin.String): List<OpsPlanStep>
+    
+    /**
+     * The plans, newest first (offline).
+     */
+    fun `opsPlans`(): List<OpsPlan>
+    
+    /**
+     * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+     */
+    fun `opsRecordCommsSent`(`id`: kotlin.String, `at`: kotlin.String?)
+    
+    /**
+     * Removes someone from the active organization (online; owners and admins; the last owner stays).
+     */
+    fun `opsRemoveMember`(`userId`: kotlin.String)
+    
+    /**
+     * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+     */
+    fun `opsRequestApproval`(`subjectType`: kotlin.String, `subjectId`: kotlin.String, `note`: kotlin.String): kotlin.String
+    
+    /**
+     * Saves an account (offline, queued); its currency is fixed once it has movements.
+     */
+    fun `opsSaveAccount`(`a`: OpsAccount): kotlin.String
+    
+    /**
+     * Logs an activity (offline, queued); its links must be stored here.
+     */
+    fun `opsSaveActivity`(`a`: OpsActivity): kotlin.String
+    
+    /**
+     * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+     */
+    fun `opsSaveCapitalCall`(`c`: OpsCapitalCall): kotlin.String
+    
+    /**
+     * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+     */
+    fun `opsSaveCommitment`(`c`: OpsCommitment): kotlin.String
+    
+    /**
+     * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+     */
+    fun `opsSaveCommsDraft`(`d`: OpsCommsDraft): kotlin.String
+    
+    /**
+     * Logs a correspondence (offline, queued).
+     */
+    fun `opsSaveCommsLog`(`l`: OpsCommsLog): kotlin.String
+    
+    /**
+     * Saves a company (offline, queued).
+     */
+    fun `opsSaveCompany`(`c`: OpsCompany): kotlin.String
+    
+    /**
+     * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+     */
+    fun `opsSaveContact`(`c`: OpsContact): kotlin.String
+    
+    /**
+     * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+     */
+    fun `opsSaveDeal`(`d`: OpsDeal): kotlin.String
+    
+    /**
+     * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+     */
+    fun `opsSaveDocument`(`d`: OpsDocument): kotlin.String
+    
+    /**
+     * Links a document to a record (offline, queued), once.
+     */
+    fun `opsSaveDocumentLink`(`l`: OpsDocumentLink): kotlin.String
+    
+    /**
+     * Saves an entity (offline, queued); its parent never makes a cycle.
+     */
+    fun `opsSaveEntity`(`e`: OpsEntity): kotlin.String
+    
+    /**
+     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     */
+    fun `opsSaveFiling`(`f`: OpsFiling): kotlin.String
+    
+    /**
+     * Writes a decision journal entry (offline, queued), in the member's own words.
+     */
+    fun `opsSaveFinanceDecision`(`d`: OpsFinanceDecision): kotlin.String
+    
+    /**
+     * Saves a governance decision (offline, queued).
+     */
+    fun `opsSaveGovDecision`(`d`: OpsGovDecision): kotlin.String
+    
+    /**
+     * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+     */
+    fun `opsSaveGovRecord`(`r`: OpsGovRecord): kotlin.String
+    
+    /**
+     * Saves a holding (offline, queued); its position's amounts exact.
+     */
+    fun `opsSaveHolding`(`h`: OpsHolding): kotlin.String
+    
+    /**
+     * Saves a knowledge entry (offline, queued); nothing returns to draft.
+     */
+    fun `opsSaveKnowledge`(`k`: OpsKnowledgeEntry): kotlin.String
+    
+    /**
+     * Books a movement (offline, queued): signed, never zero, in its account's currency.
+     */
+    fun `opsSaveMovement`(`m`: OpsMovement): kotlin.String
+    
+    /**
+     * Saves a director or officer (offline, queued); a resignation is not before the appointment.
+     */
+    fun `opsSaveOfficer`(`o`: OpsOfficer): kotlin.String
+    
+    /**
+     * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+     */
+    fun `opsSaveOpportunity`(`o`: OpsOpportunity): kotlin.String
+    
+    /**
+     * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+     */
+    fun `opsSaveParty`(`p`: OpsParty): kotlin.String
+    
+    /**
+     * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+     */
+    fun `opsSavePlan`(`p`: OpsPlan): kotlin.String
+    
+    /**
+     * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+     */
+    fun `opsSavePlanStep`(`s`: OpsPlanStep): kotlin.String
+    
+    /**
+     * Saves a shareholding (offline, queued); the count is exact.
+     */
+    fun `opsSaveShareholder`(`h`: OpsShareholder): kotlin.String
+    
+    /**
+     * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+     */
+    fun `opsSaveTask`(`t`: OpsTask): kotlin.String
+    
+    /**
+     * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+     */
+    fun `opsSaveWorkflow`(`w`: OpsWorkflow): kotlin.String
+    
+    /**
+     * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+     */
+    fun `opsSetRole`(`userId`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * Moves a task to another status (offline, queued), as a save would.
+     */
+    fun `opsSetTaskStatus`(`id`: kotlin.String, `status`: kotlin.String)
+    
+    /**
+     * The shareholders, largest holding first (offline).
+     */
+    fun `opsShareholders`(): List<OpsShareholder>
+    
+    /**
+     * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+     */
+    fun `opsTasks`(): List<OpsTask>
+    
+    /**
+     * The active organization's team, by role then joining (offline).
+     */
+    fun `opsTeam`(): List<OpsTeamMember>
+    
+    /**
+     * Withdraws an open invitation (online; owners and admins).
+     */
+    fun `opsWithdrawInvitation`(`id`: kotlin.String)
+    
+    /**
+     * The workflows' latest runs, newest first, as the server wrote them.
+     */
+    fun `opsWorkflowRuns`(): List<OpsWorkflowRun>
+    
+    /**
+     * The workflows, by title (offline).
+     */
+    fun `opsWorkflows`(): List<OpsWorkflow>
+    
+    /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
      * # Errors
@@ -7349,6 +8431,11 @@ public interface DutivaCoreInterface {
      * product.
      */
     fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    fun `setOpsActiveOrganization`(`organizationId`: kotlin.String)
     
     /**
      * Keeps the person's own model and key or token (`Some("")` forgets
@@ -11946,6 +13033,1579 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+     */
+    @Throws(DutivaException::class)override fun `opsAccountBalance`(`accountId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balance(
+        it,
+        
+        FfiConverterString.lower(`accountId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The accounts, by name (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsAccounts`(): List<OpsAccount> {
+            return FfiConverterSequenceTypeOpsAccount.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_accounts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+     */
+    @Throws(DutivaException::class)override fun `opsActivatePlan`(`id`: kotlin.String, `start`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activate_plan(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`start`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    @Throws(DutivaException::class)override fun `opsActiveMembership`(): OpsMembership? {
+            return FfiConverterOptionalTypeOpsMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's activities, latest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsActivities`(): List<OpsActivity> {
+            return FfiConverterSequenceTypeOpsActivity.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activities(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     */
+    @Throws(DutivaException::class)override fun `opsAddDocumentVersion`(`documentId`: kotlin.String, `storagePath`: kotlin.String, `content`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_add_document_version(
+        it,
+        
+        FfiConverterString.lower(`documentId`),
+        FfiConverterString.lower(`storagePath`),
+        FfiConverterString.lower(`content`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The approvals, pending first, then newest (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsApprovals`(): List<OpsApproval> {
+            return FfiConverterSequenceTypeOpsApproval.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_approvals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+     */
+    @Throws(DutivaException::class)override fun `opsAuditEvents`(): List<OpsAuditEvent> {
+            return FfiConverterSequenceTypeOpsAuditEvent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_audit_events(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The capital calls, by due day (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsCapitalCalls`(): List<OpsCapitalCall> {
+            return FfiConverterSequenceTypeOpsCapitalCall.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The commitments, each with `called` the exact sum of its received calls (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsCommitments`(): List<OpsCommitment> {
+            return FfiConverterSequenceTypeOpsCommitment.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_commitments(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's comms drafts, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsCommsDrafts`(): List<OpsCommsDraft> {
+            return FfiConverterSequenceTypeOpsCommsDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_drafts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's comms log, latest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsCommsLog`(): List<OpsCommsLog> {
+            return FfiConverterSequenceTypeOpsCommsLog.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_log(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     */
+    @Throws(DutivaException::class)override fun `opsCommsMailto`(`id`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`to`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's companies, by name (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsCompanies`(): List<OpsCompany> {
+            return FfiConverterSequenceTypeOpsCompany.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_companies(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+     */
+    @Throws(DutivaException::class)override fun `opsContacts`(): List<OpsContact> {
+            return FfiConverterSequenceTypeOpsContact.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_contacts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    @Throws(DutivaException::class)override fun `opsCreateOrganization`(`name`: kotlin.String): OpsDoor {
+            return FfiConverterTypeOpsDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_create_organization(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The deals, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsDeals`(): List<OpsDeal> {
+            return FfiConverterSequenceTypeOpsDeal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_deals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+     */
+    @Throws(DutivaException::class)override fun `opsDecideApproval`(`id`: kotlin.String, `approve`: kotlin.Boolean, `note`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_decide_approval(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`approve`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+     */
+    @Throws(DutivaException::class)override fun `opsDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Other documents with the same content as this one (a warning; never merged).
+     */
+    @Throws(DutivaException::class)override fun `opsDocumentDuplicates`(`id`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_duplicates(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The links from documents to records (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsDocumentLinks`(): List<OpsDocumentLink> {
+            return FfiConverterSequenceTypeOpsDocumentLink.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_links(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A document's versions, by number (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsDocumentVersions`(`documentId`: kotlin.String): List<OpsDocumentVersion> {
+            return FfiConverterSequenceTypeOpsDocumentVersion.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_versions(
+        it,
+        
+        FfiConverterString.lower(`documentId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The documents, the latest changed first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsDocuments`(): List<OpsDocument> {
+            return FfiConverterSequenceTypeOpsDocument.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The documents linked to a record (offline): records surface their documents by link.
+     */
+    @Throws(DutivaException::class)override fun `opsDocumentsFor`(`entityType`: kotlin.String, `entityId`: kotlin.String): List<OpsDocument> {
+            return FfiConverterSequenceTypeOpsDocument.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_documents_for(
+        it,
+        
+        FfiConverterString.lower(`entityType`),
+        FfiConverterString.lower(`entityId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+     */
+    @Throws(DutivaException::class)override fun `opsDoor`(): OpsDoor {
+            return FfiConverterTypeOpsDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The entities, by legal name (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsEntities`(): List<OpsEntity> {
+            return FfiConverterSequenceTypeOpsEntity.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_entities(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The filings, by due day (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsFilings`(): List<OpsFiling> {
+            return FfiConverterSequenceTypeOpsFiling.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_filings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The decision journal, latest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsFinanceDecisions`(): List<OpsFinanceDecision> {
+            return FfiConverterSequenceTypeOpsFinanceDecision.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_finance_decisions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The governance decisions, latest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsGovDecisions`(): List<OpsGovDecision> {
+            return FfiConverterSequenceTypeOpsGovDecision.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_decisions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The minute book, latest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsGovRecords`(): List<OpsGovRecord> {
+            return FfiConverterSequenceTypeOpsGovRecord.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_records(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmProposals`(): List<OpsHelmProposal> {
+            return FfiConverterSequenceTypeOpsHelmProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The holdings (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsHoldings`(): List<OpsHolding> {
+            return FfiConverterSequenceTypeOpsHolding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_holdings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+     */
+    @Throws(DutivaException::class)override fun `opsHome`(`now`: kotlin.String): OpsHome {
+            return FfiConverterTypeOpsHome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_home(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The active organization's open invitations (online; owners and admins).
+     */
+    @Throws(DutivaException::class)override fun `opsInvitations`(): List<OpsInvitation> {
+            return FfiConverterSequenceTypeOpsInvitation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     */
+    @Throws(DutivaException::class)override fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(
+        it,
+        
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`role`),
+        FfiConverterSequenceString.lower(`modules`),
+        FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The knowledge entries, by title (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsKnowledge`(): List<OpsKnowledgeEntry> {
+            return FfiConverterSequenceTypeOpsKnowledgeEntry.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_knowledge(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Leaves the active organization (online; an expired member may too); its records leave this device.
+     */
+    @Throws(DutivaException::class)override fun `opsLeaveOrganization`(): OpsDoor {
+            return FfiConverterTypeOpsDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+     */
+    @Throws(DutivaException::class)override fun `opsMarkFilingFiled`(`id`: kotlin.String, `on`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_filing_filed(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`on`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Marks a knowledge entry reviewed now (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsMarkKnowledgeReviewed`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_knowledge_reviewed(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Marks a notification read (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsMarkNotificationRead`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_mark_notification_read(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+     */
+    @Throws(DutivaException::class)override fun `opsMemberships`(): List<OpsMembership> {
+            return FfiConverterSequenceTypeOpsMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+     */
+    @Throws(DutivaException::class)override fun `opsMergeContact`(`from`: kotlin.String, `into`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_merge_contact(
+        it,
+        
+        FfiConverterString.lower(`from`),
+        FfiConverterString.lower(`into`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsMovePlanStep`(`id`: kotlin.String, `position`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_move_plan_step(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`position`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The movements, latest booked first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsMovements`(): List<OpsMovement> {
+            return FfiConverterSequenceTypeOpsMovement.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_movements(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+     */
+    @Throws(DutivaException::class)override fun `opsMyMemberId`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_my_member_id(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's notifications, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsNotifications`(): List<OpsNotification> {
+            return FfiConverterSequenceTypeOpsNotification.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_notifications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The directors and officers (offline): serving ones first.
+     */
+    @Throws(DutivaException::class)override fun `opsOfficers`(): List<OpsOfficer> {
+            return FfiConverterSequenceTypeOpsOfficer.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_officers(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's opportunities, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsOpportunities`(): List<OpsOpportunity> {
+            return FfiConverterSequenceTypeOpsOpportunity.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_opportunities(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The parties, by name (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsParties`(): List<OpsParty> {
+            return FfiConverterSequenceTypeOpsParty.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_parties(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A plan's steps, in order (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsPlanSteps`(`planId`: kotlin.String): List<OpsPlanStep> {
+            return FfiConverterSequenceTypeOpsPlanStep.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plan_steps(
+        it,
+        
+        FfiConverterString.lower(`planId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The plans, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsPlans`(): List<OpsPlan> {
+            return FfiConverterSequenceTypeOpsPlan.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_plans(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+     */
+    @Throws(DutivaException::class)override fun `opsRecordCommsSent`(`id`: kotlin.String, `at`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_comms_sent(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`at`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes someone from the active organization (online; owners and admins; the last owner stays).
+     */
+    @Throws(DutivaException::class)override fun `opsRemoveMember`(`userId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_remove_member(
+        it,
+        
+        FfiConverterString.lower(`userId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+     */
+    @Throws(DutivaException::class)override fun `opsRequestApproval`(`subjectType`: kotlin.String, `subjectId`: kotlin.String, `note`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_request_approval(
+        it,
+        
+        FfiConverterString.lower(`subjectType`),
+        FfiConverterString.lower(`subjectId`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves an account (offline, queued); its currency is fixed once it has movements.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveAccount`(`a`: OpsAccount): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_account(
+        it,
+        
+        FfiConverterTypeOpsAccount.lower(`a`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Logs an activity (offline, queued); its links must be stored here.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveActivity`(`a`: OpsActivity): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_activity(
+        it,
+        
+        FfiConverterTypeOpsActivity.lower(`a`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveCapitalCall`(`c`: OpsCapitalCall): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_capital_call(
+        it,
+        
+        FfiConverterTypeOpsCapitalCall.lower(`c`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveCommitment`(`c`: OpsCommitment): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_commitment(
+        it,
+        
+        FfiConverterTypeOpsCommitment.lower(`c`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+     */
+    @Throws(DutivaException::class)override fun `opsSaveCommsDraft`(`d`: OpsCommsDraft): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_draft(
+        it,
+        
+        FfiConverterTypeOpsCommsDraft.lower(`d`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Logs a correspondence (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsSaveCommsLog`(`l`: OpsCommsLog): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_comms_log(
+        it,
+        
+        FfiConverterTypeOpsCommsLog.lower(`l`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a company (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsSaveCompany`(`c`: OpsCompany): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_company(
+        it,
+        
+        FfiConverterTypeOpsCompany.lower(`c`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveContact`(`c`: OpsContact): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_contact(
+        it,
+        
+        FfiConverterTypeOpsContact.lower(`c`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveDeal`(`d`: OpsDeal): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_deal(
+        it,
+        
+        FfiConverterTypeOpsDeal.lower(`d`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+     */
+    @Throws(DutivaException::class)override fun `opsSaveDocument`(`d`: OpsDocument): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document(
+        it,
+        
+        FfiConverterTypeOpsDocument.lower(`d`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Links a document to a record (offline, queued), once.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveDocumentLink`(`l`: OpsDocumentLink): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_document_link(
+        it,
+        
+        FfiConverterTypeOpsDocumentLink.lower(`l`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves an entity (offline, queued); its parent never makes a cycle.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveEntity`(`e`: OpsEntity): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_entity(
+        it,
+        
+        FfiConverterTypeOpsEntity.lower(`e`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveFiling`(`f`: OpsFiling): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_filing(
+        it,
+        
+        FfiConverterTypeOpsFiling.lower(`f`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Writes a decision journal entry (offline, queued), in the member's own words.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveFinanceDecision`(`d`: OpsFinanceDecision): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_finance_decision(
+        it,
+        
+        FfiConverterTypeOpsFinanceDecision.lower(`d`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a governance decision (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `opsSaveGovDecision`(`d`: OpsGovDecision): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_decision(
+        it,
+        
+        FfiConverterTypeOpsGovDecision.lower(`d`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveGovRecord`(`r`: OpsGovRecord): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_gov_record(
+        it,
+        
+        FfiConverterTypeOpsGovRecord.lower(`r`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a holding (offline, queued); its position's amounts exact.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveHolding`(`h`: OpsHolding): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_holding(
+        it,
+        
+        FfiConverterTypeOpsHolding.lower(`h`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a knowledge entry (offline, queued); nothing returns to draft.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveKnowledge`(`k`: OpsKnowledgeEntry): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_knowledge(
+        it,
+        
+        FfiConverterTypeOpsKnowledgeEntry.lower(`k`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Books a movement (offline, queued): signed, never zero, in its account's currency.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveMovement`(`m`: OpsMovement): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_movement(
+        it,
+        
+        FfiConverterTypeOpsMovement.lower(`m`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a director or officer (offline, queued); a resignation is not before the appointment.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveOfficer`(`o`: OpsOfficer): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_officer(
+        it,
+        
+        FfiConverterTypeOpsOfficer.lower(`o`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveOpportunity`(`o`: OpsOpportunity): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_opportunity(
+        it,
+        
+        FfiConverterTypeOpsOpportunity.lower(`o`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveParty`(`p`: OpsParty): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_party(
+        it,
+        
+        FfiConverterTypeOpsParty.lower(`p`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+     */
+    @Throws(DutivaException::class)override fun `opsSavePlan`(`p`: OpsPlan): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan(
+        it,
+        
+        FfiConverterTypeOpsPlan.lower(`p`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+     */
+    @Throws(DutivaException::class)override fun `opsSavePlanStep`(`s`: OpsPlanStep): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_plan_step(
+        it,
+        
+        FfiConverterTypeOpsPlanStep.lower(`s`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a shareholding (offline, queued); the count is exact.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveShareholder`(`h`: OpsShareholder): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_shareholder(
+        it,
+        
+        FfiConverterTypeOpsShareholder.lower(`h`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveTask`(`t`: OpsTask): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_task(
+        it,
+        
+        FfiConverterTypeOpsTask.lower(`t`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+     */
+    @Throws(DutivaException::class)override fun `opsSaveWorkflow`(`w`: OpsWorkflow): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_workflow(
+        it,
+        
+        FfiConverterTypeOpsWorkflow.lower(`w`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+     */
+    @Throws(DutivaException::class)override fun `opsSetRole`(`userId`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(
+        it,
+        
+        FfiConverterString.lower(`userId`),
+        FfiConverterString.lower(`role`),
+        FfiConverterSequenceString.lower(`modules`),
+        FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Moves a task to another status (offline, queued), as a save would.
+     */
+    @Throws(DutivaException::class)override fun `opsSetTaskStatus`(`id`: kotlin.String, `status`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_task_status(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`status`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The shareholders, largest holding first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsShareholders`(): List<OpsShareholder> {
+            return FfiConverterSequenceTypeOpsShareholder.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_shareholders(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+     */
+    @Throws(DutivaException::class)override fun `opsTasks`(): List<OpsTask> {
+            return FfiConverterSequenceTypeOpsTask.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_tasks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The active organization's team, by role then joining (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsTeam`(): List<OpsTeamMember> {
+            return FfiConverterSequenceTypeOpsTeamMember.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_team(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Withdraws an open invitation (online; owners and admins).
+     */
+    @Throws(DutivaException::class)override fun `opsWithdrawInvitation`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_withdraw_invitation(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The workflows' latest runs, newest first, as the server wrote them.
+     */
+    @Throws(DutivaException::class)override fun `opsWorkflowRuns`(): List<OpsWorkflowRun> {
+            return FfiConverterSequenceTypeOpsWorkflowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflow_runs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The workflows, by title (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsWorkflows`(): List<OpsWorkflow> {
+            return FfiConverterSequenceTypeOpsWorkflow.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflows(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * What changed overnight, in `lang` (`en` or `fr`), at most five.
      *
      * # Errors
@@ -14505,6 +17165,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Works in another of the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `setOpsActiveOrganization`(`organizationId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_active_organization(
+        it,
+        
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
      *
@@ -15694,6 +18371,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Opens Dutiva Ops (ADR-0023): its organizations and their records.
+     */
+    @Throws(DutivaException::class) fun `openOps`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(
     
         
         FfiConverterString.lower(`dbPath`),
@@ -31365,6 +34061,4231 @@ public object FfiConverterTypeNotesInbox: FfiConverterRustBuffer<NotesInbox> {
 
 
 /**
+ * An account (`finance_accounts`).
+ */
+data class OpsAccount (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity it belongs to.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `bank`, `credit`, `investment`, `cash`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its currency (ISO 4217).
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * Where it is held.
+     */
+    var `institution`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsAccount: FfiConverterRustBuffer<OpsAccount> {
+    override fun read(buf: ByteBuffer): OpsAccount {
+        return OpsAccount(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsAccount) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterString.allocationSize(value.`institution`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsAccount, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterString.write(value.`institution`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An activity (`crm_activities`): what happened, logged.
+ */
+data class OpsActivity (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The contact it was with.
+     */
+    var `contactId`: kotlin.String?
+    , 
+    /**
+     * The company it was with.
+     */
+    var `companyId`: kotlin.String?
+    , 
+    /**
+     * The opportunity it was about.
+     */
+    var `opportunityId`: kotlin.String?
+    , 
+    /**
+     * `note`, `call`, `meeting`, `email`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What happened, in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * What happened, in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * When it happened (RFC 3339; now when blank).
+     */
+    var `occurredAt`: kotlin.String?
+    , 
+    /**
+     * Who logged it (the member, when blank).
+     */
+    var `authorMemberId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsActivity: FfiConverterRustBuffer<OpsActivity> {
+    override fun read(buf: ByteBuffer): OpsActivity {
+        return OpsActivity(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsActivity) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`contactId`) +
+            FfiConverterOptionalString.allocationSize(value.`companyId`) +
+            FfiConverterOptionalString.allocationSize(value.`opportunityId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterOptionalString.allocationSize(value.`occurredAt`) +
+            FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsActivity, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`contactId`, buf)
+            FfiConverterOptionalString.write(value.`companyId`, buf)
+            FfiConverterOptionalString.write(value.`opportunityId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterOptionalString.write(value.`occurredAt`, buf)
+            FfiConverterOptionalString.write(value.`authorMemberId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An approval (`approvals`): the one path for the whole app.
+ */
+data class OpsApproval (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The subject's table (`OPS_APPROVAL_SUBJECTS`).
+     */
+    var `subjectType`: kotlin.String
+    , 
+    /**
+     * The subject's id.
+     */
+    var `subjectId`: kotlin.String
+    , 
+    /**
+     * Who asked (a team member's id).
+     */
+    var `requestedByMemberId`: kotlin.String?
+    , 
+    /**
+     * `pending`, `approved`, `rejected`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Who decided.
+     */
+    var `decidedByMemberId`: kotlin.String?
+    , 
+    /**
+     * When.
+     */
+    var `decidedAt`: kotlin.String?
+    , 
+    /**
+     * The request's or the decision's note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * When it was asked.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsApproval: FfiConverterRustBuffer<OpsApproval> {
+    override fun read(buf: ByteBuffer): OpsApproval {
+        return OpsApproval(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsApproval) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`subjectType`) +
+            FfiConverterString.allocationSize(value.`subjectId`) +
+            FfiConverterOptionalString.allocationSize(value.`requestedByMemberId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedByMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsApproval, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`subjectType`, buf)
+            FfiConverterString.write(value.`subjectId`, buf)
+            FfiConverterOptionalString.write(value.`requestedByMemberId`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`decidedByMemberId`, buf)
+            FfiConverterOptionalString.write(value.`decidedAt`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One entry of the organization's audit trail (owners and admins).
+ */
+data class OpsAuditEvent (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Who did it (an account id), if known.
+     */
+    var `actorUserId`: kotlin.String?
+    , 
+    /**
+     * `insert`, `update`, `delete` or `export`.
+     */
+    var `action`: kotlin.String
+    , 
+    /**
+     * The table it touched.
+     */
+    var `entityType`: kotlin.String
+    , 
+    /**
+     * The row it touched.
+     */
+    var `entityId`: kotlin.String?
+    , 
+    /**
+     * What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+     */
+    var `detail`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsAuditEvent: FfiConverterRustBuffer<OpsAuditEvent> {
+    override fun read(buf: ByteBuffer): OpsAuditEvent {
+        return OpsAuditEvent(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsAuditEvent) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`actorUserId`) +
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterString.allocationSize(value.`entityType`) +
+            FfiConverterOptionalString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`detail`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: OpsAuditEvent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`actorUserId`, buf)
+            FfiConverterString.write(value.`action`, buf)
+            FfiConverterString.write(value.`entityType`, buf)
+            FfiConverterOptionalString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`detail`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A capital call (`finance_capital_calls`), in its commitment's currency.
+ */
+data class OpsCapitalCall (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The commitment called.
+     */
+    var `commitmentId`: kotlin.String
+    , 
+    /**
+     * `scheduled`, `notified`, `received`, `cancelled`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * How much, exact, more than zero.
+     */
+    var `amount`: kotlin.String
+    , 
+    /**
+     * The commitment's currency (blank: the commitment's).
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    var `dueDate`: kotlin.String
+    , 
+    /**
+     * Its reference.
+     */
+    var `reference`: kotlin.String
+    , 
+    /**
+     * The day it was received (set exactly when received).
+     */
+    var `receivedAt`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsCapitalCall: FfiConverterRustBuffer<OpsCapitalCall> {
+    override fun read(buf: ByteBuffer): OpsCapitalCall {
+        return OpsCapitalCall(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsCapitalCall) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`commitmentId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`amount`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterString.allocationSize(value.`dueDate`) +
+            FfiConverterString.allocationSize(value.`reference`) +
+            FfiConverterOptionalString.allocationSize(value.`receivedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsCapitalCall, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`commitmentId`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`amount`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterString.write(value.`dueDate`, buf)
+            FfiConverterString.write(value.`reference`, buf)
+            FfiConverterOptionalString.write(value.`receivedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A commitment (`finance_commitments`): a party's promise of capital.
+ */
+data class OpsCommitment (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The party committing.
+     */
+    var `partyId`: kotlin.String
+    , 
+    /**
+     * The entity committed to.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * How much, exact.
+     */
+    var `committed`: kotlin.String
+    , 
+    /**
+     * How much has been received: the sum of its received calls, never typed.
+     */
+    var `called`: kotlin.String
+    , 
+    /**
+     * The currency.
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * The next call's day.
+     */
+    var `nextCallDate`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsCommitment: FfiConverterRustBuffer<OpsCommitment> {
+    override fun read(buf: ByteBuffer): OpsCommitment {
+        return OpsCommitment(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsCommitment) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`partyId`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`committed`) +
+            FfiConverterString.allocationSize(value.`called`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterOptionalString.allocationSize(value.`nextCallDate`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsCommitment, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`partyId`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`committed`, buf)
+            FfiConverterString.write(value.`called`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterOptionalString.write(value.`nextCallDate`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A correspondence draft (`comms_drafts`): drafted here, sent by a person.
+ */
+data class OpsCommsDraft (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `email`, `letter`, `message`, `call`, `other`.
+     */
+    var `channel`: kotlin.String
+    , 
+    /**
+     * Its subject.
+     */
+    var `subject`: kotlin.String
+    , 
+    /**
+     * Its words in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Its words in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * `draft`, `approved`, `sent_recorded`, `dismissed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When a member recorded that it went out.
+     */
+    var `recordedAt`: kotlin.String?
+    , 
+    /**
+     * Who drafted it.
+     */
+    var `authorMemberId`: kotlin.String?
+    , 
+    /**
+     * `manual` or `helm`.
+     */
+    var `origin`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer<OpsCommsDraft> {
+    override fun read(buf: ByteBuffer): OpsCommsDraft {
+        return OpsCommsDraft(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsCommsDraft) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`channel`) +
+            FfiConverterString.allocationSize(value.`subject`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`recordedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
+            FfiConverterString.allocationSize(value.`origin`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsCommsDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`channel`, buf)
+            FfiConverterString.write(value.`subject`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`recordedAt`, buf)
+            FfiConverterOptionalString.write(value.`authorMemberId`, buf)
+            FfiConverterString.write(value.`origin`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A logged correspondence (`comms_log`).
+ */
+data class OpsCommsLog (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `email`, `letter`, `message`, `call`, `other`.
+     */
+    var `channel`: kotlin.String
+    , 
+    /**
+     * `inbound` or `outbound`.
+     */
+    var `direction`: kotlin.String
+    , 
+    /**
+     * Who it was with.
+     */
+    var `counterparty`: kotlin.String
+    , 
+    /**
+     * When it happened (RFC 3339; now when blank).
+     */
+    var `occurredAt`: kotlin.String?
+    , 
+    /**
+     * What it said, in English.
+     */
+    var `summaryEn`: kotlin.String
+    , 
+    /**
+     * What it said, in French.
+     */
+    var `summaryFr`: kotlin.String
+    , 
+    /**
+     * Who logged it.
+     */
+    var `loggedByMemberId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsCommsLog: FfiConverterRustBuffer<OpsCommsLog> {
+    override fun read(buf: ByteBuffer): OpsCommsLog {
+        return OpsCommsLog(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsCommsLog) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`channel`) +
+            FfiConverterString.allocationSize(value.`direction`) +
+            FfiConverterString.allocationSize(value.`counterparty`) +
+            FfiConverterOptionalString.allocationSize(value.`occurredAt`) +
+            FfiConverterString.allocationSize(value.`summaryEn`) +
+            FfiConverterString.allocationSize(value.`summaryFr`) +
+            FfiConverterOptionalString.allocationSize(value.`loggedByMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsCommsLog, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`channel`, buf)
+            FfiConverterString.write(value.`direction`, buf)
+            FfiConverterString.write(value.`counterparty`, buf)
+            FfiConverterOptionalString.write(value.`occurredAt`, buf)
+            FfiConverterString.write(value.`summaryEn`, buf)
+            FfiConverterString.write(value.`summaryFr`, buf)
+            FfiConverterOptionalString.write(value.`loggedByMemberId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A company (`crm_companies`).
+ */
+data class OpsCompany (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its web domain.
+     */
+    var `domain`: kotlin.String
+    , 
+    /**
+     * `prospect`, `customer`, `partner`, `vendor`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Notes in English.
+     */
+    var `notesEn`: kotlin.String
+    , 
+    /**
+     * Notes in French.
+     */
+    var `notesFr`: kotlin.String
+    , 
+    /**
+     * When it was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsCompany: FfiConverterRustBuffer<OpsCompany> {
+    override fun read(buf: ByteBuffer): OpsCompany {
+        return OpsCompany(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsCompany) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`domain`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`notesEn`) +
+            FfiConverterString.allocationSize(value.`notesFr`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsCompany, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`domain`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`notesEn`, buf)
+            FfiConverterString.write(value.`notesFr`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A contact (`crm_contacts`).
+ */
+data class OpsContact (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Their company.
+     */
+    var `companyId`: kotlin.String?
+    , 
+    /**
+     * Their name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * Their phone.
+     */
+    var `phone`: kotlin.String
+    , 
+    /**
+     * Their title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Their identity, made by the core (never typed).
+     */
+    var `dedupeKey`: kotlin.String
+    , 
+    /**
+     * The contact this one was merged into, if it was.
+     */
+    var `mergedIntoId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsContact: FfiConverterRustBuffer<OpsContact> {
+    override fun read(buf: ByteBuffer): OpsContact {
+        return OpsContact(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsContact) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`companyId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`phone`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`dedupeKey`) +
+            FfiConverterOptionalString.allocationSize(value.`mergedIntoId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsContact, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`companyId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`phone`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`dedupeKey`, buf)
+            FfiConverterOptionalString.write(value.`mergedIntoId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A deal (`finance_deals`).
+ */
+data class OpsDeal (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity it is for.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * What it is.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `acquisition`, `investment`, `divestiture`, `financing`, `other`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * `sourcing`, `diligence`, `negotiation`, `agreement`, `closed`, `passed`.
+     */
+    var `stage`: kotlin.String
+    , 
+    /**
+     * The other side.
+     */
+    var `counterpartyPartyId`: kotlin.String?
+    , 
+    /**
+     * Its value, exact.
+     */
+    var `value`: kotlin.String?
+    , 
+    /**
+     * The value's currency.
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * When it is meant to close.
+     */
+    var `targetDate`: kotlin.String?
+    , 
+    /**
+     * Who owns it.
+     */
+    var `ownerMemberId`: kotlin.String?
+    , 
+    /**
+     * Notes in English.
+     */
+    var `notesEn`: kotlin.String
+    , 
+    /**
+     * Notes in French.
+     */
+    var `notesFr`: kotlin.String
+    , 
+    /**
+     * The holding its close produced.
+     */
+    var `holdingId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsDeal: FfiConverterRustBuffer<OpsDeal> {
+    override fun read(buf: ByteBuffer): OpsDeal {
+        return OpsDeal(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsDeal) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`stage`) +
+            FfiConverterOptionalString.allocationSize(value.`counterpartyPartyId`) +
+            FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterOptionalString.allocationSize(value.`targetDate`) +
+            FfiConverterOptionalString.allocationSize(value.`ownerMemberId`) +
+            FfiConverterString.allocationSize(value.`notesEn`) +
+            FfiConverterString.allocationSize(value.`notesFr`) +
+            FfiConverterOptionalString.allocationSize(value.`holdingId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsDeal, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`stage`, buf)
+            FfiConverterOptionalString.write(value.`counterpartyPartyId`, buf)
+            FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterOptionalString.write(value.`targetDate`, buf)
+            FfiConverterOptionalString.write(value.`ownerMemberId`, buf)
+            FfiConverterString.write(value.`notesEn`, buf)
+            FfiConverterString.write(value.`notesFr`, buf)
+            FfiConverterOptionalString.write(value.`holdingId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A document (`documents`).
+ */
+data class OpsDocument (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its folder (`/`, `/contracts/2026`).
+     */
+    var `folderPath`: kotlin.String
+    , 
+    /**
+     * Its tags.
+     */
+    var `tags`: List<kotlin.String>
+    , 
+    /**
+     * What kind of document it is (free text, `other` when blank).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * `draft`, `active`, `archived`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Its current version (set by adding one).
+     */
+    var `currentVersionId`: kotlin.String?
+    , 
+    /**
+     * Its current version's content hash.
+     */
+    var `contentHash`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * When it last changed.
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsDocument: FfiConverterRustBuffer<OpsDocument> {
+    override fun read(buf: ByteBuffer): OpsDocument {
+        return OpsDocument(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsDocument) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`folderPath`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`currentVersionId`) +
+            FfiConverterOptionalString.allocationSize(value.`contentHash`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsDocument, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`folderPath`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`currentVersionId`, buf)
+            FfiConverterOptionalString.write(value.`contentHash`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A link from a document to a record (`document_links`).
+ */
+data class OpsDocumentLink (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The document.
+     */
+    var `documentId`: kotlin.String
+    , 
+    /**
+     * The record's table (`OPS_LINKABLE`).
+     */
+    var `entityType`: kotlin.String
+    , 
+    /**
+     * The record's id.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsDocumentLink: FfiConverterRustBuffer<OpsDocumentLink> {
+    override fun read(buf: ByteBuffer): OpsDocumentLink {
+        return OpsDocumentLink(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsDocumentLink) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`documentId`) +
+            FfiConverterString.allocationSize(value.`entityType`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsDocumentLink, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`documentId`, buf)
+            FfiConverterString.write(value.`entityType`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A document's version (`document_versions`): immutable.
+ */
+data class OpsDocumentVersion (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its document.
+     */
+    var `documentId`: kotlin.String
+    , 
+    /**
+     * Its number, from 1.
+     */
+    var `versionNo`: kotlin.UInt
+    , 
+    /**
+     * Where its file lives (or will).
+     */
+    var `storagePath`: kotlin.String
+    , 
+    /**
+     * The SHA-256 of its content, hex.
+     */
+    var `contentHash`: kotlin.String?
+    , 
+    /**
+     * Who added it.
+     */
+    var `authorMemberId`: kotlin.String?
+    , 
+    /**
+     * When.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer<OpsDocumentVersion> {
+    override fun read(buf: ByteBuffer): OpsDocumentVersion {
+        return OpsDocumentVersion(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsDocumentVersion) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`documentId`) +
+            FfiConverterUInt.allocationSize(value.`versionNo`) +
+            FfiConverterString.allocationSize(value.`storagePath`) +
+            FfiConverterOptionalString.allocationSize(value.`contentHash`) +
+            FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsDocumentVersion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`documentId`, buf)
+            FfiConverterUInt.write(value.`versionNo`, buf)
+            FfiConverterString.write(value.`storagePath`, buf)
+            FfiConverterOptionalString.write(value.`contentHash`, buf)
+            FfiConverterOptionalString.write(value.`authorMemberId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * Where Ops's door leaves the member.
+ */
+data class OpsDoor (
+    /**
+     * Signed in, in no organization yet: they create one.
+     */
+    var `needsOrganization`: kotlin.Boolean
+    , 
+    /**
+     * The organizations they belong to (an expired one flagged).
+     */
+    var `memberships`: List<OpsMembership>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsDoor: FfiConverterRustBuffer<OpsDoor> {
+    override fun read(buf: ByteBuffer): OpsDoor {
+        return OpsDoor(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeOpsMembership.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsDoor) = (
+            FfiConverterBoolean.allocationSize(value.`needsOrganization`) +
+            FfiConverterSequenceTypeOpsMembership.allocationSize(value.`memberships`)
+    )
+
+    override fun write(value: OpsDoor, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`needsOrganization`, buf)
+            FfiConverterSequenceTypeOpsMembership.write(value.`memberships`, buf)
+    }
+}
+
+
+
+/**
+ * An entity (`finance_entities`), reached by finance or governance.
+ */
+data class OpsEntity (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its legal name.
+     */
+    var `legalName`: kotlin.String
+    , 
+    /**
+     * `corp`, `trust`, `partnership`, `other`.
+     */
+    var `legalForm`: kotlin.String
+    , 
+    /**
+     * Where it is constituted.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * The entity that holds it.
+     */
+    var `parentEntityId`: kotlin.String?
+    , 
+    /**
+     * How much of it the parent holds (0 to 100).
+     */
+    var `ownershipPct`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsEntity: FfiConverterRustBuffer<OpsEntity> {
+    override fun read(buf: ByteBuffer): OpsEntity {
+        return OpsEntity(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsEntity) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`legalName`) +
+            FfiConverterString.allocationSize(value.`legalForm`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterOptionalString.allocationSize(value.`parentEntityId`) +
+            FfiConverterOptionalString.allocationSize(value.`ownershipPct`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsEntity, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`legalName`, buf)
+            FfiConverterString.write(value.`legalForm`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterOptionalString.write(value.`parentEntityId`, buf)
+            FfiConverterOptionalString.write(value.`ownershipPct`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A filing (`gov_filings`).
+ */
+data class OpsFiling (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * What it is (an annual return, a T2…).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Where it is filed.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    var `dueAt`: kotlin.String
+    , 
+    /**
+     * When a member recorded it filed.
+     */
+    var `filedAt`: kotlin.String?
+    , 
+    /**
+     * `upcoming`, `due`, `filed`, `overdue`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsFiling: FfiConverterRustBuffer<OpsFiling> {
+    override fun read(buf: ByteBuffer): OpsFiling {
+        return OpsFiling(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsFiling) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`dueAt`) +
+            FfiConverterOptionalString.allocationSize(value.`filedAt`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsFiling, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`dueAt`, buf)
+            FfiConverterOptionalString.write(value.`filedAt`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A decision journal entry (`finance_decisions`).
+ */
+data class OpsFinanceDecision (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity it concerns.
+     */
+    var `entityId`: kotlin.String?
+    , 
+    /**
+     * The deal it concerns.
+     */
+    var `dealId`: kotlin.String?
+    , 
+    /**
+     * What was decided.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Why, in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Why, in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * The day it was decided (today when blank).
+     */
+    var `decidedAt`: kotlin.String?
+    , 
+    /**
+     * Who wrote it.
+     */
+    var `authorMemberId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsFinanceDecision: FfiConverterRustBuffer<OpsFinanceDecision> {
+    override fun read(buf: ByteBuffer): OpsFinanceDecision {
+        return OpsFinanceDecision(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsFinanceDecision) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`entityId`) +
+            FfiConverterOptionalString.allocationSize(value.`dealId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsFinanceDecision, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`entityId`, buf)
+            FfiConverterOptionalString.write(value.`dealId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterOptionalString.write(value.`decidedAt`, buf)
+            FfiConverterOptionalString.write(value.`authorMemberId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A governance decision (`gov_decisions`).
+ */
+data class OpsGovDecision (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * What was decided.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The day (today when blank).
+     */
+    var `decidedAt`: kotlin.String?
+    , 
+    /**
+     * The resolution in English.
+     */
+    var `resolutionEn`: kotlin.String
+    , 
+    /**
+     * The resolution in French.
+     */
+    var `resolutionFr`: kotlin.String
+    , 
+    /**
+     * The record that minutes it.
+     */
+    var `recordId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsGovDecision: FfiConverterRustBuffer<OpsGovDecision> {
+    override fun read(buf: ByteBuffer): OpsGovDecision {
+        return OpsGovDecision(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsGovDecision) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
+            FfiConverterString.allocationSize(value.`resolutionEn`) +
+            FfiConverterString.allocationSize(value.`resolutionFr`) +
+            FfiConverterOptionalString.allocationSize(value.`recordId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsGovDecision, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`decidedAt`, buf)
+            FfiConverterString.write(value.`resolutionEn`, buf)
+            FfiConverterString.write(value.`resolutionFr`, buf)
+            FfiConverterOptionalString.write(value.`recordId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A minute-book record (`gov_records`).
+ */
+data class OpsGovRecord (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * `minutes`, `resolution`, `register`, `filing`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its day (today when blank).
+     */
+    var `recordDate`: kotlin.String?
+    , 
+    /**
+     * The document that holds it.
+     */
+    var `documentId`: kotlin.String?
+    , 
+    /**
+     * `draft`, `final`, `archived`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsGovRecord: FfiConverterRustBuffer<OpsGovRecord> {
+    override fun read(buf: ByteBuffer): OpsGovRecord {
+        return OpsGovRecord(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsGovRecord) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`recordDate`) +
+            FfiConverterOptionalString.allocationSize(value.`documentId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsGovRecord, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`recordDate`, buf)
+            FfiConverterOptionalString.write(value.`documentId`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A proposal Helm filed (read here; settled through Helm, build step 5).
+ */
+data class OpsHelmProposal (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The member it is for; none for an organization-wide one.
+     */
+    var `memberId`: kotlin.String?
+    , 
+    /**
+     * The tool it would run.
+     */
+    var `toolId`: kotlin.String
+    , 
+    /**
+     * What it would do, in English.
+     */
+    var `summaryEn`: kotlin.String
+    , 
+    /**
+     * What it would do, in French.
+     */
+    var `summaryFr`: kotlin.String
+    , 
+    /**
+     * `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * `chat` or `sweep`.
+     */
+    var `origin`: kotlin.String
+    , 
+    /**
+     * When it was filed.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer<OpsHelmProposal> {
+    override fun read(buf: ByteBuffer): OpsHelmProposal {
+        return OpsHelmProposal(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmProposal) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`memberId`) +
+            FfiConverterString.allocationSize(value.`toolId`) +
+            FfiConverterString.allocationSize(value.`summaryEn`) +
+            FfiConverterString.allocationSize(value.`summaryFr`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`origin`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: OpsHelmProposal, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`memberId`, buf)
+            FfiConverterString.write(value.`toolId`, buf)
+            FfiConverterString.write(value.`summaryEn`, buf)
+            FfiConverterString.write(value.`summaryFr`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`origin`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A holding (`finance_holdings`): what an entity holds; its position's amounts are exact decimals.
+ */
+data class OpsHolding (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity holding it.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * Who it is held in or with.
+     */
+    var `partyId`: kotlin.String?
+    , 
+    /**
+     * `equity`, `debt`, `fund`, `property`, `other`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * How many units (four places at most).
+     */
+    var `quantity`: kotlin.String?
+    , 
+    /**
+     * What it cost, exact.
+     */
+    var `cost`: kotlin.String?
+    , 
+    /**
+     * What it is worth, exact, as of `as_of`.
+     */
+    var `value`: kotlin.String?
+    , 
+    /**
+     * The cost's and value's currency.
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * The day the value was read.
+     */
+    var `asOf`: kotlin.String?
+    , 
+    /**
+     * The deal that produced it.
+     */
+    var `sourceDealId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHolding: FfiConverterRustBuffer<OpsHolding> {
+    override fun read(buf: ByteBuffer): OpsHolding {
+        return OpsHolding(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHolding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterOptionalString.allocationSize(value.`partyId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`quantity`) +
+            FfiConverterOptionalString.allocationSize(value.`cost`) +
+            FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterOptionalString.allocationSize(value.`asOf`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceDealId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsHolding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterOptionalString.write(value.`partyId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`quantity`, buf)
+            FfiConverterOptionalString.write(value.`cost`, buf)
+            FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterOptionalString.write(value.`asOf`, buf)
+            FfiConverterOptionalString.write(value.`sourceDealId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * Home, the first screen: from stored rows only, within the member's reach.
+ */
+data class OpsHome (
+    /**
+     * The member's tasks due today and not yet late.
+     */
+    var `tasksDueToday`: List<OpsTask>
+    , 
+    /**
+     * The member's tasks past due and still open.
+     */
+    var `tasksOverdue`: List<OpsTask>
+    , 
+    /**
+     * Approvals pending that this member may decide.
+     */
+    var `approvalsWaiting`: List<OpsApproval>
+    , 
+    /**
+     * Opportunities not yet won or lost.
+     */
+    var `openOpportunities`: List<OpsOpportunity>
+    , 
+    /**
+     * Documents and knowledge entries changed most recently (ten).
+     */
+    var `recentRecords`: List<OpsRecentItem>
+    , 
+    /**
+     * Filings not yet filed, due within 30 days or already late.
+     */
+    var `upcomingFilings`: List<OpsFiling>
+    , 
+    /**
+     * Notifications not yet read.
+     */
+    var `unreadNotifications`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHome: FfiConverterRustBuffer<OpsHome> {
+    override fun read(buf: ByteBuffer): OpsHome {
+        return OpsHome(
+            FfiConverterSequenceTypeOpsTask.read(buf),
+            FfiConverterSequenceTypeOpsTask.read(buf),
+            FfiConverterSequenceTypeOpsApproval.read(buf),
+            FfiConverterSequenceTypeOpsOpportunity.read(buf),
+            FfiConverterSequenceTypeOpsRecentItem.read(buf),
+            FfiConverterSequenceTypeOpsFiling.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHome) = (
+            FfiConverterSequenceTypeOpsTask.allocationSize(value.`tasksDueToday`) +
+            FfiConverterSequenceTypeOpsTask.allocationSize(value.`tasksOverdue`) +
+            FfiConverterSequenceTypeOpsApproval.allocationSize(value.`approvalsWaiting`) +
+            FfiConverterSequenceTypeOpsOpportunity.allocationSize(value.`openOpportunities`) +
+            FfiConverterSequenceTypeOpsRecentItem.allocationSize(value.`recentRecords`) +
+            FfiConverterSequenceTypeOpsFiling.allocationSize(value.`upcomingFilings`) +
+            FfiConverterUInt.allocationSize(value.`unreadNotifications`)
+    )
+
+    override fun write(value: OpsHome, buf: ByteBuffer) {
+            FfiConverterSequenceTypeOpsTask.write(value.`tasksDueToday`, buf)
+            FfiConverterSequenceTypeOpsTask.write(value.`tasksOverdue`, buf)
+            FfiConverterSequenceTypeOpsApproval.write(value.`approvalsWaiting`, buf)
+            FfiConverterSequenceTypeOpsOpportunity.write(value.`openOpportunities`, buf)
+            FfiConverterSequenceTypeOpsRecentItem.write(value.`recentRecords`, buf)
+            FfiConverterSequenceTypeOpsFiling.write(value.`upcomingFilings`, buf)
+            FfiConverterUInt.write(value.`unreadNotifications`, buf)
+    }
+}
+
+
+
+/**
+ * An invitation to the active organization, waiting to be claimed.
+ */
+data class OpsInvitation (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The address invited (lower-cased).
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * The role it gives.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * A consultant's modules.
+     */
+    var `grantedModules`: List<kotlin.String>
+    , 
+    /**
+     * The membership's window once claimed.
+     */
+    var `accessExpiresAt`: kotlin.String?
+    , 
+    /**
+     * When the invitation itself lapses.
+     */
+    var `expiresAt`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsInvitation: FfiConverterRustBuffer<OpsInvitation> {
+    override fun read(buf: ByteBuffer): OpsInvitation {
+        return OpsInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsInvitation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
+            FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: OpsInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterSequenceString.write(value.`grantedModules`, buf)
+            FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A knowledge entry (`knowledge_entries`).
+ */
+data class OpsKnowledgeEntry (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `sop`, `reference`, `note`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its text in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Its text in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * Its tags.
+     */
+    var `tags`: List<kotlin.String>
+    , 
+    /**
+     * When a person last reviewed it.
+     */
+    var `reviewedAt`: kotlin.String?
+    , 
+    /**
+     * `draft`, `active`, `archived`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * When it last changed.
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsKnowledgeEntry: FfiConverterRustBuffer<OpsKnowledgeEntry> {
+    override fun read(buf: ByteBuffer): OpsKnowledgeEntry {
+        return OpsKnowledgeEntry(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsKnowledgeEntry) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewedAt`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsKnowledgeEntry, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+            FfiConverterOptionalString.write(value.`reviewedAt`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One of the member's organizations, as the door last read it.
+ */
+data class OpsMembership (
+    /**
+     * The organization's id.
+     */
+    var `organizationId`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * A consultant's modules; empty for every other role.
+     */
+    var `grantedModules`: List<kotlin.String>
+    , 
+    /**
+     * When the member's access ends (RFC 3339), if it does.
+     */
+    var `accessExpiresAt`: kotlin.String?
+    , 
+    /**
+     * The server's flag: the window had passed when the door read it.
+     */
+    var `expired`: kotlin.Boolean
+    , 
+    /**
+     * Whether this member manages the team (owner or admin, not expired).
+     */
+    var `manages`: kotlin.Boolean
+    , 
+    /**
+     * The modules this member reads.
+     */
+    var `modulesRead`: List<kotlin.String>
+    , 
+    /**
+     * The modules this member writes.
+     */
+    var `modulesWritten`: List<kotlin.String>
+    , 
+    /**
+     * The modules this member deletes in.
+     */
+    var `modulesDeleted`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembership> {
+    override fun read(buf: ByteBuffer): OpsMembership {
+        return OpsMembership(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsMembership) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
+            FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
+            FfiConverterBoolean.allocationSize(value.`expired`) +
+            FfiConverterBoolean.allocationSize(value.`manages`) +
+            FfiConverterSequenceString.allocationSize(value.`modulesRead`) +
+            FfiConverterSequenceString.allocationSize(value.`modulesWritten`) +
+            FfiConverterSequenceString.allocationSize(value.`modulesDeleted`)
+    )
+
+    override fun write(value: OpsMembership, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterSequenceString.write(value.`grantedModules`, buf)
+            FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
+            FfiConverterBoolean.write(value.`expired`, buf)
+            FfiConverterBoolean.write(value.`manages`, buf)
+            FfiConverterSequenceString.write(value.`modulesRead`, buf)
+            FfiConverterSequenceString.write(value.`modulesWritten`, buf)
+            FfiConverterSequenceString.write(value.`modulesDeleted`, buf)
+    }
+}
+
+
+
+/**
+ * A movement on an account (`finance_movements`): signed, in the account's currency.
+ */
+data class OpsMovement (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The account.
+     */
+    var `accountId`: kotlin.String
+    , 
+    /**
+     * The amount, an exact signed decimal (`-120.50`), never zero.
+     */
+    var `amount`: kotlin.String
+    , 
+    /**
+     * The account's currency (blank: the account's).
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * `deposit`, `withdrawal`, `transfer`, `fee`, `interest`, `contribution`, `distribution`, `other`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The day it was booked (`YYYY-MM-DD`; today when blank).
+     */
+    var `bookedAt`: kotlin.String?
+    , 
+    /**
+     * A memo.
+     */
+    var `memo`: kotlin.String
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsMovement: FfiConverterRustBuffer<OpsMovement> {
+    override fun read(buf: ByteBuffer): OpsMovement {
+        return OpsMovement(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsMovement) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`amount`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`bookedAt`) +
+            FfiConverterString.allocationSize(value.`memo`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsMovement, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`amount`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`bookedAt`, buf)
+            FfiConverterString.write(value.`memo`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An in-app notification, written by the server in both languages.
+ */
+data class OpsNotification (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What it is about (the server's kind).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Its title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * Its body in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Its body in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * Where in the app it leads.
+     */
+    var `routeLink`: kotlin.String
+    , 
+    /**
+     * When the member read it.
+     */
+    var `readAt`: kotlin.String?
+    , 
+    /**
+     * When it was written.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsNotification: FfiConverterRustBuffer<OpsNotification> {
+    override fun read(buf: ByteBuffer): OpsNotification {
+        return OpsNotification(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsNotification) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`routeLink`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsNotification, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`routeLink`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A director or officer (`gov_officers`).
+ */
+data class OpsOfficer (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * The person or company (a party).
+     */
+    var `partyId`: kotlin.String
+    , 
+    /**
+     * `director` or `officer`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * Their title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Appointed on.
+     */
+    var `appointedAt`: kotlin.String?
+    , 
+    /**
+     * Resigned on.
+     */
+    var `resignedAt`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsOfficer: FfiConverterRustBuffer<OpsOfficer> {
+    override fun read(buf: ByteBuffer): OpsOfficer {
+        return OpsOfficer(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsOfficer) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`partyId`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`appointedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`resignedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsOfficer, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`partyId`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`appointedAt`, buf)
+            FfiConverterOptionalString.write(value.`resignedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An opportunity (`crm_opportunities`).
+ */
+data class OpsOpportunity (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The company it is pursued with (required).
+     */
+    var `companyId`: kotlin.String
+    , 
+    /**
+     * What it is.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `lead`, `qualified`, `proposal`, `won`, `lost`.
+     */
+    var `stage`: kotlin.String
+    , 
+    /**
+     * Its value, an exact decimal (`25000.00`), if known.
+     */
+    var `value`: kotlin.String?
+    , 
+    /**
+     * The value's currency (ISO 4217).
+     */
+    var `currency`: kotlin.String
+    , 
+    /**
+     * When it is expected to close (`YYYY-MM-DD`).
+     */
+    var `expectedClose`: kotlin.String?
+    , 
+    /**
+     * Who owns it (a team member's id).
+     */
+    var `ownerMemberId`: kotlin.String?
+    , 
+    /**
+     * When it was won or lost (set by the core).
+     */
+    var `closedAt`: kotlin.String?
+    , 
+    /**
+     * Why it was lost (only when lost).
+     */
+    var `lostReason`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsOpportunity: FfiConverterRustBuffer<OpsOpportunity> {
+    override fun read(buf: ByteBuffer): OpsOpportunity {
+        return OpsOpportunity(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsOpportunity) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`companyId`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`stage`) +
+            FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`currency`) +
+            FfiConverterOptionalString.allocationSize(value.`expectedClose`) +
+            FfiConverterOptionalString.allocationSize(value.`ownerMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`closedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`lostReason`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsOpportunity, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`companyId`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`stage`, buf)
+            FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+            FfiConverterOptionalString.write(value.`expectedClose`, buf)
+            FfiConverterOptionalString.write(value.`ownerMemberId`, buf)
+            FfiConverterOptionalString.write(value.`closedAt`, buf)
+            FfiConverterOptionalString.write(value.`lostReason`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A party (`finance_parties`): a counterparty, investor, lender or vendor.
+ */
+data class OpsParty (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `contact`, `company`, `investor`, `lender`, `vendor`.
+     */
+    var `partyType`: kotlin.String
+    , 
+    /**
+     * Who to reach there.
+     */
+    var `contactName`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `contactEmail`: kotlin.String
+    , 
+    /**
+     * Their phone.
+     */
+    var `contactPhone`: kotlin.String
+    , 
+    /**
+     * The CRM company it is (a soft link).
+     */
+    var `crmCompanyId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsParty: FfiConverterRustBuffer<OpsParty> {
+    override fun read(buf: ByteBuffer): OpsParty {
+        return OpsParty(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsParty) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`partyType`) +
+            FfiConverterString.allocationSize(value.`contactName`) +
+            FfiConverterString.allocationSize(value.`contactEmail`) +
+            FfiConverterString.allocationSize(value.`contactPhone`) +
+            FfiConverterOptionalString.allocationSize(value.`crmCompanyId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsParty, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`partyType`, buf)
+            FfiConverterString.write(value.`contactName`, buf)
+            FfiConverterString.write(value.`contactEmail`, buf)
+            FfiConverterString.write(value.`contactPhone`, buf)
+            FfiConverterOptionalString.write(value.`crmCompanyId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A plan (`plans`).
+ */
+data class OpsPlan (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What it is.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `draft`, `proposed`, `active`, `completed`, `archived`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * `manual` or `helm`.
+     */
+    var `origin`: kotlin.String
+    , 
+    /**
+     * When it was activated.
+     */
+    var `activatedAt`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsPlan: FfiConverterRustBuffer<OpsPlan> {
+    override fun read(buf: ByteBuffer): OpsPlan {
+        return OpsPlan(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsPlan) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`origin`) +
+            FfiConverterOptionalString.allocationSize(value.`activatedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsPlan, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`origin`, buf)
+            FfiConverterOptionalString.write(value.`activatedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One step of a plan (`plan_steps`).
+ */
+data class OpsPlanStep (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its plan.
+     */
+    var `planId`: kotlin.String
+    , 
+    /**
+     * Its place, from 1 (0 for a new step: after the last).
+     */
+    var `position`: kotlin.UInt
+    , 
+    /**
+     * What to do.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Days after the plan starts that it is due (0 to 3650).
+     */
+    var `offsetDays`: kotlin.UInt
+    , 
+    /**
+     * Who does it by default.
+     */
+    var `defaultAssigneeMemberId`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsPlanStep: FfiConverterRustBuffer<OpsPlanStep> {
+    override fun read(buf: ByteBuffer): OpsPlanStep {
+        return OpsPlanStep(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsPlanStep) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`planId`) +
+            FfiConverterUInt.allocationSize(value.`position`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterUInt.allocationSize(value.`offsetDays`) +
+            FfiConverterOptionalString.allocationSize(value.`defaultAssigneeMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsPlanStep, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`planId`, buf)
+            FfiConverterUInt.write(value.`position`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterUInt.write(value.`offsetDays`, buf)
+            FfiConverterOptionalString.write(value.`defaultAssigneeMemberId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One recently changed record, for Home.
+ */
+data class OpsRecentItem (
+    /**
+     * `document` or `knowledge`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * When it last changed (or was made).
+     */
+    var `at`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsRecentItem: FfiConverterRustBuffer<OpsRecentItem> {
+    override fun read(buf: ByteBuffer): OpsRecentItem {
+        return OpsRecentItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsRecentItem) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`at`)
+    )
+
+    override fun write(value: OpsRecentItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`at`, buf)
+    }
+}
+
+
+
+/**
+ * A shareholding (`gov_shareholders`).
+ */
+data class OpsShareholder (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The entity.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * The holder (a party).
+     */
+    var `partyId`: kotlin.String
+    , 
+    /**
+     * The class (`common` when blank).
+     */
+    var `shareClass`: kotlin.String
+    , 
+    /**
+     * How many shares, exact (four places at most).
+     */
+    var `shareCount`: kotlin.String
+    , 
+    /**
+     * The share of the entity (0 to 100).
+     */
+    var `ownershipPct`: kotlin.String?
+    , 
+    /**
+     * As of (today when blank).
+     */
+    var `asOf`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsShareholder: FfiConverterRustBuffer<OpsShareholder> {
+    override fun read(buf: ByteBuffer): OpsShareholder {
+        return OpsShareholder(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsShareholder) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`partyId`) +
+            FfiConverterString.allocationSize(value.`shareClass`) +
+            FfiConverterString.allocationSize(value.`shareCount`) +
+            FfiConverterOptionalString.allocationSize(value.`ownershipPct`) +
+            FfiConverterOptionalString.allocationSize(value.`asOf`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsShareholder, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`partyId`, buf)
+            FfiConverterString.write(value.`shareClass`, buf)
+            FfiConverterString.write(value.`shareCount`, buf)
+            FfiConverterOptionalString.write(value.`ownershipPct`, buf)
+            FfiConverterOptionalString.write(value.`asOf`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A task (`tasks`).
+ */
+data class OpsTask (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What to do.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Who does it (a team member's id).
+     */
+    var `assigneeMemberId`: kotlin.String?
+    , 
+    /**
+     * When it is due (RFC 3339).
+     */
+    var `dueAt`: kotlin.String?
+    , 
+    /**
+     * `open`, `in_progress`, `blocked`, `done`, `cancelled`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * `low`, `normal`, `high`, `urgent`.
+     */
+    var `priority`: kotlin.String
+    , 
+    /**
+     * Where it came from: `plan_step`, `workflow_run`, `filing`.
+     */
+    var `sourceType`: kotlin.String?
+    , 
+    /**
+     * The row it came from.
+     */
+    var `sourceId`: kotlin.String?
+    , 
+    /**
+     * It recurs every this many units (none: once).
+     */
+    var `recurrenceEvery`: kotlin.UInt?
+    , 
+    /**
+     * `day`, `week`, `month`, `year`.
+     */
+    var `recurrenceUnit`: kotlin.String
+    , 
+    /**
+     * The last day it recurs (`YYYY-MM-DD`).
+     */
+    var `recurrenceUntil`: kotlin.String?
+    , 
+    /**
+     * Due before now and still open (derived on read, never stored).
+     */
+    var `overdue`: kotlin.Boolean
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsTask: FfiConverterRustBuffer<OpsTask> {
+    override fun read(buf: ByteBuffer): OpsTask {
+        return OpsTask(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsTask) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`assigneeMemberId`) +
+            FfiConverterOptionalString.allocationSize(value.`dueAt`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`priority`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceType`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceId`) +
+            FfiConverterOptionalUInt.allocationSize(value.`recurrenceEvery`) +
+            FfiConverterString.allocationSize(value.`recurrenceUnit`) +
+            FfiConverterOptionalString.allocationSize(value.`recurrenceUntil`) +
+            FfiConverterBoolean.allocationSize(value.`overdue`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsTask, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`assigneeMemberId`, buf)
+            FfiConverterOptionalString.write(value.`dueAt`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`priority`, buf)
+            FfiConverterOptionalString.write(value.`sourceType`, buf)
+            FfiConverterOptionalString.write(value.`sourceId`, buf)
+            FfiConverterOptionalUInt.write(value.`recurrenceEvery`, buf)
+            FfiConverterString.write(value.`recurrenceUnit`, buf)
+            FfiConverterOptionalString.write(value.`recurrenceUntil`, buf)
+            FfiConverterBoolean.write(value.`overdue`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A member of the active organization's team, as the last sync read it.
+ */
+data class OpsTeamMember (
+    /**
+     * The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The person's account id: what the team's calls name.
+     */
+    var `userId`: kotlin.String
+    , 
+    /**
+     * Their role.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * A consultant's modules.
+     */
+    var `grantedModules`: List<kotlin.String>
+    , 
+    /**
+     * When their access ends, if it does.
+     */
+    var `accessExpiresAt`: kotlin.String?
+    , 
+    /**
+     * When they joined.
+     */
+    var `joinedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer<OpsTeamMember> {
+    override fun read(buf: ByteBuffer): OpsTeamMember {
+        return OpsTeamMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsTeamMember) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
+            FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`joinedAt`)
+    )
+
+    override fun write(value: OpsTeamMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`userId`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterSequenceString.write(value.`grantedModules`, buf)
+            FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
+            FfiConverterOptionalString.write(value.`joinedAt`, buf)
+    }
+}
+
+
+
+/**
+ * A workflow (`workflows`): steps that recur.
+ */
+data class OpsWorkflow (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What it is.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its steps' titles, in order.
+     */
+    var `steps`: List<kotlin.String>
+    , 
+    /**
+     * It recurs every this many units (none: by hand only).
+     */
+    var `recurrenceEvery`: kotlin.UInt?
+    , 
+    /**
+     * `day`, `week`, `month`, `year`.
+     */
+    var `recurrenceUnit`: kotlin.String
+    , 
+    /**
+     * The last day it recurs.
+     */
+    var `recurrenceUntil`: kotlin.String?
+    , 
+    /**
+     * Whether it fires.
+     */
+    var `active`: kotlin.Boolean
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsWorkflow: FfiConverterRustBuffer<OpsWorkflow> {
+    override fun read(buf: ByteBuffer): OpsWorkflow {
+        return OpsWorkflow(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsWorkflow) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterSequenceString.allocationSize(value.`steps`) +
+            FfiConverterOptionalUInt.allocationSize(value.`recurrenceEvery`) +
+            FfiConverterString.allocationSize(value.`recurrenceUnit`) +
+            FfiConverterOptionalString.allocationSize(value.`recurrenceUntil`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: OpsWorkflow, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterSequenceString.write(value.`steps`, buf)
+            FfiConverterOptionalUInt.write(value.`recurrenceEvery`, buf)
+            FfiConverterString.write(value.`recurrenceUnit`, buf)
+            FfiConverterOptionalString.write(value.`recurrenceUntil`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One firing of a workflow (`workflow_runs`), written by the server.
+ */
+data class OpsWorkflowRun (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its workflow.
+     */
+    var `workflowId`: kotlin.String
+    , 
+    /**
+     * When it fired.
+     */
+    var `firedAt`: kotlin.String?
+    , 
+    /**
+     * `running`, `done`, `failed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * A failed run's error.
+     */
+    var `error`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer<OpsWorkflowRun> {
+    override fun read(buf: ByteBuffer): OpsWorkflowRun {
+        return OpsWorkflowRun(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsWorkflowRun) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`workflowId`) +
+            FfiConverterOptionalString.allocationSize(value.`firedAt`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: OpsWorkflowRun, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`workflowId`, buf)
+            FfiConverterOptionalString.write(value.`firedAt`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+    }
+}
+
+
+
+/**
  * One thing the daily check found overnight, in the holder's language.
  */
 data class OvernightItem (
@@ -37685,6 +44606,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * An Ops change its rules refuse; `code` names the rule.
+     */
+    class InvalidOps(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -37799,19 +44731,22 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             15 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.StoreLocked()
-            17 -> DutivaException.SignedOut()
-            18 -> DutivaException.Offline()
-            19 -> DutivaException.Rejected(
+            16 -> DutivaException.InvalidOps(
                 FfiConverterString.read(buf),
                 )
-            20 -> DutivaException.Server(
+            17 -> DutivaException.StoreLocked()
+            18 -> DutivaException.SignedOut()
+            19 -> DutivaException.Offline()
+            20 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            21 -> DutivaException.Store(
+            21 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            22 -> DutivaException.LocalVoice(
+            22 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            23 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -37880,6 +44815,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidPress -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidOps -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -37985,35 +44925,40 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidOps -> {
                 buf.putInt(16)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(17)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(18)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(19)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(17)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(18)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(19)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(20)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(21)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(22)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(23)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -39080,6 +46025,38 @@ public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUns
         } else {
             buf.put(1)
             FfiConverterTypeMiraUnsent.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeOpsMembership: FfiConverterRustBuffer<OpsMembership?> {
+    override fun read(buf: ByteBuffer): OpsMembership? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeOpsMembership.read(buf)
+    }
+
+    override fun allocationSize(value: OpsMembership?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeOpsMembership.allocationSize(value)
+        }
+    }
+
+    override fun write(value: OpsMembership?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeOpsMembership.write(value, buf)
         }
     }
 }
@@ -42552,6 +49529,1042 @@ public object FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer<List<No
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeNoteThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsAccount: FfiConverterRustBuffer<List<OpsAccount>> {
+    override fun read(buf: ByteBuffer): List<OpsAccount> {
+        val len = buf.getInt()
+        return List<OpsAccount>(len) {
+            FfiConverterTypeOpsAccount.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsAccount>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsAccount.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsAccount>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsAccount.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsActivity: FfiConverterRustBuffer<List<OpsActivity>> {
+    override fun read(buf: ByteBuffer): List<OpsActivity> {
+        val len = buf.getInt()
+        return List<OpsActivity>(len) {
+            FfiConverterTypeOpsActivity.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsActivity>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsActivity.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsActivity>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsActivity.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsApproval: FfiConverterRustBuffer<List<OpsApproval>> {
+    override fun read(buf: ByteBuffer): List<OpsApproval> {
+        val len = buf.getInt()
+        return List<OpsApproval>(len) {
+            FfiConverterTypeOpsApproval.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsApproval>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsApproval.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsApproval>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsApproval.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsAuditEvent: FfiConverterRustBuffer<List<OpsAuditEvent>> {
+    override fun read(buf: ByteBuffer): List<OpsAuditEvent> {
+        val len = buf.getInt()
+        return List<OpsAuditEvent>(len) {
+            FfiConverterTypeOpsAuditEvent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsAuditEvent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsAuditEvent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsAuditEvent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsAuditEvent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsCapitalCall: FfiConverterRustBuffer<List<OpsCapitalCall>> {
+    override fun read(buf: ByteBuffer): List<OpsCapitalCall> {
+        val len = buf.getInt()
+        return List<OpsCapitalCall>(len) {
+            FfiConverterTypeOpsCapitalCall.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsCapitalCall>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsCapitalCall.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsCapitalCall>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsCapitalCall.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsCommitment: FfiConverterRustBuffer<List<OpsCommitment>> {
+    override fun read(buf: ByteBuffer): List<OpsCommitment> {
+        val len = buf.getInt()
+        return List<OpsCommitment>(len) {
+            FfiConverterTypeOpsCommitment.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsCommitment>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsCommitment.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsCommitment>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsCommitment.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsCommsDraft: FfiConverterRustBuffer<List<OpsCommsDraft>> {
+    override fun read(buf: ByteBuffer): List<OpsCommsDraft> {
+        val len = buf.getInt()
+        return List<OpsCommsDraft>(len) {
+            FfiConverterTypeOpsCommsDraft.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsCommsDraft>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsCommsDraft.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsCommsDraft>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsCommsDraft.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsCommsLog: FfiConverterRustBuffer<List<OpsCommsLog>> {
+    override fun read(buf: ByteBuffer): List<OpsCommsLog> {
+        val len = buf.getInt()
+        return List<OpsCommsLog>(len) {
+            FfiConverterTypeOpsCommsLog.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsCommsLog>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsCommsLog.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsCommsLog>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsCommsLog.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsCompany: FfiConverterRustBuffer<List<OpsCompany>> {
+    override fun read(buf: ByteBuffer): List<OpsCompany> {
+        val len = buf.getInt()
+        return List<OpsCompany>(len) {
+            FfiConverterTypeOpsCompany.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsCompany>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsCompany.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsCompany>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsCompany.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsContact: FfiConverterRustBuffer<List<OpsContact>> {
+    override fun read(buf: ByteBuffer): List<OpsContact> {
+        val len = buf.getInt()
+        return List<OpsContact>(len) {
+            FfiConverterTypeOpsContact.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsContact>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsContact.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsContact>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsContact.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsDeal: FfiConverterRustBuffer<List<OpsDeal>> {
+    override fun read(buf: ByteBuffer): List<OpsDeal> {
+        val len = buf.getInt()
+        return List<OpsDeal>(len) {
+            FfiConverterTypeOpsDeal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsDeal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsDeal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsDeal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsDeal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsDocument: FfiConverterRustBuffer<List<OpsDocument>> {
+    override fun read(buf: ByteBuffer): List<OpsDocument> {
+        val len = buf.getInt()
+        return List<OpsDocument>(len) {
+            FfiConverterTypeOpsDocument.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsDocument>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsDocument.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsDocument>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsDocument.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsDocumentLink: FfiConverterRustBuffer<List<OpsDocumentLink>> {
+    override fun read(buf: ByteBuffer): List<OpsDocumentLink> {
+        val len = buf.getInt()
+        return List<OpsDocumentLink>(len) {
+            FfiConverterTypeOpsDocumentLink.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsDocumentLink>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsDocumentLink.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsDocumentLink>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsDocumentLink.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsDocumentVersion: FfiConverterRustBuffer<List<OpsDocumentVersion>> {
+    override fun read(buf: ByteBuffer): List<OpsDocumentVersion> {
+        val len = buf.getInt()
+        return List<OpsDocumentVersion>(len) {
+            FfiConverterTypeOpsDocumentVersion.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsDocumentVersion>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsDocumentVersion.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsDocumentVersion>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsDocumentVersion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsEntity: FfiConverterRustBuffer<List<OpsEntity>> {
+    override fun read(buf: ByteBuffer): List<OpsEntity> {
+        val len = buf.getInt()
+        return List<OpsEntity>(len) {
+            FfiConverterTypeOpsEntity.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsEntity>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsEntity.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsEntity>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsEntity.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsFiling: FfiConverterRustBuffer<List<OpsFiling>> {
+    override fun read(buf: ByteBuffer): List<OpsFiling> {
+        val len = buf.getInt()
+        return List<OpsFiling>(len) {
+            FfiConverterTypeOpsFiling.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsFiling>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsFiling.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsFiling>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsFiling.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsFinanceDecision: FfiConverterRustBuffer<List<OpsFinanceDecision>> {
+    override fun read(buf: ByteBuffer): List<OpsFinanceDecision> {
+        val len = buf.getInt()
+        return List<OpsFinanceDecision>(len) {
+            FfiConverterTypeOpsFinanceDecision.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsFinanceDecision>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsFinanceDecision.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsFinanceDecision>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsFinanceDecision.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsGovDecision: FfiConverterRustBuffer<List<OpsGovDecision>> {
+    override fun read(buf: ByteBuffer): List<OpsGovDecision> {
+        val len = buf.getInt()
+        return List<OpsGovDecision>(len) {
+            FfiConverterTypeOpsGovDecision.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsGovDecision>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsGovDecision.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsGovDecision>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsGovDecision.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsGovRecord: FfiConverterRustBuffer<List<OpsGovRecord>> {
+    override fun read(buf: ByteBuffer): List<OpsGovRecord> {
+        val len = buf.getInt()
+        return List<OpsGovRecord>(len) {
+            FfiConverterTypeOpsGovRecord.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsGovRecord>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsGovRecord.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsGovRecord>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsGovRecord.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuffer<List<OpsHelmProposal>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmProposal> {
+        val len = buf.getInt()
+        return List<OpsHelmProposal>(len) {
+            FfiConverterTypeOpsHelmProposal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmProposal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmProposal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmProposal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHolding: FfiConverterRustBuffer<List<OpsHolding>> {
+    override fun read(buf: ByteBuffer): List<OpsHolding> {
+        val len = buf.getInt()
+        return List<OpsHolding>(len) {
+            FfiConverterTypeOpsHolding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHolding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHolding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHolding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHolding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsInvitation: FfiConverterRustBuffer<List<OpsInvitation>> {
+    override fun read(buf: ByteBuffer): List<OpsInvitation> {
+        val len = buf.getInt()
+        return List<OpsInvitation>(len) {
+            FfiConverterTypeOpsInvitation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsInvitation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsInvitation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsInvitation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsInvitation.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsKnowledgeEntry: FfiConverterRustBuffer<List<OpsKnowledgeEntry>> {
+    override fun read(buf: ByteBuffer): List<OpsKnowledgeEntry> {
+        val len = buf.getInt()
+        return List<OpsKnowledgeEntry>(len) {
+            FfiConverterTypeOpsKnowledgeEntry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsKnowledgeEntry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsKnowledgeEntry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsKnowledgeEntry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsKnowledgeEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsMembership: FfiConverterRustBuffer<List<OpsMembership>> {
+    override fun read(buf: ByteBuffer): List<OpsMembership> {
+        val len = buf.getInt()
+        return List<OpsMembership>(len) {
+            FfiConverterTypeOpsMembership.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsMembership>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsMembership.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsMembership>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsMembership.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsMovement: FfiConverterRustBuffer<List<OpsMovement>> {
+    override fun read(buf: ByteBuffer): List<OpsMovement> {
+        val len = buf.getInt()
+        return List<OpsMovement>(len) {
+            FfiConverterTypeOpsMovement.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsMovement>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsMovement.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsMovement>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsMovement.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsNotification: FfiConverterRustBuffer<List<OpsNotification>> {
+    override fun read(buf: ByteBuffer): List<OpsNotification> {
+        val len = buf.getInt()
+        return List<OpsNotification>(len) {
+            FfiConverterTypeOpsNotification.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsNotification>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsNotification.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsNotification>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsNotification.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsOfficer: FfiConverterRustBuffer<List<OpsOfficer>> {
+    override fun read(buf: ByteBuffer): List<OpsOfficer> {
+        val len = buf.getInt()
+        return List<OpsOfficer>(len) {
+            FfiConverterTypeOpsOfficer.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsOfficer>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsOfficer.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsOfficer>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsOfficer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsOpportunity: FfiConverterRustBuffer<List<OpsOpportunity>> {
+    override fun read(buf: ByteBuffer): List<OpsOpportunity> {
+        val len = buf.getInt()
+        return List<OpsOpportunity>(len) {
+            FfiConverterTypeOpsOpportunity.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsOpportunity>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsOpportunity.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsOpportunity>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsOpportunity.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsParty: FfiConverterRustBuffer<List<OpsParty>> {
+    override fun read(buf: ByteBuffer): List<OpsParty> {
+        val len = buf.getInt()
+        return List<OpsParty>(len) {
+            FfiConverterTypeOpsParty.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsParty>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsParty.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsParty>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsParty.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsPlan: FfiConverterRustBuffer<List<OpsPlan>> {
+    override fun read(buf: ByteBuffer): List<OpsPlan> {
+        val len = buf.getInt()
+        return List<OpsPlan>(len) {
+            FfiConverterTypeOpsPlan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsPlan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsPlan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsPlan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsPlan.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsPlanStep: FfiConverterRustBuffer<List<OpsPlanStep>> {
+    override fun read(buf: ByteBuffer): List<OpsPlanStep> {
+        val len = buf.getInt()
+        return List<OpsPlanStep>(len) {
+            FfiConverterTypeOpsPlanStep.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsPlanStep>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsPlanStep.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsPlanStep>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsPlanStep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsRecentItem: FfiConverterRustBuffer<List<OpsRecentItem>> {
+    override fun read(buf: ByteBuffer): List<OpsRecentItem> {
+        val len = buf.getInt()
+        return List<OpsRecentItem>(len) {
+            FfiConverterTypeOpsRecentItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsRecentItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsRecentItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsRecentItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsRecentItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsShareholder: FfiConverterRustBuffer<List<OpsShareholder>> {
+    override fun read(buf: ByteBuffer): List<OpsShareholder> {
+        val len = buf.getInt()
+        return List<OpsShareholder>(len) {
+            FfiConverterTypeOpsShareholder.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsShareholder>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsShareholder.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsShareholder>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsShareholder.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsTask: FfiConverterRustBuffer<List<OpsTask>> {
+    override fun read(buf: ByteBuffer): List<OpsTask> {
+        val len = buf.getInt()
+        return List<OpsTask>(len) {
+            FfiConverterTypeOpsTask.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsTask>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsTask.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsTask>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsTask.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsTeamMember: FfiConverterRustBuffer<List<OpsTeamMember>> {
+    override fun read(buf: ByteBuffer): List<OpsTeamMember> {
+        val len = buf.getInt()
+        return List<OpsTeamMember>(len) {
+            FfiConverterTypeOpsTeamMember.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsTeamMember>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsTeamMember.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsTeamMember>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsTeamMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsWorkflow: FfiConverterRustBuffer<List<OpsWorkflow>> {
+    override fun read(buf: ByteBuffer): List<OpsWorkflow> {
+        val len = buf.getInt()
+        return List<OpsWorkflow>(len) {
+            FfiConverterTypeOpsWorkflow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsWorkflow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsWorkflow.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsWorkflow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsWorkflow.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsWorkflowRun: FfiConverterRustBuffer<List<OpsWorkflowRun>> {
+    override fun read(buf: ByteBuffer): List<OpsWorkflowRun> {
+        val len = buf.getInt()
+        return List<OpsWorkflowRun>(len) {
+            FfiConverterTypeOpsWorkflowRun.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsWorkflowRun>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsWorkflowRun.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsWorkflowRun>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsWorkflowRun.write(it, buf)
         }
     }
 }

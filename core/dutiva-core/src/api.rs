@@ -146,6 +146,21 @@ impl Core {
         )
     }
 
+    /// Opens Dutiva Ops (ADR-0023): the member's organizations and their
+    /// records; no cash ledger, no personal vault. A database file and key
+    /// of its own.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "ops_workspace")]
+    pub fn open_ops(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::ops(url, anon_key)),
+        )
+    }
+
     /// Whether this product keeps a cash ledger (Invest does; Wellness and
     /// HR do not, so their sync never asks for one).
     fn has_ledger(&self) -> bool {
@@ -447,7 +462,7 @@ impl Core {
         // organization's, ADR-0020): the step is skipped.
         #[cfg(feature = "memory")]
         let vault = personal
-            && !matches!(self.remote.domain(), "hr" | "press")
+            && !matches!(self.remote.domain(), "hr" | "press" | "ops")
             && self.push_memories(&mut session)?;
 
         #[cfg(feature = "hr_workspace")]
@@ -458,6 +473,11 @@ impl Core {
         #[cfg(feature = "press_workspace")]
         if self.remote.domain() == "press" {
             report.pushed += self.sync_press(&mut session)?;
+        }
+
+        #[cfg(feature = "ops_workspace")]
+        if self.remote.domain() == "ops" {
+            report.pushed += self.sync_ops(&mut session)?;
         }
 
         if self.has_ledger() {

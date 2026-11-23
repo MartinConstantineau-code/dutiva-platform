@@ -92,6 +92,23 @@ pub enum CoreError {
     /// (another product).
     #[error("invalid_press: {0}")]
     InvalidPress(String),
+    /// An Ops change its rules refuse (`ops.rs` and its modules, ADR-0023):
+    /// the code names the rule — `blank_name`, `blank_title`, `too_long`,
+    /// `bad_kind`, `bad_type`, `bad_status`, `bad_stage`, `terminal_stage`,
+    /// `bad_reason`, `bad_channel`, `bad_direction`, `bad_priority`,
+    /// `bad_source`, `bad_recurrence`, `bad_position`, `bad_offset`,
+    /// `no_steps`, `bad_subject`, `approval_needs_manager`, `approval_not_own`,
+    /// `approval_decided`, `bad_folder`, `bad_tag`, `no_version`, `bad_entity`,
+    /// `immutable`, `duplicate`, `bad_merge`, `bad_email`, `bad_member`,
+    /// `bad_date`, `bad_amount`, `bad_currency`, `wrong_currency`,
+    /// `currency_fixed`, `over_committed`, `bad_percent`, `bad_number`,
+    /// `entity_cycle`, `already_filed`, `bad_role`, `bad_modules`,
+    /// `bad_expiry`, `no_company`, `no_plan`, `no_entity`, `no_party`,
+    /// `no_account`, `no_commitment`, `not_allowed`, `not_found`,
+    /// `no_organization`, `bad_organization`, `not_a_member`, `last_owner`,
+    /// `not_signed_in`, or `not_ops` (another product).
+    #[error("invalid_ops: {0}")]
+    InvalidOps(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

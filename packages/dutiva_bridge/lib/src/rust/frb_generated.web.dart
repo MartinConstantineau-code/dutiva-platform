@@ -272,6 +272,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewTrade dco_decode_box_autoadd_new_trade(dynamic raw);
 
   @protected
+  OpsAccount dco_decode_box_autoadd_ops_account(dynamic raw);
+
+  @protected
+  OpsActivity dco_decode_box_autoadd_ops_activity(dynamic raw);
+
+  @protected
+  OpsCapitalCall dco_decode_box_autoadd_ops_capital_call(dynamic raw);
+
+  @protected
+  OpsCommitment dco_decode_box_autoadd_ops_commitment(dynamic raw);
+
+  @protected
+  OpsCommsDraft dco_decode_box_autoadd_ops_comms_draft(dynamic raw);
+
+  @protected
+  OpsCommsLog dco_decode_box_autoadd_ops_comms_log(dynamic raw);
+
+  @protected
+  OpsCompany dco_decode_box_autoadd_ops_company(dynamic raw);
+
+  @protected
+  OpsContact dco_decode_box_autoadd_ops_contact(dynamic raw);
+
+  @protected
+  OpsDeal dco_decode_box_autoadd_ops_deal(dynamic raw);
+
+  @protected
+  OpsDocument dco_decode_box_autoadd_ops_document(dynamic raw);
+
+  @protected
+  OpsDocumentLink dco_decode_box_autoadd_ops_document_link(dynamic raw);
+
+  @protected
+  OpsEntity dco_decode_box_autoadd_ops_entity(dynamic raw);
+
+  @protected
+  OpsFiling dco_decode_box_autoadd_ops_filing(dynamic raw);
+
+  @protected
+  OpsFinanceDecision dco_decode_box_autoadd_ops_finance_decision(dynamic raw);
+
+  @protected
+  OpsGovDecision dco_decode_box_autoadd_ops_gov_decision(dynamic raw);
+
+  @protected
+  OpsGovRecord dco_decode_box_autoadd_ops_gov_record(dynamic raw);
+
+  @protected
+  OpsHolding dco_decode_box_autoadd_ops_holding(dynamic raw);
+
+  @protected
+  OpsKnowledgeEntry dco_decode_box_autoadd_ops_knowledge_entry(dynamic raw);
+
+  @protected
+  OpsMembership dco_decode_box_autoadd_ops_membership(dynamic raw);
+
+  @protected
+  OpsMovement dco_decode_box_autoadd_ops_movement(dynamic raw);
+
+  @protected
+  OpsOfficer dco_decode_box_autoadd_ops_officer(dynamic raw);
+
+  @protected
+  OpsOpportunity dco_decode_box_autoadd_ops_opportunity(dynamic raw);
+
+  @protected
+  OpsParty dco_decode_box_autoadd_ops_party(dynamic raw);
+
+  @protected
+  OpsPlan dco_decode_box_autoadd_ops_plan(dynamic raw);
+
+  @protected
+  OpsPlanStep dco_decode_box_autoadd_ops_plan_step(dynamic raw);
+
+  @protected
+  OpsShareholder dco_decode_box_autoadd_ops_shareholder(dynamic raw);
+
+  @protected
+  OpsTask dco_decode_box_autoadd_ops_task(dynamic raw);
+
+  @protected
+  OpsWorkflow dco_decode_box_autoadd_ops_workflow(dynamic raw);
+
+  @protected
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
 
   @protected
@@ -1139,6 +1223,117 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> dco_decode_list_note_thread(dynamic raw);
 
   @protected
+  List<OpsAccount> dco_decode_list_ops_account(dynamic raw);
+
+  @protected
+  List<OpsActivity> dco_decode_list_ops_activity(dynamic raw);
+
+  @protected
+  List<OpsApproval> dco_decode_list_ops_approval(dynamic raw);
+
+  @protected
+  List<OpsAuditEvent> dco_decode_list_ops_audit_event(dynamic raw);
+
+  @protected
+  List<OpsCapitalCall> dco_decode_list_ops_capital_call(dynamic raw);
+
+  @protected
+  List<OpsCommitment> dco_decode_list_ops_commitment(dynamic raw);
+
+  @protected
+  List<OpsCommsDraft> dco_decode_list_ops_comms_draft(dynamic raw);
+
+  @protected
+  List<OpsCommsLog> dco_decode_list_ops_comms_log(dynamic raw);
+
+  @protected
+  List<OpsCompany> dco_decode_list_ops_company(dynamic raw);
+
+  @protected
+  List<OpsContact> dco_decode_list_ops_contact(dynamic raw);
+
+  @protected
+  List<OpsDeal> dco_decode_list_ops_deal(dynamic raw);
+
+  @protected
+  List<OpsDocument> dco_decode_list_ops_document(dynamic raw);
+
+  @protected
+  List<OpsDocumentLink> dco_decode_list_ops_document_link(dynamic raw);
+
+  @protected
+  List<OpsDocumentVersion> dco_decode_list_ops_document_version(dynamic raw);
+
+  @protected
+  List<OpsEntity> dco_decode_list_ops_entity(dynamic raw);
+
+  @protected
+  List<OpsFiling> dco_decode_list_ops_filing(dynamic raw);
+
+  @protected
+  List<OpsFinanceDecision> dco_decode_list_ops_finance_decision(dynamic raw);
+
+  @protected
+  List<OpsGovDecision> dco_decode_list_ops_gov_decision(dynamic raw);
+
+  @protected
+  List<OpsGovRecord> dco_decode_list_ops_gov_record(dynamic raw);
+
+  @protected
+  List<OpsHelmProposal> dco_decode_list_ops_helm_proposal(dynamic raw);
+
+  @protected
+  List<OpsHolding> dco_decode_list_ops_holding(dynamic raw);
+
+  @protected
+  List<OpsInvitation> dco_decode_list_ops_invitation(dynamic raw);
+
+  @protected
+  List<OpsKnowledgeEntry> dco_decode_list_ops_knowledge_entry(dynamic raw);
+
+  @protected
+  List<OpsMembership> dco_decode_list_ops_membership(dynamic raw);
+
+  @protected
+  List<OpsMovement> dco_decode_list_ops_movement(dynamic raw);
+
+  @protected
+  List<OpsNotification> dco_decode_list_ops_notification(dynamic raw);
+
+  @protected
+  List<OpsOfficer> dco_decode_list_ops_officer(dynamic raw);
+
+  @protected
+  List<OpsOpportunity> dco_decode_list_ops_opportunity(dynamic raw);
+
+  @protected
+  List<OpsParty> dco_decode_list_ops_party(dynamic raw);
+
+  @protected
+  List<OpsPlan> dco_decode_list_ops_plan(dynamic raw);
+
+  @protected
+  List<OpsPlanStep> dco_decode_list_ops_plan_step(dynamic raw);
+
+  @protected
+  List<OpsRecentItem> dco_decode_list_ops_recent_item(dynamic raw);
+
+  @protected
+  List<OpsShareholder> dco_decode_list_ops_shareholder(dynamic raw);
+
+  @protected
+  List<OpsTask> dco_decode_list_ops_task(dynamic raw);
+
+  @protected
+  List<OpsTeamMember> dco_decode_list_ops_team_member(dynamic raw);
+
+  @protected
+  List<OpsWorkflow> dco_decode_list_ops_workflow(dynamic raw);
+
+  @protected
+  List<OpsWorkflowRun> dco_decode_list_ops_workflow_run(dynamic raw);
+
+  @protected
   List<OvernightItem> dco_decode_list_overnight_item(dynamic raw);
 
   @protected
@@ -1379,6 +1574,123 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NotesInbox dco_decode_notes_inbox(dynamic raw);
 
   @protected
+  OpsAccount dco_decode_ops_account(dynamic raw);
+
+  @protected
+  OpsActivity dco_decode_ops_activity(dynamic raw);
+
+  @protected
+  OpsApproval dco_decode_ops_approval(dynamic raw);
+
+  @protected
+  OpsAuditEvent dco_decode_ops_audit_event(dynamic raw);
+
+  @protected
+  OpsCapitalCall dco_decode_ops_capital_call(dynamic raw);
+
+  @protected
+  OpsCommitment dco_decode_ops_commitment(dynamic raw);
+
+  @protected
+  OpsCommsDraft dco_decode_ops_comms_draft(dynamic raw);
+
+  @protected
+  OpsCommsLog dco_decode_ops_comms_log(dynamic raw);
+
+  @protected
+  OpsCompany dco_decode_ops_company(dynamic raw);
+
+  @protected
+  OpsContact dco_decode_ops_contact(dynamic raw);
+
+  @protected
+  OpsDeal dco_decode_ops_deal(dynamic raw);
+
+  @protected
+  OpsDocument dco_decode_ops_document(dynamic raw);
+
+  @protected
+  OpsDocumentLink dco_decode_ops_document_link(dynamic raw);
+
+  @protected
+  OpsDocumentVersion dco_decode_ops_document_version(dynamic raw);
+
+  @protected
+  OpsDoor dco_decode_ops_door(dynamic raw);
+
+  @protected
+  OpsEntity dco_decode_ops_entity(dynamic raw);
+
+  @protected
+  OpsFiling dco_decode_ops_filing(dynamic raw);
+
+  @protected
+  OpsFinanceDecision dco_decode_ops_finance_decision(dynamic raw);
+
+  @protected
+  OpsGovDecision dco_decode_ops_gov_decision(dynamic raw);
+
+  @protected
+  OpsGovRecord dco_decode_ops_gov_record(dynamic raw);
+
+  @protected
+  OpsHelmProposal dco_decode_ops_helm_proposal(dynamic raw);
+
+  @protected
+  OpsHolding dco_decode_ops_holding(dynamic raw);
+
+  @protected
+  OpsHome dco_decode_ops_home(dynamic raw);
+
+  @protected
+  OpsInvitation dco_decode_ops_invitation(dynamic raw);
+
+  @protected
+  OpsKnowledgeEntry dco_decode_ops_knowledge_entry(dynamic raw);
+
+  @protected
+  OpsMembership dco_decode_ops_membership(dynamic raw);
+
+  @protected
+  OpsMovement dco_decode_ops_movement(dynamic raw);
+
+  @protected
+  OpsNotification dco_decode_ops_notification(dynamic raw);
+
+  @protected
+  OpsOfficer dco_decode_ops_officer(dynamic raw);
+
+  @protected
+  OpsOpportunity dco_decode_ops_opportunity(dynamic raw);
+
+  @protected
+  OpsParty dco_decode_ops_party(dynamic raw);
+
+  @protected
+  OpsPlan dco_decode_ops_plan(dynamic raw);
+
+  @protected
+  OpsPlanStep dco_decode_ops_plan_step(dynamic raw);
+
+  @protected
+  OpsRecentItem dco_decode_ops_recent_item(dynamic raw);
+
+  @protected
+  OpsShareholder dco_decode_ops_shareholder(dynamic raw);
+
+  @protected
+  OpsTask dco_decode_ops_task(dynamic raw);
+
+  @protected
+  OpsTeamMember dco_decode_ops_team_member(dynamic raw);
+
+  @protected
+  OpsWorkflow dco_decode_ops_workflow(dynamic raw);
+
+  @protected
+  OpsWorkflowRun dco_decode_ops_workflow_run(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -1446,6 +1758,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
+
+  @protected
+  OpsMembership? dco_decode_opt_box_autoadd_ops_membership(dynamic raw);
 
   @protected
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
@@ -1978,6 +2293,90 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer);
+
+  @protected
+  OpsAccount sse_decode_box_autoadd_ops_account(SseDeserializer deserializer);
+
+  @protected
+  OpsActivity sse_decode_box_autoadd_ops_activity(SseDeserializer deserializer);
+
+  @protected
+  OpsCapitalCall sse_decode_box_autoadd_ops_capital_call(SseDeserializer deserializer);
+
+  @protected
+  OpsCommitment sse_decode_box_autoadd_ops_commitment(SseDeserializer deserializer);
+
+  @protected
+  OpsCommsDraft sse_decode_box_autoadd_ops_comms_draft(SseDeserializer deserializer);
+
+  @protected
+  OpsCommsLog sse_decode_box_autoadd_ops_comms_log(SseDeserializer deserializer);
+
+  @protected
+  OpsCompany sse_decode_box_autoadd_ops_company(SseDeserializer deserializer);
+
+  @protected
+  OpsContact sse_decode_box_autoadd_ops_contact(SseDeserializer deserializer);
+
+  @protected
+  OpsDeal sse_decode_box_autoadd_ops_deal(SseDeserializer deserializer);
+
+  @protected
+  OpsDocument sse_decode_box_autoadd_ops_document(SseDeserializer deserializer);
+
+  @protected
+  OpsDocumentLink sse_decode_box_autoadd_ops_document_link(SseDeserializer deserializer);
+
+  @protected
+  OpsEntity sse_decode_box_autoadd_ops_entity(SseDeserializer deserializer);
+
+  @protected
+  OpsFiling sse_decode_box_autoadd_ops_filing(SseDeserializer deserializer);
+
+  @protected
+  OpsFinanceDecision sse_decode_box_autoadd_ops_finance_decision(SseDeserializer deserializer);
+
+  @protected
+  OpsGovDecision sse_decode_box_autoadd_ops_gov_decision(SseDeserializer deserializer);
+
+  @protected
+  OpsGovRecord sse_decode_box_autoadd_ops_gov_record(SseDeserializer deserializer);
+
+  @protected
+  OpsHolding sse_decode_box_autoadd_ops_holding(SseDeserializer deserializer);
+
+  @protected
+  OpsKnowledgeEntry sse_decode_box_autoadd_ops_knowledge_entry(SseDeserializer deserializer);
+
+  @protected
+  OpsMembership sse_decode_box_autoadd_ops_membership(SseDeserializer deserializer);
+
+  @protected
+  OpsMovement sse_decode_box_autoadd_ops_movement(SseDeserializer deserializer);
+
+  @protected
+  OpsOfficer sse_decode_box_autoadd_ops_officer(SseDeserializer deserializer);
+
+  @protected
+  OpsOpportunity sse_decode_box_autoadd_ops_opportunity(SseDeserializer deserializer);
+
+  @protected
+  OpsParty sse_decode_box_autoadd_ops_party(SseDeserializer deserializer);
+
+  @protected
+  OpsPlan sse_decode_box_autoadd_ops_plan(SseDeserializer deserializer);
+
+  @protected
+  OpsPlanStep sse_decode_box_autoadd_ops_plan_step(SseDeserializer deserializer);
+
+  @protected
+  OpsShareholder sse_decode_box_autoadd_ops_shareholder(SseDeserializer deserializer);
+
+  @protected
+  OpsTask sse_decode_box_autoadd_ops_task(SseDeserializer deserializer);
+
+  @protected
+  OpsWorkflow sse_decode_box_autoadd_ops_workflow(SseDeserializer deserializer);
 
   @protected
   OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
@@ -2847,6 +3246,117 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
 
   @protected
+  List<OpsAccount> sse_decode_list_ops_account(SseDeserializer deserializer);
+
+  @protected
+  List<OpsActivity> sse_decode_list_ops_activity(SseDeserializer deserializer);
+
+  @protected
+  List<OpsApproval> sse_decode_list_ops_approval(SseDeserializer deserializer);
+
+  @protected
+  List<OpsAuditEvent> sse_decode_list_ops_audit_event(SseDeserializer deserializer);
+
+  @protected
+  List<OpsCapitalCall> sse_decode_list_ops_capital_call(SseDeserializer deserializer);
+
+  @protected
+  List<OpsCommitment> sse_decode_list_ops_commitment(SseDeserializer deserializer);
+
+  @protected
+  List<OpsCommsDraft> sse_decode_list_ops_comms_draft(SseDeserializer deserializer);
+
+  @protected
+  List<OpsCommsLog> sse_decode_list_ops_comms_log(SseDeserializer deserializer);
+
+  @protected
+  List<OpsCompany> sse_decode_list_ops_company(SseDeserializer deserializer);
+
+  @protected
+  List<OpsContact> sse_decode_list_ops_contact(SseDeserializer deserializer);
+
+  @protected
+  List<OpsDeal> sse_decode_list_ops_deal(SseDeserializer deserializer);
+
+  @protected
+  List<OpsDocument> sse_decode_list_ops_document(SseDeserializer deserializer);
+
+  @protected
+  List<OpsDocumentLink> sse_decode_list_ops_document_link(SseDeserializer deserializer);
+
+  @protected
+  List<OpsDocumentVersion> sse_decode_list_ops_document_version(SseDeserializer deserializer);
+
+  @protected
+  List<OpsEntity> sse_decode_list_ops_entity(SseDeserializer deserializer);
+
+  @protected
+  List<OpsFiling> sse_decode_list_ops_filing(SseDeserializer deserializer);
+
+  @protected
+  List<OpsFinanceDecision> sse_decode_list_ops_finance_decision(SseDeserializer deserializer);
+
+  @protected
+  List<OpsGovDecision> sse_decode_list_ops_gov_decision(SseDeserializer deserializer);
+
+  @protected
+  List<OpsGovRecord> sse_decode_list_ops_gov_record(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmProposal> sse_decode_list_ops_helm_proposal(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHolding> sse_decode_list_ops_holding(SseDeserializer deserializer);
+
+  @protected
+  List<OpsInvitation> sse_decode_list_ops_invitation(SseDeserializer deserializer);
+
+  @protected
+  List<OpsKnowledgeEntry> sse_decode_list_ops_knowledge_entry(SseDeserializer deserializer);
+
+  @protected
+  List<OpsMembership> sse_decode_list_ops_membership(SseDeserializer deserializer);
+
+  @protected
+  List<OpsMovement> sse_decode_list_ops_movement(SseDeserializer deserializer);
+
+  @protected
+  List<OpsNotification> sse_decode_list_ops_notification(SseDeserializer deserializer);
+
+  @protected
+  List<OpsOfficer> sse_decode_list_ops_officer(SseDeserializer deserializer);
+
+  @protected
+  List<OpsOpportunity> sse_decode_list_ops_opportunity(SseDeserializer deserializer);
+
+  @protected
+  List<OpsParty> sse_decode_list_ops_party(SseDeserializer deserializer);
+
+  @protected
+  List<OpsPlan> sse_decode_list_ops_plan(SseDeserializer deserializer);
+
+  @protected
+  List<OpsPlanStep> sse_decode_list_ops_plan_step(SseDeserializer deserializer);
+
+  @protected
+  List<OpsRecentItem> sse_decode_list_ops_recent_item(SseDeserializer deserializer);
+
+  @protected
+  List<OpsShareholder> sse_decode_list_ops_shareholder(SseDeserializer deserializer);
+
+  @protected
+  List<OpsTask> sse_decode_list_ops_task(SseDeserializer deserializer);
+
+  @protected
+  List<OpsTeamMember> sse_decode_list_ops_team_member(SseDeserializer deserializer);
+
+  @protected
+  List<OpsWorkflow> sse_decode_list_ops_workflow(SseDeserializer deserializer);
+
+  @protected
+  List<OpsWorkflowRun> sse_decode_list_ops_workflow_run(SseDeserializer deserializer);
+
+  @protected
   List<OvernightItem> sse_decode_list_overnight_item(SseDeserializer deserializer);
 
   @protected
@@ -3087,6 +3597,123 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NotesInbox sse_decode_notes_inbox(SseDeserializer deserializer);
 
   @protected
+  OpsAccount sse_decode_ops_account(SseDeserializer deserializer);
+
+  @protected
+  OpsActivity sse_decode_ops_activity(SseDeserializer deserializer);
+
+  @protected
+  OpsApproval sse_decode_ops_approval(SseDeserializer deserializer);
+
+  @protected
+  OpsAuditEvent sse_decode_ops_audit_event(SseDeserializer deserializer);
+
+  @protected
+  OpsCapitalCall sse_decode_ops_capital_call(SseDeserializer deserializer);
+
+  @protected
+  OpsCommitment sse_decode_ops_commitment(SseDeserializer deserializer);
+
+  @protected
+  OpsCommsDraft sse_decode_ops_comms_draft(SseDeserializer deserializer);
+
+  @protected
+  OpsCommsLog sse_decode_ops_comms_log(SseDeserializer deserializer);
+
+  @protected
+  OpsCompany sse_decode_ops_company(SseDeserializer deserializer);
+
+  @protected
+  OpsContact sse_decode_ops_contact(SseDeserializer deserializer);
+
+  @protected
+  OpsDeal sse_decode_ops_deal(SseDeserializer deserializer);
+
+  @protected
+  OpsDocument sse_decode_ops_document(SseDeserializer deserializer);
+
+  @protected
+  OpsDocumentLink sse_decode_ops_document_link(SseDeserializer deserializer);
+
+  @protected
+  OpsDocumentVersion sse_decode_ops_document_version(SseDeserializer deserializer);
+
+  @protected
+  OpsDoor sse_decode_ops_door(SseDeserializer deserializer);
+
+  @protected
+  OpsEntity sse_decode_ops_entity(SseDeserializer deserializer);
+
+  @protected
+  OpsFiling sse_decode_ops_filing(SseDeserializer deserializer);
+
+  @protected
+  OpsFinanceDecision sse_decode_ops_finance_decision(SseDeserializer deserializer);
+
+  @protected
+  OpsGovDecision sse_decode_ops_gov_decision(SseDeserializer deserializer);
+
+  @protected
+  OpsGovRecord sse_decode_ops_gov_record(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmProposal sse_decode_ops_helm_proposal(SseDeserializer deserializer);
+
+  @protected
+  OpsHolding sse_decode_ops_holding(SseDeserializer deserializer);
+
+  @protected
+  OpsHome sse_decode_ops_home(SseDeserializer deserializer);
+
+  @protected
+  OpsInvitation sse_decode_ops_invitation(SseDeserializer deserializer);
+
+  @protected
+  OpsKnowledgeEntry sse_decode_ops_knowledge_entry(SseDeserializer deserializer);
+
+  @protected
+  OpsMembership sse_decode_ops_membership(SseDeserializer deserializer);
+
+  @protected
+  OpsMovement sse_decode_ops_movement(SseDeserializer deserializer);
+
+  @protected
+  OpsNotification sse_decode_ops_notification(SseDeserializer deserializer);
+
+  @protected
+  OpsOfficer sse_decode_ops_officer(SseDeserializer deserializer);
+
+  @protected
+  OpsOpportunity sse_decode_ops_opportunity(SseDeserializer deserializer);
+
+  @protected
+  OpsParty sse_decode_ops_party(SseDeserializer deserializer);
+
+  @protected
+  OpsPlan sse_decode_ops_plan(SseDeserializer deserializer);
+
+  @protected
+  OpsPlanStep sse_decode_ops_plan_step(SseDeserializer deserializer);
+
+  @protected
+  OpsRecentItem sse_decode_ops_recent_item(SseDeserializer deserializer);
+
+  @protected
+  OpsShareholder sse_decode_ops_shareholder(SseDeserializer deserializer);
+
+  @protected
+  OpsTask sse_decode_ops_task(SseDeserializer deserializer);
+
+  @protected
+  OpsTeamMember sse_decode_ops_team_member(SseDeserializer deserializer);
+
+  @protected
+  OpsWorkflow sse_decode_ops_workflow(SseDeserializer deserializer);
+
+  @protected
+  OpsWorkflowRun sse_decode_ops_workflow_run(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -3154,6 +3781,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(SseDeserializer deserializer);
+
+  @protected
+  OpsMembership? sse_decode_opt_box_autoadd_ops_membership(SseDeserializer deserializer);
 
   @protected
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
@@ -3704,6 +4334,93 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_new_trade(NewTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_account(OpsAccount self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_activity(OpsActivity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_capital_call(OpsCapitalCall self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_commitment(OpsCommitment self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_comms_draft(OpsCommsDraft self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_comms_log(OpsCommsLog self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_company(OpsCompany self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_contact(OpsContact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_deal(OpsDeal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_document(OpsDocument self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_document_link(OpsDocumentLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_entity(OpsEntity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_filing(OpsFiling self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_finance_decision(
+    OpsFinanceDecision self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_ops_gov_decision(OpsGovDecision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_gov_record(OpsGovRecord self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_holding(OpsHolding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_knowledge_entry(OpsKnowledgeEntry self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_membership(OpsMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_movement(OpsMovement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_officer(OpsOfficer self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_opportunity(OpsOpportunity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_party(OpsParty self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_plan(OpsPlan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_plan_step(OpsPlanStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_shareholder(OpsShareholder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_task(OpsTask self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_workflow(OpsWorkflow self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_own_model(OwnModel self, SseSerializer serializer);
@@ -4585,6 +5302,123 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_note_thread(List<NoteThread> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ops_account(List<OpsAccount> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_activity(List<OpsActivity> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_approval(List<OpsApproval> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_audit_event(List<OpsAuditEvent> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_capital_call(List<OpsCapitalCall> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_commitment(List<OpsCommitment> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_comms_draft(List<OpsCommsDraft> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_comms_log(List<OpsCommsLog> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_company(List<OpsCompany> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_contact(List<OpsContact> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_deal(List<OpsDeal> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_document(List<OpsDocument> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_document_link(List<OpsDocumentLink> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_document_version(
+    List<OpsDocumentVersion> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_ops_entity(List<OpsEntity> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_filing(List<OpsFiling> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_finance_decision(
+    List<OpsFinanceDecision> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_ops_gov_decision(List<OpsGovDecision> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_gov_record(List<OpsGovRecord> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_proposal(List<OpsHelmProposal> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_holding(List<OpsHolding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_invitation(List<OpsInvitation> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_knowledge_entry(List<OpsKnowledgeEntry> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_membership(List<OpsMembership> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_movement(List<OpsMovement> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_notification(List<OpsNotification> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_officer(List<OpsOfficer> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_opportunity(List<OpsOpportunity> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_party(List<OpsParty> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_plan(List<OpsPlan> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_plan_step(List<OpsPlanStep> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_recent_item(List<OpsRecentItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_shareholder(List<OpsShareholder> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_task(List<OpsTask> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_team_member(List<OpsTeamMember> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_workflow(List<OpsWorkflow> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_workflow_run(List<OpsWorkflowRun> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_overnight_item(List<OvernightItem> self, SseSerializer serializer);
 
   @protected
@@ -4825,6 +5659,123 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_notes_inbox(NotesInbox self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ops_account(OpsAccount self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_activity(OpsActivity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_approval(OpsApproval self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_audit_event(OpsAuditEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_capital_call(OpsCapitalCall self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_commitment(OpsCommitment self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_comms_draft(OpsCommsDraft self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_comms_log(OpsCommsLog self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_company(OpsCompany self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_contact(OpsContact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_deal(OpsDeal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_document(OpsDocument self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_document_link(OpsDocumentLink self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_document_version(OpsDocumentVersion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_door(OpsDoor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_entity(OpsEntity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_filing(OpsFiling self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_finance_decision(OpsFinanceDecision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_gov_decision(OpsGovDecision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_gov_record(OpsGovRecord self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_proposal(OpsHelmProposal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_holding(OpsHolding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_home(OpsHome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_invitation(OpsInvitation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_knowledge_entry(OpsKnowledgeEntry self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_membership(OpsMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_movement(OpsMovement self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_notification(OpsNotification self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_officer(OpsOfficer self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_opportunity(OpsOpportunity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_party(OpsParty self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_plan(OpsPlan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_plan_step(OpsPlanStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_recent_item(OpsRecentItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_shareholder(OpsShareholder self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_task(OpsTask self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_team_member(OpsTeamMember self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_workflow(OpsWorkflow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_workflow_run(OpsWorkflowRun self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -4895,6 +5846,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_mira_unsent(MiraUnsent? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_ops_membership(OpsMembership? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);

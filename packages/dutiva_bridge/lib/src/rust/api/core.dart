@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_proposal_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -1144,6 +1144,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// Opens Dutiva Ops (ADR-0023): its organizations and their records.
+  static Future<DutivaCore> openOps({
+    required String dbPath,
+    required List<int> key,
+    required String supabaseUrl,
+    required String anonKey,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenOps(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  );
+
   /// Opens Dutiva Press (ADR-0022): its organizations and their desks.
   static Future<DutivaCore> openPress({
     required String dbPath,
@@ -1170,6 +1183,291 @@ abstract class DutivaCore implements RustOpaqueInterface {
     supabaseUrl: supabaseUrl,
     anonKey: anonKey,
   );
+
+  /// An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
+  Future<String> opsAccountBalance({required String accountId});
+
+  /// The accounts, by name (offline).
+  Future<List<OpsAccount>> opsAccounts();
+
+  /// Activates a draft or proposed plan starting on `start` (`YYYY-MM-DD`): each step becomes a task, due `offset_days` after the start, assigned to its default, sourced to the step. Its id.
+  Future<List<String>> opsActivatePlan({required String id, required String start});
+
+  /// The organization the member works in: the one chosen, else the first.
+  Future<OpsMembership?> opsActiveMembership();
+
+  /// The organization's activities, latest first (offline).
+  Future<List<OpsActivity>> opsActivities();
+
+  /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+  Future<String> opsAddDocumentVersion({
+    required String documentId,
+    required String storagePath,
+    required String content,
+  });
+
+  /// The approvals, pending first, then newest (offline).
+  Future<List<OpsApproval>> opsApprovals();
+
+  /// The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
+  Future<List<OpsAuditEvent>> opsAuditEvents();
+
+  /// The capital calls, by due day (offline).
+  Future<List<OpsCapitalCall>> opsCapitalCalls();
+
+  /// The commitments, each with `called` the exact sum of its received calls (offline).
+  Future<List<OpsCommitment>> opsCommitments();
+
+  /// The organization's comms drafts, newest first (offline).
+  Future<List<OpsCommsDraft>> opsCommsDrafts();
+
+  /// The organization's comms log, latest first (offline).
+  Future<List<OpsCommsLog>> opsCommsLog();
+
+  /// The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+  Future<String> opsCommsMailto({required String id, required String to, required String lang});
+
+  /// The organization's companies, by name (offline).
+  Future<List<OpsCompany>> opsCompanies();
+
+  /// The organization's contacts, by name (offline); merged ones are kept as history, not listed.
+  Future<List<OpsContact>> opsContacts();
+
+  /// Creates the member's organization (self-serve); they are its owner and work in it.
+  Future<OpsDoor> opsCreateOrganization({required String name});
+
+  /// The deals, newest first (offline).
+  Future<List<OpsDeal>> opsDeals();
+
+  /// Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
+  Future<void> opsDecideApproval({required String id, required bool approve, required String note});
+
+  /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
+  Future<void> opsDeleteRecord({required String kind, required String id});
+
+  /// Other documents with the same content as this one (a warning; never merged).
+  Future<List<String>> opsDocumentDuplicates({required String id});
+
+  /// The links from documents to records (offline).
+  Future<List<OpsDocumentLink>> opsDocumentLinks();
+
+  /// A document's versions, by number (offline).
+  Future<List<OpsDocumentVersion>> opsDocumentVersions({required String documentId});
+
+  /// The documents, the latest changed first (offline).
+  Future<List<OpsDocument>> opsDocuments();
+
+  /// The documents linked to a record (offline): records surface their documents by link.
+  Future<List<OpsDocument>> opsDocumentsFor({required String entityType, required String entityId});
+
+  /// The door (online): claims any invitation waiting for this email, then reads the member's organizations and each one's team.
+  Future<OpsDoor> opsDoor();
+
+  /// The entities, by legal name (offline).
+  Future<List<OpsEntity>> opsEntities();
+
+  /// The filings, by due day (offline).
+  Future<List<OpsFiling>> opsFilings();
+
+  /// The decision journal, latest first (offline).
+  Future<List<OpsFinanceDecision>> opsFinanceDecisions();
+
+  /// The governance decisions, latest first (offline).
+  Future<List<OpsGovDecision>> opsGovDecisions();
+
+  /// The minute book, latest first (offline).
+  Future<List<OpsGovRecord>> opsGovRecords();
+
+  /// Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
+  Future<List<OpsHelmProposal>> opsHelmProposals();
+
+  /// The holdings (offline).
+  Future<List<OpsHolding>> opsHoldings();
+
+  /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
+  Future<OpsHome> opsHome({required String now});
+
+  /// The active organization's open invitations (online; owners and admins).
+  Future<List<OpsInvitation>> opsInvitations();
+
+  /// Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+  Future<void> opsInvite({
+    required String email,
+    required String role,
+    required List<String> modules,
+    String? accessExpiresAt,
+  });
+
+  /// The knowledge entries, by title (offline).
+  Future<List<OpsKnowledgeEntry>> opsKnowledge();
+
+  /// Leaves the active organization (online; an expired member may too); its records leave this device.
+  Future<OpsDoor> opsLeaveOrganization();
+
+  /// Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
+  Future<void> opsMarkFilingFiled({required String id, String? on_});
+
+  /// Marks a knowledge entry reviewed now (offline, queued).
+  Future<void> opsMarkKnowledgeReviewed({required String id});
+
+  /// Marks a notification read (offline, queued).
+  Future<void> opsMarkNotificationRead({required String id});
+
+  /// The organizations this member belongs to, as last read (offline); an expired one included, flagged.
+  Future<List<OpsMembership>> opsMemberships();
+
+  /// Merges a contact into another (offline, queued): `from` points at `into` and its activities move there. Nothing is deleted.
+  Future<void> opsMergeContact({required String from, required String into});
+
+  /// Moves a step to `position` (from 1; past the end is the end) and renumbers its plan 1, 2, 3… (offline, queued).
+  Future<void> opsMovePlanStep({required String id, required int position});
+
+  /// The movements, latest booked first (offline).
+  Future<List<OpsMovement>> opsMovements();
+
+  /// The member's own id in the active organization (what an assignee or an author names), as the last sync read the team.
+  Future<String?> opsMyMemberId();
+
+  /// The member's notifications, newest first (offline).
+  Future<List<OpsNotification>> opsNotifications();
+
+  /// The directors and officers (offline): serving ones first.
+  Future<List<OpsOfficer>> opsOfficers();
+
+  /// The organization's opportunities, newest first (offline).
+  Future<List<OpsOpportunity>> opsOpportunities();
+
+  /// The parties, by name (offline).
+  Future<List<OpsParty>> opsParties();
+
+  /// A plan's steps, in order (offline).
+  Future<List<OpsPlanStep>> opsPlanSteps({required String planId});
+
+  /// The plans, newest first (offline).
+  Future<List<OpsPlan>> opsPlans();
+
+  /// Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
+  Future<void> opsRecordCommsSent({required String id, String? at});
+
+  /// Removes someone from the active organization (online; owners and admins; the last owner stays).
+  Future<void> opsRemoveMember({required String userId});
+
+  /// Asks for an approval of a record (offline, queued): pending, the member its requester. A subject the member reaches must be stored here. Its id.
+  Future<String> opsRequestApproval({
+    required String subjectType,
+    required String subjectId,
+    required String note,
+  });
+
+  /// Saves an account (offline, queued); its currency is fixed once it has movements.
+  Future<String> opsSaveAccount({required OpsAccount a});
+
+  /// Logs an activity (offline, queued); its links must be stored here.
+  Future<String> opsSaveActivity({required OpsActivity a});
+
+  /// Saves a capital call (offline, queued) in its commitment's currency; received, it is dated and counts toward `called`, which may not pass `committed`.
+  Future<String> opsSaveCapitalCall({required OpsCapitalCall c});
+
+  /// Saves a commitment (offline, queued). `called` is never sent; the commitment can't drop below what has been received, nor change currency once called.
+  Future<String> opsSaveCommitment({required OpsCommitment c});
+
+  /// Saves a comms draft (offline, queued): `draft ⇄ approved`, or `dismissed`. A recorded or dismissed draft is final; `sent_recorded` comes only from [`Core::ops_record_comms_sent`].
+  Future<String> opsSaveCommsDraft({required OpsCommsDraft d});
+
+  /// Logs a correspondence (offline, queued).
+  Future<String> opsSaveCommsLog({required OpsCommsLog l});
+
+  /// Saves a company (offline, queued).
+  Future<String> opsSaveCompany({required OpsCompany c});
+
+  /// Saves a contact (offline, queued); its dedupe key is made here and another unmerged contact with the same one is refused.
+  Future<String> opsSaveContact({required OpsContact c});
+
+  /// Saves a deal (offline, queued): its stage moves among the open ones or to `closed` or `passed`, which stay.
+  Future<String> opsSaveDeal({required OpsDeal d});
+
+  /// Saves a document's details (offline, queued); its versions come from [`Core::ops_add_document_version`].
+  Future<String> opsSaveDocument({required OpsDocument d});
+
+  /// Links a document to a record (offline, queued), once.
+  Future<String> opsSaveDocumentLink({required OpsDocumentLink l});
+
+  /// Saves an entity (offline, queued); its parent never makes a cycle.
+  Future<String> opsSaveEntity({required OpsEntity e});
+
+  /// Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+  Future<String> opsSaveFiling({required OpsFiling f});
+
+  /// Writes a decision journal entry (offline, queued), in the member's own words.
+  Future<String> opsSaveFinanceDecision({required OpsFinanceDecision d});
+
+  /// Saves a governance decision (offline, queued).
+  Future<String> opsSaveGovDecision({required OpsGovDecision d});
+
+  /// Saves a minute-book record (offline, queued): `draft → final → archived`; a final one never returns to draft.
+  Future<String> opsSaveGovRecord({required OpsGovRecord r});
+
+  /// Saves a holding (offline, queued); its position's amounts exact.
+  Future<String> opsSaveHolding({required OpsHolding h});
+
+  /// Saves a knowledge entry (offline, queued); nothing returns to draft.
+  Future<String> opsSaveKnowledge({required OpsKnowledgeEntry k});
+
+  /// Books a movement (offline, queued): signed, never zero, in its account's currency.
+  Future<String> opsSaveMovement({required OpsMovement m});
+
+  /// Saves a director or officer (offline, queued); a resignation is not before the appointment.
+  Future<String> opsSaveOfficer({required OpsOfficer o});
+
+  /// Saves an opportunity (offline, queued). Its stage moves among `lead`, `qualified` and `proposal`, then to `won` or `lost`, which stay; `closed_at` is stamped on closing; a reason only when lost.
+  Future<String> opsSaveOpportunity({required OpsOpportunity o});
+
+  /// Saves a party (offline, queued). Its CRM company, when the member reaches relationships, must be stored here.
+  Future<String> opsSaveParty({required OpsParty p});
+
+  /// Saves a plan (offline, queued): `draft ⇄ proposed`, `active → completed`, anything but archived to `archived`. Activating is [`Core::ops_activate_plan`].
+  Future<String> opsSavePlan({required OpsPlan p});
+
+  /// Saves a plan's step (offline, queued); a new one at position 0 goes after the last. Two steps never share a place.
+  Future<String> opsSavePlanStep({required OpsPlanStep s});
+
+  /// Saves a shareholding (offline, queued); the count is exact.
+  Future<String> opsSaveShareholder({required OpsShareholder h});
+
+  /// Saves a task (offline, queued). A new one is open, in progress or blocked; done and cancelled are final.
+  Future<String> opsSaveTask({required OpsTask t});
+
+  /// Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
+  Future<String> opsSaveWorkflow({required OpsWorkflow w});
+
+  /// Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
+  Future<void> opsSetRole({
+    required String userId,
+    required String role,
+    required List<String> modules,
+    String? accessExpiresAt,
+  });
+
+  /// Moves a task to another status (offline, queued), as a save would.
+  Future<void> opsSetTaskStatus({required String id, required String status});
+
+  /// The shareholders, largest holding first (offline).
+  Future<List<OpsShareholder>> opsShareholders();
+
+  /// The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
+  Future<List<OpsTask>> opsTasks();
+
+  /// The active organization's team, by role then joining (offline).
+  Future<List<OpsTeamMember>> opsTeam();
+
+  /// Withdraws an open invitation (online; owners and admins).
+  Future<void> opsWithdrawInvitation({required String id});
+
+  /// The workflows' latest runs, newest first, as the server wrote them.
+  Future<List<OpsWorkflowRun>> opsWorkflowRuns();
+
+  /// The workflows, by title (offline).
+  Future<List<OpsWorkflow>> opsWorkflows();
 
   /// What changed overnight, in `lang` (`en` or `fr`), at most five.
   Future<List<OvernightItem>> overnight({required String lang});
@@ -1710,6 +2008,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
   /// or `skipped`. Stays on this device.
   Future<Steady> setMoneyFeeling({required String day, required String feeling});
+
+  /// Works in another of the member's organizations.
+  Future<void> setOpsActiveOrganization({required String organizationId});
 
   /// Keeps the person's own model and key or token (`Some("")` forgets
   /// it, `None` keeps the one kept for the same address).
@@ -3955,6 +4256,9 @@ enum FailureKind {
 
   /// A Press change its rules refuse; `code` names the rule.
   invalidPress,
+
+  /// An Ops change its rules refuse; `code` names the rule.
+  invalidOps,
 
   /// The database key did not open the file.
   storeLocked,
@@ -10348,6 +10652,2903 @@ class NotesInbox {
           sent == other.sent &&
           threads == other.threads &&
           blocked == other.blocked;
+}
+
+/// An account (`finance_accounts`).
+class OpsAccount {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity it belongs to.
+  final String entityId;
+
+  /// Its name.
+  final String name;
+
+  /// `bank`, `credit`, `investment`, `cash`.
+  final String kind;
+
+  /// Its currency (ISO 4217).
+  final String currency;
+
+  /// Where it is held.
+  final String institution;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsAccount({
+    required this.id,
+    required this.entityId,
+    required this.name,
+    required this.kind,
+    required this.currency,
+    required this.institution,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsAccount> default_() => RustLib.instance.api.crateApiCoreOpsAccountDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      name.hashCode ^
+      kind.hashCode ^
+      currency.hashCode ^
+      institution.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsAccount &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          name == other.name &&
+          kind == other.kind &&
+          currency == other.currency &&
+          institution == other.institution &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An activity (`crm_activities`): what happened, logged.
+class OpsActivity {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The contact it was with.
+  final String? contactId;
+
+  /// The company it was with.
+  final String? companyId;
+
+  /// The opportunity it was about.
+  final String? opportunityId;
+
+  /// `note`, `call`, `meeting`, `email`.
+  final String kind;
+
+  /// What happened, in English.
+  final String bodyEn;
+
+  /// What happened, in French.
+  final String bodyFr;
+
+  /// When it happened (RFC 3339; now when blank).
+  final String? occurredAt;
+
+  /// Who logged it (the member, when blank).
+  final String? authorMemberId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsActivity({
+    required this.id,
+    this.contactId,
+    this.companyId,
+    this.opportunityId,
+    required this.kind,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.occurredAt,
+    this.authorMemberId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsActivity> default_() => RustLib.instance.api.crateApiCoreOpsActivityDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      contactId.hashCode ^
+      companyId.hashCode ^
+      opportunityId.hashCode ^
+      kind.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      occurredAt.hashCode ^
+      authorMemberId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsActivity &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          contactId == other.contactId &&
+          companyId == other.companyId &&
+          opportunityId == other.opportunityId &&
+          kind == other.kind &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          occurredAt == other.occurredAt &&
+          authorMemberId == other.authorMemberId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An approval (`approvals`): the one path for the whole app.
+class OpsApproval {
+  /// Its id.
+  final String id;
+
+  /// The subject's table (`OPS_APPROVAL_SUBJECTS`).
+  final String subjectType;
+
+  /// The subject's id.
+  final String subjectId;
+
+  /// Who asked (a team member's id).
+  final String? requestedByMemberId;
+
+  /// `pending`, `approved`, `rejected`.
+  final String status;
+
+  /// Who decided.
+  final String? decidedByMemberId;
+
+  /// When.
+  final String? decidedAt;
+
+  /// The request's or the decision's note.
+  final String note;
+
+  /// When it was asked.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsApproval({
+    required this.id,
+    required this.subjectType,
+    required this.subjectId,
+    this.requestedByMemberId,
+    required this.status,
+    this.decidedByMemberId,
+    this.decidedAt,
+    required this.note,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      subjectType.hashCode ^
+      subjectId.hashCode ^
+      requestedByMemberId.hashCode ^
+      status.hashCode ^
+      decidedByMemberId.hashCode ^
+      decidedAt.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsApproval &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          subjectType == other.subjectType &&
+          subjectId == other.subjectId &&
+          requestedByMemberId == other.requestedByMemberId &&
+          status == other.status &&
+          decidedByMemberId == other.decidedByMemberId &&
+          decidedAt == other.decidedAt &&
+          note == other.note &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One entry of the organization's audit trail (owners and admins).
+class OpsAuditEvent {
+  /// Its id.
+  final String id;
+
+  /// Who did it (an account id), if known.
+  final String? actorUserId;
+
+  /// `insert`, `update`, `delete` or `export`.
+  final String action;
+
+  /// The table it touched.
+  final String entityType;
+
+  /// The row it touched.
+  final String? entityId;
+
+  /// What changed, as the server's JSON (`{"changed": [...]}` and a lifecycle column's from and to).
+  final String detail;
+
+  /// When.
+  final String? createdAt;
+
+  const OpsAuditEvent({
+    required this.id,
+    this.actorUserId,
+    required this.action,
+    required this.entityType,
+    this.entityId,
+    required this.detail,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      actorUserId.hashCode ^
+      action.hashCode ^
+      entityType.hashCode ^
+      entityId.hashCode ^
+      detail.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsAuditEvent &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          actorUserId == other.actorUserId &&
+          action == other.action &&
+          entityType == other.entityType &&
+          entityId == other.entityId &&
+          detail == other.detail &&
+          createdAt == other.createdAt;
+}
+
+/// A capital call (`finance_capital_calls`), in its commitment's currency.
+class OpsCapitalCall {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The commitment called.
+  final String commitmentId;
+
+  /// `scheduled`, `notified`, `received`, `cancelled`.
+  final String status;
+
+  /// How much, exact, more than zero.
+  final String amount;
+
+  /// The commitment's currency (blank: the commitment's).
+  final String currency;
+
+  /// When it is due (`YYYY-MM-DD`).
+  final String dueDate;
+
+  /// Its reference.
+  final String reference;
+
+  /// The day it was received (set exactly when received).
+  final String? receivedAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsCapitalCall({
+    required this.id,
+    required this.commitmentId,
+    required this.status,
+    required this.amount,
+    required this.currency,
+    required this.dueDate,
+    required this.reference,
+    this.receivedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsCapitalCall> default_() =>
+      RustLib.instance.api.crateApiCoreOpsCapitalCallDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      commitmentId.hashCode ^
+      status.hashCode ^
+      amount.hashCode ^
+      currency.hashCode ^
+      dueDate.hashCode ^
+      reference.hashCode ^
+      receivedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsCapitalCall &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          commitmentId == other.commitmentId &&
+          status == other.status &&
+          amount == other.amount &&
+          currency == other.currency &&
+          dueDate == other.dueDate &&
+          reference == other.reference &&
+          receivedAt == other.receivedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A commitment (`finance_commitments`): a party's promise of capital.
+class OpsCommitment {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The party committing.
+  final String partyId;
+
+  /// The entity committed to.
+  final String entityId;
+
+  /// How much, exact.
+  final String committed;
+
+  /// How much has been received: the sum of its received calls, never typed.
+  final String called;
+
+  /// The currency.
+  final String currency;
+
+  /// The next call's day.
+  final String? nextCallDate;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsCommitment({
+    required this.id,
+    required this.partyId,
+    required this.entityId,
+    required this.committed,
+    required this.called,
+    required this.currency,
+    this.nextCallDate,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsCommitment> default_() =>
+      RustLib.instance.api.crateApiCoreOpsCommitmentDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      partyId.hashCode ^
+      entityId.hashCode ^
+      committed.hashCode ^
+      called.hashCode ^
+      currency.hashCode ^
+      nextCallDate.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsCommitment &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          partyId == other.partyId &&
+          entityId == other.entityId &&
+          committed == other.committed &&
+          called == other.called &&
+          currency == other.currency &&
+          nextCallDate == other.nextCallDate &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A correspondence draft (`comms_drafts`): drafted here, sent by a person.
+class OpsCommsDraft {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `email`, `letter`, `message`, `call`, `other`.
+  final String channel;
+
+  /// Its subject.
+  final String subject;
+
+  /// Its words in English.
+  final String bodyEn;
+
+  /// Its words in French.
+  final String bodyFr;
+
+  /// `draft`, `approved`, `sent_recorded`, `dismissed`.
+  final String status;
+
+  /// When a member recorded that it went out.
+  final String? recordedAt;
+
+  /// Who drafted it.
+  final String? authorMemberId;
+
+  /// `manual` or `helm`.
+  final String origin;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsCommsDraft({
+    required this.id,
+    required this.channel,
+    required this.subject,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.status,
+    this.recordedAt,
+    this.authorMemberId,
+    required this.origin,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsCommsDraft> default_() =>
+      RustLib.instance.api.crateApiCoreOpsCommsDraftDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      channel.hashCode ^
+      subject.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      status.hashCode ^
+      recordedAt.hashCode ^
+      authorMemberId.hashCode ^
+      origin.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsCommsDraft &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          channel == other.channel &&
+          subject == other.subject &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          status == other.status &&
+          recordedAt == other.recordedAt &&
+          authorMemberId == other.authorMemberId &&
+          origin == other.origin &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A logged correspondence (`comms_log`).
+class OpsCommsLog {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `email`, `letter`, `message`, `call`, `other`.
+  final String channel;
+
+  /// `inbound` or `outbound`.
+  final String direction;
+
+  /// Who it was with.
+  final String counterparty;
+
+  /// When it happened (RFC 3339; now when blank).
+  final String? occurredAt;
+
+  /// What it said, in English.
+  final String summaryEn;
+
+  /// What it said, in French.
+  final String summaryFr;
+
+  /// Who logged it.
+  final String? loggedByMemberId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsCommsLog({
+    required this.id,
+    required this.channel,
+    required this.direction,
+    required this.counterparty,
+    this.occurredAt,
+    required this.summaryEn,
+    required this.summaryFr,
+    this.loggedByMemberId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsCommsLog> default_() => RustLib.instance.api.crateApiCoreOpsCommsLogDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      channel.hashCode ^
+      direction.hashCode ^
+      counterparty.hashCode ^
+      occurredAt.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      loggedByMemberId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsCommsLog &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          channel == other.channel &&
+          direction == other.direction &&
+          counterparty == other.counterparty &&
+          occurredAt == other.occurredAt &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          loggedByMemberId == other.loggedByMemberId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A company (`crm_companies`).
+class OpsCompany {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// Its web domain.
+  final String domain;
+
+  /// `prospect`, `customer`, `partner`, `vendor`.
+  final String kind;
+
+  /// Notes in English.
+  final String notesEn;
+
+  /// Notes in French.
+  final String notesFr;
+
+  /// When it was made (RFC 3339).
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsCompany({
+    required this.id,
+    required this.name,
+    required this.domain,
+    required this.kind,
+    required this.notesEn,
+    required this.notesFr,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsCompany> default_() => RustLib.instance.api.crateApiCoreOpsCompanyDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      domain.hashCode ^
+      kind.hashCode ^
+      notesEn.hashCode ^
+      notesFr.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsCompany &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          domain == other.domain &&
+          kind == other.kind &&
+          notesEn == other.notesEn &&
+          notesFr == other.notesFr &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A contact (`crm_contacts`).
+class OpsContact {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Their company.
+  final String? companyId;
+
+  /// Their name.
+  final String name;
+
+  /// Their email.
+  final String email;
+
+  /// Their phone.
+  final String phone;
+
+  /// Their title.
+  final String title;
+
+  /// Their identity, made by the core (never typed).
+  final String dedupeKey;
+
+  /// The contact this one was merged into, if it was.
+  final String? mergedIntoId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsContact({
+    required this.id,
+    this.companyId,
+    required this.name,
+    required this.email,
+    required this.phone,
+    required this.title,
+    required this.dedupeKey,
+    this.mergedIntoId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsContact> default_() => RustLib.instance.api.crateApiCoreOpsContactDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      companyId.hashCode ^
+      name.hashCode ^
+      email.hashCode ^
+      phone.hashCode ^
+      title.hashCode ^
+      dedupeKey.hashCode ^
+      mergedIntoId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsContact &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          companyId == other.companyId &&
+          name == other.name &&
+          email == other.email &&
+          phone == other.phone &&
+          title == other.title &&
+          dedupeKey == other.dedupeKey &&
+          mergedIntoId == other.mergedIntoId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A deal (`finance_deals`).
+class OpsDeal {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity it is for.
+  final String entityId;
+
+  /// What it is.
+  final String title;
+
+  /// `acquisition`, `investment`, `divestiture`, `financing`, `other`.
+  final String kind;
+
+  /// `sourcing`, `diligence`, `negotiation`, `agreement`, `closed`, `passed`.
+  final String stage;
+
+  /// The other side.
+  final String? counterpartyPartyId;
+
+  /// Its value, exact.
+  final String? value;
+
+  /// The value's currency.
+  final String currency;
+
+  /// When it is meant to close.
+  final String? targetDate;
+
+  /// Who owns it.
+  final String? ownerMemberId;
+
+  /// Notes in English.
+  final String notesEn;
+
+  /// Notes in French.
+  final String notesFr;
+
+  /// The holding its close produced.
+  final String? holdingId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsDeal({
+    required this.id,
+    required this.entityId,
+    required this.title,
+    required this.kind,
+    required this.stage,
+    this.counterpartyPartyId,
+    this.value,
+    required this.currency,
+    this.targetDate,
+    this.ownerMemberId,
+    required this.notesEn,
+    required this.notesFr,
+    this.holdingId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsDeal> default_() => RustLib.instance.api.crateApiCoreOpsDealDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      title.hashCode ^
+      kind.hashCode ^
+      stage.hashCode ^
+      counterpartyPartyId.hashCode ^
+      value.hashCode ^
+      currency.hashCode ^
+      targetDate.hashCode ^
+      ownerMemberId.hashCode ^
+      notesEn.hashCode ^
+      notesFr.hashCode ^
+      holdingId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsDeal &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          title == other.title &&
+          kind == other.kind &&
+          stage == other.stage &&
+          counterpartyPartyId == other.counterpartyPartyId &&
+          value == other.value &&
+          currency == other.currency &&
+          targetDate == other.targetDate &&
+          ownerMemberId == other.ownerMemberId &&
+          notesEn == other.notesEn &&
+          notesFr == other.notesFr &&
+          holdingId == other.holdingId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A document (`documents`).
+class OpsDocument {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its title.
+  final String title;
+
+  /// Its folder (`/`, `/contracts/2026`).
+  final String folderPath;
+
+  /// Its tags.
+  final List<String> tags;
+
+  /// What kind of document it is (free text, `other` when blank).
+  final String kind;
+
+  /// `draft`, `active`, `archived`.
+  final String status;
+
+  /// Its current version (set by adding one).
+  final String? currentVersionId;
+
+  /// Its current version's content hash.
+  final String? contentHash;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// When it last changed.
+  final String? updatedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsDocument({
+    required this.id,
+    required this.title,
+    required this.folderPath,
+    required this.tags,
+    required this.kind,
+    required this.status,
+    this.currentVersionId,
+    this.contentHash,
+    this.createdAt,
+    this.updatedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsDocument> default_() => RustLib.instance.api.crateApiCoreOpsDocumentDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      folderPath.hashCode ^
+      tags.hashCode ^
+      kind.hashCode ^
+      status.hashCode ^
+      currentVersionId.hashCode ^
+      contentHash.hashCode ^
+      createdAt.hashCode ^
+      updatedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsDocument &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          folderPath == other.folderPath &&
+          tags == other.tags &&
+          kind == other.kind &&
+          status == other.status &&
+          currentVersionId == other.currentVersionId &&
+          contentHash == other.contentHash &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A link from a document to a record (`document_links`).
+class OpsDocumentLink {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The document.
+  final String documentId;
+
+  /// The record's table (`OPS_LINKABLE`).
+  final String entityType;
+
+  /// The record's id.
+  final String entityId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsDocumentLink({
+    required this.id,
+    required this.documentId,
+    required this.entityType,
+    required this.entityId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsDocumentLink> default_() =>
+      RustLib.instance.api.crateApiCoreOpsDocumentLinkDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      documentId.hashCode ^
+      entityType.hashCode ^
+      entityId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsDocumentLink &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          documentId == other.documentId &&
+          entityType == other.entityType &&
+          entityId == other.entityId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A document's version (`document_versions`): immutable.
+class OpsDocumentVersion {
+  /// Its id.
+  final String id;
+
+  /// Its document.
+  final String documentId;
+
+  /// Its number, from 1.
+  final int versionNo;
+
+  /// Where its file lives (or will).
+  final String storagePath;
+
+  /// The SHA-256 of its content, hex.
+  final String? contentHash;
+
+  /// Who added it.
+  final String? authorMemberId;
+
+  /// When.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsDocumentVersion({
+    required this.id,
+    required this.documentId,
+    required this.versionNo,
+    required this.storagePath,
+    this.contentHash,
+    this.authorMemberId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      documentId.hashCode ^
+      versionNo.hashCode ^
+      storagePath.hashCode ^
+      contentHash.hashCode ^
+      authorMemberId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsDocumentVersion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          documentId == other.documentId &&
+          versionNo == other.versionNo &&
+          storagePath == other.storagePath &&
+          contentHash == other.contentHash &&
+          authorMemberId == other.authorMemberId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// Where Ops's door leaves the member.
+class OpsDoor {
+  /// Signed in, in no organization yet: they create one.
+  final bool needsOrganization;
+
+  /// The organizations they belong to (an expired one flagged).
+  final List<OpsMembership> memberships;
+
+  const OpsDoor({required this.needsOrganization, required this.memberships});
+
+  @override
+  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsDoor &&
+          runtimeType == other.runtimeType &&
+          needsOrganization == other.needsOrganization &&
+          memberships == other.memberships;
+}
+
+/// An entity (`finance_entities`), reached by finance or governance.
+class OpsEntity {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its legal name.
+  final String legalName;
+
+  /// `corp`, `trust`, `partnership`, `other`.
+  final String legalForm;
+
+  /// Where it is constituted.
+  final String jurisdiction;
+
+  /// The entity that holds it.
+  final String? parentEntityId;
+
+  /// How much of it the parent holds (0 to 100).
+  final String? ownershipPct;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsEntity({
+    required this.id,
+    required this.legalName,
+    required this.legalForm,
+    required this.jurisdiction,
+    this.parentEntityId,
+    this.ownershipPct,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsEntity> default_() => RustLib.instance.api.crateApiCoreOpsEntityDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      legalName.hashCode ^
+      legalForm.hashCode ^
+      jurisdiction.hashCode ^
+      parentEntityId.hashCode ^
+      ownershipPct.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsEntity &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          legalName == other.legalName &&
+          legalForm == other.legalForm &&
+          jurisdiction == other.jurisdiction &&
+          parentEntityId == other.parentEntityId &&
+          ownershipPct == other.ownershipPct &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A filing (`gov_filings`).
+class OpsFiling {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity.
+  final String entityId;
+
+  /// What it is (an annual return, a T2…).
+  final String kind;
+
+  /// Where it is filed.
+  final String jurisdiction;
+
+  /// When it is due (`YYYY-MM-DD`).
+  final String dueAt;
+
+  /// When a member recorded it filed.
+  final String? filedAt;
+
+  /// `upcoming`, `due`, `filed`, `overdue`.
+  final String status;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsFiling({
+    required this.id,
+    required this.entityId,
+    required this.kind,
+    required this.jurisdiction,
+    required this.dueAt,
+    this.filedAt,
+    required this.status,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsFiling> default_() => RustLib.instance.api.crateApiCoreOpsFilingDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      kind.hashCode ^
+      jurisdiction.hashCode ^
+      dueAt.hashCode ^
+      filedAt.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsFiling &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          kind == other.kind &&
+          jurisdiction == other.jurisdiction &&
+          dueAt == other.dueAt &&
+          filedAt == other.filedAt &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A decision journal entry (`finance_decisions`).
+class OpsFinanceDecision {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity it concerns.
+  final String? entityId;
+
+  /// The deal it concerns.
+  final String? dealId;
+
+  /// What was decided.
+  final String title;
+
+  /// Why, in English.
+  final String bodyEn;
+
+  /// Why, in French.
+  final String bodyFr;
+
+  /// The day it was decided (today when blank).
+  final String? decidedAt;
+
+  /// Who wrote it.
+  final String? authorMemberId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsFinanceDecision({
+    required this.id,
+    this.entityId,
+    this.dealId,
+    required this.title,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.decidedAt,
+    this.authorMemberId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsFinanceDecision> default_() =>
+      RustLib.instance.api.crateApiCoreOpsFinanceDecisionDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      dealId.hashCode ^
+      title.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      decidedAt.hashCode ^
+      authorMemberId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsFinanceDecision &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          dealId == other.dealId &&
+          title == other.title &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          decidedAt == other.decidedAt &&
+          authorMemberId == other.authorMemberId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A governance decision (`gov_decisions`).
+class OpsGovDecision {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity.
+  final String entityId;
+
+  /// What was decided.
+  final String title;
+
+  /// The day (today when blank).
+  final String? decidedAt;
+
+  /// The resolution in English.
+  final String resolutionEn;
+
+  /// The resolution in French.
+  final String resolutionFr;
+
+  /// The record that minutes it.
+  final String? recordId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsGovDecision({
+    required this.id,
+    required this.entityId,
+    required this.title,
+    this.decidedAt,
+    required this.resolutionEn,
+    required this.resolutionFr,
+    this.recordId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsGovDecision> default_() =>
+      RustLib.instance.api.crateApiCoreOpsGovDecisionDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      title.hashCode ^
+      decidedAt.hashCode ^
+      resolutionEn.hashCode ^
+      resolutionFr.hashCode ^
+      recordId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsGovDecision &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          title == other.title &&
+          decidedAt == other.decidedAt &&
+          resolutionEn == other.resolutionEn &&
+          resolutionFr == other.resolutionFr &&
+          recordId == other.recordId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A minute-book record (`gov_records`).
+class OpsGovRecord {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity.
+  final String entityId;
+
+  /// `minutes`, `resolution`, `register`, `filing`.
+  final String kind;
+
+  /// Its title.
+  final String title;
+
+  /// Its day (today when blank).
+  final String? recordDate;
+
+  /// The document that holds it.
+  final String? documentId;
+
+  /// `draft`, `final`, `archived`.
+  final String status;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsGovRecord({
+    required this.id,
+    required this.entityId,
+    required this.kind,
+    required this.title,
+    this.recordDate,
+    this.documentId,
+    required this.status,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsGovRecord> default_() => RustLib.instance.api.crateApiCoreOpsGovRecordDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      recordDate.hashCode ^
+      documentId.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsGovRecord &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          kind == other.kind &&
+          title == other.title &&
+          recordDate == other.recordDate &&
+          documentId == other.documentId &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A proposal Helm filed (read here; settled through Helm, build step 5).
+class OpsHelmProposal {
+  /// Its id.
+  final String id;
+
+  /// The member it is for; none for an organization-wide one.
+  final String? memberId;
+
+  /// The tool it would run.
+  final String toolId;
+
+  /// What it would do, in English.
+  final String summaryEn;
+
+  /// What it would do, in French.
+  final String summaryFr;
+
+  /// `proposed`, `confirmed`, `dismissed`, `executed`, `failed`.
+  final String status;
+
+  /// `chat` or `sweep`.
+  final String origin;
+
+  /// When it was filed.
+  final String? createdAt;
+
+  const OpsHelmProposal({
+    required this.id,
+    this.memberId,
+    required this.toolId,
+    required this.summaryEn,
+    required this.summaryFr,
+    required this.status,
+    required this.origin,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      memberId.hashCode ^
+      toolId.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      status.hashCode ^
+      origin.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmProposal &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          memberId == other.memberId &&
+          toolId == other.toolId &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          status == other.status &&
+          origin == other.origin &&
+          createdAt == other.createdAt;
+}
+
+/// A holding (`finance_holdings`): what an entity holds; its position's amounts are exact decimals.
+class OpsHolding {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity holding it.
+  final String entityId;
+
+  /// Who it is held in or with.
+  final String? partyId;
+
+  /// `equity`, `debt`, `fund`, `property`, `other`.
+  final String kind;
+
+  /// How many units (four places at most).
+  final String? quantity;
+
+  /// What it cost, exact.
+  final String? cost;
+
+  /// What it is worth, exact, as of `as_of`.
+  final String? value;
+
+  /// The cost's and value's currency.
+  final String currency;
+
+  /// The day the value was read.
+  final String? asOf;
+
+  /// The deal that produced it.
+  final String? sourceDealId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsHolding({
+    required this.id,
+    required this.entityId,
+    this.partyId,
+    required this.kind,
+    this.quantity,
+    this.cost,
+    this.value,
+    required this.currency,
+    this.asOf,
+    this.sourceDealId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsHolding> default_() => RustLib.instance.api.crateApiCoreOpsHoldingDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      partyId.hashCode ^
+      kind.hashCode ^
+      quantity.hashCode ^
+      cost.hashCode ^
+      value.hashCode ^
+      currency.hashCode ^
+      asOf.hashCode ^
+      sourceDealId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHolding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          partyId == other.partyId &&
+          kind == other.kind &&
+          quantity == other.quantity &&
+          cost == other.cost &&
+          value == other.value &&
+          currency == other.currency &&
+          asOf == other.asOf &&
+          sourceDealId == other.sourceDealId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// Home, the first screen: from stored rows only, within the member's reach.
+class OpsHome {
+  /// The member's tasks due today and not yet late.
+  final List<OpsTask> tasksDueToday;
+
+  /// The member's tasks past due and still open.
+  final List<OpsTask> tasksOverdue;
+
+  /// Approvals pending that this member may decide.
+  final List<OpsApproval> approvalsWaiting;
+
+  /// Opportunities not yet won or lost.
+  final List<OpsOpportunity> openOpportunities;
+
+  /// Documents and knowledge entries changed most recently (ten).
+  final List<OpsRecentItem> recentRecords;
+
+  /// Filings not yet filed, due within 30 days or already late.
+  final List<OpsFiling> upcomingFilings;
+
+  /// Notifications not yet read.
+  final int unreadNotifications;
+
+  const OpsHome({
+    required this.tasksDueToday,
+    required this.tasksOverdue,
+    required this.approvalsWaiting,
+    required this.openOpportunities,
+    required this.recentRecords,
+    required this.upcomingFilings,
+    required this.unreadNotifications,
+  });
+
+  @override
+  int get hashCode =>
+      tasksDueToday.hashCode ^
+      tasksOverdue.hashCode ^
+      approvalsWaiting.hashCode ^
+      openOpportunities.hashCode ^
+      recentRecords.hashCode ^
+      upcomingFilings.hashCode ^
+      unreadNotifications.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHome &&
+          runtimeType == other.runtimeType &&
+          tasksDueToday == other.tasksDueToday &&
+          tasksOverdue == other.tasksOverdue &&
+          approvalsWaiting == other.approvalsWaiting &&
+          openOpportunities == other.openOpportunities &&
+          recentRecords == other.recentRecords &&
+          upcomingFilings == other.upcomingFilings &&
+          unreadNotifications == other.unreadNotifications;
+}
+
+/// An invitation to the active organization, waiting to be claimed.
+class OpsInvitation {
+  /// Its id.
+  final String id;
+
+  /// The address invited (lower-cased).
+  final String email;
+
+  /// The role it gives.
+  final String role;
+
+  /// A consultant's modules.
+  final List<String> grantedModules;
+
+  /// The membership's window once claimed.
+  final String? accessExpiresAt;
+
+  /// When the invitation itself lapses.
+  final String? expiresAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  const OpsInvitation({
+    required this.id,
+    required this.email,
+    required this.role,
+    required this.grantedModules,
+    this.accessExpiresAt,
+    this.expiresAt,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      email.hashCode ^
+      role.hashCode ^
+      grantedModules.hashCode ^
+      accessExpiresAt.hashCode ^
+      expiresAt.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsInvitation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          email == other.email &&
+          role == other.role &&
+          grantedModules == other.grantedModules &&
+          accessExpiresAt == other.accessExpiresAt &&
+          expiresAt == other.expiresAt &&
+          createdAt == other.createdAt;
+}
+
+/// A knowledge entry (`knowledge_entries`).
+class OpsKnowledgeEntry {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its title.
+  final String title;
+
+  /// `sop`, `reference`, `note`.
+  final String kind;
+
+  /// Its text in English.
+  final String bodyEn;
+
+  /// Its text in French.
+  final String bodyFr;
+
+  /// Its tags.
+  final List<String> tags;
+
+  /// When a person last reviewed it.
+  final String? reviewedAt;
+
+  /// `draft`, `active`, `archived`.
+  final String status;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// When it last changed.
+  final String? updatedAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsKnowledgeEntry({
+    required this.id,
+    required this.title,
+    required this.kind,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.tags,
+    this.reviewedAt,
+    required this.status,
+    this.createdAt,
+    this.updatedAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsKnowledgeEntry> default_() =>
+      RustLib.instance.api.crateApiCoreOpsKnowledgeEntryDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      kind.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      tags.hashCode ^
+      reviewedAt.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode ^
+      updatedAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsKnowledgeEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          kind == other.kind &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          tags == other.tags &&
+          reviewedAt == other.reviewedAt &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One of the member's organizations, as the door last read it.
+class OpsMembership {
+  /// The organization's id.
+  final String organizationId;
+
+  /// Its name.
+  final String name;
+
+  /// `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
+  final String role;
+
+  /// A consultant's modules; empty for every other role.
+  final List<String> grantedModules;
+
+  /// When the member's access ends (RFC 3339), if it does.
+  final String? accessExpiresAt;
+
+  /// The server's flag: the window had passed when the door read it.
+  final bool expired;
+
+  /// Whether this member manages the team (owner or admin, not expired).
+  final bool manages;
+
+  /// The modules this member reads.
+  final List<String> modulesRead;
+
+  /// The modules this member writes.
+  final List<String> modulesWritten;
+
+  /// The modules this member deletes in.
+  final List<String> modulesDeleted;
+
+  const OpsMembership({
+    required this.organizationId,
+    required this.name,
+    required this.role,
+    required this.grantedModules,
+    this.accessExpiresAt,
+    required this.expired,
+    required this.manages,
+    required this.modulesRead,
+    required this.modulesWritten,
+    required this.modulesDeleted,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^
+      name.hashCode ^
+      role.hashCode ^
+      grantedModules.hashCode ^
+      accessExpiresAt.hashCode ^
+      expired.hashCode ^
+      manages.hashCode ^
+      modulesRead.hashCode ^
+      modulesWritten.hashCode ^
+      modulesDeleted.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsMembership &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          name == other.name &&
+          role == other.role &&
+          grantedModules == other.grantedModules &&
+          accessExpiresAt == other.accessExpiresAt &&
+          expired == other.expired &&
+          manages == other.manages &&
+          modulesRead == other.modulesRead &&
+          modulesWritten == other.modulesWritten &&
+          modulesDeleted == other.modulesDeleted;
+}
+
+/// A movement on an account (`finance_movements`): signed, in the account's currency.
+class OpsMovement {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The account.
+  final String accountId;
+
+  /// The amount, an exact signed decimal (`-120.50`), never zero.
+  final String amount;
+
+  /// The account's currency (blank: the account's).
+  final String currency;
+
+  /// `deposit`, `withdrawal`, `transfer`, `fee`, `interest`, `contribution`, `distribution`, `other`.
+  final String kind;
+
+  /// The day it was booked (`YYYY-MM-DD`; today when blank).
+  final String? bookedAt;
+
+  /// A memo.
+  final String memo;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsMovement({
+    required this.id,
+    required this.accountId,
+    required this.amount,
+    required this.currency,
+    required this.kind,
+    this.bookedAt,
+    required this.memo,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsMovement> default_() => RustLib.instance.api.crateApiCoreOpsMovementDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      amount.hashCode ^
+      currency.hashCode ^
+      kind.hashCode ^
+      bookedAt.hashCode ^
+      memo.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsMovement &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          amount == other.amount &&
+          currency == other.currency &&
+          kind == other.kind &&
+          bookedAt == other.bookedAt &&
+          memo == other.memo &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An in-app notification, written by the server in both languages.
+class OpsNotification {
+  /// Its id.
+  final String id;
+
+  /// What it is about (the server's kind).
+  final String kind;
+
+  /// Its title in English.
+  final String titleEn;
+
+  /// Its title in French.
+  final String titleFr;
+
+  /// Its body in English.
+  final String bodyEn;
+
+  /// Its body in French.
+  final String bodyFr;
+
+  /// Where in the app it leads.
+  final String routeLink;
+
+  /// When the member read it.
+  final String? readAt;
+
+  /// When it was written.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsNotification({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.routeLink,
+    this.readAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      routeLink.hashCode ^
+      readAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsNotification &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          routeLink == other.routeLink &&
+          readAt == other.readAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A director or officer (`gov_officers`).
+class OpsOfficer {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity.
+  final String entityId;
+
+  /// The person or company (a party).
+  final String partyId;
+
+  /// `director` or `officer`.
+  final String role;
+
+  /// Their title.
+  final String title;
+
+  /// Appointed on.
+  final String? appointedAt;
+
+  /// Resigned on.
+  final String? resignedAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsOfficer({
+    required this.id,
+    required this.entityId,
+    required this.partyId,
+    required this.role,
+    required this.title,
+    this.appointedAt,
+    this.resignedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsOfficer> default_() => RustLib.instance.api.crateApiCoreOpsOfficerDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      partyId.hashCode ^
+      role.hashCode ^
+      title.hashCode ^
+      appointedAt.hashCode ^
+      resignedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsOfficer &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          partyId == other.partyId &&
+          role == other.role &&
+          title == other.title &&
+          appointedAt == other.appointedAt &&
+          resignedAt == other.resignedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An opportunity (`crm_opportunities`).
+class OpsOpportunity {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The company it is pursued with (required).
+  final String companyId;
+
+  /// What it is.
+  final String title;
+
+  /// `lead`, `qualified`, `proposal`, `won`, `lost`.
+  final String stage;
+
+  /// Its value, an exact decimal (`25000.00`), if known.
+  final String? value;
+
+  /// The value's currency (ISO 4217).
+  final String currency;
+
+  /// When it is expected to close (`YYYY-MM-DD`).
+  final String? expectedClose;
+
+  /// Who owns it (a team member's id).
+  final String? ownerMemberId;
+
+  /// When it was won or lost (set by the core).
+  final String? closedAt;
+
+  /// Why it was lost (only when lost).
+  final String? lostReason;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsOpportunity({
+    required this.id,
+    required this.companyId,
+    required this.title,
+    required this.stage,
+    this.value,
+    required this.currency,
+    this.expectedClose,
+    this.ownerMemberId,
+    this.closedAt,
+    this.lostReason,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsOpportunity> default_() =>
+      RustLib.instance.api.crateApiCoreOpsOpportunityDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      companyId.hashCode ^
+      title.hashCode ^
+      stage.hashCode ^
+      value.hashCode ^
+      currency.hashCode ^
+      expectedClose.hashCode ^
+      ownerMemberId.hashCode ^
+      closedAt.hashCode ^
+      lostReason.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsOpportunity &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          companyId == other.companyId &&
+          title == other.title &&
+          stage == other.stage &&
+          value == other.value &&
+          currency == other.currency &&
+          expectedClose == other.expectedClose &&
+          ownerMemberId == other.ownerMemberId &&
+          closedAt == other.closedAt &&
+          lostReason == other.lostReason &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A party (`finance_parties`): a counterparty, investor, lender or vendor.
+class OpsParty {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// `contact`, `company`, `investor`, `lender`, `vendor`.
+  final String partyType;
+
+  /// Who to reach there.
+  final String contactName;
+
+  /// Their email.
+  final String contactEmail;
+
+  /// Their phone.
+  final String contactPhone;
+
+  /// The CRM company it is (a soft link).
+  final String? crmCompanyId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsParty({
+    required this.id,
+    required this.name,
+    required this.partyType,
+    required this.contactName,
+    required this.contactEmail,
+    required this.contactPhone,
+    this.crmCompanyId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsParty> default_() => RustLib.instance.api.crateApiCoreOpsPartyDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      partyType.hashCode ^
+      contactName.hashCode ^
+      contactEmail.hashCode ^
+      contactPhone.hashCode ^
+      crmCompanyId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsParty &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          partyType == other.partyType &&
+          contactName == other.contactName &&
+          contactEmail == other.contactEmail &&
+          contactPhone == other.contactPhone &&
+          crmCompanyId == other.crmCompanyId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A plan (`plans`).
+class OpsPlan {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// What it is.
+  final String title;
+
+  /// `draft`, `proposed`, `active`, `completed`, `archived`.
+  final String status;
+
+  /// `manual` or `helm`.
+  final String origin;
+
+  /// When it was activated.
+  final String? activatedAt;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsPlan({
+    required this.id,
+    required this.title,
+    required this.status,
+    required this.origin,
+    this.activatedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsPlan> default_() => RustLib.instance.api.crateApiCoreOpsPlanDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      status.hashCode ^
+      origin.hashCode ^
+      activatedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsPlan &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          status == other.status &&
+          origin == other.origin &&
+          activatedAt == other.activatedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One step of a plan (`plan_steps`).
+class OpsPlanStep {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// Its plan.
+  final String planId;
+
+  /// Its place, from 1 (0 for a new step: after the last).
+  final int position;
+
+  /// What to do.
+  final String title;
+
+  /// Days after the plan starts that it is due (0 to 3650).
+  final int offsetDays;
+
+  /// Who does it by default.
+  final String? defaultAssigneeMemberId;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsPlanStep({
+    required this.id,
+    required this.planId,
+    required this.position,
+    required this.title,
+    required this.offsetDays,
+    this.defaultAssigneeMemberId,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsPlanStep> default_() => RustLib.instance.api.crateApiCoreOpsPlanStepDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      planId.hashCode ^
+      position.hashCode ^
+      title.hashCode ^
+      offsetDays.hashCode ^
+      defaultAssigneeMemberId.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsPlanStep &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          planId == other.planId &&
+          position == other.position &&
+          title == other.title &&
+          offsetDays == other.offsetDays &&
+          defaultAssigneeMemberId == other.defaultAssigneeMemberId &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One recently changed record, for Home.
+class OpsRecentItem {
+  /// `document` or `knowledge`.
+  final String kind;
+
+  /// Its id.
+  final String id;
+
+  /// Its title.
+  final String title;
+
+  /// When it last changed (or was made).
+  final String at;
+
+  const OpsRecentItem({
+    required this.kind,
+    required this.id,
+    required this.title,
+    required this.at,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsRecentItem &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          id == other.id &&
+          title == other.title &&
+          at == other.at;
+}
+
+/// A shareholding (`gov_shareholders`).
+class OpsShareholder {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The entity.
+  final String entityId;
+
+  /// The holder (a party).
+  final String partyId;
+
+  /// The class (`common` when blank).
+  final String shareClass;
+
+  /// How many shares, exact (four places at most).
+  final String shareCount;
+
+  /// The share of the entity (0 to 100).
+  final String? ownershipPct;
+
+  /// As of (today when blank).
+  final String? asOf;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsShareholder({
+    required this.id,
+    required this.entityId,
+    required this.partyId,
+    required this.shareClass,
+    required this.shareCount,
+    this.ownershipPct,
+    this.asOf,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsShareholder> default_() =>
+      RustLib.instance.api.crateApiCoreOpsShareholderDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      entityId.hashCode ^
+      partyId.hashCode ^
+      shareClass.hashCode ^
+      shareCount.hashCode ^
+      ownershipPct.hashCode ^
+      asOf.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsShareholder &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          entityId == other.entityId &&
+          partyId == other.partyId &&
+          shareClass == other.shareClass &&
+          shareCount == other.shareCount &&
+          ownershipPct == other.ownershipPct &&
+          asOf == other.asOf &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A task (`tasks`).
+class OpsTask {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// What to do.
+  final String title;
+
+  /// Who does it (a team member's id).
+  final String? assigneeMemberId;
+
+  /// When it is due (RFC 3339).
+  final String? dueAt;
+
+  /// `open`, `in_progress`, `blocked`, `done`, `cancelled`.
+  final String status;
+
+  /// `low`, `normal`, `high`, `urgent`.
+  final String priority;
+
+  /// Where it came from: `plan_step`, `workflow_run`, `filing`.
+  final String? sourceType;
+
+  /// The row it came from.
+  final String? sourceId;
+
+  /// It recurs every this many units (none: once).
+  final int? recurrenceEvery;
+
+  /// `day`, `week`, `month`, `year`.
+  final String recurrenceUnit;
+
+  /// The last day it recurs (`YYYY-MM-DD`).
+  final String? recurrenceUntil;
+
+  /// Due before now and still open (derived on read, never stored).
+  final bool overdue;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsTask({
+    required this.id,
+    required this.title,
+    this.assigneeMemberId,
+    this.dueAt,
+    required this.status,
+    required this.priority,
+    this.sourceType,
+    this.sourceId,
+    this.recurrenceEvery,
+    required this.recurrenceUnit,
+    this.recurrenceUntil,
+    required this.overdue,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsTask> default_() => RustLib.instance.api.crateApiCoreOpsTaskDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      assigneeMemberId.hashCode ^
+      dueAt.hashCode ^
+      status.hashCode ^
+      priority.hashCode ^
+      sourceType.hashCode ^
+      sourceId.hashCode ^
+      recurrenceEvery.hashCode ^
+      recurrenceUnit.hashCode ^
+      recurrenceUntil.hashCode ^
+      overdue.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsTask &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          assigneeMemberId == other.assigneeMemberId &&
+          dueAt == other.dueAt &&
+          status == other.status &&
+          priority == other.priority &&
+          sourceType == other.sourceType &&
+          sourceId == other.sourceId &&
+          recurrenceEvery == other.recurrenceEvery &&
+          recurrenceUnit == other.recurrenceUnit &&
+          recurrenceUntil == other.recurrenceUntil &&
+          overdue == other.overdue &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A member of the active organization's team, as the last sync read it.
+class OpsTeamMember {
+  /// The membership's id (`organization_members.id`): what an assignee, an owner or an author names.
+  final String id;
+
+  /// The person's account id: what the team's calls name.
+  final String userId;
+
+  /// Their role.
+  final String role;
+
+  /// A consultant's modules.
+  final List<String> grantedModules;
+
+  /// When their access ends, if it does.
+  final String? accessExpiresAt;
+
+  /// When they joined.
+  final String? joinedAt;
+
+  const OpsTeamMember({
+    required this.id,
+    required this.userId,
+    required this.role,
+    required this.grantedModules,
+    this.accessExpiresAt,
+    this.joinedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      userId.hashCode ^
+      role.hashCode ^
+      grantedModules.hashCode ^
+      accessExpiresAt.hashCode ^
+      joinedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsTeamMember &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          userId == other.userId &&
+          role == other.role &&
+          grantedModules == other.grantedModules &&
+          accessExpiresAt == other.accessExpiresAt &&
+          joinedAt == other.joinedAt;
+}
+
+/// A workflow (`workflows`): steps that recur.
+class OpsWorkflow {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// What it is.
+  final String title;
+
+  /// Its steps' titles, in order.
+  final List<String> steps;
+
+  /// It recurs every this many units (none: by hand only).
+  final int? recurrenceEvery;
+
+  /// `day`, `week`, `month`, `year`.
+  final String recurrenceUnit;
+
+  /// The last day it recurs.
+  final String? recurrenceUntil;
+
+  /// Whether it fires.
+  final bool active;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const OpsWorkflow({
+    required this.id,
+    required this.title,
+    required this.steps,
+    this.recurrenceEvery,
+    required this.recurrenceUnit,
+    this.recurrenceUntil,
+    required this.active,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<OpsWorkflow> default_() => RustLib.instance.api.crateApiCoreOpsWorkflowDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      steps.hashCode ^
+      recurrenceEvery.hashCode ^
+      recurrenceUnit.hashCode ^
+      recurrenceUntil.hashCode ^
+      active.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsWorkflow &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          steps == other.steps &&
+          recurrenceEvery == other.recurrenceEvery &&
+          recurrenceUnit == other.recurrenceUnit &&
+          recurrenceUntil == other.recurrenceUntil &&
+          active == other.active &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// One firing of a workflow (`workflow_runs`), written by the server.
+class OpsWorkflowRun {
+  /// Its id.
+  final String id;
+
+  /// Its workflow.
+  final String workflowId;
+
+  /// When it fired.
+  final String? firedAt;
+
+  /// `running`, `done`, `failed`.
+  final String status;
+
+  /// A failed run's error.
+  final String? error;
+
+  const OpsWorkflowRun({
+    required this.id,
+    required this.workflowId,
+    this.firedAt,
+    required this.status,
+    this.error,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ workflowId.hashCode ^ firedAt.hashCode ^ status.hashCode ^ error.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsWorkflowRun &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          workflowId == other.workflowId &&
+          firedAt == other.firedAt &&
+          status == other.status &&
+          error == other.error;
 }
 
 /// One thing the daily check found overnight, in the holder's language.

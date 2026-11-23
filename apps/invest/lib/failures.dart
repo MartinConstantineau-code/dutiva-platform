@@ -30,6 +30,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.localVoice ||
   // HR's rules are HR's; Invest never reaches them.
   FailureKind.invalidHr ||
-  FailureKind.invalidPress => investGenericError,
+  FailureKind.invalidPress ||
+  FailureKind.invalidOps => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };
