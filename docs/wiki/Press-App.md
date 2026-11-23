@@ -22,11 +22,18 @@ project exists, the app is built and tested over the in-memory fake
   (`takeOverVault`).
 - **Five destinations**: Desk, Plan, Studio, Media, Signal. A bottom bar
   on phones (the Cupertino tab bar on iOS), a navigation rail on wide
-  windows; each tab keeps its own stack. Paige joins later.
+  windows; each tab keeps its own stack. **Paige** opens from the button
+  at the top of every page (ADR-0022, decision 5 as amended), in the
+  tab's own stack.
 - **Desk**: the core's counts as of today (`press_desk_counts`), what is
   coming up in the next two weeks (the calendar), the latest coverage.
   Its counts include AI answers citing the organization. Before the
-  first records it says what is missing instead of a card of zeros. Hide counts drops the numbers; focus mode keeps only what is
+  first records it says what is missing instead of a card of zeros.
+  The **review inbox** lists Paige's proposals waiting for a person
+  (accept or dismiss, online); accepting a release for the newsroom
+  only opens it for the person's own publish. **The sweep** card says
+  when it last ran and what it found, and asks it to read feeds or check
+  prompts now (`too_soon` says it just ran). Hide counts drops the numbers; focus mode keeps only what is
   coming up. Settings open from its corner.
 - **Plan**: campaigns (name, channel, status, objective, budget, dates)
   and the calendar a month at a time, the core's synthesis of stored
@@ -55,6 +62,17 @@ project exists, the app is built and tested over the in-memory fake
   under a standing hedge that one answer is one reading; **feeds** the
   sweep reads (public addresses only); and **the month's report**, the
   core's arithmetic over what the desk recorded, any month with data.
+- **Paige**: her conversations (a `device` or `own` one marked as kept
+  on this device, and forgettable) and a conversation: her reply, what
+  she did on the desk with an undo while the server allows, the desk
+  records she stood on, and suggestions to ask next. A crisis message
+  reaches no model anywhere: the core's fixed reply in a card with 988
+  (and 911 when someone else is in danger). **Where Paige thinks** is
+  HR's Advisor screen in Press's words: `dutiva`, this device's model
+  (the platform's own, or Gemma downloaded on the person's say, its size
+  first) or their own model with "Find it for me" and the address, model
+  and key under Advanced. The turn on this device is built by the core
+  and run by `dutiva_device_ai` (`device_model.dart`).
 - **Settings**: switch organization, sync now, leave (refused for the
   only owner, said why), sign out (which erases the device's copy),
   language, theme, and the shared sensory and access settings.
@@ -82,4 +100,7 @@ phone and laptop sizes, in English and French, light and dark: the
 shell, signing in and the door, the desk's counts, campaigns and the
 calendar, publishing a release, a pitch from mail to outcome, logging
 coverage, lists, the press kit and briefs, keyword and AI-answer checks,
-feeds, deleting, the month's report, and settings. The mail app is swapped out (`media.openLink`).
+feeds, deleting, the month's report, Paige (Dutiva with undo, the
+crisis card, this device's model seeing only the conversation, no model,
+offline), the review inbox and the sweep, and settings. The device's
+model is a fake (`FakeDeviceModels`). The mail app is swapped out (`media.openLink`).

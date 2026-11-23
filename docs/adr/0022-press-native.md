@@ -75,6 +75,13 @@ follows), [ADR-0008](0008-web-apps.md) (the web app at parity).
    ones (`media-list`, `prep-brief`, `crisis-draft`, `prompts`,
    `newsroom-publish`) filed to the review queue for a human. She never
    sends, posts or publishes.
+
+   *Amended 2026-11-23:* Paige opens from a button at the top of every
+   page, not a sixth tab: a phone's bottom bar holds five destinations
+   (AGENTS.md rule 8), and an assistant one tap away from any page is a
+   pattern people know. The five surfaces keep the bar; the review
+   inbox and the sweep's heartbeat sit on the Desk.
+
 6. **The newsroom stays the one public surface, and is not the app.**
    Published releases and visible press-kit assets render as plain,
    indexable HTML (EN `/newsroom`, FR `/fr/salle-de-presse`) from the

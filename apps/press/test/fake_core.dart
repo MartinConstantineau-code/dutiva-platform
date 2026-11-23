@@ -3,7 +3,46 @@
 // once) with the core's own codes; the rules themselves are tested in Rust
 // (`press.rs`).
 
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_press/core_port.dart';
+import 'package:dutiva_press/device_model.dart';
+
+/// A device whose model answers at once, or has none.
+class FakeDeviceModels implements DeviceModels {
+  FakeDeviceModels({this.hasModel = true});
+  bool hasModel;
+  final asked = <List<PressChatLine>>[];
+
+  @override
+  Future<DeviceEngine?> ready() async => hasModel ? _Engine(this) : null;
+  @override
+  ai.GemmaModel get gemma => ai.GemmaModel.gemma4E2B;
+  @override
+  Future<ai.DeviceAiStatus> status() async =>
+      const ai.DeviceAiStatus(builtIn: 'unavailable', builtInName: '', gemma: true);
+  @override
+  Future<bool> gemmaReady() async => hasModel;
+  @override
+  Future<void> prepareBuiltIn() async {}
+  @override
+  Stream<double> downloadGemma() => Stream.fromIterable([0.5, 1.0]);
+  @override
+  Future<void> removeGemma() async => hasModel = false;
+}
+
+class _Engine implements DeviceEngine {
+  _Engine(this.models);
+  final FakeDeviceModels models;
+  @override
+  String get name => 'Gemma 4 E2B';
+  @override
+  Future<bool> available() async => true;
+  @override
+  Future<String> answer(List<PressChatLine> lines, {required String lang}) async {
+    models.asked.add(lines);
+    return 'Lead with the jobs it brings.';
+  }
+}
 
 class FakeCore implements CorePort {
   FakeCore({this.signedIn, this.organization, this.offline = false, this.onlyOwner = false});
@@ -32,6 +71,14 @@ class FakeCore implements CorePort {
   final suggestionList = <PressSuggestion>[];
   final runList = <PressDeskRun>[];
   final deleted = <String>[];
+
+  // Paige.
+  String brain = 'dutiva';
+  PressOwnModel? ownModel;
+  final threads = <String, List<PressPaigeMessage>>{};
+  final sent = <String>[];
+  final sweeps = <String>[];
+  bool sweepTooSoon = false;
   final mailto = <String>[];
   int syncs = 0;
   int _next = 0;
@@ -620,6 +667,194 @@ class FakeCore implements CorePort {
       promptsAuto: checked.where((p) => p.checkedVia == 'auto').length,
       promptsManual: checked.where((p) => p.checkedVia != 'auto').length,
     );
+  }
+
+  @override
+  Future<String> paigeBrain() async => brain;
+  @override
+  Future<void> setPaigeBrain(String b) async {
+    if (b == 'own' && ownModel == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
+    }
+    brain = b;
+  }
+
+  @override
+  Future<PressOwnModel?> paigeOwnModel() async => ownModel;
+  @override
+  Future<void> setPaigeOwnModel(String url, String model, String? key) async {
+    ownModel = PressOwnModel(
+      url: url,
+      model: model,
+      hasKey: key != null,
+      cloud: url.startsWith('https://'),
+    );
+  }
+
+  @override
+  Future<void> clearPaigeOwnModel() async => ownModel = null;
+  @override
+  Future<List<String>> paigeOwnProbe(String url, String? key) async => ['llama3.2'];
+
+  @override
+  Future<List<PressPaigeThread>> paigeThreads() async => [
+    for (final e in threads.entries)
+      PressPaigeThread(
+        id: e.key,
+        title: e.value.firstWhere((m) => m.role == 'user').content,
+        updatedAt: '2026-11-23T12:00:00Z',
+        local: e.key.startsWith('local-'),
+      ),
+  ];
+  @override
+  Future<List<PressPaigeMessage>> paigeMessages(String threadId) async =>
+      List.of(threads[threadId] ?? const []);
+
+  static bool _crisis(String text) => text.toLowerCase().contains('kill myself');
+
+  PressPaigeReply _crisisReply(String lang) => PressPaigeReply(
+    kind: 'crisis',
+    reply: lang == 'fr' ? 'Au Canada, appelez ou textez le 988.' : 'In Canada, call or text 988.',
+    others: false,
+    sources: const [],
+    suggests: const [],
+  );
+
+  void _file(String thread, String text, String reply, {PressPaigeAction? action, String? id}) {
+    (threads[thread] ??= []).addAll([
+      PressPaigeMessage(role: 'user', content: text),
+      PressPaigeMessage(role: 'assistant', content: reply, messageId: id, action: action),
+    ]);
+  }
+
+  @override
+  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang) async {
+    if (_crisis(text)) return _crisisReply(lang);
+    if (text.length > 2000) {
+      throw const Failure(kind: FailureKind.rejected, code: 'message_too_long');
+    }
+    if (offline) throw _offline;
+    if (brain == 'own') return paigeLocalAnswer(threadId, text, 'From your own model.');
+    sent.add(text);
+    final thread = threadId ?? 'default';
+    final id = _id();
+    final contact = await saveContact(
+      const PressContact(
+        id: '',
+        name: 'Sam Reporter',
+        beat: '',
+        email: '',
+        note: '',
+        pendingSync: false,
+      ),
+    );
+    final action = PressPaigeAction(
+      kind: 'add_contact',
+      detail: 'Sam Reporter',
+      ok: true,
+      refId: contact,
+      undone: false,
+    );
+    _file(thread, text, 'Pitch the business desk first.', action: action, id: id);
+    return PressPaigeReply(
+      kind: 'reply',
+      threadId: thread,
+      reply: 'Pitch the business desk first.',
+      others: false,
+      action: action,
+      sources: const ['Toronto Star'],
+      suggests: const ['Draft the pitch'],
+    );
+  }
+
+  @override
+  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang) async {
+    if (_crisis(text)) {
+      return PressPaigeTurn(
+        kind: 'crisis',
+        others: false,
+        crisisReply: _crisisReply(lang).reply,
+        lines: const [],
+      );
+    }
+    return PressPaigeTurn(
+      kind: 'turn',
+      others: false,
+      lines: [
+        const PressChatLine(role: 'system', content: 'You are Paige.'),
+        PressChatLine(role: 'user', content: text),
+      ],
+    );
+  }
+
+  @override
+  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply) async {
+    final thread = threadId ?? 'local-${_id()}';
+    _file(thread, text, reply);
+    return PressPaigeReply(
+      kind: 'reply',
+      threadId: thread,
+      reply: reply,
+      others: false,
+      sources: const [],
+      suggests: const [],
+    );
+  }
+
+  @override
+  Future<void> forgetPaigeThread(String threadId) async => threads.remove(threadId);
+
+  @override
+  Future<void> paigeUndo(String threadId, String messageId) async {
+    final list = threads[threadId]!;
+    final at = list.indexWhere((m) => m.messageId == messageId);
+    final m = list[at];
+    final a = m.action!;
+    contactList.removeWhere((c) => c.id == a.refId);
+    list[at] = PressPaigeMessage(
+      role: m.role,
+      content: m.content,
+      at: m.at,
+      messageId: m.messageId,
+      action: PressPaigeAction(
+        kind: a.kind,
+        detail: a.detail,
+        ok: a.ok,
+        refId: a.refId,
+        undone: true,
+      ),
+    );
+  }
+
+  @override
+  Future<String?> resolveSuggestion(String id, bool accept) async {
+    if (offline) throw _offline;
+    final s = suggestionList.firstWhere((x) => x.id == id);
+    suggestionList.remove(s);
+    if (!accept) return null;
+    if (s.kind == 'newsroom_publish') {
+      return RegExp(r'"release_id":"([^"]+)"').firstMatch(s.payload)?.group(1);
+    }
+    if (s.kind == 'brief') {
+      await saveBrief(
+        PressBrief(
+          id: '',
+          kind: 'interview_prep',
+          titleEn: s.titleEn,
+          titleFr: s.titleFr,
+          bodyEn: '',
+          bodyFr: '',
+          pendingSync: false,
+        ),
+      );
+    }
+    return null;
+  }
+
+  @override
+  Future<void> runSweep(String what) async {
+    if (sweepTooSoon) throw const Failure(kind: FailureKind.rejected, code: 'too_soon');
+    sweeps.add(what);
   }
 
   @override

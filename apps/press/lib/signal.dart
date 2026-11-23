@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core_port.dart';
 import 'report.dart';
 import 'studio.dart' show CampaignChoice;
+import 'paige.dart';
 import 'ui.dart';
 import 'watch.dart';
 import 'workspace.dart';
@@ -26,6 +27,7 @@ class SignalScreen extends StatelessWidget {
       listenable: w,
       builder: (context, _) => PressPage(
         title: context.t(PressCommon.signal),
+        actions: [PaigeButton(workspace: w)],
         children: [
           PressCard(
             title: context.t(PressSignal.coverage),

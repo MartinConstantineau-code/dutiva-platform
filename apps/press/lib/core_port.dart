@@ -34,6 +34,13 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         PressDeskRun,
         PressReport,
         PressReportOutlet,
+        PressOwnModel,
+        PressPaigeThread,
+        PressPaigeAction,
+        PressPaigeMessage,
+        PressPaigeReply,
+        PressChatLine,
+        PressPaigeTurn,
         SyncResult;
 
 abstract interface class CorePort {
@@ -100,6 +107,28 @@ abstract interface class CorePort {
 
   /// The month's report (`YYYY-MM`) as of the reader's [today] (offline).
   Future<PressReport> report(String month, String today);
+
+  // Paige (ADR-0018, ADR-0022 decision 5): the core builds every turn.
+  Future<String> paigeBrain();
+  Future<void> setPaigeBrain(String brain);
+  Future<PressOwnModel?> paigeOwnModel();
+  Future<void> setPaigeOwnModel(String url, String model, String? key);
+  Future<void> clearPaigeOwnModel();
+  Future<List<String>> paigeOwnProbe(String url, String? key);
+  Future<List<PressPaigeThread>> paigeThreads();
+  Future<List<PressPaigeMessage>> paigeMessages(String threadId);
+  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang);
+  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang);
+  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply);
+  Future<void> forgetPaigeThread(String threadId);
+  Future<void> paigeUndo(String threadId, String messageId);
+
+  /// Accepts or dismisses a review-queue proposal (online); a release for
+  /// the newsroom comes back by id, for the person's own publish.
+  Future<String?> resolveSuggestion(String id, bool accept);
+
+  /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
+  Future<void> runSweep(String what);
 
   /// The editorial calendar between two days, in [lang]'s words (offline).
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang);
@@ -228,6 +257,46 @@ class BridgeCore implements CorePort {
   @override
   Future<PressReport> report(String month, String today) =>
       _core.pressReport(month: month, today: today);
+
+  @override
+  Future<String> paigeBrain() => _core.pressPaigeBrain();
+  @override
+  Future<void> setPaigeBrain(String brain) => _core.setPressPaigeBrain(brain: brain);
+  @override
+  Future<PressOwnModel?> paigeOwnModel() => _core.pressPaigeOwnModel();
+  @override
+  Future<void> setPaigeOwnModel(String url, String model, String? key) =>
+      _core.setPressPaigeOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearPaigeOwnModel() => _core.clearPressPaigeOwnModel();
+  @override
+  Future<List<String>> paigeOwnProbe(String url, String? key) =>
+      _core.pressPaigeOwnProbe(url: url, key: key);
+  @override
+  Future<List<PressPaigeThread>> paigeThreads() => _core.pressPaigeThreads();
+  @override
+  Future<List<PressPaigeMessage>> paigeMessages(String threadId) =>
+      _core.pressPaigeMessages(threadId: threadId);
+  @override
+  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang) =>
+      _core.pressPaigeSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang) =>
+      _core.pressPaigeLocalTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply) =>
+      _core.pressPaigeLocalAnswer(threadId: threadId, text: text, reply: reply);
+  @override
+  Future<void> forgetPaigeThread(String threadId) =>
+      _core.forgetPressPaigeThread(threadId: threadId);
+  @override
+  Future<void> paigeUndo(String threadId, String messageId) =>
+      _core.pressPaigeUndo(threadId: threadId, messageId: messageId);
+  @override
+  Future<String?> resolveSuggestion(String id, bool accept) =>
+      _core.pressResolveSuggestion(id: id, accept: accept);
+  @override
+  Future<void> runSweep(String what) => _core.pressRunSweep(what: what);
 
   @override
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang) =>

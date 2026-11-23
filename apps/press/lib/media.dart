@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'core_port.dart';
 import 'lists.dart';
 import 'studio.dart' show CampaignChoice;
+import 'paige.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -38,6 +39,7 @@ class MediaScreen extends StatelessWidget {
       listenable: w,
       builder: (context, _) => PressPage(
         title: context.t(PressCommon.media),
+        actions: [PaigeButton(workspace: w)],
         children: [
           PressCard(
             title: context.t(PressMedia.pitches),

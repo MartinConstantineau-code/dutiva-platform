@@ -10,6 +10,7 @@ import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'device_model.dart';
 
 /// Where the person is.
 enum Stage {
@@ -35,9 +36,12 @@ String dayOf([DateTime? now]) {
 
 /// One person's view of the desk.
 class Workspace extends ChangeNotifier {
-  Workspace(this.core);
+  Workspace(this.core, {this.models = const PlatformDeviceModels()});
 
   final CorePort core;
+
+  /// The models this device can run for Paige.
+  final DeviceModels models;
 
   Stage stage = Stage.opening;
   String? email;

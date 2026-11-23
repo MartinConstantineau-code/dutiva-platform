@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'paige.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -68,6 +69,7 @@ class _PlanScreenState extends State<PlanScreen> {
       listenable: w,
       builder: (context, _) => PressPage(
         title: context.t(PressCommon.plan),
+        actions: [PaigeButton(workspace: w)],
         children: [
           PressCard(
             title: context.t(PressCampaigns.title),

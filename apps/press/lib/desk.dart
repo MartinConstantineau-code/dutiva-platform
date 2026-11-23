@@ -13,6 +13,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'core_port.dart';
 import 'settings.dart';
+import 'paige.dart';
+import 'review.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -102,6 +104,7 @@ class _DeskScreenState extends State<DeskScreen> {
     return PressPage(
       title: w.active?.name ?? context.t(PressCommon.desk),
       actions: [
+        PaigeButton(workspace: w),
         IconButton(
           key: const ValueKey('open-settings'),
           tooltip: context.t(PressCommon.settings),
@@ -117,6 +120,7 @@ class _DeskScreenState extends State<DeskScreen> {
           PressCard(
             children: [Text(context.t(PressDesk.emptyDesk), key: const ValueKey('empty-desk'))],
           ),
+        ReviewCard(workspace: w),
         // An empty desk says so above; a card of zeros would add nothing.
         if (!empty && !access.hideCounts && !access.focusMode)
           PressCard(
@@ -177,6 +181,7 @@ class _DeskScreenState extends State<DeskScreen> {
                 ),
             ],
           ),
+        if (!access.focusMode) SweepCard(workspace: w),
         Quiet(context.t(PressCommon.recordsNote)),
       ],
     );

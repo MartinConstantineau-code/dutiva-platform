@@ -16,3 +16,4 @@ part 'src/press/common.dart';
 part 'src/press/desk.dart';
 part 'src/press/book.dart';
 part 'src/press/kit.dart';
+part 'src/press/paige.dart';

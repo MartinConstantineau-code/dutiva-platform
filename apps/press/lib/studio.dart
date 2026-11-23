@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'kit.dart';
+import 'paige.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -25,6 +26,7 @@ class StudioScreen extends StatelessWidget {
       listenable: w,
       builder: (context, _) => PressPage(
         title: context.t(PressCommon.studio),
+        actions: [PaigeButton(workspace: w)],
         children: [
           PressCard(
             title: context.t(PressStudio.releases),

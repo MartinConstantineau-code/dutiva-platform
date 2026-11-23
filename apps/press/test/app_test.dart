@@ -25,12 +25,13 @@ Future<FakeCore> pumpApp(
   ThemeMode theme = ThemeMode.light,
   Prefs? prefs,
   FakeCore? core,
+  FakeDeviceModels? models,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
-  final workspace = Workspace(fake);
+  final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
   await workspace.load();
   await tester.pumpWidget(
     PressApp(
@@ -632,6 +633,200 @@ void main() {
         find.descendant(of: find.byKey(const ValueKey('count-cited')), matching: find.text('1')),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Paige', () {
+    Future<void> ask(WidgetTester tester, String text) async {
+      await tester.enterText(find.byKey(const ValueKey('paige-text')), text);
+      await tester.tap(find.byKey(const ValueKey('paige-send')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('opens from every page', (tester) async {
+      await pumpApp(tester);
+      for (final tab in [
+        PressCommon.desk,
+        PressCommon.plan,
+        PressCommon.studio,
+        PressCommon.media,
+        PressCommon.signal,
+      ]) {
+        await goTo(tester, tab);
+        expect(find.byKey(const ValueKey('open-paige')), findsOneWidget);
+      }
+    });
+
+    testWidgets('on Dutiva she answers, shows what she did, and it can be undone', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      await tap(tester, 'open-paige');
+      expect(find.text(PressPaige.intro.en), findsOneWidget);
+      await tap(tester, 'paige-new');
+      await ask(tester, 'Who should I pitch about the opening?');
+      expect(find.text('Pitch the business desk first.'), findsOneWidget);
+      expect(find.text('${PressPaige.did.en}: Sam Reporter'), findsOneWidget);
+      expect(find.text('${PressPaige.sources.en}: Toronto Star'), findsOneWidget);
+      expect(find.text('Draft the pitch'), findsOneWidget);
+      expect(core.contactList, hasLength(1));
+      await tester.tap(find.byKey(ValueKey('undo-${core.threads['default']![1].messageId}')));
+      await tester.pumpAndSettle();
+      expect(core.contactList, isEmpty);
+      expect(find.text('${PressPaige.undone.en}: Sam Reporter'), findsOneWidget);
+      // The conversation is listed when she is opened again.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('thread-default')), findsOneWidget);
+    });
+
+    testWidgets('a crisis message reaches no model and offers 988, in French', (tester) async {
+      final core = await pumpApp(tester, french: true, theme: ThemeMode.dark);
+      await tap(tester, 'open-paige');
+      await tap(tester, 'paige-new');
+      await ask(tester, 'I want to kill myself');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(PressPaige.call988.fr), findsOneWidget);
+      expect(core.sent, isEmpty);
+      expect(core.threads, isEmpty);
+    });
+
+    testWidgets('on this device she sees only the conversation, kept here', (tester) async {
+      final models = FakeDeviceModels();
+      final core = await pumpApp(tester, models: models);
+      await core.saveContact(
+        const PressContact(
+          id: '',
+          name: 'Secret Source',
+          beat: '',
+          email: '',
+          note: '',
+          pendingSync: false,
+        ),
+      );
+      await tap(tester, 'open-paige');
+      await tap(tester, 'paige-settings');
+      expect(find.text(PressPaige.safetyNote.en), findsOneWidget);
+      await tap(tester, 'brain-device');
+      expect(core.brain, 'device');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(tester, 'paige-new');
+      await ask(tester, 'An angle for the opening?');
+      expect(find.text('Lead with the jobs it brings.'), findsOneWidget);
+      expect(core.sent, isEmpty);
+      expect(models.asked.single.any((l) => l.content.contains('Secret Source')), isFalse);
+      expect(core.threads.keys.single, startsWith('local-'));
+      await tap(tester, 'paige-forget');
+      expect(core.threads, isEmpty);
+    });
+
+    testWidgets('a device with no model says where to get one', (tester) async {
+      final core = await pumpApp(tester, models: FakeDeviceModels(hasModel: false));
+      core.brain = 'device';
+      await tap(tester, 'open-paige');
+      await tap(tester, 'paige-new');
+      await ask(tester, 'Hello');
+      expect(find.text(PressPaige.errNoDeviceModel.en), findsOneWidget);
+    });
+
+    testWidgets('offline, Paige on Dutiva says so', (tester) async {
+      final core = await pumpApp(tester);
+      core.offline = true;
+      await tap(tester, 'open-paige');
+      await tap(tester, 'paige-new');
+      await ask(tester, 'Hello');
+      expect(find.text(PressPaige.errOffline.en), findsOneWidget);
+    });
+  });
+
+  group('the review inbox and the sweep', () {
+    testWidgets('a proposal waits until accepted or dismissed', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.suggestionList.addAll([
+        const PressSuggestion(
+          id: 's-1',
+          kind: 'brief',
+          titleEn: 'Prep for the Star interview',
+          titleFr: 'Préparer l’entrevue du Star',
+          payload: '{}',
+          source: 'model',
+        ),
+        const PressSuggestion(
+          id: 's-2',
+          kind: 'geo_prompt',
+          titleEn: 'Track: best bakery in Toronto',
+          titleFr: 'Suivre : meilleure boulangerie à Toronto',
+          payload: '{}',
+          source: 'model',
+        ),
+      ]);
+      await pumpApp(tester, core: core, french: true);
+      expect(find.text(PressReview.intro.fr), findsOneWidget);
+      expect(find.text('Préparer l’entrevue du Star'), findsOneWidget);
+      await tap(tester, 'accept-s-1');
+      expect(core.briefList.single.titleFr, 'Préparer l’entrevue du Star');
+      await tap(tester, 'dismiss-s-2');
+      expect(core.suggestionList, isEmpty);
+      expect(find.byKey(const ValueKey('review-inbox')), findsNothing);
+    });
+
+    testWidgets('a release for the newsroom opens for the person to publish', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      final release = await core.saveRelease(
+        const PressRelease(
+          id: '',
+          slug: '',
+          titleEn: 'Maple opens',
+          titleFr: 'Maple ouvre',
+          bodyEn: 'Text',
+          bodyFr: 'Texte',
+          state: 'draft',
+          newsroomState: 'internal',
+          pendingSync: false,
+        ),
+      );
+      core.suggestionList.add(
+        PressSuggestion(
+          id: 's-3',
+          kind: 'newsroom_publish',
+          titleEn: 'Publish: Maple opens',
+          titleFr: 'Publier : Maple ouvre',
+          payload: '{"release_id":"$release"}',
+          source: 'model',
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop);
+      await tap(tester, 'accept-s-3');
+      expect(find.text(PressReview.publishYourself.en), findsOneWidget);
+      await reach(tester, find.byKey(const ValueKey('release-publish')));
+      expect(find.byKey(const ValueKey('release-publish')), findsOneWidget);
+      // Accepting changed nothing: the publish is still the person's.
+      expect(core.releaseList.single.newsroomState, 'internal');
+    });
+
+    testWidgets('the sweep runs on request, and says when it just ran', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveFeed(
+        const PressFeed(id: '', url: 'https://news.example.com/rss', label: '', pendingSync: false),
+      );
+      core.runList.add(
+        const PressDeskRun(
+          kind: 'feeds',
+          status: 'ok',
+          feedsPolled: 1,
+          itemsAdded: 2,
+          promptsChecked: 0,
+          createdAt: '2026-11-23T09:00:00Z',
+        ),
+      );
+      await pumpApp(tester, core: core);
+      expect(find.textContaining('1 feeds read, 2 added'), findsOneWidget);
+      await tap(tester, 'sweep-feeds');
+      expect(core.sweeps, ['sync-feeds']);
+      expect(find.text(PressReview.asked.en), findsOneWidget);
+      core.sweepTooSoon = true;
+      await tester.pump(const Duration(seconds: 5));
+      await tap(tester, 'sweep-feeds');
+      expect(find.text(PressReview.tooSoon.en), findsOneWidget);
     });
   });
 }
