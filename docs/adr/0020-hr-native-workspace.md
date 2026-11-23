@@ -48,6 +48,15 @@ product).
 2. **Full parity before it ships.** No store release and no cutover
    until every module in decision 1 is native. The React workspace
    stays live meanwhile.
+
+   **Amended 2026-11-23 (the founder's decision):** every module in
+   decision 1 is native, and the web cutover happens now, before the app
+   is seen on a device or used against the live server: `hr.dutiva.ca/app`
+   serves the native web app and `/workspace` links redirect there.
+   Android and iOS are on hold; no store release yet. Until decision 10
+   is finished, the public signing page (`/sign/<token>`) stays on the
+   React app, and the React workspace's code stays in the repo, no
+   longer reached.
 3. **HR keeps its Supabase project.** Same tables, same RLS, same edge
    functions; the backend stays in `dutiva-canada/hr`. Nothing is
    copied. The app talks to it through the core (`Core::open_hr`,
