@@ -519,6 +519,22 @@ fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
+    typealias FfiType = UInt64
+    typealias SwiftType = UInt64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt64 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
     typealias FfiType = Int64
     typealias SwiftType = Int64
@@ -1168,9 +1184,29 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrAddCaseNote(caseId: String, body: String) throws  -> String
     
     /**
+     * Attaches a file to the next Advisor message, read on this device.
+     */
+    func hrAdvisorAttach(name: String, bytes: Data) throws  -> HrAttachment
+    
+    /**
+     * What is attached to the next message, in order.
+     */
+    func hrAdvisorAttachments()  -> [HrAttachment]
+    
+    /**
      * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
      */
     func hrAdvisorBrain() throws  -> String
+    
+    /**
+     * Removes every attachment (leaving the conversation).
+     */
+    func hrAdvisorClearAttachments() 
+    
+    /**
+     * Removes one attachment.
+     */
+    func hrAdvisorDetach(id: String) 
     
     /**
      * Files a device model's reply, kept on this device only.
@@ -3929,6 +3965,32 @@ open func hrAddCaseNote(caseId: String, body: String)throws  -> String  {
 }
     
     /**
+     * Attaches a file to the next Advisor message, read on this device.
+     */
+open func hrAdvisorAttach(name: String, bytes: Data)throws  -> HrAttachment  {
+    return try  FfiConverterTypeHrAttachment_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attach(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What is attached to the next message, in order.
+     */
+open func hrAdvisorAttachments() -> [HrAttachment]  {
+    return try!  FfiConverterSequenceTypeHrAttachment.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attachments(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
      */
 open func hrAdvisorBrain()throws  -> String  {
@@ -3938,6 +4000,29 @@ open func hrAdvisorBrain()throws  -> String  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Removes every attachment (leaving the conversation).
+     */
+open func hrAdvisorClearAttachments()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_clear_attachments(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Removes one attachment.
+     */
+open func hrAdvisorDetach(id: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_detach(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -13527,6 +13612,105 @@ public func FfiConverterTypeHrAssessment_lift(_ buf: RustBuffer) throws -> HrAss
 #endif
 public func FfiConverterTypeHrAssessment_lower(_ value: HrAssessment) -> RustBuffer {
     return FfiConverterTypeHrAssessment.lower(value)
+}
+
+
+/**
+ * A file attached to the next Advisor message.
+ */
+public struct HrAttachment: Equatable, Hashable {
+    /**
+     * Its id, to remove it.
+     */
+    public var id: String
+    /**
+     * `image` or `document`.
+     */
+    public var kind: String
+    /**
+     * Its file name.
+     */
+    public var name: String
+    /**
+     * Its size in bytes.
+     */
+    public var size: UInt64
+    /**
+     * Its text was cut to fit.
+     */
+    public var truncated: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id, to remove it.
+         */id: String, 
+        /**
+         * `image` or `document`.
+         */kind: String, 
+        /**
+         * Its file name.
+         */name: String, 
+        /**
+         * Its size in bytes.
+         */size: UInt64, 
+        /**
+         * Its text was cut to fit.
+         */truncated: Bool) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.size = size
+        self.truncated = truncated
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAttachment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAttachment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAttachment {
+        return
+            try HrAttachment(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                size: FfiConverterUInt64.read(from: &buf), 
+                truncated: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAttachment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterUInt64.write(value.size, into: &buf)
+        FfiConverterBool.write(value.truncated, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAttachment_lift(_ buf: RustBuffer) throws -> HrAttachment {
+    return try FfiConverterTypeHrAttachment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAttachment_lower(_ value: HrAttachment) -> RustBuffer {
+    return FfiConverterTypeHrAttachment.lower(value)
 }
 
 
@@ -30543,6 +30727,31 @@ fileprivate struct FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrAttachment: FfiConverterRustBuffer {
+    typealias SwiftType = [HrAttachment]
+
+    public static func write(_ value: [HrAttachment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrAttachment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrAttachment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrAttachment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrAttachment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrAttention: FfiConverterRustBuffer {
     typealias SwiftType = [HrAttention]
 
@@ -33533,7 +33742,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note() != 21342) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attach() != 35058) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attachments() != 2719) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain() != 2346) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_clear_attachments() != 49104) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_detach() != 28908) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer() != 42050) {

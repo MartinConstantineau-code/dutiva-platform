@@ -20,6 +20,7 @@ use uuid::Uuid;
 
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
+use crate::hr_attach::Staged;
 use crate::hr_work::{Kind, invalid};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
@@ -209,15 +210,27 @@ fn title_of(messages: &[HrAdvisorMessage]) -> String {
         })
 }
 
-fn checked(text: &str) -> Result<&str> {
+/// The member's words, trimmed and within the limit; empty ones pass
+/// only when files go with them.
+fn checked_with(text: &str, files: bool) -> Result<&str> {
     let t = text.trim();
-    if t.is_empty() {
+    if t.is_empty() && !files {
         return Err(CoreError::Rejected("empty_message".into()));
     }
     if t.chars().count() > HR_MESSAGE_MAX {
         return Err(CoreError::Rejected("message_too_long".into()));
     }
     Ok(t)
+}
+
+/// The words as kept in the conversation: a line naming each file first
+/// (the web's manifest; the file itself is never kept).
+fn with_manifest(text: &str, files: &[Staged]) -> String {
+    let mut lines: Vec<String> = files.iter().map(Staged::manifest).collect();
+    if !text.is_empty() {
+        lines.push(text.to_owned());
+    }
+    lines.join("\n")
 }
 
 fn lang_ok(lang: &str) -> Result<()> {
@@ -279,7 +292,7 @@ fn read_response(
 }
 
 impl Core {
-    fn advisor_here(&self) -> Result<crate::hr_work::HrMembership> {
+    pub(crate) fn advisor_here(&self) -> Result<crate::hr_work::HrMembership> {
         let m = self.hr_active_pub()?;
         if !m.modules().contains(&crate::hr_access::HrModule::Advisor) {
             return Err(invalid("not_allowed"));
@@ -522,9 +535,11 @@ impl Core {
     ) -> Result<HrAdvisorReply> {
         lang_ok(lang)?;
         let m = self.advisor_here()?;
-        let text = checked(text)?;
+        let text = checked_with(text, !self.hr_staged().is_empty())?;
         let history = self.history(&m.organization_id, thread_id)?;
         if let Some((others, reply)) = Self::crisis(text, &history, lang) {
+            // Nothing goes anywhere, the files included.
+            self.hr_advisor_clear_attachments();
             return Ok(HrAdvisorReply {
                 kind: "crisis".into(),
                 reply,
@@ -550,12 +565,16 @@ impl Core {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
         let mut session = self.fresh_session()?;
-        let body = json!({
+        let files = self.hr_staged();
+        let mut body = json!({
             "message": text,
             "conversation_id": thread_id,
             "organization_id": org,
             "timezone": Value::Null,
         });
+        if !files.is_empty() {
+            body["attachments"] = files.iter().map(Staged::wire).collect();
+        }
         let answer = std::cell::RefCell::new(Value::Null);
         if let Some(code) = self.with_renewal(&mut session, |t| {
             *answer.borrow_mut() = self.remote.call_function(t, "advisor-chat", &body)?;
@@ -579,13 +598,16 @@ impl Core {
             .db()
             .record(Kind::Conversation, org, &conversation)?
             .unwrap_or_else(|| json!({ "id": conversation, "messages": [], "created_at": now }));
+        let said = with_manifest(text, &files);
         if let Some(list) = kept.get_mut("messages").and_then(Value::as_array_mut) {
-            list.push(json!({ "role": "user", "content": text, "at": now }));
+            list.push(json!({ "role": "user", "content": said, "at": now }));
             list.push(json!({ "role": "assistant", "content": reply, "at": now }));
         }
         kept["updated_at"] = Value::String(now);
         self.db()
             .put_quiet(Kind::Conversation, org, &conversation, &kept)?;
+        // Sent: the next message starts with none.
+        self.hr_advisor_clear_attachments();
         Ok(HrAdvisorReply {
             kind: "reply".into(),
             thread_id: Some(conversation),
@@ -614,7 +636,8 @@ impl Core {
     ) -> Result<HrAdvisorTurn> {
         lang_ok(lang)?;
         let m = self.advisor_here()?;
-        let text = checked(text)?;
+        let files = self.hr_staged();
+        let text = checked_with(text, !files.is_empty())?;
         if thread_id.is_some_and(|t| !t.starts_with(HR_LOCAL_PREFIX)) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
@@ -623,12 +646,18 @@ impl Core {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
         if let Some((others, reply)) = Self::crisis(text, &history, lang) {
+            self.hr_advisor_clear_attachments();
             return Ok(HrAdvisorTurn {
                 kind: "crisis".into(),
                 others,
                 crisis_reply: Some(reply),
                 lines: Vec::new(),
             });
+        }
+        // A model on this device or the member's own reads text; an image
+        // goes to Dutiva only. (The crisis rule has already run.)
+        if files.iter().any(Staged::is_image) {
+            return Err(invalid("image_dutiva_only"));
         }
         let mut lines = vec![HrChatLine {
             role: "system".into(),
@@ -646,9 +675,16 @@ impl Core {
                 content: msg.content.clone(),
             });
         }
+        let mut content = text.to_owned();
+        for f in &files {
+            if !content.is_empty() {
+                content.push_str("\n\n");
+            }
+            content.push_str(&f.inline());
+        }
         lines.push(HrChatLine {
             role: "user".into(),
-            content: text.to_owned(),
+            content,
         });
         Ok(HrAdvisorTurn {
             kind: "turn".into(),
@@ -671,7 +707,8 @@ impl Core {
         reply: &str,
     ) -> Result<HrAdvisorReply> {
         let m = self.advisor_here()?;
-        let text = checked(text)?;
+        let files = self.hr_staged();
+        let text = checked_with(text, !files.is_empty())?;
         let reply: String = strip_thinking(reply).chars().take(REPLY_MAX).collect();
         let reply = reply.trim().to_owned();
         if reply.is_empty() {
@@ -691,12 +728,14 @@ impl Core {
             let body = json!({ "id": id, "messages": [], "created_at": now });
             (id, body)
         };
+        let said = with_manifest(text, &files);
         if let Some(list) = body.get_mut("messages").and_then(Value::as_array_mut) {
-            list.push(json!({ "role": "user", "content": text, "at": now }));
+            list.push(json!({ "role": "user", "content": said, "at": now }));
             list.push(json!({ "role": "assistant", "content": reply, "at": now }));
         }
         body["updated_at"] = Value::String(now);
         self.db().put_quiet(Kind::AdvisorLocal, org, &id, &body)?;
+        self.hr_advisor_clear_attachments();
         Ok(HrAdvisorReply {
             kind: "reply".into(),
             thread_id: Some(id),

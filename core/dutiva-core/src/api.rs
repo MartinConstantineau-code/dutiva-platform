@@ -42,6 +42,9 @@ pub struct Core {
     /// The op a sync is sending right now. Set and cleared only while the
     /// store lock is held, so a cancel never races the network call.
     sending: Mutex<Option<String>>,
+    /// Files attached to the next HR Advisor message (`hr_attach`).
+    #[cfg(feature = "hr_workspace")]
+    pub(crate) hr_tray: crate::hr_attach::Tray,
 }
 
 /// Clears [`Core::sending`] however the send ends, early returns included.
@@ -70,6 +73,8 @@ impl Core {
             store: Mutex::new(store),
             remote,
             sending: Mutex::new(None),
+            #[cfg(feature = "hr_workspace")]
+            hr_tray: crate::hr_attach::Tray::default(),
         }
     }
 

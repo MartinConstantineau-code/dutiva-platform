@@ -24,6 +24,10 @@ dependencies:
   # WebCrypto-wrapped key, shared with Invest and Wellness.
   dutiva_web:
     path: ../../packages/dutiva_web
+  # Files attached to an Advisor message (ADR-0020, decision 7): Flutter's
+  # own picker, the system's on every platform and the browser's file input
+  # on the web; no storage permission. The core reads what is picked.
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   # The workspace copy's key lives in the platform's secure store.

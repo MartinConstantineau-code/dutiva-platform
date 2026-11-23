@@ -2273,6 +2273,87 @@ mod tests {
     }
 
     #[test]
+    fn files_go_with_an_advisor_message_and_only_their_names_are_kept() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let png = [0x89, b'P', b'N', b'G', 13, 10, 26, 10, 1, 2];
+        let refused = |r: Result<crate::hr_attach::HrAttachment>| match r {
+            Err(CoreError::InvalidHr(c)) => c,
+            other => panic!("{other:?}"),
+        };
+        core.hr_advisor_attach("policy.txt", b"Leave: two weeks.")
+            .unwrap();
+        core.hr_advisor_attach("photo.png", &png).unwrap();
+        let extra = core.hr_advisor_attach("a.md", b"a").unwrap();
+        core.hr_advisor_attach("b.md", b"b").unwrap();
+        assert_eq!(
+            refused(core.hr_advisor_attach("c.md", b"c")),
+            "too_many_files"
+        );
+        core.hr_advisor_detach(&extra.id);
+        let last = core.hr_advisor_attachments().pop().unwrap();
+        core.hr_advisor_detach(&last.id);
+        assert_eq!(core.hr_advisor_attachments().len(), 2);
+
+        // Files alone are a message.
+        let r = core.hr_advisor_send(None, " ", "en").unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let body = s.advisor_calls.last().unwrap();
+            assert_eq!(body["message"], json!(""));
+            let files = body["attachments"].as_array().unwrap();
+            assert_eq!(
+                files[0],
+                json!({"kind": "document", "name": "policy.txt", "text": "Leave: two weeks."})
+            );
+            assert!(
+                files[1]["data_url"]
+                    .as_str()
+                    .unwrap()
+                    .starts_with("data:image/png;base64,")
+            );
+        }
+        assert_eq!(core.hr_advisor_attachments(), []);
+        let kept = core.hr_advisor_messages(&r.thread_id.unwrap()).unwrap();
+        assert_eq!(
+            kept[0].content,
+            "[Attached document: policy.txt]
+[Attached image: photo.png]"
+        );
+        assert!(matches!(
+            core.hr_advisor_send(None, " ", "en"),
+            Err(CoreError::Rejected(c)) if c == "empty_message"
+        ));
+
+        // On this device a document is read inline; an image is Dutiva's.
+        core.set_hr_advisor_brain("device").unwrap();
+        core.hr_advisor_attach("policy.txt", b"Leave: two weeks.")
+            .unwrap();
+        let turn = core.hr_advisor_local_turn(None, "Summarize", "en").unwrap();
+        assert_eq!(
+            turn.lines.last().unwrap().content,
+            "Summarize
+
+Attached document \"policy.txt\":
+---
+Leave: two weeks.
+---"
+        );
+        core.hr_advisor_attach("photo.png", &png).unwrap();
+        assert!(matches!(
+            core.hr_advisor_local_turn(None, "What is this?", "en"),
+            Err(CoreError::InvalidHr(c)) if c == "image_dutiva_only"
+        ));
+        // A crisis turn sends nothing, the files included.
+        let turn = core
+            .hr_advisor_local_turn(None, "I want to die", "en")
+            .unwrap();
+        assert_eq!(turn.kind, "crisis");
+        assert_eq!(core.hr_advisor_attachments(), []);
+    }
+
+    #[test]
     // One member's whole run of proposals, read best in order.
     #[allow(clippy::too_many_lines)]
     fn the_advisors_proposed_actions_run_only_as_the_core_allows() {

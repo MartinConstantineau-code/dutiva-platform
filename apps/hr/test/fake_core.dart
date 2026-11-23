@@ -388,6 +388,8 @@ class FakeCore implements CorePort {
   HrOwnModel? own;
   final threads = <String, List<HrAdvisorMessage>>{};
   final sentToServer = <String>[];
+  final sentFiles = <List<String>>[];
+  String? sendRefusal;
 
   bool _crisis(String text) => text.contains('want to die') || text.contains('veux mourir');
 
@@ -445,6 +447,34 @@ class FakeCore implements CorePort {
     );
   }
 
+  // Files attached to the next message, and the core's refusal for the
+  // next one attached.
+  final files = <HrAttachment>[];
+  String? attachRefusal;
+
+  @override
+  Future<HrAttachment> advisorAttach(String name, Uint8List bytes) async {
+    if (attachRefusal case final code?) throw Failure(kind: FailureKind.invalidHr, code: code);
+    final f = HrAttachment(
+      id: 'file-${_id()}',
+      kind: name.endsWith('.png') ? 'image' : 'document',
+      name: name,
+      size: BigInt.from(bytes.length),
+      truncated: name.startsWith('long'),
+    );
+    files.add(f);
+    return f;
+  }
+
+  @override
+  Future<List<HrAttachment>> advisorAttachments() async => List.of(files);
+
+  @override
+  Future<void> advisorDetach(String id) async => files.removeWhere((f) => f.id == id);
+
+  @override
+  Future<void> advisorClearAttachments() async => files.clear();
+
   // The Advisor's proposed actions: what the server proposes with its next
   // reply, and what running one gives (or the core's refusal).
   List<HrProposedAction> proposals = const [];
@@ -476,6 +506,7 @@ class FakeCore implements CorePort {
   @override
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) async {
     if (_crisis(text)) {
+      files.clear();
       return HrAdvisorReply(
         kind: 'crisis',
         reply: lang == 'fr'
@@ -490,7 +521,10 @@ class FakeCore implements CorePort {
     }
     if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (sendRefusal case final code?) throw Failure(kind: FailureKind.rejected, code: code);
     sentToServer.add(text);
+    sentFiles.add([for (final f in files) f.name]);
+    files.clear();
     return _file(threadId, text, 'Eight weeks for eight years.', local: false);
   }
 

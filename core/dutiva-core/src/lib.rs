@@ -55,6 +55,8 @@ pub mod hr_advisor;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_analytics;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_attach;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_care;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_compliance;

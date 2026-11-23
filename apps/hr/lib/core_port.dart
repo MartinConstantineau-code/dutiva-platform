@@ -43,6 +43,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrExportFile,
         HrActionItem,
         HrActionOutcome,
+        HrAttachment,
         HrProposedAction,
         HrSigningPackage,
         HrStoredExport,
@@ -167,6 +168,16 @@ abstract interface class CorePort {
   Future<List<HrAdvisorThread>> advisorThreads();
   Future<List<HrAdvisorMessage>> advisorMessages(String threadId);
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang);
+
+  /// Attaches a file to the next Advisor message; the core reads it.
+  Future<HrAttachment> advisorAttach(String name, Uint8List bytes);
+
+  /// What is attached to the next message.
+  Future<List<HrAttachment>> advisorAttachments();
+  Future<void> advisorDetach(String id);
+
+  /// Leaving the conversation: nothing waits for another one.
+  Future<void> advisorClearAttachments();
 
   /// Runs an action the Advisor proposed, once the member confirmed it;
   /// the core checks it again whole. `today` is the member's day.
@@ -365,6 +376,15 @@ class BridgeCore implements CorePort {
   @override
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) =>
       _core.hrAdvisorSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<HrAttachment> advisorAttach(String name, Uint8List bytes) =>
+      _core.hrAdvisorAttach(name: name, bytes: bytes);
+  @override
+  Future<List<HrAttachment>> advisorAttachments() => _core.hrAdvisorAttachments();
+  @override
+  Future<void> advisorDetach(String id) => _core.hrAdvisorDetach(id: id);
+  @override
+  Future<void> advisorClearAttachments() => _core.hrAdvisorClearAttachments();
   @override
   Future<HrActionOutcome> runAction(String tool, String params, String lang, String today) =>
       _core.hrRunAction(tool: tool, params: params, lang: lang, today: today);

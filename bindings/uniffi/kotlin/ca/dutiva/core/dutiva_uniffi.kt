@@ -915,7 +915,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attach(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attachments(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_clear_attachments(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_detach(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer(
     ): Int
@@ -1631,8 +1639,16 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_add_case_note(`ptr`: Long,`caseId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attach(`ptr`: Long,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attachments(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_clear_attachments(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_detach(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2674,7 +2690,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note() and 0xFFFF) != 21342) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attach() and 0xFFFF) != 35058) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_attachments() and 0xFFFF) != 2719) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain() and 0xFFFF) != 2346) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_clear_attachments() and 0xFFFF) != 49104) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_detach() and 0xFFFF) != 28908) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer() and 0xFFFF) != 42050) {
@@ -3760,6 +3788,29 @@ public object FfiConverterInt: FfiConverter<Int, Int> {
 /**
  * @suppress
  */
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong) = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterLong: FfiConverter<Long, Long> {
     override fun lift(value: Long): Long {
         return value
@@ -4527,9 +4578,29 @@ public interface DutivaCoreInterface {
     fun `hrAddCaseNote`(`caseId`: kotlin.String, `body`: kotlin.String): kotlin.String
     
     /**
+     * Attaches a file to the next Advisor message, read on this device.
+     */
+    fun `hrAdvisorAttach`(`name`: kotlin.String, `bytes`: kotlin.ByteArray): HrAttachment
+    
+    /**
+     * What is attached to the next message, in order.
+     */
+    fun `hrAdvisorAttachments`(): List<HrAttachment>
+    
+    /**
      * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
      */
     fun `hrAdvisorBrain`(): kotlin.String
+    
+    /**
+     * Removes every attachment (leaving the conversation).
+     */
+    fun `hrAdvisorClearAttachments`()
+    
+    /**
+     * Removes one attachment.
+     */
+    fun `hrAdvisorDetach`(`id`: kotlin.String)
     
     /**
      * Files a device model's reply, kept on this device only.
@@ -7582,6 +7653,41 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Attaches a file to the next Advisor message, read on this device.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorAttach`(`name`: kotlin.String, `bytes`: kotlin.ByteArray): HrAttachment {
+            return FfiConverterTypeHrAttachment.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attach(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What is attached to the next message, in order.
+     */override fun `hrAdvisorAttachments`(): List<HrAttachment> {
+            return FfiConverterSequenceTypeHrAttachment.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_attachments(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
      */
     @Throws(DutivaException::class)override fun `hrAdvisorBrain`(): kotlin.String {
@@ -7595,6 +7701,37 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Removes every attachment (leaving the conversation).
+     */override fun `hrAdvisorClearAttachments`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_clear_attachments(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes one attachment.
+     */override fun `hrAdvisorDetach`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_detach(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     
@@ -18396,6 +18533,77 @@ public object FfiConverterTypeHrAssessment: FfiConverterRustBuffer<HrAssessment>
             FfiConverterOptionalTypeHrWorkSample.write(value.`workSample`, buf)
             FfiConverterOptionalTypeHrInterview.write(value.`interview`, buf)
             FfiConverterOptionalTypeHrAuthenticity.write(value.`scores`, buf)
+    }
+}
+
+
+
+/**
+ * A file attached to the next Advisor message.
+ */
+data class HrAttachment (
+    /**
+     * Its id, to remove it.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `image` or `document`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its file name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its size in bytes.
+     */
+    var `size`: kotlin.ULong
+    , 
+    /**
+     * Its text was cut to fit.
+     */
+    var `truncated`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAttachment: FfiConverterRustBuffer<HrAttachment> {
+    override fun read(buf: ByteBuffer): HrAttachment {
+        return HrAttachment(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAttachment) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterULong.allocationSize(value.`size`) +
+            FfiConverterBoolean.allocationSize(value.`truncated`)
+    )
+
+    override fun write(value: HrAttachment, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterULong.write(value.`size`, buf)
+            FfiConverterBoolean.write(value.`truncated`, buf)
     }
 }
 
@@ -32173,6 +32381,34 @@ public object FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer<List<HrAn
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrAnswer.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrAttachment: FfiConverterRustBuffer<List<HrAttachment>> {
+    override fun read(buf: ByteBuffer): List<HrAttachment> {
+        val len = buf.getInt()
+        return List<HrAttachment>(len) {
+            FfiConverterTypeHrAttachment.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrAttachment>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrAttachment.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrAttachment>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrAttachment.write(it, buf)
         }
     }
 }

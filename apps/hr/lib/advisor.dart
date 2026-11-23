@@ -5,9 +5,12 @@
 // `device` the app only runs the model between the core's turn and the
 // core's filing of the reply.
 
+import 'dart:typed_data';
+
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,6 +29,9 @@ Msg advisorFailure(Failure f) => switch (f) {
   Failure(kind: FailureKind.offline) => HrAdvisor.errOffline,
   Failure(kind: FailureKind.rejected, code: 'rate_limited') => HrAdvisor.errLimit,
   Failure(kind: FailureKind.rejected, code: 'message_too_long') => HrAdvisor.errTooLong,
+  Failure(kind: FailureKind.rejected, code: 'modality_unsupported') => HrAdvisor.attachModality,
+  Failure(kind: FailureKind.rejected, code: 'bad_attachments') => HrAdvisor.attachRefused,
+  Failure(kind: FailureKind.invalidHr, code: 'image_dutiva_only') => HrAdvisor.attachImageDutiva,
   Failure(
     kind: FailureKind.rejected,
     code: 'own_model_unreachable' || 'needs_key' || 'own_model_missing' || 'no_own_model',
@@ -34,10 +40,82 @@ Msg advisorFailure(Failure f) => switch (f) {
   _ => HrAdvisor.errGeneric,
 };
 
+/// The words for a file the core would not attach, by its code.
+Msg attachFailure(Failure f) => switch (f.code) {
+  'too_many_files' => HrAdvisor.attachTooMany,
+  'unsupported_file' => HrAdvisor.attachUnsupported,
+  'file_too_large' => HrAdvisor.attachTooLarge,
+  'empty_file' => HrAdvisor.attachEmpty,
+  'too_much_text' => HrAdvisor.attachTooMuchText,
+  _ => HrAdvisor.attachRead,
+};
+
+/// A picked file: its name and bytes, or null bytes when it is larger
+/// than any attachment may be (so it is never read whole).
+typedef PickedFile = ({String name, Uint8List? bytes});
+
+/// The largest file worth reading; the core decides the real limits.
+const _readLimit = 10 * 1024 * 1024;
+
+/// The system's file picker, for what the Advisor reads.
+Future<List<PickedFile>> pickAdvisorFiles() async {
+  const group = XTypeGroup(
+    label: 'files',
+    extensions: [
+      'png', 'jpg', 'jpeg', 'webp', 'gif', 'pdf', 'docx', 'xlsx', //
+      'txt', 'md', 'csv', 'tsv', 'json',
+    ],
+    mimeTypes: [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'text/plain',
+      'text/markdown',
+      'text/csv',
+      'text/tab-separated-values',
+      'application/json',
+    ],
+    uniformTypeIdentifiers: [
+      'public.png',
+      'public.jpeg',
+      'org.webmproject.webp',
+      'com.compuserve.gif',
+      'com.adobe.pdf',
+      'org.openxmlformats.wordprocessingml.document',
+      'org.openxmlformats.spreadsheetml.sheet',
+      'public.plain-text',
+      'net.daringfireball.markdown',
+      'public.comma-separated-values-text',
+      'public.tab-separated-values-text',
+      'public.json',
+    ],
+  );
+  final files = await openFiles(acceptedTypeGroups: const [group]);
+  return [
+    for (final f in files)
+      (name: f.name, bytes: await f.length() > _readLimit ? null : await f.readAsBytes()),
+  ];
+}
+
+/// The picker the conversation uses; a test swaps it.
+@visibleForTesting
+Future<List<PickedFile>> Function() advisorFilePicker = pickAdvisorFiles;
+
 /// One exchange in a conversation as the screen holds it.
 class Exchange {
-  Exchange(this.words, {this.reply, this.crisis = false, this.others = false});
+  Exchange(
+    this.words, {
+    this.files = const [],
+    this.reply,
+    this.crisis = false,
+    this.others = false,
+  });
   final String words;
+  final List<String> files;
   HrAdvisorReply? reply;
   bool crisis;
   bool others;
@@ -252,6 +330,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final _input = TextEditingController();
   late String? _thread = widget.threadId;
   List<HrAdvisorMessage> _earlier = const [];
+  List<HrAttachment> _files = const [];
   final _exchanges = <Exchange>[];
   bool _busy = false;
   Msg? _error;
@@ -265,7 +344,43 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     _input.dispose();
+    // Files attached here never wait for another conversation.
+    widget.core.advisorClearAttachments();
     super.dispose();
+  }
+
+  Future<void> _attach() async {
+    final List<PickedFile> picked;
+    try {
+      picked = await advisorFilePicker();
+    } on Exception {
+      return;
+    }
+    Msg? refused;
+    for (final f in picked) {
+      final bytes = f.bytes;
+      if (bytes == null) {
+        refused = HrAdvisor.attachTooLarge;
+        continue;
+      }
+      try {
+        await widget.core.advisorAttach(f.name, bytes);
+      } on Failure catch (e) {
+        refused = attachFailure(e);
+      }
+    }
+    final files = await widget.core.advisorAttachments();
+    if (!mounted) return;
+    setState(() {
+      _files = files;
+      _error = refused;
+    });
+  }
+
+  Future<void> _detach(String id) async {
+    await widget.core.advisorDetach(id);
+    final files = await widget.core.advisorAttachments();
+    if (mounted) setState(() => _files = files);
   }
 
   Future<void> _load() async {
@@ -279,9 +394,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Future<void> _send() async {
     final text = _input.text.trim();
-    if (text.isEmpty || _busy) return;
+    if ((text.isEmpty && _files.isEmpty) || _busy) return;
     final lang = context.isFrench ? 'fr' : 'en';
-    final x = Exchange(text);
+    final x = Exchange(text, files: [for (final f in _files) f.name]);
     setState(() {
       _busy = true;
       _error = null;
@@ -303,6 +418,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ..others = r.others;
         if (r.threadId != null) _thread = r.threadId;
         _input.clear();
+        _files = const [];
       });
     } on Failure catch (f) {
       setState(() {
@@ -387,7 +503,18 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     children: [
                       for (final m in _earlier) _bubble(context, m.role, m.content),
                       for (final x in _exchanges) ...[
-                        _bubble(context, 'user', x.words),
+                        if (x.words.isNotEmpty) _bubble(context, 'user', x.words),
+                        for (final f in x.files)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: Space.sm),
+                              child: Chip(
+                                avatar: const Icon(LucideIcons.paperclip, size: 16),
+                                label: Text(f),
+                              ),
+                            ),
+                          ),
                         if (x.crisis)
                           CrisisCard(reply: x.reply?.reply ?? '', others: x.others)
                         else if (x.reply case final r?)
@@ -400,11 +527,48 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ],
                   ),
                 ),
+                if (_files.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: Space.sm,
+                        runSpacing: Space.sm,
+                        children: [
+                          for (final f in _files)
+                            InputChip(
+                              key: ValueKey('file-${f.name}'),
+                              avatar: Icon(
+                                f.kind == 'image' ? LucideIcons.image : LucideIcons.fileText,
+                                size: 16,
+                              ),
+                              label: Text(
+                                f.truncated
+                                    ? '${f.name} · ${context.t(HrAdvisor.attachTruncated)}'
+                                    : f.name,
+                              ),
+                              deleteButtonTooltipMessage: context.tf(HrAdvisor.attachRemove, {
+                                'name': f.name,
+                              }),
+                              onDeleted: () => _detach(f.id),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      IconButton(
+                        key: const ValueKey('advisor-attach'),
+                        tooltip: context.t(HrAdvisor.attach),
+                        onPressed: _busy ? null : _attach,
+                        icon: const Icon(LucideIcons.paperclip),
+                      ),
+                      const SizedBox(width: Space.xs),
                       Expanded(
                         child: TextField(
                           key: const ValueKey('advisor-input'),

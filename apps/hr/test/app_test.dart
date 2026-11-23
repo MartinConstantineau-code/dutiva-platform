@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/actions.dart' show todayIso;
+import 'package:dutiva_hr/advisor.dart' show advisorFilePicker, pickAdvisorFiles;
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/documents.dart' show DocumentScreen;
 import 'package:dutiva_hr/signing.dart';
@@ -524,6 +525,8 @@ void main() {
   });
 
   group('the Advisor', () {
+    tearDown(() => advisorFilePicker = pickAdvisorFiles);
+
     const create = HrProposedAction(
       tool: 'tasks.create',
       summary: 'Add a task: renew the first-aid kit',
@@ -548,6 +551,64 @@ void main() {
       await press(tester, 'advisor-send');
       return core;
     }
+
+    testWidgets('files go with a message, alone if need be, and are read by the core', (
+      tester,
+    ) async {
+      advisorFilePicker = () async => [
+        (name: 'policy.pdf', bytes: Uint8List.fromList([1, 2, 3])),
+        (name: 'long-handbook.docx', bytes: Uint8List.fromList([4])),
+        (name: 'scan.png', bytes: Uint8List.fromList([5])),
+      ];
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      await press(tester, 'advisor-attach');
+      expect(find.text('policy.pdf'), findsOneWidget);
+      expect(find.text('long-handbook.docx · ${HrAdvisor.attachTruncated.en}'), findsOneWidget);
+      // Removed before sending.
+      await tester.tap(find.byTooltip('Remove scan.png'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('file-scan.png')), findsNothing);
+      // No words: the files are the message.
+      await press(tester, 'advisor-send');
+      expect(core.sentFiles.single, ['policy.pdf', 'long-handbook.docx']);
+      expect(find.byKey(const ValueKey('file-policy.pdf')), findsNothing);
+      expect(find.text('Eight weeks for eight years.'), findsOneWidget);
+      // Leaving drops anything still attached.
+      await press(tester, 'advisor-attach');
+      expect(core.files, hasLength(3));
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(core.files, isEmpty);
+    });
+
+    testWidgets('a file the core will not take, and a model that cannot see images, say why', (
+      tester,
+    ) async {
+      advisorFilePicker = () async => [
+        (name: 'huge.pdf', bytes: null),
+        (name: 'scan.png', bytes: Uint8List.fromList([5])),
+      ];
+      final core = await pumpApp(tester, size: laptop, french: true, theme: ThemeMode.dark);
+      await openTab(tester, HrCommon.advisor, french: true);
+      await press(tester, 'new-conversation');
+      await press(tester, 'advisor-attach');
+      expect(find.text(HrAdvisor.attachTooLarge.fr), findsOneWidget);
+      expect(core.files.map((f) => f.name), ['scan.png']);
+      core.sendRefusal = 'modality_unsupported';
+      await type(tester, 'advisor-input', 'Que dit cette affiche ?');
+      await press(tester, 'advisor-send');
+      expect(find.text(HrAdvisor.attachModality.fr), findsOneWidget);
+      // Still attached, to remove or send elsewhere.
+      expect(find.byKey(const ValueKey('file-scan.png')), findsOneWidget);
+      core.attachRefusal = 'too_many_files';
+      advisorFilePicker = () async => [
+        (name: 'more.txt', bytes: Uint8List.fromList([1])),
+      ];
+      await press(tester, 'advisor-attach');
+      expect(find.text(HrAdvisor.attachTooMany.fr), findsOneWidget);
+    });
 
     testWidgets('a proposed action runs only once the member confirms it', (tester) async {
       final core = await ask(tester, [create]);

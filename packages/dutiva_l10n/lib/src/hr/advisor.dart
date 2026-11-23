@@ -110,4 +110,54 @@ abstract final class HrAdvisor {
     'Utilisez https, ou http à une adresse privée de votre réseau.',
   );
   static const nothingFound = Msg('Nothing answered there.', 'Rien n’a répondu à cette adresse.');
+
+  // Files attached to a message, ported from the web's `advisorCore.ts`
+  // (its French marked self-authored there too).
+  static const attach = Msg('Attach a file', 'Joindre un fichier'); // [FR self-authored]
+  static const attachRemove = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
+  static const attachTruncated = Msg('truncated', 'tronqué'); // [FR self-authored]
+  static const attachUnsupported = Msg(
+    // [FR self-authored]
+    'That file type isn’t supported. Try an image, PDF, DOCX, XLSX, or text file.',
+    'Ce type de fichier n’est pas pris en charge. Essayez une image, un PDF, DOCX, XLSX ou un fichier texte.',
+  );
+  static const attachTooLarge = Msg(
+    // [FR self-authored]
+    'That file is too large to attach.',
+    'Ce fichier est trop volumineux pour être joint.',
+  );
+  static const attachEmpty = Msg(
+    'That file looks empty.',
+    'Ce fichier semble vide.',
+  ); // [FR self-authored]
+  static const attachTooMany = Msg(
+    // [FR self-authored]
+    'You can attach up to 4 files per message.',
+    'Vous pouvez joindre jusqu’à 4 fichiers par message.',
+  );
+  static const attachRead = Msg(
+    // [FR self-authored]
+    'That file couldn’t be read. Try another format.',
+    'Ce fichier n’a pas pu être lu. Essayez un autre format.',
+  );
+  static const attachModality = Msg(
+    // [FR self-authored]
+    'The model on this route can’t read images. Remove the image or ask an admin for a vision-capable model.',
+    'Le modèle de cette route ne peut pas lire les images. Retirez l’image ou demandez à un administrateur un modèle capable de vision.',
+  );
+  static const attachTooMuchText = Msg(
+    // [FR self-authored]
+    'This message’s documents already hold all the text it can carry.',
+    'Les documents de ce message contiennent déjà tout le texte qu’il peut porter.',
+  );
+  static const attachImageDutiva = Msg(
+    // [FR self-authored]
+    'Images go to the Advisor on Dutiva only. Remove the image, or choose Dutiva in Where the Advisor thinks.',
+    'Les images ne vont qu’au Conseiller sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où le Conseiller réfléchit.',
+  );
+  static const attachRefused = Msg(
+    // [FR self-authored]
+    'These files couldn’t be sent. Remove them and try again.',
+    'Ces fichiers n’ont pas pu être envoyés. Retirez-les et réessayez.',
+  );
 }

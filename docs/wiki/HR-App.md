@@ -59,7 +59,11 @@ statutory estimates.
   approval or signing), a card under the reply says what it would do;
   nothing runs until the member confirms, the core checks it again and
   writes it as the screens do, and a role that may not run it is told
-  so. Cards are not kept with the conversation. A crisis message shows
+  so. Cards are not kept with the conversation. **Files**: up to four
+  images or documents (PDF, Word, Excel, text) picked with the system's
+  picker go with a message, read on the device by the core; a
+  conversation keeps only their names. Images go to Dutiva only; a
+  model on this device or the member's own reads the documents' text. A crisis message shows
   HR's fixed reply and the 988 card (911 first when someone else is in
   danger) and goes nowhere. **Where the Advisor thinks**: Dutiva, this
   device (the platform's model, or Gemma downloaded on the member's say
@@ -147,7 +151,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core (the estimates, sign-in, the door, memberships, people, cases, notes, sync), `Jurisdiction`, and `BridgeCore`, the real one. |
 | `lib/workspace.dart` | `Workspace`, the app's state over the core: the stage, the active membership, people and cases from the device's copy, a sync that turns offline or a lost session into a quiet notice, and `ruleMessage` (the core's `InvalidHr` codes in words). |
 | `lib/sign_in.dart` | `SignInScreen` (email, then the code) and `OrganizationDoor` (name, legal name, the waitlist). |
-| `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, and `askAdvisor` (where the Advisor thinks: the core's send, or the core's turn, a device engine, the core's answer). |
+| `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, the files attached to a message (`pickAdvisorFiles` through `file_selector`, swapped in tests by `advisorFilePicker`; chips to remove; `attachFailure`), and `askAdvisor` (where the Advisor thinks: the core's send, or the core's turn, a device engine, the core's answer). |
 | `lib/actions.dart` | `ActionCard`: one action the Advisor proposed under its reply (what it is, reads or writes, the summary, its details), confirmed or declined; a role that may not run it is told so with no confirm. Then what it did, or why the core refused (`actionFailure`, `actionOutcome`). Never kept. |
 | `lib/advisor_settings.dart` | `AdvisorSettings`: "Where the Advisor thinks". |
 | `lib/device_model.dart` | `DeviceEngine` (the platform's model, Gemma) and `DeviceModels` (status, download, remove) over `dutiva_device_ai`, as Invest's. |
@@ -165,7 +169,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 64 tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 66 tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
@@ -179,8 +183,7 @@ the French review list (`tool/fr_review.dart`).
 
 ## Not yet
 
-Everything else in ADR-0020, decision 1, in its build order:
-attachments; the organization's AI model routes (a platform admin's, in the web); the
+Everything else in ADR-0020, decision 1, in its build order: the organization's AI model routes (a platform admin's, in the web); the
 organization's own deletion (no server path yet: a privacy request through Help meanwhile); a manager picker; the device lock;
 language and theme kept between visits; the shared sensory and access
 settings; seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).

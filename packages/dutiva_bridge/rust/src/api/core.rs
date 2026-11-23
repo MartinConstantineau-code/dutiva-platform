@@ -3031,6 +3031,30 @@ impl DutivaCore {
         ))
     }
 
+    /// Attaches a file to the next Advisor message, read on this device.
+    pub fn hr_advisor_attach(&self, name: String, bytes: Vec<u8>) -> Result<HrAttachment, Failure> {
+        Ok(hr_attachment_out(self.0.hr_advisor_attach(&name, &bytes)?))
+    }
+
+    /// What is attached to the next message, in order.
+    pub fn hr_advisor_attachments(&self) -> Vec<HrAttachment> {
+        self.0
+            .hr_advisor_attachments()
+            .into_iter()
+            .map(hr_attachment_out)
+            .collect()
+    }
+
+    /// Removes one attachment.
+    pub fn hr_advisor_detach(&self, id: String) {
+        self.0.hr_advisor_detach(&id);
+    }
+
+    /// Removes every attachment (leaving the conversation).
+    pub fn hr_advisor_clear_attachments(&self) {
+        self.0.hr_advisor_clear_attachments();
+    }
+
     /// Puts a vault's saved bytes back at `db_path` before it is opened
     /// there (the browser, ADR-0008); never over a vault already there.
     /// The bytes stay encrypted: only the key that wrote them opens them.
@@ -8992,5 +9016,31 @@ fn hr_action_outcome_out(x: dutiva_core::hr_actions::HrActionOutcome) -> HrActio
         entity_id: x.entity_id,
         count: x.count,
         items: x.items.into_iter().map(hr_action_item_out).collect(),
+    }
+}
+
+// ------------------------------------------------- HR Advisor's attachments (ADR-0020)
+/// A file attached to the next Advisor message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrAttachment {
+    /// Its id, to remove it.
+    pub id: String,
+    /// `image` or `document`.
+    pub kind: String,
+    /// Its file name.
+    pub name: String,
+    /// Its size in bytes.
+    pub size: u64,
+    /// Its text was cut to fit.
+    pub truncated: bool,
+}
+
+fn hr_attachment_out(x: dutiva_core::hr_attach::HrAttachment) -> HrAttachment {
+    HrAttachment {
+        id: x.id,
+        kind: x.kind,
+        name: x.name,
+        size: x.size,
+        truncated: x.truncated,
     }
 }
