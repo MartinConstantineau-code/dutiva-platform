@@ -41,6 +41,9 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrDocEvent,
         HrDocument,
         HrExportFile,
+        HrActionItem,
+        HrActionOutcome,
+        HrProposedAction,
         HrSigningPackage,
         HrStoredExport,
         HrDocumentDetail,
@@ -164,6 +167,10 @@ abstract interface class CorePort {
   Future<List<HrAdvisorThread>> advisorThreads();
   Future<List<HrAdvisorMessage>> advisorMessages(String threadId);
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang);
+
+  /// Runs an action the Advisor proposed, once the member confirmed it;
+  /// the core checks it again whole. `today` is the member's day.
+  Future<HrActionOutcome> runAction(String tool, String params, String lang, String today);
   Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang);
   Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply);
   Future<void> forgetAdvisorThread(String threadId);
@@ -358,6 +365,9 @@ class BridgeCore implements CorePort {
   @override
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) =>
       _core.hrAdvisorSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<HrActionOutcome> runAction(String tool, String params, String lang, String today) =>
+      _core.hrRunAction(tool: tool, params: params, lang: lang, today: today);
   @override
   Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang) =>
       _core.hrAdvisorLocalTurn(threadId: threadId, text: text, lang: lang);

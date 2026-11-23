@@ -130,6 +130,10 @@ pub struct HrAdvisorReply {
     pub notes: Vec<String>,
     /// The server says a professional should review this.
     pub professional_review: bool,
+    /// Actions the server proposes this turn, for the member to confirm
+    /// (`hr_actions`); never on a crisis turn or in support mode, never
+    /// kept with the conversation.
+    pub actions: Vec<crate::hr_actions::HrProposedAction>,
 }
 
 /// One line of a turn for a device model.
@@ -567,6 +571,7 @@ impl Core {
         };
         let (mode, jurisdiction, legal_basis, notes, professional_review) =
             read_response(&data["advisor_response"], lang);
+        let actions = self.hr_proposals(&data["advisor_response"], lang)?;
         // Keep the turn on the device so the conversation reads offline;
         // the next sync brings the server's own copy.
         let now = now_rfc3339();
@@ -591,6 +596,7 @@ impl Core {
             legal_basis,
             notes,
             professional_review,
+            actions,
         })
     }
 

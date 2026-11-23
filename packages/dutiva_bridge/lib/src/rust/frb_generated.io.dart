@@ -408,6 +408,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding dco_decode_holding(dynamic raw);
 
   @protected
+  HrActionItem dco_decode_hr_action_item(dynamic raw);
+
+  @protected
+  HrActionOutcome dco_decode_hr_action_outcome(dynamic raw);
+
+  @protected
   HrAdvisorMessage dco_decode_hr_advisor_message(dynamic raw);
 
   @protected
@@ -577,6 +583,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrPolicy dco_decode_hr_policy(dynamic raw);
+
+  @protected
+  HrProposedAction dco_decode_hr_proposed_action(dynamic raw);
 
   @protected
   HrQuestionOption dco_decode_hr_question_option(dynamic raw);
@@ -762,6 +771,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Holding> dco_decode_list_holding(dynamic raw);
 
   @protected
+  List<HrActionItem> dco_decode_list_hr_action_item(dynamic raw);
+
+  @protected
   List<HrAdvisorMessage> dco_decode_list_hr_advisor_message(dynamic raw);
 
   @protected
@@ -880,6 +892,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrPolicy> dco_decode_list_hr_policy(dynamic raw);
+
+  @protected
+  List<HrProposedAction> dco_decode_list_hr_proposed_action(dynamic raw);
 
   @protected
   List<HrQuestionOption> dco_decode_list_hr_question_option(dynamic raw);
@@ -1748,6 +1763,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding sse_decode_holding(SseDeserializer deserializer);
 
   @protected
+  HrActionItem sse_decode_hr_action_item(SseDeserializer deserializer);
+
+  @protected
+  HrActionOutcome sse_decode_hr_action_outcome(SseDeserializer deserializer);
+
+  @protected
   HrAdvisorMessage sse_decode_hr_advisor_message(SseDeserializer deserializer);
 
   @protected
@@ -1917,6 +1938,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrPolicy sse_decode_hr_policy(SseDeserializer deserializer);
+
+  @protected
+  HrProposedAction sse_decode_hr_proposed_action(SseDeserializer deserializer);
 
   @protected
   HrQuestionOption sse_decode_hr_question_option(SseDeserializer deserializer);
@@ -2102,6 +2126,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
 
   @protected
+  List<HrActionItem> sse_decode_list_hr_action_item(SseDeserializer deserializer);
+
+  @protected
   List<HrAdvisorMessage> sse_decode_list_hr_advisor_message(SseDeserializer deserializer);
 
   @protected
@@ -2220,6 +2247,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrPolicy> sse_decode_list_hr_policy(SseDeserializer deserializer);
+
+  @protected
+  List<HrProposedAction> sse_decode_list_hr_proposed_action(SseDeserializer deserializer);
 
   @protected
   List<HrQuestionOption> sse_decode_list_hr_question_option(SseDeserializer deserializer);
@@ -3105,6 +3135,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_holding(Holding self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_action_item(HrActionItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_action_outcome(HrActionOutcome self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_advisor_message(HrAdvisorMessage self, SseSerializer serializer);
 
   @protected
@@ -3274,6 +3310,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_policy(HrPolicy self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_proposed_action(HrProposedAction self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_question_option(HrQuestionOption self, SseSerializer serializer);
@@ -3462,6 +3501,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_action_item(List<HrActionItem> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_advisor_message(List<HrAdvisorMessage> self, SseSerializer serializer);
 
   @protected
@@ -3580,6 +3622,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_policy(List<HrPolicy> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_proposed_action(List<HrProposedAction> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_question_option(List<HrQuestionOption> self, SseSerializer serializer);

@@ -1,0 +1,779 @@
+//! The Advisor's proposed actions (ADR-0020, decision 7): the server's
+//! `advisor-chat` may propose a change to the workspace ("add a task to
+//! renew the first-aid kit"); the member confirms it on a card, and only
+//! then does the core run it, through the same rules and the same queued
+//! or online writes the screens use.
+//!
+//! The model proposes; this code disposes, as the web's agent layer does
+//! (`src/features/app/agent`). A proposal is shown only when the server's
+//! route allows actions, the turn is no crisis and not in support mode,
+//! and its tool is one the core runs: HR's own modules (tasks, the
+//! message log, documents). Running it checks again, in order: the tool
+//! exists, its params are the declared ones and well formed, this member's
+//! role may write that kind of record (the core's own rule, the screens'
+//! rule), then the record it names exists and is in a state that allows
+//! it. Nothing runs on a proposal alone, a proposal is never kept, and
+//! what must not be done by an agent (signing for someone, deleting,
+//! sending a message) has no tool at all.
+
+use serde_json::{Map, Value};
+
+use crate::api::Core;
+use crate::error::Result;
+use crate::hr_compliance::HrTask;
+use crate::hr_documents::{HrSigner, hr_document_categories, hr_document_templates};
+use crate::hr_more::{HrFieldValue, spec};
+use crate::hr_work::{Kind, invalid};
+
+/// At most this many proposals a turn, as the server's own cap.
+const MOST: usize = 3;
+/// A read names at most this many records; the count says the rest.
+const SHOWN: usize = 5;
+
+/// An action the Advisor proposes, for the member to confirm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrProposedAction {
+    /// The tool (`tasks.create`, `documents.approve`…).
+    pub tool: String,
+    /// What the card asks, in the member's language.
+    pub summary: String,
+    /// Its params as the server sent them (a JSON object); checked again
+    /// when it runs.
+    pub params: String,
+    /// It changes the workspace (else it only reads).
+    pub writes: bool,
+    /// This member's role may run it; when not, the card says so and
+    /// offers no confirm.
+    pub allowed: bool,
+}
+
+/// One record an action touched or found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionItem {
+    /// Its name (a document's is its reference, a dash and its title).
+    pub title: String,
+    /// More about it: a task's due date, a message's status code, a
+    /// document's status code, a template's category, who a document
+    /// waits on, a signer's name and address.
+    pub detail: Option<String>,
+}
+
+/// What running an action did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionOutcome {
+    /// `done`; `already` (it was so, nothing changed); `none` (a read
+    /// found nothing).
+    pub status: String,
+    /// The record it changed, if one.
+    pub entity_id: Option<String>,
+    /// How many records a read found.
+    pub count: u32,
+    /// What it touched, or the first records a read found.
+    pub items: Vec<HrActionItem>,
+}
+
+#[derive(Clone, Copy)]
+enum Ty {
+    Str(usize),
+    Date,
+    Pick(&'static [&'static str]),
+}
+
+struct Param {
+    name: &'static str,
+    ty: Ty,
+    required: bool,
+}
+
+const fn p(name: &'static str, ty: Ty, required: bool) -> Param {
+    Param { name, ty, required }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Area {
+    Tasks,
+    Messages,
+    Documents,
+}
+
+struct Tool {
+    id: &'static str,
+    area: Area,
+    writes: bool,
+    params: &'static [Param],
+}
+
+const TASK_FILTER: &[&str] = &["open", "done", "all"];
+const PRIORITIES: &[&str] = &["low", "medium", "high", "critical"];
+const CHANNELS: &[&str] = &["email", "meeting", "intranet", "letter", "other"];
+const MESSAGE_STATUSES: &[&str] = &["draft", "scheduled", "sent"];
+const DOC_STATUSES: &[&str] = &[
+    "draft",
+    "in_review",
+    "needs_revision",
+    "approved",
+    "sent_for_signature",
+    "partially_signed",
+    "signed",
+    "exported",
+    "archived",
+    "voided",
+    "deleted",
+];
+/// A signature still out: someone has yet to sign.
+const SIGNING: &[&str] = &["sent", "viewed", "pending", "partially_signed"];
+
+const TOOLS: &[Tool] = &[
+    Tool {
+        id: "tasks.list",
+        area: Area::Tasks,
+        writes: false,
+        params: &[p("status", Ty::Pick(TASK_FILTER), false)],
+    },
+    Tool {
+        id: "tasks.create",
+        area: Area::Tasks,
+        writes: true,
+        params: &[
+            p("title", Ty::Str(200), true),
+            p("priority", Ty::Pick(PRIORITIES), false),
+            p("dueDate", Ty::Date, false),
+            p("details", Ty::Str(2000), false),
+        ],
+    },
+    Tool {
+        id: "tasks.complete",
+        area: Area::Tasks,
+        writes: true,
+        params: &[p("title", Ty::Str(200), true)],
+    },
+    Tool {
+        id: "communications.list",
+        area: Area::Messages,
+        writes: false,
+        params: &[p("status", Ty::Pick(MESSAGE_STATUSES), false)],
+    },
+    Tool {
+        id: "communications.log",
+        area: Area::Messages,
+        writes: true,
+        params: &[
+            p("title", Ty::Str(200), true),
+            p("audience", Ty::Str(160), false),
+            p("channel", Ty::Pick(CHANNELS), false),
+            p("status", Ty::Pick(MESSAGE_STATUSES), false),
+            p("scheduledFor", Ty::Date, false),
+            p("note", Ty::Str(500), false),
+        ],
+    },
+    Tool {
+        id: "communications.mark_sent",
+        area: Area::Messages,
+        writes: true,
+        params: &[p("title", Ty::Str(200), true)],
+    },
+    Tool {
+        id: "documents.list",
+        area: Area::Documents,
+        writes: false,
+        params: &[p("status", Ty::Pick(DOC_STATUSES), false)],
+    },
+    Tool {
+        id: "documents.templates",
+        area: Area::Documents,
+        writes: false,
+        params: &[p("match", Ty::Str(160), false)],
+    },
+    Tool {
+        id: "documents.pending_signatures",
+        area: Area::Documents,
+        writes: false,
+        params: &[],
+    },
+    Tool {
+        id: "documents.approve",
+        area: Area::Documents,
+        writes: true,
+        params: &[p("title", Ty::Str(200), true)],
+    },
+    Tool {
+        id: "documents.send_for_signature",
+        area: Area::Documents,
+        writes: true,
+        params: &[
+            p("title", Ty::Str(200), true),
+            p("email", Ty::Str(200), true),
+            p("name", Ty::Str(160), false),
+        ],
+    },
+];
+
+fn tool(id: &str) -> Option<&'static Tool> {
+    TOOLS.iter().find(|t| t.id == id)
+}
+
+fn is_day(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 10
+        && b.iter().enumerate().all(|(i, c)| match i {
+            4 | 7 => *c == b'-',
+            _ => c.is_ascii_digit(),
+        })
+}
+
+/// The params, checked against the tool's: only declared keys, each well
+/// formed, the required ones there (the web executor's rule).
+fn checked(tool: &Tool, params: &str) -> Result<Map<String, Value>> {
+    let raw: Value = serde_json::from_str(params).map_err(|_| invalid("bad_param"))?;
+    let Value::Object(raw) = raw else {
+        return Err(invalid("bad_param"));
+    };
+    if raw.keys().any(|k| !tool.params.iter().any(|p| p.name == k)) {
+        return Err(invalid("bad_param"));
+    }
+    let mut clean = Map::new();
+    for param in tool.params {
+        let value = raw.get(param.name).filter(|v| !v.is_null());
+        let Some(value) = value else {
+            if param.required {
+                return Err(invalid("bad_param"));
+            }
+            continue;
+        };
+        let s = value
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| invalid("bad_param"))?;
+        let ok = match param.ty {
+            Ty::Str(max) => s.chars().count() <= max,
+            Ty::Date => is_day(s),
+            Ty::Pick(list) => list.contains(&s),
+        };
+        if !ok {
+            return Err(invalid("bad_param"));
+        }
+        clean.insert(param.name.into(), Value::String(s.to_owned()));
+    }
+    Ok(clean)
+}
+
+fn get<'a>(params: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
+    params.get(key).and_then(Value::as_str)
+}
+
+/// Case-blind: the exact name first, then one that contains it (the web's
+/// `findByName`, deterministic, no fuzz).
+fn find_by<'a, T>(items: &'a [T], needle: &str, name: impl Fn(&T) -> &str) -> Option<&'a T> {
+    let needle = needle.trim().to_lowercase();
+    if needle.is_empty() {
+        return None;
+    }
+    items
+        .iter()
+        .find(|i| name(i).to_lowercase() == needle)
+        .or_else(|| {
+            items
+                .iter()
+                .find(|i| name(i).to_lowercase().contains(&needle))
+        })
+}
+
+fn email_ok(s: &str) -> bool {
+    let Some((local, domain)) = s.split_once('@') else {
+        return false;
+    };
+    !local.is_empty()
+        && !s.chars().any(char::is_whitespace)
+        && !domain.contains('@')
+        && domain
+            .split_once('.')
+            .is_some_and(|(a, b)| !a.is_empty() && !b.is_empty() && !b.ends_with('.'))
+}
+
+fn done(id: Option<String>, items: Vec<HrActionItem>) -> HrActionOutcome {
+    HrActionOutcome {
+        status: "done".into(),
+        entity_id: id,
+        count: 0,
+        items,
+    }
+}
+
+fn already(id: Option<String>, item: HrActionItem) -> HrActionOutcome {
+    HrActionOutcome {
+        status: "already".into(),
+        entity_id: id,
+        count: 0,
+        items: vec![item],
+    }
+}
+
+fn found(all: Vec<HrActionItem>) -> HrActionOutcome {
+    let count = u32::try_from(all.len()).unwrap_or(u32::MAX);
+    HrActionOutcome {
+        status: if all.is_empty() { "none" } else { "done" }.into(),
+        entity_id: None,
+        count,
+        items: all.into_iter().take(SHOWN).collect(),
+    }
+}
+
+fn item(title: impl Into<String>, detail: Option<String>) -> HrActionItem {
+    HrActionItem {
+        title: title.into(),
+        detail,
+    }
+}
+
+/// A `{en, fr}` pair or a plain string, in the member's language.
+fn said(v: &Value, lang: &str) -> Option<String> {
+    match v {
+        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_owned()),
+        Value::Object(o) => o
+            .get(lang)
+            .or_else(|| o.get("en"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned),
+        _ => None,
+    }
+}
+
+/// A document's matching key with the leading noun dropped ("contract
+/// remote work"): phrasing, not part of the title.
+fn bare(needle: &str) -> Option<&str> {
+    let lower = needle.to_lowercase();
+    [
+        "document ",
+        "doc ",
+        "letter ",
+        "contract ",
+        "agreement ",
+        "offer ",
+        "policy ",
+        "lettre ",
+        "contrat ",
+        "politique ",
+    ]
+    .iter()
+    .find(|n| lower.starts_with(*n))
+    .map(|n| needle[n.len()..].trim())
+}
+
+impl Core {
+    fn area_kind(area: Area) -> Result<Kind> {
+        Ok(match area {
+            Area::Tasks => Kind::Task,
+            Area::Messages => Kind::More(spec("communication")?.0),
+            Area::Documents => Kind::Document,
+        })
+    }
+
+    fn action_allowed(&self, tool: &Tool) -> Result<bool> {
+        let kind = Self::area_kind(tool.area)?;
+        Ok(if tool.writes {
+            self.hr_writer(kind).is_ok()
+        } else {
+            self.hr_reader(kind)?.is_some()
+        })
+    }
+
+    /// The proposals a server response carries that may be shown: none on
+    /// a crisis turn, in support mode, or when the route withholds them;
+    /// only tools the core runs; at most three.
+    pub(crate) fn hr_proposals(&self, r: &Value, lang: &str) -> Result<Vec<HrProposedAction>> {
+        if r["isCrisis"].as_bool() == Some(true)
+            || r["route"]["responseMode"].as_str() == Some("supportive")
+            || r["route"]["actionsAllowed"].as_bool() != Some(true)
+        {
+            return Ok(Vec::new());
+        }
+        let Some(list) = r["proposedActions"].as_array() else {
+            return Ok(Vec::new());
+        };
+        let mut out = Vec::new();
+        for a in list {
+            if out.len() == MOST {
+                break;
+            }
+            let Some(t) = a["toolId"].as_str().and_then(tool) else {
+                continue;
+            };
+            let params = if a["params"].is_object() {
+                a["params"].clone()
+            } else {
+                Value::Object(Map::new())
+            };
+            out.push(HrProposedAction {
+                tool: t.id.into(),
+                summary: said(&a["summary"], lang).unwrap_or_default(),
+                params: params.to_string(),
+                writes: t.writes,
+                allowed: self.action_allowed(t)?,
+            });
+        }
+        Ok(out)
+    }
+
+    /// Runs an action the member confirmed, checked again whole: the
+    /// tool, its params, this member's role, then the record it names.
+    /// A write goes through the same path as the screens' (queued, or
+    /// online for sending a document). `today` is the member's day
+    /// (`YYYY-MM-DD`), stamped on a message marked sent.
+    ///
+    /// # Errors
+    /// `InvalidHr`: `unknown_tool`, `bad_param`, `not_allowed`,
+    /// `not_found` (nothing by that name), `bad_status` (a document that
+    /// cannot be approved, or sent before it is approved),
+    /// `already_sent`, `bad_email`, `bad_language`, and the writes' own;
+    /// `Offline` and the rest when sending a document.
+    pub fn hr_run_action(
+        &self,
+        tool_id: &str,
+        params: &str,
+        lang: &str,
+        today: &str,
+    ) -> Result<HrActionOutcome> {
+        if !matches!(lang, "en" | "fr") {
+            return Err(invalid("bad_language"));
+        }
+        let tool = tool(tool_id).ok_or_else(|| invalid("unknown_tool"))?;
+        let params = checked(tool, params)?;
+        if !self.action_allowed(tool)? {
+            return Err(invalid("not_allowed"));
+        }
+        match tool.id {
+            "tasks.list" => self.act_tasks(get(&params, "status").unwrap_or("open")),
+            "tasks.create" => self.act_new_task(&params),
+            "tasks.complete" => self.act_finish_task(get(&params, "title").unwrap_or_default()),
+            "communications.list" => self.act_messages(get(&params, "status")),
+            "communications.log" => self.act_log_message(&params),
+            "communications.mark_sent" => {
+                self.act_message_sent(get(&params, "title").unwrap_or_default(), today)
+            }
+            "documents.list" => self.act_documents(get(&params, "status"), lang),
+            "documents.templates" => Ok(Self::act_templates(get(&params, "match"), lang)),
+            "documents.pending_signatures" => self.act_signing(lang),
+            "documents.approve" => {
+                self.act_approve(get(&params, "title").unwrap_or_default(), lang)
+            }
+            _ => self.act_send(&params, lang),
+        }
+    }
+
+    fn act_tasks(&self, filter: &str) -> Result<HrActionOutcome> {
+        let all = self
+            .hr_tasks()?
+            .into_iter()
+            .filter(|t| {
+                let finished = matches!(t.status.as_str(), "completed" | "cancelled");
+                match filter {
+                    "done" => finished,
+                    "all" => true,
+                    _ => !finished,
+                }
+            })
+            .map(|t| item(t.title, t.due_date))
+            .collect();
+        Ok(found(all))
+    }
+
+    fn act_new_task(&self, params: &Map<String, Value>) -> Result<HrActionOutcome> {
+        let title = get(params, "title").unwrap_or_default().to_owned();
+        let id = self.hr_save_task(HrTask {
+            title: title.clone(),
+            description: get(params, "details").map(str::to_owned),
+            category: "general".into(),
+            priority: get(params, "priority").unwrap_or("medium").into(),
+            status: "open".into(),
+            due_date: get(params, "dueDate").map(str::to_owned),
+            ..HrTask::default()
+        })?;
+        Ok(done(Some(id), vec![item(title, None)]))
+    }
+
+    fn act_finish_task(&self, needle: &str) -> Result<HrActionOutcome> {
+        let tasks = self.hr_tasks()?;
+        let task = find_by(&tasks, needle, |t| &t.title).ok_or_else(|| invalid("not_found"))?;
+        if task.status == "completed" {
+            return Ok(already(Some(task.id.clone()), item(&task.title, None)));
+        }
+        let mut task = task.clone();
+        task.status = "completed".into();
+        let title = task.title.clone();
+        let id = self.hr_save_task(task)?;
+        Ok(done(Some(id), vec![item(title, None)]))
+    }
+
+    fn messages(&self) -> Result<Vec<(String, String, Vec<HrFieldValue>)>> {
+        Ok(self
+            .hr_records("communication", None)?
+            .into_iter()
+            .map(|r| {
+                let title = r
+                    .values
+                    .iter()
+                    .find(|v| v.key == "title")
+                    .map_or_else(String::new, |v| v.value.clone());
+                (r.id, title, r.values)
+            })
+            .collect())
+    }
+
+    fn act_messages(&self, status: Option<&str>) -> Result<HrActionOutcome> {
+        let all = self
+            .messages()?
+            .into_iter()
+            .filter_map(|(_, title, values)| {
+                let st = values
+                    .iter()
+                    .find(|v| v.key == "status")
+                    .map_or_else(|| "draft".to_owned(), |v| v.value.clone());
+                (status.is_none_or(|s| s == st)).then(|| item(title, Some(st)))
+            })
+            .collect();
+        Ok(found(all))
+    }
+
+    fn act_log_message(&self, params: &Map<String, Value>) -> Result<HrActionOutcome> {
+        let title = get(params, "title").unwrap_or_default().to_owned();
+        let status = get(params, "status").unwrap_or("draft");
+        // `other` unless a channel was named: the log must not claim an
+        // email that may not have happened.
+        let pairs = [
+            ("title", Some(title.as_str())),
+            ("audience", get(params, "audience")),
+            ("channel", Some(get(params, "channel").unwrap_or("other"))),
+            ("status", Some(status)),
+            ("scheduled_for", get(params, "scheduledFor")),
+            ("note", get(params, "note")),
+        ];
+        let values: Vec<HrFieldValue> = pairs
+            .into_iter()
+            .filter_map(|(k, v)| {
+                v.map(|v| HrFieldValue {
+                    key: k.into(),
+                    value: v.into(),
+                })
+            })
+            .collect();
+        let id = self.hr_save_record("communication", "", None, &values)?;
+        Ok(done(Some(id), vec![item(title, Some(status.into()))]))
+    }
+
+    fn act_message_sent(&self, needle: &str, today: &str) -> Result<HrActionOutcome> {
+        if !is_day(today) {
+            return Err(invalid("bad_date"));
+        }
+        let all = self.messages()?;
+        let (id, title, values) =
+            find_by(&all, needle, |m| &m.1).ok_or_else(|| invalid("not_found"))?;
+        let is = |k: &str, v: &str| values.iter().any(|x| x.key == k && x.value == v);
+        if is("status", "sent") {
+            return Ok(already(Some(id.clone()), item(title, None)));
+        }
+        let mut values: Vec<HrFieldValue> = values
+            .iter()
+            .filter(|v| v.key != "status" && v.key != "sent_on")
+            .cloned()
+            .collect();
+        values.push(HrFieldValue {
+            key: "status".into(),
+            value: "sent".into(),
+        });
+        values.push(HrFieldValue {
+            key: "sent_on".into(),
+            value: today.into(),
+        });
+        let id = self.hr_save_record("communication", id, None, &values)?;
+        Ok(done(Some(id), vec![item(title, None)]))
+    }
+
+    /// The documents, matched by title (in either language) or reference.
+    fn find_document(&self, needle: &str, lang: &str) -> Result<crate::hr_documents::HrDocument> {
+        let mut docs = self.hr_documents(lang)?;
+        let other = if lang == "fr" { "en" } else { "fr" };
+        let titles: Vec<_> = self.hr_documents(other)?;
+        let look = |needle: &str| {
+            find_by(&docs, needle, |d| &d.title)
+                .or_else(|| {
+                    find_by(&titles, needle, |d| &d.title)
+                        .and_then(|o| docs.iter().find(|d| d.id == o.id))
+                })
+                .or_else(|| find_by(&docs, needle, |d| &d.reference))
+                .map(|d| d.id.clone())
+        };
+        let id = look(needle)
+            .or_else(|| bare(needle).and_then(look))
+            .ok_or_else(|| invalid("not_found"))?;
+        let at = docs
+            .iter()
+            .position(|d| d.id == id)
+            .ok_or_else(|| invalid("not_found"))?;
+        Ok(docs.swap_remove(at))
+    }
+
+    fn act_documents(&self, status: Option<&str>, lang: &str) -> Result<HrActionOutcome> {
+        let all = self
+            .hr_documents(lang)?
+            .into_iter()
+            .filter(|d| status.is_none_or(|s| s == d.status))
+            .map(|d| item(format!("{} — {}", d.reference, d.title), Some(d.status)))
+            .collect();
+        Ok(found(all))
+    }
+
+    fn act_templates(needle: Option<&str>, lang: &str) -> HrActionOutcome {
+        let needle = needle.unwrap_or_default().to_lowercase();
+        let cats = hr_document_categories(lang);
+        let all = hr_document_templates(lang, 0, false)
+            .into_iter()
+            .filter(|t| {
+                needle.is_empty()
+                    || t.name.to_lowercase().contains(&needle)
+                    || t.key.to_lowercase().contains(&needle)
+                    || t.category.to_lowercase().contains(&needle)
+            })
+            .map(|t| {
+                let cat = cats
+                    .iter()
+                    .find(|c| c.id == t.category)
+                    .map_or_else(|| t.category.clone(), |c| c.name.clone());
+                item(t.name, Some(cat))
+            })
+            .collect();
+        found(all)
+    }
+
+    fn act_signing(&self, lang: &str) -> Result<HrActionOutcome> {
+        let mut all = Vec::new();
+        for d in self.hr_documents(lang)? {
+            if !SIGNING.contains(&d.signature_status.as_str()) {
+                continue;
+            }
+            let waiting: Vec<String> = self
+                .hr_document(&d.id, lang)?
+                .signers
+                .into_iter()
+                .filter(|s| s.status != "signed")
+                .map(|s| s.email)
+                .collect();
+            all.push(item(
+                format!("{} — {}", d.reference, d.title),
+                (!waiting.is_empty()).then(|| waiting.join(", ")),
+            ));
+        }
+        Ok(found(all))
+    }
+
+    fn act_approve(&self, needle: &str, lang: &str) -> Result<HrActionOutcome> {
+        let d = self.find_document(needle, lang)?;
+        let name = item(format!("{} — {}", d.reference, d.title), None);
+        if d.status == "approved" {
+            return Ok(already(Some(d.id), name));
+        }
+        self.hr_approve_document(&d.id)?;
+        Ok(done(Some(d.id), vec![name]))
+    }
+
+    fn act_send(&self, params: &Map<String, Value>, lang: &str) -> Result<HrActionOutcome> {
+        let d = self.find_document(get(params, "title").unwrap_or_default(), lang)?;
+        let email = get(params, "email").unwrap_or_default();
+        if !email_ok(email) {
+            return Err(invalid("bad_email"));
+        }
+        if d.signature_status != "not_sent" {
+            return Err(invalid("already_sent"));
+        }
+        if d.status != "approved" {
+            return Err(invalid("bad_status"));
+        }
+        let name = get(params, "name")
+            .or_else(|| email.split('@').next())
+            .unwrap_or(email)
+            .to_owned();
+        self.hr_send_for_signature(
+            &d.id,
+            &[HrSigner {
+                name: name.clone(),
+                email: email.into(),
+                kind: "external".into(),
+                order: 1,
+                status: "pending".into(),
+                signed_at: None,
+            }],
+            lang,
+        )?;
+        Ok(done(
+            Some(d.id),
+            vec![item(d.reference, Some(format!("{name} <{email}>")))],
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn t(id: &str) -> &'static Tool {
+        tool(id).unwrap()
+    }
+
+    #[test]
+    fn params_are_the_declared_ones_and_well_formed() {
+        let create = t("tasks.create");
+        assert!(
+            checked(
+                create,
+                r#"{"title":"Renew the kit","dueDate":"2026-12-01"}"#
+            )
+            .is_ok()
+        );
+        for bad in [
+            "{}",
+            r#"{"title":"  "}"#,
+            r#"{"title":"x","owner":"me"}"#,
+            r#"{"title":"x","dueDate":"Dec 1"}"#,
+            r#"{"title":"x","priority":"urgent"}"#,
+            r#"{"title":3}"#,
+            "[1]",
+            "not json",
+        ] {
+            assert!(
+                matches!(checked(create, bad), Err(crate::error::CoreError::InvalidHr(c)) if c == "bad_param"),
+                "{bad}"
+            );
+        }
+        let long = format!(r#"{{"title":"{}"}}"#, "x".repeat(201));
+        assert!(checked(create, &long).is_err());
+        // A null is the same as left out.
+        assert!(checked(create, r#"{"title":"x","details":null}"#).is_ok());
+    }
+
+    #[test]
+    fn names_match_exactly_first_then_by_part() {
+        let names = ["Payroll review", "Review", "First-aid kit"];
+        assert_eq!(find_by(&names, "review", |s| s), Some(&"Review"));
+        assert_eq!(find_by(&names, "FIRST-AID", |s| s), Some(&"First-aid kit"));
+        assert_eq!(find_by(&names, " ", |s| s), None);
+        assert_eq!(bare("Contract remote work"), Some("remote work"));
+        assert_eq!(bare("Remote work"), None);
+    }
+
+    #[test]
+    fn an_email_is_checked_like_the_web() {
+        assert!(email_ok("ada@maple.ca"));
+        for bad in [
+            "ada",
+            "ada@maple",
+            "@maple.ca",
+            "ada @maple.ca",
+            "a@b@c.ca",
+            "ada@.ca",
+        ] {
+            assert!(!email_ok(bad), "{bad}");
+        }
+    }
+}

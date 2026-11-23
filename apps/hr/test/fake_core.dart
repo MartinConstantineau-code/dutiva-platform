@@ -4,6 +4,7 @@
 // keeps records like the core's copy (pending until a sync), refuses what
 // the core refuses by the same codes, and records what it was asked.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
@@ -440,6 +441,35 @@ class FakeCore implements CorePort {
       legalBasis: local ? const [] : const ['ESA s. 57'],
       notes: const [],
       professionalReview: false,
+      actions: local ? const [] : proposals,
+    );
+  }
+
+  // The Advisor's proposed actions: what the server proposes with its next
+  // reply, and what running one gives (or the core's refusal).
+  List<HrProposedAction> proposals = const [];
+  String? actionRefusal;
+
+  @override
+  Future<HrActionOutcome> runAction(String tool, String params, String lang, String today) async {
+    if (actionRefusal case final code?) throw Failure(kind: FailureKind.invalidHr, code: code);
+    asked.add('action $tool $params $today');
+    if (tool == 'tasks.list') {
+      return const HrActionOutcome(
+        status: 'done',
+        count: 7,
+        items: [
+          HrActionItem(title: 'Renew the first-aid kit', detail: '2026-12-01'),
+          HrActionItem(title: 'Post the ESA poster'),
+        ],
+      );
+    }
+    final title = (jsonDecode(params) as Map<String, dynamic>)['title'] as String? ?? '';
+    return HrActionOutcome(
+      status: 'done',
+      entityId: 'id-1',
+      count: 0,
+      items: [HrActionItem(title: title)],
     );
   }
 
@@ -455,6 +485,7 @@ class FakeCore implements CorePort {
         legalBasis: const [],
         notes: const [],
         professionalReview: false,
+        actions: const [],
       );
     }
     if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');

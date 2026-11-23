@@ -1422,6 +1422,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrRevokeInvitation(id: String) throws 
     
     /**
+     * Runs an action the member confirmed, checked again whole (the
+     * tool, its params, the member's role, the record it names).
+     * `today` is the member's day (`YYYY-MM-DD`).
+     */
+    func hrRunAction(tool: String, params: String, lang: String, today: String) throws  -> HrActionOutcome
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     func hrSaveCase(`case`: HrCase) throws  -> String
@@ -4572,6 +4579,24 @@ open func hrRevokeInvitation(id: String)throws   {try rustCallWithError(FfiConve
         FfiConverterString.lower(id),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Runs an action the member confirmed, checked again whole (the
+     * tool, its params, the member's role, the record it names).
+     * `today` is the member's day (`YYYY-MM-DD`).
+     */
+open func hrRunAction(tool: String, params: String, lang: String, today: String)throws  -> HrActionOutcome  {
+    return try  FfiConverterTypeHrActionOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(tool),
+        FfiConverterString.lower(params),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -12476,6 +12501,164 @@ public func FfiConverterTypeHolding_lower(_ value: Holding) -> RustBuffer {
 
 
 /**
+ * One record an action touched or found.
+ */
+public struct HrActionItem: Equatable, Hashable {
+    /**
+     * Its name.
+     */
+    public var title: String
+    /**
+     * More about it (a date, a status code, a category, who it waits on).
+     */
+    public var detail: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its name.
+         */title: String, 
+        /**
+         * More about it (a date, a status code, a category, who it waits on).
+         */detail: String?) {
+        self.title = title
+        self.detail = detail
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrActionItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrActionItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrActionItem {
+        return
+            try HrActionItem(
+                title: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrActionItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.detail, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrActionItem_lift(_ buf: RustBuffer) throws -> HrActionItem {
+    return try FfiConverterTypeHrActionItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrActionItem_lower(_ value: HrActionItem) -> RustBuffer {
+    return FfiConverterTypeHrActionItem.lower(value)
+}
+
+
+/**
+ * What running an action did.
+ */
+public struct HrActionOutcome: Equatable, Hashable {
+    /**
+     * `done`, `already` (nothing changed) or `none` (a read found nothing).
+     */
+    public var status: String
+    /**
+     * The record it changed, if one.
+     */
+    public var entityId: String?
+    /**
+     * How many records a read found.
+     */
+    public var count: UInt32
+    /**
+     * What it touched, or the first records a read found.
+     */
+    public var items: [HrActionItem]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `done`, `already` (nothing changed) or `none` (a read found nothing).
+         */status: String, 
+        /**
+         * The record it changed, if one.
+         */entityId: String?, 
+        /**
+         * How many records a read found.
+         */count: UInt32, 
+        /**
+         * What it touched, or the first records a read found.
+         */items: [HrActionItem]) {
+        self.status = status
+        self.entityId = entityId
+        self.count = count
+        self.items = items
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrActionOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrActionOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrActionOutcome {
+        return
+            try HrActionOutcome(
+                status: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterOptionString.read(from: &buf), 
+                count: FfiConverterUInt32.read(from: &buf), 
+                items: FfiConverterSequenceTypeHrActionItem.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrActionOutcome, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.entityId, into: &buf)
+        FfiConverterUInt32.write(value.count, into: &buf)
+        FfiConverterSequenceTypeHrActionItem.write(value.items, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrActionOutcome_lift(_ buf: RustBuffer) throws -> HrActionOutcome {
+    return try FfiConverterTypeHrActionOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrActionOutcome_lower(_ value: HrActionOutcome) -> RustBuffer {
+    return FfiConverterTypeHrActionOutcome.lower(value)
+}
+
+
+/**
  * One message in a conversation.
  */
 public struct HrAdvisorMessage: Equatable, Hashable {
@@ -12594,6 +12777,10 @@ public struct HrAdvisorReply: Equatable, Hashable {
      * The server says a professional should review this.
      */
     public var professionalReview: Bool
+    /**
+     * Actions the server proposes this turn, for the member to confirm.
+     */
+    public var actions: [HrProposedAction]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -12624,7 +12811,10 @@ public struct HrAdvisorReply: Equatable, Hashable {
          */notes: [String], 
         /**
          * The server says a professional should review this.
-         */professionalReview: Bool) {
+         */professionalReview: Bool, 
+        /**
+         * Actions the server proposes this turn, for the member to confirm.
+         */actions: [HrProposedAction]) {
         self.kind = kind
         self.threadId = threadId
         self.reply = reply
@@ -12634,6 +12824,7 @@ public struct HrAdvisorReply: Equatable, Hashable {
         self.legalBasis = legalBasis
         self.notes = notes
         self.professionalReview = professionalReview
+        self.actions = actions
     }
 
     
@@ -12660,7 +12851,8 @@ public struct FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer {
                 jurisdiction: FfiConverterOptionString.read(from: &buf), 
                 legalBasis: FfiConverterSequenceString.read(from: &buf), 
                 notes: FfiConverterSequenceString.read(from: &buf), 
-                professionalReview: FfiConverterBool.read(from: &buf)
+                professionalReview: FfiConverterBool.read(from: &buf), 
+                actions: FfiConverterSequenceTypeHrProposedAction.read(from: &buf)
         )
     }
 
@@ -12674,6 +12866,7 @@ public struct FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.legalBasis, into: &buf)
         FfiConverterSequenceString.write(value.notes, into: &buf)
         FfiConverterBool.write(value.professionalReview, into: &buf)
+        FfiConverterSequenceTypeHrProposedAction.write(value.actions, into: &buf)
     }
 }
 
@@ -18894,6 +19087,105 @@ public func FfiConverterTypeHrPolicy_lift(_ buf: RustBuffer) throws -> HrPolicy 
 #endif
 public func FfiConverterTypeHrPolicy_lower(_ value: HrPolicy) -> RustBuffer {
     return FfiConverterTypeHrPolicy.lower(value)
+}
+
+
+/**
+ * An action the Advisor proposes, for the member to confirm.
+ */
+public struct HrProposedAction: Equatable, Hashable {
+    /**
+     * The tool (`tasks.create`, `documents.approve`…).
+     */
+    public var tool: String
+    /**
+     * What the card asks, in the member's language.
+     */
+    public var summary: String
+    /**
+     * Its params as the server sent them (a JSON object).
+     */
+    public var params: String
+    /**
+     * It changes the workspace (else it only reads).
+     */
+    public var writes: Bool
+    /**
+     * This member's role may run it.
+     */
+    public var allowed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The tool (`tasks.create`, `documents.approve`…).
+         */tool: String, 
+        /**
+         * What the card asks, in the member's language.
+         */summary: String, 
+        /**
+         * Its params as the server sent them (a JSON object).
+         */params: String, 
+        /**
+         * It changes the workspace (else it only reads).
+         */writes: Bool, 
+        /**
+         * This member's role may run it.
+         */allowed: Bool) {
+        self.tool = tool
+        self.summary = summary
+        self.params = params
+        self.writes = writes
+        self.allowed = allowed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrProposedAction: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrProposedAction: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrProposedAction {
+        return
+            try HrProposedAction(
+                tool: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                params: FfiConverterString.read(from: &buf), 
+                writes: FfiConverterBool.read(from: &buf), 
+                allowed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrProposedAction, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.tool, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterString.write(value.params, into: &buf)
+        FfiConverterBool.write(value.writes, into: &buf)
+        FfiConverterBool.write(value.allowed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrProposedAction_lift(_ buf: RustBuffer) throws -> HrProposedAction {
+    return try FfiConverterTypeHrProposedAction.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrProposedAction_lower(_ value: HrProposedAction) -> RustBuffer {
+    return FfiConverterTypeHrProposedAction.lower(value)
 }
 
 
@@ -30126,6 +30418,31 @@ fileprivate struct FfiConverterSequenceTypeHolding: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrActionItem: FfiConverterRustBuffer {
+    typealias SwiftType = [HrActionItem]
+
+    public static func write(_ value: [HrActionItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrActionItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrActionItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrActionItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrActionItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrAdvisorMessage: FfiConverterRustBuffer {
     typealias SwiftType = [HrAdvisorMessage]
 
@@ -31118,6 +31435,31 @@ fileprivate struct FfiConverterSequenceTypeHrPolicy: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrPolicy.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrProposedAction: FfiConverterRustBuffer {
+    typealias SwiftType = [HrProposedAction]
+
+    public static func write(_ value: [HrProposedAction], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrProposedAction.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrProposedAction] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrProposedAction]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrProposedAction.read(from: &buf))
         }
         return seq
     }
@@ -33339,6 +33681,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation() != 21097) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action() != 45192) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 26903) {

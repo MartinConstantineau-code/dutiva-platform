@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'actions.dart';
 import 'adaptive.dart';
 import 'advisor_settings.dart';
 import 'core_port.dart';
@@ -63,6 +64,7 @@ Future<HrAdvisorReply> askAdvisor(
       legalBasis: const [],
       notes: const [],
       professionalReview: false,
+      actions: const [],
     );
   }
   final engine = await models.ready();
@@ -352,6 +354,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         if (r.professionalReview)
           Text(context.t(HrAdvisor.review), style: TextStyle(color: t.warn)),
         const SizedBox(height: Space.sm),
+        for (final a in r.actions) ActionCard(core: widget.core, action: a),
       ],
     );
   }

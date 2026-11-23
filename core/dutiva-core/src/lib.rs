@@ -49,6 +49,8 @@ pub mod hr;
 #[cfg(feature = "hr")]
 pub mod hr_access;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_actions;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_advisor;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_analytics;

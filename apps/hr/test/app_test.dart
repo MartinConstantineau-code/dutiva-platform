@@ -3,12 +3,14 @@ import 'dart:typed_data';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
+import 'package:dutiva_hr/actions.dart' show todayIso;
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/documents.dart' show DocumentScreen;
 import 'package:dutiva_hr/signing.dart';
 import 'package:dutiva_hr/core_port.dart'
     show
         HrAgedCase,
+        HrProposedAction,
         HrAnalytics,
         HrAssessment,
         HrAuthenticity,
@@ -522,6 +524,93 @@ void main() {
   });
 
   group('the Advisor', () {
+    const create = HrProposedAction(
+      tool: 'tasks.create',
+      summary: 'Add a task: renew the first-aid kit',
+      params: '{"title":"Renew the first-aid kit","dueDate":"2026-12-01"}',
+      writes: true,
+      allowed: true,
+    );
+
+    Future<FakeCore> ask(
+      WidgetTester tester,
+      List<HrProposedAction> proposals, {
+      Size size = phone,
+      bool french = false,
+      ThemeMode theme = ThemeMode.light,
+    }) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..proposals = proposals;
+      await pumpApp(tester, core: core, size: size, french: french, theme: theme);
+      await openTab(tester, HrCommon.advisor, french: french);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'Add a task to renew the first-aid kit');
+      await press(tester, 'advisor-send');
+      return core;
+    }
+
+    testWidgets('a proposed action runs only once the member confirms it', (tester) async {
+      final core = await ask(tester, [create]);
+      expect(find.text(HrActions.label('tasks.create').en), findsOneWidget);
+      expect(find.text('Add a task: renew the first-aid kit'), findsOneWidget);
+      expect(find.text('dueDate: 2026-12-01'), findsOneWidget);
+      expect(core.asked.where((a) => a.startsWith('action')), isEmpty);
+      await press(tester, 'action-confirm');
+      expect(core.asked.last, startsWith('action tasks.create'));
+      expect(core.asked.last, endsWith(todayIso()));
+      expect(find.text('Task created — Renew the first-aid kit.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('action-confirm')), findsNothing);
+    });
+
+    testWidgets('a declined action changes nothing', (tester) async {
+      final core = await ask(tester, [create], size: laptop, french: true, theme: ThemeMode.dark);
+      await press(tester, 'action-decline');
+      expect(find.text(HrActions.declined.fr), findsOneWidget);
+      expect(core.asked.where((a) => a.startsWith('action')), isEmpty);
+    });
+
+    testWidgets('a read lists what it found, and a refusal says why', (tester) async {
+      final core = await ask(tester, [
+        const HrProposedAction(
+          tool: 'tasks.list',
+          summary: 'List open tasks',
+          params: '{}',
+          writes: false,
+          allowed: true,
+        ),
+        const HrProposedAction(
+          tool: 'documents.approve',
+          summary: 'Approve the offer',
+          params: '{"title":"Offer"}',
+          writes: true,
+          allowed: true,
+        ),
+      ]);
+      await tester.tap(find.byKey(const ValueKey('action-confirm')).first);
+      await tester.pumpAndSettle();
+      expect(find.text('7 tasks:'), findsOneWidget);
+      expect(find.text('Renew the first-aid kit (2026-12-01)'), findsOneWidget);
+      expect(find.text('+5 more'), findsOneWidget);
+      core.actionRefusal = 'not_found';
+      await reach(tester, find.byKey(const ValueKey('action-confirm')));
+      await press(tester, 'action-confirm');
+      expect(find.text(HrActions.docNotFound.en), findsOneWidget);
+    });
+
+    testWidgets('an action this role may not run offers no confirm', (tester) async {
+      await ask(tester, [
+        const HrProposedAction(
+          tool: 'documents.approve',
+          summary: 'Approve the offer',
+          params: '{"title":"Offer"}',
+          writes: true,
+          allowed: false,
+        ),
+      ]);
+      expect(find.text(HrActions.forbidden.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('action-confirm')), findsNothing);
+    });
+
     testWidgets('asks Dutiva and shows the legal basis', (tester) async {
       final core = await pumpApp(tester);
       await openTab(tester, HrCommon.advisor);

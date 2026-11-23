@@ -1421,6 +1421,8 @@ mod tests {
         signing: Option<Value>,
         public_calls: Vec<(String, Value)>,
         refuse_link: Option<String>,
+        /// Merged into the Advisor's next responses (its proposed actions).
+        advisor_extra: Option<Value>,
     }
 
     #[derive(Clone, Default)]
@@ -1723,15 +1725,21 @@ mod tests {
             let id = body["conversation_id"]
                 .as_str()
                 .map_or_else(|| Uuid::new_v4().to_string(), str::to_owned);
+            let mut response = json!({
+                "route": {"responseMode": "hr"},
+                "jurisdiction": {"value": "Ontario"},
+                "legalBasis": {"items": [{"label": {"en": "ESA s. 57", "fr": "LNE art. 57"}}]},
+                "warnings": []
+            });
+            if let Some(Value::Object(extra)) = &s.advisor_extra {
+                for (k, v) in extra {
+                    response[k] = v.clone();
+                }
+            }
             Ok(json!({"data": {
                 "reply": "Ontario's ESA sets eight weeks for eight years.",
                 "conversation_id": id,
-                "advisor_response": {
-                    "route": {"responseMode": "hr"},
-                    "jurisdiction": {"value": "Ontario"},
-                    "legalBasis": {"items": [{"label": {"en": "ESA s. 57", "fr": "LNE art. 57"}}]},
-                    "warnings": []
-                }
+                "advisor_response": response
             }}))
         }
         fn upsert_member_row(&self, _: &str, table: &str, on: &str, row: &Value) -> Result<()> {
@@ -2262,6 +2270,172 @@ mod tests {
                 {"order": 2, "name": "Grace Hopper", "email": "grace@example.ca", "status": status}
             ]
         })
+    }
+
+    #[test]
+    // One member's whole run of proposals, read best in order.
+    #[allow(clippy::too_many_lines)]
+    fn the_advisors_proposed_actions_run_only_as_the_core_allows() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let propose = |allowed: bool, crisis: bool| {
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": allowed},
+                "isCrisis": crisis,
+                "proposedActions": [
+                    {"toolId": "tasks.create",
+                     "summary": {"en": "Add a task: renew the first-aid kit", "fr": "Ajouter une tâche : renouveler la trousse"},
+                     "params": {"title": "Renew the first-aid kit", "dueDate": "2026-12-01"}},
+                    // Not HR's: the native app has no CRM, so it is never shown.
+                    {"toolId": "crm.add_contact", "summary": "Add Ada", "params": {"name": "Ada"}},
+                    {"toolId": "documents.approve", "summary": "Approve the offer", "params": {"title": "Offer"}}
+                ]
+            }));
+        };
+        propose(true, false);
+        let r = core
+            .hr_advisor_send(None, "Add a task to renew the kit", "fr")
+            .unwrap();
+        let tools: Vec<_> = r.actions.iter().map(|a| a.tool.as_str()).collect();
+        assert_eq!(tools, ["tasks.create", "documents.approve"]);
+        assert_eq!(
+            r.actions[0].summary,
+            "Ajouter une tâche : renouveler la trousse"
+        );
+        assert!(r.actions[0].writes && r.actions[0].allowed);
+        // Withheld by the route, or on a crisis turn: none.
+        propose(false, false);
+        assert_eq!(
+            core.hr_advisor_send(None, "Add a task", "en")
+                .unwrap()
+                .actions,
+            []
+        );
+        propose(true, true);
+        assert_eq!(
+            core.hr_advisor_send(None, "Add a task", "en")
+                .unwrap()
+                .actions,
+            []
+        );
+
+        // Confirmed: the same write the Tasks screen makes, queued.
+        let created = core
+            .hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
+            .unwrap();
+        assert_eq!(created.status, "done");
+        let task = core
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| Some(&t.id) == created.entity_id.as_ref())
+            .unwrap();
+        assert_eq!(task.due_date.as_deref(), Some("2026-12-01"));
+        assert_eq!(task.priority, "medium");
+        let finish = r#"{"title":"first-aid kit"}"#;
+        assert_eq!(
+            core.hr_run_action("tasks.complete", finish, "en", "2026-11-23")
+                .unwrap()
+                .status,
+            "done"
+        );
+        assert_eq!(
+            core.hr_run_action("tasks.complete", finish, "en", "2026-11-23")
+                .unwrap()
+                .status,
+            "already"
+        );
+        let open = core
+            .hr_run_action("tasks.list", "{}", "en", "2026-11-23")
+            .unwrap();
+        assert_eq!(open.status, "none");
+        let finished = core
+            .hr_run_action("tasks.list", r#"{"status":"done"}"#, "en", "2026-11-23")
+            .unwrap();
+        assert_eq!(
+            (finished.count, finished.items[0].title.as_str()),
+            (1, "Renew the first-aid kit")
+        );
+
+        // The message log records; marking one sent stamps the member's day.
+        let logged = core
+            .hr_run_action(
+                "communications.log",
+                r#"{"title":"Holiday hours","audience":"All staff"}"#,
+                "en",
+                "2026-11-23",
+            )
+            .unwrap();
+        assert_eq!(logged.items[0].detail.as_deref(), Some("draft"));
+        core.hr_run_action(
+            "communications.mark_sent",
+            r#"{"title":"holiday"}"#,
+            "en",
+            "2026-11-23",
+        )
+        .unwrap();
+        let rec = &core.hr_records("communication", None).unwrap()[0];
+        let value = |k: &str| {
+            rec.values
+                .iter()
+                .find(|v| v.key == k)
+                .map(|v| v.value.as_str())
+        };
+        assert_eq!(
+            (value("status"), value("sent_on"), value("channel")),
+            (Some("sent"), Some("2026-11-23"), Some("other"))
+        );
+
+        // Nothing by that name, a field it does not take, a tool it lacks.
+        let refused =
+            |tool: &str, params: &str| match core.hr_run_action(tool, params, "en", "2026-11-23") {
+                Err(CoreError::InvalidHr(c)) => c,
+                other => panic!("{other:?}"),
+            };
+        assert_eq!(
+            refused("documents.approve", r#"{"title":"Offer"}"#),
+            "not_found"
+        );
+        assert_eq!(
+            refused("tasks.create", r#"{"title":"x","owner":"me"}"#),
+            "bad_param"
+        );
+        assert_eq!(
+            refused("crm.add_contact", r#"{"name":"Ada"}"#),
+            "unknown_tool"
+        );
+        assert_eq!(
+            refused(
+                "documents.send_for_signature",
+                r#"{"title":"Offer","email":"ada"}"#
+            ),
+            "not_found"
+        );
+
+        // A member writes tasks, but not documents or the message log: the
+        // card says so, and running it anyway is refused.
+        fake.0.lock().unwrap().role = "member".into();
+        core.sync().unwrap();
+        propose(true, false);
+        let r = core
+            .hr_advisor_send(None, "Approve the offer", "en")
+            .unwrap();
+        assert!(r.actions[0].allowed && !r.actions[1].allowed);
+        assert_eq!(
+            refused("documents.approve", r#"{"title":"Offer"}"#),
+            "not_allowed"
+        );
+        assert_eq!(
+            refused("communications.log", r#"{"title":"x"}"#),
+            "not_allowed"
+        );
+        assert_eq!(
+            core.hr_run_action("tasks.list", r#"{"status":"all"}"#, "en", "2026-11-23")
+                .unwrap()
+                .count,
+            1
+        );
     }
 
     #[test]

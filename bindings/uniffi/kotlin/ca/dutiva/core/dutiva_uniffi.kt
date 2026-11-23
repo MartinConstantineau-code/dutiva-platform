@@ -1015,6 +1015,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding(
@@ -1729,6 +1731,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(`ptr`: Long,`tool`: RustBuffer.ByValue,`params`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(`ptr`: Long,`finding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2818,6 +2822,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation() and 0xFFFF) != 21097) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action() and 0xFFFF) != 45192) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
@@ -4772,6 +4779,13 @@ public interface DutivaCoreInterface {
      * Withdraws an invitation (online).
      */
     fun `hrRevokeInvitation`(`id`: kotlin.String)
+    
+    /**
+     * Runs an action the member confirmed, checked again whole (the
+     * tool, its params, the member's role, the record it names).
+     * `today` is the member's day (`YYYY-MM-DD`).
+     */
+    fun `hrRunAction`(`tool`: kotlin.String, `params`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String): HrActionOutcome
     
     /**
      * Opens (empty id) or changes a case; returns the id.
@@ -8467,6 +8481,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Runs an action the member confirmed, checked again whole (the
+     * tool, its params, the member's role, the record it names).
+     * `today` is the member's day (`YYYY-MM-DD`).
+     */
+    @Throws(DutivaException::class)override fun `hrRunAction`(`tool`: kotlin.String, `params`: kotlin.String, `lang`: kotlin.String, `today`: kotlin.String): HrActionOutcome {
+            return FfiConverterTypeHrActionOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(
+        it,
+        
+        FfiConverterString.lower(`tool`),
+        FfiConverterString.lower(`params`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -17623,6 +17660,116 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
 
 
 /**
+ * One record an action touched or found.
+ */
+data class HrActionItem (
+    /**
+     * Its name.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * More about it (a date, a status code, a category, who it waits on).
+     */
+    var `detail`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrActionItem: FfiConverterRustBuffer<HrActionItem> {
+    override fun read(buf: ByteBuffer): HrActionItem {
+        return HrActionItem(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrActionItem) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`detail`)
+    )
+
+    override fun write(value: HrActionItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`detail`, buf)
+    }
+}
+
+
+
+/**
+ * What running an action did.
+ */
+data class HrActionOutcome (
+    /**
+     * `done`, `already` (nothing changed) or `none` (a read found nothing).
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * The record it changed, if one.
+     */
+    var `entityId`: kotlin.String?
+    , 
+    /**
+     * How many records a read found.
+     */
+    var `count`: kotlin.UInt
+    , 
+    /**
+     * What it touched, or the first records a read found.
+     */
+    var `items`: List<HrActionItem>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrActionOutcome: FfiConverterRustBuffer<HrActionOutcome> {
+    override fun read(buf: ByteBuffer): HrActionOutcome {
+        return HrActionOutcome(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeHrActionItem.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrActionOutcome) = (
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`entityId`) +
+            FfiConverterUInt.allocationSize(value.`count`) +
+            FfiConverterSequenceTypeHrActionItem.allocationSize(value.`items`)
+    )
+
+    override fun write(value: HrActionOutcome, buf: ByteBuffer) {
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`entityId`, buf)
+            FfiConverterUInt.write(value.`count`, buf)
+            FfiConverterSequenceTypeHrActionItem.write(value.`items`, buf)
+    }
+}
+
+
+
+/**
  * One message in a conversation.
  */
 data class HrAdvisorMessage (
@@ -17725,6 +17872,11 @@ data class HrAdvisorReply (
      * The server says a professional should review this.
      */
     var `professionalReview`: kotlin.Boolean
+    , 
+    /**
+     * Actions the server proposes this turn, for the member to confirm.
+     */
+    var `actions`: List<HrProposedAction>
     
 ){
     
@@ -17750,6 +17902,7 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterSequenceString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrProposedAction.read(buf),
         )
     }
 
@@ -17762,7 +17915,8 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
             FfiConverterSequenceString.allocationSize(value.`legalBasis`) +
             FfiConverterSequenceString.allocationSize(value.`notes`) +
-            FfiConverterBoolean.allocationSize(value.`professionalReview`)
+            FfiConverterBoolean.allocationSize(value.`professionalReview`) +
+            FfiConverterSequenceTypeHrProposedAction.allocationSize(value.`actions`)
     )
 
     override fun write(value: HrAdvisorReply, buf: ByteBuffer) {
@@ -17775,6 +17929,7 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterSequenceString.write(value.`legalBasis`, buf)
             FfiConverterSequenceString.write(value.`notes`, buf)
             FfiConverterBoolean.write(value.`professionalReview`, buf)
+            FfiConverterSequenceTypeHrProposedAction.write(value.`actions`, buf)
     }
 }
 
@@ -22294,6 +22449,77 @@ public object FfiConverterTypeHrPolicy: FfiConverterRustBuffer<HrPolicy> {
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An action the Advisor proposes, for the member to confirm.
+ */
+data class HrProposedAction (
+    /**
+     * The tool (`tasks.create`, `documents.approve`…).
+     */
+    var `tool`: kotlin.String
+    , 
+    /**
+     * What the card asks, in the member's language.
+     */
+    var `summary`: kotlin.String
+    , 
+    /**
+     * Its params as the server sent them (a JSON object).
+     */
+    var `params`: kotlin.String
+    , 
+    /**
+     * It changes the workspace (else it only reads).
+     */
+    var `writes`: kotlin.Boolean
+    , 
+    /**
+     * This member's role may run it.
+     */
+    var `allowed`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrProposedAction: FfiConverterRustBuffer<HrProposedAction> {
+    override fun read(buf: ByteBuffer): HrProposedAction {
+        return HrProposedAction(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrProposedAction) = (
+            FfiConverterString.allocationSize(value.`tool`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterString.allocationSize(value.`params`) +
+            FfiConverterBoolean.allocationSize(value.`writes`) +
+            FfiConverterBoolean.allocationSize(value.`allowed`)
+    )
+
+    override fun write(value: HrProposedAction, buf: ByteBuffer) {
+            FfiConverterString.write(value.`tool`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterString.write(value.`params`, buf)
+            FfiConverterBoolean.write(value.`writes`, buf)
+            FfiConverterBoolean.write(value.`allowed`, buf)
     }
 }
 
@@ -31817,6 +32043,34 @@ public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holdi
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrActionItem: FfiConverterRustBuffer<List<HrActionItem>> {
+    override fun read(buf: ByteBuffer): List<HrActionItem> {
+        val len = buf.getInt()
+        return List<HrActionItem>(len) {
+            FfiConverterTypeHrActionItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrActionItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrActionItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrActionItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrActionItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrAdvisorMessage: FfiConverterRustBuffer<List<HrAdvisorMessage>> {
     override fun read(buf: ByteBuffer): List<HrAdvisorMessage> {
         val len = buf.getInt()
@@ -32927,6 +33181,34 @@ public object FfiConverterSequenceTypeHrPolicy: FfiConverterRustBuffer<List<HrPo
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrPolicy.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrProposedAction: FfiConverterRustBuffer<List<HrProposedAction>> {
+    override fun read(buf: ByteBuffer): List<HrProposedAction> {
+        val len = buf.getInt()
+        return List<HrProposedAction>(len) {
+            FfiConverterTypeHrProposedAction.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrProposedAction>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrProposedAction.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrProposedAction>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrProposedAction.write(it, buf)
         }
     }
 }

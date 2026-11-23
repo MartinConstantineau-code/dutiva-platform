@@ -3016,6 +3016,21 @@ impl DutivaCore {
         Ok(self.0.hr_decline_by_token(&token)?)
     }
 
+    /// Runs an action the member confirmed, checked again whole (the
+    /// tool, its params, the member's role, the record it names).
+    /// `today` is the member's day (`YYYY-MM-DD`).
+    pub fn hr_run_action(
+        &self,
+        tool: String,
+        params: String,
+        lang: String,
+        today: String,
+    ) -> Result<HrActionOutcome, Failure> {
+        Ok(hr_action_outcome_out(
+            self.0.hr_run_action(&tool, &params, &lang, &today)?,
+        ))
+    }
+
     /// Puts a vault's saved bytes back at `db_path` before it is opened
     /// there (the browser, ADR-0008); never over a vault already there.
     /// The bytes stay encrypted: only the key that wrote them opens them.
@@ -7041,6 +7056,8 @@ pub struct HrAdvisorReply {
     pub notes: Vec<String>,
     /// The server says a professional should review this.
     pub professional_review: bool,
+    /// Actions the server proposes this turn, for the member to confirm.
+    pub actions: Vec<HrProposedAction>,
 }
 
 /// One line of a turn for a device model.
@@ -7102,6 +7119,7 @@ fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisor
         legal_basis: x.legal_basis,
         notes: x.notes,
         professional_review: x.professional_review,
+        actions: x.actions.into_iter().map(hr_proposed_action_out).collect(),
     }
 }
 
@@ -8909,5 +8927,70 @@ fn hr_signing_package_out(x: dutiva_core::hr_sign::HrSigningPackage) -> HrSignin
         waiting_name: x.waiting_name,
         waiting_email: x.waiting_email,
         document_signed: x.document_signed,
+    }
+}
+
+// ------------------------------------------------- HR Advisor's proposed actions (ADR-0020)
+
+/// An action the Advisor proposes, for the member to confirm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrProposedAction {
+    /// The tool (`tasks.create`, `documents.approve`…).
+    pub tool: String,
+    /// What the card asks, in the member's language.
+    pub summary: String,
+    /// Its params as the server sent them (a JSON object).
+    pub params: String,
+    /// It changes the workspace (else it only reads).
+    pub writes: bool,
+    /// This member's role may run it.
+    pub allowed: bool,
+}
+
+fn hr_proposed_action_out(x: dutiva_core::hr_actions::HrProposedAction) -> HrProposedAction {
+    HrProposedAction {
+        tool: x.tool,
+        summary: x.summary,
+        params: x.params,
+        writes: x.writes,
+        allowed: x.allowed,
+    }
+}
+
+/// One record an action touched or found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionItem {
+    /// Its name.
+    pub title: String,
+    /// More about it (a date, a status code, a category, who it waits on).
+    pub detail: Option<String>,
+}
+
+fn hr_action_item_out(x: dutiva_core::hr_actions::HrActionItem) -> HrActionItem {
+    HrActionItem {
+        title: x.title,
+        detail: x.detail,
+    }
+}
+
+/// What running an action did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrActionOutcome {
+    /// `done`, `already` (nothing changed) or `none` (a read found nothing).
+    pub status: String,
+    /// The record it changed, if one.
+    pub entity_id: Option<String>,
+    /// How many records a read found.
+    pub count: u32,
+    /// What it touched, or the first records a read found.
+    pub items: Vec<HrActionItem>,
+}
+
+fn hr_action_outcome_out(x: dutiva_core::hr_actions::HrActionOutcome) -> HrActionOutcome {
+    HrActionOutcome {
+        status: x.status,
+        entity_id: x.entity_id,
+        count: x.count,
+        items: x.items.into_iter().map(hr_action_item_out).collect(),
     }
 }

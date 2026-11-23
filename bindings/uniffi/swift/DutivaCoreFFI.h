@@ -892,6 +892,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(uint64_t ptr, Ru
 void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_RUN_ACTION
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_RUN_ACTION
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(uint64_t ptr, RustBuffer tool, RustBuffer params, RustBuffer lang, RustBuffer today, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(uint64_t ptr, RustBuffer case, RustCallStatus *_Nonnull out_status
@@ -3362,6 +3367,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REVOKE_INVITATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_REVOKE_INVITATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RUN_ACTION
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_RUN_ACTION
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action(void
     
 );
 #endif
