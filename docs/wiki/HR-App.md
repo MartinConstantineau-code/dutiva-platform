@@ -152,9 +152,9 @@ the French review list (`tool/fr_review.dart`).
 Everything else in ADR-0020, decision 1, in its build order: the
 server's proposed actions (confirm, then the server runs them);
 attachments; DOCX and PDF export of a document, and the public
-`/sign/<token>` page for signers (in the web build); hiring, wellbeing, communications, compensation, analytics,
-memory; settings (team, roles and scopes, modules, billing, AI models),
-support, export and the organization's own deletion; the person's notes,
-leaves, onboarding, reviews and expiries; a manager picker; the device
-lock; language and theme kept between visits; the shared sensory and
-access settings; seen on a device and the web build served.
+`/sign/<token>` page for signers (in the web build); hiring's evidence
+screening and work samples; analytics; memory; settings (team, roles
+and scopes, modules, billing, AI models); support; export and the
+organization's own deletion; a manager picker; the device lock;
+language and theme kept between visits; the shared sensory and access
+settings; seen on a device and the web build served.
