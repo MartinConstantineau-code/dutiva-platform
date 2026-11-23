@@ -50,6 +50,15 @@ class Workspace extends ChangeNotifier {
   List<PressContact> contacts = const [];
   List<PressPitch> pitches = const [];
   List<PressMention> mentions = const [];
+  List<PressList> lists = const [];
+  List<PressListMember> listMembers = const [];
+  List<PressKeyword> keywords = const [];
+  List<PressGeoPrompt> geoPrompts = const [];
+  List<PressFeed> feeds = const [];
+  List<PressBrief> briefs = const [];
+  List<PressAsset> assets = const [];
+  List<PressSuggestion> suggestions = const [];
+  List<PressDeskRun> deskRuns = const [];
 
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
@@ -79,7 +88,22 @@ class Workspace extends ChangeNotifier {
     contacts = await core.contacts();
     pitches = await core.pitches();
     mentions = await core.mentions();
+    lists = await core.lists();
+    listMembers = [for (final l in lists) ...await core.listMembers(l.id)];
+    keywords = await core.keywords();
+    geoPrompts = await core.geoPrompts();
+    feeds = await core.feeds();
+    briefs = await core.briefs();
+    assets = await core.assets();
+    suggestions = await core.suggestions();
+    deskRuns = await core.deskRuns();
   }
+
+  /// Who is on [listId].
+  List<PressListMember> membersOf(String listId) => [
+    for (final m in listMembers)
+      if (m.listId == listId) m,
+  ];
 
   /// After the code is accepted: the door, then the desk.
   Future<void> signedIn(String signedInEmail) async {
@@ -129,6 +153,15 @@ class Workspace extends ChangeNotifier {
     contacts = const [];
     pitches = const [];
     mentions = const [];
+    lists = const [];
+    listMembers = const [];
+    keywords = const [];
+    geoPrompts = const [];
+    feeds = const [];
+    briefs = const [];
+    assets = const [];
+    suggestions = const [];
+    deskRuns = const [];
     notice = null;
     stage = Stage.signedOut;
     notifyListeners();

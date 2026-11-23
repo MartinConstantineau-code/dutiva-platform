@@ -402,4 +402,236 @@ void main() {
       expect(kept[themeKey], 'dark');
     });
   });
+
+  group('the rest of the desk', () {
+    testWidgets('a list gets a contact, refuses them twice, and lets them go', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveContact(
+        const PressContact(
+          id: '',
+          name: 'Sam Reporter',
+          beat: '',
+          email: 'sam@star.ca',
+          note: '',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop);
+      await goTo(tester, PressCommon.media);
+      await tap(tester, 'new-list');
+      await tap(tester, 'list-save');
+      expect(find.text(PressRules.codes['blank_name']!.en), findsOneWidget);
+      await enter(tester, 'list-name', 'Business desks');
+      await tap(tester, 'list-save');
+      final list = core.listList.single;
+      await tap(tester, 'list-${list.id}');
+      expect(find.text(PressLists.noMembers.en), findsOneWidget);
+      await pick(tester, 'list-pick', const Msg('Sam Reporter', 'Sam Reporter'));
+      await tap(tester, 'list-add');
+      expect(core.memberList.single.listId, list.id);
+      expect(find.byKey(ValueKey('member-${core.contactList.single.id}')), findsOneWidget);
+      // Once on, they are no longer among the choices.
+      expect(find.byKey(const ValueKey('list-add')), findsNothing);
+      await tap(tester, 'remove-${core.contactList.single.id}');
+      expect(core.memberList, isEmpty);
+      expect(core.deleted.single, startsWith('list_member:'));
+    });
+
+    testWidgets('a press-kit item reaches the newsroom only in both languages, once asked', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop, french: true, theme: ThemeMode.dark);
+      await goTo(tester, PressCommon.studio, french: true);
+      await tap(tester, 'new-asset');
+      await enter(tester, 'asset-title', 'À propos de Maple');
+      await enter(tester, 'asset-en', 'Maple bakes bread.');
+      await tap(tester, 'asset-show');
+      expect(find.text(PressKit.showAsk.fr), findsOneWidget);
+      await tap(tester, 'show-confirm');
+      expect(find.text(PressRules.codes['not_bilingual']!.fr), findsOneWidget);
+      expect(core.assetList.single.newsroomVisible, isFalse);
+      await enter(tester, 'asset-fr', 'Maple fait du pain.');
+      await tap(tester, 'asset-show');
+      await tap(tester, 'show-confirm');
+      expect(core.assetList.single.newsroomVisible, isTrue);
+      expect(core.assetList, hasLength(1));
+      expect(find.byKey(const ValueKey('asset-in-newsroom')), findsOneWidget);
+      // While it is shown, it is not deleted.
+      await tap(tester, 'delete');
+      await tap(tester, 'delete-confirm');
+      expect(find.text(PressRules.codes['published']!.fr), findsOneWidget);
+      await tap(tester, 'asset-hide');
+      expect(core.assetList.single.newsroomVisible, isFalse);
+    });
+
+    testWidgets('a brief is written in both languages', (tester) async {
+      final core = await pumpApp(tester);
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-brief');
+      await pick(tester, 'brief-kind', PressKit.briefKinds['crisis']!);
+      await enter(tester, 'brief-title-en', 'Holding statement');
+      await enter(tester, 'brief-title-fr', 'Déclaration d’attente');
+      await tap(tester, 'brief-save');
+      expect(core.briefList.single.kind, 'crisis');
+      expect(find.text('Holding statement'), findsOneWidget);
+    });
+
+    testWidgets('a keyword\'s rank moves by a check, and says how', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.signal);
+      await tap(tester, 'new-keyword');
+      await enter(tester, 'keyword-keyword', 'Toronto bakery');
+      await tap(tester, 'keyword-save');
+      final k = core.keywordList.single;
+      await tap(tester, 'keyword-${k.id}');
+      expect(find.text(PressSearch.unchecked.en), findsOneWidget);
+      await enter(tester, 'keyword-position', '0');
+      await tap(tester, 'keyword-check');
+      expect(find.text(PressRules.codes['bad_position']!.en), findsOneWidget);
+      await enter(tester, 'keyword-position', '12');
+      await tap(tester, 'keyword-check');
+      await enter(tester, 'keyword-position', '7');
+      await tap(tester, 'keyword-check');
+      expect(find.text('Rank 7, up 5'), findsOneWidget);
+      await tap(tester, 'keyword-not-ranked');
+      expect(core.keywordList.single.position, isNull);
+      expect(core.keywordList.single.previousPosition, 7);
+    });
+
+    testWidgets('an AI-answer spot-check is a person\'s, and hedged', (tester) async {
+      final core = await pumpApp(tester, french: true);
+      await goTo(tester, PressCommon.signal, french: true);
+      expect(find.text(PressAnswers.hedge.fr), findsOneWidget);
+      await tap(tester, 'new-prompt');
+      await enter(tester, 'prompt-prompt', 'Meilleure boulangerie à Toronto?');
+      await tap(tester, 'prompt-save');
+      await tap(tester, 'prompt-${core.promptList.single.id}');
+      await pick(tester, 'prompt-check-result', PressAnswers.results['cited']!, french: true);
+      await enter(tester, 'prompt-check-note', 'Nommée avec un lien');
+      await tap(tester, 'prompt-check');
+      expect(core.promptList.single.result, 'cited');
+      expect(core.promptList.single.checkedVia, 'manual');
+      expect(
+        find.text('${PressAnswers.results['cited']!.fr} · ${PressAnswers.byYou.fr}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a feed must be a public address', (tester) async {
+      final core = await pumpApp(tester);
+      await goTo(tester, PressCommon.signal);
+      await tap(tester, 'new-feed');
+      await enter(tester, 'feed-url', 'http://localhost/rss');
+      await tap(tester, 'feed-save');
+      expect(find.text(PressRules.codes['bad_url']!.en), findsOneWidget);
+      await enter(tester, 'feed-url', 'https://news.example.com/rss');
+      await enter(tester, 'feed-label', 'Example news');
+      await tap(tester, 'feed-save');
+      expect(core.feedList.single.label, 'Example news');
+      expect(find.text(PressFeeds.neverRead.en), findsOneWidget);
+    });
+
+    testWidgets('deleting asks first, and a sent pitch is kept', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveCampaign(
+        const PressCampaign(
+          id: '',
+          name: 'Spring launch',
+          channel: 'press',
+          status: 'draft',
+          objective: '',
+          pendingSync: false,
+        ),
+      );
+      final pitch = await core.savePitch(
+        const PressPitch(
+          id: '',
+          subjectEn: 'News',
+          subjectFr: '',
+          bodyEn: '',
+          bodyFr: '',
+          status: 'drafted',
+          outcomeNote: '',
+          pendingSync: false,
+        ),
+      );
+      await core.markPitchSent(pitch);
+      await pumpApp(tester, core: core);
+      await goTo(tester, PressCommon.plan);
+      await tap(tester, 'campaign-${core.campaignList.single.id}');
+      await tap(tester, 'delete');
+      await tap(tester, 'delete-cancel');
+      expect(core.campaignList, hasLength(1));
+      await tap(tester, 'delete');
+      await tap(tester, 'delete-confirm');
+      expect(core.campaignList, isEmpty);
+      expect(find.text(PressCampaigns.empty.en), findsOneWidget);
+
+      await goTo(tester, PressCommon.media);
+      await tap(tester, 'pitch-$pitch');
+      await tap(tester, 'delete');
+      await tap(tester, 'delete-confirm');
+      expect(find.text(PressRules.codes['sent_kept']!.en), findsOneWidget);
+      expect(core.pitchList, hasLength(1));
+    });
+
+    testWidgets('the report counts the month the desk recorded', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      final month = dayOf().substring(0, 7);
+      for (final (title, tone) in [('A', 'positive'), ('B', 'negative')]) {
+        await core.saveMention(
+          PressMention(
+            id: '',
+            source: 'Toronto Star',
+            title: title,
+            url: '',
+            sentiment: tone,
+            publishedAt: '$month-02T12:00:00Z',
+            pendingSync: false,
+          ),
+        );
+      }
+      await pumpApp(tester, core: core, size: laptop, french: true);
+      await goTo(tester, PressCommon.signal, french: true);
+      await tap(tester, 'open-report');
+      expect(find.text(PressReportText.from.fr), findsOneWidget);
+      Finder value(String key) =>
+          find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Text));
+      expect(tester.widget<Text>(value('report-coverage').last).data, '2');
+      expect(tester.widget<Text>(value('report-positive').last).data, '1');
+      expect(find.text('Toronto Star'), findsOneWidget);
+    });
+
+    testWidgets('the desk counts prompts cited', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      final id = await core.saveGeoPrompt(
+        const PressGeoPrompt(
+          id: '',
+          prompt: 'Best bakery?',
+          engine: '',
+          result: '',
+          note: '',
+          noteSource: '',
+          checkedVia: '',
+          pendingSync: false,
+        ),
+      );
+      await core.checkGeoPrompt(id, 'cited', '');
+      await core.saveMention(
+        const PressMention(
+          id: '',
+          source: '',
+          title: 'Coverage',
+          url: '',
+          sentiment: 'neutral',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      expect(
+        find.descendant(of: find.byKey(const ValueKey('count-cited')), matching: find.text('1')),
+        findsOneWidget,
+      );
+    });
+  });
 }

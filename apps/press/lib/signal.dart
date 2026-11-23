@@ -8,8 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'report.dart';
 import 'studio.dart' show CampaignChoice;
 import 'ui.dart';
+import 'watch.dart';
 import 'workspace.dart';
 
 class SignalScreen extends StatelessWidget {
@@ -49,6 +51,14 @@ class SignalScreen extends StatelessWidget {
                   onTap: () => open(context, MentionForm(workspace: w, mention: m)),
                 ),
             ],
+          ),
+          SearchCard(workspace: w),
+          AnswersCard(workspace: w),
+          FeedsCard(workspace: w),
+          OutlinedButton(
+            key: const ValueKey('open-report'),
+            onPressed: () => open(context, ReportScreen(workspace: w)),
+            child: Text(context.t(PressReportText.open)),
           ),
         ],
       ),
@@ -115,6 +125,9 @@ class _MentionFormState extends State<MentionForm> {
     final outlets = {for (final o in w.outlets) o.id: Msg(o.name, o.name)};
     return PressScreen(
       title: m?.title ?? context.t(PressSignal.newMention),
+      actions: [
+        if (m case final x?) DeleteAction(workspace: widget.workspace, kind: 'mention', id: x.id),
+      ],
       children: [
         Field('mention-title', PressSignal.headline, _title),
         Field('mention-source', PressSignal.source, _source),

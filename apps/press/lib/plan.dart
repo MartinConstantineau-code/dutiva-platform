@@ -198,6 +198,9 @@ class _CampaignFormState extends State<CampaignForm> {
   @override
   Widget build(BuildContext context) => PressScreen(
     title: c?.name ?? context.t(PressCampaigns.newOne),
+    actions: [
+      if (c case final x?) DeleteAction(workspace: widget.workspace, kind: 'campaign', id: x.id),
+    ],
     children: [
       Field('campaign-name', PressCampaigns.name, _name),
       Choice(

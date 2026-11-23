@@ -22,6 +22,16 @@ class FakeCore implements CorePort {
   final contactList = <PressContact>[];
   final pitchList = <PressPitch>[];
   final mentionList = <PressMention>[];
+  final listList = <PressList>[];
+  final memberList = <PressListMember>[];
+  final keywordList = <PressKeyword>[];
+  final promptList = <PressGeoPrompt>[];
+  final feedList = <PressFeed>[];
+  final briefList = <PressBrief>[];
+  final assetList = <PressAsset>[];
+  final suggestionList = <PressSuggestion>[];
+  final runList = <PressDeskRun>[];
+  final deleted = <String>[];
   final mailto = <String>[];
   int syncs = 0;
   int _next = 0;
@@ -69,6 +79,15 @@ class FakeCore implements CorePort {
       contactList,
       pitchList,
       mentionList,
+      listList,
+      memberList,
+      keywordList,
+      promptList,
+      feedList,
+      briefList,
+      assetList,
+      suggestionList,
+      runList,
     ]) {
       l.clear();
     }
@@ -335,6 +354,275 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<List<PressList>> lists() async => List.of(listList);
+  @override
+  Future<String> saveList(PressList l) async {
+    if (l.name.trim().isEmpty) throw _no('blank_name');
+    return _keep(
+      listList,
+      l.id,
+      (id) => PressList(
+        id: id,
+        name: l.name.trim(),
+        note: l.note,
+        createdAt: l.createdAt,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<PressListMember>> listMembers(String listId) async => [
+    for (final m in memberList)
+      if (m.listId == listId) m,
+  ];
+  @override
+  Future<String> addToList(String listId, String contactId) async {
+    if (memberList.any((m) => m.listId == listId && m.contactId == contactId)) {
+      throw _no('duplicate');
+    }
+    final id = _id();
+    memberList.add(
+      PressListMember(id: id, listId: listId, contactId: contactId, pendingSync: true),
+    );
+    return id;
+  }
+
+  @override
+  Future<List<PressKeyword>> keywords() async => List.of(keywordList);
+  PressKeyword _keyword(PressKeyword k, {String? id, int? position, int? previous, String? at}) =>
+      PressKeyword(
+        id: id ?? k.id,
+        keyword: k.keyword,
+        targetUrl: k.targetUrl,
+        position: position,
+        previousPosition: previous,
+        checkedAt: at ?? k.checkedAt,
+        pendingSync: true,
+      );
+  @override
+  Future<String> saveKeyword(PressKeyword k) async {
+    if (k.keyword.trim().isEmpty) throw _no('blank_keyword');
+    if (keywordList.any(
+      (o) => o.keyword.toLowerCase() == k.keyword.trim().toLowerCase() && o.id != k.id,
+    )) {
+      throw _no('duplicate');
+    }
+    final before = keywordList.where((x) => x.id == k.id).firstOrNull;
+    return _keep(
+      keywordList,
+      k.id,
+      (id) => _keyword(k, id: id, position: before?.position, previous: before?.previousPosition),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<void> checkKeyword(String id, int? position) async {
+    if (position != null && (position < 1 || position > 100)) throw _no('bad_position');
+    final at = keywordList.indexWhere((x) => x.id == id);
+    final k = keywordList[at];
+    keywordList[at] = _keyword(
+      k,
+      position: position,
+      previous: k.position,
+      at: '2026-11-23T12:00:00Z',
+    );
+  }
+
+  @override
+  Future<List<PressGeoPrompt>> geoPrompts() async => List.of(promptList);
+  PressGeoPrompt _prompt(
+    PressGeoPrompt p, {
+    String? id,
+    String? result,
+    String? note,
+    String? via,
+    String? at,
+  }) => PressGeoPrompt(
+    id: id ?? p.id,
+    prompt: p.prompt,
+    engine: p.engine.isEmpty ? 'chatgpt' : p.engine,
+    result: result ?? (p.result.isEmpty ? 'unchecked' : p.result),
+    note: note ?? p.note,
+    noteSource: via ?? (p.noteSource.isEmpty ? 'manual' : p.noteSource),
+    checkedAt: at ?? p.checkedAt,
+    checkedVia: via ?? (p.checkedVia.isEmpty ? 'manual' : p.checkedVia),
+    pendingSync: true,
+  );
+  @override
+  Future<String> saveGeoPrompt(PressGeoPrompt p) async {
+    if (p.prompt.trim().isEmpty) throw _no('blank_prompt');
+    return _keep(promptList, p.id, (id) => _prompt(p, id: id), (x) => x.id);
+  }
+
+  @override
+  Future<void> checkGeoPrompt(String id, String result, String note) async {
+    final at = promptList.indexWhere((x) => x.id == id);
+    promptList[at] = _prompt(
+      promptList[at],
+      result: result,
+      note: note,
+      via: 'manual',
+      at: '2026-11-23T12:00:00Z',
+    );
+  }
+
+  @override
+  Future<List<PressFeed>> feeds() async => List.of(feedList);
+  @override
+  Future<String> saveFeed(PressFeed f) async {
+    final u = f.url.trim();
+    if (!u.startsWith('https://') && !u.startsWith('http://') || u.contains('localhost')) {
+      throw _no('bad_url');
+    }
+    return _keep(
+      feedList,
+      f.id,
+      (id) => PressFeed(id: id, url: u, label: f.label, pendingSync: true),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<PressBrief>> briefs() async => List.of(briefList);
+  @override
+  Future<String> saveBrief(PressBrief b) async {
+    if (b.titleEn.trim().isEmpty && b.titleFr.trim().isEmpty) throw _no('blank_title');
+    return _keep(
+      briefList,
+      b.id,
+      (id) => PressBrief(
+        id: id,
+        kind: b.kind.isEmpty ? 'interview_prep' : b.kind,
+        titleEn: b.titleEn,
+        titleFr: b.titleFr,
+        bodyEn: b.bodyEn,
+        bodyFr: b.bodyFr,
+        createdAt: b.createdAt,
+        pendingSync: true,
+      ),
+      (x) => x.id,
+    );
+  }
+
+  @override
+  Future<List<PressAsset>> assets() async => List.of(assetList);
+  PressAsset _asset(PressAsset a, {String? id, bool? visible}) => PressAsset(
+    id: id ?? a.id,
+    kind: a.kind.isEmpty ? 'boilerplate' : a.kind,
+    title: a.title,
+    bodyEn: a.bodyEn,
+    bodyFr: a.bodyFr,
+    storageKey: a.storageKey,
+    newsroomVisible: visible ?? a.newsroomVisible,
+    pendingSync: true,
+  );
+  @override
+  Future<String> saveAsset(PressAsset a) async {
+    if (assetList.any((x) => x.id == a.id && x.newsroomVisible)) throw _no('published');
+    if (a.title.trim().isEmpty) throw _no('blank_title');
+    return _keep(assetList, a.id, (id) => _asset(a, id: id, visible: false), (x) => x.id);
+  }
+
+  @override
+  Future<void> setAssetVisible(String id, bool visible) async {
+    final at = assetList.indexWhere((x) => x.id == id);
+    final a = assetList[at];
+    if (visible) {
+      final en = a.bodyEn.trim().isNotEmpty;
+      final fr = a.bodyFr.trim().isNotEmpty;
+      if (en != fr || !en && !const {'logo', 'photo'}.contains(a.kind)) {
+        throw _no('not_bilingual');
+      }
+      if (const {'logo', 'photo'}.contains(a.kind) && a.storageKey == null) throw _no('no_file');
+    }
+    assetList[at] = _asset(a, visible: visible);
+  }
+
+  @override
+  Future<void> deleteRecord(String kind, String id) async {
+    if (kind == 'release' && releaseList.any((r) => r.id == id && r.newsroomState == 'published')) {
+      throw _no('published');
+    }
+    if (kind == 'asset' && assetList.any((a) => a.id == id && a.newsroomVisible)) {
+      throw _no('published');
+    }
+    if (kind == 'pitch' && pitchList.any((p) => p.id == id && p.status != 'drafted')) {
+      throw _no('sent_kept');
+    }
+    final list = <String, List<Object>>{
+      'campaign': campaignList,
+      'content': contentList,
+      'release': releaseList,
+      'outlet': outletList,
+      'contact': contactList,
+      'pitch': pitchList,
+      'mention': mentionList,
+      'list': listList,
+      'list_member': memberList,
+      'keyword': keywordList,
+      'geo_prompt': promptList,
+      'feed': feedList,
+      'brief': briefList,
+      'asset': assetList,
+    }[kind];
+    if (list == null) throw _no('not_found');
+    list.removeWhere((x) => (x as dynamic).id == id);
+    if (kind == 'list') memberList.removeWhere((m) => m.listId == id);
+    deleted.add('$kind:$id');
+  }
+
+  @override
+  Future<List<PressSuggestion>> suggestions() async => List.of(suggestionList);
+  @override
+  Future<List<PressDeskRun>> deskRuns() async => List.of(runList);
+
+  @override
+  Future<PressReport> report(String month, String today) async {
+    final inMonth = mentionList.where((m) => (m.publishedAt ?? '').startsWith(month)).toList();
+    final byOutlet = <String, int>{};
+    for (final m in inMonth) {
+      final name = outletList.where((o) => o.id == m.outletId).firstOrNull?.name ?? m.source;
+      if (name.isNotEmpty) byOutlet[name] = (byOutlet[name] ?? 0) + 1;
+    }
+    final top = byOutlet.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    int tone(String t) => inMonth.where((m) => m.sentiment == t).length;
+    int status(String t) => campaignList.where((c) => c.status == t).length;
+    final checked = promptList.where((p) => (p.checkedAt ?? '').startsWith(month)).toList();
+    final months = {
+      today.substring(0, 7),
+      for (final m in mentionList)
+        if (m.publishedAt != null) m.publishedAt!.substring(0, 7),
+    }.toList()..sort((a, b) => b.compareTo(a));
+    return PressReport(
+      month: month,
+      months: months,
+      coverage: inMonth.length,
+      positive: tone('positive'),
+      neutral: tone('neutral'),
+      negative: tone('negative'),
+      topOutlets: [for (final e in top.take(3)) PressReportOutlet(name: e.key, count: e.value)],
+      contentPublished: contentList.where((c) => c.status == 'published').length,
+      campaignsDraft: status('draft'),
+      campaignsActive: status('active'),
+      campaignsPaused: status('paused'),
+      campaignsDone: status('done'),
+      keywordsChecked: keywordList.where((k) => (k.checkedAt ?? '').startsWith(month)).length,
+      keywordsUp: 0,
+      keywordsDown: 0,
+      keywordsFlat: 0,
+      promptsChecked: checked.length,
+      promptsCited: checked.where((p) => p.result == 'cited').length,
+      promptsMentioned: checked.where((p) => p.result == 'mentioned').length,
+      promptsAbsent: checked.where((p) => p.result == 'absent').length,
+      promptsAuto: checked.where((p) => p.checkedVia == 'auto').length,
+      promptsManual: checked.where((p) => p.checkedVia != 'auto').length,
+    );
+  }
+
+  @override
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang) async {
     bool inside(String? d) => d != null && d.compareTo(from) >= 0 && d.compareTo('${to}z') <= 0;
     return [
@@ -364,6 +652,7 @@ class FakeCore implements CorePort {
     scheduledThisWeek: contentList.where((c) => c.status == 'scheduled').length,
     coverageLast30Days: mentionList.length,
     pitchesWaiting: pitchList.where((p) => p.status == 'sent').length,
+    promptsCited: promptList.where((p) => p.result == 'cited').length,
   );
 
   @override

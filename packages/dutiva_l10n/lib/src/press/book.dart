@@ -165,7 +165,7 @@ abstract final class PressRules {
     'bad_email': Msg('Enter a valid email.', 'Entrez un courriel valide.'), // [FR self-authored]
     'bad_slug': Msg('The newsroom address needs letters or numbers.', 'L’adresse dans la salle de presse doit contenir des lettres ou des chiffres.'), // [FR self-authored]
     'slug_taken': Msg('Another release already has that newsroom address.', 'Un autre communiqué a déjà cette adresse.'), // [FR self-authored]
-    'duplicate': Msg('That coverage is already logged.', 'Cette retombée est déjà consignée.'), // [FR self-authored]
+    'duplicate': Msg('That is already on the desk.', 'C’est déjà au bureau.'), // [FR self-authored]
     'published': Msg('Take it out of the newsroom before changing it.', 'Retirez-le de la salle de presse avant de le modifier.'), // [FR self-authored]
     'not_bilingual': Msg(
       // [FR self-authored]
@@ -177,5 +177,14 @@ abstract final class PressRules {
     'already_sent': Msg('Already marked sent.', 'Déjà marquée comme envoyée.'), // [FR self-authored]
     'not_sent': Msg('Mark it sent first.', 'Marquez-la d’abord comme envoyée.'), // [FR self-authored]
     'last_owner': PressCommon.lastOwner,
+    'sent_kept': Msg('A sent pitch stays on the record.', 'Une proposition envoyée reste au dossier.'), // [FR self-authored]
+    'blank_keyword': Msg('Enter a keyword.', 'Entrez un mot-clé.'), // [FR self-authored]
+    'blank_prompt': Msg('Enter the question to track.', 'Entrez la question à suivre.'), // [FR self-authored]
+    'bad_position': Msg('A rank is from 1 to 100.', 'Un rang va de 1 à 100.'), // [FR self-authored]
+    'no_file': Msg(
+      // [FR self-authored]
+      'A logo or photo needs its file before the newsroom can show it.',
+      'Un logo ou une photo doit avoir son fichier avant que la salle de presse puisse l’afficher.',
+    ),
   };
 }

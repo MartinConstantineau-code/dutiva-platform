@@ -134,6 +134,13 @@ class _DeskScreenState extends State<DeskScreen> {
                   count('count-pitches', PressDesk.pitchesWaiting, c?.pitchesWaiting),
                 ],
               ),
+              const SizedBox(height: Space.md),
+              Row(
+                children: [
+                  count('count-cited', PressDesk.promptsCited, c?.promptsCited),
+                  const Spacer(),
+                ],
+              ),
             ],
           ),
         PressCard(

@@ -6,7 +6,7 @@ package `dutiva_press`), the native Press product of
 windows, and the same app installed from the browser
 ([ADR-0008](../adr/0008-web-apps.md)). Self-serve for any organization.
 It reads and writes the desk through the core's `press_workspace`
-feature (`press.rs`); every rule is the core's, and the app shows its
+feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
 
 Its backend (its own Supabase project) lives in the PR repo. Until that
@@ -25,8 +25,8 @@ project exists, the app is built and tested over the in-memory fake
   windows; each tab keeps its own stack. Paige joins later.
 - **Desk**: the core's counts as of today (`press_desk_counts`), what is
   coming up in the next two weeks (the calendar), the latest coverage.
-  Before the first records it says what is missing instead of a card of
-  zeros. Hide counts drops the numbers; focus mode keeps only what is
+  Its counts include AI answers citing the organization. Before the
+  first records it says what is missing instead of a card of zeros. Hide counts drops the numbers; focus mode keeps only what is
   coming up. Settings open from its corner.
 - **Plan**: campaigns (name, channel, status, objective, budget, dates)
   and the calendar a month at a time, the core's synthesis of stored
@@ -37,16 +37,31 @@ project exists, the app is built and tested over the in-memory fake
   (`not_bilingual`), and refuses edits while it is in the newsroom
   (`published`). Taking it out returns it to a draft. What is on screen
   is saved before the publish, so a refused publish keeps the same
-  release.
-- **Media**: pitches, contacts and outlets. A pitch opens in the
+  release. The **press kit** (boilerplate, fact sheets, logos, photos)
+  reaches the newsroom the same way, its own act asked for in words,
+  with its text in both languages; while shown it is neither edited nor
+  deleted. Adding a logo's or photo's file comes later, so the core
+  refuses to show one without it (`no_file`). **Briefs** (interview
+  prep, crisis language, coverage summaries) are written EN and FR.
+- **Media**: pitches, contacts, **lists** and outlets. A list is a named
+  segment; a contact is on it once, and comes off it one tap at a time. A pitch opens in the
   person's own mail (the core writes the `mailto:` link,
   `press_pitch_mailto`; Press never sends), is marked sent by the
   person, then gets its outcome and a note.
 - **Signal**: coverage the desk logs (headline, where, link, date,
-  tone). The sweep that finds coverage comes later.
+  tone); **search** keywords whose rank a person checks (the change in
+  words: up, down, no change, not in the first 100); **AI answers**,
+  prompts with a person's spot-checks marked apart from the sweep's,
+  under a standing hedge that one answer is one reading; **feeds** the
+  sweep reads (public addresses only); and **the month's report**, the
+  core's arithmetic over what the desk recorded, any month with data.
 - **Settings**: switch organization, sync now, leave (refused for the
   only owner, said why), sign out (which erases the device's copy),
   language, theme, and the shared sensory and access settings.
+
+Every record opens with a Delete action that asks first; what went out
+stays (a release or kit item in the newsroom, a sent pitch), and the
+core's reason shows in a snackbar.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD`, the form the core reads. Each record says when it waits to sync, or the server's refusal. The
@@ -66,4 +81,5 @@ Its colours are the shared base's (`tokens/dutiva.json`).
 phone and laptop sizes, in English and French, light and dark: the
 shell, signing in and the door, the desk's counts, campaigns and the
 calendar, publishing a release, a pitch from mail to outcome, logging
-coverage, and settings. The mail app is swapped out (`media.openLink`).
+coverage, lists, the press kit and briefs, keyword and AI-answer checks,
+feeds, deleting, the month's report, and settings. The mail app is swapped out (`media.openLink`).

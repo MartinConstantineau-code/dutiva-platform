@@ -10,7 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
-import 'workspace.dart' show dayOf;
+import 'workspace.dart';
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
@@ -77,14 +77,20 @@ class PressPage extends StatelessWidget {
 
 /// A pushed screen: an app bar, then a reading column.
 class PressScreen extends StatelessWidget {
-  const PressScreen({super.key, required this.title, required this.children});
+  const PressScreen({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions = const [],
+  });
 
   final String title;
   final List<Widget> children;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(title), actions: actions),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -353,3 +359,58 @@ String inLang(BuildContext context, String en, String fr) {
 
 /// An optional field's text, or null when blank.
 String? orNull(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+/// Deletes a record after asking; the screen closes once it is gone. What
+/// went out is kept, and the core's reason shows in a snackbar.
+class DeleteAction extends StatelessWidget {
+  const DeleteAction({super.key, required this.workspace, required this.kind, required this.id});
+  final Workspace workspace;
+
+  /// The core's kind code (`campaign`, `asset`, …).
+  final String kind;
+  final String id;
+
+  Future<void> _delete(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(PressDelete.ask)),
+        content: Text(c.t(PressDelete.body)),
+        actions: [
+          TextButton(
+            key: const ValueKey('delete-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(PressCommon.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('delete-confirm'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(PressDelete.action)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await workspace.core.deleteRecord(kind, id);
+      Feel.commit();
+      await workspace.changed();
+      navigator.pop();
+    } on Failure catch (f) {
+      // Said by the button that was pressed, wherever the form is scrolled.
+      messenger.showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    key: const ValueKey('delete'),
+    tooltip: context.t(PressDelete.action),
+    icon: const Icon(LucideIcons.trash2),
+    onPressed: () => _delete(context),
+  );
+}

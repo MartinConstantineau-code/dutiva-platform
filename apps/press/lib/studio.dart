@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'kit.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -74,6 +75,8 @@ class StudioScreen extends StatelessWidget {
                 ),
             ],
           ),
+          KitCard(workspace: w),
+          BriefsCard(workspace: w),
           Quiet(context.t(PressCommon.recordsNote)),
         ],
       ),
@@ -147,6 +150,9 @@ class _ContentFormState extends State<ContentForm> {
   @override
   Widget build(BuildContext context) => PressScreen(
     title: c == null ? context.t(PressStudio.newContent) : inLang(context, c!.titleEn, c!.titleFr),
+    actions: [
+      if (c case final x?) DeleteAction(workspace: widget.workspace, kind: 'content', id: x.id),
+    ],
     children: [
       Choice(
         'content-kind',
@@ -309,6 +315,9 @@ class _ReleaseFormState extends State<ReleaseForm> {
       title: r == null
           ? context.t(PressStudio.newRelease)
           : inLang(context, r!.titleEn, r!.titleFr),
+      actions: [
+        if (r case final x?) DeleteAction(workspace: widget.workspace, kind: 'release', id: x.id),
+      ],
       children: [
         CampaignChoice(
           workspace: widget.workspace,

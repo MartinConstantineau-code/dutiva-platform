@@ -23,6 +23,17 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         PressOutlet,
         PressPitch,
         PressRelease,
+        PressList,
+        PressListMember,
+        PressKeyword,
+        PressGeoPrompt,
+        PressFeed,
+        PressBrief,
+        PressAsset,
+        PressSuggestion,
+        PressDeskRun,
+        PressReport,
+        PressReportOutlet,
         SyncResult;
 
 abstract interface class CorePort {
@@ -61,6 +72,34 @@ abstract interface class CorePort {
   Future<void> pitchOutcome(String id, String outcome, String note);
   Future<List<PressMention>> mentions();
   Future<String> saveMention(PressMention m);
+
+  Future<List<PressList>> lists();
+  Future<String> saveList(PressList l);
+  Future<List<PressListMember>> listMembers(String listId);
+  Future<String> addToList(String listId, String contactId);
+  Future<List<PressKeyword>> keywords();
+  Future<String> saveKeyword(PressKeyword k);
+  Future<void> checkKeyword(String id, int? position);
+  Future<List<PressGeoPrompt>> geoPrompts();
+  Future<String> saveGeoPrompt(PressGeoPrompt p);
+  Future<void> checkGeoPrompt(String id, String result, String note);
+  Future<List<PressFeed>> feeds();
+  Future<String> saveFeed(PressFeed f);
+  Future<List<PressBrief>> briefs();
+  Future<String> saveBrief(PressBrief b);
+  Future<List<PressAsset>> assets();
+  Future<String> saveAsset(PressAsset a);
+  Future<void> setAssetVisible(String id, bool visible);
+
+  /// Deletes a record of [kind] (the core's kind codes); what went out stays.
+  Future<void> deleteRecord(String kind, String id);
+
+  /// The review queue and the sweep's runs, as last synced (offline).
+  Future<List<PressSuggestion>> suggestions();
+  Future<List<PressDeskRun>> deskRuns();
+
+  /// The month's report (`YYYY-MM`) as of the reader's [today] (offline).
+  Future<PressReport> report(String month, String today);
 
   /// The editorial calendar between two days, in [lang]'s words (offline).
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang);
@@ -140,6 +179,55 @@ class BridgeCore implements CorePort {
   Future<List<PressMention>> mentions() => _core.pressMentions();
   @override
   Future<String> saveMention(PressMention m) => _core.pressSaveMention(mention: m);
+
+  @override
+  Future<List<PressList>> lists() => _core.pressLists();
+  @override
+  Future<String> saveList(PressList l) => _core.pressSaveList(list: l);
+  @override
+  Future<List<PressListMember>> listMembers(String listId) =>
+      _core.pressListMembers(listId: listId);
+  @override
+  Future<String> addToList(String listId, String contactId) =>
+      _core.pressAddToList(listId: listId, contactId: contactId);
+  @override
+  Future<List<PressKeyword>> keywords() => _core.pressKeywords();
+  @override
+  Future<String> saveKeyword(PressKeyword k) => _core.pressSaveKeyword(keyword: k);
+  @override
+  Future<void> checkKeyword(String id, int? position) =>
+      _core.pressCheckKeyword(id: id, position: position);
+  @override
+  Future<List<PressGeoPrompt>> geoPrompts() => _core.pressGeoPrompts();
+  @override
+  Future<String> saveGeoPrompt(PressGeoPrompt p) => _core.pressSaveGeoPrompt(geoPrompt: p);
+  @override
+  Future<void> checkGeoPrompt(String id, String result, String note) =>
+      _core.pressCheckGeoPrompt(id: id, result: result, note: note);
+  @override
+  Future<List<PressFeed>> feeds() => _core.pressFeeds();
+  @override
+  Future<String> saveFeed(PressFeed f) => _core.pressSaveFeed(feed: f);
+  @override
+  Future<List<PressBrief>> briefs() => _core.pressBriefs();
+  @override
+  Future<String> saveBrief(PressBrief b) => _core.pressSaveBrief(brief: b);
+  @override
+  Future<List<PressAsset>> assets() => _core.pressAssets();
+  @override
+  Future<String> saveAsset(PressAsset a) => _core.pressSaveAsset(asset: a);
+  @override
+  Future<void> setAssetVisible(String id, bool visible) =>
+      _core.pressSetAssetVisible(id: id, visible: visible);
+  @override
+  Future<void> deleteRecord(String kind, String id) => _core.pressDeleteRecord(kind: kind, id: id);
+  @override
+  Future<List<PressSuggestion>> suggestions() => _core.pressSuggestions();
+  @override
+  Future<List<PressDeskRun>> deskRuns() => _core.pressDeskRuns();
+  @override
+  Future<PressReport> report(String month, String today) =>
+      _core.pressReport(month: month, today: today);
 
   @override
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang) =>

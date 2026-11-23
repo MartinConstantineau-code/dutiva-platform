@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
+import 'lists.dart';
 import 'studio.dart' show CampaignChoice;
 import 'ui.dart';
 import 'workspace.dart';
@@ -77,6 +78,7 @@ class MediaScreen extends StatelessWidget {
                 ),
             ],
           ),
+          ListsCard(workspace: w),
           PressCard(
             title: context.t(PressMedia.outlets),
             trailing: add('new-outlet', PressMedia.newOutlet, OutletForm(workspace: w)),
@@ -157,6 +159,9 @@ class _OutletFormState extends State<OutletForm> {
   @override
   Widget build(BuildContext context) => PressScreen(
     title: o?.name ?? context.t(PressMedia.newOutlet),
+    actions: [
+      if (o case final x?) DeleteAction(workspace: widget.workspace, kind: 'outlet', id: x.id),
+    ],
     children: [
       Field('outlet-name', PressMedia.name, _name),
       Choice(
@@ -226,6 +231,9 @@ class _ContactFormState extends State<ContactForm> {
     final outlets = {for (final o in widget.workspace.outlets) o.id: Msg(o.name, o.name)};
     return PressScreen(
       title: c?.name ?? context.t(PressMedia.newContact),
+      actions: [
+        if (c case final x?) DeleteAction(workspace: widget.workspace, kind: 'contact', id: x.id),
+      ],
       children: [
         Field('contact-name', PressMedia.name, _name),
         Choice(
@@ -376,6 +384,9 @@ class _PitchFormState extends State<PitchForm> {
       title: p == null
           ? context.t(PressMedia.newPitch)
           : inLang(context, p!.subjectEn, p!.subjectFr),
+      actions: [
+        if (p case final x?) DeleteAction(workspace: widget.workspace, kind: 'pitch', id: x.id),
+      ],
       children: [
         if (p case final p?)
           Padding(
