@@ -17,14 +17,23 @@ abstract final class PressPaige {
   static const send = Msg('Send', 'Envoyer'); // [FR self-authored]
   static const thinking = Msg('Paige is thinking…', 'Paige réfléchit…'); // [FR self-authored]
   static const conversations = Msg('Conversations', 'Conversations'); // [FR self-authored]
-  static const newConversation = Msg('New conversation', 'Nouvelle conversation'); // [FR self-authored]
+  static const newConversation = Msg(
+    'New conversation',
+    'Nouvelle conversation',
+  ); // [FR self-authored]
   static const noConversations = Msg(
     'No conversation yet.',
     'Aucune conversation pour l’instant.',
   ); // [FR self-authored]
   static const defaultThread = Msg('Your conversation', 'Votre conversation'); // [FR self-authored]
-  static const onDevice = Msg('On this device only', 'Sur cet appareil seulement'); // [FR self-authored]
-  static const forget = Msg('Forget this conversation', 'Oublier cette conversation'); // [FR self-authored]
+  static const onDevice = Msg(
+    'On this device only',
+    'Sur cet appareil seulement',
+  ); // [FR self-authored]
+  static const forget = Msg(
+    'Forget this conversation',
+    'Oublier cette conversation',
+  ); // [FR self-authored]
   static const sources = Msg('From the desk', 'Tiré du bureau'); // [FR self-authored]
   static const did = Msg('Paige did this', 'Paige a fait ceci'); // [FR self-authored]
   static const undo = Msg('Undo', 'Annuler'); // [FR self-authored]
@@ -96,13 +105,19 @@ abstract final class PressPaige {
     'On every choice, a message about a crisis goes to no model: it gets a fixed reply and 988.',
     'Quel que soit le choix, un message de crise ne va à aucun modèle : il reçoit une réponse fixe et le 988.',
   ); // [FR self-authored]
-  static const deviceReady = Msg('Ready on this device: {name}', 'Prêt sur cet appareil : {name}'); // [FR self-authored]
+  static const deviceReady = Msg(
+    'Ready on this device: {name}',
+    'Prêt sur cet appareil : {name}',
+  ); // [FR self-authored]
   static const deviceNone = Msg(
     'This device has no model of its own.',
     'Cet appareil n’a pas de modèle à lui.',
   ); // [FR self-authored]
   static const getBuiltIn = Msg('Get {name}', 'Obtenir {name}'); // [FR self-authored]
-  static const downloadGemma = Msg('Download {name} ({size})', 'Télécharger {name} ({size})'); // [FR self-authored]
+  static const downloadGemma = Msg(
+    'Download {name} ({size})',
+    'Télécharger {name} ({size})',
+  ); // [FR self-authored]
   static const removeGemma = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
   static const address = Msg('Address', 'Adresse'); // [FR self-authored]
   static const modelName = Msg('Model', 'Modèle'); // [FR self-authored]
@@ -119,7 +134,10 @@ abstract final class PressPaige {
     'Use https, or http at a private address on your network.',
     'Utilisez https, ou http à une adresse privée de votre réseau.',
   ); // [FR self-authored]
-  static const nothingFound = Msg('Nothing answered there.', 'Rien n’a répondu à cette adresse.'); // [FR self-authored]
+  static const nothingFound = Msg(
+    'Nothing answered there.',
+    'Rien n’a répondu à cette adresse.',
+  ); // [FR self-authored]
 }
 
 /// The review queue on the Desk, and the sweep.
@@ -145,7 +163,10 @@ abstract final class PressReview {
     'geo_prompt': Msg('A prompt to track', 'Une question à suivre'), // [FR self-authored]
     'memory': Msg('Something to remember', 'Quelque chose à retenir'), // [FR self-authored]
     'pitch': Msg('A pitch ready to send', 'Une proposition prête à envoyer'), // [FR self-authored]
-    'newsroom_publish': Msg('A release for the newsroom', 'Un communiqué pour la salle de presse'), // [FR self-authored]
+    'newsroom_publish': Msg(
+      'A release for the newsroom',
+      'Un communiqué pour la salle de presse',
+    ), // [FR self-authored]
   };
   static const other = Msg('A proposal', 'Une proposition'); // [FR self-authored]
 
@@ -159,7 +180,10 @@ abstract final class PressReview {
     'Dernier passage le {when} : {feeds} fils lus, {items} ajoutés, {prompts} questions vérifiées.',
   ); // [FR self-authored]
   static const readFeeds = Msg('Read feeds now', 'Lire les fils maintenant'); // [FR self-authored]
-  static const checkPrompts = Msg('Check prompts now', 'Vérifier les questions maintenant'); // [FR self-authored]
+  static const checkPrompts = Msg(
+    'Check prompts now',
+    'Vérifier les questions maintenant',
+  ); // [FR self-authored]
   static const asked = Msg(
     'Asked. What it finds arrives with the next sync.',
     'C’est demandé. Ce qu’elle trouve arrive à la prochaine synchronisation.',
@@ -186,20 +210,38 @@ abstract final class PressHelp {
     'Write the headline’s angle first; the text can hold the facts.',
     'Écrivez d’abord l’angle dans le titre; le texte peut contenir les faits.',
   ); // [FR self-authored]
-  static const fromLink = Msg('Fill from the link', 'Remplir à partir du lien'); // [FR self-authored]
+  static const fromLink = Msg(
+    'Fill from the link',
+    'Remplir à partir du lien',
+  ); // [FR self-authored]
   static const tone = Msg('Suggest a tone', 'Suggérer un ton'); // [FR self-authored]
-  static const toneSays = Msg('Paige reads it as {tone}.', 'Paige le lit comme {tone}.'); // [FR self-authored]
+  static const toneSays = Msg(
+    'Paige reads it as {tone}.',
+    'Paige le lit comme {tone}.',
+  ); // [FR self-authored]
   static const useTone = Msg('Use it', 'L’utiliser'); // [FR self-authored]
   static const proposed = Msg(
     'Asked. Paige’s proposal will wait for you on the Desk.',
     'C’est demandé. La proposition de Paige vous attendra au Bureau.',
   ); // [FR self-authored]
-  static const askPitch = Msg('Ask Paige for this pitch', 'Demander cette proposition à Paige'); // [FR self-authored]
-  static const askList = Msg('Ask Paige who fits', 'Demander à Paige qui convient'); // [FR self-authored]
+  static const askPitch = Msg(
+    'Ask Paige for this pitch',
+    'Demander cette proposition à Paige',
+  ); // [FR self-authored]
+  static const askList = Msg(
+    'Ask Paige who fits',
+    'Demander à Paige qui convient',
+  ); // [FR self-authored]
   static const story = Msg('The story', 'Le sujet'); // [FR self-authored]
-  static const askBrief = Msg('Ask Paige for a brief', 'Demander une note à Paige'); // [FR self-authored]
+  static const askBrief = Msg(
+    'Ask Paige for a brief',
+    'Demander une note à Paige',
+  ); // [FR self-authored]
   static const subject = Msg('What it is about', 'De quoi il s’agit'); // [FR self-authored]
-  static const askPrompts = Msg('Suggest prompts to track', 'Suggérer des questions à suivre'); // [FR self-authored]
+  static const askPrompts = Msg(
+    'Suggest prompts to track',
+    'Suggérer des questions à suivre',
+  ); // [FR self-authored]
   static const failed = Msg(
     'Paige could not help with that just now. Try again in a moment.',
     'Paige n’a pas pu aider pour l’instant. Réessayez dans un moment.',
@@ -211,8 +253,14 @@ abstract final class PressHelp {
     'Images and text files (.txt, .md, .csv), up to four.',
     'Images et fichiers texte (.txt, .md, .csv), jusqu’à quatre.',
   ); // [FR self-authored]
-  static const attachTooMany = Msg('Four files at most.', 'Quatre fichiers au plus.'); // [FR self-authored]
-  static const attachTooLarge = Msg('That file is too large.', 'Ce fichier est trop volumineux.'); // [FR self-authored]
+  static const attachTooMany = Msg(
+    'Four files at most.',
+    'Quatre fichiers au plus.',
+  ); // [FR self-authored]
+  static const attachTooLarge = Msg(
+    'That file is too large.',
+    'Ce fichier est trop volumineux.',
+  ); // [FR self-authored]
   static const attachUnsupported = Msg(
     'Paige reads images and text files only.',
     'Paige ne lit que les images et les fichiers texte.',
@@ -239,10 +287,16 @@ abstract final class PressHelp {
     '{n} feeds have not been read yet.',
     '{n} fils n’ont pas encore été lus.',
   ); // [FR self-authored]
-  static const monthSoFar = Msg('This month so far', 'Ce mois-ci jusqu’à maintenant'); // [FR self-authored]
+  static const monthSoFar = Msg(
+    'This month so far',
+    'Ce mois-ci jusqu’à maintenant',
+  ); // [FR self-authored]
 
   // The report.
-  static const writeIntro = Msg('Write the opening with Paige', 'Rédiger l’introduction avec Paige'); // [FR self-authored]
+  static const writeIntro = Msg(
+    'Write the opening with Paige',
+    'Rédiger l’introduction avec Paige',
+  ); // [FR self-authored]
   static const introNote = Msg(
     'Paige writes the words; the numbers are the desk’s own.',
     'Paige écrit les mots; les chiffres sont ceux du bureau.',

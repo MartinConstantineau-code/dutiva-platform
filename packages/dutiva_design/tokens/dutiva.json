@@ -93,12 +93,12 @@
   },
   "status": {
     "$comment": "Each status has one fixed colour: set once, never chosen per screen. A product may add its own words to a role; it may not move a word to another role. Unknown statuses read as text2.",
-    "pos": ["healthy", "on_track", "achieved", "accepted"],
-    "warn": ["drifting", "behind", "expired", "stale"],
-    "neg": ["broken", "missed", "failed", "rejected"],
-    "info": ["queued", "acknowledged", "monitor"],
+    "pos": ["healthy", "on_track", "achieved", "accepted", "verified", "resolved", "met", "strong"],
+    "warn": ["drifting", "behind", "expired", "stale", "medium", "exposed", "partial", "expiring", "reopened"],
+    "neg": ["broken", "missed", "failed", "rejected", "critical", "high", "gap", "refused", "lapsed"],
+    "info": ["queued", "acknowledged", "monitor", "low", "guarded"],
     "signal": ["draft", "new", "pending", "live"],
-    "text3": ["cancelled", "dismissed", "archived"],
+    "text3": ["cancelled", "dismissed", "archived", "not_applicable"],
     "text2": ["active"]
   }
 }

@@ -120,12 +120,38 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
   /// The one fixed colour for a status (a check, an order, an entry).
   /// Unknown statuses read quietly, as [text2].
   Color status(String status) => switch (status) {
-    'healthy' || 'on_track' || 'achieved' || 'accepted' || 'executed' || 'tailwind' => pos,
-    'drifting' || 'behind' || 'expired' || 'stale' => warn,
-    'broken' || 'missed' || 'failed' || 'rejected' || 'headwind' => neg,
-    'queued' || 'acknowledged' || 'monitor' => info,
+    'healthy' ||
+    'on_track' ||
+    'achieved' ||
+    'accepted' ||
+    'verified' ||
+    'resolved' ||
+    'met' ||
+    'strong' ||
+    'executed' ||
+    'tailwind' => pos,
+    'drifting' ||
+    'behind' ||
+    'expired' ||
+    'stale' ||
+    'medium' ||
+    'exposed' ||
+    'partial' ||
+    'expiring' ||
+    'reopened' => warn,
+    'broken' ||
+    'missed' ||
+    'failed' ||
+    'rejected' ||
+    'critical' ||
+    'high' ||
+    'gap' ||
+    'refused' ||
+    'lapsed' ||
+    'headwind' => neg,
+    'queued' || 'acknowledged' || 'monitor' || 'low' || 'guarded' => info,
     'draft' || 'new' || 'pending' || 'live' => signal,
-    'cancelled' || 'dismissed' || 'archived' => text3,
+    'cancelled' || 'dismissed' || 'archived' || 'not_applicable' => text3,
     'active' => text2,
     _ => text2,
   };

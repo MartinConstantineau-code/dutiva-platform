@@ -555,7 +555,8 @@ pub trait Remote: Send + Sync {
         feature = "journal",
         feature = "hr_workspace",
         feature = "press_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn call_function(
         &self,
@@ -757,7 +758,8 @@ pub trait Remote: Send + Sync {
         feature = "practice",
         feature = "hr_workspace",
         feature = "press_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn rpc(
         &self,
@@ -789,7 +791,8 @@ pub trait Remote: Send + Sync {
         feature = "community",
         feature = "mira",
         feature = "hr_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &serde_json::Value) -> Result<()> {
         let _ = (access_token, path, fields);
@@ -804,7 +807,8 @@ pub trait Remote: Send + Sync {
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         let _ = (access_token, path);
@@ -819,7 +823,8 @@ pub trait Remote: Send + Sync {
         feature = "mira",
         feature = "hr_workspace",
         feature = "press_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn upsert_member_row(
         &self,
@@ -850,7 +855,8 @@ pub trait Remote: Send + Sync {
         feature = "journal",
         feature = "hr_workspace",
         feature = "press_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);
@@ -866,7 +872,8 @@ pub trait Remote: Send + Sync {
         feature = "mira",
         feature = "guide",
         feature = "hr_workspace",
-        feature = "ops_workspace"
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
     ))]
     fn insert_member_row(
         &self,

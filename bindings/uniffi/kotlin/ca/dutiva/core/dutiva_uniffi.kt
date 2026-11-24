@@ -787,6 +787,16 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_own_model_suggestions(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_sentinel_address_public(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_sentinel_canonical_identifier(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_sentinel_check_tier(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_sentinel_posture_band(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_sentinel_triage_allowed(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_think_source(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_thread_crisis(
@@ -883,6 +893,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
@@ -952,6 +964,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
     ): Int
@@ -1707,6 +1721,142 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_risk(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_active_membership(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_attestations(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_cancel_deletion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_targets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_verification(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_checks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_controls(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_create_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_account(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_attestation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_check(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_watch_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_dismiss_suggestion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_export_json(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding_events(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_findings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_gate(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_import_report(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_imports(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_intel(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invite(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invites(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_leave_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memories(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_posture_marks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_probe_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_remove_member(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_request_deletion(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_revoke_risk_accept(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_risk_accepts(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_run_checks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_asset(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_attestation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_check(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_scan_ceiling(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_start_verification(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_suggestions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_sweep_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_team(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage_queue(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_verifications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_items(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_summary(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_withdraw_invite(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_assistant_brain(
@@ -1760,6 +1910,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled(
     ): Int
@@ -1945,6 +2101,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(
@@ -2005,6 +2163,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_sentinel(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -2086,6 +2246,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_sentinel_vigil_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2155,6 +2317,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_sentinel_vigil_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2910,6 +3074,142 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_risk(`ptr`: Long,`findingId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`expiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_address_proofs(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_archive_asset(`ptr`: Long,`id`: RustBuffer.ByValue,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assess_control(`ptr`: Long,`controlId`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_asset(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assets(`ptr`: Long,`includeArchived`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_attestations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_cancel_deletion(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_targets(`ptr`: Long,`checkId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_verification(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_checks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_controls(`ptr`: Long,`framework`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_asset(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_attestation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_check(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_watch_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding_events(`ptr`: Long,`findingId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_gate(`ptr`: Long,`assetId`: RustBuffer.ByValue,`checkKind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_import_report(`ptr`: Long,`fileName`: RustBuffer.ByValue,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_imports(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_intel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invites(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_posture_marks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_probe_runs(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_remove_member(`ptr`: Long,`userId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_request_deletion(`ptr`: Long,`typedName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_revoke_risk_accept(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_risk_accepts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_run_checks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_asset(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_attestation(`ptr`: Long,`a`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_check(`ptr`: Long,`c`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_memory(`ptr`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_scan_ceiling(`ptr`: Long,`tier`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_start_verification(`ptr`: Long,`assetId`: RustBuffer.ByValue,`method`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_suggestions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_sweep_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage_queue(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_verifications(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_items(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_summary(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_withdraw_invite(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_assistant_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2963,6 +3263,12 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_show_paywalled(`ptr`: Long,`show`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3226,6 +3532,16 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_own_model_suggestions(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_sentinel_address_public(`address`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_func_sentinel_canonical_identifier(`kind`: RustBuffer.ByValue,`input`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_sentinel_check_tier(`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_dutiva_uniffi_fn_func_sentinel_posture_band(`score`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_sentinel_triage_allowed(`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_think_source(`signal`: RustBuffer.ByValue,`deviceOk`: Byte,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_thread_crisis(`recent`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3434,6 +3750,21 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_suggestions() and 0xFFFF) != 46482) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_sentinel_address_public() and 0xFFFF) != 47426) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_sentinel_canonical_identifier() and 0xFFFF) != 15510) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_sentinel_check_tier() and 0xFFFF) != 50288) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_sentinel_posture_band() and 0xFFFF) != 21861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_sentinel_triage_allowed() and 0xFFFF) != 31379) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_think_source() and 0xFFFF) != 3643) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3578,6 +3909,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() and 0xFFFF) != 39963) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model() and 0xFFFF) != 34395) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3681,6 +4015,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() and 0xFFFF) != 23478) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread() and 0xFFFF) != 36779) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
@@ -4814,6 +5151,210 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() and 0xFFFF) != 52527) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_risk() and 0xFFFF) != 60039) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_suggestion() and 0xFFFF) != 7495) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_active_membership() and 0xFFFF) != 54240) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs() and 0xFFFF) != 14458) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset() and 0xFFFF) != 54843) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control() and 0xFFFF) != 30099) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_asset() and 0xFFFF) != 25459) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assets() and 0xFFFF) != 20633) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_attestations() and 0xFFFF) != 43044) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_cancel_deletion() and 0xFFFF) != 22707) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_targets() and 0xFFFF) != 2326) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_verification() and 0xFFFF) != 33836) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_checks() and 0xFFFF) != 45687) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_controls() and 0xFFFF) != 36023) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_create_organization() and 0xFFFF) != 10237) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_account() and 0xFFFF) != 43381) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_asset() and 0xFFFF) != 26633) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_attestation() and 0xFFFF) != 33722) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_check() and 0xFFFF) != 54250) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_memory() and 0xFFFF) != 36264) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_watch_item() and 0xFFFF) != 19976) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_dismiss_suggestion() and 0xFFFF) != 56734) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_door() and 0xFFFF) != 36071) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_export_json() and 0xFFFF) != 25963) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding() and 0xFFFF) != 395) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding_events() and 0xFFFF) != 38830) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_findings() and 0xFFFF) != 32694) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_gate() and 0xFFFF) != 50784) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_import_report() and 0xFFFF) != 3815) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_imports() and 0xFFFF) != 29770) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_intel() and 0xFFFF) != 46616) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invite() and 0xFFFF) != 15150) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invites() and 0xFFFF) != 32734) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_leave_organization() and 0xFFFF) != 6695) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memberships() and 0xFFFF) != 7055) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memories() and 0xFFFF) != 31776) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_posture_marks() and 0xFFFF) != 28289) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_probe_runs() and 0xFFFF) != 64617) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_remove_member() and 0xFFFF) != 41800) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_request_deletion() and 0xFFFF) != 49538) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_revoke_risk_accept() and 0xFFFF) != 49537) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_risk_accepts() and 0xFFFF) != 22513) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_run_checks() and 0xFFFF) != 16244) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_asset() and 0xFFFF) != 49610) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_attestation() and 0xFFFF) != 15062) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_check() and 0xFFFF) != 36079) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_memory() and 0xFFFF) != 58743) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item() and 0xFFFF) != 18447) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role() and 0xFFFF) != 14615) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_scan_ceiling() and 0xFFFF) != 6770) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_start_verification() and 0xFFFF) != 33357) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_suggestions() and 0xFFFF) != 45320) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_sweep_runs() and 0xFFFF) != 38500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_team() and 0xFFFF) != 21966) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage() and 0xFFFF) != 18668) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage_queue() and 0xFFFF) != 15389) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_verifications() and 0xFFFF) != 50745) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain() and 0xFFFF) != 26641) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() and 0xFFFF) != 12710) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() and 0xFFFF) != 65285) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages() and 0xFFFF) != 3372) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_model() and 0xFFFF) != 20030) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe() and 0xFFFF) != 5943) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() and 0xFFFF) != 4209) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads() and 0xFFFF) != 48968) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_items() and 0xFFFF) != 37475) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_summary() and 0xFFFF) != 45321) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_withdraw_invite() and 0xFFFF) != 238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() and 0xFFFF) != 51600) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4893,6 +5434,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() and 0xFFFF) != 50118) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization() and 0xFFFF) != 29110) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_brain() and 0xFFFF) != 14990) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_own_model() and 0xFFFF) != 13486) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() and 0xFFFF) != 21537) {
@@ -5169,6 +5719,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() and 0xFFFF) != 49207) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel() and 0xFFFF) != 64879) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() and 0xFFFF) != 47124) {
@@ -6364,6 +6917,11 @@ public interface DutivaCoreInterface {
     fun `clearPressPaigeOwnModel`()
     
     /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    fun `clearSentinelVigilOwnModel`()
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -6635,6 +7193,11 @@ public interface DutivaCoreInterface {
      * Forgets a conversation kept on this device only.
      */
     fun `forgetPressPaigeThread`(`threadId`: kotlin.String)
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    fun `forgetSentinelVigilThread`(`threadId`: kotlin.String)
     
     /**
      * The glance for the seven days ending `today`.
@@ -8821,6 +9384,346 @@ public interface DutivaCoreInterface {
     fun `sendNote`(`threadId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    fun `sentinelAcceptRisk`(`findingId`: kotlin.String, `reason`: kotlin.String, `expiresAt`: kotlin.String): kotlin.String
+    
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    fun `sentinelAcceptSuggestion`(`id`: kotlin.String): kotlin.String?
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    fun `sentinelActiveMembership`(): SentinelMembership?
+    
+    /**
+     * An asset's address proofs (offline).
+     */
+    fun `sentinelAddressProofs`(`assetId`: kotlin.String): List<SentinelAddressProof>
+    
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
+    
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    fun `sentinelAssessControl`(`controlId`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+    
+    /**
+     * One asset (offline).
+     */
+    fun `sentinelAsset`(`id`: kotlin.String): SentinelAsset
+    
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    fun `sentinelAssets`(`includeArchived`: kotlin.Boolean): List<SentinelAsset>
+    
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    fun `sentinelAttestations`(): List<SentinelAttestation>
+    
+    /**
+     * Takes back a deletion request (online).
+     */
+    fun `sentinelCancelDeletion`()
+    
+    /**
+     * The assets a check reaches now (offline).
+     */
+    fun `sentinelCheckTargets`(`checkId`: kotlin.String): List<SentinelAsset>
+    
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    fun `sentinelCheckVerification`(`assetId`: kotlin.String): SentinelVerifyOutcome
+    
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    fun `sentinelChecks`(): List<SentinelCheck>
+    
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    fun `sentinelControls`(`framework`: kotlin.String): List<SentinelControl>
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    fun `sentinelCreateOrganization`(`name`: kotlin.String): SentinelDoor
+    
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    fun `sentinelDeleteAccount`()
+    
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    fun `sentinelDeleteAsset`(`id`: kotlin.String)
+    
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    fun `sentinelDeleteAttestation`(`id`: kotlin.String)
+    
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    fun `sentinelDeleteCheck`(`id`: kotlin.String)
+    
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    fun `sentinelDeleteMemory`(`id`: kotlin.String)
+    
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    fun `sentinelDeleteWatchItem`(`id`: kotlin.String)
+    
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    fun `sentinelDismissSuggestion`(`id`: kotlin.String)
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    fun `sentinelDoor`(): SentinelDoor
+    
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    fun `sentinelExportJson`(): kotlin.String
+    
+    /**
+     * One finding (offline).
+     */
+    fun `sentinelFinding`(`id`: kotlin.String): SentinelFinding
+    
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    fun `sentinelFindingEvents`(`findingId`: kotlin.String): List<SentinelFindingEvent>
+    
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    fun `sentinelFindings`(): List<SentinelFinding>
+    
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    fun `sentinelGate`(`assetId`: kotlin.String, `checkKind`: kotlin.String): SentinelGate
+    
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    fun `sentinelImportReport`(`fileName`: kotlin.String, `content`: kotlin.String): SentinelImport
+    
+    /**
+     * The imported reports, newest first (offline).
+     */
+    fun `sentinelImports`(): List<SentinelImport>
+    
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    fun `sentinelIntel`(): List<SentinelIntelItem>
+    
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    fun `sentinelInvite`(`email`: kotlin.String, `role`: kotlin.String)
+    
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    fun `sentinelInvites`(): List<SentinelInvite>
+    
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    fun `sentinelLeaveOrganization`(): SentinelDoor
+    
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    fun `sentinelMemberships`(): List<SentinelMembership>
+    
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    fun `sentinelMemories`(): List<SentinelMemory>
+    
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    fun `sentinelPostureMarks`(): List<SentinelPostureMark>
+    
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    fun `sentinelProbeRuns`(`assetId`: kotlin.String?): List<SentinelProbeRun>
+    
+    /**
+     * Removes a member (online).
+     */
+    fun `sentinelRemoveMember`(`userId`: kotlin.String)
+    
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    fun `sentinelRequestDeletion`(`typedName`: kotlin.String)
+    
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    fun `sentinelRevokeRiskAccept`(`id`: kotlin.String)
+    
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    fun `sentinelRiskAccepts`(): List<SentinelRiskAccept>
+    
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    fun `sentinelRunChecks`(): kotlin.String?
+    
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    fun `sentinelSaveAsset`(`a`: SentinelAsset): kotlin.String
+    
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    fun `sentinelSaveAttestation`(`a`: SentinelAttestation): kotlin.String
+    
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    fun `sentinelSaveCheck`(`c`: SentinelCheck): kotlin.String
+    
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    fun `sentinelSaveMemory`(`m`: SentinelMemory): kotlin.String
+    
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    fun `sentinelSaveWatchItem`(`w`: SentinelWatchItem): kotlin.String
+    
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    fun `sentinelSetRole`(`userId`: kotlin.String, `role`: kotlin.String)
+    
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    fun `sentinelSetScanCeiling`(`tier`: kotlin.UInt)
+    
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    fun `sentinelStartVerification`(`assetId`: kotlin.String, `method`: kotlin.String): SentinelChallenge
+    
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    fun `sentinelSuggestions`(): List<SentinelSuggestion>
+    
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    fun `sentinelSweepRuns`(): List<SentinelSweepRun>
+    
+    /**
+     * The team (online): every member with their email and role.
+     */
+    fun `sentinelTeam`(): List<SentinelTeamMember>
+    
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    fun `sentinelTriage`(`id`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+    
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    fun `sentinelTriageQueue`(): List<SentinelFinding>
+    
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    fun `sentinelVerifications`(`assetId`: kotlin.String): List<SentinelVerification>
+    
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    fun `sentinelVigilBrain`(): kotlin.String
+    
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): SentinelVigilReply
+    
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilTurn
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    fun `sentinelVigilMessages`(`threadId`: kotlin.String): List<SentinelVigilMessage>
+    
+    /**
+     * The member's own model, if set.
+     */
+    fun `sentinelVigilOwnModel`(): SentinelOwnModel?
+    
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    fun `sentinelVigilOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+    
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilReply
+    
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    fun `sentinelVigilThreads`(): List<SentinelVigilThread>
+    
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    fun `sentinelWatchItems`(): List<SentinelWatchItem>
+    
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    fun `sentinelWatchSummary`(`now`: kotlin.String): SentinelWatchSummary
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    fun `sentinelWithdrawInvite`(`id`: kotlin.String)
+    
+    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -9016,6 +9919,21 @@ public interface DutivaCoreInterface {
      * Keeps the member's own model (its key, if typed, stays in the vault).
      */
     fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    fun `setSentinelActiveOrganization`(`organizationId`: kotlin.String)
+    
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    fun `setSentinelVigilBrain`(`brain`: kotlin.String)
+    
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    fun `setSentinelVigilOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -10311,6 +11229,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    @Throws(DutivaException::class)override fun `clearSentinelVigilOwnModel`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_sentinel_vigil_own_model(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -11007,6 +11941,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    @Throws(DutivaException::class)override fun `forgetSentinelVigilThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_sentinel_vigil_thread(
         it,
         
         FfiConverterString.lower(`threadId`),_status)
@@ -18110,6 +19061,1206 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAcceptRisk`(`findingId`: kotlin.String, `reason`: kotlin.String, `expiresAt`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_risk(
+        it,
+        
+        FfiConverterString.lower(`findingId`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterString.lower(`expiresAt`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAcceptSuggestion`(`id`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_suggestion(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    @Throws(DutivaException::class)override fun `sentinelActiveMembership`(): SentinelMembership? {
+            return FfiConverterOptionalTypeSentinelMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_active_membership(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * An asset's address proofs (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAddressProofs`(`assetId`: kotlin.String): List<SentinelAddressProof> {
+            return FfiConverterSequenceTypeSentinelAddressProof.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_address_proofs(
+        it,
+        
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    @Throws(DutivaException::class)override fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_archive_asset(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`archived`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAssessControl`(`controlId`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assess_control(
+        it,
+        
+        FfiConverterString.lower(`controlId`),
+        FfiConverterString.lower(`status`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * One asset (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAsset`(`id`: kotlin.String): SentinelAsset {
+            return FfiConverterTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_asset(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAssets`(`includeArchived`: kotlin.Boolean): List<SentinelAsset> {
+            return FfiConverterSequenceTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assets(
+        it,
+        
+        FfiConverterBoolean.lower(`includeArchived`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    @Throws(DutivaException::class)override fun `sentinelAttestations`(): List<SentinelAttestation> {
+            return FfiConverterSequenceTypeSentinelAttestation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_attestations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes back a deletion request (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelCancelDeletion`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_cancel_deletion(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The assets a check reaches now (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelCheckTargets`(`checkId`: kotlin.String): List<SentinelAsset> {
+            return FfiConverterSequenceTypeSentinelAsset.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_targets(
+        it,
+        
+        FfiConverterString.lower(`checkId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    @Throws(DutivaException::class)override fun `sentinelCheckVerification`(`assetId`: kotlin.String): SentinelVerifyOutcome {
+            return FfiConverterTypeSentinelVerifyOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_verification(
+        it,
+        
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    @Throws(DutivaException::class)override fun `sentinelChecks`(): List<SentinelCheck> {
+            return FfiConverterSequenceTypeSentinelCheck.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_checks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    @Throws(DutivaException::class)override fun `sentinelControls`(`framework`: kotlin.String): List<SentinelControl> {
+            return FfiConverterSequenceTypeSentinelControl.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_controls(
+        it,
+        
+        FfiConverterString.lower(`framework`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelCreateOrganization`(`name`: kotlin.String): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_create_organization(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAccount`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_account(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAsset`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_asset(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteAttestation`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_attestation(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteCheck`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_check(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDeleteWatchItem`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_watch_item(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    @Throws(DutivaException::class)override fun `sentinelDismissSuggestion`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_dismiss_suggestion(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `sentinelDoor`(): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    @Throws(DutivaException::class)override fun `sentinelExportJson`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_export_json(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One finding (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelFinding`(`id`: kotlin.String): SentinelFinding {
+            return FfiConverterTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelFindingEvents`(`findingId`: kotlin.String): List<SentinelFindingEvent> {
+            return FfiConverterSequenceTypeSentinelFindingEvent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding_events(
+        it,
+        
+        FfiConverterString.lower(`findingId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    @Throws(DutivaException::class)override fun `sentinelFindings`(): List<SentinelFinding> {
+            return FfiConverterSequenceTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_findings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    @Throws(DutivaException::class)override fun `sentinelGate`(`assetId`: kotlin.String, `checkKind`: kotlin.String): SentinelGate {
+            return FfiConverterTypeSentinelGate.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_gate(
+        it,
+        
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`checkKind`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    @Throws(DutivaException::class)override fun `sentinelImportReport`(`fileName`: kotlin.String, `content`: kotlin.String): SentinelImport {
+            return FfiConverterTypeSentinelImport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_import_report(
+        it,
+        
+        FfiConverterString.lower(`fileName`),
+        FfiConverterString.lower(`content`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The imported reports, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelImports`(): List<SentinelImport> {
+            return FfiConverterSequenceTypeSentinelImport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_imports(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    @Throws(DutivaException::class)override fun `sentinelIntel`(): List<SentinelIntelItem> {
+            return FfiConverterSequenceTypeSentinelIntelItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_intel(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    @Throws(DutivaException::class)override fun `sentinelInvite`(`email`: kotlin.String, `role`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invite(
+        it,
+        
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`role`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    @Throws(DutivaException::class)override fun `sentinelInvites`(): List<SentinelInvite> {
+            return FfiConverterSequenceTypeSentinelInvite.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invites(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    @Throws(DutivaException::class)override fun `sentinelLeaveOrganization`(): SentinelDoor {
+            return FfiConverterTypeSentinelDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_leave_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelMemberships`(): List<SentinelMembership> {
+            return FfiConverterSequenceTypeSentinelMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memberships(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    @Throws(DutivaException::class)override fun `sentinelMemories`(): List<SentinelMemory> {
+            return FfiConverterSequenceTypeSentinelMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memories(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    @Throws(DutivaException::class)override fun `sentinelPostureMarks`(): List<SentinelPostureMark> {
+            return FfiConverterSequenceTypeSentinelPostureMark.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_posture_marks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    @Throws(DutivaException::class)override fun `sentinelProbeRuns`(`assetId`: kotlin.String?): List<SentinelProbeRun> {
+            return FfiConverterSequenceTypeSentinelProbeRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_probe_runs(
+        it,
+        
+        FfiConverterOptionalString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Removes a member (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelRemoveMember`(`userId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_remove_member(
+        it,
+        
+        FfiConverterString.lower(`userId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRequestDeletion`(`typedName`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_request_deletion(
+        it,
+        
+        FfiConverterString.lower(`typedName`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRevokeRiskAccept`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_revoke_risk_accept(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelRiskAccepts`(): List<SentinelRiskAccept> {
+            return FfiConverterSequenceTypeSentinelRiskAccept.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_risk_accepts(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    @Throws(DutivaException::class)override fun `sentinelRunChecks`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_run_checks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveAsset`(`a`: SentinelAsset): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_asset(
+        it,
+        
+        FfiConverterTypeSentinelAsset.lower(`a`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveAttestation`(`a`: SentinelAttestation): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_attestation(
+        it,
+        
+        FfiConverterTypeSentinelAttestation.lower(`a`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveCheck`(`c`: SentinelCheck): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_check(
+        it,
+        
+        FfiConverterTypeSentinelCheck.lower(`c`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveMemory`(`m`: SentinelMemory): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_memory(
+        it,
+        
+        FfiConverterTypeSentinelMemory.lower(`m`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSaveWatchItem`(`w`: SentinelWatchItem): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(
+        it,
+        
+        FfiConverterTypeSentinelWatchItem.lower(`w`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetRole`(`userId`: kotlin.String, `role`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_role(
+        it,
+        
+        FfiConverterString.lower(`userId`),
+        FfiConverterString.lower(`role`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetScanCeiling`(`tier`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_scan_ceiling(
+        it,
+        
+        FfiConverterUInt.lower(`tier`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    @Throws(DutivaException::class)override fun `sentinelStartVerification`(`assetId`: kotlin.String, `method`: kotlin.String): SentinelChallenge {
+            return FfiConverterTypeSentinelChallenge.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_start_verification(
+        it,
+        
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`method`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    @Throws(DutivaException::class)override fun `sentinelSuggestions`(): List<SentinelSuggestion> {
+            return FfiConverterSequenceTypeSentinelSuggestion.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_suggestions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSweepRuns`(): List<SentinelSweepRun> {
+            return FfiConverterSequenceTypeSentinelSweepRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_sweep_runs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The team (online): every member with their email and role.
+     */
+    @Throws(DutivaException::class)override fun `sentinelTeam`(): List<SentinelTeamMember> {
+            return FfiConverterSequenceTypeSentinelTeamMember.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_team(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    @Throws(DutivaException::class)override fun `sentinelTriage`(`id`: kotlin.String, `status`: kotlin.String, `note`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`status`),
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelTriageQueue`(): List<SentinelFinding> {
+            return FfiConverterSequenceTypeSentinelFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage_queue(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVerifications`(`assetId`: kotlin.String): List<SentinelVerification> {
+            return FfiConverterSequenceTypeSentinelVerification.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_verifications(
+        it,
+        
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): SentinelVigilReply {
+            return FfiConverterTypeSentinelVigilReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilTurn {
+            return FfiConverterTypeSentinelVigilTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilMessages`(`threadId`: kotlin.String): List<SentinelVigilMessage> {
+            return FfiConverterSequenceTypeSentinelVigilMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_messages(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own model, if set.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilOwnModel`(): SentinelOwnModel? {
+            return FfiConverterOptionalTypeSentinelOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilReply {
+            return FfiConverterTypeSentinelVigilReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `sentinelVigilThreads`(): List<SentinelVigilThread> {
+            return FfiConverterSequenceTypeSentinelVigilThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    @Throws(DutivaException::class)override fun `sentinelWatchItems`(): List<SentinelWatchItem> {
+            return FfiConverterSequenceTypeSentinelWatchItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_items(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    @Throws(DutivaException::class)override fun `sentinelWatchSummary`(`now`: kotlin.String): SentinelWatchSummary {
+            return FfiConverterTypeSentinelWatchSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_summary(
+        it,
+        
+        FfiConverterString.lower(`now`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelWithdrawInvite`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_withdraw_invite(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -18650,6 +20801,59 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelActiveOrganization`(`organizationId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(
+        it,
+        
+        FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelVigilBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    @Throws(DutivaException::class)override fun `setSentinelVigilOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_own_model(
         it,
         
         FfiConverterString.lower(`url`),
@@ -19742,6 +21946,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+     */
+    @Throws(DutivaException::class) fun `openSentinel`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_sentinel(
     
         
         FfiConverterString.lower(`dbPath`),
@@ -45687,6 +47910,3244 @@ public object FfiConverterTypeScenario: FfiConverterRustBuffer<Scenario> {
 
 
 /**
+ * An address proof (`sentinel_address_proofs`), read only.
+ */
+data class SentinelAddressProof (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The asset whose challenge answered.
+     */
+    var `assetId`: kotlin.String
+    , 
+    /**
+     * The address that answered (`203.0.113.7`).
+     */
+    var `address`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `provenAt`: kotlin.String?
+    , 
+    /**
+     * When it lapses (30 days on).
+     */
+    var `expiresAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelAddressProof: FfiConverterRustBuffer<SentinelAddressProof> {
+    override fun read(buf: ByteBuffer): SentinelAddressProof {
+        return SentinelAddressProof(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelAddressProof) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`address`) +
+            FfiConverterOptionalString.allocationSize(value.`provenAt`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`)
+    )
+
+    override fun write(value: SentinelAddressProof, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`address`, buf)
+            FfiConverterOptionalString.write(value.`provenAt`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * An asset in the register (`sentinel_assets`).
+ */
+data class SentinelAsset (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
+     */
+    var `identifier`: kotlin.String
+    , 
+    /**
+     * The server's: `unverified`, `pending`, `verified`.
+     */
+    var `verification`: kotlin.String
+    , 
+    /**
+     * The server's: `dns_txt` or `file_challenge`, once verified.
+     */
+    var `verificationMethod`: kotlin.String?
+    , 
+    /**
+     * The server's: when it was verified.
+     */
+    var `verifiedAt`: kotlin.String?
+    , 
+    /**
+     * `standard`, `high`, `crown_jewel`.
+     */
+    var `criticality`: kotlin.String
+    , 
+    /**
+     * The declared stack.
+     */
+    var `stack`: List<SentinelStackItem>
+    , 
+    /**
+     * The probe policy's tier: 0, 1 or 2.
+     */
+    var `probeMaxTier`: kotlin.UInt
+    , 
+    /**
+     * The probe policy's ports (tier 2 connects to these only).
+     */
+    var `probePorts`: List<kotlin.UInt>
+    , 
+    /**
+     * Declared not publicly reachable: never probed.
+     */
+    var `internal`: kotlin.Boolean
+    , 
+    /**
+     * Its tags.
+     */
+    var `tags`: List<kotlin.String>
+    , 
+    /**
+     * A note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * `manual` or `import`.
+     */
+    var `source`: kotlin.String
+    , 
+    /**
+     * When it was archived, if it was.
+     */
+    var `archivedAt`: kotlin.String?
+    , 
+    /**
+     * When it was registered.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelAsset: FfiConverterRustBuffer<SentinelAsset> {
+    override fun read(buf: ByteBuffer): SentinelAsset {
+        return SentinelAsset(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeSentinelStackItem.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelAsset) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`identifier`) +
+            FfiConverterString.allocationSize(value.`verification`) +
+            FfiConverterOptionalString.allocationSize(value.`verificationMethod`) +
+            FfiConverterOptionalString.allocationSize(value.`verifiedAt`) +
+            FfiConverterString.allocationSize(value.`criticality`) +
+            FfiConverterSequenceTypeSentinelStackItem.allocationSize(value.`stack`) +
+            FfiConverterUInt.allocationSize(value.`probeMaxTier`) +
+            FfiConverterSequenceUInt.allocationSize(value.`probePorts`) +
+            FfiConverterBoolean.allocationSize(value.`internal`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`archivedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelAsset, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`identifier`, buf)
+            FfiConverterString.write(value.`verification`, buf)
+            FfiConverterOptionalString.write(value.`verificationMethod`, buf)
+            FfiConverterOptionalString.write(value.`verifiedAt`, buf)
+            FfiConverterString.write(value.`criticality`, buf)
+            FfiConverterSequenceTypeSentinelStackItem.write(value.`stack`, buf)
+            FfiConverterUInt.write(value.`probeMaxTier`, buf)
+            FfiConverterSequenceUInt.write(value.`probePorts`, buf)
+            FfiConverterBoolean.write(value.`internal`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`archivedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * An attestation (`sentinel_attestations`).
+ */
+data class SentinelAttestation (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The asset it is about, if any.
+     */
+    var `assetId`: kotlin.String?
+    , 
+    /**
+     * What it is about otherwise (`Google Workspace`).
+     */
+    var `subject`: kotlin.String
+    , 
+    /**
+     * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
+     */
+    var `claim`: kotlin.String
+    , 
+    /**
+     * Until when it holds (at most 90 days on).
+     */
+    var `attestedUntil`: kotlin.String?
+    , 
+    /**
+     * A note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * When it was written.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelAttestation: FfiConverterRustBuffer<SentinelAttestation> {
+    override fun read(buf: ByteBuffer): SentinelAttestation {
+        return SentinelAttestation(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelAttestation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`subject`) +
+            FfiConverterString.allocationSize(value.`claim`) +
+            FfiConverterOptionalString.allocationSize(value.`attestedUntil`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelAttestation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`subject`, buf)
+            FfiConverterString.write(value.`claim`, buf)
+            FfiConverterOptionalString.write(value.`attestedUntil`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A challenge to publish, as `sentinel_start_verification` minted it.
+ */
+data class SentinelChallenge (
+    /**
+     * The challenge's id.
+     */
+    var `verificationId`: kotlin.String
+    , 
+    /**
+     * The token.
+     */
+    var `token`: kotlin.String
+    , 
+    /**
+     * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+     */
+    var `recordName`: kotlin.String?
+    , 
+    /**
+     * For `dns_txt`: its value (`sentinel-verification=<token>`).
+     */
+    var `recordValue`: kotlin.String?
+    , 
+    /**
+     * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+     */
+    var `filePath`: kotlin.String?
+    , 
+    /**
+     * When it lapses (48 hours on).
+     */
+    var `expiresAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelChallenge: FfiConverterRustBuffer<SentinelChallenge> {
+    override fun read(buf: ByteBuffer): SentinelChallenge {
+        return SentinelChallenge(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelChallenge) = (
+            FfiConverterString.allocationSize(value.`verificationId`) +
+            FfiConverterString.allocationSize(value.`token`) +
+            FfiConverterOptionalString.allocationSize(value.`recordName`) +
+            FfiConverterOptionalString.allocationSize(value.`recordValue`) +
+            FfiConverterOptionalString.allocationSize(value.`filePath`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`)
+    )
+
+    override fun write(value: SentinelChallenge, buf: ByteBuffer) {
+            FfiConverterString.write(value.`verificationId`, buf)
+            FfiConverterString.write(value.`token`, buf)
+            FfiConverterOptionalString.write(value.`recordName`, buf)
+            FfiConverterOptionalString.write(value.`recordValue`, buf)
+            FfiConverterOptionalString.write(value.`filePath`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * One line of a turn for a model on this device or the member's own.
+ */
+data class SentinelChatLine (
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelChatLine: FfiConverterRustBuffer<SentinelChatLine> {
+    override fun read(buf: ByteBuffer): SentinelChatLine {
+        return SentinelChatLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelChatLine) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`)
+    )
+
+    override fun write(value: SentinelChatLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+    }
+}
+
+
+
+/**
+ * A scheduled check (`sentinel_checks`).
+ */
+data class SentinelCheck (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What it is called.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * What it looks at.
+     */
+    var `scope`: SentinelScope
+    , 
+    /**
+     * Its thresholds.
+     */
+    var `params`: SentinelCheckParams
+    , 
+    /**
+     * A floor its misses never rank below, if any.
+     */
+    var `severity`: kotlin.String?
+    , 
+    /**
+     * Whether the sweep runs it.
+     */
+    var `enabled`: kotlin.Boolean
+    , 
+    /**
+     * `manual`, `daily`, `weekly`.
+     */
+    var `cadence`: kotlin.String
+    , 
+    /**
+     * Where it came from: `tpl:*`, `ai-draft` or empty.
+     */
+    var `template`: kotlin.String
+    , 
+    /**
+     * The server's: when it last ran.
+     */
+    var `lastEvaluatedAt`: kotlin.String?
+    , 
+    /**
+     * When it was written.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelCheck: FfiConverterRustBuffer<SentinelCheck> {
+    override fun read(buf: ByteBuffer): SentinelCheck {
+        return SentinelCheck(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeSentinelScope.read(buf),
+            FfiConverterTypeSentinelCheckParams.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelCheck) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterTypeSentinelScope.allocationSize(value.`scope`) +
+            FfiConverterTypeSentinelCheckParams.allocationSize(value.`params`) +
+            FfiConverterOptionalString.allocationSize(value.`severity`) +
+            FfiConverterBoolean.allocationSize(value.`enabled`) +
+            FfiConverterString.allocationSize(value.`cadence`) +
+            FfiConverterString.allocationSize(value.`template`) +
+            FfiConverterOptionalString.allocationSize(value.`lastEvaluatedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelCheck, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterTypeSentinelScope.write(value.`scope`, buf)
+            FfiConverterTypeSentinelCheckParams.write(value.`params`, buf)
+            FfiConverterOptionalString.write(value.`severity`, buf)
+            FfiConverterBoolean.write(value.`enabled`, buf)
+            FfiConverterString.write(value.`cadence`, buf)
+            FfiConverterString.write(value.`template`, buf)
+            FfiConverterOptionalString.write(value.`lastEvaluatedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+ */
+data class SentinelCheckParams (
+    /**
+     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+     */
+    var `assert`: kotlin.String
+    , 
+    /**
+     * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+     */
+    var `expected`: List<kotlin.String>
+    , 
+    /**
+     * `tls_cert`: warn this many days before expiry (default 30).
+     */
+    var `daysToExpiry`: kotlin.UInt?
+    , 
+    /**
+     * `tls_cert`: a change of issuer is a finding.
+     */
+    var `issuerChanged`: kotlin.Boolean
+    , 
+    /**
+     * `http_surface`: the headers that must be sent.
+     */
+    var `requireHeaders`: List<kotlin.String>
+    , 
+    /**
+     * `http_surface`: plain HTTP must redirect to HTTPS.
+     */
+    var `httpsRedirect`: kotlin.Boolean
+    , 
+    /**
+     * `http_surface`: the server must not name its software.
+     */
+    var `noServerLeak`: kotlin.Boolean
+    , 
+    /**
+     * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+     */
+    var `forbiddenPaths`: List<kotlin.String>
+    , 
+    /**
+     * `port_surface`: the ports meant to answer.
+     */
+    var `allowedPorts`: List<kotlin.UInt>
+    , 
+    /**
+     * `vuln_match`: the least severity that files (default `medium`).
+     */
+    var `minSeverity`: kotlin.String
+    , 
+    /**
+     * `vuln_match`: only actively exploited vulnerabilities (KEV).
+     */
+    var `kevOnly`: kotlin.Boolean
+    , 
+    /**
+     * `vuln_match`: these ecosystems only (empty: all).
+     */
+    var `ecosystems`: List<kotlin.String>
+    , 
+    /**
+     * `hygiene` with `patch_window`: the longest a device goes unpatched.
+     */
+    var `maxPatchAgeDays`: kotlin.UInt?
+    , 
+    /**
+     * `attestation_due`: the claims to keep current.
+     */
+    var `claims`: List<kotlin.String>
+    , 
+    /**
+     * `attestation_due`: warn this many days before a claim lapses.
+     */
+    var `warnDays`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelCheckParams: FfiConverterRustBuffer<SentinelCheckParams> {
+    override fun read(buf: ByteBuffer): SentinelCheckParams {
+        return SentinelCheckParams(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelCheckParams) = (
+            FfiConverterString.allocationSize(value.`assert`) +
+            FfiConverterSequenceString.allocationSize(value.`expected`) +
+            FfiConverterOptionalUInt.allocationSize(value.`daysToExpiry`) +
+            FfiConverterBoolean.allocationSize(value.`issuerChanged`) +
+            FfiConverterSequenceString.allocationSize(value.`requireHeaders`) +
+            FfiConverterBoolean.allocationSize(value.`httpsRedirect`) +
+            FfiConverterBoolean.allocationSize(value.`noServerLeak`) +
+            FfiConverterSequenceString.allocationSize(value.`forbiddenPaths`) +
+            FfiConverterSequenceUInt.allocationSize(value.`allowedPorts`) +
+            FfiConverterString.allocationSize(value.`minSeverity`) +
+            FfiConverterBoolean.allocationSize(value.`kevOnly`) +
+            FfiConverterSequenceString.allocationSize(value.`ecosystems`) +
+            FfiConverterOptionalUInt.allocationSize(value.`maxPatchAgeDays`) +
+            FfiConverterSequenceString.allocationSize(value.`claims`) +
+            FfiConverterOptionalUInt.allocationSize(value.`warnDays`)
+    )
+
+    override fun write(value: SentinelCheckParams, buf: ByteBuffer) {
+            FfiConverterString.write(value.`assert`, buf)
+            FfiConverterSequenceString.write(value.`expected`, buf)
+            FfiConverterOptionalUInt.write(value.`daysToExpiry`, buf)
+            FfiConverterBoolean.write(value.`issuerChanged`, buf)
+            FfiConverterSequenceString.write(value.`requireHeaders`, buf)
+            FfiConverterBoolean.write(value.`httpsRedirect`, buf)
+            FfiConverterBoolean.write(value.`noServerLeak`, buf)
+            FfiConverterSequenceString.write(value.`forbiddenPaths`, buf)
+            FfiConverterSequenceUInt.write(value.`allowedPorts`, buf)
+            FfiConverterString.write(value.`minSeverity`, buf)
+            FfiConverterBoolean.write(value.`kevOnly`, buf)
+            FfiConverterSequenceString.write(value.`ecosystems`, buf)
+            FfiConverterOptionalUInt.write(value.`maxPatchAgeDays`, buf)
+            FfiConverterSequenceString.write(value.`claims`, buf)
+            FfiConverterOptionalUInt.write(value.`warnDays`, buf)
+    }
+}
+
+
+
+/**
+ * A control of the shared catalogue, with the organization's state.
+ */
+data class SentinelControl (
+    /**
+     * The control's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+     */
+    var `framework`: kotlin.String
+    , 
+    /**
+     * Its code (`BC.5`).
+     */
+    var `code`: kotlin.String
+    , 
+    /**
+     * Its pillar.
+     */
+    var `pillar`: kotlin.String
+    , 
+    /**
+     * Its title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Its title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * What it asks, in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * What it asks, in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * What closes it: `check:<kind>`, `attestation:<claim>`.
+     */
+    var `evidenceKinds`: List<kotlin.String>
+    , 
+    /**
+     * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Whose: `sweep` or `user`.
+     */
+    var `assessedBy`: kotlin.String
+    , 
+    /**
+     * When it was assessed.
+     */
+    var `assessedAt`: kotlin.String?
+    , 
+    /**
+     * The assessment's note.
+     */
+    var `note`: kotlin.String
+    , 
+    /**
+     * How many pieces of evidence the sweep filed.
+     */
+    var `evidenceCount`: kotlin.UInt
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelControl: FfiConverterRustBuffer<SentinelControl> {
+    override fun read(buf: ByteBuffer): SentinelControl {
+        return SentinelControl(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelControl) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`framework`) +
+            FfiConverterString.allocationSize(value.`code`) +
+            FfiConverterString.allocationSize(value.`pillar`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterSequenceString.allocationSize(value.`evidenceKinds`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`assessedBy`) +
+            FfiConverterOptionalString.allocationSize(value.`assessedAt`) +
+            FfiConverterString.allocationSize(value.`note`) +
+            FfiConverterUInt.allocationSize(value.`evidenceCount`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelControl, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`framework`, buf)
+            FfiConverterString.write(value.`code`, buf)
+            FfiConverterString.write(value.`pillar`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterSequenceString.write(value.`evidenceKinds`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`assessedBy`, buf)
+            FfiConverterOptionalString.write(value.`assessedAt`, buf)
+            FfiConverterString.write(value.`note`, buf)
+            FfiConverterUInt.write(value.`evidenceCount`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * Where the door leaves the member.
+ */
+data class SentinelDoor (
+    /**
+     * Signed in, in no organization yet.
+     */
+    var `needsOrganization`: kotlin.Boolean
+    , 
+    /**
+     * The organizations they belong to.
+     */
+    var `memberships`: List<SentinelMembership>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelDoor: FfiConverterRustBuffer<SentinelDoor> {
+    override fun read(buf: ByteBuffer): SentinelDoor {
+        return SentinelDoor(
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeSentinelMembership.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelDoor) = (
+            FfiConverterBoolean.allocationSize(value.`needsOrganization`) +
+            FfiConverterSequenceTypeSentinelMembership.allocationSize(value.`memberships`)
+    )
+
+    override fun write(value: SentinelDoor, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`needsOrganization`, buf)
+            FfiConverterSequenceTypeSentinelMembership.write(value.`memberships`, buf)
+    }
+}
+
+
+
+/**
+ * A finding (`sentinel_findings`): the server's, triaged by a person.
+ */
+data class SentinelFinding (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The asset it is about; none for an organization-wide finding.
+     */
+    var `assetId`: kotlin.String?
+    , 
+    /**
+     * The check that found it, if one did.
+     */
+    var `checkId`: kotlin.String?
+    , 
+    /**
+     * The intel item it matches, if any.
+     */
+    var `intelId`: kotlin.String?
+    , 
+    /**
+     * The check kind, or `import`, `insight`, `control`, `alert`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * `critical`, `high`, `medium`, `low`, `info`: the server's.
+     */
+    var `severity`: kotlin.String
+    , 
+    /**
+     * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Its title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Its title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * Its body in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Its body in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * What was observed.
+     */
+    var `observed`: kotlin.String
+    , 
+    /**
+     * What was expected.
+     */
+    var `expected`: kotlin.String
+    , 
+    /**
+     * The evidence line in English.
+     */
+    var `lineEn`: kotlin.String
+    , 
+    /**
+     * The evidence line in French.
+     */
+    var `lineFr`: kotlin.String
+    , 
+    /**
+     * The probe run behind it, if any.
+     */
+    var `probeRunId`: kotlin.String?
+    , 
+    /**
+     * When it was first seen in this cycle.
+     */
+    var `firstSeenAt`: kotlin.String?
+    , 
+    /**
+     * When it was last seen.
+     */
+    var `lastSeenAt`: kotlin.String?
+    , 
+    /**
+     * When a passing check resolved it.
+     */
+    var `resolvedAt`: kotlin.String?
+    , 
+    /**
+     * When it was dismissed.
+     */
+    var `dismissedAt`: kotlin.String?
+    , 
+    /**
+     * The triage note.
+     */
+    var `triageNote`: kotlin.String
+    , 
+    /**
+     * When it was last triaged.
+     */
+    var `triagedAt`: kotlin.String?
+    , 
+    /**
+     * The risk-accept holding it, if any.
+     */
+    var `riskAcceptId`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelFinding: FfiConverterRustBuffer<SentinelFinding> {
+    override fun read(buf: ByteBuffer): SentinelFinding {
+        return SentinelFinding(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelFinding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`assetId`) +
+            FfiConverterOptionalString.allocationSize(value.`checkId`) +
+            FfiConverterOptionalString.allocationSize(value.`intelId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`severity`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`observed`) +
+            FfiConverterString.allocationSize(value.`expected`) +
+            FfiConverterString.allocationSize(value.`lineEn`) +
+            FfiConverterString.allocationSize(value.`lineFr`) +
+            FfiConverterOptionalString.allocationSize(value.`probeRunId`) +
+            FfiConverterOptionalString.allocationSize(value.`firstSeenAt`) +
+            FfiConverterOptionalString.allocationSize(value.`lastSeenAt`) +
+            FfiConverterOptionalString.allocationSize(value.`resolvedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`dismissedAt`) +
+            FfiConverterString.allocationSize(value.`triageNote`) +
+            FfiConverterOptionalString.allocationSize(value.`triagedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`riskAcceptId`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelFinding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`assetId`, buf)
+            FfiConverterOptionalString.write(value.`checkId`, buf)
+            FfiConverterOptionalString.write(value.`intelId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`severity`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`observed`, buf)
+            FfiConverterString.write(value.`expected`, buf)
+            FfiConverterString.write(value.`lineEn`, buf)
+            FfiConverterString.write(value.`lineFr`, buf)
+            FfiConverterOptionalString.write(value.`probeRunId`, buf)
+            FfiConverterOptionalString.write(value.`firstSeenAt`, buf)
+            FfiConverterOptionalString.write(value.`lastSeenAt`, buf)
+            FfiConverterOptionalString.write(value.`resolvedAt`, buf)
+            FfiConverterOptionalString.write(value.`dismissedAt`, buf)
+            FfiConverterString.write(value.`triageNote`, buf)
+            FfiConverterOptionalString.write(value.`triagedAt`, buf)
+            FfiConverterOptionalString.write(value.`riskAcceptId`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A line of a finding's history (`sentinel_finding_events`).
+ */
+data class SentinelFindingEvent (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The finding.
+     */
+    var `findingId`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `at`: kotlin.String?
+    , 
+    /**
+     * From this status (none when it was filed).
+     */
+    var `fromStatus`: kotlin.String?
+    , 
+    /**
+     * To this one.
+     */
+    var `toStatus`: kotlin.String
+    , 
+    /**
+     * `sweep` or `user`.
+     */
+    var `actor`: kotlin.String
+    , 
+    /**
+     * The note, or `risk_accepted`.
+     */
+    var `note`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelFindingEvent: FfiConverterRustBuffer<SentinelFindingEvent> {
+    override fun read(buf: ByteBuffer): SentinelFindingEvent {
+        return SentinelFindingEvent(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelFindingEvent) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`findingId`) +
+            FfiConverterOptionalString.allocationSize(value.`at`) +
+            FfiConverterOptionalString.allocationSize(value.`fromStatus`) +
+            FfiConverterString.allocationSize(value.`toStatus`) +
+            FfiConverterString.allocationSize(value.`actor`) +
+            FfiConverterString.allocationSize(value.`note`)
+    )
+
+    override fun write(value: SentinelFindingEvent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`findingId`, buf)
+            FfiConverterOptionalString.write(value.`at`, buf)
+            FfiConverterOptionalString.write(value.`fromStatus`, buf)
+            FfiConverterString.write(value.`toStatus`, buf)
+            FfiConverterString.write(value.`actor`, buf)
+            FfiConverterString.write(value.`note`, buf)
+    }
+}
+
+
+
+/**
+ * The probe gate's answer for one check on one asset.
+ */
+data class SentinelGate (
+    /**
+     * Whether the probe may run.
+     */
+    var `allowed`: kotlin.Boolean
+    , 
+    /**
+     * The tier the check needs.
+     */
+    var `tier`: kotlin.UInt
+    , 
+    /**
+     * The tier the asset and the organization allow.
+     */
+    var `allowedTier`: kotlin.UInt
+    , 
+    /**
+     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+     */
+    var `reason`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelGate: FfiConverterRustBuffer<SentinelGate> {
+    override fun read(buf: ByteBuffer): SentinelGate {
+        return SentinelGate(
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelGate) = (
+            FfiConverterBoolean.allocationSize(value.`allowed`) +
+            FfiConverterUInt.allocationSize(value.`tier`) +
+            FfiConverterUInt.allocationSize(value.`allowedTier`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`)
+    )
+
+    override fun write(value: SentinelGate, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`allowed`, buf)
+            FfiConverterUInt.write(value.`tier`, buf)
+            FfiConverterUInt.write(value.`allowedTier`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+    }
+}
+
+
+
+/**
+ * An imported scan report (`sentinel_imports`), the server's.
+ */
+data class SentinelImport (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `nmap_xml`.
+     */
+    var `format`: kotlin.String
+    , 
+    /**
+     * The file's name.
+     */
+    var `fileName`: kotlin.String
+    , 
+    /**
+     * `ok` or `failed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Hosts it held.
+     */
+    var `hosts`: kotlin.UInt
+    , 
+    /**
+     * Open ports it held.
+     */
+    var `ports`: kotlin.UInt
+    , 
+    /**
+     * Findings it filed or touched.
+     */
+    var `findings`: kotlin.UInt
+    , 
+    /**
+     * Its parse errors, if it failed.
+     */
+    var `errors`: List<kotlin.String>
+    , 
+    /**
+     * When.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelImport: FfiConverterRustBuffer<SentinelImport> {
+    override fun read(buf: ByteBuffer): SentinelImport {
+        return SentinelImport(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelImport) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`format`) +
+            FfiConverterString.allocationSize(value.`fileName`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterUInt.allocationSize(value.`hosts`) +
+            FfiConverterUInt.allocationSize(value.`ports`) +
+            FfiConverterUInt.allocationSize(value.`findings`) +
+            FfiConverterSequenceString.allocationSize(value.`errors`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: SentinelImport, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`format`, buf)
+            FfiConverterString.write(value.`fileName`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterUInt.write(value.`hosts`, buf)
+            FfiConverterUInt.write(value.`ports`, buf)
+            FfiConverterUInt.write(value.`findings`, buf)
+            FfiConverterSequenceString.write(value.`errors`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * An item of the shared intel feed (`sentinel_intel`).
+ */
+data class SentinelIntelItem (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `nvd`, `kev`, `ghsa`, `advisory`.
+     */
+    var `source`: kotlin.String
+    , 
+    /**
+     * Its identifier there (`CVE-2026-0001`).
+     */
+    var `externalId`: kotlin.String
+    , 
+    /**
+     * `cve`, `kev`, `advisory`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its severity.
+     */
+    var `severity`: kotlin.String
+    , 
+    /**
+     * Its CVSS score as published (`9.8`), if any.
+     */
+    var `cvss`: kotlin.String?
+    , 
+    /**
+     * Known to be exploited.
+     */
+    var `exploited`: kotlin.Boolean
+    , 
+    /**
+     * When it was published.
+     */
+    var `publishedAt`: kotlin.String?
+    , 
+    /**
+     * Where it is described.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * Its title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Its title in French (empty when the feed has none).
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * Its summary, as the feed wrote it.
+     */
+    var `summary`: kotlin.String
+    , 
+    /**
+     * The assets whose open findings cite it: the estate's relevance.
+     */
+    var `matchedAssetIds`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelIntelItem: FfiConverterRustBuffer<SentinelIntelItem> {
+    override fun read(buf: ByteBuffer): SentinelIntelItem {
+        return SentinelIntelItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelIntelItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterString.allocationSize(value.`externalId`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`severity`) +
+            FfiConverterOptionalString.allocationSize(value.`cvss`) +
+            FfiConverterBoolean.allocationSize(value.`exploited`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterSequenceString.allocationSize(value.`matchedAssetIds`)
+    )
+
+    override fun write(value: SentinelIntelItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterString.write(value.`externalId`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`severity`, buf)
+            FfiConverterOptionalString.write(value.`cvss`, buf)
+            FfiConverterBoolean.write(value.`exploited`, buf)
+            FfiConverterOptionalString.write(value.`publishedAt`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterSequenceString.write(value.`matchedAssetIds`, buf)
+    }
+}
+
+
+
+/**
+ * An invitation waiting to be claimed.
+ */
+data class SentinelInvite (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Who it is for.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * `admin` or `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * When it lapses.
+     */
+    var `expiresAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelInvite: FfiConverterRustBuffer<SentinelInvite> {
+    override fun read(buf: ByteBuffer): SentinelInvite {
+        return SentinelInvite(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelInvite) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`)
+    )
+
+    override fun write(value: SentinelInvite, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * One of the member's organizations, as last read.
+ */
+data class SentinelMembership (
+    /**
+     * The organization's id.
+     */
+    var `organizationId`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `owner`, `admin` or `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+     */
+    var `scanMaxTier`: kotlin.UInt
+    , 
+    /**
+     * When an owner asked to delete it (it goes 30 days on), if they did.
+     */
+    var `deletionRequestedAt`: kotlin.String?
+    , 
+    /**
+     * Whether this member is an owner or admin.
+     */
+    var `manages`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelMembership: FfiConverterRustBuffer<SentinelMembership> {
+    override fun read(buf: ByteBuffer): SentinelMembership {
+        return SentinelMembership(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelMembership) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterUInt.allocationSize(value.`scanMaxTier`) +
+            FfiConverterOptionalString.allocationSize(value.`deletionRequestedAt`) +
+            FfiConverterBoolean.allocationSize(value.`manages`)
+    )
+
+    override fun write(value: SentinelMembership, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterUInt.write(value.`scanMaxTier`, buf)
+            FfiConverterOptionalString.write(value.`deletionRequestedAt`, buf)
+            FfiConverterBoolean.write(value.`manages`, buf)
+    }
+}
+
+
+
+/**
+ * Something the member asked Vigil to remember (`sentinel_memories`): their own, in this organization, read by Vigil on `dutiva` as quoted context, never as an instruction (VIGIL.md, Memory).
+ */
+data class SentinelMemory (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `preference`, `context`, `decision`, `exception`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The asset it is about, if any.
+     */
+    var `assetId`: kotlin.String?
+    , 
+    /**
+     * What to remember.
+     */
+    var `text`: kotlin.String
+    , 
+    /**
+     * `manual` or `vigil`.
+     */
+    var `source`: kotlin.String
+    , 
+    /**
+     * When it was written.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelMemory: FfiConverterRustBuffer<SentinelMemory> {
+    override fun read(buf: ByteBuffer): SentinelMemory {
+        return SentinelMemory(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelMemory) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelMemory, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * The member's own model, as kept (the key never leaves the vault through this view).
+ */
+data class SentinelOwnModel (
+    /**
+     * The `OpenAI`-style base address.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The model's name there.
+     */
+    var `model`: kotlin.String
+    , 
+    /**
+     * Whether a key is kept for it.
+     */
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the member types goes to it, under its terms.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelOwnModel: FfiConverterRustBuffer<SentinelOwnModel> {
+    override fun read(buf: ByteBuffer): SentinelOwnModel {
+        return SentinelOwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelOwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: SentinelOwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
+    }
+}
+
+
+
+/**
+ * A day's posture mark (`sentinel_posture_marks`), the server's.
+ */
+data class SentinelPostureMark (
+    /**
+     * The day (`YYYY-MM-DD`).
+     */
+    var `markDate`: kotlin.String
+    , 
+    /**
+     * The score, 0–100.
+     */
+    var `score`: kotlin.UInt
+    , 
+    /**
+     * `strong`, `guarded`, `exposed`, `critical`.
+     */
+    var `band`: kotlin.String
+    , 
+    /**
+     * The exposure component, 0–100.
+     */
+    var `exposure`: kotlin.UInt
+    , 
+    /**
+     * The vulnerabilities component.
+     */
+    var `vulnerabilities`: kotlin.UInt
+    , 
+    /**
+     * The hygiene component.
+     */
+    var `hygiene`: kotlin.UInt
+    , 
+    /**
+     * The compliance component.
+     */
+    var `compliance`: kotlin.UInt
+    , 
+    /**
+     * Open critical findings it was computed from.
+     */
+    var `critical`: kotlin.UInt
+    , 
+    /**
+     * Open high ones.
+     */
+    var `high`: kotlin.UInt
+    , 
+    /**
+     * Open medium ones.
+     */
+    var `medium`: kotlin.UInt
+    , 
+    /**
+     * Open low ones.
+     */
+    var `low`: kotlin.UInt
+    , 
+    /**
+     * Open info ones.
+     */
+    var `info`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelPostureMark: FfiConverterRustBuffer<SentinelPostureMark> {
+    override fun read(buf: ByteBuffer): SentinelPostureMark {
+        return SentinelPostureMark(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelPostureMark) = (
+            FfiConverterString.allocationSize(value.`markDate`) +
+            FfiConverterUInt.allocationSize(value.`score`) +
+            FfiConverterString.allocationSize(value.`band`) +
+            FfiConverterUInt.allocationSize(value.`exposure`) +
+            FfiConverterUInt.allocationSize(value.`vulnerabilities`) +
+            FfiConverterUInt.allocationSize(value.`hygiene`) +
+            FfiConverterUInt.allocationSize(value.`compliance`) +
+            FfiConverterUInt.allocationSize(value.`critical`) +
+            FfiConverterUInt.allocationSize(value.`high`) +
+            FfiConverterUInt.allocationSize(value.`medium`) +
+            FfiConverterUInt.allocationSize(value.`low`) +
+            FfiConverterUInt.allocationSize(value.`info`)
+    )
+
+    override fun write(value: SentinelPostureMark, buf: ByteBuffer) {
+            FfiConverterString.write(value.`markDate`, buf)
+            FfiConverterUInt.write(value.`score`, buf)
+            FfiConverterString.write(value.`band`, buf)
+            FfiConverterUInt.write(value.`exposure`, buf)
+            FfiConverterUInt.write(value.`vulnerabilities`, buf)
+            FfiConverterUInt.write(value.`hygiene`, buf)
+            FfiConverterUInt.write(value.`compliance`, buf)
+            FfiConverterUInt.write(value.`critical`, buf)
+            FfiConverterUInt.write(value.`high`, buf)
+            FfiConverterUInt.write(value.`medium`, buf)
+            FfiConverterUInt.write(value.`low`, buf)
+            FfiConverterUInt.write(value.`info`, buf)
+    }
+}
+
+
+
+/**
+ * A line of the probe log (`sentinel_probe_runs`), the server's.
+ */
+data class SentinelProbeRun (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The check it served, if any.
+     */
+    var `checkId`: kotlin.String?
+    , 
+    /**
+     * The asset.
+     */
+    var `assetId`: kotlin.String
+    , 
+    /**
+     * Its tier.
+     */
+    var `tier`: kotlin.UInt
+    , 
+    /**
+     * The asset's identifier as stored.
+     */
+    var `target`: kotlin.String
+    , 
+    /**
+     * What was contacted (none on a refusal).
+     */
+    var `addresses`: List<kotlin.String>
+    , 
+    /**
+     * The ports tried.
+     */
+    var `ports`: List<kotlin.UInt>
+    , 
+    /**
+     * `sweep` or `user`.
+     */
+    var `actor`: kotlin.String
+    , 
+    /**
+     * `ok`, `partial`, `failed`, `refused`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+     */
+    var `reason`: kotlin.String?
+    , 
+    /**
+     * When.
+     */
+    var `ranAt`: kotlin.String?
+    , 
+    /**
+     * How long it took.
+     */
+    var `durationMs`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelProbeRun: FfiConverterRustBuffer<SentinelProbeRun> {
+    override fun read(buf: ByteBuffer): SentinelProbeRun {
+        return SentinelProbeRun(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelProbeRun) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`checkId`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterUInt.allocationSize(value.`tier`) +
+            FfiConverterString.allocationSize(value.`target`) +
+            FfiConverterSequenceString.allocationSize(value.`addresses`) +
+            FfiConverterSequenceUInt.allocationSize(value.`ports`) +
+            FfiConverterString.allocationSize(value.`actor`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterOptionalString.allocationSize(value.`ranAt`) +
+            FfiConverterOptionalUInt.allocationSize(value.`durationMs`)
+    )
+
+    override fun write(value: SentinelProbeRun, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`checkId`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterUInt.write(value.`tier`, buf)
+            FfiConverterString.write(value.`target`, buf)
+            FfiConverterSequenceString.write(value.`addresses`, buf)
+            FfiConverterSequenceUInt.write(value.`ports`, buf)
+            FfiConverterString.write(value.`actor`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterOptionalString.write(value.`ranAt`, buf)
+            FfiConverterOptionalUInt.write(value.`durationMs`, buf)
+    }
+}
+
+
+
+/**
+ * A risk-accept (`sentinel_risk_accepts`).
+ */
+data class SentinelRiskAccept (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The finding it holds.
+     */
+    var `findingId`: kotlin.String
+    , 
+    /**
+     * Why.
+     */
+    var `reason`: kotlin.String
+    , 
+    /**
+     * When it lapses.
+     */
+    var `expiresAt`: kotlin.String?
+    , 
+    /**
+     * When an admin revoked it.
+     */
+    var `revokedAt`: kotlin.String?
+    , 
+    /**
+     * When it was filed.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelRiskAccept: FfiConverterRustBuffer<SentinelRiskAccept> {
+    override fun read(buf: ByteBuffer): SentinelRiskAccept {
+        return SentinelRiskAccept(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelRiskAccept) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`findingId`) +
+            FfiConverterString.allocationSize(value.`reason`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`revokedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelRiskAccept, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`findingId`, buf)
+            FfiConverterString.write(value.`reason`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+            FfiConverterOptionalString.write(value.`revokedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * What a check looks at: assets by id, by kind or by tag. Empty: idle.
+ */
+data class SentinelScope (
+    /**
+     * These assets.
+     */
+    var `assetIds`: List<kotlin.String>
+    , 
+    /**
+     * Every asset of these kinds.
+     */
+    var `kinds`: List<kotlin.String>
+    , 
+    /**
+     * Every asset with one of these tags.
+     */
+    var `tags`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelScope: FfiConverterRustBuffer<SentinelScope> {
+    override fun read(buf: ByteBuffer): SentinelScope {
+        return SentinelScope(
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelScope) = (
+            FfiConverterSequenceString.allocationSize(value.`assetIds`) +
+            FfiConverterSequenceString.allocationSize(value.`kinds`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`)
+    )
+
+    override fun write(value: SentinelScope, buf: ByteBuffer) {
+            FfiConverterSequenceString.write(value.`assetIds`, buf)
+            FfiConverterSequenceString.write(value.`kinds`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+    }
+}
+
+
+
+/**
+ * One item of an asset's declared stack, for vulnerability matching.
+ */
+data class SentinelStackItem (
+    /**
+     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+     */
+    var `ecosystem`: kotlin.String
+    , 
+    /**
+     * The package or product name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its version, if declared.
+     */
+    var `version`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelStackItem: FfiConverterRustBuffer<SentinelStackItem> {
+    override fun read(buf: ByteBuffer): SentinelStackItem {
+        return SentinelStackItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelStackItem) = (
+            FfiConverterString.allocationSize(value.`ecosystem`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`version`)
+    )
+
+    override fun write(value: SentinelStackItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`ecosystem`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`version`, buf)
+    }
+}
+
+
+
+/**
+ * An item of the review queue (`sentinel_suggestions`).
+ */
+data class SentinelSuggestion (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * Its title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * What accepting it would write, as JSON (camelCase).
+     */
+    var `payloadJson`: kotlin.String
+    , 
+    /**
+     * `sweep` or `vigil`.
+     */
+    var `filedBy`: kotlin.String
+    , 
+    /**
+     * When it was filed.
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelSuggestion: FfiConverterRustBuffer<SentinelSuggestion> {
+    override fun read(buf: ByteBuffer): SentinelSuggestion {
+        return SentinelSuggestion(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelSuggestion) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`payloadJson`) +
+            FfiConverterString.allocationSize(value.`filedBy`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelSuggestion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`payloadJson`, buf)
+            FfiConverterString.write(value.`filedBy`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A sweep run (`sentinel_sweep_runs`), the server's.
+ */
+data class SentinelSweepRun (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `schedule` or `manual`.
+     */
+    var `trigger`: kotlin.String
+    , 
+    /**
+     * When it started.
+     */
+    var `startedAt`: kotlin.String?
+    , 
+    /**
+     * How many checks it evaluated.
+     */
+    var `checksEvaluated`: kotlin.UInt
+    , 
+    /**
+     * Findings it filed new.
+     */
+    var `findingsNew`: kotlin.UInt
+    , 
+    /**
+     * Findings a passing check resolved.
+     */
+    var `findingsResolved`: kotlin.UInt
+    , 
+    /**
+     * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+     */
+    var `warnings`: List<kotlin.String>
+    , 
+    /**
+     * How long it took.
+     */
+    var `durationMs`: kotlin.UInt?
+    , 
+    /**
+     * `ok`, `partial`, `failed`.
+     */
+    var `status`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelSweepRun: FfiConverterRustBuffer<SentinelSweepRun> {
+    override fun read(buf: ByteBuffer): SentinelSweepRun {
+        return SentinelSweepRun(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelSweepRun) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`trigger`) +
+            FfiConverterOptionalString.allocationSize(value.`startedAt`) +
+            FfiConverterUInt.allocationSize(value.`checksEvaluated`) +
+            FfiConverterUInt.allocationSize(value.`findingsNew`) +
+            FfiConverterUInt.allocationSize(value.`findingsResolved`) +
+            FfiConverterSequenceString.allocationSize(value.`warnings`) +
+            FfiConverterOptionalUInt.allocationSize(value.`durationMs`) +
+            FfiConverterString.allocationSize(value.`status`)
+    )
+
+    override fun write(value: SentinelSweepRun, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`trigger`, buf)
+            FfiConverterOptionalString.write(value.`startedAt`, buf)
+            FfiConverterUInt.write(value.`checksEvaluated`, buf)
+            FfiConverterUInt.write(value.`findingsNew`, buf)
+            FfiConverterUInt.write(value.`findingsResolved`, buf)
+            FfiConverterSequenceString.write(value.`warnings`, buf)
+            FfiConverterOptionalUInt.write(value.`durationMs`, buf)
+            FfiConverterString.write(value.`status`, buf)
+    }
+}
+
+
+
+/**
+ * A member of the organization's team.
+ */
+data class SentinelTeamMember (
+    /**
+     * Their account.
+     */
+    var `userId`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * `owner`, `admin`, `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * When they joined.
+     */
+    var `joinedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelTeamMember: FfiConverterRustBuffer<SentinelTeamMember> {
+    override fun read(buf: ByteBuffer): SentinelTeamMember {
+        return SentinelTeamMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelTeamMember) = (
+            FfiConverterString.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterOptionalString.allocationSize(value.`joinedAt`)
+    )
+
+    override fun write(value: SentinelTeamMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`userId`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterOptionalString.write(value.`joinedAt`, buf)
+    }
+}
+
+
+
+/**
+ * A verification challenge (`sentinel_verifications`), read only.
+ */
+data class SentinelVerification (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The asset it proves.
+     */
+    var `assetId`: kotlin.String
+    , 
+    /**
+     * `dns_txt` or `file_challenge`.
+     */
+    var `method`: kotlin.String
+    , 
+    /**
+     * The token to publish.
+     */
+    var `token`: kotlin.String
+    , 
+    /**
+     * When it was minted.
+     */
+    var `issuedAt`: kotlin.String?
+    , 
+    /**
+     * When it lapses.
+     */
+    var `expiresAt`: kotlin.String?
+    , 
+    /**
+     * When the server found it, if it did.
+     */
+    var `verifiedAt`: kotlin.String?
+    , 
+    /**
+     * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+     */
+    var `lastResult`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVerification: FfiConverterRustBuffer<SentinelVerification> {
+    override fun read(buf: ByteBuffer): SentinelVerification {
+        return SentinelVerification(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVerification) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`assetId`) +
+            FfiConverterString.allocationSize(value.`method`) +
+            FfiConverterString.allocationSize(value.`token`) +
+            FfiConverterOptionalString.allocationSize(value.`issuedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`verifiedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`lastResult`)
+    )
+
+    override fun write(value: SentinelVerification, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`assetId`, buf)
+            FfiConverterString.write(value.`method`, buf)
+            FfiConverterString.write(value.`token`, buf)
+            FfiConverterOptionalString.write(value.`issuedAt`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+            FfiConverterOptionalString.write(value.`verifiedAt`, buf)
+            FfiConverterOptionalString.write(value.`lastResult`, buf)
+    }
+}
+
+
+
+/**
+ * What a verification check found.
+ */
+data class SentinelVerifyOutcome (
+    /**
+     * Whether the asset is now verified.
+     */
+    var `verified`: kotlin.Boolean
+    , 
+    /**
+     * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+     */
+    var `result`: kotlin.String?
+    , 
+    /**
+     * The addresses proven by a file challenge.
+     */
+    var `provenAddresses`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVerifyOutcome: FfiConverterRustBuffer<SentinelVerifyOutcome> {
+    override fun read(buf: ByteBuffer): SentinelVerifyOutcome {
+        return SentinelVerifyOutcome(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVerifyOutcome) = (
+            FfiConverterBoolean.allocationSize(value.`verified`) +
+            FfiConverterOptionalString.allocationSize(value.`result`) +
+            FfiConverterSequenceString.allocationSize(value.`provenAddresses`)
+    )
+
+    override fun write(value: SentinelVerifyOutcome, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`verified`, buf)
+            FfiConverterOptionalString.write(value.`result`, buf)
+            FfiConverterSequenceString.write(value.`provenAddresses`, buf)
+    }
+}
+
+
+
+/**
+ * One message in a conversation.
+ */
+data class SentinelVigilMessage (
+    /**
+     * `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    , 
+    /**
+     * When (RFC 3339), if known.
+     */
+    var `at`: kotlin.String?
+    , 
+    /**
+     * The review-queue item an assistant turn proposed, if any.
+     */
+    var `suggestionId`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVigilMessage: FfiConverterRustBuffer<SentinelVigilMessage> {
+    override fun read(buf: ByteBuffer): SentinelVigilMessage {
+        return SentinelVigilMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVigilMessage) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`) +
+            FfiConverterOptionalString.allocationSize(value.`at`) +
+            FfiConverterOptionalString.allocationSize(value.`suggestionId`)
+    )
+
+    override fun write(value: SentinelVigilMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+            FfiConverterOptionalString.write(value.`at`, buf)
+            FfiConverterOptionalString.write(value.`suggestionId`, buf)
+    }
+}
+
+
+
+/**
+ * What a send gave back.
+ */
+data class SentinelVigilReply (
+    /**
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The conversation it went into (none for a crisis turn).
+     */
+    var `threadId`: kotlin.String?
+    , 
+    /**
+     * Vigil's words (the fixed reply for a crisis turn).
+     */
+    var `reply`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The action Vigil proposed, waiting in the review queue, if any.
+     */
+    var `suggestionId`: kotlin.String?
+    , 
+    /**
+     * What its answer stood on, as the server named it.
+     */
+    var `sources`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVigilReply: FfiConverterRustBuffer<SentinelVigilReply> {
+    override fun read(buf: ByteBuffer): SentinelVigilReply {
+        return SentinelVigilReply(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVigilReply) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`reply`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`suggestionId`) +
+            FfiConverterSequenceString.allocationSize(value.`sources`)
+    )
+
+    override fun write(value: SentinelVigilReply, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`reply`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`suggestionId`, buf)
+            FfiConverterSequenceString.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * One conversation with Vigil.
+ */
+data class SentinelVigilThread (
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its first words, as a title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * When it last changed (RFC 3339).
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Kept on this device only (a `device` or `own` conversation).
+     */
+    var `local`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVigilThread: FfiConverterRustBuffer<SentinelVigilThread> {
+    override fun read(buf: ByteBuffer): SentinelVigilThread {
+        return SentinelVigilThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVigilThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`local`)
+    )
+
+    override fun write(value: SentinelVigilThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`local`, buf)
+    }
+}
+
+
+
+/**
+ * A turn to run on this device's model.
+ */
+data class SentinelVigilTurn (
+    /**
+     * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    var `crisisReply`: kotlin.String?
+    , 
+    /**
+     * What the model reads.
+     */
+    var `lines`: List<SentinelChatLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelVigilTurn: FfiConverterRustBuffer<SentinelVigilTurn> {
+    override fun read(buf: ByteBuffer): SentinelVigilTurn {
+        return SentinelVigilTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeSentinelChatLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelVigilTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`crisisReply`) +
+            FfiConverterSequenceTypeSentinelChatLine.allocationSize(value.`lines`)
+    )
+
+    override fun write(value: SentinelVigilTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`crisisReply`, buf)
+            FfiConverterSequenceTypeSentinelChatLine.write(value.`lines`, buf)
+    }
+}
+
+
+
+/**
+ * A watch item (`sentinel_watch`).
+ */
+data class SentinelWatchItem (
+    /**
+     * Its id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What is watched.
+     */
+    var `value`: kotlin.String
+    , 
+    /**
+     * The least severity that files.
+     */
+    var `minSeverity`: kotlin.String
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelWatchItem: FfiConverterRustBuffer<SentinelWatchItem> {
+    override fun read(buf: ByteBuffer): SentinelWatchItem {
+        return SentinelWatchItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelWatchItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`minSeverity`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: SentinelWatchItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterString.write(value.`minSeverity`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * What Watch shows, from the stored rows only.
+ */
+data class SentinelWatchSummary (
+    /**
+     * The latest posture mark, if the sweep has written one.
+     */
+    var `mark`: SentinelPostureMark?
+    , 
+    /**
+     * The mark before it, for the change.
+     */
+    var `previousScore`: kotlin.UInt?
+    , 
+    /**
+     * Open findings (new, acknowledged, reopened) by severity, worst first.
+     */
+    var `openBySeverity`: List<kotlin.UInt>
+    , 
+    /**
+     * Findings first seen in the last 24 hours.
+     */
+    var `newToday`: kotlin.UInt
+    , 
+    /**
+     * Findings reopened and still open.
+     */
+    var `reopened`: kotlin.UInt
+    , 
+    /**
+     * Findings a passing check resolved in the last 24 hours.
+     */
+    var `resolvedToday`: kotlin.UInt
+    , 
+    /**
+     * Attestations within 14 days of their end.
+     */
+    var `attestationsExpiring`: kotlin.UInt
+    , 
+    /**
+     * Risk-accepts within 14 days of their end.
+     */
+    var `riskAcceptsExpiring`: kotlin.UInt
+    , 
+    /**
+     * Items waiting in the review queue.
+     */
+    var `pendingSuggestions`: kotlin.UInt
+    , 
+    /**
+     * Assets registered and not yet verified.
+     */
+    var `unverifiedAssets`: kotlin.UInt
+    , 
+    /**
+     * When the last sweep ran.
+     */
+    var `lastRunAt`: kotlin.String?
+    , 
+    /**
+     * No sweep in 26 hours (or none yet): the heartbeat is late.
+     */
+    var `heartbeatLate`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer<SentinelWatchSummary> {
+    override fun read(buf: ByteBuffer): SentinelWatchSummary {
+        return SentinelWatchSummary(
+            FfiConverterOptionalTypeSentinelPostureMark.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelWatchSummary) = (
+            FfiConverterOptionalTypeSentinelPostureMark.allocationSize(value.`mark`) +
+            FfiConverterOptionalUInt.allocationSize(value.`previousScore`) +
+            FfiConverterSequenceUInt.allocationSize(value.`openBySeverity`) +
+            FfiConverterUInt.allocationSize(value.`newToday`) +
+            FfiConverterUInt.allocationSize(value.`reopened`) +
+            FfiConverterUInt.allocationSize(value.`resolvedToday`) +
+            FfiConverterUInt.allocationSize(value.`attestationsExpiring`) +
+            FfiConverterUInt.allocationSize(value.`riskAcceptsExpiring`) +
+            FfiConverterUInt.allocationSize(value.`pendingSuggestions`) +
+            FfiConverterUInt.allocationSize(value.`unverifiedAssets`) +
+            FfiConverterOptionalString.allocationSize(value.`lastRunAt`) +
+            FfiConverterBoolean.allocationSize(value.`heartbeatLate`)
+    )
+
+    override fun write(value: SentinelWatchSummary, buf: ByteBuffer) {
+            FfiConverterOptionalTypeSentinelPostureMark.write(value.`mark`, buf)
+            FfiConverterOptionalUInt.write(value.`previousScore`, buf)
+            FfiConverterSequenceUInt.write(value.`openBySeverity`, buf)
+            FfiConverterUInt.write(value.`newToday`, buf)
+            FfiConverterUInt.write(value.`reopened`, buf)
+            FfiConverterUInt.write(value.`resolvedToday`, buf)
+            FfiConverterUInt.write(value.`attestationsExpiring`, buf)
+            FfiConverterUInt.write(value.`riskAcceptsExpiring`, buf)
+            FfiConverterUInt.write(value.`pendingSuggestions`, buf)
+            FfiConverterUInt.write(value.`unverifiedAssets`, buf)
+            FfiConverterOptionalString.write(value.`lastRunAt`, buf)
+            FfiConverterBoolean.write(value.`heartbeatLate`, buf)
+    }
+}
+
+
+
+/**
  * What the app reports when a call starts, for the call's language
  * (a voice is an id such as `june@1`; empty means none).
  */
@@ -47455,6 +52916,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A Sentinel change its rules refuse; `code` names the rule.
+     */
+    class InvalidSentinel(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * An Ops change its rules refuse; `code` names the rule.
      */
     class InvalidOps(
@@ -47580,22 +53052,25 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             15 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.InvalidOps(
+            16 -> DutivaException.InvalidSentinel(
                 FfiConverterString.read(buf),
                 )
-            17 -> DutivaException.StoreLocked()
-            18 -> DutivaException.SignedOut()
-            19 -> DutivaException.Offline()
-            20 -> DutivaException.Rejected(
+            17 -> DutivaException.InvalidOps(
                 FfiConverterString.read(buf),
                 )
-            21 -> DutivaException.Server(
+            18 -> DutivaException.StoreLocked()
+            19 -> DutivaException.SignedOut()
+            20 -> DutivaException.Offline()
+            21 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            22 -> DutivaException.Store(
+            22 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            23 -> DutivaException.LocalVoice(
+            23 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            24 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -47664,6 +53139,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidPress -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidSentinel -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -47774,40 +53254,45 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidOps -> {
+            is DutivaException.InvalidSentinel -> {
                 buf.putInt(16)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidOps -> {
                 buf.putInt(17)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(18)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(19)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(20)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(18)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(19)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(20)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(21)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(22)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(23)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(24)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -49098,6 +54583,102 @@ public object FfiConverterOptionalTypePressPaigeAction: FfiConverterRustBuffer<P
         } else {
             buf.put(1)
             FfiConverterTypePressPaigeAction.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeSentinelMembership: FfiConverterRustBuffer<SentinelMembership?> {
+    override fun read(buf: ByteBuffer): SentinelMembership? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeSentinelMembership.read(buf)
+    }
+
+    override fun allocationSize(value: SentinelMembership?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeSentinelMembership.allocationSize(value)
+        }
+    }
+
+    override fun write(value: SentinelMembership?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeSentinelMembership.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeSentinelOwnModel: FfiConverterRustBuffer<SentinelOwnModel?> {
+    override fun read(buf: ByteBuffer): SentinelOwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeSentinelOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: SentinelOwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeSentinelOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: SentinelOwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeSentinelOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeSentinelPostureMark: FfiConverterRustBuffer<SentinelPostureMark?> {
+    override fun read(buf: ByteBuffer): SentinelPostureMark? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeSentinelPostureMark.read(buf)
+    }
+
+    override fun allocationSize(value: SentinelPostureMark?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeSentinelPostureMark.allocationSize(value)
+        }
+    }
+
+    override fun write(value: SentinelPostureMark?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeSentinelPostureMark.write(value, buf)
         }
     }
 }
@@ -54912,6 +60493,678 @@ public object FfiConverterSequenceTypeScenario: FfiConverterRustBuffer<List<Scen
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSentinelAddressProof: FfiConverterRustBuffer<List<SentinelAddressProof>> {
+    override fun read(buf: ByteBuffer): List<SentinelAddressProof> {
+        val len = buf.getInt()
+        return List<SentinelAddressProof>(len) {
+            FfiConverterTypeSentinelAddressProof.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelAddressProof>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelAddressProof.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelAddressProof>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelAddressProof.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelAsset: FfiConverterRustBuffer<List<SentinelAsset>> {
+    override fun read(buf: ByteBuffer): List<SentinelAsset> {
+        val len = buf.getInt()
+        return List<SentinelAsset>(len) {
+            FfiConverterTypeSentinelAsset.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelAsset>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelAsset.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelAsset>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelAsset.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelAttestation: FfiConverterRustBuffer<List<SentinelAttestation>> {
+    override fun read(buf: ByteBuffer): List<SentinelAttestation> {
+        val len = buf.getInt()
+        return List<SentinelAttestation>(len) {
+            FfiConverterTypeSentinelAttestation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelAttestation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelAttestation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelAttestation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelAttestation.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelChatLine: FfiConverterRustBuffer<List<SentinelChatLine>> {
+    override fun read(buf: ByteBuffer): List<SentinelChatLine> {
+        val len = buf.getInt()
+        return List<SentinelChatLine>(len) {
+            FfiConverterTypeSentinelChatLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelChatLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelChatLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelChatLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelChatLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelCheck: FfiConverterRustBuffer<List<SentinelCheck>> {
+    override fun read(buf: ByteBuffer): List<SentinelCheck> {
+        val len = buf.getInt()
+        return List<SentinelCheck>(len) {
+            FfiConverterTypeSentinelCheck.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelCheck>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelCheck.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelCheck>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelCheck.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelControl: FfiConverterRustBuffer<List<SentinelControl>> {
+    override fun read(buf: ByteBuffer): List<SentinelControl> {
+        val len = buf.getInt()
+        return List<SentinelControl>(len) {
+            FfiConverterTypeSentinelControl.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelControl>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelControl.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelControl>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelControl.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelFinding: FfiConverterRustBuffer<List<SentinelFinding>> {
+    override fun read(buf: ByteBuffer): List<SentinelFinding> {
+        val len = buf.getInt()
+        return List<SentinelFinding>(len) {
+            FfiConverterTypeSentinelFinding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelFinding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelFinding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelFinding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelFinding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelFindingEvent: FfiConverterRustBuffer<List<SentinelFindingEvent>> {
+    override fun read(buf: ByteBuffer): List<SentinelFindingEvent> {
+        val len = buf.getInt()
+        return List<SentinelFindingEvent>(len) {
+            FfiConverterTypeSentinelFindingEvent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelFindingEvent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelFindingEvent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelFindingEvent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelFindingEvent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelImport: FfiConverterRustBuffer<List<SentinelImport>> {
+    override fun read(buf: ByteBuffer): List<SentinelImport> {
+        val len = buf.getInt()
+        return List<SentinelImport>(len) {
+            FfiConverterTypeSentinelImport.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelImport>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelImport.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelImport>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelImport.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelIntelItem: FfiConverterRustBuffer<List<SentinelIntelItem>> {
+    override fun read(buf: ByteBuffer): List<SentinelIntelItem> {
+        val len = buf.getInt()
+        return List<SentinelIntelItem>(len) {
+            FfiConverterTypeSentinelIntelItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelIntelItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelIntelItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelIntelItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelIntelItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelInvite: FfiConverterRustBuffer<List<SentinelInvite>> {
+    override fun read(buf: ByteBuffer): List<SentinelInvite> {
+        val len = buf.getInt()
+        return List<SentinelInvite>(len) {
+            FfiConverterTypeSentinelInvite.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelInvite>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelInvite.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelInvite>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelInvite.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelMembership: FfiConverterRustBuffer<List<SentinelMembership>> {
+    override fun read(buf: ByteBuffer): List<SentinelMembership> {
+        val len = buf.getInt()
+        return List<SentinelMembership>(len) {
+            FfiConverterTypeSentinelMembership.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelMembership>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelMembership.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelMembership>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelMembership.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelMemory: FfiConverterRustBuffer<List<SentinelMemory>> {
+    override fun read(buf: ByteBuffer): List<SentinelMemory> {
+        val len = buf.getInt()
+        return List<SentinelMemory>(len) {
+            FfiConverterTypeSentinelMemory.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelMemory>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelMemory.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelMemory>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelMemory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelPostureMark: FfiConverterRustBuffer<List<SentinelPostureMark>> {
+    override fun read(buf: ByteBuffer): List<SentinelPostureMark> {
+        val len = buf.getInt()
+        return List<SentinelPostureMark>(len) {
+            FfiConverterTypeSentinelPostureMark.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelPostureMark>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelPostureMark.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelPostureMark>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelPostureMark.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelProbeRun: FfiConverterRustBuffer<List<SentinelProbeRun>> {
+    override fun read(buf: ByteBuffer): List<SentinelProbeRun> {
+        val len = buf.getInt()
+        return List<SentinelProbeRun>(len) {
+            FfiConverterTypeSentinelProbeRun.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelProbeRun>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelProbeRun.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelProbeRun>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelProbeRun.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelRiskAccept: FfiConverterRustBuffer<List<SentinelRiskAccept>> {
+    override fun read(buf: ByteBuffer): List<SentinelRiskAccept> {
+        val len = buf.getInt()
+        return List<SentinelRiskAccept>(len) {
+            FfiConverterTypeSentinelRiskAccept.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelRiskAccept>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelRiskAccept.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelRiskAccept>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelRiskAccept.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelStackItem: FfiConverterRustBuffer<List<SentinelStackItem>> {
+    override fun read(buf: ByteBuffer): List<SentinelStackItem> {
+        val len = buf.getInt()
+        return List<SentinelStackItem>(len) {
+            FfiConverterTypeSentinelStackItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelStackItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelStackItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelStackItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelStackItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelSuggestion: FfiConverterRustBuffer<List<SentinelSuggestion>> {
+    override fun read(buf: ByteBuffer): List<SentinelSuggestion> {
+        val len = buf.getInt()
+        return List<SentinelSuggestion>(len) {
+            FfiConverterTypeSentinelSuggestion.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelSuggestion>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelSuggestion.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelSuggestion>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelSuggestion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelSweepRun: FfiConverterRustBuffer<List<SentinelSweepRun>> {
+    override fun read(buf: ByteBuffer): List<SentinelSweepRun> {
+        val len = buf.getInt()
+        return List<SentinelSweepRun>(len) {
+            FfiConverterTypeSentinelSweepRun.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelSweepRun>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelSweepRun.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelSweepRun>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelSweepRun.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelTeamMember: FfiConverterRustBuffer<List<SentinelTeamMember>> {
+    override fun read(buf: ByteBuffer): List<SentinelTeamMember> {
+        val len = buf.getInt()
+        return List<SentinelTeamMember>(len) {
+            FfiConverterTypeSentinelTeamMember.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelTeamMember>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelTeamMember.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelTeamMember>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelTeamMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelVerification: FfiConverterRustBuffer<List<SentinelVerification>> {
+    override fun read(buf: ByteBuffer): List<SentinelVerification> {
+        val len = buf.getInt()
+        return List<SentinelVerification>(len) {
+            FfiConverterTypeSentinelVerification.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelVerification>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelVerification.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelVerification>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelVerification.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelVigilMessage: FfiConverterRustBuffer<List<SentinelVigilMessage>> {
+    override fun read(buf: ByteBuffer): List<SentinelVigilMessage> {
+        val len = buf.getInt()
+        return List<SentinelVigilMessage>(len) {
+            FfiConverterTypeSentinelVigilMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelVigilMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelVigilMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelVigilMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelVigilMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelVigilThread: FfiConverterRustBuffer<List<SentinelVigilThread>> {
+    override fun read(buf: ByteBuffer): List<SentinelVigilThread> {
+        val len = buf.getInt()
+        return List<SentinelVigilThread>(len) {
+            FfiConverterTypeSentinelVigilThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelVigilThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelVigilThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelVigilThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelVigilThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelWatchItem: FfiConverterRustBuffer<List<SentinelWatchItem>> {
+    override fun read(buf: ByteBuffer): List<SentinelWatchItem> {
+        val len = buf.getInt()
+        return List<SentinelWatchItem>(len) {
+            FfiConverterTypeSentinelWatchItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelWatchItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelWatchItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelWatchItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelWatchItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeStressLeg: FfiConverterRustBuffer<List<StressLeg>> {
     override fun read(buf: ByteBuffer): List<StressLeg> {
         val len = buf.getInt()
@@ -55578,6 +61831,79 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
     UniffiLib.uniffi_dutiva_uniffi_fn_func_own_model_suggestions(
     
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether a probe may contact this address (public unicast only).
+         */ fun `sentinelAddressPublic`(`address`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_sentinel_address_public(
+    
+        
+        FfiConverterString.lower(`address`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * An asset's identifier in the canonical form the server keeps (ADR-0024).
+         */
+    @Throws(DutivaException::class) fun `sentinelCanonicalIdentifier`(`kind`: kotlin.String, `input`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_sentinel_canonical_identifier(
+    
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`input`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
+         */ fun `sentinelCheckTier`(`kind`: kotlin.String): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_sentinel_check_tier(
+    
+        
+        FfiConverterString.lower(`kind`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
+         */ fun `sentinelPostureBand`(`score`: kotlin.UInt): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_sentinel_posture_band(
+    
+        
+        FfiConverterUInt.lower(`score`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether a person may move a finding from `from` to `to`.
+         */ fun `sentinelTriageAllowed`(`from`: kotlin.String, `to`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_sentinel_triage_allowed(
+    
+        
+        FfiConverterString.lower(`from`),
+        FfiConverterString.lower(`to`),_status)
 }
     )
     }

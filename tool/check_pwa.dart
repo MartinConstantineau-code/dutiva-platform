@@ -29,15 +29,17 @@ const _apps = {
   'hr': 'floor',
   'press': 'floor',
   'ops': 'floor',
+  'sentinel': 'floor',
 };
 
-/// Apps painted with another file's colours (Press and Ops wear the shared
-/// base, ADR-0022 and ADR-0023).
-const _tokens = {'press': 'dutiva', 'ops': 'dutiva'};
+/// Apps painted with another file's colours (Press, Ops and Sentinel wear the
+/// shared base, ADR-0022, ADR-0023 and ADR-0024).
+const _tokens = {'press': 'dutiva', 'ops': 'dutiva', 'sentinel': 'dutiva'};
 
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
-/// destination; Press and Ops keep no memory yet, ADR-0022 and ADR-0023).
-const _noCarry = {'hr', 'press', 'ops'};
+/// destination; Press, Ops and Sentinel keep no memory to carry, ADR-0022,
+/// ADR-0023 and ADR-0024).
+const _noCarry = {'hr', 'press', 'ops', 'sentinel'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.

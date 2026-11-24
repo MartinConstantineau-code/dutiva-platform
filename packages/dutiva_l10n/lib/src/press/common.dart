@@ -12,7 +12,10 @@ abstract final class PressCommon {
   static const signal = Msg('Signal', 'Échos'); // [FR self-authored]
 
   // Signing in.
-  static const signInTitle = Msg('Sign in to Dutiva Press', 'Connexion à Dutiva Presse'); // [FR self-authored]
+  static const signInTitle = Msg(
+    'Sign in to Dutiva Press',
+    'Connexion à Dutiva Presse',
+  ); // [FR self-authored]
   static const signInIntro = Msg(
     // [FR self-authored]
     'We will email you a 6-digit code. No password needed.',
@@ -27,8 +30,14 @@ abstract final class PressCommon {
   ); // [FR self-authored]
   static const code = Msg('Code', 'Code'); // [FR self-authored]
   static const verify = Msg('Sign in', 'Se connecter'); // [FR self-authored]
-  static const otherEmail = Msg('Use another email', 'Utiliser un autre courriel'); // [FR self-authored]
-  static const badEmail = Msg('Enter a valid email.', 'Entrez un courriel valide.'); // [FR self-authored]
+  static const otherEmail = Msg(
+    'Use another email',
+    'Utiliser un autre courriel',
+  ); // [FR self-authored]
+  static const badEmail = Msg(
+    'Enter a valid email.',
+    'Entrez un courriel valide.',
+  ); // [FR self-authored]
   static const badCode = Msg(
     'That code did not work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
@@ -60,7 +69,10 @@ abstract final class PressCommon {
   ); // [FR self-authored]
 
   // The door.
-  static const doorTitle = Msg('Your organization’s desk', 'Le bureau de votre organisation'); // [FR self-authored]
+  static const doorTitle = Msg(
+    'Your organization’s desk',
+    'Le bureau de votre organisation',
+  ); // [FR self-authored]
   static const doorIntro = Msg(
     // [FR self-authored]
     'Name your organization to open its press desk. You can invite your team afterwards.',
@@ -78,8 +90,14 @@ abstract final class PressCommon {
   // Settings.
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const organization = Msg('Organization', 'Organisation'); // [FR self-authored]
-  static const switchOrg = Msg('Work in this organization', 'Travailler dans cette organisation'); // [FR self-authored]
-  static const leave = Msg('Leave the organization', 'Quitter l’organisation'); // [FR self-authored]
+  static const switchOrg = Msg(
+    'Work in this organization',
+    'Travailler dans cette organisation',
+  ); // [FR self-authored]
+  static const leave = Msg(
+    'Leave the organization',
+    'Quitter l’organisation',
+  ); // [FR self-authored]
   static const leaveAsk = Msg('Leave {name}?', 'Quitter {name}?'); // [FR self-authored]
   static const leaveBody = Msg(
     // [FR self-authored]
@@ -131,8 +149,14 @@ abstract final class PressCommon {
   static const pickDate = Msg('Choose a date', 'Choisir une date'); // [FR self-authored]
   static const clearDate = Msg('Clear the date', 'Effacer la date'); // [FR self-authored]
   static const pending = Msg('Not sent yet', 'Pas encore envoyé'); // [FR self-authored]
-  static const refused = Msg('Refused by the server', 'Refusé par le serveur'); // [FR self-authored]
-  static const failed = Msg('That did not go through. Try again.', 'Cela n’a pas fonctionné. Réessayez.'); // [FR self-authored]
+  static const refused = Msg(
+    'Refused by the server',
+    'Refusé par le serveur',
+  ); // [FR self-authored]
+  static const failed = Msg(
+    'That did not go through. Try again.',
+    'Cela n’a pas fonctionné. Réessayez.',
+  ); // [FR self-authored]
 
   /// The standing line: the desk records, people publish.
   static const recordsNote = Msg(

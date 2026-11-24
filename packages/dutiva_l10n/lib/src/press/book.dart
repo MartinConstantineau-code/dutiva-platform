@@ -58,8 +58,14 @@ abstract final class PressStudio {
   static const channel = Msg('Where it goes', 'Où il paraît'); // [FR self-authored]
   static const status = Msg('Status', 'Statut'); // [FR self-authored]
   static const scheduledFor = Msg('Scheduled for', 'Prévu le'); // [FR self-authored]
-  static const publishedUrl = Msg('Where it went out (address)', 'Où il est paru (adresse)'); // [FR self-authored]
-  static const slug = Msg('Newsroom address', 'Adresse dans la salle de presse'); // [FR self-authored]
+  static const publishedUrl = Msg(
+    'Where it went out (address)',
+    'Où il est paru (adresse)',
+  ); // [FR self-authored]
+  static const slug = Msg(
+    'Newsroom address',
+    'Adresse dans la salle de presse',
+  ); // [FR self-authored]
   static const kinds = {
     'post': Msg('Post', 'Publication'), // [FR self-authored]
     'ad': Msg('Ad', 'Annonce'), // [FR self-authored]
@@ -72,15 +78,27 @@ abstract final class PressStudio {
     'published': Msg('Published', 'Publié'), // [FR self-authored]
     'newsroom': Msg('In the newsroom', 'Dans la salle de presse'), // [FR self-authored]
   };
-  static const publish = Msg('Publish to the newsroom', 'Publier dans la salle de presse'); // [FR self-authored]
-  static const publishAsk = Msg('Publish this release?', 'Publier ce communiqué?'); // [FR self-authored]
+  static const publish = Msg(
+    'Publish to the newsroom',
+    'Publier dans la salle de presse',
+  ); // [FR self-authored]
+  static const publishAsk = Msg(
+    'Publish this release?',
+    'Publier ce communiqué?',
+  ); // [FR self-authored]
   static const publishBody = Msg(
     // [FR self-authored]
     'It appears in your public newsroom, in English and French, for anyone to read.',
     'Il paraît dans votre salle de presse publique, en anglais et en français, et tout le monde peut le lire.',
   );
-  static const unpublish = Msg('Take it out of the newsroom', 'Retirer de la salle de presse'); // [FR self-authored]
-  static const published = Msg('Published to the newsroom', 'Publié dans la salle de presse'); // [FR self-authored]
+  static const unpublish = Msg(
+    'Take it out of the newsroom',
+    'Retirer de la salle de presse',
+  ); // [FR self-authored]
+  static const published = Msg(
+    'Published to the newsroom',
+    'Publié dans la salle de presse',
+  ); // [FR self-authored]
 }
 
 /// Media: outlets, contacts and pitches.
@@ -88,8 +106,14 @@ abstract final class PressMedia {
   static const contacts = Msg('Contacts', 'Contacts'); // [FR self-authored]
   static const outlets = Msg('Outlets', 'Médias'); // [FR self-authored]
   static const pitches = Msg('Pitches', 'Propositions'); // [FR self-authored]
-  static const noContacts = Msg('No contact yet.', 'Aucun contact pour l’instant.'); // [FR self-authored]
-  static const noOutlets = Msg('No outlet yet.', 'Aucun média pour l’instant.'); // [FR self-authored]
+  static const noContacts = Msg(
+    'No contact yet.',
+    'Aucun contact pour l’instant.',
+  ); // [FR self-authored]
+  static const noOutlets = Msg(
+    'No outlet yet.',
+    'Aucun média pour l’instant.',
+  ); // [FR self-authored]
   static const noPitches = Msg(
     'No pitch yet. Draft one to a contact; you send it from your own mail.',
     'Aucune proposition pour l’instant. Rédigez-en une pour un contact; vous l’envoyez de votre propre courriel.',
@@ -107,7 +131,10 @@ abstract final class PressMedia {
   static const subjectEn = Msg('Subject (English)', 'Objet (anglais)'); // [FR self-authored]
   static const subjectFr = Msg('Subject (French)', 'Objet (français)'); // [FR self-authored]
   static const followUp = Msg('Follow up on', 'Relancer le'); // [FR self-authored]
-  static const openInMail = Msg('Open in my mail', 'Ouvrir dans mon courriel'); // [FR self-authored]
+  static const openInMail = Msg(
+    'Open in my mail',
+    'Ouvrir dans mon courriel',
+  ); // [FR self-authored]
   static const markSent = Msg('I sent it', 'Je l’ai envoyée'); // [FR self-authored]
   static const outcome = Msg('What came of it', 'Résultat'); // [FR self-authored]
   static const statuses = {
@@ -152,35 +179,92 @@ abstract final class PressSignal {
 abstract final class PressRules {
   static const codes = {
     'blank_name': Msg('A name is needed.', 'Un nom est requis.'), // [FR self-authored]
-    'blank_title': Msg('A title is needed in at least one language.', 'Un titre est requis dans au moins une langue.'), // [FR self-authored]
-    'blank_subject': Msg('A subject is needed in at least one language.', 'Un objet est requis dans au moins une langue.'), // [FR self-authored]
+    'blank_title': Msg(
+      'A title is needed in at least one language.',
+      'Un titre est requis dans au moins une langue.',
+    ), // [FR self-authored]
+    'blank_subject': Msg(
+      'A subject is needed in at least one language.',
+      'Un objet est requis dans au moins une langue.',
+    ), // [FR self-authored]
     'too_long': Msg('That is too long.', 'C’est trop long.'), // [FR self-authored]
-    'bad_status': Msg('That move is not allowed from where it is.', 'Ce changement n’est pas permis à cette étape.'), // [FR self-authored]
-    'bad_amount': Msg('Enter an amount like 1500 or 1500.50.', 'Entrez un montant comme 1500 ou 1500,50.'), // [FR self-authored]
-    'bad_date': Msg('Enter a date like 2026-12-01.', 'Entrez une date comme 2026-12-01.'), // [FR self-authored]
-    'ends_before_start': Msg('It ends before it starts.', 'La fin est avant le début.'), // [FR self-authored]
-    'no_time': Msg('Scheduled needs a date and time.', 'Prévu exige une date et une heure.'), // [FR self-authored]
-    'no_address': Msg('Published needs the address it went out at.', 'Publié exige l’adresse où il est paru.'), // [FR self-authored]
-    'bad_url': Msg('Enter a full web address (https://…).', 'Entrez une adresse Web complète (https://…).'), // [FR self-authored]
+    'bad_status': Msg(
+      'That move is not allowed from where it is.',
+      'Ce changement n’est pas permis à cette étape.',
+    ), // [FR self-authored]
+    'bad_amount': Msg(
+      'Enter an amount like 1500 or 1500.50.',
+      'Entrez un montant comme 1500 ou 1500,50.',
+    ), // [FR self-authored]
+    'bad_date': Msg(
+      'Enter a date like 2026-12-01.',
+      'Entrez une date comme 2026-12-01.',
+    ), // [FR self-authored]
+    'ends_before_start': Msg(
+      'It ends before it starts.',
+      'La fin est avant le début.',
+    ), // [FR self-authored]
+    'no_time': Msg(
+      'Scheduled needs a date and time.',
+      'Prévu exige une date et une heure.',
+    ), // [FR self-authored]
+    'no_address': Msg(
+      'Published needs the address it went out at.',
+      'Publié exige l’adresse où il est paru.',
+    ), // [FR self-authored]
+    'bad_url': Msg(
+      'Enter a full web address (https://…).',
+      'Entrez une adresse Web complète (https://…).',
+    ), // [FR self-authored]
     'bad_email': Msg('Enter a valid email.', 'Entrez un courriel valide.'), // [FR self-authored]
-    'bad_slug': Msg('The newsroom address needs letters or numbers.', 'L’adresse dans la salle de presse doit contenir des lettres ou des chiffres.'), // [FR self-authored]
-    'slug_taken': Msg('Another release already has that newsroom address.', 'Un autre communiqué a déjà cette adresse.'), // [FR self-authored]
+    'bad_slug': Msg(
+      'The newsroom address needs letters or numbers.',
+      'L’adresse dans la salle de presse doit contenir des lettres ou des chiffres.',
+    ), // [FR self-authored]
+    'slug_taken': Msg(
+      'Another release already has that newsroom address.',
+      'Un autre communiqué a déjà cette adresse.',
+    ), // [FR self-authored]
     'duplicate': Msg('That is already on the desk.', 'C’est déjà au bureau.'), // [FR self-authored]
-    'published': Msg('Take it out of the newsroom before changing it.', 'Retirez-le de la salle de presse avant de le modifier.'), // [FR self-authored]
+    'published': Msg(
+      'Take it out of the newsroom before changing it.',
+      'Retirez-le de la salle de presse avant de le modifier.',
+    ), // [FR self-authored]
     'not_bilingual': Msg(
       // [FR self-authored]
       'The newsroom needs the headline and text in both English and French.',
       'La salle de presse exige le titre et le texte en anglais et en français.',
     ),
-    'no_contact': Msg('Choose a contact first.', 'Choisissez d’abord un contact.'), // [FR self-authored]
-    'no_email': Msg('That contact has no email yet.', 'Ce contact n’a pas encore de courriel.'), // [FR self-authored]
-    'already_sent': Msg('Already marked sent.', 'Déjà marquée comme envoyée.'), // [FR self-authored]
-    'not_sent': Msg('Mark it sent first.', 'Marquez-la d’abord comme envoyée.'), // [FR self-authored]
+    'no_contact': Msg(
+      'Choose a contact first.',
+      'Choisissez d’abord un contact.',
+    ), // [FR self-authored]
+    'no_email': Msg(
+      'That contact has no email yet.',
+      'Ce contact n’a pas encore de courriel.',
+    ), // [FR self-authored]
+    'already_sent': Msg(
+      'Already marked sent.',
+      'Déjà marquée comme envoyée.',
+    ), // [FR self-authored]
+    'not_sent': Msg(
+      'Mark it sent first.',
+      'Marquez-la d’abord comme envoyée.',
+    ), // [FR self-authored]
     'last_owner': PressCommon.lastOwner,
-    'not_allowed': Msg('Only owners and admins can do that.', 'Seuls les propriétaires et les administrateurs peuvent le faire.'), // [FR self-authored]
-    'sent_kept': Msg('A sent pitch stays on the record.', 'Une proposition envoyée reste au dossier.'), // [FR self-authored]
+    'not_allowed': Msg(
+      'Only owners and admins can do that.',
+      'Seuls les propriétaires et les administrateurs peuvent le faire.',
+    ), // [FR self-authored]
+    'sent_kept': Msg(
+      'A sent pitch stays on the record.',
+      'Une proposition envoyée reste au dossier.',
+    ), // [FR self-authored]
     'blank_keyword': Msg('Enter a keyword.', 'Entrez un mot-clé.'), // [FR self-authored]
-    'blank_prompt': Msg('Enter the question to track.', 'Entrez la question à suivre.'), // [FR self-authored]
+    'blank_prompt': Msg(
+      'Enter the question to track.',
+      'Entrez la question à suivre.',
+    ), // [FR self-authored]
     'bad_position': Msg('A rank is from 1 to 100.', 'Un rang va de 1 à 100.'), // [FR self-authored]
     'no_file': Msg(
       // [FR self-authored]

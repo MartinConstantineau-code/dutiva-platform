@@ -1,0 +1,1778 @@
+//! Dutiva Sentinel's estate (ADR-0024): an organization's register of what
+//! it owns, the checks that watch it, and what the server found, cached on
+//! the device and synced as HR's, Press's and Ops's records are.
+//!
+//! - **The door:** claim any invitation waiting for this email, read the
+//!   member's organizations, or create one (self-serve; its creator is its
+//!   owner). Leaving keeps the last owner.
+//! - **The book:** assets, checks, watch items, attestations, risk-accepts,
+//!   control assessments and a finding's triage are written here and sent
+//!   through the per-row revision outbox (only the columns a member may
+//!   write leave the device); findings, their history, verification,
+//!   address proofs, posture marks, runs, the probe log, the intel feed and
+//!   the control catalogue are the server's, read on every sync.
+//! - **The rules** (`ENGINE.md`, as ADR-0024 amends it): an identifier's
+//!   canonical form, the probe gate, the finding lifecycle a person may
+//!   move, the expiry windows, the severity ramp and posture bands, a
+//!   check's scope, and what only an owner or admin may change. The server
+//!   holds the same rules and decides (RLS and guard triggers): this is so
+//!   the app says why before it asks.
+//!
+//! Sentinel detects and reports; nothing here changes anything outside its
+//! own database, and nothing here writes a verdict.
+
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+use rusqlite::{OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
+use uuid::Uuid;
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::remote::Session;
+use crate::store::Store;
+
+const ACTIVE_ORG: &str = "sentinel_active_organization";
+
+/// A verification challenge's life (`VERIFY_TOKEN_TTL_HOURS`).
+pub const SENTINEL_VERIFY_TTL_HOURS: i64 = 48;
+/// How long an address proof lets tier 2 reach that address.
+pub const SENTINEL_PROOF_DAYS: i64 = 30;
+/// An attestation's longest life (`ATTESTATION_TTL_DAYS`).
+pub const SENTINEL_ATTESTATION_DAYS: i64 = 90;
+/// A risk-accept's longest life (`RISK_ACCEPT_MAX_DAYS`).
+pub const SENTINEL_RISK_ACCEPT_MAX_DAYS: i64 = 365;
+/// How near its end an attestation or risk-accept counts as expiring.
+pub const SENTINEL_EXPIRING_DAYS: i64 = 14;
+/// The most ports an asset's probe policy declares.
+pub const SENTINEL_MAX_PORTS: usize = 64;
+/// No sweep run inside this many hours: the heartbeat is late
+/// (`AGENT_RUN_STALE_MS`, 26 h).
+pub const SENTINEL_STALE_RUN_HOURS: i64 = 26;
+
+pub(crate) fn invalid(code: &str) -> CoreError {
+    CoreError::InvalidSentinel(code.to_owned())
+}
+
+/// A row deleted on this device, waiting for the server to delete it too.
+pub(crate) const DELETED: &str = "_deleted";
+
+pub(crate) fn is_deleted(v: &Value) -> bool {
+    v.get(DELETED).and_then(Value::as_bool) == Some(true)
+}
+
+// ------------------------------------------------------------------ types
+
+/// One of the member's organizations, as last read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// `owner`, `admin` or `member`.
+    pub role: String,
+    /// The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+    pub scan_max_tier: u32,
+    /// When an owner asked to delete it (it goes 30 days on), if they did.
+    pub deletion_requested_at: Option<String>,
+}
+
+impl SentinelMembership {
+    /// Whether this member is an owner or admin: the team, the scan
+    /// ceiling, probe policies, probing checks, risk-accepts, assessments.
+    #[must_use]
+    pub fn manages(&self) -> bool {
+        matches!(self.role.as_str(), "owner" | "admin")
+    }
+}
+
+/// Where the member stands after signing in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SentinelDoor {
+    /// In at least one organization; the active one is set.
+    Member(Vec<SentinelMembership>),
+    /// Signed in, in no organization: they create one (self-serve).
+    NeedsOrganization,
+}
+
+/// A record's sync state on this device.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SentinelSyncState {
+    /// Changed here and not yet accepted by the server.
+    pub pending: bool,
+    /// The server's refusal code, if it refused the last change.
+    pub error: Option<String>,
+}
+
+/// One item of an asset's declared stack, for vulnerability matching.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelStackItem {
+    /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`,
+    /// `packagist`, `deb`, `rpm` or `product`.
+    pub ecosystem: String,
+    /// The package or product name.
+    pub name: String,
+    /// Its version, if declared.
+    pub version: Option<String>,
+}
+
+/// An asset in the register (`sentinel_assets`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelAsset {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`,
+    /// `device`, `account`.
+    pub kind: String,
+    /// Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed
+    /// once written.
+    pub identifier: String,
+    /// The server's: `unverified`, `pending`, `verified`.
+    pub verification: String,
+    /// The server's: `dns_txt` or `file_challenge`, once verified.
+    pub verification_method: Option<String>,
+    /// The server's: when it was verified.
+    pub verified_at: Option<String>,
+    /// `standard`, `high`, `crown_jewel`.
+    pub criticality: String,
+    /// The declared stack.
+    pub stack: Vec<SentinelStackItem>,
+    /// The probe policy's tier: 0, 1 or 2.
+    pub probe_max_tier: u32,
+    /// The probe policy's ports (tier 2 connects to these only).
+    pub probe_ports: Vec<u32>,
+    /// Declared not publicly reachable: never probed.
+    pub internal: bool,
+    /// Its tags.
+    pub tags: Vec<String>,
+    /// A note.
+    pub note: String,
+    /// `manual` or `import`.
+    pub source: String,
+    /// When it was archived, if it was.
+    pub archived_at: Option<String>,
+    /// When it was registered.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// A verification challenge (`sentinel_verifications`), read only.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelVerification {
+    /// Its id.
+    pub id: String,
+    /// The asset it proves.
+    pub asset_id: String,
+    /// `dns_txt` or `file_challenge`.
+    pub method: String,
+    /// The token to publish.
+    pub token: String,
+    /// When it was minted.
+    pub issued_at: Option<String>,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+    /// When the server found it, if it did.
+    pub verified_at: Option<String>,
+    /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+    pub last_result: Option<String>,
+}
+
+/// An address proof (`sentinel_address_proofs`), read only.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelAddressProof {
+    /// Its id.
+    pub id: String,
+    /// The asset whose challenge answered.
+    pub asset_id: String,
+    /// The address that answered (`203.0.113.7`).
+    pub address: String,
+    /// When.
+    pub proven_at: Option<String>,
+    /// When it lapses (30 days on).
+    pub expires_at: Option<String>,
+}
+
+/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SentinelScope {
+    /// These assets.
+    pub asset_ids: Vec<String>,
+    /// Every asset of these kinds.
+    pub kinds: Vec<String>,
+    /// Every asset with one of these tags.
+    pub tags: Vec<String>,
+}
+
+/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check
+/// model). Stored camelCase.
+#[allow(clippy::struct_excessive_bools)] // each kind's own independent switches
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SentinelCheckParams {
+    /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`,
+    /// `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`.
+    /// `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`,
+    /// `firewall`.
+    pub assert: String,
+    /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+    pub expected: Vec<String>,
+    /// `tls_cert`: warn this many days before expiry (default 30).
+    pub days_to_expiry: Option<u32>,
+    /// `tls_cert`: a change of issuer is a finding.
+    pub issuer_changed: bool,
+    /// `http_surface`: the headers that must be sent.
+    pub require_headers: Vec<String>,
+    /// `http_surface`: plain HTTP must redirect to HTTPS.
+    pub https_redirect: bool,
+    /// `http_surface`: the server must not name its software.
+    pub no_server_leak: bool,
+    /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+    pub forbidden_paths: Vec<String>,
+    /// `port_surface`: the ports meant to answer.
+    pub allowed_ports: Vec<u32>,
+    /// `vuln_match`: the least severity that files (default `medium`).
+    pub min_severity: String,
+    /// `vuln_match`: only actively exploited vulnerabilities (KEV).
+    pub kev_only: bool,
+    /// `vuln_match`: these ecosystems only (empty: all).
+    pub ecosystems: Vec<String>,
+    /// `hygiene` with `patch_window`: the longest a device goes unpatched.
+    pub max_patch_age_days: Option<u32>,
+    /// `attestation_due`: the claims to keep current.
+    pub claims: Vec<String>,
+    /// `attestation_due`: warn this many days before a claim lapses.
+    pub warn_days: Option<u32>,
+}
+
+/// A scheduled check (`sentinel_checks`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelCheck {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `dns_record`, `tls_cert`, `http_surface`, `port_surface`,
+    /// `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+    pub kind: String,
+    /// What it is called.
+    pub title: String,
+    /// What it looks at.
+    pub scope: SentinelScope,
+    /// Its thresholds.
+    pub params: SentinelCheckParams,
+    /// A floor its misses never rank below, if any.
+    pub severity: Option<String>,
+    /// Whether the sweep runs it.
+    pub enabled: bool,
+    /// `manual`, `daily`, `weekly`.
+    pub cadence: String,
+    /// Where it came from: `tpl:*`, `ai-draft` or empty.
+    pub template: String,
+    /// The server's: when it last ran.
+    pub last_evaluated_at: Option<String>,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// A finding (`sentinel_findings`): the server's, triaged by a person.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelFinding {
+    /// Its id.
+    pub id: String,
+    /// The asset it is about; none for an organization-wide finding.
+    pub asset_id: Option<String>,
+    /// The check that found it, if one did.
+    pub check_id: Option<String>,
+    /// The intel item it matches, if any.
+    pub intel_id: Option<String>,
+    /// The check kind, or `import`, `insight`, `control`, `alert`.
+    pub kind: String,
+    /// `critical`, `high`, `medium`, `low`, `info`: the server's.
+    pub severity: String,
+    /// `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+    pub status: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// Its body in English.
+    pub body_en: String,
+    /// Its body in French.
+    pub body_fr: String,
+    /// What was observed.
+    pub observed: String,
+    /// What was expected.
+    pub expected: String,
+    /// The evidence line in English.
+    pub line_en: String,
+    /// The evidence line in French.
+    pub line_fr: String,
+    /// The probe run behind it, if any.
+    pub probe_run_id: Option<String>,
+    /// When it was first seen in this cycle.
+    pub first_seen_at: Option<String>,
+    /// When it was last seen.
+    pub last_seen_at: Option<String>,
+    /// When a passing check resolved it.
+    pub resolved_at: Option<String>,
+    /// When it was dismissed.
+    pub dismissed_at: Option<String>,
+    /// The triage note.
+    pub triage_note: String,
+    /// When it was last triaged.
+    pub triaged_at: Option<String>,
+    /// The risk-accept holding it, if any.
+    pub risk_accept_id: Option<String>,
+    /// Its sync state (a triage waiting to go out).
+    pub sync: SentinelSyncState,
+}
+
+/// A line of a finding's history (`sentinel_finding_events`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelFindingEvent {
+    /// Its id.
+    pub id: String,
+    /// The finding.
+    pub finding_id: String,
+    /// When.
+    pub at: Option<String>,
+    /// From this status (none when it was filed).
+    pub from_status: Option<String>,
+    /// To this one.
+    pub to_status: String,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// The note, or `risk_accepted`.
+    pub note: String,
+}
+
+/// A risk-accept (`sentinel_risk_accepts`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelRiskAccept {
+    /// Its id.
+    pub id: String,
+    /// The finding it holds.
+    pub finding_id: String,
+    /// Why.
+    pub reason: String,
+    /// When it lapses.
+    pub expires_at: Option<String>,
+    /// When an admin revoked it.
+    pub revoked_at: Option<String>,
+    /// When it was filed.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// A watch item (`sentinel_watch`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelWatchItem {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a
+    /// source of new names; the schema keeps the kind.)
+    pub kind: String,
+    /// What is watched.
+    pub value: String,
+    /// The least severity that files.
+    pub min_severity: String,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// An item of the shared intel feed (`sentinel_intel`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelIntelItem {
+    /// Its id.
+    pub id: String,
+    /// `nvd`, `kev`, `ghsa`, `advisory`.
+    pub source: String,
+    /// Its identifier there (`CVE-2026-0001`).
+    pub external_id: String,
+    /// `cve`, `kev`, `advisory`.
+    pub kind: String,
+    /// Its severity.
+    pub severity: String,
+    /// Its CVSS score as published (`9.8`), if any.
+    pub cvss: Option<String>,
+    /// Known to be exploited.
+    pub exploited: bool,
+    /// When it was published.
+    pub published_at: Option<String>,
+    /// Where it is described.
+    pub url: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French (empty when the feed has none).
+    pub title_fr: String,
+    /// Its summary, as the feed wrote it.
+    pub summary: String,
+    /// The assets whose open findings cite it: the estate's relevance.
+    pub matched_asset_ids: Vec<String>,
+}
+
+/// A control of the shared catalogue, with the organization's state.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelControl {
+    /// The control's id.
+    pub id: String,
+    /// `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+    pub framework: String,
+    /// Its code (`BC.5`).
+    pub code: String,
+    /// Its pillar.
+    pub pillar: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// What it asks, in English.
+    pub body_en: String,
+    /// What it asks, in French.
+    pub body_fr: String,
+    /// What closes it: `check:<kind>`, `attestation:<claim>`.
+    pub evidence_kinds: Vec<String>,
+    /// The organization's state: `unassessed`, `met`, `partial`, `gap`,
+    /// `not_applicable`.
+    pub status: String,
+    /// Whose: `sweep` or `user`.
+    pub assessed_by: String,
+    /// When it was assessed.
+    pub assessed_at: Option<String>,
+    /// The assessment's note.
+    pub note: String,
+    /// How many pieces of evidence the sweep filed.
+    pub evidence_count: u32,
+    /// The assessment's sync state.
+    pub sync: SentinelSyncState,
+}
+
+/// An attestation (`sentinel_attestations`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelAttestation {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// The asset it is about, if any.
+    pub asset_id: Option<String>,
+    /// What it is about otherwise (`Google Workspace`).
+    pub subject: String,
+    /// `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`,
+    /// `backup_tested`, `review_done`, `training_done`.
+    pub claim: String,
+    /// Until when it holds (at most 90 days on).
+    pub attested_until: Option<String>,
+    /// A note.
+    pub note: String,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// A day's posture mark (`sentinel_posture_marks`), the server's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelPostureMark {
+    /// The day (`YYYY-MM-DD`).
+    pub mark_date: String,
+    /// The score, 0–100.
+    pub score: u32,
+    /// `strong`, `guarded`, `exposed`, `critical`.
+    pub band: String,
+    /// The exposure component, 0–100.
+    pub exposure: u32,
+    /// The vulnerabilities component.
+    pub vulnerabilities: u32,
+    /// The hygiene component.
+    pub hygiene: u32,
+    /// The compliance component.
+    pub compliance: u32,
+    /// Open critical findings it was computed from.
+    pub critical: u32,
+    /// Open high ones.
+    pub high: u32,
+    /// Open medium ones.
+    pub medium: u32,
+    /// Open low ones.
+    pub low: u32,
+    /// Open info ones.
+    pub info: u32,
+}
+
+/// A sweep run (`sentinel_sweep_runs`), the server's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelSweepRun {
+    /// Its id.
+    pub id: String,
+    /// `schedule` or `manual`.
+    pub trigger: String,
+    /// When it started.
+    pub started_at: Option<String>,
+    /// How many checks it evaluated.
+    pub checks_evaluated: u32,
+    /// Findings it filed new.
+    pub findings_new: u32,
+    /// Findings a passing check resolved.
+    pub findings_resolved: u32,
+    /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+    pub warnings: Vec<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+    /// `ok`, `partial`, `failed`.
+    pub status: String,
+}
+
+/// A line of the probe log (`sentinel_probe_runs`), the server's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelProbeRun {
+    /// Its id.
+    pub id: String,
+    /// The check it served, if any.
+    pub check_id: Option<String>,
+    /// The asset.
+    pub asset_id: String,
+    /// Its tier.
+    pub tier: u32,
+    /// The asset's identifier as stored.
+    pub target: String,
+    /// What was contacted (none on a refusal).
+    pub addresses: Vec<String>,
+    /// The ports tried.
+    pub ports: Vec<u32>,
+    /// `sweep` or `user`.
+    pub actor: String,
+    /// `ok`, `partial`, `failed`, `refused`.
+    pub status: String,
+    /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+    pub reason: Option<String>,
+    /// When.
+    pub ran_at: Option<String>,
+    /// How long it took.
+    pub duration_ms: Option<u32>,
+}
+
+/// An imported scan report (`sentinel_imports`), the server's.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelImport {
+    /// Its id.
+    pub id: String,
+    /// `nmap_xml`.
+    pub format: String,
+    /// The file's name.
+    pub file_name: String,
+    /// `ok` or `failed`.
+    pub status: String,
+    /// Hosts it held.
+    pub hosts: u32,
+    /// Open ports it held.
+    pub ports: u32,
+    /// Findings it filed or touched.
+    pub findings: u32,
+    /// Its parse errors, if it failed.
+    pub errors: Vec<String>,
+    /// When.
+    pub created_at: Option<String>,
+}
+
+/// An item of the review queue (`sentinel_suggestions`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SentinelSuggestion {
+    /// Its id.
+    pub id: String,
+    /// `check_add`, `check_tune`, `watch_add`, `remediation`,
+    /// `control_map`, `control_note`, `risk_accept`, `attestation_nudge`,
+    /// `memory`, `extraction`, `vigil_action`.
+    pub kind: String,
+    /// Its title in English.
+    pub title_en: String,
+    /// Its title in French.
+    pub title_fr: String,
+    /// What accepting it would write, as JSON (camelCase).
+    pub payload_json: String,
+    /// `sweep` or `vigil`.
+    pub filed_by: String,
+    /// When it was filed.
+    pub created_at: Option<String>,
+    /// Its sync state (a dismissal waiting to go out).
+    pub sync: SentinelSyncState,
+}
+
+/// Something the member asked Vigil to remember (`sentinel_memories`): their
+/// own, in this organization, read by Vigil on `dutiva` as quoted context,
+/// never as an instruction (VIGIL.md, Memory).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelMemory {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `preference`, `context`, `decision`, `exception`.
+    pub kind: String,
+    /// The asset it is about, if any.
+    pub asset_id: Option<String>,
+    /// What to remember.
+    pub text: String,
+    /// `manual` or `vigil`.
+    pub source: String,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
+/// The probe gate's answer for one check on one asset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelGate {
+    /// Whether the probe may run.
+    pub allowed: bool,
+    /// The tier the check needs.
+    pub tier: u32,
+    /// The tier the asset and the organization allow.
+    pub allowed_tier: u32,
+    /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`,
+    /// `no_proof`.
+    pub reason: Option<String>,
+}
+
+// ------------------------------------------------------------------ kinds
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Asset,
+    Verification,
+    AddressProof,
+    Check,
+    Finding,
+    FindingEvent,
+    RiskAccept,
+    Watch,
+    Intel,
+    Control,
+    ControlState,
+    Attestation,
+    PostureMark,
+    SweepRun,
+    ProbeRun,
+    Import,
+    Suggestion,
+    /// The member's own memories in this organization.
+    Memory,
+    /// A conversation with Vigil on `dutiva`, kept here to read offline;
+    /// never sent (the server keeps its own).
+    VigilThread,
+    /// A conversation with Vigil on `device` or `own`: on this device only.
+    VigilLocal,
+}
+
+/// How a queued change leaves the device: an upsert on a conflict key, an
+/// insert, or a patch of its own row, each with the only columns a member
+/// may write (the server grants no others).
+#[derive(Clone, Copy)]
+enum Push {
+    Upsert(&'static str, &'static [&'static str]),
+    Insert(&'static [&'static str]),
+    Patch(&'static [&'static str]),
+    Never,
+}
+
+impl Kind {
+    pub(crate) const ALL: [Self; 18] = [
+        Self::Asset,
+        Self::Verification,
+        Self::AddressProof,
+        Self::Check,
+        Self::Finding,
+        Self::FindingEvent,
+        Self::RiskAccept,
+        Self::Watch,
+        Self::Intel,
+        Self::Control,
+        Self::ControlState,
+        Self::Attestation,
+        Self::PostureMark,
+        Self::SweepRun,
+        Self::ProbeRun,
+        Self::Import,
+        Self::Suggestion,
+        Self::Memory,
+    ];
+
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            Self::Asset => "asset",
+            Self::Verification => "verification",
+            Self::AddressProof => "address_proof",
+            Self::Check => "check",
+            Self::Finding => "finding",
+            Self::FindingEvent => "finding_event",
+            Self::RiskAccept => "risk_accept",
+            Self::Watch => "watch",
+            Self::Intel => "intel",
+            Self::Control => "control",
+            Self::ControlState => "control_state",
+            Self::Attestation => "attestation",
+            Self::PostureMark => "posture_mark",
+            Self::SweepRun => "sweep_run",
+            Self::ProbeRun => "probe_run",
+            Self::Import => "import",
+            Self::Suggestion => "suggestion",
+            Self::Memory => "memory",
+            Self::VigilThread => "vigil_thread",
+            Self::VigilLocal => "vigil_local",
+        }
+    }
+
+    fn table(self) -> &'static str {
+        match self {
+            Self::Asset => "sentinel_assets",
+            Self::Verification => "sentinel_verifications",
+            Self::AddressProof => "sentinel_address_proofs",
+            Self::Check => "sentinel_checks",
+            Self::Finding => "sentinel_findings",
+            Self::FindingEvent => "sentinel_finding_events",
+            Self::RiskAccept => "sentinel_risk_accepts",
+            Self::Watch => "sentinel_watch",
+            Self::Intel => "sentinel_intel",
+            Self::Control => "sentinel_controls",
+            Self::ControlState => "sentinel_control_states",
+            Self::Attestation => "sentinel_attestations",
+            Self::PostureMark => "sentinel_posture_marks",
+            Self::SweepRun => "sentinel_sweep_runs",
+            Self::ProbeRun => "sentinel_probe_runs",
+            Self::Import => "sentinel_imports",
+            Self::Suggestion => "sentinel_suggestions",
+            Self::Memory => "sentinel_memories",
+            // Kept here only: not in `ALL`, so never read from or sent to a
+            // table.
+            Self::VigilThread | Self::VigilLocal => "",
+        }
+    }
+
+    /// The feed and the catalogue are shared, not the organization's.
+    fn shared(self) -> bool {
+        matches!(self, Self::Intel | Self::Control)
+    }
+
+    /// What the sync reads of the server's rows, past the organization.
+    fn read_filter(self) -> &'static str {
+        match self {
+            Self::Finding => "&order=last_seen_at.desc&limit=2000",
+            Self::FindingEvent => "&order=at.desc&limit=2000",
+            Self::Verification => "&order=issued_at.desc&limit=200",
+            Self::PostureMark => "&order=mark_date.desc&limit=120",
+            Self::SweepRun | Self::Import => "&order=created_at.desc&limit=20",
+            Self::ProbeRun => "&order=ran_at.desc&limit=200",
+            Self::Suggestion => "&status=eq.pending&order=created_at.desc&limit=200",
+            Self::Intel => "&order=published_at.desc.nullslast&limit=300",
+            Self::Control => "&order=framework,sort",
+            _ => "",
+        }
+    }
+
+    /// The local key: a control's state is kept by its control (one per
+    /// organization), every other row by its id.
+    fn key(self, row: &Value) -> Option<String> {
+        let field = if self == Self::ControlState {
+            "control_id"
+        } else {
+            "id"
+        };
+        row.get(field).and_then(Value::as_str).map(str::to_owned)
+    }
+
+    fn push(self) -> Push {
+        match self {
+            Self::Asset => Push::Upsert(
+                "id",
+                &[
+                    "id",
+                    "organization_id",
+                    "kind",
+                    "identifier",
+                    "criticality",
+                    "stack",
+                    "probe_max_tier",
+                    "probe_ports",
+                    "internal",
+                    "tags",
+                    "note",
+                    "archived_at",
+                ],
+            ),
+            Self::Check => Push::Upsert(
+                "id",
+                &[
+                    "id",
+                    "organization_id",
+                    "kind",
+                    "title",
+                    "scope",
+                    "params",
+                    "severity",
+                    "enabled",
+                    "cadence",
+                    "template",
+                ],
+            ),
+            Self::Watch => Push::Upsert(
+                "id",
+                &["id", "organization_id", "kind", "value", "min_severity"],
+            ),
+            Self::Attestation => Push::Upsert(
+                "id",
+                &[
+                    "id",
+                    "organization_id",
+                    "asset_id",
+                    "subject",
+                    "claim",
+                    "attested_until",
+                    "note",
+                ],
+            ),
+            Self::ControlState => Push::Upsert(
+                "organization_id,control_id",
+                &["organization_id", "control_id", "status", "note"],
+            ),
+            Self::RiskAccept => Push::Insert(&[
+                "id",
+                "organization_id",
+                "finding_id",
+                "reason",
+                "expires_at",
+            ]),
+            // `user_id` is the server's: the caller, set by its trigger.
+            Self::Memory => Push::Upsert(
+                "id",
+                &[
+                    "id",
+                    "organization_id",
+                    "kind",
+                    "asset_id",
+                    "text",
+                    "source",
+                ],
+            ),
+            Self::Finding => Push::Patch(&["status", "triage_note"]),
+            Self::Suggestion => Push::Patch(&["status"]),
+            _ => Push::Never,
+        }
+    }
+}
+
+// ------------------------------------------------------------- the rules
+
+pub(crate) fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
+    if allowed.contains(&value) {
+        Ok(value.to_owned())
+    } else {
+        Err(invalid(code))
+    }
+}
+
+pub(crate) fn or_default<'a>(value: &'a str, default: &'a str) -> &'a str {
+    if value.trim().is_empty() {
+        default
+    } else {
+        value.trim()
+    }
+}
+
+pub(crate) fn required(value: &str, max: usize, code: &str) -> Result<String> {
+    let v = value.trim();
+    if v.is_empty() {
+        return Err(invalid(code));
+    }
+    if v.chars().count() > max {
+        return Err(invalid("too_long"));
+    }
+    Ok(v.to_owned())
+}
+
+pub(crate) fn text(value: &str, max: usize) -> Result<String> {
+    let v = value.trim();
+    if v.chars().count() > max {
+        return Err(invalid("too_long"));
+    }
+    Ok(v.to_owned())
+}
+
+pub(crate) fn parse_time(value: Option<&str>) -> Option<OffsetDateTime> {
+    let v = value?.trim();
+    OffsetDateTime::parse(v, &Rfc3339).ok().or_else(|| {
+        // A bare day (`YYYY-MM-DD`) is its first instant, UTC.
+        time::Date::parse(
+            v.get(..10)?,
+            time::macros::format_description!("[year]-[month]-[day]"),
+        )
+        .ok()
+        .map(|d| d.midnight().assume_utc())
+    })
+}
+
+pub(crate) fn rfc3339(t: OffsetDateTime) -> String {
+    t.format(&Rfc3339).unwrap_or_default()
+}
+
+/// The asset kinds.
+pub const SENTINEL_ASSET_KINDS: [&str; 8] = [
+    "domain",
+    "host",
+    "service",
+    "repo",
+    "cloud_project",
+    "deploy",
+    "device",
+    "account",
+];
+
+/// The check kinds v1 builds (ADR-0024, decision 7).
+pub const SENTINEL_CHECK_KINDS: [&str; 7] = [
+    "dns_record",
+    "tls_cert",
+    "http_surface",
+    "port_surface",
+    "vuln_match",
+    "hygiene",
+    "attestation_due",
+];
+
+/// The severity ramp, worst first.
+pub const SENTINEL_SEVERITIES: [&str; 5] = ["critical", "high", "medium", "low", "info"];
+
+/// The attestation claims.
+pub const SENTINEL_CLAIMS: [&str; 8] = [
+    "mfa",
+    "patch_current",
+    "disk_encrypted",
+    "screen_lock",
+    "firewall",
+    "backup_tested",
+    "review_done",
+    "training_done",
+];
+
+/// Where a severity sits on the ramp: 0 for `critical`, 4 for `info`, 5
+/// for anything else.
+#[must_use]
+pub fn sentinel_severity_rank(severity: &str) -> u32 {
+    SENTINEL_SEVERITIES
+        .iter()
+        .position(|s| *s == severity)
+        .map_or(5, |i| u32::try_from(i).unwrap_or(5))
+}
+
+/// The band a posture score falls in (`ENGINE.md`): `strong` at 85 and up,
+/// `guarded` 65–84, `exposed` 40–64, `critical` below 40. A label for the
+/// server's number; the server writes both.
+#[must_use]
+pub fn sentinel_posture_band(score: u32) -> &'static str {
+    match score {
+        85.. => "strong",
+        65..=84 => "guarded",
+        40..=64 => "exposed",
+        _ => "critical",
+    }
+}
+
+/// A check kind's probe tier, its floor: 1 for `http_surface` (a fetch), 2
+/// for `port_surface` (a connect-scan), 0 (passive) for the rest.
+#[must_use]
+pub fn sentinel_check_tier(kind: &str) -> u32 {
+    match kind {
+        "http_surface" => 1,
+        "port_surface" => 2,
+        _ => 0,
+    }
+}
+
+/// Whether a person may move a finding from `from` to `to`: acknowledge or
+/// dismiss one that isn't resolved. `resolved`, `new` and `reopened` are
+/// the sweep's alone (a passing check, a re-firing condition).
+#[must_use]
+pub fn sentinel_triage_allowed(from: &str, to: &str) -> bool {
+    from != "resolved" && from != to && matches!(to, "acknowledged" | "dismissed")
+}
+
+fn domain_ok(d: &str) -> bool {
+    if d.len() > 253 || !d.contains('.') {
+        return false;
+    }
+    let labels: Vec<&str> = d.split('.').collect();
+    labels.iter().all(|l| {
+        !l.is_empty()
+            && l.len() <= 63
+            && l.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            && !l.starts_with('-')
+            && !l.ends_with('-')
+    }) && labels
+        .last()
+        .is_some_and(|tld| tld.bytes().next().is_some_and(|b| b.is_ascii_lowercase()))
+}
+
+fn strip_scheme(s: &str) -> &str {
+    s.strip_prefix("https://")
+        .or_else(|| s.strip_prefix("http://"))
+        .unwrap_or(s)
+}
+
+fn canonical_domain(input: &str) -> Result<String> {
+    let lower = input.trim().to_ascii_lowercase();
+    if !lower.is_ascii() {
+        // An internationalized name is registered in its ASCII (punycode) form.
+        return Err(invalid("bad_identifier"));
+    }
+    let rest = strip_scheme(&lower);
+    let host = rest
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches('.');
+    if host.contains(['@', ':', '*']) || !domain_ok(host) {
+        return Err(invalid("bad_identifier"));
+    }
+    Ok(host.to_owned())
+}
+
+/// An asset's identifier in its canonical form, the dedupe key the server
+/// holds too (`sentinel_identifier_ok`):
+/// - `domain`: lowercase ASCII labels (punycode for an accented name), no
+///   scheme, path or trailing dot;
+/// - `host`: a domain name, or one IP address as the platform writes it;
+/// - `service`, `deploy`: an origin, `https://host[:port]` (`https://` when
+///   none is given; the path dropped; a default port dropped);
+/// - `repo`: `host/path`, lowercase, no scheme, trailing slash or `.git`;
+/// - `cloud_project`, `device`, `account`: a trimmed label of 1–200
+///   characters.
+///
+/// # Errors
+/// `InvalidSentinel("bad_kind" | "bad_identifier")`.
+pub fn sentinel_canonical_identifier(kind: &str, input: &str) -> Result<String> {
+    let input = input.trim();
+    match kind {
+        "domain" => canonical_domain(input),
+        "host" => {
+            let bare = input.trim_start_matches('[').trim_end_matches(']');
+            if let Ok(ip) = bare.parse::<IpAddr>() {
+                return Ok(ip.to_string());
+            }
+            canonical_domain(input)
+        }
+        "service" | "deploy" => {
+            let lower = input.to_ascii_lowercase();
+            let (scheme, rest) = match lower.split_once("://") {
+                Some((s @ ("http" | "https"), r)) => (s.to_owned(), r.to_owned()),
+                Some(_) => return Err(invalid("bad_identifier")),
+                None => ("https".to_owned(), lower.clone()),
+            };
+            let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+            if authority.contains('@') || authority.starts_with('[') {
+                return Err(invalid("bad_identifier"));
+            }
+            let (host, port) = match authority.rsplit_once(':') {
+                Some((h, p)) => {
+                    let p: u16 = p.parse().map_err(|_| invalid("bad_identifier"))?;
+                    if p == 0 {
+                        return Err(invalid("bad_identifier"));
+                    }
+                    (h, Some(p))
+                }
+                None => (authority, None),
+            };
+            let host = host.trim_end_matches('.');
+            if host.parse::<Ipv4Addr>().is_err() && !domain_ok(host) {
+                return Err(invalid("bad_identifier"));
+            }
+            let default = if scheme == "https" { 443 } else { 80 };
+            Ok(match port.filter(|p| *p != default) {
+                Some(p) => format!("{scheme}://{host}:{p}"),
+                None => format!("{scheme}://{host}"),
+            })
+        }
+        "repo" => {
+            let lower = input.to_ascii_lowercase();
+            let rest = strip_scheme(&lower)
+                .trim_end_matches('/')
+                .trim_end_matches(".git")
+                .trim_end_matches('/');
+            let (host, path) = rest
+                .split_once('/')
+                .ok_or_else(|| invalid("bad_identifier"))?;
+            let segments_ok = path.split('/').all(|seg| {
+                !seg.is_empty()
+                    && seg != "."
+                    && seg != ".."
+                    && seg.bytes().all(|b| {
+                        b.is_ascii_lowercase()
+                            || b.is_ascii_digit()
+                            || matches!(b, b'.' | b'_' | b'-')
+                    })
+            });
+            if !domain_ok(host) || !segments_ok {
+                return Err(invalid("bad_identifier"));
+            }
+            Ok(format!("{host}/{path}"))
+        }
+        "cloud_project" | "device" | "account" => {
+            if input.is_empty()
+                || input.chars().count() > 200
+                || input.chars().any(char::is_control)
+            {
+                return Err(invalid("bad_identifier"));
+            }
+            Ok(input.to_owned())
+        }
+        _ => Err(invalid("bad_kind")),
+    }
+}
+
+/// Whether a probe may contact this address: a public unicast address only.
+/// Private, loopback, link-local, shared (CGNAT), multicast, documentation,
+/// benchmarking, reserved and unspecified ranges are refused, so a probe
+/// never reaches Dutiva's own network or a cloud's metadata service
+/// (ADR-0024, decision 6). `sentinel-probe` holds the same table.
+#[must_use]
+pub fn sentinel_address_public(address: &str) -> bool {
+    match address.trim().parse::<IpAddr>() {
+        Ok(IpAddr::V4(a)) => v4_public(a),
+        Ok(IpAddr::V6(a)) => {
+            if let Some(v4) = a.to_ipv4_mapped() {
+                return v4_public(v4);
+            }
+            v6_public(a)
+        }
+        Err(_) => false,
+    }
+}
+
+fn v4_public(a: Ipv4Addr) -> bool {
+    let [o1, o2, o3, _] = a.octets();
+    !(a.is_private()
+        || a.is_loopback()
+        || a.is_link_local()
+        || a.is_multicast()
+        || a.is_broadcast()
+        || a.is_unspecified()
+        || o1 == 0
+        || (o1 == 100 && (64..=127).contains(&o2))
+        || (o1 == 192 && o2 == 0 && o3 == 0)
+        || (o1 == 192 && o2 == 0 && o3 == 2)
+        || (o1 == 198 && (18..=19).contains(&o2))
+        || (o1 == 198 && o2 == 51 && o3 == 100)
+        || (o1 == 203 && o2 == 0 && o3 == 113)
+        || o1 >= 240)
+}
+
+fn v6_public(a: Ipv6Addr) -> bool {
+    let s = a.segments();
+    // Only global unicast (2000::/3) answers, less its documentation,
+    // benchmarking and transition ranges.
+    (s[0] & 0xe000) == 0x2000
+        && !(s[0] == 0x2001 && s[1] == 0x0db8)
+        && !(s[0] == 0x2001 && s[1] == 0x0002 && s[2] == 0)
+        && !(s[0] == 0x2001 && s[1] < 0x0200)
+        && s[0] != 0x2002
+        && !(s[0] == 0x3fff && s[1] < 0x1000)
+}
+
+/// The probe gate (`ENGINE.md`; ADR-0024, decision 6) for a check of
+/// `check_kind` on `asset`, with the organization's ceiling and the asset's
+/// address proofs, at `now`:
+/// - a passive check (tier 0) always evaluates;
+/// - an internal asset is never probed (`internal`);
+/// - an active probe needs a verified asset (`not_verified`) and a tier
+///   within `min(asset policy, organization ceiling)` (`over_policy`);
+/// - tier 2 also needs declared ports (`no_ports`) and at least one address
+///   proof still current (`no_proof`). At run time the probe contacts only
+///   proven addresses the name still resolves to, and only public ones.
+///
+/// The server's gate decides; this one says why before anyone asks.
+#[must_use]
+pub fn sentinel_probe_gate(
+    asset: &SentinelAsset,
+    scan_max_tier: u32,
+    check_kind: &str,
+    proofs: &[SentinelAddressProof],
+    now: OffsetDateTime,
+) -> SentinelGate {
+    let tier = sentinel_check_tier(check_kind);
+    let allowed_tier = if asset.internal {
+        0
+    } else {
+        asset.probe_max_tier.min(scan_max_tier).min(2)
+    };
+    let refuse = |reason: &str| SentinelGate {
+        allowed: false,
+        tier,
+        allowed_tier,
+        reason: Some(reason.to_owned()),
+    };
+    if tier == 0 {
+        return SentinelGate {
+            allowed: true,
+            tier,
+            allowed_tier,
+            reason: None,
+        };
+    }
+    if asset.internal {
+        return refuse("internal");
+    }
+    if asset.verification != "verified" {
+        return refuse("not_verified");
+    }
+    if tier > allowed_tier {
+        return refuse("over_policy");
+    }
+    if tier == 2 {
+        if asset.probe_ports.is_empty() {
+            return refuse("no_ports");
+        }
+        let proven = proofs.iter().any(|p| {
+            p.asset_id == asset.id
+                && sentinel_address_public(&p.address)
+                && parse_time(p.expires_at.as_deref()).is_some_and(|e| e > now)
+        });
+        if !proven {
+            return refuse("no_proof");
+        }
+    }
+    SentinelGate {
+        allowed: true,
+        tier,
+        allowed_tier,
+        reason: None,
+    }
+}
+
+/// The assets a check's scope reaches: by id, by kind or by tag, archived
+/// ones left out. An empty scope reaches none (the check is idle).
+#[must_use]
+pub fn sentinel_scope_assets<'a>(
+    scope: &SentinelScope,
+    assets: &'a [SentinelAsset],
+) -> Vec<&'a SentinelAsset> {
+    assets
+        .iter()
+        .filter(|a| a.archived_at.is_none())
+        .filter(|a| {
+            scope.asset_ids.contains(&a.id)
+                || scope.kinds.contains(&a.kind)
+                || a.tags.iter().any(|t| scope.tags.contains(t))
+        })
+        .collect()
+}
+
+/// Where an attestation or risk-accept stands at `now`: `current`,
+/// `expiring` (within 14 days of its end) or `lapsed`.
+#[must_use]
+pub fn sentinel_expiry_state(until: Option<&str>, now: OffsetDateTime) -> &'static str {
+    match parse_time(until) {
+        Some(t) if t <= now => "lapsed",
+        Some(t) if t - now <= time::Duration::days(SENTINEL_EXPIRING_DAYS) => "expiring",
+        Some(_) => "current",
+        None => "lapsed",
+    }
+}
+
+// ------------------------------------------------------------------- store
+
+impl Store {
+    pub(crate) fn sentinel_replace_memberships(
+        &self,
+        memberships: &[SentinelMembership],
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM sentinel_memberships", [])?;
+        for m in memberships {
+            tx.execute(
+                "INSERT INTO sentinel_memberships
+                   (organization_id, name, role, scan_max_tier, deletion_requested_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    m.organization_id,
+                    m.name,
+                    m.role,
+                    m.scan_max_tier,
+                    m.deletion_requested_at
+                ],
+            )?;
+        }
+        // An organization no longer theirs leaves the device with its estate.
+        let kept = serde_json::to_string(
+            &memberships
+                .iter()
+                .map(|m| m.organization_id.as_str())
+                .collect::<Vec<_>>(),
+        )?;
+        tx.execute(
+            "DELETE FROM sentinel_records
+             WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub(crate) fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>> {
+        self.conn
+            .prepare(
+                "SELECT organization_id, name, role, scan_max_tier, deletion_requested_at
+                 FROM sentinel_memberships ORDER BY name, organization_id",
+            )?
+            .query_map([], |r| {
+                Ok(SentinelMembership {
+                    organization_id: r.get(0)?,
+                    name: r.get(1)?,
+                    role: r.get(2)?,
+                    scan_max_tier: r.get(3)?,
+                    deletion_requested_at: r.get(4)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    pub(crate) fn sentinel_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO sentinel_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, organization_id, id) DO UPDATE SET
+               body = excluded.body, revision = sentinel_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    /// Keeps a row as the server will have it, without queueing it: what an
+    /// online call already wrote there.
+    pub(crate) fn sentinel_put_quiet(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO sentinel_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+             ON CONFLICT (kind, organization_id, id) DO UPDATE SET body = excluded.body",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn sentinel_record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
+        self.conn
+            .query_row(
+                "SELECT body FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .map(|b| serde_json::from_str(&b).map_err(Into::into))
+            .transpose()
+    }
+
+    pub(crate) fn sentinel_records(
+        &self,
+        kind: Kind,
+        org: &str,
+    ) -> Result<Vec<(Value, SentinelSyncState)>> {
+        self.conn
+            .prepare(
+                "SELECT body, revision > sent AND error IS NULL, error FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2 ORDER BY rowid",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    SentinelSyncState {
+                        pending: r.get(1)?,
+                        error: r.get(2)?,
+                    },
+                ))
+            })?
+            .map(|row| {
+                let (body, state) = row?;
+                Ok((serde_json::from_str(&body)?, state))
+            })
+            .collect()
+    }
+
+    fn sentinel_queued(&self, org: &str) -> Result<Vec<(Kind, String, i64, Value)>> {
+        let rows: Vec<(String, String, i64, String)> = self
+            .conn
+            .prepare(
+                "SELECT kind, id, revision, body FROM sentinel_records
+                 WHERE organization_id = ?1 AND revision > sent AND error IS NULL
+                 ORDER BY rowid",
+            )?
+            .query_map(params![org], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        rows.into_iter()
+            .filter_map(|(kind, id, rev, body)| {
+                let kind = Kind::ALL.into_iter().find(|k| k.code() == kind)?;
+                Some(
+                    serde_json::from_str(&body)
+                        .map(|b| (kind, id, rev, b))
+                        .map_err(Into::into),
+                )
+            })
+            .collect()
+    }
+
+    pub(crate) fn sentinel_forget(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM sentinel_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id],
+        )?;
+        Ok(())
+    }
+
+    fn sentinel_sent(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "UPDATE sentinel_records SET sent = max(sent, ?4), error = ?5
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// Replaces `org`'s rows of `kind` with the server's, keeping every row
+    /// still held here (queued or refused).
+    pub(crate) fn sentinel_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM sentinel_records WHERE kind = ?1 AND organization_id = ?2
+             AND revision <= sent AND error IS NULL",
+            params![kind.code(), org],
+        )?;
+        for row in rows {
+            let Some(id) = kind.key(row) else {
+                continue;
+            };
+            tx.execute(
+                "INSERT INTO sentinel_records (kind, id, organization_id, body, revision, sent, error)
+                 VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+                 ON CONFLICT (kind, organization_id, id) DO NOTHING",
+                params![kind.code(), id, org, row.to_string()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+// -------------------------------------------------------------------- core
+
+impl Core {
+    pub(crate) fn sentinel_product(&self) -> Result<()> {
+        if self.remote.domain() == "sentinel" {
+            Ok(())
+        } else {
+            Err(invalid("not_sentinel"))
+        }
+    }
+
+    /// One online call, renewing the session once if it had lapsed.
+    pub(crate) fn sentinel_call<T>(
+        &self,
+        session: &mut Session,
+        call: impl Fn(&str) -> Result<T>,
+    ) -> Result<T> {
+        match call(&session.access_token) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                call(&session.access_token)
+            }
+            other => other,
+        }
+    }
+
+    /// An RPC whose answer is `{…}` or `{error}`: the error as
+    /// `InvalidSentinel(code)`.
+    pub(crate) fn sentinel_rpc(&self, name: &str, args: &Value) -> Result<Value> {
+        self.sentinel_product()?;
+        let mut session = self.fresh_session()?;
+        let out = self.sentinel_call(&mut session, |t| self.remote.rpc(t, name, args))?;
+        match out.get("error").and_then(Value::as_str) {
+            Some(code) => Err(invalid(code)),
+            None => Ok(out),
+        }
+    }
+
+    /// One of Sentinel's edge functions (`sentinel-bot`, `sentinel-ai`) as
+    /// the member; a refusal is `InvalidSentinel(code)` when it names one.
+    pub(crate) fn sentinel_function(&self, name: &str, body: &Value) -> Result<Value> {
+        self.sentinel_product()?;
+        let mut session = self.fresh_session()?;
+        let out = self.sentinel_call(&mut session, |t| self.remote.call_function(t, name, body))?;
+        match out.get("error").and_then(Value::as_str) {
+            Some(code) => Err(invalid(code)),
+            None => Ok(out),
+        }
+    }
+
+    /// The organizations this member belongs to, as last read (offline).
+    ///
+    /// # Errors
+    /// `InvalidSentinel("not_sentinel")` outside Sentinel; a store failure.
+    pub fn sentinel_memberships(&self) -> Result<Vec<SentinelMembership>> {
+        self.sentinel_product()?;
+        self.db().sentinel_memberships()
+    }
+
+    /// The organization the member works in: the one chosen, else the first.
+    ///
+    /// # Errors
+    /// As [`Core::sentinel_memberships`].
+    pub fn sentinel_active_membership(&self) -> Result<Option<SentinelMembership>> {
+        let all = self.sentinel_memberships()?;
+        let chosen = self.db().meta_get(ACTIVE_ORG)?;
+        Ok(chosen
+            .and_then(|id| all.iter().find(|m| m.organization_id == id).cloned())
+            .or_else(|| all.into_iter().next()))
+    }
+
+    /// Works in another of the member's organizations.
+    ///
+    /// # Errors
+    /// `InvalidSentinel("not_a_member")` for an organization not theirs.
+    pub fn set_sentinel_active_organization(&self, organization_id: &str) -> Result<()> {
+        if !self
+            .sentinel_memberships()?
+            .iter()
+            .any(|m| m.organization_id == organization_id)
+        {
+            return Err(invalid("not_a_member"));
+        }
+        self.db().meta_set(ACTIVE_ORG, Some(organization_id))
+    }
+
+    pub(crate) fn sentinel_active(&self) -> Result<SentinelMembership> {
+        self.sentinel_active_membership()?
+            .ok_or_else(|| invalid("no_organization"))
+    }
+
+    /// The active organization, for an owner or admin only.
+    pub(crate) fn sentinel_admin(&self) -> Result<SentinelMembership> {
+        let m = self.sentinel_active()?;
+        if m.manages() {
+            Ok(m)
+        } else {
+            Err(invalid("admin_only"))
+        }
+    }
+
+    /// The door (online): claims any invitation waiting for this email,
+    /// then reads the member's organizations.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`; `InvalidSentinel("not_sentinel")`.
+    pub fn sentinel_door(&self) -> Result<SentinelDoor> {
+        self.sentinel_product()?;
+        let mut session = self.fresh_session()?;
+        self.sentinel_read_memberships(&mut session)
+    }
+
+    fn sentinel_read_memberships(&self, session: &mut Session) -> Result<SentinelDoor> {
+        // A refused claim (no invitation, say) still lets the door read.
+        let _ = self.sentinel_call(session, |t| {
+            self.remote
+                .rpc(t, "sentinel_claim_invitations", &json!({}))
+                .map(|_| ())
+        });
+        let rows = self.sentinel_call(session, |t| {
+            self.remote.rpc(t, "sentinel_memberships", &json!({}))
+        })?;
+        let memberships: Vec<SentinelMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
+            rows.iter()
+                .filter_map(|r| {
+                    Some(SentinelMembership {
+                        organization_id: r.get("organization_id")?.as_str()?.to_owned(),
+                        name: r.get("name")?.as_str()?.to_owned(),
+                        role: r.get("role")?.as_str()?.to_owned(),
+                        scan_max_tier: r
+                            .get("scan_max_tier")
+                            .and_then(Value::as_u64)
+                            .and_then(|t| u32::try_from(t).ok())
+                            .unwrap_or(0)
+                            .min(2),
+                        deletion_requested_at: r
+                            .get("deletion_requested_at")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned),
+                    })
+                })
+                .collect()
+        });
+        self.db().sentinel_replace_memberships(&memberships)?;
+        Ok(if memberships.is_empty() {
+            SentinelDoor::NeedsOrganization
+        } else {
+            SentinelDoor::Member(memberships)
+        })
+    }
+
+    /// Creates the member's organization (self-serve); they are its owner
+    /// and work in it.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`blank_name`, `too_long`); the remote's errors.
+    pub fn sentinel_create_organization(&self, name: &str) -> Result<SentinelDoor> {
+        let name = required(name, 200, "blank_name")?;
+        let answer = self.sentinel_rpc("sentinel_create_org", &json!({ "p_name": name }))?;
+        if let Some(id) = answer.get("id").and_then(Value::as_str) {
+            self.db().meta_set(ACTIVE_ORG, Some(id))?;
+        }
+        self.sentinel_door()
+    }
+
+    /// Leaves the active organization (online); its estate leaves this
+    /// device, with the member's own memories and conversations in it.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `not_a_member`, `last_owner`);
+    /// the remote's errors.
+    pub fn sentinel_leave_organization(&self) -> Result<SentinelDoor> {
+        let m = self.sentinel_active()?;
+        self.sentinel_rpc("sentinel_leave_org", &json!({ "p_org": m.organization_id }))?;
+        self.db().meta_set(ACTIVE_ORG, None)?;
+        self.sentinel_door()
+    }
+
+    // ------------------------------------------------------------ the sync
+
+    /// Sends what is queued for the active organization, then reads its
+    /// estate again. A refusal stays on its row with the server's code.
+    pub(crate) fn sync_sentinel(&self, session: &mut Session) -> Result<u32> {
+        if let SentinelDoor::NeedsOrganization = self.sentinel_read_memberships(session)? {
+            return Ok(0);
+        }
+        let Some(m) = self.sentinel_active_membership()? else {
+            return Ok(0);
+        };
+        let org = m.organization_id.clone();
+        let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
+        let mut pushed = 0;
+        // Read first: the store's guard must not live across the loop.
+        let queued = self.db().sentinel_queued(&org)?;
+        for (kind, id, revision, body) in queued {
+            if is_deleted(&body) {
+                let path = format!(
+                    "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
+                    kind.table()
+                );
+                match self.sentinel_call(session, |t| self.remote.delete_rows(t, &path)) {
+                    Ok(()) => {
+                        self.db().sentinel_forget(kind, &org, &id)?;
+                        pushed += 1;
+                    }
+                    Err(CoreError::Rejected(code)) => {
+                        self.db()
+                            .sentinel_sent(kind, &org, &id, revision, Some(&code))?;
+                    }
+                    Err(e) => return Err(e),
+                }
+                continue;
+            }
+            let mut row = body;
+            row["organization_id"] = Value::String(org.clone());
+            let only = |cols: &[&str]| -> Value {
+                Value::Object(
+                    cols.iter()
+                        .filter_map(|c| row.get(*c).map(|v| ((*c).to_owned(), v.clone())))
+                        .collect(),
+                )
+            };
+            let sent = match kind.push() {
+                Push::Upsert(conflict, cols) => self.sentinel_call(session, |t| {
+                    self.remote
+                        .upsert_member_row(t, kind.table(), conflict, &only(cols))
+                }),
+                Push::Insert(cols) => self.sentinel_call(session, |t| {
+                    self.remote.insert_member_row(t, kind.table(), &only(cols))
+                }),
+                Push::Patch(cols) => {
+                    let path = format!(
+                        "/rest/v1/{}?id=eq.{}&organization_id=eq.{org_id}",
+                        kind.table(),
+                        Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                    );
+                    self.sentinel_call(session, |t| self.remote.patch_rows(t, &path, &only(cols)))
+                }
+                Push::Never => Ok(()),
+            };
+            let refused = match sent {
+                Ok(()) => None,
+                Err(CoreError::Rejected(code)) => Some(code),
+                Err(e) => return Err(e),
+            };
+            self.db()
+                .sentinel_sent(kind, &org, &id, revision, refused.as_deref())?;
+            if refused.is_none() {
+                pushed += 1;
+            }
+        }
+        self.sentinel_read_estate(session, &org, &Kind::ALL)?;
+        Ok(pushed)
+    }
+
+    /// Reads `kinds` of the organization's estate (and the shared feed and
+    /// catalogue) from the server into the store.
+    pub(crate) fn sentinel_read_estate(
+        &self,
+        session: &mut Session,
+        org: &str,
+        kinds: &[Kind],
+    ) -> Result<()> {
+        let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
+        for kind in kinds {
+            let path = if kind.shared() {
+                format!("/rest/v1/{}?select=*{}", kind.table(), kind.read_filter())
+            } else {
+                format!(
+                    "/rest/v1/{}?select=*&organization_id=eq.{org_id}{}",
+                    kind.table(),
+                    kind.read_filter()
+                )
+            };
+            let rows = self.sentinel_call(session, |t| self.remote.get_rows(t, &path))?;
+            let rows = rows.as_array().cloned().unwrap_or_default();
+            self.db().sentinel_apply(*kind, org, &rows)?;
+        }
+        Ok(())
+    }
+}

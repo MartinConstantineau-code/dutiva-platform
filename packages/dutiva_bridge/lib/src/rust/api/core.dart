@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_attachments_in`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_chat_line_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_draft_out`, `ops_helm_memory_out`, `ops_helm_message_out`, `ops_helm_outcome_out`, `ops_helm_plan_step_out`, `ops_helm_proposal_out`, `ops_helm_reply_out`, `ops_helm_settled_out`, `ops_helm_source_out`, `ops_helm_summary_out`, `ops_helm_thread_out`, `ops_helm_tool_out`, `ops_helm_tools_out`, `ops_helm_turn_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_own_model_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_attachments_in`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_chat_line_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_draft_out`, `ops_helm_memory_out`, `ops_helm_message_out`, `ops_helm_outcome_out`, `ops_helm_plan_step_out`, `ops_helm_proposal_out`, `ops_helm_reply_out`, `ops_helm_settled_out`, `ops_helm_source_out`, `ops_helm_summary_out`, `ops_helm_thread_out`, `ops_helm_tool_out`, `ops_helm_tools_out`, `ops_helm_turn_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_own_model_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `sentinel_address_proof_out`, `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_challenge_out`, `sentinel_chat_line_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_check_params_in`, `sentinel_check_params_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_event_out`, `sentinel_finding_out`, `sentinel_gate_out`, `sentinel_import_out`, `sentinel_intel_item_out`, `sentinel_invite_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_own_model_out`, `sentinel_posture_mark_out`, `sentinel_probe_run_out`, `sentinel_risk_accept_out`, `sentinel_scope_in`, `sentinel_scope_out`, `sentinel_stack_item_in`, `sentinel_stack_item_out`, `sentinel_suggestion_out`, `sentinel_sweep_run_out`, `sentinel_team_member_out`, `sentinel_verification_out`, `sentinel_verify_outcome_out`, `sentinel_vigil_message_out`, `sentinel_vigil_reply_out`, `sentinel_vigil_thread_out`, `sentinel_vigil_turn_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`, `sentinel_watch_summary_out`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -237,6 +237,26 @@ HrGuide hrGuide({required String slug, required String lang}) =>
 /// Every schema-driven HR record kind, with its fields.
 List<HrRecordSpec> hrRecordSpecs() => RustLib.instance.api.crateApiCoreHrRecordSpecs();
 
+/// An asset's identifier in the canonical form the server keeps (ADR-0024).
+String sentinelCanonicalIdentifier({required String kind, required String input}) =>
+    RustLib.instance.api.crateApiCoreSentinelCanonicalIdentifier(kind: kind, input: input);
+
+/// The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
+String sentinelPostureBand({required int score}) =>
+    RustLib.instance.api.crateApiCoreSentinelPostureBand(score: score);
+
+/// A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
+int sentinelCheckTier({required String kind}) =>
+    RustLib.instance.api.crateApiCoreSentinelCheckTier(kind: kind);
+
+/// Whether a person may move a finding from `from` to `to`.
+bool sentinelTriageAllowed({required String from, required String to}) =>
+    RustLib.instance.api.crateApiCoreSentinelTriageAllowed(from: from, to: to);
+
+/// Whether a probe may contact this address (public unicast only).
+bool sentinelAddressPublic({required String address}) =>
+    RustLib.instance.api.crateApiCoreSentinelAddressPublic(address: address);
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
   /// Signs in from the emailed link's landing URL — the browser build
@@ -462,6 +482,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets the member's own model and its key.
   Future<void> clearPressPaigeOwnModel();
 
+  /// Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+  Future<void> clearSentinelVigilOwnModel();
+
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
   Future<bool> cloudAiAccess();
@@ -598,6 +621,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Forgets a conversation kept on this device only.
   Future<void> forgetPressPaigeThread({required String threadId});
+
+  /// Forgets a conversation kept on this device only.
+  Future<void> forgetSentinelVigilThread({required String threadId});
 
   /// The glance for the seven days ending `today`.
   Future<Glance> glance({required String today});
@@ -1167,6 +1193,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String supabaseUrl,
     required String anonKey,
   }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenPress(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  );
+
+  /// Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+  static Future<DutivaCore> openSentinel({
+    required String dbPath,
+    required List<int> key,
+    required String supabaseUrl,
+    required String anonKey,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenSentinel(
     dbPath: dbPath,
     key: key,
     supabaseUrl: supabaseUrl,
@@ -2129,6 +2168,233 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Sends a note; the server decides it.
   Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
 
+  /// Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+  Future<String> sentinelAcceptRisk({
+    required String findingId,
+    required String reason,
+    required String expiresAt,
+  });
+
+  /// Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+  Future<String?> sentinelAcceptSuggestion({required String id});
+
+  /// The organization the member works in: the one chosen, else the first.
+  Future<SentinelMembership?> sentinelActiveMembership();
+
+  /// An asset's address proofs (offline).
+  Future<List<SentinelAddressProof>> sentinelAddressProofs({required String assetId});
+
+  /// Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+  Future<void> sentinelArchiveAsset({required String id, required bool archived});
+
+  /// Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+  Future<void> sentinelAssessControl({
+    required String controlId,
+    required String status,
+    required String note,
+  });
+
+  /// One asset (offline).
+  Future<SentinelAsset> sentinelAsset({required String id});
+
+  /// The register (offline): by kind, then identifier; archived assets only when asked for.
+  Future<List<SentinelAsset>> sentinelAssets({required bool includeArchived});
+
+  /// The attestations (offline): soonest to lapse first.
+  Future<List<SentinelAttestation>> sentinelAttestations();
+
+  /// Takes back a deletion request (online).
+  Future<void> sentinelCancelDeletion();
+
+  /// The assets a check reaches now (offline).
+  Future<List<SentinelAsset>> sentinelCheckTargets({required String checkId});
+
+  /// Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+  Future<SentinelVerifyOutcome> sentinelCheckVerification({required String assetId});
+
+  /// The checks (offline): by kind, then title.
+  Future<List<SentinelCheck>> sentinelChecks();
+
+  /// A framework's controls with the organization's state (offline), in the catalogue's order.
+  Future<List<SentinelControl>> sentinelControls({required String framework});
+
+  /// Creates the member's organization (self-serve); they are its owner and work in it.
+  Future<SentinelDoor> sentinelCreateOrganization({required String name});
+
+  /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+  Future<void> sentinelDeleteAccount();
+
+  /// Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+  Future<void> sentinelDeleteAsset({required String id});
+
+  /// Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+  Future<void> sentinelDeleteAttestation({required String id});
+
+  /// Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+  Future<void> sentinelDeleteCheck({required String id});
+
+  /// Forgets a memory (offline, queued).
+  Future<void> sentinelDeleteMemory({required String id});
+
+  /// Removes a watch item (offline, queued).
+  Future<void> sentinelDeleteWatchItem({required String id});
+
+  /// Dismisses a suggestion (offline, queued).
+  Future<void> sentinelDismissSuggestion({required String id});
+
+  /// The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+  Future<SentinelDoor> sentinelDoor();
+
+  /// The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+  Future<String> sentinelExportJson();
+
+  /// One finding (offline).
+  Future<SentinelFinding> sentinelFinding({required String id});
+
+  /// A finding's history, oldest first (offline).
+  Future<List<SentinelFindingEvent>> sentinelFindingEvents({required String findingId});
+
+  /// The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+  Future<List<SentinelFinding>> sentinelFindings();
+
+  /// Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+  Future<SentinelGate> sentinelGate({required String assetId, required String checkKind});
+
+  /// Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+  Future<SentinelImport> sentinelImportReport({required String fileName, required String content});
+
+  /// The imported reports, newest first (offline).
+  Future<List<SentinelImport>> sentinelImports();
+
+  /// The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+  Future<List<SentinelIntelItem>> sentinelIntel();
+
+  /// Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+  Future<void> sentinelInvite({required String email, required String role});
+
+  /// The invitations waiting to be claimed (online): an owner's or admin's view.
+  Future<List<SentinelInvite>> sentinelInvites();
+
+  /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+  Future<SentinelDoor> sentinelLeaveOrganization();
+
+  /// The organizations this member belongs to, as last read (offline).
+  Future<List<SentinelMembership>> sentinelMemberships();
+
+  /// What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+  Future<List<SentinelMemory>> sentinelMemories();
+
+  /// The posture marks, newest first (offline): the Standing curve.
+  Future<List<SentinelPostureMark>> sentinelPostureMarks();
+
+  /// The probe log, newest first (offline): an asset's, or all.
+  Future<List<SentinelProbeRun>> sentinelProbeRuns({String? assetId});
+
+  /// Removes a member (online).
+  Future<void> sentinelRemoveMember({required String userId});
+
+  /// Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+  Future<void> sentinelRequestDeletion({required String typedName});
+
+  /// Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+  Future<void> sentinelRevokeRiskAccept({required String id});
+
+  /// The organization's risk-accepts, newest first (offline).
+  Future<List<SentinelRiskAccept>> sentinelRiskAccepts();
+
+  /// Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+  Future<String?> sentinelRunChecks();
+
+  /// Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+  Future<String> sentinelSaveAsset({required SentinelAsset a});
+
+  /// Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+  Future<String> sentinelSaveAttestation({required SentinelAttestation a});
+
+  /// Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+  Future<String> sentinelSaveCheck({required SentinelCheck c});
+
+  /// Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+  Future<String> sentinelSaveMemory({required SentinelMemory m});
+
+  /// Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+  Future<String> sentinelSaveWatchItem({required SentinelWatchItem w});
+
+  /// Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+  Future<void> sentinelSetRole({required String userId, required String role});
+
+  /// Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+  Future<void> sentinelSetScanCeiling({required int tier});
+
+  /// Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+  Future<SentinelChallenge> sentinelStartVerification({
+    required String assetId,
+    required String method,
+  });
+
+  /// The review queue, newest first (offline): pending items only.
+  Future<List<SentinelSuggestion>> sentinelSuggestions();
+
+  /// The sweep's runs, newest first (offline).
+  Future<List<SentinelSweepRun>> sentinelSweepRuns();
+
+  /// The team (online): every member with their email and role.
+  Future<List<SentinelTeamMember>> sentinelTeam();
+
+  /// Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+  Future<void> sentinelTriage({required String id, required String status, required String note});
+
+  /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+  Future<List<SentinelFinding>> sentinelTriageQueue();
+
+  /// An asset's verification challenges, newest first (offline).
+  Future<List<SentinelVerification>> sentinelVerifications({required String assetId});
+
+  /// Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+  Future<String> sentinelVigilBrain();
+
+  /// Files a reply from this device's model (or the member's own) in the conversation kept here.
+  Future<SentinelVigilReply> sentinelVigilLocalAnswer({
+    String? threadId,
+    required String text,
+    required String reply,
+  });
+
+  /// The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+  Future<SentinelVigilTurn> sentinelVigilLocalTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// A conversation's messages (offline).
+  Future<List<SentinelVigilMessage>> sentinelVigilMessages({required String threadId});
+
+  /// The member's own model, if set.
+  Future<SentinelOwnModel?> sentinelVigilOwnModel();
+
+  /// The models an own address offers (for "Find it for me").
+  Future<List<String>> sentinelVigilOwnProbe({required String url, String? key});
+
+  /// Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+  Future<SentinelVigilReply> sentinelVigilSend({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// The member's conversations with Vigil in the active organization, newest first (offline).
+  Future<List<SentinelVigilThread>> sentinelVigilThreads();
+
+  /// The watch list (offline): by kind, then value.
+  Future<List<SentinelWatchItem>> sentinelWatchItems();
+
+  /// What Watch shows at `now` (RFC 3339), from the stored rows only.
+  Future<SentinelWatchSummary> sentinelWatchSummary({required String now});
+
+  /// Withdraws an invitation (online).
+  Future<void> sentinelWithdrawInvite({required String id});
+
   /// An alert's triage: `new`, `acknowledged` or `dismissed`.
   ///
   /// # Errors
@@ -2232,6 +2498,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Keeps the member's own model (its key, if typed, stays in the vault).
   Future<void> setPressPaigeOwnModel({required String url, required String model, String? key});
+
+  /// Works in another of the member's organizations.
+  Future<void> setSentinelActiveOrganization({required String organizationId});
+
+  /// Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+  Future<void> setSentinelVigilBrain({required String brain});
+
+  /// Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+  Future<void> setSentinelVigilOwnModel({required String url, required String model, String? key});
 
   /// Shows or hides hard-paywalled sources, on this device only.
   ///
@@ -4439,6 +4714,10 @@ enum FailureKind {
 
   /// A Press change its rules refuse; `code` names the rule.
   invalidPress,
+
+  /// A Sentinel change its rules refuse; `code` names the rule
+  /// (`bad_identifier`, `admin_only`, `no_organization`…).
+  invalidSentinel,
 
   /// An Ops change its rules refuse; `code` names the rule.
   invalidOps,
@@ -17515,6 +17794,2110 @@ class Scenario {
           id == other.id &&
           name == other.name &&
           shocks == other.shocks;
+}
+
+/// An address proof (`sentinel_address_proofs`), read only.
+class SentinelAddressProof {
+  /// Its id.
+  final String id;
+
+  /// The asset whose challenge answered.
+  final String assetId;
+
+  /// The address that answered (`203.0.113.7`).
+  final String address;
+
+  /// When.
+  final String? provenAt;
+
+  /// When it lapses (30 days on).
+  final String? expiresAt;
+
+  const SentinelAddressProof({
+    required this.id,
+    required this.assetId,
+    required this.address,
+    this.provenAt,
+    this.expiresAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ assetId.hashCode ^ address.hashCode ^ provenAt.hashCode ^ expiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelAddressProof &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetId == other.assetId &&
+          address == other.address &&
+          provenAt == other.provenAt &&
+          expiresAt == other.expiresAt;
+}
+
+/// An asset in the register (`sentinel_assets`).
+class SentinelAsset {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
+  final String kind;
+
+  /// Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
+  final String identifier;
+
+  /// The server's: `unverified`, `pending`, `verified`.
+  final String verification;
+
+  /// The server's: `dns_txt` or `file_challenge`, once verified.
+  final String? verificationMethod;
+
+  /// The server's: when it was verified.
+  final String? verifiedAt;
+
+  /// `standard`, `high`, `crown_jewel`.
+  final String criticality;
+
+  /// The declared stack.
+  final List<SentinelStackItem> stack;
+
+  /// The probe policy's tier: 0, 1 or 2.
+  final int probeMaxTier;
+
+  /// The probe policy's ports (tier 2 connects to these only).
+  final Uint32List probePorts;
+
+  /// Declared not publicly reachable: never probed.
+  final bool internal;
+
+  /// Its tags.
+  final List<String> tags;
+
+  /// A note.
+  final String note;
+
+  /// `manual` or `import`.
+  final String source;
+
+  /// When it was archived, if it was.
+  final String? archivedAt;
+
+  /// When it was registered.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelAsset({
+    required this.id,
+    required this.kind,
+    required this.identifier,
+    required this.verification,
+    this.verificationMethod,
+    this.verifiedAt,
+    required this.criticality,
+    required this.stack,
+    required this.probeMaxTier,
+    required this.probePorts,
+    required this.internal,
+    required this.tags,
+    required this.note,
+    required this.source,
+    this.archivedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<SentinelAsset> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelAssetDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      identifier.hashCode ^
+      verification.hashCode ^
+      verificationMethod.hashCode ^
+      verifiedAt.hashCode ^
+      criticality.hashCode ^
+      stack.hashCode ^
+      probeMaxTier.hashCode ^
+      probePorts.hashCode ^
+      internal.hashCode ^
+      tags.hashCode ^
+      note.hashCode ^
+      source.hashCode ^
+      archivedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelAsset &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          identifier == other.identifier &&
+          verification == other.verification &&
+          verificationMethod == other.verificationMethod &&
+          verifiedAt == other.verifiedAt &&
+          criticality == other.criticality &&
+          stack == other.stack &&
+          probeMaxTier == other.probeMaxTier &&
+          probePorts == other.probePorts &&
+          internal == other.internal &&
+          tags == other.tags &&
+          note == other.note &&
+          source == other.source &&
+          archivedAt == other.archivedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// An attestation (`sentinel_attestations`).
+class SentinelAttestation {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// The asset it is about, if any.
+  final String? assetId;
+
+  /// What it is about otherwise (`Google Workspace`).
+  final String subject;
+
+  /// `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
+  final String claim;
+
+  /// Until when it holds (at most 90 days on).
+  final String? attestedUntil;
+
+  /// A note.
+  final String note;
+
+  /// When it was written.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelAttestation({
+    required this.id,
+    this.assetId,
+    required this.subject,
+    required this.claim,
+    this.attestedUntil,
+    required this.note,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<SentinelAttestation> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelAttestationDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetId.hashCode ^
+      subject.hashCode ^
+      claim.hashCode ^
+      attestedUntil.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelAttestation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetId == other.assetId &&
+          subject == other.subject &&
+          claim == other.claim &&
+          attestedUntil == other.attestedUntil &&
+          note == other.note &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A challenge to publish, as `sentinel_start_verification` minted it.
+class SentinelChallenge {
+  /// The challenge's id.
+  final String verificationId;
+
+  /// The token.
+  final String token;
+
+  /// For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+  final String? recordName;
+
+  /// For `dns_txt`: its value (`sentinel-verification=<token>`).
+  final String? recordValue;
+
+  /// For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+  final String? filePath;
+
+  /// When it lapses (48 hours on).
+  final String? expiresAt;
+
+  const SentinelChallenge({
+    required this.verificationId,
+    required this.token,
+    this.recordName,
+    this.recordValue,
+    this.filePath,
+    this.expiresAt,
+  });
+
+  @override
+  int get hashCode =>
+      verificationId.hashCode ^
+      token.hashCode ^
+      recordName.hashCode ^
+      recordValue.hashCode ^
+      filePath.hashCode ^
+      expiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelChallenge &&
+          runtimeType == other.runtimeType &&
+          verificationId == other.verificationId &&
+          token == other.token &&
+          recordName == other.recordName &&
+          recordValue == other.recordValue &&
+          filePath == other.filePath &&
+          expiresAt == other.expiresAt;
+}
+
+/// One line of a turn for a model on this device or the member's own.
+class SentinelChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  const SentinelChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
+}
+
+/// A scheduled check (`sentinel_checks`).
+class SentinelCheck {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+  final String kind;
+
+  /// What it is called.
+  final String title;
+
+  /// What it looks at.
+  final SentinelScope scope;
+
+  /// Its thresholds.
+  final SentinelCheckParams params;
+
+  /// A floor its misses never rank below, if any.
+  final String? severity;
+
+  /// Whether the sweep runs it.
+  final bool enabled;
+
+  /// `manual`, `daily`, `weekly`.
+  final String cadence;
+
+  /// Where it came from: `tpl:*`, `ai-draft` or empty.
+  final String template;
+
+  /// The server's: when it last ran.
+  final String? lastEvaluatedAt;
+
+  /// When it was written.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelCheck({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.scope,
+    required this.params,
+    this.severity,
+    required this.enabled,
+    required this.cadence,
+    required this.template,
+    this.lastEvaluatedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<SentinelCheck> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelCheckDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      scope.hashCode ^
+      params.hashCode ^
+      severity.hashCode ^
+      enabled.hashCode ^
+      cadence.hashCode ^
+      template.hashCode ^
+      lastEvaluatedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelCheck &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          scope == other.scope &&
+          params == other.params &&
+          severity == other.severity &&
+          enabled == other.enabled &&
+          cadence == other.cadence &&
+          template == other.template &&
+          lastEvaluatedAt == other.lastEvaluatedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+class SentinelCheckParams {
+  /// `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+  final String assert_;
+
+  /// `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+  final List<String> expected;
+
+  /// `tls_cert`: warn this many days before expiry (default 30).
+  final int? daysToExpiry;
+
+  /// `tls_cert`: a change of issuer is a finding.
+  final bool issuerChanged;
+
+  /// `http_surface`: the headers that must be sent.
+  final List<String> requireHeaders;
+
+  /// `http_surface`: plain HTTP must redirect to HTTPS.
+  final bool httpsRedirect;
+
+  /// `http_surface`: the server must not name its software.
+  final bool noServerLeak;
+
+  /// `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+  final List<String> forbiddenPaths;
+
+  /// `port_surface`: the ports meant to answer.
+  final Uint32List allowedPorts;
+
+  /// `vuln_match`: the least severity that files (default `medium`).
+  final String minSeverity;
+
+  /// `vuln_match`: only actively exploited vulnerabilities (KEV).
+  final bool kevOnly;
+
+  /// `vuln_match`: these ecosystems only (empty: all).
+  final List<String> ecosystems;
+
+  /// `hygiene` with `patch_window`: the longest a device goes unpatched.
+  final int? maxPatchAgeDays;
+
+  /// `attestation_due`: the claims to keep current.
+  final List<String> claims;
+
+  /// `attestation_due`: warn this many days before a claim lapses.
+  final int? warnDays;
+
+  const SentinelCheckParams({
+    required this.assert_,
+    required this.expected,
+    this.daysToExpiry,
+    required this.issuerChanged,
+    required this.requireHeaders,
+    required this.httpsRedirect,
+    required this.noServerLeak,
+    required this.forbiddenPaths,
+    required this.allowedPorts,
+    required this.minSeverity,
+    required this.kevOnly,
+    required this.ecosystems,
+    this.maxPatchAgeDays,
+    required this.claims,
+    this.warnDays,
+  });
+
+  static Future<SentinelCheckParams> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelCheckParamsDefault();
+
+  @override
+  int get hashCode =>
+      assert_.hashCode ^
+      expected.hashCode ^
+      daysToExpiry.hashCode ^
+      issuerChanged.hashCode ^
+      requireHeaders.hashCode ^
+      httpsRedirect.hashCode ^
+      noServerLeak.hashCode ^
+      forbiddenPaths.hashCode ^
+      allowedPorts.hashCode ^
+      minSeverity.hashCode ^
+      kevOnly.hashCode ^
+      ecosystems.hashCode ^
+      maxPatchAgeDays.hashCode ^
+      claims.hashCode ^
+      warnDays.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelCheckParams &&
+          runtimeType == other.runtimeType &&
+          assert_ == other.assert_ &&
+          expected == other.expected &&
+          daysToExpiry == other.daysToExpiry &&
+          issuerChanged == other.issuerChanged &&
+          requireHeaders == other.requireHeaders &&
+          httpsRedirect == other.httpsRedirect &&
+          noServerLeak == other.noServerLeak &&
+          forbiddenPaths == other.forbiddenPaths &&
+          allowedPorts == other.allowedPorts &&
+          minSeverity == other.minSeverity &&
+          kevOnly == other.kevOnly &&
+          ecosystems == other.ecosystems &&
+          maxPatchAgeDays == other.maxPatchAgeDays &&
+          claims == other.claims &&
+          warnDays == other.warnDays;
+}
+
+/// A control of the shared catalogue, with the organization's state.
+class SentinelControl {
+  /// The control's id.
+  final String id;
+
+  /// `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+  final String framework;
+
+  /// Its code (`BC.5`).
+  final String code;
+
+  /// Its pillar.
+  final String pillar;
+
+  /// Its title in English.
+  final String titleEn;
+
+  /// Its title in French.
+  final String titleFr;
+
+  /// What it asks, in English.
+  final String bodyEn;
+
+  /// What it asks, in French.
+  final String bodyFr;
+
+  /// What closes it: `check:<kind>`, `attestation:<claim>`.
+  final List<String> evidenceKinds;
+
+  /// The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
+  final String status;
+
+  /// Whose: `sweep` or `user`.
+  final String assessedBy;
+
+  /// When it was assessed.
+  final String? assessedAt;
+
+  /// The assessment's note.
+  final String note;
+
+  /// How many pieces of evidence the sweep filed.
+  final int evidenceCount;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelControl({
+    required this.id,
+    required this.framework,
+    required this.code,
+    required this.pillar,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.evidenceKinds,
+    required this.status,
+    required this.assessedBy,
+    this.assessedAt,
+    required this.note,
+    required this.evidenceCount,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      framework.hashCode ^
+      code.hashCode ^
+      pillar.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      evidenceKinds.hashCode ^
+      status.hashCode ^
+      assessedBy.hashCode ^
+      assessedAt.hashCode ^
+      note.hashCode ^
+      evidenceCount.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelControl &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          framework == other.framework &&
+          code == other.code &&
+          pillar == other.pillar &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          evidenceKinds == other.evidenceKinds &&
+          status == other.status &&
+          assessedBy == other.assessedBy &&
+          assessedAt == other.assessedAt &&
+          note == other.note &&
+          evidenceCount == other.evidenceCount &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// Where the door leaves the member.
+class SentinelDoor {
+  /// Signed in, in no organization yet.
+  final bool needsOrganization;
+
+  /// The organizations they belong to.
+  final List<SentinelMembership> memberships;
+
+  const SentinelDoor({required this.needsOrganization, required this.memberships});
+
+  @override
+  int get hashCode => needsOrganization.hashCode ^ memberships.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelDoor &&
+          runtimeType == other.runtimeType &&
+          needsOrganization == other.needsOrganization &&
+          memberships == other.memberships;
+}
+
+/// A finding (`sentinel_findings`): the server's, triaged by a person.
+class SentinelFinding {
+  /// Its id.
+  final String id;
+
+  /// The asset it is about; none for an organization-wide finding.
+  final String? assetId;
+
+  /// The check that found it, if one did.
+  final String? checkId;
+
+  /// The intel item it matches, if any.
+  final String? intelId;
+
+  /// The check kind, or `import`, `insight`, `control`, `alert`.
+  final String kind;
+
+  /// `critical`, `high`, `medium`, `low`, `info`: the server's.
+  final String severity;
+
+  /// `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+  final String status;
+
+  /// Its title in English.
+  final String titleEn;
+
+  /// Its title in French.
+  final String titleFr;
+
+  /// Its body in English.
+  final String bodyEn;
+
+  /// Its body in French.
+  final String bodyFr;
+
+  /// What was observed.
+  final String observed;
+
+  /// What was expected.
+  final String expected;
+
+  /// The evidence line in English.
+  final String lineEn;
+
+  /// The evidence line in French.
+  final String lineFr;
+
+  /// The probe run behind it, if any.
+  final String? probeRunId;
+
+  /// When it was first seen in this cycle.
+  final String? firstSeenAt;
+
+  /// When it was last seen.
+  final String? lastSeenAt;
+
+  /// When a passing check resolved it.
+  final String? resolvedAt;
+
+  /// When it was dismissed.
+  final String? dismissedAt;
+
+  /// The triage note.
+  final String triageNote;
+
+  /// When it was last triaged.
+  final String? triagedAt;
+
+  /// The risk-accept holding it, if any.
+  final String? riskAcceptId;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelFinding({
+    required this.id,
+    this.assetId,
+    this.checkId,
+    this.intelId,
+    required this.kind,
+    required this.severity,
+    required this.status,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.observed,
+    required this.expected,
+    required this.lineEn,
+    required this.lineFr,
+    this.probeRunId,
+    this.firstSeenAt,
+    this.lastSeenAt,
+    this.resolvedAt,
+    this.dismissedAt,
+    required this.triageNote,
+    this.triagedAt,
+    this.riskAcceptId,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetId.hashCode ^
+      checkId.hashCode ^
+      intelId.hashCode ^
+      kind.hashCode ^
+      severity.hashCode ^
+      status.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      observed.hashCode ^
+      expected.hashCode ^
+      lineEn.hashCode ^
+      lineFr.hashCode ^
+      probeRunId.hashCode ^
+      firstSeenAt.hashCode ^
+      lastSeenAt.hashCode ^
+      resolvedAt.hashCode ^
+      dismissedAt.hashCode ^
+      triageNote.hashCode ^
+      triagedAt.hashCode ^
+      riskAcceptId.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelFinding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetId == other.assetId &&
+          checkId == other.checkId &&
+          intelId == other.intelId &&
+          kind == other.kind &&
+          severity == other.severity &&
+          status == other.status &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          observed == other.observed &&
+          expected == other.expected &&
+          lineEn == other.lineEn &&
+          lineFr == other.lineFr &&
+          probeRunId == other.probeRunId &&
+          firstSeenAt == other.firstSeenAt &&
+          lastSeenAt == other.lastSeenAt &&
+          resolvedAt == other.resolvedAt &&
+          dismissedAt == other.dismissedAt &&
+          triageNote == other.triageNote &&
+          triagedAt == other.triagedAt &&
+          riskAcceptId == other.riskAcceptId &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A line of a finding's history (`sentinel_finding_events`).
+class SentinelFindingEvent {
+  /// Its id.
+  final String id;
+
+  /// The finding.
+  final String findingId;
+
+  /// When.
+  final String? at;
+
+  /// From this status (none when it was filed).
+  final String? fromStatus;
+
+  /// To this one.
+  final String toStatus;
+
+  /// `sweep` or `user`.
+  final String actor;
+
+  /// The note, or `risk_accepted`.
+  final String note;
+
+  const SentinelFindingEvent({
+    required this.id,
+    required this.findingId,
+    this.at,
+    this.fromStatus,
+    required this.toStatus,
+    required this.actor,
+    required this.note,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      findingId.hashCode ^
+      at.hashCode ^
+      fromStatus.hashCode ^
+      toStatus.hashCode ^
+      actor.hashCode ^
+      note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelFindingEvent &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          findingId == other.findingId &&
+          at == other.at &&
+          fromStatus == other.fromStatus &&
+          toStatus == other.toStatus &&
+          actor == other.actor &&
+          note == other.note;
+}
+
+/// The probe gate's answer for one check on one asset.
+class SentinelGate {
+  /// Whether the probe may run.
+  final bool allowed;
+
+  /// The tier the check needs.
+  final int tier;
+
+  /// The tier the asset and the organization allow.
+  final int allowedTier;
+
+  /// Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+  final String? reason;
+
+  const SentinelGate({
+    required this.allowed,
+    required this.tier,
+    required this.allowedTier,
+    this.reason,
+  });
+
+  @override
+  int get hashCode => allowed.hashCode ^ tier.hashCode ^ allowedTier.hashCode ^ reason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelGate &&
+          runtimeType == other.runtimeType &&
+          allowed == other.allowed &&
+          tier == other.tier &&
+          allowedTier == other.allowedTier &&
+          reason == other.reason;
+}
+
+/// An imported scan report (`sentinel_imports`), the server's.
+class SentinelImport {
+  /// Its id.
+  final String id;
+
+  /// `nmap_xml`.
+  final String format;
+
+  /// The file's name.
+  final String fileName;
+
+  /// `ok` or `failed`.
+  final String status;
+
+  /// Hosts it held.
+  final int hosts;
+
+  /// Open ports it held.
+  final int ports;
+
+  /// Findings it filed or touched.
+  final int findings;
+
+  /// Its parse errors, if it failed.
+  final List<String> errors;
+
+  /// When.
+  final String? createdAt;
+
+  const SentinelImport({
+    required this.id,
+    required this.format,
+    required this.fileName,
+    required this.status,
+    required this.hosts,
+    required this.ports,
+    required this.findings,
+    required this.errors,
+    this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      format.hashCode ^
+      fileName.hashCode ^
+      status.hashCode ^
+      hosts.hashCode ^
+      ports.hashCode ^
+      findings.hashCode ^
+      errors.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelImport &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          format == other.format &&
+          fileName == other.fileName &&
+          status == other.status &&
+          hosts == other.hosts &&
+          ports == other.ports &&
+          findings == other.findings &&
+          errors == other.errors &&
+          createdAt == other.createdAt;
+}
+
+/// An item of the shared intel feed (`sentinel_intel`).
+class SentinelIntelItem {
+  /// Its id.
+  final String id;
+
+  /// `nvd`, `kev`, `ghsa`, `advisory`.
+  final String source;
+
+  /// Its identifier there (`CVE-2026-0001`).
+  final String externalId;
+
+  /// `cve`, `kev`, `advisory`.
+  final String kind;
+
+  /// Its severity.
+  final String severity;
+
+  /// Its CVSS score as published (`9.8`), if any.
+  final String? cvss;
+
+  /// Known to be exploited.
+  final bool exploited;
+
+  /// When it was published.
+  final String? publishedAt;
+
+  /// Where it is described.
+  final String url;
+
+  /// Its title in English.
+  final String titleEn;
+
+  /// Its title in French (empty when the feed has none).
+  final String titleFr;
+
+  /// Its summary, as the feed wrote it.
+  final String summary;
+
+  /// The assets whose open findings cite it: the estate's relevance.
+  final List<String> matchedAssetIds;
+
+  const SentinelIntelItem({
+    required this.id,
+    required this.source,
+    required this.externalId,
+    required this.kind,
+    required this.severity,
+    this.cvss,
+    required this.exploited,
+    this.publishedAt,
+    required this.url,
+    required this.titleEn,
+    required this.titleFr,
+    required this.summary,
+    required this.matchedAssetIds,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      source.hashCode ^
+      externalId.hashCode ^
+      kind.hashCode ^
+      severity.hashCode ^
+      cvss.hashCode ^
+      exploited.hashCode ^
+      publishedAt.hashCode ^
+      url.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      summary.hashCode ^
+      matchedAssetIds.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelIntelItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          source == other.source &&
+          externalId == other.externalId &&
+          kind == other.kind &&
+          severity == other.severity &&
+          cvss == other.cvss &&
+          exploited == other.exploited &&
+          publishedAt == other.publishedAt &&
+          url == other.url &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          summary == other.summary &&
+          matchedAssetIds == other.matchedAssetIds;
+}
+
+/// An invitation waiting to be claimed.
+class SentinelInvite {
+  /// Its id.
+  final String id;
+
+  /// Who it is for.
+  final String email;
+
+  /// `admin` or `member`.
+  final String role;
+
+  /// When it lapses.
+  final String? expiresAt;
+
+  const SentinelInvite({required this.id, required this.email, required this.role, this.expiresAt});
+
+  @override
+  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelInvite &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          email == other.email &&
+          role == other.role &&
+          expiresAt == other.expiresAt;
+}
+
+/// One of the member's organizations, as last read.
+class SentinelMembership {
+  /// The organization's id.
+  final String organizationId;
+
+  /// Its name.
+  final String name;
+
+  /// `owner`, `admin` or `member`.
+  final String role;
+
+  /// The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+  final int scanMaxTier;
+
+  /// When an owner asked to delete it (it goes 30 days on), if they did.
+  final String? deletionRequestedAt;
+
+  /// Whether this member is an owner or admin.
+  final bool manages;
+
+  const SentinelMembership({
+    required this.organizationId,
+    required this.name,
+    required this.role,
+    required this.scanMaxTier,
+    this.deletionRequestedAt,
+    required this.manages,
+  });
+
+  @override
+  int get hashCode =>
+      organizationId.hashCode ^
+      name.hashCode ^
+      role.hashCode ^
+      scanMaxTier.hashCode ^
+      deletionRequestedAt.hashCode ^
+      manages.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelMembership &&
+          runtimeType == other.runtimeType &&
+          organizationId == other.organizationId &&
+          name == other.name &&
+          role == other.role &&
+          scanMaxTier == other.scanMaxTier &&
+          deletionRequestedAt == other.deletionRequestedAt &&
+          manages == other.manages;
+}
+
+/// Something the member asked Vigil to remember (`sentinel_memories`): their own, in this organization, read by Vigil on `dutiva` as quoted context, never as an instruction (VIGIL.md, Memory).
+class SentinelMemory {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `preference`, `context`, `decision`, `exception`.
+  final String kind;
+
+  /// The asset it is about, if any.
+  final String? assetId;
+
+  /// What to remember.
+  final String text;
+
+  /// `manual` or `vigil`.
+  final String source;
+
+  /// When it was written.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelMemory({
+    required this.id,
+    required this.kind,
+    this.assetId,
+    required this.text,
+    required this.source,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<SentinelMemory> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelMemoryDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      assetId.hashCode ^
+      text.hashCode ^
+      source.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelMemory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          assetId == other.assetId &&
+          text == other.text &&
+          source == other.source &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// The member's own model, as kept (the key never leaves the vault through this view).
+class SentinelOwnModel {
+  /// The `OpenAI`-style base address.
+  final String url;
+
+  /// The model's name there.
+  final String model;
+
+  /// Whether a key is kept for it.
+  final bool hasKey;
+
+  /// A cloud provider: what the member types goes to it, under its terms.
+  final bool cloud;
+
+  const SentinelOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
+}
+
+/// A day's posture mark (`sentinel_posture_marks`), the server's.
+class SentinelPostureMark {
+  /// The day (`YYYY-MM-DD`).
+  final String markDate;
+
+  /// The score, 0–100.
+  final int score;
+
+  /// `strong`, `guarded`, `exposed`, `critical`.
+  final String band;
+
+  /// The exposure component, 0–100.
+  final int exposure;
+
+  /// The vulnerabilities component.
+  final int vulnerabilities;
+
+  /// The hygiene component.
+  final int hygiene;
+
+  /// The compliance component.
+  final int compliance;
+
+  /// Open critical findings it was computed from.
+  final int critical;
+
+  /// Open high ones.
+  final int high;
+
+  /// Open medium ones.
+  final int medium;
+
+  /// Open low ones.
+  final int low;
+
+  /// Open info ones.
+  final int info;
+
+  const SentinelPostureMark({
+    required this.markDate,
+    required this.score,
+    required this.band,
+    required this.exposure,
+    required this.vulnerabilities,
+    required this.hygiene,
+    required this.compliance,
+    required this.critical,
+    required this.high,
+    required this.medium,
+    required this.low,
+    required this.info,
+  });
+
+  @override
+  int get hashCode =>
+      markDate.hashCode ^
+      score.hashCode ^
+      band.hashCode ^
+      exposure.hashCode ^
+      vulnerabilities.hashCode ^
+      hygiene.hashCode ^
+      compliance.hashCode ^
+      critical.hashCode ^
+      high.hashCode ^
+      medium.hashCode ^
+      low.hashCode ^
+      info.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelPostureMark &&
+          runtimeType == other.runtimeType &&
+          markDate == other.markDate &&
+          score == other.score &&
+          band == other.band &&
+          exposure == other.exposure &&
+          vulnerabilities == other.vulnerabilities &&
+          hygiene == other.hygiene &&
+          compliance == other.compliance &&
+          critical == other.critical &&
+          high == other.high &&
+          medium == other.medium &&
+          low == other.low &&
+          info == other.info;
+}
+
+/// A line of the probe log (`sentinel_probe_runs`), the server's.
+class SentinelProbeRun {
+  /// Its id.
+  final String id;
+
+  /// The check it served, if any.
+  final String? checkId;
+
+  /// The asset.
+  final String assetId;
+
+  /// Its tier.
+  final int tier;
+
+  /// The asset's identifier as stored.
+  final String target;
+
+  /// What was contacted (none on a refusal).
+  final List<String> addresses;
+
+  /// The ports tried.
+  final Uint32List ports;
+
+  /// `sweep` or `user`.
+  final String actor;
+
+  /// `ok`, `partial`, `failed`, `refused`.
+  final String status;
+
+  /// On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+  final String? reason;
+
+  /// When.
+  final String? ranAt;
+
+  /// How long it took.
+  final int? durationMs;
+
+  const SentinelProbeRun({
+    required this.id,
+    this.checkId,
+    required this.assetId,
+    required this.tier,
+    required this.target,
+    required this.addresses,
+    required this.ports,
+    required this.actor,
+    required this.status,
+    this.reason,
+    this.ranAt,
+    this.durationMs,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      checkId.hashCode ^
+      assetId.hashCode ^
+      tier.hashCode ^
+      target.hashCode ^
+      addresses.hashCode ^
+      ports.hashCode ^
+      actor.hashCode ^
+      status.hashCode ^
+      reason.hashCode ^
+      ranAt.hashCode ^
+      durationMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelProbeRun &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          checkId == other.checkId &&
+          assetId == other.assetId &&
+          tier == other.tier &&
+          target == other.target &&
+          addresses == other.addresses &&
+          ports == other.ports &&
+          actor == other.actor &&
+          status == other.status &&
+          reason == other.reason &&
+          ranAt == other.ranAt &&
+          durationMs == other.durationMs;
+}
+
+/// A risk-accept (`sentinel_risk_accepts`).
+class SentinelRiskAccept {
+  /// Its id.
+  final String id;
+
+  /// The finding it holds.
+  final String findingId;
+
+  /// Why.
+  final String reason;
+
+  /// When it lapses.
+  final String? expiresAt;
+
+  /// When an admin revoked it.
+  final String? revokedAt;
+
+  /// When it was filed.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelRiskAccept({
+    required this.id,
+    required this.findingId,
+    required this.reason,
+    this.expiresAt,
+    this.revokedAt,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      findingId.hashCode ^
+      reason.hashCode ^
+      expiresAt.hashCode ^
+      revokedAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelRiskAccept &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          findingId == other.findingId &&
+          reason == other.reason &&
+          expiresAt == other.expiresAt &&
+          revokedAt == other.revokedAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What a check looks at: assets by id, by kind or by tag. Empty: idle.
+class SentinelScope {
+  /// These assets.
+  final List<String> assetIds;
+
+  /// Every asset of these kinds.
+  final List<String> kinds;
+
+  /// Every asset with one of these tags.
+  final List<String> tags;
+
+  const SentinelScope({required this.assetIds, required this.kinds, required this.tags});
+
+  static Future<SentinelScope> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelScopeDefault();
+
+  @override
+  int get hashCode => assetIds.hashCode ^ kinds.hashCode ^ tags.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelScope &&
+          runtimeType == other.runtimeType &&
+          assetIds == other.assetIds &&
+          kinds == other.kinds &&
+          tags == other.tags;
+}
+
+/// One item of an asset's declared stack, for vulnerability matching.
+class SentinelStackItem {
+  /// `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+  final String ecosystem;
+
+  /// The package or product name.
+  final String name;
+
+  /// Its version, if declared.
+  final String? version;
+
+  const SentinelStackItem({required this.ecosystem, required this.name, this.version});
+
+  static Future<SentinelStackItem> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelStackItemDefault();
+
+  @override
+  int get hashCode => ecosystem.hashCode ^ name.hashCode ^ version.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelStackItem &&
+          runtimeType == other.runtimeType &&
+          ecosystem == other.ecosystem &&
+          name == other.name &&
+          version == other.version;
+}
+
+/// An item of the review queue (`sentinel_suggestions`).
+class SentinelSuggestion {
+  /// Its id.
+  final String id;
+
+  /// `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
+  final String kind;
+
+  /// Its title in English.
+  final String titleEn;
+
+  /// Its title in French.
+  final String titleFr;
+
+  /// What accepting it would write, as JSON (camelCase).
+  final String payloadJson;
+
+  /// `sweep` or `vigil`.
+  final String filedBy;
+
+  /// When it was filed.
+  final String? createdAt;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelSuggestion({
+    required this.id,
+    required this.kind,
+    required this.titleEn,
+    required this.titleFr,
+    required this.payloadJson,
+    required this.filedBy,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      payloadJson.hashCode ^
+      filedBy.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelSuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          payloadJson == other.payloadJson &&
+          filedBy == other.filedBy &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A sweep run (`sentinel_sweep_runs`), the server's.
+class SentinelSweepRun {
+  /// Its id.
+  final String id;
+
+  /// `schedule` or `manual`.
+  final String trigger;
+
+  /// When it started.
+  final String? startedAt;
+
+  /// How many checks it evaluated.
+  final int checksEvaluated;
+
+  /// Findings it filed new.
+  final int findingsNew;
+
+  /// Findings a passing check resolved.
+  final int findingsResolved;
+
+  /// Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+  final List<String> warnings;
+
+  /// How long it took.
+  final int? durationMs;
+
+  /// `ok`, `partial`, `failed`.
+  final String status;
+
+  const SentinelSweepRun({
+    required this.id,
+    required this.trigger,
+    this.startedAt,
+    required this.checksEvaluated,
+    required this.findingsNew,
+    required this.findingsResolved,
+    required this.warnings,
+    this.durationMs,
+    required this.status,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      trigger.hashCode ^
+      startedAt.hashCode ^
+      checksEvaluated.hashCode ^
+      findingsNew.hashCode ^
+      findingsResolved.hashCode ^
+      warnings.hashCode ^
+      durationMs.hashCode ^
+      status.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelSweepRun &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          trigger == other.trigger &&
+          startedAt == other.startedAt &&
+          checksEvaluated == other.checksEvaluated &&
+          findingsNew == other.findingsNew &&
+          findingsResolved == other.findingsResolved &&
+          warnings == other.warnings &&
+          durationMs == other.durationMs &&
+          status == other.status;
+}
+
+/// A member of the organization's team.
+class SentinelTeamMember {
+  /// Their account.
+  final String userId;
+
+  /// Their email.
+  final String email;
+
+  /// `owner`, `admin`, `member`.
+  final String role;
+
+  /// When they joined.
+  final String? joinedAt;
+
+  const SentinelTeamMember({
+    required this.userId,
+    required this.email,
+    required this.role,
+    this.joinedAt,
+  });
+
+  @override
+  int get hashCode => userId.hashCode ^ email.hashCode ^ role.hashCode ^ joinedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelTeamMember &&
+          runtimeType == other.runtimeType &&
+          userId == other.userId &&
+          email == other.email &&
+          role == other.role &&
+          joinedAt == other.joinedAt;
+}
+
+/// A verification challenge (`sentinel_verifications`), read only.
+class SentinelVerification {
+  /// Its id.
+  final String id;
+
+  /// The asset it proves.
+  final String assetId;
+
+  /// `dns_txt` or `file_challenge`.
+  final String method;
+
+  /// The token to publish.
+  final String token;
+
+  /// When it was minted.
+  final String? issuedAt;
+
+  /// When it lapses.
+  final String? expiresAt;
+
+  /// When the server found it, if it did.
+  final String? verifiedAt;
+
+  /// The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+  final String? lastResult;
+
+  const SentinelVerification({
+    required this.id,
+    required this.assetId,
+    required this.method,
+    required this.token,
+    this.issuedAt,
+    this.expiresAt,
+    this.verifiedAt,
+    this.lastResult,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetId.hashCode ^
+      method.hashCode ^
+      token.hashCode ^
+      issuedAt.hashCode ^
+      expiresAt.hashCode ^
+      verifiedAt.hashCode ^
+      lastResult.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVerification &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetId == other.assetId &&
+          method == other.method &&
+          token == other.token &&
+          issuedAt == other.issuedAt &&
+          expiresAt == other.expiresAt &&
+          verifiedAt == other.verifiedAt &&
+          lastResult == other.lastResult;
+}
+
+/// What a verification check found.
+class SentinelVerifyOutcome {
+  /// Whether the asset is now verified.
+  final bool verified;
+
+  /// Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+  final String? result;
+
+  /// The addresses proven by a file challenge.
+  final List<String> provenAddresses;
+
+  const SentinelVerifyOutcome({required this.verified, this.result, required this.provenAddresses});
+
+  @override
+  int get hashCode => verified.hashCode ^ result.hashCode ^ provenAddresses.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVerifyOutcome &&
+          runtimeType == other.runtimeType &&
+          verified == other.verified &&
+          result == other.result &&
+          provenAddresses == other.provenAddresses;
+}
+
+/// One message in a conversation.
+class SentinelVigilMessage {
+  /// `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  /// When (RFC 3339), if known.
+  final String? at;
+
+  /// The review-queue item an assistant turn proposed, if any.
+  final String? suggestionId;
+
+  const SentinelVigilMessage({
+    required this.role,
+    required this.content,
+    this.at,
+    this.suggestionId,
+  });
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode ^ suggestionId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVigilMessage &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content &&
+          at == other.at &&
+          suggestionId == other.suggestionId;
+}
+
+/// What a send gave back.
+class SentinelVigilReply {
+  /// `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+  final String kind;
+
+  /// The conversation it went into (none for a crisis turn).
+  final String? threadId;
+
+  /// Vigil's words (the fixed reply for a crisis turn).
+  final String reply;
+
+  /// The crisis is about someone else (911 first).
+  final bool others;
+
+  /// The action Vigil proposed, waiting in the review queue, if any.
+  final String? suggestionId;
+
+  /// What its answer stood on, as the server named it.
+  final List<String> sources;
+
+  const SentinelVigilReply({
+    required this.kind,
+    this.threadId,
+    required this.reply,
+    required this.others,
+    this.suggestionId,
+    required this.sources,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      threadId.hashCode ^
+      reply.hashCode ^
+      others.hashCode ^
+      suggestionId.hashCode ^
+      sources.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVigilReply &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          reply == other.reply &&
+          others == other.others &&
+          suggestionId == other.suggestionId &&
+          sources == other.sources;
+}
+
+/// One conversation with Vigil.
+class SentinelVigilThread {
+  /// Its id (`local-…` for one kept on this device only).
+  final String id;
+
+  /// Its first words, as a title.
+  final String title;
+
+  /// When it last changed (RFC 3339).
+  final String? updatedAt;
+
+  /// Kept on this device only (a `device` or `own` conversation).
+  final bool local;
+
+  const SentinelVigilThread({
+    required this.id,
+    required this.title,
+    this.updatedAt,
+    required this.local,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVigilThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          local == other.local;
+}
+
+/// A turn to run on this device's model.
+class SentinelVigilTurn {
+  /// `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+  final String kind;
+
+  /// The crisis is about someone else.
+  final bool others;
+
+  /// The fixed reply for a crisis turn.
+  final String? crisisReply;
+
+  /// What the model reads.
+  final List<SentinelChatLine> lines;
+
+  const SentinelVigilTurn({
+    required this.kind,
+    required this.others,
+    this.crisisReply,
+    required this.lines,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelVigilTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          crisisReply == other.crisisReply &&
+          lines == other.lines;
+}
+
+/// A watch item (`sentinel_watch`).
+class SentinelWatchItem {
+  /// Its id (empty for a new one).
+  final String id;
+
+  /// `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
+  final String kind;
+
+  /// What is watched.
+  final String value;
+
+  /// The least severity that files.
+  final String minSeverity;
+
+  /// Changed here and not yet accepted by the server.
+  final bool pendingSync;
+
+  /// The server's refusal code, if any.
+  final String? syncError;
+
+  const SentinelWatchItem({
+    required this.id,
+    required this.kind,
+    required this.value,
+    required this.minSeverity,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  static Future<SentinelWatchItem> default_() =>
+      RustLib.instance.api.crateApiCoreSentinelWatchItemDefault();
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      value.hashCode ^
+      minSeverity.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelWatchItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          value == other.value &&
+          minSeverity == other.minSeverity &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// What Watch shows, from the stored rows only.
+class SentinelWatchSummary {
+  /// The latest posture mark, if the sweep has written one.
+  final SentinelPostureMark? mark;
+
+  /// The mark before it, for the change.
+  final int? previousScore;
+
+  /// Open findings (new, acknowledged, reopened) by severity, worst first.
+  final Uint32List openBySeverity;
+
+  /// Findings first seen in the last 24 hours.
+  final int newToday;
+
+  /// Findings reopened and still open.
+  final int reopened;
+
+  /// Findings a passing check resolved in the last 24 hours.
+  final int resolvedToday;
+
+  /// Attestations within 14 days of their end.
+  final int attestationsExpiring;
+
+  /// Risk-accepts within 14 days of their end.
+  final int riskAcceptsExpiring;
+
+  /// Items waiting in the review queue.
+  final int pendingSuggestions;
+
+  /// Assets registered and not yet verified.
+  final int unverifiedAssets;
+
+  /// When the last sweep ran.
+  final String? lastRunAt;
+
+  /// No sweep in 26 hours (or none yet): the heartbeat is late.
+  final bool heartbeatLate;
+
+  const SentinelWatchSummary({
+    this.mark,
+    this.previousScore,
+    required this.openBySeverity,
+    required this.newToday,
+    required this.reopened,
+    required this.resolvedToday,
+    required this.attestationsExpiring,
+    required this.riskAcceptsExpiring,
+    required this.pendingSuggestions,
+    required this.unverifiedAssets,
+    this.lastRunAt,
+    required this.heartbeatLate,
+  });
+
+  @override
+  int get hashCode =>
+      mark.hashCode ^
+      previousScore.hashCode ^
+      openBySeverity.hashCode ^
+      newToday.hashCode ^
+      reopened.hashCode ^
+      resolvedToday.hashCode ^
+      attestationsExpiring.hashCode ^
+      riskAcceptsExpiring.hashCode ^
+      pendingSuggestions.hashCode ^
+      unverifiedAssets.hashCode ^
+      lastRunAt.hashCode ^
+      heartbeatLate.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelWatchSummary &&
+          runtimeType == other.runtimeType &&
+          mark == other.mark &&
+          previousScore == other.previousScore &&
+          openBySeverity == other.openBySeverity &&
+          newToday == other.newToday &&
+          reopened == other.reopened &&
+          resolvedToday == other.resolvedToday &&
+          attestationsExpiring == other.attestationsExpiring &&
+          riskAcceptsExpiring == other.riskAcceptsExpiring &&
+          pendingSuggestions == other.pendingSuggestions &&
+          unverifiedAssets == other.unverifiedAssets &&
+          lastRunAt == other.lastRunAt &&
+          heartbeatLate == other.heartbeatLate;
 }
 
 /// What the app reports when a call starts, for the call's language

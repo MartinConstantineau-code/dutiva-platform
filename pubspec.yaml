@@ -11,6 +11,7 @@ workspace:
   - apps/hr
   - apps/press
   - apps/ops
+  - apps/sentinel
   - apps/wellness
   - packages/dutiva_design
   - packages/dutiva_l10n

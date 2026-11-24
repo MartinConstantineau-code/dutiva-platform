@@ -59,17 +59,17 @@ public struct DutivaColors: Hashable, Sendable {
     /// The one fixed colour for a status; unknown statuses read as text2.
     public func status(_ status: String) -> DutivaColor {
         switch status {
-        case "healthy", "on_track", "achieved", "accepted", "executed", "tailwind":
+        case "healthy", "on_track", "achieved", "accepted", "verified", "resolved", "met", "strong", "executed", "tailwind":
             return pos
-        case "drifting", "behind", "expired", "stale":
+        case "drifting", "behind", "expired", "stale", "medium", "exposed", "partial", "expiring", "reopened":
             return warn
-        case "broken", "missed", "failed", "rejected", "headwind":
+        case "broken", "missed", "failed", "rejected", "critical", "high", "gap", "refused", "lapsed", "headwind":
             return neg
-        case "queued", "acknowledged", "monitor":
+        case "queued", "acknowledged", "monitor", "low", "guarded":
             return info
         case "draft", "new", "pending", "live":
             return signal
-        case "cancelled", "dismissed", "archived":
+        case "cancelled", "dismissed", "archived", "not_applicable":
             return text3
         case "active":
             return text2

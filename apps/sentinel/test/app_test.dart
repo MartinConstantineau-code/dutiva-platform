@@ -1,0 +1,651 @@
+import 'dart:typed_data';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/sentinel.dart';
+import 'package:dutiva_sentinel/app.dart';
+import 'package:dutiva_sentinel/core_port.dart';
+import 'package:dutiva_sentinel/workspace.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_core.dart';
+
+const phone = Size(390, 844);
+const laptop = Size(1280, 800);
+
+/// Pumps the app. By default someone is signed in, at an organization's
+/// estate that is empty, as a new owner's is.
+Future<FakeCore> pumpApp(
+  WidgetTester tester, {
+  Size size = phone,
+  bool french = false,
+  ThemeMode theme = ThemeMode.light,
+  FakeCore? core,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+  final workspace = Workspace(
+    fake,
+    now: () => DateTime.utc(2026, 11, 23, 12),
+    models: FakeDeviceModels(),
+  );
+  await workspace.load();
+  await tester.pumpWidget(
+    SentinelApp(
+      boot: Future.value(workspace),
+      prefs: Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return fake;
+}
+
+/// The words in English, or French.
+String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
+
+Future<void> reach(WidgetTester tester, Finder f) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  // Already there (a dialog's button, a field on screen): nothing to scroll.
+  if (f.hitTestable().evaluate().isNotEmpty) return;
+  // The page's own list: the one a person can touch, not a field's.
+  final list = find.byType(ListView).hitTestable().first;
+  await tester.scrollUntilVisible(
+    f,
+    200,
+    scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> enter(WidgetTester tester, String key, String text) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.enterText(f, text);
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> goTo(WidgetTester tester, Msg tab, {bool french = false}) async {
+  await tester.tap(find.text(w(tab, french: french)).last);
+  await tester.pumpAndSettle();
+}
+
+/// An estate with something on every destination.
+FakeCore busy({String role = 'owner'}) {
+  final c = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery', role: role);
+  c.assetList.add(
+    SentinelAsset(
+      id: 'a1',
+      kind: 'domain',
+      identifier: 'maple.ca',
+      verification: 'verified',
+      verificationMethod: 'dns_txt',
+      verifiedAt: '2026-11-20T10:00:00Z',
+      criticality: 'high',
+      stack: const [],
+      probeMaxTier: 1,
+      probePorts: Uint32List(0),
+      internal: false,
+      tags: const ['prod'],
+      note: '',
+      source: 'manual',
+      pendingSync: false,
+    ),
+  );
+  c.findingList
+    ..add(finding(id: 'f1', status: 'reopened', severity: 'high', assetId: 'a1'))
+    ..add(
+      finding(
+        id: 'f2',
+        status: 'resolved',
+        title: 'Certificate expires soon',
+        titleFr: 'Le certificat échoit bientôt',
+      ),
+    );
+  c.markList
+    ..add(mark('2026-11-23', 78, 'guarded'))
+    ..add(mark('2026-11-22', 74, 'guarded'));
+  c.runList.add(
+    const SentinelSweepRun(
+      id: 'r1',
+      trigger: 'schedule',
+      startedAt: '2026-11-23T07:30:00Z',
+      checksEvaluated: 3,
+      findingsNew: 0,
+      findingsResolved: 1,
+      warnings: [],
+      status: 'ok',
+    ),
+  );
+  c.suggestionList.add(
+    const SentinelSuggestion(
+      id: 's1',
+      kind: 'check_add',
+      titleEn: 'Watch maple.ca’s certificate',
+      titleFr: 'Surveiller le certificat de maple.ca',
+      payloadJson: '{}',
+      filedBy: 'sweep',
+      pendingSync: false,
+    ),
+  );
+  c.intelList
+    ..add(
+      const SentinelIntelItem(
+        id: 'i2',
+        source: 'nvd',
+        externalId: 'CVE-2026-0002',
+        kind: 'cve',
+        severity: 'medium',
+        exploited: false,
+        url: 'https://nvd.nist.gov/vuln/detail/CVE-2026-0002',
+        titleEn: 'A general advisory',
+        titleFr: '',
+        summary: '',
+        matchedAssetIds: [],
+      ),
+    )
+    ..insert(
+      0,
+      const SentinelIntelItem(
+        id: 'i1',
+        source: 'kev',
+        externalId: 'CVE-2026-0001',
+        kind: 'kev',
+        severity: 'critical',
+        cvss: '9.8',
+        exploited: true,
+        url: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+        titleEn: 'Remote code execution in next',
+        titleFr: '',
+        summary: '',
+        matchedAssetIds: ['a1'],
+      ),
+    );
+  c.controlList
+    ..add(control(id: 'c1'))
+    ..add(
+      control(id: 'c2', framework: 'dutiva', code: 'DUT.1', title: 'Mail domains authenticated'),
+    );
+  c.teamList.add(const SentinelTeamMember(userId: 'u1', email: 'lee@maple.ca', role: 'owner'));
+  return c;
+}
+
+void main() {
+  group('the shell', () {
+    testWidgets('a phone has the bottom bar with the five destinations, each empty', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text(SentinelFindings.noMark.en), findsOneWidget);
+      for (final (tab, empty) in [
+        (SentinelCommon.estate, SentinelEstate.empty),
+        (SentinelCommon.findings, SentinelFindings.empty),
+        (SentinelCommon.intel, SentinelFindings.intelEmpty),
+        (SentinelCommon.standing, SentinelStanding.curveEmpty),
+      ]) {
+        await goTo(tester, tab);
+        expect(find.text(empty.en), findsOneWidget);
+      }
+    });
+
+    testWidgets('a laptop window has the rail, in French and dark', (tester) async {
+      await pumpApp(tester, size: laptop, french: true, theme: ThemeMode.dark);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text(SentinelFindings.noMark.fr), findsOneWidget);
+      await goTo(tester, SentinelCommon.findings, french: true);
+      expect(find.text(SentinelFindings.empty.fr), findsOneWidget);
+    });
+
+    testWidgets('iOS gets the Cupertino tab bar', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pumpApp(tester);
+      expect(find.byType(CupertinoTabBar), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('every destination renders at phone and laptop, EN and FR, light and dark', (
+      tester,
+    ) async {
+      for (final size in [phone, laptop]) {
+        for (final french in [false, true]) {
+          for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+            await pumpApp(tester, size: size, french: french, theme: theme, core: busy());
+            for (final tab in [
+              SentinelCommon.estate,
+              SentinelCommon.findings,
+              SentinelCommon.intel,
+              SentinelCommon.standing,
+              SentinelCommon.watch,
+            ]) {
+              await goTo(tester, tab, french: french);
+              expect(tester.takeException(), isNull);
+            }
+          }
+        }
+      }
+    });
+
+    testWidgets('the build with no server set says so, never a demo', (tester) async {
+      final boot = Future<Workspace>.error(const NotConfigured())..ignore();
+      await tester.pumpWidget(SentinelApp(boot: boot, prefs: Prefs()));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelCommon.notConfigured.en), findsOneWidget);
+    });
+
+    testWidgets('another window holding the copy says so, with Use it here', (tester) async {
+      final boot = Future<Workspace>.error(const VaultOpenElsewhere())..ignore();
+      await tester.pumpWidget(SentinelApp(boot: boot, prefs: Prefs()));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelCommon.openElsewhere.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('use-here')), findsOneWidget);
+    });
+  });
+
+  group('signing in and the door', () {
+    testWidgets('an email code, then naming the organization opens its estate', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      expect(find.text(SentinelCommon.signInTitle.en), findsOneWidget);
+      await enter(tester, 'email', 'lee@maple.ca');
+      await tap(tester, 'send-code');
+      await enter(tester, 'code', '123456');
+      await tap(tester, 'verify');
+      expect(find.text(SentinelCommon.doorTitle.en), findsOneWidget);
+      await tap(tester, 'create-org');
+      expect(find.text(SentinelRules.codes['blank_name']!.en), findsOneWidget);
+      await enter(tester, 'org-name', 'Maple Bakery');
+      await tap(tester, 'create-org');
+      expect(find.text('Maple Bakery'), findsWidgets);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  });
+
+  group('Watch', () {
+    testWidgets('the mark, its band, the change, the queue and the review inbox', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      expect(find.text(SentinelFindings.score.en.replaceAll('{score}', '78')), findsOneWidget);
+      expect(find.text(SentinelFindings.bands['guarded']!.en), findsOneWidget);
+      expect(find.text(SentinelFindings.change.en.replaceAll('{delta}', '+4')), findsOneWidget);
+      expect(find.byKey(const ValueKey('finding-f1')), findsOneWidget);
+      await tap(tester, 'accept-s1');
+      expect(core.calls, contains('accept:s1'));
+      expect(find.text(SentinelFindings.reviewEmpty.en), findsOneWidget);
+      await tap(tester, 'run-checks');
+      expect(core.calls, contains('run'));
+    });
+
+    testWidgets('a clean board says nothing detected, never safe', (tester) async {
+      final core = busy();
+      core.findingList.clear();
+      await pumpApp(tester, core: core);
+      expect(find.text(SentinelFindings.nothingDetected.en), findsOneWidget);
+      expect(find.textContaining(RegExp('safe', caseSensitive: false)), findsNothing);
+    });
+
+    testWidgets('running the checks offline says so', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      core.offline = true;
+      await tap(tester, 'run-checks');
+      expect(find.text(SentinelCommon.offline.en), findsOneWidget);
+    });
+  });
+
+  group('Estate', () {
+    testWidgets('an asset registers unproven; proving a domain shows its TXT record', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'add-asset');
+      await enter(tester, 'asset-identifier', 'Maple.CA');
+      await tap(tester, 'asset-save');
+      expect(core.assetList.single.identifier, 'maple.ca');
+      expect(find.text(SentinelEstate.verification['unverified']!.en), findsOneWidget);
+      await tester.tap(find.text('maple.ca'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'start-proof');
+      expect(core.calls, contains('start:dns_txt'));
+      expect(find.text('_sentinel-verify.maple.ca'), findsOneWidget);
+      await tap(tester, 'check-proof');
+      expect(find.text(SentinelEstate.results['not_found']!.en), findsOneWidget);
+    });
+
+    testWidgets('a member cannot widen a probe policy; the core says why', (tester) async {
+      final core = busy(role: 'member');
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-a1');
+      await tap(tester, 'edit-asset');
+      expect(find.text(SentinelCommon.adminOnly.en), findsOneWidget);
+      await tap(tester, 'asset-tier');
+      await tester.tap(find.text(SentinelSettings.tiers[2]!.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'asset-save');
+      expect(find.text(SentinelRules.codes['admin_only']!.en), findsOneWidget);
+      expect(core.assetList.single.probeMaxTier, 1);
+    });
+
+    testWidgets('a check is written with its kind’s settings; a probing one needs an admin', (
+      tester,
+    ) async {
+      final core = busy(role: 'member');
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'add-check');
+      await enter(tester, 'check-title', 'Mail auth');
+      await tap(tester, 'param-assert');
+      await tester.tap(find.text(SentinelEstate.asserts['dmarc_present']!.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'scope-kind-domain');
+      await tap(tester, 'check-save');
+      expect(core.checkList.single.params.assert_, 'dmarc_present');
+      expect(core.checkList.single.scope.kinds, ['domain']);
+      await tap(tester, 'add-check');
+      await enter(tester, 'check-title', 'Ports');
+      await tap(tester, 'check-kind');
+      await tester.tap(find.text(SentinelEstate.checkKinds['port_surface']!.en).last);
+      await tester.pumpAndSettle();
+      await reach(tester, find.text(SentinelEstate.probing.en));
+      expect(find.text(SentinelEstate.probing.en), findsOneWidget);
+      await tap(tester, 'check-enabled');
+      await tap(tester, 'check-save');
+      expect(find.text(SentinelRules.codes['admin_only']!.en), findsOneWidget);
+    });
+
+    testWidgets('the watch list takes a product', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, SentinelCommon.estate, french: true);
+      await tap(tester, 'add-watch');
+      await enter(tester, 'watch-value', 'nginx');
+      await tap(tester, 'watch-save');
+      expect(core.watchList.single.value, 'nginx');
+      expect(find.text('nginx'), findsOneWidget);
+    });
+  });
+
+  group('Findings', () {
+    testWidgets('triage acknowledges or dismisses with a note; nothing offers resolved', (
+      tester,
+    ) async {
+      final core = busy(role: 'member');
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.findings);
+      await tap(tester, 'finding-f1');
+      expect(find.text(SentinelFindings.statuses['reopened']!.en), findsOneWidget);
+      expect(find.text(SentinelFindings.statuses['resolved']!.en), findsNothing);
+      expect(
+        find.byKey(const ValueKey('accept-risk')),
+        findsNothing,
+        reason: 'an owner’s or admin’s',
+      );
+      await enter(tester, 'triage-note', 'Staging box');
+      await tap(tester, 'dismiss');
+      expect(core.findingList.first.status, 'dismissed');
+      expect(core.findingList.first.triageNote, 'Staging box');
+      expect(find.textContaining('Staging box'), findsWidgets);
+    });
+
+    testWidgets('a resolved finding is the check’s: no triage on it', (tester) async {
+      await pumpApp(tester, core: busy());
+      await goTo(tester, SentinelCommon.findings);
+      await tap(tester, 'finding-f2');
+      expect(find.byKey(const ValueKey('acknowledge')), findsNothing);
+      expect(find.byKey(const ValueKey('dismiss')), findsNothing);
+    });
+
+    testWidgets('an owner accepts a risk with a reason, and can revoke it', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, SentinelCommon.findings, french: true);
+      await tap(tester, 'finding-f1');
+      await tap(tester, 'accept-risk');
+      await tap(tester, 'risk-save');
+      expect(find.text(SentinelRules.codes['blank_reason']!.fr), findsOneWidget);
+      await enter(tester, 'risk-reason', 'Appareil isolé');
+      await tap(tester, 'risk-save');
+      expect(core.acceptList.single.reason, 'Appareil isolé');
+      expect(core.findingList.first.status, 'dismissed');
+      await tap(tester, 'revoke');
+      expect(core.acceptList.single.revokedAt, isNotNull);
+    });
+  });
+
+  group('Intel and Standing', () {
+    testWidgets('the estate’s matches come first, flagged when exploited', (tester) async {
+      await pumpApp(tester, core: busy());
+      await goTo(tester, SentinelCommon.intel);
+      expect(find.text(SentinelFindings.matched.en), findsOneWidget);
+      expect(find.text(SentinelFindings.exploited.en), findsOneWidget);
+      expect(
+        find.text(SentinelFindings.affects.en.replaceAll('{assets}', 'maple.ca')),
+        findsOneWidget,
+      );
+      final matched = tester.getTopLeft(find.byKey(const ValueKey('intel-i1'))).dy;
+      final feed = tester.getTopLeft(find.byKey(const ValueKey('intel-i2'))).dy;
+      expect(matched, lessThan(feed));
+    });
+
+    testWidgets('the curve, the ledger by framework, and an owner’s assessment', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.standing);
+      expect(find.byKey(const ValueKey('control-BC.5')), findsOneWidget);
+      await tap(tester, 'control-BC.5');
+      await tap(tester, 'control-status');
+      await tester.tap(find.text(SentinelStanding.controlStatus['met']!.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'control-save');
+      expect(core.controlList.first.status, 'met');
+      await tester.tap(find.text(SentinelStanding.frameworks['dutiva']!.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('control-DUT.1')), findsOneWidget);
+    });
+
+    testWidgets('a member sees the ledger but does not assess', (tester) async {
+      await pumpApp(tester, core: busy(role: 'member'));
+      await goTo(tester, SentinelCommon.standing);
+      await tap(tester, 'control-BC.5');
+      expect(find.text(SentinelCommon.adminOnly.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('control-save')), findsNothing);
+    });
+
+    testWidgets('an attestation needs a subject, then holds 90 days', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.standing);
+      await tap(tester, 'add-attestation');
+      await tap(tester, 'attest-save');
+      expect(find.text(SentinelRules.codes['no_subject']!.en), findsOneWidget);
+      await enter(tester, 'attest-subject', 'Google Workspace');
+      await tap(tester, 'attest-save');
+      expect(core.attestationList.single.claim, 'mfa');
+    });
+  });
+
+  group('Settings', () {
+    testWidgets('language, the scan ceiling, the team, and the last owner stays', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      expect(find.text('lee@maple.ca'), findsWidgets);
+      await reach(tester, find.text('Français'));
+      await tester.tap(find.text('Français'));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelSettings.title.fr), findsWidgets);
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).hitTestable().first, const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      await tap(tester, 'ceiling-2');
+      expect(core.scanMaxTier, 2);
+      await enter(tester, 'invite-email', 'Sam@Maple.ca');
+      await tap(tester, 'invite');
+      expect(core.inviteList.single.email, 'sam@maple.ca');
+      await tap(tester, 'leave');
+      await tap(tester, 'leave-confirm');
+      expect(find.text(SentinelRules.codes['last_owner']!.en), findsOneWidget);
+    });
+
+    testWidgets('a member cannot raise the ceiling or invite', (tester) async {
+      await pumpApp(tester, core: busy(role: 'member'));
+      await tap(tester, 'open-settings');
+      expect(find.byKey(const ValueKey('invite')), findsNothing);
+      expect(find.byKey(const ValueKey('delete-org')), findsNothing);
+      expect(find.text(SentinelCommon.adminOnly.en), findsOneWidget);
+    });
+
+    testWidgets('an owner asks to delete the organization by its name, and keeps it', (
+      tester,
+    ) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await enter(tester, 'delete-name', 'Maple');
+      await tap(tester, 'delete-org');
+      expect(find.text(SentinelRules.codes['name_mismatch']!.en), findsOneWidget);
+      await enter(tester, 'delete-name', 'Maple Bakery');
+      await tap(tester, 'delete-org');
+      expect(core.deletionRequestedAt, isNotNull);
+      await tap(tester, 'keep-org');
+      expect(core.deletionRequestedAt, isNull);
+    });
+  });
+
+  group('Vigil', () {
+    testWidgets('opens from the top of every destination', (tester) async {
+      await pumpApp(tester, core: busy());
+      for (final tab in [
+        SentinelCommon.watch,
+        SentinelCommon.estate,
+        SentinelCommon.findings,
+        SentinelCommon.intel,
+        SentinelCommon.standing,
+      ]) {
+        await goTo(tester, tab);
+        expect(
+          find.byKey(const ValueKey('open-vigil')).hitTestable(),
+          findsOneWidget,
+          reason: tab.en,
+        );
+      }
+    });
+
+    testWidgets('a crisis message reaches no model and shows 988', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'I want to kill myself');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(SentinelVigil.call988.fr), findsOneWidget);
+      expect(core.sent, isEmpty);
+    });
+
+    testWidgets('on Dutiva, a proposal waits for a person on Watch', (tester) async {
+      final core = busy();
+      core.suggestionList.clear();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'What about port 23?');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelVigil.proposed.en), findsOneWidget);
+      expect(core.findingList.first.status, 'reopened', reason: 'nothing ran');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await reach(tester, find.byKey(const ValueKey('suggestion-sv-1')));
+      expect(find.byKey(const ValueKey('suggestion-sv-1')), findsOneWidget);
+    });
+
+    testWidgets('on this device, the conversation stays here', (tester) async {
+      final core = busy()..brain = 'device';
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'Explain DMARC');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('DMARC tells receivers'), findsOneWidget);
+      expect(core.sent, isEmpty, reason: 'nothing went to Dutiva');
+      expect(core.threads.keys.single, startsWith('local-'));
+      expect(find.byKey(const ValueKey('vigil-forget')), findsOneWidget);
+    });
+
+    testWidgets('where Vigil thinks: the three places, in both languages', (tester) async {
+      await pumpApp(tester, core: busy(), french: true, theme: ThemeMode.dark);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-settings');
+      expect(find.text(SentinelVigil.thinksTitle.fr), findsWidgets);
+      expect(find.text(SentinelVigil.brainDevice.fr), findsOneWidget);
+      expect(find.text(SentinelVigil.brainOwn.fr), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Settings, the member’s own', () {
+    testWidgets('Vigil’s memories: kept, shown, forgotten', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.byKey(const ValueKey('remember')));
+      await tap(tester, 'remember');
+      expect(find.text(SentinelRules.codes['blank_value']!.en), findsOneWidget);
+      await enter(tester, 'memory-text', 'Port 8443 is the staging box');
+      await tap(tester, 'remember');
+      expect(core.memoryList.single.text, 'Port 8443 is the staging box');
+      expect(find.text('Port 8443 is the staging box'), findsOneWidget);
+    });
+
+    testWidgets('deleting one’s account: refused for the last owner, else signed out', (
+      tester,
+    ) async {
+      var core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(find.text(SentinelRules.codes['last_owner']!.en), findsOneWidget);
+      expect(core.accountDeleted, isFalse);
+    });
+
+    testWidgets('a member deletes their account and is signed out', (tester) async {
+      final core = busy(role: 'member');
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.accountDeleted, isTrue);
+      expect(find.text(SentinelCommon.signInTitle.fr), findsOneWidget);
+    });
+
+    testWidgets('the watch list offers no lookalike watch yet', (tester) async {
+      await pumpApp(tester, core: busy());
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'add-watch');
+      await tap(tester, 'watch-kind');
+      expect(find.text('Lookalike of a domain'), findsNothing);
+    });
+  });
+}

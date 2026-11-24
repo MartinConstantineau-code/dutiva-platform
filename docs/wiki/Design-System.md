@@ -163,16 +163,22 @@ with `t.status('pending')`. A screen never picks a status colour itself.
 
 | Colour | Statuses |
 |---|---|
-| `pos` | healthy, on_track, achieved, executed, accepted, tailwind |
-| `warn` | drifting, behind, expired, stale |
-| `neg` | broken, missed, failed, headwind, rejected |
-| `info` | queued, acknowledged, monitor |
+| `pos` | healthy, on_track, achieved, executed, accepted, tailwind, verified, resolved, met, strong |
+| `warn` | drifting, behind, expired, stale, medium, exposed, partial, expiring, reopened |
+| `neg` | broken, missed, failed, headwind, rejected, critical, high, gap, refused, lapsed |
+| `info` | queued, acknowledged, monitor, low, guarded |
 | `signal` | draft, new, pending, live |
-| `text3` | cancelled, dismissed, archived |
+| `text3` | cancelled, dismissed, archived, not_applicable |
 | `text2` | active, and any status not listed |
 
 `rejected` is the native app's addition (an entry the server refused);
-it reads like `failed`. A pending cash entry is a proposed move, so it
+it reads like `failed`. Sentinel's words (ADR-0024) name a finding's
+severity (`critical`, `high`, `medium`, `low`; `info` reads as text),
+a posture band (`strong`, `guarded`, `exposed`; `critical`), an asset
+proven (`verified`), a finding a passing check closed (`resolved`) or
+that came back (`reopened`), a control's state (`met`, `partial`,
+`gap`, `not_applicable`), a refused probe and a lapsed attestation; each
+chip also says its word. A pending cash entry is a proposed move, so it
 takes `signal`; `warn` is for what is stale or degraded, such as a sync
 failure.
 

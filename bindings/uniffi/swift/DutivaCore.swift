@@ -1183,6 +1183,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearPressPaigeOwnModel() throws 
     
     /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+    func clearSentinelVigilOwnModel() throws 
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -1454,6 +1459,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Forgets a conversation kept on this device only.
      */
     func forgetPressPaigeThread(threadId: String) throws 
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+    func forgetSentinelVigilThread(threadId: String) throws 
     
     /**
      * The glance for the seven days ending `today`.
@@ -3640,6 +3650,346 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func sendNote(threadId: String, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+    func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String) throws  -> String
+    
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+    func sentinelAcceptSuggestion(id: String) throws  -> String?
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+    func sentinelActiveMembership() throws  -> SentinelMembership?
+    
+    /**
+     * An asset's address proofs (offline).
+     */
+    func sentinelAddressProofs(assetId: String) throws  -> [SentinelAddressProof]
+    
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+    func sentinelArchiveAsset(id: String, archived: Bool) throws 
+    
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+    func sentinelAssessControl(controlId: String, status: String, note: String) throws 
+    
+    /**
+     * One asset (offline).
+     */
+    func sentinelAsset(id: String) throws  -> SentinelAsset
+    
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+    func sentinelAssets(includeArchived: Bool) throws  -> [SentinelAsset]
+    
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+    func sentinelAttestations() throws  -> [SentinelAttestation]
+    
+    /**
+     * Takes back a deletion request (online).
+     */
+    func sentinelCancelDeletion() throws 
+    
+    /**
+     * The assets a check reaches now (offline).
+     */
+    func sentinelCheckTargets(checkId: String) throws  -> [SentinelAsset]
+    
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+    func sentinelCheckVerification(assetId: String) throws  -> SentinelVerifyOutcome
+    
+    /**
+     * The checks (offline): by kind, then title.
+     */
+    func sentinelChecks() throws  -> [SentinelCheck]
+    
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+    func sentinelControls(framework: String) throws  -> [SentinelControl]
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+    func sentinelCreateOrganization(name: String) throws  -> SentinelDoor
+    
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+    func sentinelDeleteAccount() throws 
+    
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+    func sentinelDeleteAsset(id: String) throws 
+    
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+    func sentinelDeleteAttestation(id: String) throws 
+    
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+    func sentinelDeleteCheck(id: String) throws 
+    
+    /**
+     * Forgets a memory (offline, queued).
+     */
+    func sentinelDeleteMemory(id: String) throws 
+    
+    /**
+     * Removes a watch item (offline, queued).
+     */
+    func sentinelDeleteWatchItem(id: String) throws 
+    
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+    func sentinelDismissSuggestion(id: String) throws 
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+    func sentinelDoor() throws  -> SentinelDoor
+    
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+    func sentinelExportJson() throws  -> String
+    
+    /**
+     * One finding (offline).
+     */
+    func sentinelFinding(id: String) throws  -> SentinelFinding
+    
+    /**
+     * A finding's history, oldest first (offline).
+     */
+    func sentinelFindingEvents(findingId: String) throws  -> [SentinelFindingEvent]
+    
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+    func sentinelFindings() throws  -> [SentinelFinding]
+    
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+    func sentinelGate(assetId: String, checkKind: String) throws  -> SentinelGate
+    
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+    func sentinelImportReport(fileName: String, content: String) throws  -> SentinelImport
+    
+    /**
+     * The imported reports, newest first (offline).
+     */
+    func sentinelImports() throws  -> [SentinelImport]
+    
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+    func sentinelIntel() throws  -> [SentinelIntelItem]
+    
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+    func sentinelInvite(email: String, role: String) throws 
+    
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+    func sentinelInvites() throws  -> [SentinelInvite]
+    
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+    func sentinelLeaveOrganization() throws  -> SentinelDoor
+    
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+    func sentinelMemberships() throws  -> [SentinelMembership]
+    
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+    func sentinelMemories() throws  -> [SentinelMemory]
+    
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+    func sentinelPostureMarks() throws  -> [SentinelPostureMark]
+    
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+    func sentinelProbeRuns(assetId: String?) throws  -> [SentinelProbeRun]
+    
+    /**
+     * Removes a member (online).
+     */
+    func sentinelRemoveMember(userId: String) throws 
+    
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+    func sentinelRequestDeletion(typedName: String) throws 
+    
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+    func sentinelRevokeRiskAccept(id: String) throws 
+    
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+    func sentinelRiskAccepts() throws  -> [SentinelRiskAccept]
+    
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+    func sentinelRunChecks() throws  -> String?
+    
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+    func sentinelSaveAsset(a: SentinelAsset) throws  -> String
+    
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+    func sentinelSaveAttestation(a: SentinelAttestation) throws  -> String
+    
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+    func sentinelSaveCheck(c: SentinelCheck) throws  -> String
+    
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+    func sentinelSaveMemory(m: SentinelMemory) throws  -> String
+    
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+    func sentinelSaveWatchItem(w: SentinelWatchItem) throws  -> String
+    
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+    func sentinelSetRole(userId: String, role: String) throws 
+    
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+    func sentinelSetScanCeiling(tier: UInt32) throws 
+    
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+    func sentinelStartVerification(assetId: String, method: String) throws  -> SentinelChallenge
+    
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+    func sentinelSuggestions() throws  -> [SentinelSuggestion]
+    
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+    func sentinelSweepRuns() throws  -> [SentinelSweepRun]
+    
+    /**
+     * The team (online): every member with their email and role.
+     */
+    func sentinelTeam() throws  -> [SentinelTeamMember]
+    
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+    func sentinelTriage(id: String, status: String, note: String) throws 
+    
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+    func sentinelTriageQueue() throws  -> [SentinelFinding]
+    
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+    func sentinelVerifications(assetId: String) throws  -> [SentinelVerification]
+    
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+    func sentinelVigilBrain() throws  -> String
+    
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+    func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String) throws  -> SentinelVigilReply
+    
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+    func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String) throws  -> SentinelVigilTurn
+    
+    /**
+     * A conversation's messages (offline).
+     */
+    func sentinelVigilMessages(threadId: String) throws  -> [SentinelVigilMessage]
+    
+    /**
+     * The member's own model, if set.
+     */
+    func sentinelVigilOwnModel() throws  -> SentinelOwnModel?
+    
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+    func sentinelVigilOwnProbe(url: String, key: String?) throws  -> [String]
+    
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+    func sentinelVigilSend(threadId: String?, text: String, lang: String) throws  -> SentinelVigilReply
+    
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+    func sentinelVigilThreads() throws  -> [SentinelVigilThread]
+    
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+    func sentinelWatchItems() throws  -> [SentinelWatchItem]
+    
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+    func sentinelWatchSummary(now: String) throws  -> SentinelWatchSummary
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    func sentinelWithdrawInvite(id: String) throws 
+    
+    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -3835,6 +4185,21 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps the member's own model (its key, if typed, stays in the vault).
      */
     func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+    func setSentinelActiveOrganization(organizationId: String) throws 
+    
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+    func setSentinelVigilBrain(brain: String) throws 
+    
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+    func setSentinelVigilOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Shows or hides hard-paywalled sources, on this device only.
@@ -4339,6 +4704,21 @@ public static func openPress(dbPath: String, key: Data, supabaseUrl: String, ano
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Opens Dutiva Sentinel (ADR-0024): its organizations and their estates.
+     */
+public static func openSentinel(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_sentinel(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -5011,6 +5391,17 @@ open func clearPressPaigeOwnModel()throws   {try rustCallWithError(FfiConverterT
 }
     
     /**
+     * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
+     */
+open func clearSentinelVigilOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_sentinel_vigil_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -5535,6 +5926,18 @@ open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeD
 open func forgetPressPaigeThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a conversation kept on this device only.
+     */
+open func forgetSentinelVigilThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_sentinel_vigil_thread(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(threadId),uniffiCallStatus
     )
@@ -10754,6 +11157,866 @@ open func sendNote(threadId: String, body: String, mediaPath: String?)throws  ->
 }
     
     /**
+     * Accepts a finding's risk until `expires_at` (offline, queued): an owner's or admin's, reasoned, within 365 days, on a finding not resolved. The server then dismisses the finding; when the accept lapses, a condition still true reopens.
+     */
+open func sentinelAcceptRisk(findingId: String, reason: String, expiresAt: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_risk(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(findingId),
+        FfiConverterString.lower(reason),
+        FfiConverterString.lower(expiresAt),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Accepts a suggestion (online, `sentinel-ai`'s `accept-suggestion`): the server writes what it proposed (a drafted check arrives disabled), then the estate is read again. The id of what it wrote.
+     */
+open func sentinelAcceptSuggestion(id: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_accept_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization the member works in: the one chosen, else the first.
+     */
+open func sentinelActiveMembership()throws  -> SentinelMembership?  {
+    return try  FfiConverterOptionTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_active_membership(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * An asset's address proofs (offline).
+     */
+open func sentinelAddressProofs(assetId: String)throws  -> [SentinelAddressProof]  {
+    return try  FfiConverterSequenceTypeSentinelAddressProof.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_address_proofs(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
+     */
+open func sentinelArchiveAsset(id: String, archived: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_archive_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(archived),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Assesses a control (offline, queued): an owner's or admin's. The sweep's roll folds it in; a gap the evidence shows outranks it.
+     */
+open func sentinelAssessControl(controlId: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assess_control(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(controlId),
+        FfiConverterString.lower(status),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * One asset (offline).
+     */
+open func sentinelAsset(id: String)throws  -> SentinelAsset  {
+    return try  FfiConverterTypeSentinelAsset_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The register (offline): by kind, then identifier; archived assets only when asked for.
+     */
+open func sentinelAssets(includeArchived: Bool)throws  -> [SentinelAsset]  {
+    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assets(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(includeArchived),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The attestations (offline): soonest to lapse first.
+     */
+open func sentinelAttestations()throws  -> [SentinelAttestation]  {
+    return try  FfiConverterSequenceTypeSentinelAttestation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_attestations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back a deletion request (online).
+     */
+open func sentinelCancelDeletion()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_cancel_deletion(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The assets a check reaches now (offline).
+     */
+open func sentinelCheckTargets(checkId: String)throws  -> [SentinelAsset]  {
+    return try  FfiConverterSequenceTypeSentinelAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_targets(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(checkId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Asks the server to look for the asset's challenge now (online: `sentinel-bot`'s `verify-asset`), then reads the asset again. Only the server writes `verified`.
+     */
+open func sentinelCheckVerification(assetId: String)throws  -> SentinelVerifyOutcome  {
+    return try  FfiConverterTypeSentinelVerifyOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_check_verification(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The checks (offline): by kind, then title.
+     */
+open func sentinelChecks()throws  -> [SentinelCheck]  {
+    return try  FfiConverterSequenceTypeSentinelCheck.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_checks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A framework's controls with the organization's state (offline), in the catalogue's order.
+     */
+open func sentinelControls(framework: String)throws  -> [SentinelControl]  {
+    return try  FfiConverterSequenceTypeSentinelControl.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_controls(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(framework),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Creates the member's organization (self-serve); they are its owner and work in it.
+     */
+open func sentinelCreateOrganization(name: String)throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_create_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+     */
+open func sentinelDeleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
+     */
+open func sentinelDeleteAsset(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Removes an attestation (offline, queued): its maker's or an admin's (the server decides).
+     */
+open func sentinelDeleteAttestation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_attestation(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes a check (offline, queued): an owner's or admin's. Its findings stay, without it.
+     */
+open func sentinelDeleteCheck(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_check(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a memory (offline, queued).
+     */
+open func sentinelDeleteMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Removes a watch item (offline, queued).
+     */
+open func sentinelDeleteWatchItem(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_delete_watch_item(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Dismisses a suggestion (offline, queued).
+     */
+open func sentinelDismissSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_dismiss_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The door (online): claims any invitation waiting for this email, then reads the member's organizations.
+     */
+open func sentinelDoor()throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_door(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
+     */
+open func sentinelExportJson()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_export_json(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One finding (offline).
+     */
+open func sentinelFinding(id: String)throws  -> SentinelFinding  {
+    return try  FfiConverterTypeSentinelFinding_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A finding's history, oldest first (offline).
+     */
+open func sentinelFindingEvents(findingId: String)throws  -> [SentinelFindingEvent]  {
+    return try  FfiConverterSequenceTypeSentinelFindingEvent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_finding_events(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(findingId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The findings in triage order (offline): reopened, new, acknowledged, dismissed, resolved; worst first within each.
+     */
+open func sentinelFindings()throws  -> [SentinelFinding]  {
+    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_findings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether a check of `check_kind` may probe an asset now, and why not (offline; the server decides at run time).
+     */
+open func sentinelGate(assetId: String, checkKind: String)throws  -> SentinelGate  {
+    return try  FfiConverterTypeSentinelGate_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_gate(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(checkKind),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Imports a scan report the organization ran itself (online, `sentinel-bot`'s `import-report`): nmap XML, at most 5 MB. Its rows fold into findings through the same dedupe; a malformed file applies nothing and says why. The import's record.
+     */
+open func sentinelImportReport(fileName: String, content: String)throws  -> SentinelImport  {
+    return try  FfiConverterTypeSentinelImport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_import_report(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(fileName),
+        FfiConverterString.lower(content),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The imported reports, newest first (offline).
+     */
+open func sentinelImports()throws  -> [SentinelImport]  {
+    return try  FfiConverterSequenceTypeSentinelImport.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_imports(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The intel stream (offline): items the estate's open findings cite first (with the assets), then exploited ones, then the newest.
+     */
+open func sentinelIntel()throws  -> [SentinelIntelItem]  {
+    return try  FfiConverterSequenceTypeSentinelIntelItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_intel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Invites someone by email (online): an owner's or admin's; `admin` or `member`. Whoever signs in with that address joins.
+     */
+open func sentinelInvite(email: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The invitations waiting to be claimed (online): an owner's or admin's view.
+     */
+open func sentinelInvites()throws  -> [SentinelInvite]  {
+    return try  FfiConverterSequenceTypeSentinelInvite.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_invites(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
+     */
+open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
+    return try  FfiConverterTypeSentinelDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organizations this member belongs to, as last read (offline).
+     */
+open func sentinelMemberships()throws  -> [SentinelMembership]  {
+    return try  FfiConverterSequenceTypeSentinelMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memberships(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+     */
+open func sentinelMemories()throws  -> [SentinelMemory]  {
+    return try  FfiConverterSequenceTypeSentinelMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_memories(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The posture marks, newest first (offline): the Standing curve.
+     */
+open func sentinelPostureMarks()throws  -> [SentinelPostureMark]  {
+    return try  FfiConverterSequenceTypeSentinelPostureMark.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_posture_marks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The probe log, newest first (offline): an asset's, or all.
+     */
+open func sentinelProbeRuns(assetId: String?)throws  -> [SentinelProbeRun]  {
+    return try  FfiConverterSequenceTypeSentinelProbeRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_probe_runs(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Removes a member (online).
+     */
+open func sentinelRemoveMember(userId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_remove_member(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks to delete the organization (online): an owner's, typing its name; it goes 30 days on unless an owner takes it back.
+     */
+open func sentinelRequestDeletion(typedName: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_request_deletion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(typedName),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Revokes a risk-accept (online): an owner's or admin's. The next sweep re-arms the finding if its condition still holds.
+     */
+open func sentinelRevokeRiskAccept(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_revoke_risk_accept(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The organization's risk-accepts, newest first (offline).
+     */
+open func sentinelRiskAccepts()throws  -> [SentinelRiskAccept]  {
+    return try  FfiConverterSequenceTypeSentinelRiskAccept.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_risk_accepts(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Runs the checks now (online, `sentinel-bot`'s `run`): a forced sweep of the organization, rate-limited per member, then the estate read again. The run's id.
+     */
+open func sentinelRunChecks()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_run_checks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Registers or edits an asset (offline, queued). A new one arrives unverified; its identifier is put in canonical form and kept once per kind in the organization, then fixed. Widening the probe policy (a higher tier, a port added) or declaring an asset internal is an owner's or admin's; anyone narrows it. An internal asset is never probed, so its tier stays 0.
+     */
+open func sentinelSaveAsset(a: SentinelAsset)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_asset(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelAsset_lower(a),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records or edits an attestation (offline, queued): about an asset or a named subject, holding at most 90 days (90 when no end is given).
+     */
+open func sentinelSaveAttestation(a: SentinelAttestation)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_attestation(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelAttestation_lower(a),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Writes a check (offline, queued), keeping only its kind's thresholds. Its kind is fixed once written. A probing check (`http_surface`, `port_surface`) is turned on only by an owner or admin; anyone turns one off.
+     */
+open func sentinelSaveCheck(c: SentinelCheck)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_check(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelCheck_lower(c),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+     */
+open func sentinelSaveMemory(m: SentinelMemory)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelMemory_lower(m),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
+     */
+open func sentinelSaveWatchItem(w: SentinelWatchItem)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeSentinelWatchItem_lower(w),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
+     */
+open func sentinelSetRole(userId: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_role(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(userId),
+        FfiConverterString.lower(role),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sets the organization's scan ceiling, 0–2 (online): an owner's or admin's.
+     */
+open func sentinelSetScanCeiling(tier: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_scan_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(tier),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Starts proving an asset (online): the server mints the challenge and the asset is pending. `dns_txt` for a domain; `file_challenge` for a host, service or deploy (a host's proof is also its addresses').
+     */
+open func sentinelStartVerification(assetId: String, method: String)throws  -> SentinelChallenge  {
+    return try  FfiConverterTypeSentinelChallenge_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_start_verification(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(method),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The review queue, newest first (offline): pending items only.
+     */
+open func sentinelSuggestions()throws  -> [SentinelSuggestion]  {
+    return try  FfiConverterSequenceTypeSentinelSuggestion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_suggestions(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The sweep's runs, newest first (offline).
+     */
+open func sentinelSweepRuns()throws  -> [SentinelSweepRun]  {
+    return try  FfiConverterSequenceTypeSentinelSweepRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_sweep_runs(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The team (online): every member with their email and role.
+     */
+open func sentinelTeam()throws  -> [SentinelTeamMember]  {
+    return try  FfiConverterSequenceTypeSentinelTeamMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_team(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Triages a finding (offline, queued): `acknowledged` or `dismissed`, with a note. Never `resolved`: that is a passing check's.
+     */
+open func sentinelTriage(id: String, status: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(status),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
+     */
+open func sentinelTriageQueue()throws  -> [SentinelFinding]  {
+    return try  FfiConverterSequenceTypeSentinelFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_triage_queue(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * An asset's verification challenges, newest first (offline).
+     */
+open func sentinelVerifications(assetId: String)throws  -> [SentinelVerification]  {
+    return try  FfiConverterSequenceTypeSentinelVerification.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_verifications(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Where Vigil thinks on this device: `dutiva` (the default), `device` or `own`.
+     */
+open func sentinelVigilBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a reply from this device's model (or the member's own) in the conversation kept here.
+     */
+open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String)throws  -> SentinelVigilReply  {
+    return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
+     */
+open func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String)throws  -> SentinelVigilTurn  {
+    return try  FfiConverterTypeSentinelVigilTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A conversation's messages (offline).
+     */
+open func sentinelVigilMessages(threadId: String)throws  -> [SentinelVigilMessage]  {
+    return try  FfiConverterSequenceTypeSentinelVigilMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own model, if set.
+     */
+open func sentinelVigilOwnModel()throws  -> SentinelOwnModel?  {
+    return try  FfiConverterOptionTypeSentinelOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an own address offers (for "Find it for me").
+     */
+open func sentinelVigilOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
+     */
+open func sentinelVigilSend(threadId: String?, text: String, lang: String)throws  -> SentinelVigilReply  {
+    return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's conversations with Vigil in the active organization, newest first (offline).
+     */
+open func sentinelVigilThreads()throws  -> [SentinelVigilThread]  {
+    return try  FfiConverterSequenceTypeSentinelVigilThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The watch list (offline): by kind, then value.
+     */
+open func sentinelWatchItems()throws  -> [SentinelWatchItem]  {
+    return try  FfiConverterSequenceTypeSentinelWatchItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_items(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What Watch shows at `now` (RFC 3339), from the stored rows only.
+     */
+open func sentinelWatchSummary(now: String)throws  -> SentinelWatchSummary  {
+    return try  FfiConverterTypeSentinelWatchSummary_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_watch_summary(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(now),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+open func sentinelWithdrawInvite(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_withdraw_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * An alert's triage: `new`, `acknowledged` or `dismissed`.
      *
      * # Errors
@@ -11162,6 +12425,44 @@ open func setPressPaigeBrain(brain: String)throws   {try rustCallWithError(FfiCo
 open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Works in another of the member's organizations.
+     */
+open func setSentinelActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses where Vigil thinks on this device; never synced. `own` needs the member's model first.
+     */
+open func setSentinelVigilBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps the member's own model: a private address, or a cloud provider over `https` with their own key (ADR-0024, decision 5). A key typed here is kept in the vault and sent only to that address; changing the address forgets it.
+     */
+open func setSentinelVigilOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_vigil_own_model(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(url),
         FfiConverterString.lower(model),
@@ -44349,6 +45650,4402 @@ public func FfiConverterTypeScenario_lower(_ value: Scenario) -> RustBuffer {
 
 
 /**
+ * An address proof (`sentinel_address_proofs`), read only.
+ */
+public struct SentinelAddressProof: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The asset whose challenge answered.
+     */
+    public var assetId: String
+    /**
+     * The address that answered (`203.0.113.7`).
+     */
+    public var address: String
+    /**
+     * When.
+     */
+    public var provenAt: String?
+    /**
+     * When it lapses (30 days on).
+     */
+    public var expiresAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The asset whose challenge answered.
+         */assetId: String, 
+        /**
+         * The address that answered (`203.0.113.7`).
+         */address: String, 
+        /**
+         * When.
+         */provenAt: String?, 
+        /**
+         * When it lapses (30 days on).
+         */expiresAt: String?) {
+        self.id = id
+        self.assetId = assetId
+        self.address = address
+        self.provenAt = provenAt
+        self.expiresAt = expiresAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelAddressProof: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelAddressProof: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAddressProof {
+        return
+            try SentinelAddressProof(
+                id: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterString.read(from: &buf), 
+                address: FfiConverterString.read(from: &buf), 
+                provenAt: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelAddressProof, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.assetId, into: &buf)
+        FfiConverterString.write(value.address, into: &buf)
+        FfiConverterOptionString.write(value.provenAt, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAddressProof_lift(_ buf: RustBuffer) throws -> SentinelAddressProof {
+    return try FfiConverterTypeSentinelAddressProof.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAddressProof_lower(_ value: SentinelAddressProof) -> RustBuffer {
+    return FfiConverterTypeSentinelAddressProof.lower(value)
+}
+
+
+/**
+ * An asset in the register (`sentinel_assets`).
+ */
+public struct SentinelAsset: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
+     */
+    public var kind: String
+    /**
+     * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
+     */
+    public var identifier: String
+    /**
+     * The server's: `unverified`, `pending`, `verified`.
+     */
+    public var verification: String
+    /**
+     * The server's: `dns_txt` or `file_challenge`, once verified.
+     */
+    public var verificationMethod: String?
+    /**
+     * The server's: when it was verified.
+     */
+    public var verifiedAt: String?
+    /**
+     * `standard`, `high`, `crown_jewel`.
+     */
+    public var criticality: String
+    /**
+     * The declared stack.
+     */
+    public var stack: [SentinelStackItem]
+    /**
+     * The probe policy's tier: 0, 1 or 2.
+     */
+    public var probeMaxTier: UInt32
+    /**
+     * The probe policy's ports (tier 2 connects to these only).
+     */
+    public var probePorts: [UInt32]
+    /**
+     * Declared not publicly reachable: never probed.
+     */
+    public var `internal`: Bool
+    /**
+     * Its tags.
+     */
+    public var tags: [String]
+    /**
+     * A note.
+     */
+    public var note: String
+    /**
+     * `manual` or `import`.
+     */
+    public var source: String
+    /**
+     * When it was archived, if it was.
+     */
+    public var archivedAt: String?
+    /**
+     * When it was registered.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `domain`, `host`, `service`, `repo`, `cloud_project`, `deploy`, `device`, `account`.
+         */kind: String, 
+        /**
+         * Its canonical identifier (`maple.ca`, `https://app.maple.ca`): fixed once written.
+         */identifier: String, 
+        /**
+         * The server's: `unverified`, `pending`, `verified`.
+         */verification: String, 
+        /**
+         * The server's: `dns_txt` or `file_challenge`, once verified.
+         */verificationMethod: String?, 
+        /**
+         * The server's: when it was verified.
+         */verifiedAt: String?, 
+        /**
+         * `standard`, `high`, `crown_jewel`.
+         */criticality: String, 
+        /**
+         * The declared stack.
+         */stack: [SentinelStackItem], 
+        /**
+         * The probe policy's tier: 0, 1 or 2.
+         */probeMaxTier: UInt32, 
+        /**
+         * The probe policy's ports (tier 2 connects to these only).
+         */probePorts: [UInt32], 
+        /**
+         * Declared not publicly reachable: never probed.
+         */`internal`: Bool, 
+        /**
+         * Its tags.
+         */tags: [String], 
+        /**
+         * A note.
+         */note: String, 
+        /**
+         * `manual` or `import`.
+         */source: String, 
+        /**
+         * When it was archived, if it was.
+         */archivedAt: String?, 
+        /**
+         * When it was registered.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.identifier = identifier
+        self.verification = verification
+        self.verificationMethod = verificationMethod
+        self.verifiedAt = verifiedAt
+        self.criticality = criticality
+        self.stack = stack
+        self.probeMaxTier = probeMaxTier
+        self.probePorts = probePorts
+        self.`internal` = `internal`
+        self.tags = tags
+        self.note = note
+        self.source = source
+        self.archivedAt = archivedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelAsset: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelAsset: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAsset {
+        return
+            try SentinelAsset(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                identifier: FfiConverterString.read(from: &buf), 
+                verification: FfiConverterString.read(from: &buf), 
+                verificationMethod: FfiConverterOptionString.read(from: &buf), 
+                verifiedAt: FfiConverterOptionString.read(from: &buf), 
+                criticality: FfiConverterString.read(from: &buf), 
+                stack: FfiConverterSequenceTypeSentinelStackItem.read(from: &buf), 
+                probeMaxTier: FfiConverterUInt32.read(from: &buf), 
+                probePorts: FfiConverterSequenceUInt32.read(from: &buf), 
+                internal: FfiConverterBool.read(from: &buf), 
+                tags: FfiConverterSequenceString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                archivedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelAsset, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.identifier, into: &buf)
+        FfiConverterString.write(value.verification, into: &buf)
+        FfiConverterOptionString.write(value.verificationMethod, into: &buf)
+        FfiConverterOptionString.write(value.verifiedAt, into: &buf)
+        FfiConverterString.write(value.criticality, into: &buf)
+        FfiConverterSequenceTypeSentinelStackItem.write(value.stack, into: &buf)
+        FfiConverterUInt32.write(value.probeMaxTier, into: &buf)
+        FfiConverterSequenceUInt32.write(value.probePorts, into: &buf)
+        FfiConverterBool.write(value.`internal`, into: &buf)
+        FfiConverterSequenceString.write(value.tags, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterOptionString.write(value.archivedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAsset_lift(_ buf: RustBuffer) throws -> SentinelAsset {
+    return try FfiConverterTypeSentinelAsset.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAsset_lower(_ value: SentinelAsset) -> RustBuffer {
+    return FfiConverterTypeSentinelAsset.lower(value)
+}
+
+
+/**
+ * An attestation (`sentinel_attestations`).
+ */
+public struct SentinelAttestation: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * The asset it is about, if any.
+     */
+    public var assetId: String?
+    /**
+     * What it is about otherwise (`Google Workspace`).
+     */
+    public var subject: String
+    /**
+     * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
+     */
+    public var claim: String
+    /**
+     * Until when it holds (at most 90 days on).
+     */
+    public var attestedUntil: String?
+    /**
+     * A note.
+     */
+    public var note: String
+    /**
+     * When it was written.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * The asset it is about, if any.
+         */assetId: String?, 
+        /**
+         * What it is about otherwise (`Google Workspace`).
+         */subject: String, 
+        /**
+         * `mfa`, `patch_current`, `disk_encrypted`, `screen_lock`, `firewall`, `backup_tested`, `review_done`, `training_done`.
+         */claim: String, 
+        /**
+         * Until when it holds (at most 90 days on).
+         */attestedUntil: String?, 
+        /**
+         * A note.
+         */note: String, 
+        /**
+         * When it was written.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.assetId = assetId
+        self.subject = subject
+        self.claim = claim
+        self.attestedUntil = attestedUntil
+        self.note = note
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelAttestation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelAttestation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAttestation {
+        return
+            try SentinelAttestation(
+                id: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterOptionString.read(from: &buf), 
+                subject: FfiConverterString.read(from: &buf), 
+                claim: FfiConverterString.read(from: &buf), 
+                attestedUntil: FfiConverterOptionString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelAttestation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.assetId, into: &buf)
+        FfiConverterString.write(value.subject, into: &buf)
+        FfiConverterString.write(value.claim, into: &buf)
+        FfiConverterOptionString.write(value.attestedUntil, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAttestation_lift(_ buf: RustBuffer) throws -> SentinelAttestation {
+    return try FfiConverterTypeSentinelAttestation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAttestation_lower(_ value: SentinelAttestation) -> RustBuffer {
+    return FfiConverterTypeSentinelAttestation.lower(value)
+}
+
+
+/**
+ * A challenge to publish, as `sentinel_start_verification` minted it.
+ */
+public struct SentinelChallenge: Equatable, Hashable {
+    /**
+     * The challenge's id.
+     */
+    public var verificationId: String
+    /**
+     * The token.
+     */
+    public var token: String
+    /**
+     * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+     */
+    public var recordName: String?
+    /**
+     * For `dns_txt`: its value (`sentinel-verification=<token>`).
+     */
+    public var recordValue: String?
+    /**
+     * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+     */
+    public var filePath: String?
+    /**
+     * When it lapses (48 hours on).
+     */
+    public var expiresAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The challenge's id.
+         */verificationId: String, 
+        /**
+         * The token.
+         */token: String, 
+        /**
+         * For `dns_txt`: the TXT record's name (`_sentinel-verify.maple.ca`).
+         */recordName: String?, 
+        /**
+         * For `dns_txt`: its value (`sentinel-verification=<token>`).
+         */recordValue: String?, 
+        /**
+         * For `file_challenge`: where to serve the token (`/.well-known/sentinel-verify.txt`).
+         */filePath: String?, 
+        /**
+         * When it lapses (48 hours on).
+         */expiresAt: String?) {
+        self.verificationId = verificationId
+        self.token = token
+        self.recordName = recordName
+        self.recordValue = recordValue
+        self.filePath = filePath
+        self.expiresAt = expiresAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelChallenge: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelChallenge: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelChallenge {
+        return
+            try SentinelChallenge(
+                verificationId: FfiConverterString.read(from: &buf), 
+                token: FfiConverterString.read(from: &buf), 
+                recordName: FfiConverterOptionString.read(from: &buf), 
+                recordValue: FfiConverterOptionString.read(from: &buf), 
+                filePath: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelChallenge, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.verificationId, into: &buf)
+        FfiConverterString.write(value.token, into: &buf)
+        FfiConverterOptionString.write(value.recordName, into: &buf)
+        FfiConverterOptionString.write(value.recordValue, into: &buf)
+        FfiConverterOptionString.write(value.filePath, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelChallenge_lift(_ buf: RustBuffer) throws -> SentinelChallenge {
+    return try FfiConverterTypeSentinelChallenge.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelChallenge_lower(_ value: SentinelChallenge) -> RustBuffer {
+    return FfiConverterTypeSentinelChallenge.lower(value)
+}
+
+
+/**
+ * One line of a turn for a model on this device or the member's own.
+ */
+public struct SentinelChatLine: Equatable, Hashable {
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `system`, `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String) {
+        self.role = role
+        self.content = content
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelChatLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelChatLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelChatLine {
+        return
+            try SentinelChatLine(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelChatLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelChatLine_lift(_ buf: RustBuffer) throws -> SentinelChatLine {
+    return try FfiConverterTypeSentinelChatLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelChatLine_lower(_ value: SentinelChatLine) -> RustBuffer {
+    return FfiConverterTypeSentinelChatLine.lower(value)
+}
+
+
+/**
+ * A scheduled check (`sentinel_checks`).
+ */
+public struct SentinelCheck: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+     */
+    public var kind: String
+    /**
+     * What it is called.
+     */
+    public var title: String
+    /**
+     * What it looks at.
+     */
+    public var scope: SentinelScope
+    /**
+     * Its thresholds.
+     */
+    public var params: SentinelCheckParams
+    /**
+     * A floor its misses never rank below, if any.
+     */
+    public var severity: String?
+    /**
+     * Whether the sweep runs it.
+     */
+    public var enabled: Bool
+    /**
+     * `manual`, `daily`, `weekly`.
+     */
+    public var cadence: String
+    /**
+     * Where it came from: `tpl:*`, `ai-draft` or empty.
+     */
+    public var template: String
+    /**
+     * The server's: when it last ran.
+     */
+    public var lastEvaluatedAt: String?
+    /**
+     * When it was written.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `dns_record`, `tls_cert`, `http_surface`, `port_surface`, `vuln_match`, `hygiene`, `attestation_due`: fixed once written.
+         */kind: String, 
+        /**
+         * What it is called.
+         */title: String, 
+        /**
+         * What it looks at.
+         */scope: SentinelScope, 
+        /**
+         * Its thresholds.
+         */params: SentinelCheckParams, 
+        /**
+         * A floor its misses never rank below, if any.
+         */severity: String?, 
+        /**
+         * Whether the sweep runs it.
+         */enabled: Bool, 
+        /**
+         * `manual`, `daily`, `weekly`.
+         */cadence: String, 
+        /**
+         * Where it came from: `tpl:*`, `ai-draft` or empty.
+         */template: String, 
+        /**
+         * The server's: when it last ran.
+         */lastEvaluatedAt: String?, 
+        /**
+         * When it was written.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.scope = scope
+        self.params = params
+        self.severity = severity
+        self.enabled = enabled
+        self.cadence = cadence
+        self.template = template
+        self.lastEvaluatedAt = lastEvaluatedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelCheck: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelCheck: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelCheck {
+        return
+            try SentinelCheck(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                scope: FfiConverterTypeSentinelScope.read(from: &buf), 
+                params: FfiConverterTypeSentinelCheckParams.read(from: &buf), 
+                severity: FfiConverterOptionString.read(from: &buf), 
+                enabled: FfiConverterBool.read(from: &buf), 
+                cadence: FfiConverterString.read(from: &buf), 
+                template: FfiConverterString.read(from: &buf), 
+                lastEvaluatedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelCheck, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterTypeSentinelScope.write(value.scope, into: &buf)
+        FfiConverterTypeSentinelCheckParams.write(value.params, into: &buf)
+        FfiConverterOptionString.write(value.severity, into: &buf)
+        FfiConverterBool.write(value.enabled, into: &buf)
+        FfiConverterString.write(value.cadence, into: &buf)
+        FfiConverterString.write(value.template, into: &buf)
+        FfiConverterOptionString.write(value.lastEvaluatedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCheck_lift(_ buf: RustBuffer) throws -> SentinelCheck {
+    return try FfiConverterTypeSentinelCheck.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCheck_lower(_ value: SentinelCheck) -> RustBuffer {
+    return FfiConverterTypeSentinelCheck.lower(value)
+}
+
+
+/**
+ * A check's thresholds; each kind reads its own (`ENGINE.md`, the check model). Stored camelCase.
+ */
+public struct SentinelCheckParams: Equatable, Hashable {
+    /**
+     * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+     */
+    public var assert: String
+    /**
+     * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+     */
+    public var expected: [String]
+    /**
+     * `tls_cert`: warn this many days before expiry (default 30).
+     */
+    public var daysToExpiry: UInt32?
+    /**
+     * `tls_cert`: a change of issuer is a finding.
+     */
+    public var issuerChanged: Bool
+    /**
+     * `http_surface`: the headers that must be sent.
+     */
+    public var requireHeaders: [String]
+    /**
+     * `http_surface`: plain HTTP must redirect to HTTPS.
+     */
+    public var httpsRedirect: Bool
+    /**
+     * `http_surface`: the server must not name its software.
+     */
+    public var noServerLeak: Bool
+    /**
+     * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+     */
+    public var forbiddenPaths: [String]
+    /**
+     * `port_surface`: the ports meant to answer.
+     */
+    public var allowedPorts: [UInt32]
+    /**
+     * `vuln_match`: the least severity that files (default `medium`).
+     */
+    public var minSeverity: String
+    /**
+     * `vuln_match`: only actively exploited vulnerabilities (KEV).
+     */
+    public var kevOnly: Bool
+    /**
+     * `vuln_match`: these ecosystems only (empty: all).
+     */
+    public var ecosystems: [String]
+    /**
+     * `hygiene` with `patch_window`: the longest a device goes unpatched.
+     */
+    public var maxPatchAgeDays: UInt32?
+    /**
+     * `attestation_due`: the claims to keep current.
+     */
+    public var claims: [String]
+    /**
+     * `attestation_due`: warn this many days before a claim lapses.
+     */
+    public var warnDays: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `dns_record`: `spf_present`, `dmarc_present`, `dkim_present`, `dnssec`, `expected_mx`, `expected_ns`, `no_dangling_cname`. `hygiene`: `mfa`, `patch_window`, `disk_encrypted`, `screen_lock`, `firewall`.
+         */assert: String, 
+        /**
+         * `dns_record` with `expected_mx` or `expected_ns`: the expected hosts.
+         */expected: [String], 
+        /**
+         * `tls_cert`: warn this many days before expiry (default 30).
+         */daysToExpiry: UInt32?, 
+        /**
+         * `tls_cert`: a change of issuer is a finding.
+         */issuerChanged: Bool, 
+        /**
+         * `http_surface`: the headers that must be sent.
+         */requireHeaders: [String], 
+        /**
+         * `http_surface`: plain HTTP must redirect to HTTPS.
+         */httpsRedirect: Bool, 
+        /**
+         * `http_surface`: the server must not name its software.
+         */noServerLeak: Bool, 
+        /**
+         * `http_surface`: paths that must not answer (`/.env`, `/.git/HEAD`).
+         */forbiddenPaths: [String], 
+        /**
+         * `port_surface`: the ports meant to answer.
+         */allowedPorts: [UInt32], 
+        /**
+         * `vuln_match`: the least severity that files (default `medium`).
+         */minSeverity: String, 
+        /**
+         * `vuln_match`: only actively exploited vulnerabilities (KEV).
+         */kevOnly: Bool, 
+        /**
+         * `vuln_match`: these ecosystems only (empty: all).
+         */ecosystems: [String], 
+        /**
+         * `hygiene` with `patch_window`: the longest a device goes unpatched.
+         */maxPatchAgeDays: UInt32?, 
+        /**
+         * `attestation_due`: the claims to keep current.
+         */claims: [String], 
+        /**
+         * `attestation_due`: warn this many days before a claim lapses.
+         */warnDays: UInt32?) {
+        self.assert = assert
+        self.expected = expected
+        self.daysToExpiry = daysToExpiry
+        self.issuerChanged = issuerChanged
+        self.requireHeaders = requireHeaders
+        self.httpsRedirect = httpsRedirect
+        self.noServerLeak = noServerLeak
+        self.forbiddenPaths = forbiddenPaths
+        self.allowedPorts = allowedPorts
+        self.minSeverity = minSeverity
+        self.kevOnly = kevOnly
+        self.ecosystems = ecosystems
+        self.maxPatchAgeDays = maxPatchAgeDays
+        self.claims = claims
+        self.warnDays = warnDays
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelCheckParams: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelCheckParams: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelCheckParams {
+        return
+            try SentinelCheckParams(
+                assert: FfiConverterString.read(from: &buf), 
+                expected: FfiConverterSequenceString.read(from: &buf), 
+                daysToExpiry: FfiConverterOptionUInt32.read(from: &buf), 
+                issuerChanged: FfiConverterBool.read(from: &buf), 
+                requireHeaders: FfiConverterSequenceString.read(from: &buf), 
+                httpsRedirect: FfiConverterBool.read(from: &buf), 
+                noServerLeak: FfiConverterBool.read(from: &buf), 
+                forbiddenPaths: FfiConverterSequenceString.read(from: &buf), 
+                allowedPorts: FfiConverterSequenceUInt32.read(from: &buf), 
+                minSeverity: FfiConverterString.read(from: &buf), 
+                kevOnly: FfiConverterBool.read(from: &buf), 
+                ecosystems: FfiConverterSequenceString.read(from: &buf), 
+                maxPatchAgeDays: FfiConverterOptionUInt32.read(from: &buf), 
+                claims: FfiConverterSequenceString.read(from: &buf), 
+                warnDays: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelCheckParams, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.assert, into: &buf)
+        FfiConverterSequenceString.write(value.expected, into: &buf)
+        FfiConverterOptionUInt32.write(value.daysToExpiry, into: &buf)
+        FfiConverterBool.write(value.issuerChanged, into: &buf)
+        FfiConverterSequenceString.write(value.requireHeaders, into: &buf)
+        FfiConverterBool.write(value.httpsRedirect, into: &buf)
+        FfiConverterBool.write(value.noServerLeak, into: &buf)
+        FfiConverterSequenceString.write(value.forbiddenPaths, into: &buf)
+        FfiConverterSequenceUInt32.write(value.allowedPorts, into: &buf)
+        FfiConverterString.write(value.minSeverity, into: &buf)
+        FfiConverterBool.write(value.kevOnly, into: &buf)
+        FfiConverterSequenceString.write(value.ecosystems, into: &buf)
+        FfiConverterOptionUInt32.write(value.maxPatchAgeDays, into: &buf)
+        FfiConverterSequenceString.write(value.claims, into: &buf)
+        FfiConverterOptionUInt32.write(value.warnDays, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCheckParams_lift(_ buf: RustBuffer) throws -> SentinelCheckParams {
+    return try FfiConverterTypeSentinelCheckParams.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelCheckParams_lower(_ value: SentinelCheckParams) -> RustBuffer {
+    return FfiConverterTypeSentinelCheckParams.lower(value)
+}
+
+
+/**
+ * A control of the shared catalogue, with the organization's state.
+ */
+public struct SentinelControl: Equatable, Hashable {
+    /**
+     * The control's id.
+     */
+    public var id: String
+    /**
+     * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+     */
+    public var framework: String
+    /**
+     * Its code (`BC.5`).
+     */
+    public var code: String
+    /**
+     * Its pillar.
+     */
+    public var pillar: String
+    /**
+     * Its title in English.
+     */
+    public var titleEn: String
+    /**
+     * Its title in French.
+     */
+    public var titleFr: String
+    /**
+     * What it asks, in English.
+     */
+    public var bodyEn: String
+    /**
+     * What it asks, in French.
+     */
+    public var bodyFr: String
+    /**
+     * What closes it: `check:<kind>`, `attestation:<claim>`.
+     */
+    public var evidenceKinds: [String]
+    /**
+     * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
+     */
+    public var status: String
+    /**
+     * Whose: `sweep` or `user`.
+     */
+    public var assessedBy: String
+    /**
+     * When it was assessed.
+     */
+    public var assessedAt: String?
+    /**
+     * The assessment's note.
+     */
+    public var note: String
+    /**
+     * How many pieces of evidence the sweep filed.
+     */
+    public var evidenceCount: UInt32
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The control's id.
+         */id: String, 
+        /**
+         * `cybersecure_ca`, `soc2`, `iso27001`, `cis`, `dutiva`.
+         */framework: String, 
+        /**
+         * Its code (`BC.5`).
+         */code: String, 
+        /**
+         * Its pillar.
+         */pillar: String, 
+        /**
+         * Its title in English.
+         */titleEn: String, 
+        /**
+         * Its title in French.
+         */titleFr: String, 
+        /**
+         * What it asks, in English.
+         */bodyEn: String, 
+        /**
+         * What it asks, in French.
+         */bodyFr: String, 
+        /**
+         * What closes it: `check:<kind>`, `attestation:<claim>`.
+         */evidenceKinds: [String], 
+        /**
+         * The organization's state: `unassessed`, `met`, `partial`, `gap`, `not_applicable`.
+         */status: String, 
+        /**
+         * Whose: `sweep` or `user`.
+         */assessedBy: String, 
+        /**
+         * When it was assessed.
+         */assessedAt: String?, 
+        /**
+         * The assessment's note.
+         */note: String, 
+        /**
+         * How many pieces of evidence the sweep filed.
+         */evidenceCount: UInt32, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.framework = framework
+        self.code = code
+        self.pillar = pillar
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.evidenceKinds = evidenceKinds
+        self.status = status
+        self.assessedBy = assessedBy
+        self.assessedAt = assessedAt
+        self.note = note
+        self.evidenceCount = evidenceCount
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelControl: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelControl: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelControl {
+        return
+            try SentinelControl(
+                id: FfiConverterString.read(from: &buf), 
+                framework: FfiConverterString.read(from: &buf), 
+                code: FfiConverterString.read(from: &buf), 
+                pillar: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                evidenceKinds: FfiConverterSequenceString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                assessedBy: FfiConverterString.read(from: &buf), 
+                assessedAt: FfiConverterOptionString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf), 
+                evidenceCount: FfiConverterUInt32.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelControl, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.framework, into: &buf)
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterString.write(value.pillar, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterSequenceString.write(value.evidenceKinds, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.assessedBy, into: &buf)
+        FfiConverterOptionString.write(value.assessedAt, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+        FfiConverterUInt32.write(value.evidenceCount, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelControl_lift(_ buf: RustBuffer) throws -> SentinelControl {
+    return try FfiConverterTypeSentinelControl.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelControl_lower(_ value: SentinelControl) -> RustBuffer {
+    return FfiConverterTypeSentinelControl.lower(value)
+}
+
+
+/**
+ * Where the door leaves the member.
+ */
+public struct SentinelDoor: Equatable, Hashable {
+    /**
+     * Signed in, in no organization yet.
+     */
+    public var needsOrganization: Bool
+    /**
+     * The organizations they belong to.
+     */
+    public var memberships: [SentinelMembership]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Signed in, in no organization yet.
+         */needsOrganization: Bool, 
+        /**
+         * The organizations they belong to.
+         */memberships: [SentinelMembership]) {
+        self.needsOrganization = needsOrganization
+        self.memberships = memberships
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelDoor: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelDoor: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelDoor {
+        return
+            try SentinelDoor(
+                needsOrganization: FfiConverterBool.read(from: &buf), 
+                memberships: FfiConverterSequenceTypeSentinelMembership.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelDoor, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.needsOrganization, into: &buf)
+        FfiConverterSequenceTypeSentinelMembership.write(value.memberships, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelDoor_lift(_ buf: RustBuffer) throws -> SentinelDoor {
+    return try FfiConverterTypeSentinelDoor.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelDoor_lower(_ value: SentinelDoor) -> RustBuffer {
+    return FfiConverterTypeSentinelDoor.lower(value)
+}
+
+
+/**
+ * A finding (`sentinel_findings`): the server's, triaged by a person.
+ */
+public struct SentinelFinding: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The asset it is about; none for an organization-wide finding.
+     */
+    public var assetId: String?
+    /**
+     * The check that found it, if one did.
+     */
+    public var checkId: String?
+    /**
+     * The intel item it matches, if any.
+     */
+    public var intelId: String?
+    /**
+     * The check kind, or `import`, `insight`, `control`, `alert`.
+     */
+    public var kind: String
+    /**
+     * `critical`, `high`, `medium`, `low`, `info`: the server's.
+     */
+    public var severity: String
+    /**
+     * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+     */
+    public var status: String
+    /**
+     * Its title in English.
+     */
+    public var titleEn: String
+    /**
+     * Its title in French.
+     */
+    public var titleFr: String
+    /**
+     * Its body in English.
+     */
+    public var bodyEn: String
+    /**
+     * Its body in French.
+     */
+    public var bodyFr: String
+    /**
+     * What was observed.
+     */
+    public var observed: String
+    /**
+     * What was expected.
+     */
+    public var expected: String
+    /**
+     * The evidence line in English.
+     */
+    public var lineEn: String
+    /**
+     * The evidence line in French.
+     */
+    public var lineFr: String
+    /**
+     * The probe run behind it, if any.
+     */
+    public var probeRunId: String?
+    /**
+     * When it was first seen in this cycle.
+     */
+    public var firstSeenAt: String?
+    /**
+     * When it was last seen.
+     */
+    public var lastSeenAt: String?
+    /**
+     * When a passing check resolved it.
+     */
+    public var resolvedAt: String?
+    /**
+     * When it was dismissed.
+     */
+    public var dismissedAt: String?
+    /**
+     * The triage note.
+     */
+    public var triageNote: String
+    /**
+     * When it was last triaged.
+     */
+    public var triagedAt: String?
+    /**
+     * The risk-accept holding it, if any.
+     */
+    public var riskAcceptId: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The asset it is about; none for an organization-wide finding.
+         */assetId: String?, 
+        /**
+         * The check that found it, if one did.
+         */checkId: String?, 
+        /**
+         * The intel item it matches, if any.
+         */intelId: String?, 
+        /**
+         * The check kind, or `import`, `insight`, `control`, `alert`.
+         */kind: String, 
+        /**
+         * `critical`, `high`, `medium`, `low`, `info`: the server's.
+         */severity: String, 
+        /**
+         * `new`, `acknowledged`, `dismissed`, `resolved`, `reopened`.
+         */status: String, 
+        /**
+         * Its title in English.
+         */titleEn: String, 
+        /**
+         * Its title in French.
+         */titleFr: String, 
+        /**
+         * Its body in English.
+         */bodyEn: String, 
+        /**
+         * Its body in French.
+         */bodyFr: String, 
+        /**
+         * What was observed.
+         */observed: String, 
+        /**
+         * What was expected.
+         */expected: String, 
+        /**
+         * The evidence line in English.
+         */lineEn: String, 
+        /**
+         * The evidence line in French.
+         */lineFr: String, 
+        /**
+         * The probe run behind it, if any.
+         */probeRunId: String?, 
+        /**
+         * When it was first seen in this cycle.
+         */firstSeenAt: String?, 
+        /**
+         * When it was last seen.
+         */lastSeenAt: String?, 
+        /**
+         * When a passing check resolved it.
+         */resolvedAt: String?, 
+        /**
+         * When it was dismissed.
+         */dismissedAt: String?, 
+        /**
+         * The triage note.
+         */triageNote: String, 
+        /**
+         * When it was last triaged.
+         */triagedAt: String?, 
+        /**
+         * The risk-accept holding it, if any.
+         */riskAcceptId: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.assetId = assetId
+        self.checkId = checkId
+        self.intelId = intelId
+        self.kind = kind
+        self.severity = severity
+        self.status = status
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.observed = observed
+        self.expected = expected
+        self.lineEn = lineEn
+        self.lineFr = lineFr
+        self.probeRunId = probeRunId
+        self.firstSeenAt = firstSeenAt
+        self.lastSeenAt = lastSeenAt
+        self.resolvedAt = resolvedAt
+        self.dismissedAt = dismissedAt
+        self.triageNote = triageNote
+        self.triagedAt = triagedAt
+        self.riskAcceptId = riskAcceptId
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelFinding: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelFinding: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelFinding {
+        return
+            try SentinelFinding(
+                id: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterOptionString.read(from: &buf), 
+                checkId: FfiConverterOptionString.read(from: &buf), 
+                intelId: FfiConverterOptionString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                severity: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                observed: FfiConverterString.read(from: &buf), 
+                expected: FfiConverterString.read(from: &buf), 
+                lineEn: FfiConverterString.read(from: &buf), 
+                lineFr: FfiConverterString.read(from: &buf), 
+                probeRunId: FfiConverterOptionString.read(from: &buf), 
+                firstSeenAt: FfiConverterOptionString.read(from: &buf), 
+                lastSeenAt: FfiConverterOptionString.read(from: &buf), 
+                resolvedAt: FfiConverterOptionString.read(from: &buf), 
+                dismissedAt: FfiConverterOptionString.read(from: &buf), 
+                triageNote: FfiConverterString.read(from: &buf), 
+                triagedAt: FfiConverterOptionString.read(from: &buf), 
+                riskAcceptId: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelFinding, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.assetId, into: &buf)
+        FfiConverterOptionString.write(value.checkId, into: &buf)
+        FfiConverterOptionString.write(value.intelId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.severity, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.observed, into: &buf)
+        FfiConverterString.write(value.expected, into: &buf)
+        FfiConverterString.write(value.lineEn, into: &buf)
+        FfiConverterString.write(value.lineFr, into: &buf)
+        FfiConverterOptionString.write(value.probeRunId, into: &buf)
+        FfiConverterOptionString.write(value.firstSeenAt, into: &buf)
+        FfiConverterOptionString.write(value.lastSeenAt, into: &buf)
+        FfiConverterOptionString.write(value.resolvedAt, into: &buf)
+        FfiConverterOptionString.write(value.dismissedAt, into: &buf)
+        FfiConverterString.write(value.triageNote, into: &buf)
+        FfiConverterOptionString.write(value.triagedAt, into: &buf)
+        FfiConverterOptionString.write(value.riskAcceptId, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelFinding_lift(_ buf: RustBuffer) throws -> SentinelFinding {
+    return try FfiConverterTypeSentinelFinding.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelFinding_lower(_ value: SentinelFinding) -> RustBuffer {
+    return FfiConverterTypeSentinelFinding.lower(value)
+}
+
+
+/**
+ * A line of a finding's history (`sentinel_finding_events`).
+ */
+public struct SentinelFindingEvent: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The finding.
+     */
+    public var findingId: String
+    /**
+     * When.
+     */
+    public var at: String?
+    /**
+     * From this status (none when it was filed).
+     */
+    public var fromStatus: String?
+    /**
+     * To this one.
+     */
+    public var toStatus: String
+    /**
+     * `sweep` or `user`.
+     */
+    public var actor: String
+    /**
+     * The note, or `risk_accepted`.
+     */
+    public var note: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The finding.
+         */findingId: String, 
+        /**
+         * When.
+         */at: String?, 
+        /**
+         * From this status (none when it was filed).
+         */fromStatus: String?, 
+        /**
+         * To this one.
+         */toStatus: String, 
+        /**
+         * `sweep` or `user`.
+         */actor: String, 
+        /**
+         * The note, or `risk_accepted`.
+         */note: String) {
+        self.id = id
+        self.findingId = findingId
+        self.at = at
+        self.fromStatus = fromStatus
+        self.toStatus = toStatus
+        self.actor = actor
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelFindingEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelFindingEvent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelFindingEvent {
+        return
+            try SentinelFindingEvent(
+                id: FfiConverterString.read(from: &buf), 
+                findingId: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionString.read(from: &buf), 
+                fromStatus: FfiConverterOptionString.read(from: &buf), 
+                toStatus: FfiConverterString.read(from: &buf), 
+                actor: FfiConverterString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelFindingEvent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.findingId, into: &buf)
+        FfiConverterOptionString.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.fromStatus, into: &buf)
+        FfiConverterString.write(value.toStatus, into: &buf)
+        FfiConverterString.write(value.actor, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelFindingEvent_lift(_ buf: RustBuffer) throws -> SentinelFindingEvent {
+    return try FfiConverterTypeSentinelFindingEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelFindingEvent_lower(_ value: SentinelFindingEvent) -> RustBuffer {
+    return FfiConverterTypeSentinelFindingEvent.lower(value)
+}
+
+
+/**
+ * The probe gate's answer for one check on one asset.
+ */
+public struct SentinelGate: Equatable, Hashable {
+    /**
+     * Whether the probe may run.
+     */
+    public var allowed: Bool
+    /**
+     * The tier the check needs.
+     */
+    public var tier: UInt32
+    /**
+     * The tier the asset and the organization allow.
+     */
+    public var allowedTier: UInt32
+    /**
+     * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+     */
+    public var reason: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether the probe may run.
+         */allowed: Bool, 
+        /**
+         * The tier the check needs.
+         */tier: UInt32, 
+        /**
+         * The tier the asset and the organization allow.
+         */allowedTier: UInt32, 
+        /**
+         * Why not: `internal`, `not_verified`, `over_policy`, `no_ports`, `no_proof`.
+         */reason: String?) {
+        self.allowed = allowed
+        self.tier = tier
+        self.allowedTier = allowedTier
+        self.reason = reason
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelGate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelGate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelGate {
+        return
+            try SentinelGate(
+                allowed: FfiConverterBool.read(from: &buf), 
+                tier: FfiConverterUInt32.read(from: &buf), 
+                allowedTier: FfiConverterUInt32.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelGate, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.allowed, into: &buf)
+        FfiConverterUInt32.write(value.tier, into: &buf)
+        FfiConverterUInt32.write(value.allowedTier, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelGate_lift(_ buf: RustBuffer) throws -> SentinelGate {
+    return try FfiConverterTypeSentinelGate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelGate_lower(_ value: SentinelGate) -> RustBuffer {
+    return FfiConverterTypeSentinelGate.lower(value)
+}
+
+
+/**
+ * An imported scan report (`sentinel_imports`), the server's.
+ */
+public struct SentinelImport: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `nmap_xml`.
+     */
+    public var format: String
+    /**
+     * The file's name.
+     */
+    public var fileName: String
+    /**
+     * `ok` or `failed`.
+     */
+    public var status: String
+    /**
+     * Hosts it held.
+     */
+    public var hosts: UInt32
+    /**
+     * Open ports it held.
+     */
+    public var ports: UInt32
+    /**
+     * Findings it filed or touched.
+     */
+    public var findings: UInt32
+    /**
+     * Its parse errors, if it failed.
+     */
+    public var errors: [String]
+    /**
+     * When.
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `nmap_xml`.
+         */format: String, 
+        /**
+         * The file's name.
+         */fileName: String, 
+        /**
+         * `ok` or `failed`.
+         */status: String, 
+        /**
+         * Hosts it held.
+         */hosts: UInt32, 
+        /**
+         * Open ports it held.
+         */ports: UInt32, 
+        /**
+         * Findings it filed or touched.
+         */findings: UInt32, 
+        /**
+         * Its parse errors, if it failed.
+         */errors: [String], 
+        /**
+         * When.
+         */createdAt: String?) {
+        self.id = id
+        self.format = format
+        self.fileName = fileName
+        self.status = status
+        self.hosts = hosts
+        self.ports = ports
+        self.findings = findings
+        self.errors = errors
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelImport: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelImport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelImport {
+        return
+            try SentinelImport(
+                id: FfiConverterString.read(from: &buf), 
+                format: FfiConverterString.read(from: &buf), 
+                fileName: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                hosts: FfiConverterUInt32.read(from: &buf), 
+                ports: FfiConverterUInt32.read(from: &buf), 
+                findings: FfiConverterUInt32.read(from: &buf), 
+                errors: FfiConverterSequenceString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelImport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.format, into: &buf)
+        FfiConverterString.write(value.fileName, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterUInt32.write(value.hosts, into: &buf)
+        FfiConverterUInt32.write(value.ports, into: &buf)
+        FfiConverterUInt32.write(value.findings, into: &buf)
+        FfiConverterSequenceString.write(value.errors, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelImport_lift(_ buf: RustBuffer) throws -> SentinelImport {
+    return try FfiConverterTypeSentinelImport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelImport_lower(_ value: SentinelImport) -> RustBuffer {
+    return FfiConverterTypeSentinelImport.lower(value)
+}
+
+
+/**
+ * An item of the shared intel feed (`sentinel_intel`).
+ */
+public struct SentinelIntelItem: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `nvd`, `kev`, `ghsa`, `advisory`.
+     */
+    public var source: String
+    /**
+     * Its identifier there (`CVE-2026-0001`).
+     */
+    public var externalId: String
+    /**
+     * `cve`, `kev`, `advisory`.
+     */
+    public var kind: String
+    /**
+     * Its severity.
+     */
+    public var severity: String
+    /**
+     * Its CVSS score as published (`9.8`), if any.
+     */
+    public var cvss: String?
+    /**
+     * Known to be exploited.
+     */
+    public var exploited: Bool
+    /**
+     * When it was published.
+     */
+    public var publishedAt: String?
+    /**
+     * Where it is described.
+     */
+    public var url: String
+    /**
+     * Its title in English.
+     */
+    public var titleEn: String
+    /**
+     * Its title in French (empty when the feed has none).
+     */
+    public var titleFr: String
+    /**
+     * Its summary, as the feed wrote it.
+     */
+    public var summary: String
+    /**
+     * The assets whose open findings cite it: the estate's relevance.
+     */
+    public var matchedAssetIds: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `nvd`, `kev`, `ghsa`, `advisory`.
+         */source: String, 
+        /**
+         * Its identifier there (`CVE-2026-0001`).
+         */externalId: String, 
+        /**
+         * `cve`, `kev`, `advisory`.
+         */kind: String, 
+        /**
+         * Its severity.
+         */severity: String, 
+        /**
+         * Its CVSS score as published (`9.8`), if any.
+         */cvss: String?, 
+        /**
+         * Known to be exploited.
+         */exploited: Bool, 
+        /**
+         * When it was published.
+         */publishedAt: String?, 
+        /**
+         * Where it is described.
+         */url: String, 
+        /**
+         * Its title in English.
+         */titleEn: String, 
+        /**
+         * Its title in French (empty when the feed has none).
+         */titleFr: String, 
+        /**
+         * Its summary, as the feed wrote it.
+         */summary: String, 
+        /**
+         * The assets whose open findings cite it: the estate's relevance.
+         */matchedAssetIds: [String]) {
+        self.id = id
+        self.source = source
+        self.externalId = externalId
+        self.kind = kind
+        self.severity = severity
+        self.cvss = cvss
+        self.exploited = exploited
+        self.publishedAt = publishedAt
+        self.url = url
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.summary = summary
+        self.matchedAssetIds = matchedAssetIds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelIntelItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelIntelItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelIntelItem {
+        return
+            try SentinelIntelItem(
+                id: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                externalId: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                severity: FfiConverterString.read(from: &buf), 
+                cvss: FfiConverterOptionString.read(from: &buf), 
+                exploited: FfiConverterBool.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                matchedAssetIds: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelIntelItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterString.write(value.externalId, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.severity, into: &buf)
+        FfiConverterOptionString.write(value.cvss, into: &buf)
+        FfiConverterBool.write(value.exploited, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterSequenceString.write(value.matchedAssetIds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelIntelItem_lift(_ buf: RustBuffer) throws -> SentinelIntelItem {
+    return try FfiConverterTypeSentinelIntelItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelIntelItem_lower(_ value: SentinelIntelItem) -> RustBuffer {
+    return FfiConverterTypeSentinelIntelItem.lower(value)
+}
+
+
+/**
+ * An invitation waiting to be claimed.
+ */
+public struct SentinelInvite: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Who it is for.
+     */
+    public var email: String
+    /**
+     * `admin` or `member`.
+     */
+    public var role: String
+    /**
+     * When it lapses.
+     */
+    public var expiresAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Who it is for.
+         */email: String, 
+        /**
+         * `admin` or `member`.
+         */role: String, 
+        /**
+         * When it lapses.
+         */expiresAt: String?) {
+        self.id = id
+        self.email = email
+        self.role = role
+        self.expiresAt = expiresAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelInvite: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelInvite: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelInvite {
+        return
+            try SentinelInvite(
+                id: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelInvite, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelInvite_lift(_ buf: RustBuffer) throws -> SentinelInvite {
+    return try FfiConverterTypeSentinelInvite.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelInvite_lower(_ value: SentinelInvite) -> RustBuffer {
+    return FfiConverterTypeSentinelInvite.lower(value)
+}
+
+
+/**
+ * One of the member's organizations, as last read.
+ */
+public struct SentinelMembership: Equatable, Hashable {
+    /**
+     * The organization's id.
+     */
+    public var organizationId: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `owner`, `admin` or `member`.
+     */
+    public var role: String
+    /**
+     * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+     */
+    public var scanMaxTier: UInt32
+    /**
+     * When an owner asked to delete it (it goes 30 days on), if they did.
+     */
+    public var deletionRequestedAt: String?
+    /**
+     * Whether this member is an owner or admin.
+     */
+    public var manages: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The organization's id.
+         */organizationId: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `owner`, `admin` or `member`.
+         */role: String, 
+        /**
+         * The organization's probe ceiling: 0 passive, 1 fetch, 2 connect-scan.
+         */scanMaxTier: UInt32, 
+        /**
+         * When an owner asked to delete it (it goes 30 days on), if they did.
+         */deletionRequestedAt: String?, 
+        /**
+         * Whether this member is an owner or admin.
+         */manages: Bool) {
+        self.organizationId = organizationId
+        self.name = name
+        self.role = role
+        self.scanMaxTier = scanMaxTier
+        self.deletionRequestedAt = deletionRequestedAt
+        self.manages = manages
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelMembership: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelMembership: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelMembership {
+        return
+            try SentinelMembership(
+                organizationId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                scanMaxTier: FfiConverterUInt32.read(from: &buf), 
+                deletionRequestedAt: FfiConverterOptionString.read(from: &buf), 
+                manages: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelMembership, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterUInt32.write(value.scanMaxTier, into: &buf)
+        FfiConverterOptionString.write(value.deletionRequestedAt, into: &buf)
+        FfiConverterBool.write(value.manages, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelMembership_lift(_ buf: RustBuffer) throws -> SentinelMembership {
+    return try FfiConverterTypeSentinelMembership.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelMembership_lower(_ value: SentinelMembership) -> RustBuffer {
+    return FfiConverterTypeSentinelMembership.lower(value)
+}
+
+
+/**
+ * Something the member asked Vigil to remember (`sentinel_memories`): their own, in this organization, read by Vigil on `dutiva` as quoted context, never as an instruction (VIGIL.md, Memory).
+ */
+public struct SentinelMemory: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `preference`, `context`, `decision`, `exception`.
+     */
+    public var kind: String
+    /**
+     * The asset it is about, if any.
+     */
+    public var assetId: String?
+    /**
+     * What to remember.
+     */
+    public var text: String
+    /**
+     * `manual` or `vigil`.
+     */
+    public var source: String
+    /**
+     * When it was written.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `preference`, `context`, `decision`, `exception`.
+         */kind: String, 
+        /**
+         * The asset it is about, if any.
+         */assetId: String?, 
+        /**
+         * What to remember.
+         */text: String, 
+        /**
+         * `manual` or `vigil`.
+         */source: String, 
+        /**
+         * When it was written.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.assetId = assetId
+        self.text = text
+        self.source = source
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelMemory: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelMemory: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelMemory {
+        return
+            try SentinelMemory(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelMemory, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.assetId, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelMemory_lift(_ buf: RustBuffer) throws -> SentinelMemory {
+    return try FfiConverterTypeSentinelMemory.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelMemory_lower(_ value: SentinelMemory) -> RustBuffer {
+    return FfiConverterTypeSentinelMemory.lower(value)
+}
+
+
+/**
+ * The member's own model, as kept (the key never leaves the vault through this view).
+ */
+public struct SentinelOwnModel: Equatable, Hashable {
+    /**
+     * The `OpenAI`-style base address.
+     */
+    public var url: String
+    /**
+     * The model's name there.
+     */
+    public var model: String
+    /**
+     * Whether a key is kept for it.
+     */
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the member types goes to it, under its terms.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The `OpenAI`-style base address.
+         */url: String, 
+        /**
+         * The model's name there.
+         */model: String, 
+        /**
+         * Whether a key is kept for it.
+         */hasKey: Bool, 
+        /**
+         * A cloud provider: what the member types goes to it, under its terms.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelOwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelOwnModel {
+        return
+            try SentinelOwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelOwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelOwnModel_lift(_ buf: RustBuffer) throws -> SentinelOwnModel {
+    return try FfiConverterTypeSentinelOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelOwnModel_lower(_ value: SentinelOwnModel) -> RustBuffer {
+    return FfiConverterTypeSentinelOwnModel.lower(value)
+}
+
+
+/**
+ * A day's posture mark (`sentinel_posture_marks`), the server's.
+ */
+public struct SentinelPostureMark: Equatable, Hashable {
+    /**
+     * The day (`YYYY-MM-DD`).
+     */
+    public var markDate: String
+    /**
+     * The score, 0–100.
+     */
+    public var score: UInt32
+    /**
+     * `strong`, `guarded`, `exposed`, `critical`.
+     */
+    public var band: String
+    /**
+     * The exposure component, 0–100.
+     */
+    public var exposure: UInt32
+    /**
+     * The vulnerabilities component.
+     */
+    public var vulnerabilities: UInt32
+    /**
+     * The hygiene component.
+     */
+    public var hygiene: UInt32
+    /**
+     * The compliance component.
+     */
+    public var compliance: UInt32
+    /**
+     * Open critical findings it was computed from.
+     */
+    public var critical: UInt32
+    /**
+     * Open high ones.
+     */
+    public var high: UInt32
+    /**
+     * Open medium ones.
+     */
+    public var medium: UInt32
+    /**
+     * Open low ones.
+     */
+    public var low: UInt32
+    /**
+     * Open info ones.
+     */
+    public var info: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The day (`YYYY-MM-DD`).
+         */markDate: String, 
+        /**
+         * The score, 0–100.
+         */score: UInt32, 
+        /**
+         * `strong`, `guarded`, `exposed`, `critical`.
+         */band: String, 
+        /**
+         * The exposure component, 0–100.
+         */exposure: UInt32, 
+        /**
+         * The vulnerabilities component.
+         */vulnerabilities: UInt32, 
+        /**
+         * The hygiene component.
+         */hygiene: UInt32, 
+        /**
+         * The compliance component.
+         */compliance: UInt32, 
+        /**
+         * Open critical findings it was computed from.
+         */critical: UInt32, 
+        /**
+         * Open high ones.
+         */high: UInt32, 
+        /**
+         * Open medium ones.
+         */medium: UInt32, 
+        /**
+         * Open low ones.
+         */low: UInt32, 
+        /**
+         * Open info ones.
+         */info: UInt32) {
+        self.markDate = markDate
+        self.score = score
+        self.band = band
+        self.exposure = exposure
+        self.vulnerabilities = vulnerabilities
+        self.hygiene = hygiene
+        self.compliance = compliance
+        self.critical = critical
+        self.high = high
+        self.medium = medium
+        self.low = low
+        self.info = info
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelPostureMark: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelPostureMark: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelPostureMark {
+        return
+            try SentinelPostureMark(
+                markDate: FfiConverterString.read(from: &buf), 
+                score: FfiConverterUInt32.read(from: &buf), 
+                band: FfiConverterString.read(from: &buf), 
+                exposure: FfiConverterUInt32.read(from: &buf), 
+                vulnerabilities: FfiConverterUInt32.read(from: &buf), 
+                hygiene: FfiConverterUInt32.read(from: &buf), 
+                compliance: FfiConverterUInt32.read(from: &buf), 
+                critical: FfiConverterUInt32.read(from: &buf), 
+                high: FfiConverterUInt32.read(from: &buf), 
+                medium: FfiConverterUInt32.read(from: &buf), 
+                low: FfiConverterUInt32.read(from: &buf), 
+                info: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelPostureMark, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.markDate, into: &buf)
+        FfiConverterUInt32.write(value.score, into: &buf)
+        FfiConverterString.write(value.band, into: &buf)
+        FfiConverterUInt32.write(value.exposure, into: &buf)
+        FfiConverterUInt32.write(value.vulnerabilities, into: &buf)
+        FfiConverterUInt32.write(value.hygiene, into: &buf)
+        FfiConverterUInt32.write(value.compliance, into: &buf)
+        FfiConverterUInt32.write(value.critical, into: &buf)
+        FfiConverterUInt32.write(value.high, into: &buf)
+        FfiConverterUInt32.write(value.medium, into: &buf)
+        FfiConverterUInt32.write(value.low, into: &buf)
+        FfiConverterUInt32.write(value.info, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelPostureMark_lift(_ buf: RustBuffer) throws -> SentinelPostureMark {
+    return try FfiConverterTypeSentinelPostureMark.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelPostureMark_lower(_ value: SentinelPostureMark) -> RustBuffer {
+    return FfiConverterTypeSentinelPostureMark.lower(value)
+}
+
+
+/**
+ * A line of the probe log (`sentinel_probe_runs`), the server's.
+ */
+public struct SentinelProbeRun: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The check it served, if any.
+     */
+    public var checkId: String?
+    /**
+     * The asset.
+     */
+    public var assetId: String
+    /**
+     * Its tier.
+     */
+    public var tier: UInt32
+    /**
+     * The asset's identifier as stored.
+     */
+    public var target: String
+    /**
+     * What was contacted (none on a refusal).
+     */
+    public var addresses: [String]
+    /**
+     * The ports tried.
+     */
+    public var ports: [UInt32]
+    /**
+     * `sweep` or `user`.
+     */
+    public var actor: String
+    /**
+     * `ok`, `partial`, `failed`, `refused`.
+     */
+    public var status: String
+    /**
+     * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+     */
+    public var reason: String?
+    /**
+     * When.
+     */
+    public var ranAt: String?
+    /**
+     * How long it took.
+     */
+    public var durationMs: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The check it served, if any.
+         */checkId: String?, 
+        /**
+         * The asset.
+         */assetId: String, 
+        /**
+         * Its tier.
+         */tier: UInt32, 
+        /**
+         * The asset's identifier as stored.
+         */target: String, 
+        /**
+         * What was contacted (none on a refusal).
+         */addresses: [String], 
+        /**
+         * The ports tried.
+         */ports: [UInt32], 
+        /**
+         * `sweep` or `user`.
+         */actor: String, 
+        /**
+         * `ok`, `partial`, `failed`, `refused`.
+         */status: String, 
+        /**
+         * On a refusal, why (`not_verified`, `no_proof`, `private_address`…).
+         */reason: String?, 
+        /**
+         * When.
+         */ranAt: String?, 
+        /**
+         * How long it took.
+         */durationMs: UInt32?) {
+        self.id = id
+        self.checkId = checkId
+        self.assetId = assetId
+        self.tier = tier
+        self.target = target
+        self.addresses = addresses
+        self.ports = ports
+        self.actor = actor
+        self.status = status
+        self.reason = reason
+        self.ranAt = ranAt
+        self.durationMs = durationMs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelProbeRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelProbeRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelProbeRun {
+        return
+            try SentinelProbeRun(
+                id: FfiConverterString.read(from: &buf), 
+                checkId: FfiConverterOptionString.read(from: &buf), 
+                assetId: FfiConverterString.read(from: &buf), 
+                tier: FfiConverterUInt32.read(from: &buf), 
+                target: FfiConverterString.read(from: &buf), 
+                addresses: FfiConverterSequenceString.read(from: &buf), 
+                ports: FfiConverterSequenceUInt32.read(from: &buf), 
+                actor: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf), 
+                ranAt: FfiConverterOptionString.read(from: &buf), 
+                durationMs: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelProbeRun, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterOptionString.write(value.checkId, into: &buf)
+        FfiConverterString.write(value.assetId, into: &buf)
+        FfiConverterUInt32.write(value.tier, into: &buf)
+        FfiConverterString.write(value.target, into: &buf)
+        FfiConverterSequenceString.write(value.addresses, into: &buf)
+        FfiConverterSequenceUInt32.write(value.ports, into: &buf)
+        FfiConverterString.write(value.actor, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+        FfiConverterOptionString.write(value.ranAt, into: &buf)
+        FfiConverterOptionUInt32.write(value.durationMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelProbeRun_lift(_ buf: RustBuffer) throws -> SentinelProbeRun {
+    return try FfiConverterTypeSentinelProbeRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelProbeRun_lower(_ value: SentinelProbeRun) -> RustBuffer {
+    return FfiConverterTypeSentinelProbeRun.lower(value)
+}
+
+
+/**
+ * A risk-accept (`sentinel_risk_accepts`).
+ */
+public struct SentinelRiskAccept: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The finding it holds.
+     */
+    public var findingId: String
+    /**
+     * Why.
+     */
+    public var reason: String
+    /**
+     * When it lapses.
+     */
+    public var expiresAt: String?
+    /**
+     * When an admin revoked it.
+     */
+    public var revokedAt: String?
+    /**
+     * When it was filed.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The finding it holds.
+         */findingId: String, 
+        /**
+         * Why.
+         */reason: String, 
+        /**
+         * When it lapses.
+         */expiresAt: String?, 
+        /**
+         * When an admin revoked it.
+         */revokedAt: String?, 
+        /**
+         * When it was filed.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.findingId = findingId
+        self.reason = reason
+        self.expiresAt = expiresAt
+        self.revokedAt = revokedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelRiskAccept: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelRiskAccept: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelRiskAccept {
+        return
+            try SentinelRiskAccept(
+                id: FfiConverterString.read(from: &buf), 
+                findingId: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf), 
+                revokedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelRiskAccept, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.findingId, into: &buf)
+        FfiConverterString.write(value.reason, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+        FfiConverterOptionString.write(value.revokedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelRiskAccept_lift(_ buf: RustBuffer) throws -> SentinelRiskAccept {
+    return try FfiConverterTypeSentinelRiskAccept.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelRiskAccept_lower(_ value: SentinelRiskAccept) -> RustBuffer {
+    return FfiConverterTypeSentinelRiskAccept.lower(value)
+}
+
+
+/**
+ * What a check looks at: assets by id, by kind or by tag. Empty: idle.
+ */
+public struct SentinelScope: Equatable, Hashable {
+    /**
+     * These assets.
+     */
+    public var assetIds: [String]
+    /**
+     * Every asset of these kinds.
+     */
+    public var kinds: [String]
+    /**
+     * Every asset with one of these tags.
+     */
+    public var tags: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * These assets.
+         */assetIds: [String], 
+        /**
+         * Every asset of these kinds.
+         */kinds: [String], 
+        /**
+         * Every asset with one of these tags.
+         */tags: [String]) {
+        self.assetIds = assetIds
+        self.kinds = kinds
+        self.tags = tags
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelScope: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelScope: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelScope {
+        return
+            try SentinelScope(
+                assetIds: FfiConverterSequenceString.read(from: &buf), 
+                kinds: FfiConverterSequenceString.read(from: &buf), 
+                tags: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelScope, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.assetIds, into: &buf)
+        FfiConverterSequenceString.write(value.kinds, into: &buf)
+        FfiConverterSequenceString.write(value.tags, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelScope_lift(_ buf: RustBuffer) throws -> SentinelScope {
+    return try FfiConverterTypeSentinelScope.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelScope_lower(_ value: SentinelScope) -> RustBuffer {
+    return FfiConverterTypeSentinelScope.lower(value)
+}
+
+
+/**
+ * One item of an asset's declared stack, for vulnerability matching.
+ */
+public struct SentinelStackItem: Equatable, Hashable {
+    /**
+     * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+     */
+    public var ecosystem: String
+    /**
+     * The package or product name.
+     */
+    public var name: String
+    /**
+     * Its version, if declared.
+     */
+    public var version: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `npm`, `pypi`, `maven`, `nuget`, `go`, `crates`, `rubygems`, `packagist`, `deb`, `rpm` or `product`.
+         */ecosystem: String, 
+        /**
+         * The package or product name.
+         */name: String, 
+        /**
+         * Its version, if declared.
+         */version: String?) {
+        self.ecosystem = ecosystem
+        self.name = name
+        self.version = version
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelStackItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelStackItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelStackItem {
+        return
+            try SentinelStackItem(
+                ecosystem: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                version: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelStackItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.ecosystem, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.version, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelStackItem_lift(_ buf: RustBuffer) throws -> SentinelStackItem {
+    return try FfiConverterTypeSentinelStackItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelStackItem_lower(_ value: SentinelStackItem) -> RustBuffer {
+    return FfiConverterTypeSentinelStackItem.lower(value)
+}
+
+
+/**
+ * An item of the review queue (`sentinel_suggestions`).
+ */
+public struct SentinelSuggestion: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
+     */
+    public var kind: String
+    /**
+     * Its title in English.
+     */
+    public var titleEn: String
+    /**
+     * Its title in French.
+     */
+    public var titleFr: String
+    /**
+     * What accepting it would write, as JSON (camelCase).
+     */
+    public var payloadJson: String
+    /**
+     * `sweep` or `vigil`.
+     */
+    public var filedBy: String
+    /**
+     * When it was filed.
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `check_add`, `check_tune`, `watch_add`, `remediation`, `control_map`, `control_note`, `risk_accept`, `attestation_nudge`, `memory`, `extraction`, `vigil_action`.
+         */kind: String, 
+        /**
+         * Its title in English.
+         */titleEn: String, 
+        /**
+         * Its title in French.
+         */titleFr: String, 
+        /**
+         * What accepting it would write, as JSON (camelCase).
+         */payloadJson: String, 
+        /**
+         * `sweep` or `vigil`.
+         */filedBy: String, 
+        /**
+         * When it was filed.
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.payloadJson = payloadJson
+        self.filedBy = filedBy
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelSuggestion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelSuggestion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelSuggestion {
+        return
+            try SentinelSuggestion(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                payloadJson: FfiConverterString.read(from: &buf), 
+                filedBy: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelSuggestion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.payloadJson, into: &buf)
+        FfiConverterString.write(value.filedBy, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelSuggestion_lift(_ buf: RustBuffer) throws -> SentinelSuggestion {
+    return try FfiConverterTypeSentinelSuggestion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelSuggestion_lower(_ value: SentinelSuggestion) -> RustBuffer {
+    return FfiConverterTypeSentinelSuggestion.lower(value)
+}
+
+
+/**
+ * A sweep run (`sentinel_sweep_runs`), the server's.
+ */
+public struct SentinelSweepRun: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `schedule` or `manual`.
+     */
+    public var trigger: String
+    /**
+     * When it started.
+     */
+    public var startedAt: String?
+    /**
+     * How many checks it evaluated.
+     */
+    public var checksEvaluated: UInt32
+    /**
+     * Findings it filed new.
+     */
+    public var findingsNew: UInt32
+    /**
+     * Findings a passing check resolved.
+     */
+    public var findingsResolved: UInt32
+    /**
+     * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+     */
+    public var warnings: [String]
+    /**
+     * How long it took.
+     */
+    public var durationMs: UInt32?
+    /**
+     * `ok`, `partial`, `failed`.
+     */
+    public var status: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `schedule` or `manual`.
+         */trigger: String, 
+        /**
+         * When it started.
+         */startedAt: String?, 
+        /**
+         * How many checks it evaluated.
+         */checksEvaluated: UInt32, 
+        /**
+         * Findings it filed new.
+         */findingsNew: UInt32, 
+        /**
+         * Findings a passing check resolved.
+         */findingsResolved: UInt32, 
+        /**
+         * Its warnings' codes (`feed_stalled`, `probe_refused`, `no_targets`…).
+         */warnings: [String], 
+        /**
+         * How long it took.
+         */durationMs: UInt32?, 
+        /**
+         * `ok`, `partial`, `failed`.
+         */status: String) {
+        self.id = id
+        self.trigger = trigger
+        self.startedAt = startedAt
+        self.checksEvaluated = checksEvaluated
+        self.findingsNew = findingsNew
+        self.findingsResolved = findingsResolved
+        self.warnings = warnings
+        self.durationMs = durationMs
+        self.status = status
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelSweepRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelSweepRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelSweepRun {
+        return
+            try SentinelSweepRun(
+                id: FfiConverterString.read(from: &buf), 
+                trigger: FfiConverterString.read(from: &buf), 
+                startedAt: FfiConverterOptionString.read(from: &buf), 
+                checksEvaluated: FfiConverterUInt32.read(from: &buf), 
+                findingsNew: FfiConverterUInt32.read(from: &buf), 
+                findingsResolved: FfiConverterUInt32.read(from: &buf), 
+                warnings: FfiConverterSequenceString.read(from: &buf), 
+                durationMs: FfiConverterOptionUInt32.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelSweepRun, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.trigger, into: &buf)
+        FfiConverterOptionString.write(value.startedAt, into: &buf)
+        FfiConverterUInt32.write(value.checksEvaluated, into: &buf)
+        FfiConverterUInt32.write(value.findingsNew, into: &buf)
+        FfiConverterUInt32.write(value.findingsResolved, into: &buf)
+        FfiConverterSequenceString.write(value.warnings, into: &buf)
+        FfiConverterOptionUInt32.write(value.durationMs, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelSweepRun_lift(_ buf: RustBuffer) throws -> SentinelSweepRun {
+    return try FfiConverterTypeSentinelSweepRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelSweepRun_lower(_ value: SentinelSweepRun) -> RustBuffer {
+    return FfiConverterTypeSentinelSweepRun.lower(value)
+}
+
+
+/**
+ * A member of the organization's team.
+ */
+public struct SentinelTeamMember: Equatable, Hashable {
+    /**
+     * Their account.
+     */
+    public var userId: String
+    /**
+     * Their email.
+     */
+    public var email: String
+    /**
+     * `owner`, `admin`, `member`.
+     */
+    public var role: String
+    /**
+     * When they joined.
+     */
+    public var joinedAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Their account.
+         */userId: String, 
+        /**
+         * Their email.
+         */email: String, 
+        /**
+         * `owner`, `admin`, `member`.
+         */role: String, 
+        /**
+         * When they joined.
+         */joinedAt: String?) {
+        self.userId = userId
+        self.email = email
+        self.role = role
+        self.joinedAt = joinedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelTeamMember: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelTeamMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelTeamMember {
+        return
+            try SentinelTeamMember(
+                userId: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                joinedAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelTeamMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.userId, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterOptionString.write(value.joinedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelTeamMember_lift(_ buf: RustBuffer) throws -> SentinelTeamMember {
+    return try FfiConverterTypeSentinelTeamMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelTeamMember_lower(_ value: SentinelTeamMember) -> RustBuffer {
+    return FfiConverterTypeSentinelTeamMember.lower(value)
+}
+
+
+/**
+ * A verification challenge (`sentinel_verifications`), read only.
+ */
+public struct SentinelVerification: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The asset it proves.
+     */
+    public var assetId: String
+    /**
+     * `dns_txt` or `file_challenge`.
+     */
+    public var method: String
+    /**
+     * The token to publish.
+     */
+    public var token: String
+    /**
+     * When it was minted.
+     */
+    public var issuedAt: String?
+    /**
+     * When it lapses.
+     */
+    public var expiresAt: String?
+    /**
+     * When the server found it, if it did.
+     */
+    public var verifiedAt: String?
+    /**
+     * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+     */
+    public var lastResult: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The asset it proves.
+         */assetId: String, 
+        /**
+         * `dns_txt` or `file_challenge`.
+         */method: String, 
+        /**
+         * The token to publish.
+         */token: String, 
+        /**
+         * When it was minted.
+         */issuedAt: String?, 
+        /**
+         * When it lapses.
+         */expiresAt: String?, 
+        /**
+         * When the server found it, if it did.
+         */verifiedAt: String?, 
+        /**
+         * The last check's outcome: `not_found`, `mismatch`, `unreachable`…
+         */lastResult: String?) {
+        self.id = id
+        self.assetId = assetId
+        self.method = method
+        self.token = token
+        self.issuedAt = issuedAt
+        self.expiresAt = expiresAt
+        self.verifiedAt = verifiedAt
+        self.lastResult = lastResult
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVerification: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVerification: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVerification {
+        return
+            try SentinelVerification(
+                id: FfiConverterString.read(from: &buf), 
+                assetId: FfiConverterString.read(from: &buf), 
+                method: FfiConverterString.read(from: &buf), 
+                token: FfiConverterString.read(from: &buf), 
+                issuedAt: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf), 
+                verifiedAt: FfiConverterOptionString.read(from: &buf), 
+                lastResult: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVerification, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.assetId, into: &buf)
+        FfiConverterString.write(value.method, into: &buf)
+        FfiConverterString.write(value.token, into: &buf)
+        FfiConverterOptionString.write(value.issuedAt, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+        FfiConverterOptionString.write(value.verifiedAt, into: &buf)
+        FfiConverterOptionString.write(value.lastResult, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVerification_lift(_ buf: RustBuffer) throws -> SentinelVerification {
+    return try FfiConverterTypeSentinelVerification.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVerification_lower(_ value: SentinelVerification) -> RustBuffer {
+    return FfiConverterTypeSentinelVerification.lower(value)
+}
+
+
+/**
+ * What a verification check found.
+ */
+public struct SentinelVerifyOutcome: Equatable, Hashable {
+    /**
+     * Whether the asset is now verified.
+     */
+    public var verified: Bool
+    /**
+     * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+     */
+    public var result: String?
+    /**
+     * The addresses proven by a file challenge.
+     */
+    public var provenAddresses: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether the asset is now verified.
+         */verified: Bool, 
+        /**
+         * Otherwise why: `not_found`, `mismatch`, `unreachable`, `expired`.
+         */result: String?, 
+        /**
+         * The addresses proven by a file challenge.
+         */provenAddresses: [String]) {
+        self.verified = verified
+        self.result = result
+        self.provenAddresses = provenAddresses
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVerifyOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVerifyOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVerifyOutcome {
+        return
+            try SentinelVerifyOutcome(
+                verified: FfiConverterBool.read(from: &buf), 
+                result: FfiConverterOptionString.read(from: &buf), 
+                provenAddresses: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVerifyOutcome, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.verified, into: &buf)
+        FfiConverterOptionString.write(value.result, into: &buf)
+        FfiConverterSequenceString.write(value.provenAddresses, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVerifyOutcome_lift(_ buf: RustBuffer) throws -> SentinelVerifyOutcome {
+    return try FfiConverterTypeSentinelVerifyOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVerifyOutcome_lower(_ value: SentinelVerifyOutcome) -> RustBuffer {
+    return FfiConverterTypeSentinelVerifyOutcome.lower(value)
+}
+
+
+/**
+ * One message in a conversation.
+ */
+public struct SentinelVigilMessage: Equatable, Hashable {
+    /**
+     * `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+    /**
+     * When (RFC 3339), if known.
+     */
+    public var at: String?
+    /**
+     * The review-queue item an assistant turn proposed, if any.
+     */
+    public var suggestionId: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String, 
+        /**
+         * When (RFC 3339), if known.
+         */at: String?, 
+        /**
+         * The review-queue item an assistant turn proposed, if any.
+         */suggestionId: String?) {
+        self.role = role
+        self.content = content
+        self.at = at
+        self.suggestionId = suggestionId
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVigilMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVigilMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVigilMessage {
+        return
+            try SentinelVigilMessage(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionString.read(from: &buf), 
+                suggestionId: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVigilMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.suggestionId, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilMessage_lift(_ buf: RustBuffer) throws -> SentinelVigilMessage {
+    return try FfiConverterTypeSentinelVigilMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilMessage_lower(_ value: SentinelVigilMessage) -> RustBuffer {
+    return FfiConverterTypeSentinelVigilMessage.lower(value)
+}
+
+
+/**
+ * What a send gave back.
+ */
+public struct SentinelVigilReply: Equatable, Hashable {
+    /**
+     * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+     */
+    public var kind: String
+    /**
+     * The conversation it went into (none for a crisis turn).
+     */
+    public var threadId: String?
+    /**
+     * Vigil's words (the fixed reply for a crisis turn).
+     */
+    public var reply: String
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    public var others: Bool
+    /**
+     * The action Vigil proposed, waiting in the review queue, if any.
+     */
+    public var suggestionId: String?
+    /**
+     * What its answer stood on, as the server named it.
+     */
+    public var sources: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `reply`, or `crisis` (show the fixed reply and the 988 card; nothing was sent or kept).
+         */kind: String, 
+        /**
+         * The conversation it went into (none for a crisis turn).
+         */threadId: String?, 
+        /**
+         * Vigil's words (the fixed reply for a crisis turn).
+         */reply: String, 
+        /**
+         * The crisis is about someone else (911 first).
+         */others: Bool, 
+        /**
+         * The action Vigil proposed, waiting in the review queue, if any.
+         */suggestionId: String?, 
+        /**
+         * What its answer stood on, as the server named it.
+         */sources: [String]) {
+        self.kind = kind
+        self.threadId = threadId
+        self.reply = reply
+        self.others = others
+        self.suggestionId = suggestionId
+        self.sources = sources
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVigilReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVigilReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVigilReply {
+        return
+            try SentinelVigilReply(
+                kind: FfiConverterString.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                reply: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                suggestionId: FfiConverterOptionString.read(from: &buf), 
+                sources: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVigilReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.reply, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.suggestionId, into: &buf)
+        FfiConverterSequenceString.write(value.sources, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilReply_lift(_ buf: RustBuffer) throws -> SentinelVigilReply {
+    return try FfiConverterTypeSentinelVigilReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilReply_lower(_ value: SentinelVigilReply) -> RustBuffer {
+    return FfiConverterTypeSentinelVigilReply.lower(value)
+}
+
+
+/**
+ * One conversation with Vigil.
+ */
+public struct SentinelVigilThread: Equatable, Hashable {
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    public var id: String
+    /**
+     * Its first words, as a title.
+     */
+    public var title: String
+    /**
+     * When it last changed (RFC 3339).
+     */
+    public var updatedAt: String?
+    /**
+     * Kept on this device only (a `device` or `own` conversation).
+     */
+    public var local: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (`local-…` for one kept on this device only).
+         */id: String, 
+        /**
+         * Its first words, as a title.
+         */title: String, 
+        /**
+         * When it last changed (RFC 3339).
+         */updatedAt: String?, 
+        /**
+         * Kept on this device only (a `device` or `own` conversation).
+         */local: Bool) {
+        self.id = id
+        self.title = title
+        self.updatedAt = updatedAt
+        self.local = local
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVigilThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVigilThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVigilThread {
+        return
+            try SentinelVigilThread(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                local: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVigilThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.local, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilThread_lift(_ buf: RustBuffer) throws -> SentinelVigilThread {
+    return try FfiConverterTypeSentinelVigilThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilThread_lower(_ value: SentinelVigilThread) -> RustBuffer {
+    return FfiConverterTypeSentinelVigilThread.lower(value)
+}
+
+
+/**
+ * A turn to run on this device's model.
+ */
+public struct SentinelVigilTurn: Equatable, Hashable {
+    /**
+     * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+     */
+    public var kind: String
+    /**
+     * The crisis is about someone else.
+     */
+    public var others: Bool
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    public var crisisReply: String?
+    /**
+     * What the model reads.
+     */
+    public var lines: [SentinelChatLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` (run `lines` on the device's model) or `crisis` (show the fixed reply; run nothing).
+         */kind: String, 
+        /**
+         * The crisis is about someone else.
+         */others: Bool, 
+        /**
+         * The fixed reply for a crisis turn.
+         */crisisReply: String?, 
+        /**
+         * What the model reads.
+         */lines: [SentinelChatLine]) {
+        self.kind = kind
+        self.others = others
+        self.crisisReply = crisisReply
+        self.lines = lines
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelVigilTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelVigilTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelVigilTurn {
+        return
+            try SentinelVigilTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                crisisReply: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypeSentinelChatLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelVigilTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.crisisReply, into: &buf)
+        FfiConverterSequenceTypeSentinelChatLine.write(value.lines, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilTurn_lift(_ buf: RustBuffer) throws -> SentinelVigilTurn {
+    return try FfiConverterTypeSentinelVigilTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelVigilTurn_lower(_ value: SentinelVigilTurn) -> RustBuffer {
+    return FfiConverterTypeSentinelVigilTurn.lower(value)
+}
+
+
+/**
+ * A watch item (`sentinel_watch`).
+ */
+public struct SentinelWatchItem: Equatable, Hashable {
+    /**
+     * Its id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
+     */
+    public var kind: String
+    /**
+     * What is watched.
+     */
+    public var value: String
+    /**
+     * The least severity that files.
+     */
+    public var minSeverity: String
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (empty for a new one).
+         */id: String, 
+        /**
+         * `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
+         */kind: String, 
+        /**
+         * What is watched.
+         */value: String, 
+        /**
+         * The least severity that files.
+         */minSeverity: String, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code, if any.
+         */syncError: String?) {
+        self.id = id
+        self.kind = kind
+        self.value = value
+        self.minSeverity = minSeverity
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelWatchItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelWatchItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelWatchItem {
+        return
+            try SentinelWatchItem(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                minSeverity: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelWatchItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterString.write(value.minSeverity, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelWatchItem_lift(_ buf: RustBuffer) throws -> SentinelWatchItem {
+    return try FfiConverterTypeSentinelWatchItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelWatchItem_lower(_ value: SentinelWatchItem) -> RustBuffer {
+    return FfiConverterTypeSentinelWatchItem.lower(value)
+}
+
+
+/**
+ * What Watch shows, from the stored rows only.
+ */
+public struct SentinelWatchSummary: Equatable, Hashable {
+    /**
+     * The latest posture mark, if the sweep has written one.
+     */
+    public var mark: SentinelPostureMark?
+    /**
+     * The mark before it, for the change.
+     */
+    public var previousScore: UInt32?
+    /**
+     * Open findings (new, acknowledged, reopened) by severity, worst first.
+     */
+    public var openBySeverity: [UInt32]
+    /**
+     * Findings first seen in the last 24 hours.
+     */
+    public var newToday: UInt32
+    /**
+     * Findings reopened and still open.
+     */
+    public var reopened: UInt32
+    /**
+     * Findings a passing check resolved in the last 24 hours.
+     */
+    public var resolvedToday: UInt32
+    /**
+     * Attestations within 14 days of their end.
+     */
+    public var attestationsExpiring: UInt32
+    /**
+     * Risk-accepts within 14 days of their end.
+     */
+    public var riskAcceptsExpiring: UInt32
+    /**
+     * Items waiting in the review queue.
+     */
+    public var pendingSuggestions: UInt32
+    /**
+     * Assets registered and not yet verified.
+     */
+    public var unverifiedAssets: UInt32
+    /**
+     * When the last sweep ran.
+     */
+    public var lastRunAt: String?
+    /**
+     * No sweep in 26 hours (or none yet): the heartbeat is late.
+     */
+    public var heartbeatLate: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The latest posture mark, if the sweep has written one.
+         */mark: SentinelPostureMark?, 
+        /**
+         * The mark before it, for the change.
+         */previousScore: UInt32?, 
+        /**
+         * Open findings (new, acknowledged, reopened) by severity, worst first.
+         */openBySeverity: [UInt32], 
+        /**
+         * Findings first seen in the last 24 hours.
+         */newToday: UInt32, 
+        /**
+         * Findings reopened and still open.
+         */reopened: UInt32, 
+        /**
+         * Findings a passing check resolved in the last 24 hours.
+         */resolvedToday: UInt32, 
+        /**
+         * Attestations within 14 days of their end.
+         */attestationsExpiring: UInt32, 
+        /**
+         * Risk-accepts within 14 days of their end.
+         */riskAcceptsExpiring: UInt32, 
+        /**
+         * Items waiting in the review queue.
+         */pendingSuggestions: UInt32, 
+        /**
+         * Assets registered and not yet verified.
+         */unverifiedAssets: UInt32, 
+        /**
+         * When the last sweep ran.
+         */lastRunAt: String?, 
+        /**
+         * No sweep in 26 hours (or none yet): the heartbeat is late.
+         */heartbeatLate: Bool) {
+        self.mark = mark
+        self.previousScore = previousScore
+        self.openBySeverity = openBySeverity
+        self.newToday = newToday
+        self.reopened = reopened
+        self.resolvedToday = resolvedToday
+        self.attestationsExpiring = attestationsExpiring
+        self.riskAcceptsExpiring = riskAcceptsExpiring
+        self.pendingSuggestions = pendingSuggestions
+        self.unverifiedAssets = unverifiedAssets
+        self.lastRunAt = lastRunAt
+        self.heartbeatLate = heartbeatLate
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelWatchSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelWatchSummary {
+        return
+            try SentinelWatchSummary(
+                mark: FfiConverterOptionTypeSentinelPostureMark.read(from: &buf), 
+                previousScore: FfiConverterOptionUInt32.read(from: &buf), 
+                openBySeverity: FfiConverterSequenceUInt32.read(from: &buf), 
+                newToday: FfiConverterUInt32.read(from: &buf), 
+                reopened: FfiConverterUInt32.read(from: &buf), 
+                resolvedToday: FfiConverterUInt32.read(from: &buf), 
+                attestationsExpiring: FfiConverterUInt32.read(from: &buf), 
+                riskAcceptsExpiring: FfiConverterUInt32.read(from: &buf), 
+                pendingSuggestions: FfiConverterUInt32.read(from: &buf), 
+                unverifiedAssets: FfiConverterUInt32.read(from: &buf), 
+                lastRunAt: FfiConverterOptionString.read(from: &buf), 
+                heartbeatLate: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelWatchSummary, into buf: inout [UInt8]) {
+        FfiConverterOptionTypeSentinelPostureMark.write(value.mark, into: &buf)
+        FfiConverterOptionUInt32.write(value.previousScore, into: &buf)
+        FfiConverterSequenceUInt32.write(value.openBySeverity, into: &buf)
+        FfiConverterUInt32.write(value.newToday, into: &buf)
+        FfiConverterUInt32.write(value.reopened, into: &buf)
+        FfiConverterUInt32.write(value.resolvedToday, into: &buf)
+        FfiConverterUInt32.write(value.attestationsExpiring, into: &buf)
+        FfiConverterUInt32.write(value.riskAcceptsExpiring, into: &buf)
+        FfiConverterUInt32.write(value.pendingSuggestions, into: &buf)
+        FfiConverterUInt32.write(value.unverifiedAssets, into: &buf)
+        FfiConverterOptionString.write(value.lastRunAt, into: &buf)
+        FfiConverterBool.write(value.heartbeatLate, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelWatchSummary_lift(_ buf: RustBuffer) throws -> SentinelWatchSummary {
+    return try FfiConverterTypeSentinelWatchSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelWatchSummary_lower(_ value: SentinelWatchSummary) -> RustBuffer {
+    return FfiConverterTypeSentinelWatchSummary.lower(value)
+}
+
+
+/**
  * What the app reports when a call starts, for the call's language
  * (a voice is an id such as `june@1`; empty means none).
  */
@@ -46453,6 +52150,11 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidPress(code: String
     )
     /**
+     * A Sentinel change its rules refuse; `code` names the rule.
+     */
+    case InvalidSentinel(code: String
+    )
+    /**
      * An Ops change its rules refuse; `code` names the rule.
      */
     case InvalidOps(code: String
@@ -46543,22 +52245,25 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 15: return .InvalidPress(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 16: return .InvalidOps(
+        case 16: return .InvalidSentinel(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 17: return .StoreLocked
-        case 18: return .SignedOut
-        case 19: return .Offline
-        case 20: return .Rejected(
+        case 17: return .InvalidOps(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 21: return .Server(
+        case 18: return .StoreLocked
+        case 19: return .SignedOut
+        case 20: return .Offline
+        case 21: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 22: return .Store(
+        case 22: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 23: return .LocalVoice(
+        case 23: return .Store(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 24: return .LocalVoice(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -46637,40 +52342,45 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidOps(code):
+        case let .InvalidSentinel(code):
             writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
-        case .StoreLocked:
+        case let .InvalidOps(code):
             writeInt(&buf, Int32(17))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(18))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(19))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(20))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(18))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(19))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(20))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(21))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(22))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .LocalVoice(code):
+        case let .Store(code):
             writeInt(&buf, Int32(23))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .LocalVoice(code):
+            writeInt(&buf, Int32(24))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -47955,6 +53665,78 @@ fileprivate struct FfiConverterOptionTypePressPaigeAction: FfiConverterRustBuffe
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypePressPaigeAction.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSentinelMembership: FfiConverterRustBuffer {
+    typealias SwiftType = SentinelMembership?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSentinelMembership.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSentinelMembership.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSentinelOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = SentinelOwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSentinelOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSentinelOwnModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSentinelPostureMark: FfiConverterRustBuffer {
+    typealias SwiftType = SentinelPostureMark?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSentinelPostureMark.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSentinelPostureMark.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -53136,6 +58918,606 @@ fileprivate struct FfiConverterSequenceTypeScenario: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSentinelAddressProof: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelAddressProof]
+
+    public static func write(_ value: [SentinelAddressProof], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelAddressProof.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAddressProof] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelAddressProof]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelAddressProof.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelAsset: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelAsset]
+
+    public static func write(_ value: [SentinelAsset], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelAsset.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAsset] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelAsset]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelAsset.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelAttestation: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelAttestation]
+
+    public static func write(_ value: [SentinelAttestation], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelAttestation.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAttestation] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelAttestation]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelAttestation.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelChatLine: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelChatLine]
+
+    public static func write(_ value: [SentinelChatLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelChatLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelChatLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelChatLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelChatLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelCheck: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelCheck]
+
+    public static func write(_ value: [SentinelCheck], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelCheck.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelCheck] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelCheck]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelCheck.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelControl: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelControl]
+
+    public static func write(_ value: [SentinelControl], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelControl.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelControl] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelControl]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelControl.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelFinding: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelFinding]
+
+    public static func write(_ value: [SentinelFinding], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelFinding.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelFinding] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelFinding]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelFinding.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelFindingEvent: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelFindingEvent]
+
+    public static func write(_ value: [SentinelFindingEvent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelFindingEvent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelFindingEvent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelFindingEvent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelFindingEvent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelImport: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelImport]
+
+    public static func write(_ value: [SentinelImport], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelImport.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelImport] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelImport]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelImport.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelIntelItem: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelIntelItem]
+
+    public static func write(_ value: [SentinelIntelItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelIntelItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelIntelItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelIntelItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelIntelItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelInvite: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelInvite]
+
+    public static func write(_ value: [SentinelInvite], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelInvite.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelInvite] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelInvite]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelInvite.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelMembership: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelMembership]
+
+    public static func write(_ value: [SentinelMembership], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelMembership.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelMembership] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelMembership]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelMembership.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelMemory: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelMemory]
+
+    public static func write(_ value: [SentinelMemory], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelMemory.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelMemory] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelMemory]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelMemory.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelPostureMark: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelPostureMark]
+
+    public static func write(_ value: [SentinelPostureMark], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelPostureMark.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelPostureMark] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelPostureMark]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelPostureMark.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelProbeRun: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelProbeRun]
+
+    public static func write(_ value: [SentinelProbeRun], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelProbeRun.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelProbeRun] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelProbeRun]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelProbeRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelRiskAccept: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelRiskAccept]
+
+    public static func write(_ value: [SentinelRiskAccept], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelRiskAccept.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelRiskAccept] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelRiskAccept]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelRiskAccept.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelStackItem: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelStackItem]
+
+    public static func write(_ value: [SentinelStackItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelStackItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelStackItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelStackItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelStackItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelSuggestion: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelSuggestion]
+
+    public static func write(_ value: [SentinelSuggestion], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelSuggestion.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelSuggestion] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelSuggestion]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelSuggestion.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelSweepRun: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelSweepRun]
+
+    public static func write(_ value: [SentinelSweepRun], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelSweepRun.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelSweepRun] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelSweepRun]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelSweepRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelTeamMember: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelTeamMember]
+
+    public static func write(_ value: [SentinelTeamMember], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelTeamMember.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelTeamMember] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelTeamMember]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelTeamMember.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelVerification: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelVerification]
+
+    public static func write(_ value: [SentinelVerification], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelVerification.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelVerification] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelVerification]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelVerification.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelVigilMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelVigilMessage]
+
+    public static func write(_ value: [SentinelVigilMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelVigilMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelVigilMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelVigilMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelVigilMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelVigilThread: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelVigilThread]
+
+    public static func write(_ value: [SentinelVigilThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelVigilThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelVigilThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelVigilThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelVigilThread.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSentinelWatchItem: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelWatchItem]
+
+    public static func write(_ value: [SentinelWatchItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelWatchItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelWatchItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelWatchItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelWatchItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeStressLeg: FfiConverterRustBuffer {
     typealias SwiftType = [StressLeg]
 
@@ -53702,6 +60084,63 @@ public func ownModelSuggestions() -> [String]  {
     )
 })
 }
+/**
+ * Whether a probe may contact this address (public unicast only).
+ */
+public func sentinelAddressPublic(address: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_sentinel_address_public(
+        FfiConverterString.lower(address),uniffiCallStatus
+    )
+})
+}
+/**
+ * An asset's identifier in the canonical form the server keeps (ADR-0024).
+ */
+public func sentinelCanonicalIdentifier(kind: String, input: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_sentinel_canonical_identifier(
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(input),uniffiCallStatus
+    )
+})
+}
+/**
+ * A check kind's probe tier: 0 passive, 1 fetch, 2 connect-scan.
+ */
+public func sentinelCheckTier(kind: String) -> UInt32  {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_sentinel_check_tier(
+        FfiConverterString.lower(kind),uniffiCallStatus
+    )
+})
+}
+/**
+ * The band a posture score falls in: `strong`, `guarded`, `exposed`, `critical`.
+ */
+public func sentinelPostureBand(score: UInt32) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_sentinel_posture_band(
+        FfiConverterUInt32.lower(score),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether a person may move a finding from `from` to `to`.
+ */
+public func sentinelTriageAllowed(from: String, to: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_sentinel_triage_allowed(
+        FfiConverterString.lower(from),
+        FfiConverterString.lower(to),uniffiCallStatus
+    )
+})
+}
 public func thinkSource(signal: CrisisSignal, deviceOk: Bool, online: Bool) -> ThinkSource  {
     return try!  FfiConverterTypeThinkSource_lift(try! rustCall() {
         uniffiCallStatus in
@@ -53913,6 +60352,21 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_own_model_suggestions() != 46482) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_sentinel_address_public() != 47426) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_sentinel_canonical_identifier() != 15510) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_sentinel_check_tier() != 50288) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_sentinel_posture_band() != 21861) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_sentinel_triage_allowed() != 31379) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_think_source() != 3643) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -54057,6 +60511,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() != 39963) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model() != 34395) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -54160,6 +60617,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() != 23478) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread() != 36779) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() != 11331) {
@@ -55293,6 +61753,210 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() != 52527) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_risk() != 60039) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_accept_suggestion() != 7495) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_active_membership() != 54240) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs() != 14458) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset() != 54843) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control() != 30099) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_asset() != 25459) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assets() != 20633) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_attestations() != 43044) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_cancel_deletion() != 22707) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_targets() != 2326) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_check_verification() != 33836) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_checks() != 45687) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_controls() != 36023) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_create_organization() != 10237) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_account() != 43381) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_asset() != 26633) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_attestation() != 33722) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_check() != 54250) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_memory() != 36264) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_delete_watch_item() != 19976) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_dismiss_suggestion() != 56734) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_door() != 36071) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_export_json() != 25963) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding() != 395) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_finding_events() != 38830) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_findings() != 32694) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_gate() != 50784) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_import_report() != 3815) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_imports() != 29770) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_intel() != 46616) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invite() != 15150) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_invites() != 32734) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_leave_organization() != 6695) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memberships() != 7055) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_memories() != 31776) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_posture_marks() != 28289) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_probe_runs() != 64617) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_remove_member() != 41800) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_request_deletion() != 49538) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_revoke_risk_accept() != 49537) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_risk_accepts() != 22513) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_run_checks() != 16244) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_asset() != 49610) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_attestation() != 15062) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_check() != 36079) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_memory() != 58743) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item() != 18447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role() != 14615) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_scan_ceiling() != 6770) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_start_verification() != 33357) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_suggestions() != 45320) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_sweep_runs() != 38500) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_team() != 21966) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage() != 18668) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_triage_queue() != 15389) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_verifications() != 50745) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain() != 26641) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() != 12710) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() != 65285) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages() != 3372) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_model() != 20030) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe() != 5943) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() != 4209) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads() != 48968) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_items() != 37475) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_watch_summary() != 45321) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_withdraw_invite() != 238) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() != 51600) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -55372,6 +62036,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization() != 29110) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_brain() != 14990) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_vigil_own_model() != 13486) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_show_paywalled() != 21537) {
@@ -55648,6 +62321,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() != 49207) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel() != 64879) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() != 47124) {

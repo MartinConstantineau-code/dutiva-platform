@@ -101,6 +101,12 @@ code in this repository. Read it alongside:
   Supabase project, the specs' domain kept with the core holding its
   rules, Paige on ADR-0018, the newsroom as plain HTML outside the app.
   Being built over a fake.
+- [ADR-0024](../adr/0024-sentinel-native.md) (accepted 2026-11-23):
+  Dutiva Sentinel native and self-serve for any organization, its own
+  Supabase project, the specs' checks, gate and findings kept with the
+  core holding their rules, five destinations, Vigil on ADR-0018 at the
+  top of every page, tier-2 port scans only on addresses proven by a
+  file challenge. Built through step 5 over a fake.
 - [ADR-0023](../adr/0023-ops-native.md) (accepted 2026-11-23):
   Dutiva Ops native and self-serve for any organization, its own
   Supabase project, the specs' modules kept with the core holding their
@@ -139,6 +145,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [HR app](HR-App.md) | The HR Flutter app (ADR-0019): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
 | [Press app](Press-App.md) | The Press Flutter app (ADR-0022): the five destinations, the newsroom's own act, pitches sent from the person's mail, the fake it is built over |
 | [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0023): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail, the fake it is built over |
+| [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0024): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves, the fake it is built over |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
