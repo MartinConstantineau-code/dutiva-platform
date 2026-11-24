@@ -8,6 +8,8 @@
 import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -32,9 +34,24 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   static const _tabs = 4;
   int _tab = 0;
+
+  /// The fade into a place, as Wellness's places fade (instant with
+  /// reduced motion).
+  late final _fade = AnimationController(vsync: this, duration: Motion.fast, value: 1);
+
+  /// The focus scope the keyboard shortcuts live in.
+  final _keys = FocusScopeNode(debugLabel: 'places');
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    _keys.dispose();
+    super.dispose();
+  }
+
   final _stacks = List.generate(_tabs, (_) => GlobalKey<NavigatorState>());
 
   @override
@@ -80,6 +97,7 @@ class _ShellState extends State<Shell> {
     }
     Feel.selection();
     setState(() => _tab = i);
+    if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0);
   }
 
   Widget _stack(int i, Widget first) => NavigatorPopHandler(
@@ -94,14 +112,55 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final w = widget.workspace;
-    final pages = IndexedStack(
+    final stack = IndexedStack(
       index: _tab,
       children: [
-        _stack(0, BoardScreen(workspace: w)),
+        _stack(
+          0,
+          BoardScreen(
+            workspace: w,
+            prefs: widget.prefs,
+            onClaire: () => _select(2),
+            onProfile: () => _select(3),
+          ),
+        ),
         _stack(1, ApplicationsScreen(workspace: w, onBrowse: () => _select(0))),
         _stack(2, ClaireScreen(workspace: w)),
         _stack(3, ProfileScreen(workspace: w, prefs: widget.prefs)),
       ],
+    );
+    // Ctrl+1 to Ctrl+4 on a device; in the browser those keys switch the
+    // browser's tabs, so there it is Alt+1 to Alt+4. Back on another place's
+    // first screen returns to the board, as apps with a bottom bar do.
+    final pages = CallbackShortcuts(
+      bindings: {
+        for (var i = 0; i < _tabs; i++) ...{
+          SingleActivator(
+            LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+            control: true,
+          ): () =>
+              _select(i),
+          if (kIsWeb)
+            SingleActivator(
+              LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+              alt: true,
+            ): () =>
+                _select(i),
+        },
+      },
+      child: FocusScope(
+        node: _keys,
+        autofocus: true,
+        child: PopScope(
+          canPop: _tab == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop || _tab == 0) return;
+            if (_stacks[_tab].currentState?.canPop() ?? false) return;
+            _select(0);
+          },
+          child: FadeTransition(opacity: _fade, child: stack),
+        ),
+      ),
     );
     const icons = [
       LucideIcons.briefcase,

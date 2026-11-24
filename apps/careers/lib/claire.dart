@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'brand.dart';
 import 'claire_settings.dart';
 import 'core_port.dart';
 import 'device_model.dart';
@@ -108,7 +109,12 @@ class _ClaireScreenState extends State<ClaireScreen> {
         ),
       ],
       children: [
-        Quiet(context.t(CareersClaire.intro)),
+        WarmPanel(
+          children: [
+            Text(context.t(CareersClaire.intro)),
+            const SizedBox(height: Space.sm),
+          ],
+        ),
         const SizedBox(height: Space.md),
         FilledButton.icon(
           key: const ValueKey('claire-new'),

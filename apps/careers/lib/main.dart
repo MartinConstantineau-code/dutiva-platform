@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -59,6 +60,7 @@ Future<void> main() async {
 /// losing it means a fresh sync, never lost data.
 Future<Workspace> _boot() async {
   await RustLib.init();
+  registerHrFontLicenses();
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final DutivaCore core;
   if (kIsWeb) {

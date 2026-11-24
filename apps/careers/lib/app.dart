@@ -4,7 +4,7 @@
 // purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
@@ -95,10 +95,7 @@ class CareersApp extends StatelessWidget {
   final Prefs prefs;
 
   ThemeData _theme(Brightness b) {
-    final base = accessTheme(
-      dutivaTheme(b == Brightness.dark ? DutivaTokens.dark : DutivaTokens.light, b),
-      prefs.access,
-    );
+    final base = accessTheme(hrTheme(b), prefs.access);
     if (!prefs.access.lowStimulation) return base;
     return base.copyWith(
       splashFactory: NoSplash.splashFactory,

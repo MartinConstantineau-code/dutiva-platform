@@ -9,6 +9,8 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app.dart';
+import 'brand.dart';
 import 'core_port.dart';
 import 'profile.dart';
 import 'tools.dart';
@@ -58,8 +60,21 @@ CareersBoardFilter _with(
 );
 
 class BoardScreen extends StatefulWidget {
-  const BoardScreen({super.key, required this.workspace});
+  const BoardScreen({
+    super.key,
+    required this.workspace,
+    required this.prefs,
+    this.onClaire,
+    this.onProfile,
+  });
   final Workspace workspace;
+  final Prefs prefs;
+
+  /// Goes to Claire's place.
+  final VoidCallback? onClaire;
+
+  /// Goes to the profile's place.
+  final VoidCallback? onProfile;
 
   @override
   State<BoardScreen> createState() => _BoardScreenState();
@@ -184,6 +199,30 @@ class _BoardScreenState extends State<BoardScreen> {
     final fr = context.isFrench;
     final f = _facets;
     return CareersPage(
+      // Opened as Wellness opens its places: the brand, the welcome, and
+      // Claire's warm corner, then the board.
+      header: [
+        BrandHeader(prefs: widget.prefs, onProfile: widget.onProfile),
+        const SizedBox(height: Space.lg),
+        Welcome(now: _w.clock, name: _w.profile?.name),
+        const SizedBox(height: Space.md),
+        WarmPanel(
+          key: const ValueKey('claire-corner'),
+          children: [
+            Text(context.t(CareersCommon.claireCorner)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('ask-claire'),
+                icon: const Icon(LucideIcons.messageCircle),
+                onPressed: widget.onClaire,
+                label: Text(context.t(CareersCommon.askClaire)),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.xl),
+      ],
       title: context.t(CareersBoard.title),
       children: [
         Quiet(context.t(CareersBoard.subtitle)),
@@ -236,7 +275,9 @@ class _BoardScreenState extends State<BoardScreen> {
                 ),
             ],
           ),
+          const CaughtUp(),
         ],
+        const Disclaimer(),
       ],
     );
   }

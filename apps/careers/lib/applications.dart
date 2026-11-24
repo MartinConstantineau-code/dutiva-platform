@@ -8,6 +8,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'board.dart';
+import 'brand.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -61,6 +62,7 @@ class ApplicationsScreen extends StatelessWidget {
                   ),
               ],
             ),
+          if (apps.isNotEmpty) const CaughtUp(),
         ],
       );
     },

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:dutiva_careers/app.dart';
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/profile.dart' show resumePicker;
@@ -7,6 +5,7 @@ import 'package:dutiva_careers/settings.dart' show saveExport;
 import 'package:dutiva_careers/workspace.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -130,6 +129,43 @@ void main() {
     expect(find.text(CareersBoard.requirements.fr), findsOneWidget);
   });
 
+  testWidgets('the board opens as the family apps do: brand, welcome, Claire, an end', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com', postings: [posting('p1', 'Head baker')]);
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    expect(find.text(CareersCommon.tagline.en.toUpperCase()), findsOneWidget);
+    // Noon on the test's clock: the afternoon's welcome, by first name.
+    expect(find.text('${CareersCommon.afternoon.en}, Jane'), findsOneWidget);
+    // The light-or-dark switch, then Claire from her corner.
+    await tap(tester, 'theme-switch');
+    expect(
+      Theme.of(tester.element(find.byKey(const ValueKey('brand')))).brightness,
+      Brightness.dark,
+    );
+    await tap(tester, 'ask-claire');
+    expect(find.byKey(const ValueKey('claire-new')), findsOneWidget);
+    // Back on the board: a clear end, and the standing line.
+    await goTo(tester, CareersCommon.jobs);
+    await reach(tester, find.byKey(const ValueKey('caught-up')));
+    expect(find.byKey(const ValueKey('caught-up')), findsOneWidget);
+    await reach(tester, find.text(CareersCommon.disclaimer.en));
+    expect(find.text(CareersCommon.disclaimer.en), findsOneWidget);
+  });
+
+  testWidgets('Ctrl+2 goes to applications, and back returns to the board', (tester) async {
+    await pumpApp(tester, size: laptop);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit2);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(find.text(CareersBoard.yourApplications.en), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('brand')), findsOneWidget);
+  });
+
   group('signing in', () {
     testWidgets('a code signs a new candidate in, straight to the board', (tester) async {
       final c = await pumpApp(tester, core: FakeCore());
@@ -157,6 +193,7 @@ void main() {
     ) async {
       final c = await pumpApp(tester, french: french, size: size, theme: theme);
       String t(Msg m) => w(m, french: french);
+      await reach(tester, find.text('Remote pastry writer'));
       expect(find.text('Head baker'), findsOneWidget);
       expect(find.text('Remote pastry writer'), findsOneWidget);
       // The salary is money, never a bare figure.
@@ -331,6 +368,7 @@ void main() {
       offline: true,
     );
     await pumpApp(tester, core: c, french: true, theme: ThemeMode.dark);
+    await reach(tester, find.text('Boulanger'));
     expect(find.text('Boulanger'), findsOneWidget);
     expect(find.text(CareersCommon.syncFailed.fr), findsOneWidget);
     for (final tab in [CareersCommon.applications, CareersCommon.claire, CareersCommon.profile]) {

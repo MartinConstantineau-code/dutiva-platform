@@ -3,7 +3,7 @@
 // and native feel (Cupertino on Apple platforms, haptics on choices and
 // commits; AGENTS.md rule 8).
 
-import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
@@ -40,11 +40,15 @@ class CareersPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.actions = const [],
+    this.header = const [],
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget> actions;
+
+  /// What opens the page above its title (the board's brand and welcome).
+  final List<Widget> header;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -56,6 +60,7 @@ class CareersPage extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
             children: [
+              ...header,
               Row(
                 children: [
                   Expanded(
@@ -139,7 +144,13 @@ class CareersCard extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           header: true,
-                          child: Text(title!, style: Theme.of(context).textTheme.titleMedium),
+                          child: Text(
+                            title!,
+                            style: hrDisplay(
+                              size: TypeScale.bodyLarge,
+                              color: DutivaTokens.of(context).text1,
+                            ),
+                          ),
                         ),
                       ),
                       ?trailing,

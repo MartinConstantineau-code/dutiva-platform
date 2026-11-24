@@ -5,6 +5,45 @@ abstract final class CareersCommon {
   // The product's name: Carrières in French, as the web board says it.
   static const appName = Msg('Dutiva Careers', 'Dutiva Carrières');
 
+  // The header and the welcome, as Wellness opens its places (ADR-0026).
+  static const tagline = Msg(
+    // [FR self-authored]
+    'Jobs across Canada',
+    'Emplois au Canada',
+  );
+  static const switchTheme = Msg('Light or dark', 'Clair ou sombre'); // [FR self-authored]
+  // The welcome by the hour, Wellness's words (morning 5-12, afternoon
+  // 12-17, evening 17-22, night otherwise).
+  static const morning = Msg('Good morning', 'Bonjour');
+  static const afternoon = Msg('Good afternoon', 'Bon après-midi');
+  static const evening = Msg('Good evening', 'Bonsoir');
+  static const night = Msg('A quiet hour', 'Une heure tranquille');
+  static const welcomeLine = Msg(
+    // [FR self-authored]
+    'Here is what is open today. Apply when you are ready; your profile goes with every application.',
+    'Voici ce qui est ouvert aujourd’hui. Postulez quand vous êtes prêt ou prête; votre profil accompagne chaque candidature.',
+  );
+  static const claireCorner = Msg(
+    // [FR self-authored]
+    'Not sure where to start? Claire can help you read a posting or get ready for an interview.',
+    'Vous ne savez pas par où commencer? Claire peut vous aider à lire une offre ou à vous préparer à une entrevue.',
+  );
+  static const askClaire = Msg('Talk to Claire', 'Parler à Claire'); // [FR self-authored]
+  static const caughtUp = Msg(
+    'That’s everything for now',
+    'C’est tout pour l’instant',
+  ); // [FR self-authored]
+  static const caughtUpBody = Msg(
+    // [FR self-authored]
+    'New roles are posted regularly. Come back when you like.',
+    'De nouveaux postes sont publiés régulièrement. Revenez quand vous voulez.',
+  );
+  static const disclaimer = Msg(
+    // [FR self-authored]
+    'Dutiva Careers is software. Employers make every hiring decision; nothing here promises one.',
+    'Dutiva Carrières est un logiciel. Les employeurs prennent chaque décision d’embauche, et rien ici n’en promet une.',
+  );
+
   // The destinations.
   static const jobs = Msg('Browse jobs', 'Parcourir les emplois');
   static const applications = Msg('Applications', 'Candidatures');
