@@ -15,12 +15,71 @@
 //   keeps the app's own files, takes a share in a POST, and never touches
 //   another origin;
 // - a model on this device: `web/device_ai.js`, where an app has it, is
-//   the dutiva_device_ai package's own (ADR-0018).
+//   the dutiva_device_ai package's own (ADR-0018);
+// - the images: each manifest icon and `favicon.png` is a real PNG (the
+//   8-byte signature, then an IHDR), each icon at the size the manifest
+//   states; and every PNG staged in git, in any app or package, starts
+//   with the signature. A PNG copied through a text path (CRLF turned to
+//   LF) is stored as it is, since `.gitattributes`' `binary` only stops
+//   git's own conversion: this is what caught Sentinel's icons.
 //
 //   dart run tool/check_pwa.dart        # from the repo root; in the pre-commit gate
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+/// A PNG's first eight bytes; a file that starts otherwise is not one.
+const _pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+bool _isPng(List<int> b) {
+  if (b.length < 24) return false;
+  for (var i = 0; i < 8; i++) {
+    if (b[i] != _pngSignature[i]) return false;
+  }
+  return String.fromCharCodes(b.sublist(12, 16)) == 'IHDR';
+}
+
+/// A PNG's width and height, from its IHDR.
+(int, int) _pngSize(List<int> b) {
+  final d = ByteData.sublistView(Uint8List.fromList(b.sublist(16, 24)));
+  return (d.getUint32(0), d.getUint32(4));
+}
+
+/// The PNGs staged in git whose bytes do not start with the signature.
+Future<List<String>> _brokenStagedPngs() async {
+  final listed = Process.runSync('git', ['ls-files', '-s', '-z', '--', '*.png']);
+  if (listed.exitCode != 0) return ['git ls-files failed: ${listed.stderr}'];
+  final entries = (listed.stdout as String)
+      .split('\x00')
+      .where((e) => e.isNotEmpty)
+      .map((e) => (sha: e.split(' ')[1], path: e.split('\t').last))
+      .toList();
+  if (entries.isEmpty) return const [];
+  // One `git cat-file --batch` for every blob: `<sha> blob <size>\n`,
+  // the bytes, then `\n`, in the order asked.
+  final git = await Process.start('git', ['cat-file', '--batch']);
+  git.stdin.write(entries.map((e) => '${e.sha}\n').join());
+  await git.stdin.close();
+  final out = BytesBuilder(copy: false);
+  await git.stdout.forEach(out.add);
+  await git.exitCode;
+  final bytes = out.takeBytes();
+  final broken = <String>[];
+  var at = 0;
+  for (final e in entries) {
+    final eol = bytes.indexOf(0x0A, at);
+    final header = eol < 0 ? '' : String.fromCharCodes(bytes.sublist(at, eol));
+    final size = int.tryParse(header.split(' ').last);
+    if (size == null || !header.contains(' blob ')) {
+      broken.add(e.path);
+      break;
+    }
+    if (!_isPng(bytes.sublist(eol + 1, eol + 1 + size))) broken.add(e.path);
+    at = eol + 1 + size + 1;
+  }
+  return broken;
+}
 
 /// Each web app and the token its page is painted with.
 const _apps = {
@@ -63,7 +122,7 @@ void _must(bool ok, String app, String what) {
 
 String _read(String path) => File(path).readAsStringSync();
 
-void main() {
+Future<void> main() async {
   for (final MapEntry(key: app, value: token) in _apps.entries) {
     final web = 'apps/$app/web';
     if (!Directory(web).existsSync()) {
@@ -123,6 +182,27 @@ void main() {
       );
     }
     _must(File('$web/favicon.png').existsSync(), app, 'favicon.png is missing');
+
+    // The images: real PNGs, each icon at its stated size.
+    for (final i in icons) {
+      final f = File('$web/${i['src']}');
+      if (!f.existsSync()) continue;
+      final b = f.readAsBytesSync();
+      if (!_isPng(b)) {
+        _problems.add('$app: ${i['src']} is not a PNG (no PNG signature and IHDR)');
+        continue;
+      }
+      final (w, h) = _pngSize(b);
+      _must(
+        '${w}x$h' == i['sizes'],
+        app,
+        '${i['src']} is ${w}x$h, the manifest says ${i['sizes']}',
+      );
+    }
+    final favicon = File('$web/favicon.png');
+    if (favicon.existsSync()) {
+      _must(_isPng(favicon.readAsBytesSync()), app, 'favicon.png is not a PNG (no PNG signature)');
+    }
 
     // The page.
     final page = _read('$web/index.html');
@@ -199,6 +279,9 @@ void main() {
       );
     }
   }
+  for (final path in await _brokenStagedPngs()) {
+    _problems.add('git: $path is staged without the PNG signature (copied as text?)');
+  }
   if (_problems.isNotEmpty) {
     stderr.writeln('check_pwa: ${_problems.length} problem(s)');
     for (final p in _problems) {
@@ -206,5 +289,7 @@ void main() {
     }
     exit(1);
   }
-  stdout.writeln('check_pwa: ${_apps.keys.join(', ')} are installable, offline web apps');
+  stdout.writeln(
+    'check_pwa: ${_apps.keys.join(', ')} are installable, offline web apps; every staged PNG is a PNG',
+  );
 }

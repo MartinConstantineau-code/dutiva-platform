@@ -102,7 +102,7 @@ dart run tool/gen_tokens.dart                          # after editing packages/
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
 dart run tool/gen_pronunciation.dart                   # after editing core/dutiva-core/src/data/pronunciation.json: the server's export (--check verifies)
 dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
-dart run tool/check_pwa.dart                           # each app's web/ is still an installable, offline web app (ADR-0008)
+dart run tool/check_pwa.dart                           # each app's web/ is still an installable, offline web app (ADR-0008); every staged PNG is a real PNG
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api
 

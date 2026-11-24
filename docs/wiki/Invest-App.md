@@ -715,7 +715,12 @@ Until then it is built and checked, not served.
   app's `web/` stops being an installable, offline web app: the
   manifest's display, colours, icons and share target, the page's
   scripts and colours, nothing from another origin, and the offline
-  shell unstamped and same-origin.
+  shell unstamped and same-origin. It also fails on an icon or favicon
+  that is not a real PNG at the manifest's stated size, and on any PNG
+  staged in git, in any app or package, that does not start with the
+  8-byte PNG signature: a PNG copied through a text path (CRLF turned to
+  LF) is stored as it is, since `.gitattributes`' `binary` only stops
+  git's own conversion.
 
 ```bash
 tool/build_web_core.sh invest            # in WSL

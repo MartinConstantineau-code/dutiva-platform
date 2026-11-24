@@ -100,7 +100,9 @@ shared look's shapes (pill chips, 16 px cards). Status colours come from
 `apps/sentinel/web` is Press's shell renamed: an installable, offline web
 app (`tool/check_pwa.dart`), its copy of the estate kept by
 `dutiva_web` (window lock, OPFS bytes, a WebCrypto-wrapped key), and
-`noindex`: nothing in Sentinel is for crawlers.
+`noindex`: nothing in Sentinel is for crawlers. Its icons and favicon
+are Press's and Ops's (the Dutiva maple leaf) until Sentinel has a mark
+of its own.
 
 ## Tests
 
