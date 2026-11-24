@@ -5,6 +5,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
 import 'package:dutiva_sentinel/app.dart';
 import 'package:dutiva_sentinel/core_port.dart';
+import 'package:dutiva_sentinel/vigil.dart' show pickVigilFiles, vigilFilePicker;
 import 'package:dutiva_sentinel/workspace.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
@@ -591,6 +592,46 @@ void main() {
       expect(core.sent, isEmpty, reason: 'nothing went to Dutiva');
       expect(core.threads.keys.single, startsWith('local-'));
       expect(find.byKey(const ValueKey('vigil-forget')), findsOneWidget);
+    });
+
+    testWidgets('files ride a message; the conversation keeps their names', (tester) async {
+      final core = busy();
+      vigilFilePicker = () async => [
+        SentinelAttachment(name: 'scan.xml', bytes: Uint8List.fromList('<nmaprun/>'.codeUnits)),
+        SentinelAttachment(name: 'notes.md', bytes: Uint8List.fromList('notes'.codeUnits)),
+      ];
+      addTearDown(() => vigilFilePicker = pickVigilFiles);
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tap(tester, 'vigil-attach');
+      expect(find.byKey(const ValueKey('file-scan.xml')), findsOneWidget);
+      // A file the member takes back does not go.
+      await tester.tap(find.byTooltip('Remove notes.md'));
+      await tester.pumpAndSettle();
+      // Files alone are a message.
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(core.sentFiles.single, ['scan.xml']);
+      expect(find.textContaining('[Attached document: scan.xml]'), findsOneWidget);
+      expect(find.byKey(const ValueKey('file-scan.xml')), findsNothing, reason: 'cleared');
+    });
+
+    testWidgets('on this device an image is refused, in words', (tester) async {
+      final core = busy()..brain = 'device';
+      vigilFilePicker = () async => [
+        SentinelAttachment(name: 'shot.png', bytes: Uint8List.fromList([137, 80, 78, 71])),
+      ];
+      addTearDown(() => vigilFilePicker = pickVigilFiles);
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-vigil');
+      await tap(tester, 'vigil-new');
+      await tap(tester, 'vigil-attach');
+      await tester.enterText(find.byKey(const ValueKey('vigil-text')), 'Qu’est-ce que c’est?');
+      await tester.tap(find.byKey(const ValueKey('vigil-send')));
+      await tester.pumpAndSettle();
+      expect(find.text(SentinelVigil.attachImageDutiva.fr), findsOneWidget);
+      expect(core.threads, isEmpty);
     });
 
     testWidgets('where Vigil thinks: the three places, in both languages', (tester) async {

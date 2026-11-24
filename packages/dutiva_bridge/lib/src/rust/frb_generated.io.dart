@@ -1530,6 +1530,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelAsset> dco_decode_list_sentinel_asset(dynamic raw);
 
   @protected
+  List<SentinelAttachment> dco_decode_list_sentinel_attachment(dynamic raw);
+
+  @protected
   List<SentinelAttestation> dco_decode_list_sentinel_attestation(dynamic raw);
 
   @protected
@@ -2182,6 +2185,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelAsset dco_decode_sentinel_asset(dynamic raw);
+
+  @protected
+  SentinelAttachment dco_decode_sentinel_attachment(dynamic raw);
 
   @protected
   SentinelAttestation dco_decode_sentinel_attestation(dynamic raw);
@@ -3865,6 +3871,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelAsset> sse_decode_list_sentinel_asset(SseDeserializer deserializer);
 
   @protected
+  List<SentinelAttachment> sse_decode_list_sentinel_attachment(SseDeserializer deserializer);
+
+  @protected
   List<SentinelAttestation> sse_decode_list_sentinel_attestation(SseDeserializer deserializer);
 
   @protected
@@ -4519,6 +4528,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelAsset sse_decode_sentinel_asset(SseDeserializer deserializer);
+
+  @protected
+  SentinelAttachment sse_decode_sentinel_attachment(SseDeserializer deserializer);
 
   @protected
   SentinelAttestation sse_decode_sentinel_attestation(SseDeserializer deserializer);
@@ -6253,6 +6265,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_sentinel_asset(List<SentinelAsset> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_sentinel_attachment(List<SentinelAttachment> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_sentinel_attestation(
     List<SentinelAttestation> self,
     SseSerializer serializer,
@@ -6944,6 +6959,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sentinel_asset(SentinelAsset self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_attachment(SentinelAttachment self, SseSerializer serializer);
 
   @protected
   void sse_encode_sentinel_attestation(SentinelAttestation self, SseSerializer serializer);

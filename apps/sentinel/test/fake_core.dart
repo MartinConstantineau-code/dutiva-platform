@@ -592,6 +592,12 @@ class FakeCore implements CorePort {
   final threads = <String, List<SentinelVigilMessage>>{};
   final sent = <String>[];
 
+  /// The names of the files each message carried.
+  final sentFiles = <List<String>>[];
+
+  String _kept(String text, List<String> names) =>
+      [for (final n in names) '[Attached document: $n]', if (text.isNotEmpty) text].join('\n');
+
   bool _crisis(String text) => RegExp('kill myself|suicide', caseSensitive: false).hasMatch(text);
 
   @override
@@ -641,11 +647,18 @@ class FakeCore implements CorePort {
   );
 
   @override
-  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang) async {
+  Future<SentinelVigilReply> vigilSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files = const [],
+  ]) async {
+    if (files.length > 4) throw const Failure(kind: FailureKind.rejected, code: 'attach_too_many');
     if (_crisis(text)) return _crisisReply();
     if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');
     _online();
     sent.add(text);
+    sentFiles.add([for (final f in files) f.name]);
     final id = threadId ?? 'thread-1';
     final suggestion = 'sv-${sent.length}';
     suggestionList.add(
@@ -661,7 +674,7 @@ class FakeCore implements CorePort {
     );
     threads[id] = [
       ...?threads[id],
-      SentinelVigilMessage(role: 'user', content: text),
+      SentinelVigilMessage(role: 'user', content: _kept(text, [for (final f in files) f.name])),
       SentinelVigilMessage(
         role: 'assistant',
         content: 'Telnet answers on 23/tcp. Close it or justify it.',
@@ -679,7 +692,15 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang) async {
+  Future<SentinelVigilTurn> vigilLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files = const [],
+  ]) async {
+    if (!_crisis(text) && files.any((f) => _image(f.name))) {
+      throw const Failure(kind: FailureKind.rejected, code: 'image_dutiva_only');
+    }
     if (_crisis(text)) {
       return const SentinelVigilTurn(
         kind: 'crisis',
@@ -698,12 +719,19 @@ class FakeCore implements CorePort {
     );
   }
 
+  static bool _image(String name) => RegExp(r'\.(png|jpe?g|webp|gif)$').hasMatch(name);
+
   @override
-  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply) async {
+  Future<SentinelVigilReply> vigilLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]) async {
     final id = threadId ?? 'local-1';
     threads[id] = [
       ...?threads[id],
-      SentinelVigilMessage(role: 'user', content: text),
+      SentinelVigilMessage(role: 'user', content: _kept(text, fileNames)),
       SentinelVigilMessage(role: 'assistant', content: reply),
     ];
     return SentinelVigilReply(

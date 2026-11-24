@@ -29,7 +29,7 @@
 
 use crate::api::core::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 655633154;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1170781032;
 
 // Section: executor
 
@@ -27283,6 +27283,7 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_local_answer_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_reply = <String>::sse_decode(&mut deserializer);
+            let api_file_names = <Vec<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -27305,6 +27306,7 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_local_answer_impl(
                         api_thread_id,
                         api_text,
                         api_reply,
+                        api_file_names,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -27340,6 +27342,8 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_local_turn_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
+            let api_files =
+                <Vec<crate::api::core::SentinelAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -27362,6 +27366,7 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_local_turn_impl(
                         api_thread_id,
                         api_text,
                         api_lang,
+                        api_files,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -27555,6 +27560,8 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_send_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
+            let api_files =
+                <Vec<crate::api::core::SentinelAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -27577,6 +27584,7 @@ fn wire__crate__api__core__DutivaCore_sentinel_vigil_send_impl(
                         api_thread_id,
                         api_text,
                         api_lang,
+                        api_files,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -36683,6 +36691,38 @@ fn wire__crate__api__core__sentinel_asset_default_impl(
         },
     )
 }
+fn wire__crate__api__core__sentinel_attachment_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "sentinel_attachment_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::core::SentinelAttachment::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__sentinel_attestation_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -43272,6 +43312,20 @@ impl SseDecode for Vec<crate::api::core::SentinelAsset> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::SentinelAttachment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::SentinelAttachment>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::SentinelAttestation> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -47430,6 +47484,18 @@ impl SseDecode for crate::api::core::SentinelAsset {
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
             sync_error: var_syncError,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::SentinelAttachment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_bytes = <Vec<u8>>::sse_decode(deserializer);
+        return crate::api::core::SentinelAttachment {
+            name: var_name,
+            bytes: var_bytes,
         };
     }
 }
@@ -51871,34 +51937,40 @@ fn pde_ffi_dispatcher_primary_impl(
         730 => {
             wire__crate__api__core__sentinel_asset_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        731 => wire__crate__api__core__sentinel_attestation_default_impl(
+        731 => wire__crate__api__core__sentinel_attachment_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        733 => {
+        732 => wire__crate__api__core__sentinel_attestation_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        734 => {
             wire__crate__api__core__sentinel_check_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        734 => wire__crate__api__core__sentinel_check_params_default_impl(
+        735 => wire__crate__api__core__sentinel_check_params_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        736 => {
+        737 => {
             wire__crate__api__core__sentinel_memory_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        738 => {
+        739 => {
             wire__crate__api__core__sentinel_scope_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        739 => wire__crate__api__core__sentinel_stack_item_default_impl(
+        740 => wire__crate__api__core__sentinel_stack_item_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        741 => wire__crate__api__core__sentinel_watch_item_default_impl(
+        742 => wire__crate__api__core__sentinel_watch_item_default_impl(
             port,
             ptr,
             rust_vec_len,
@@ -51977,22 +52049,22 @@ fn pde_ffi_dispatcher_sync_impl(
         710 => wire__crate__api__core__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
         711 => wire__crate__api__core__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         729 => wire__crate__api__core__sentinel_address_public_impl(ptr, rust_vec_len, data_len),
-        732 => {
+        733 => {
             wire__crate__api__core__sentinel_canonical_identifier_impl(ptr, rust_vec_len, data_len)
         }
-        735 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
-        737 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
-        740 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
-        742 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        743 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        744 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        745 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        746 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        747 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        748 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        749 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        750 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        751 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        736 => wire__crate__api__core__sentinel_check_tier_impl(ptr, rust_vec_len, data_len),
+        738 => wire__crate__api__core__sentinel_posture_band_impl(ptr, rust_vec_len, data_len),
+        741 => wire__crate__api__core__sentinel_triage_allowed_impl(ptr, rust_vec_len, data_len),
+        743 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        744 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        745 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        746 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        747 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        748 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        749 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        750 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        751 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        752 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -59265,6 +59337,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAsset>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAttachment {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.bytes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::SentinelAttachment
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::SentinelAttachment>
+    for crate::api::core::SentinelAttachment
+{
+    fn into_into_dart(self) -> crate::api::core::SentinelAttachment {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::SentinelAttestation {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -64821,6 +64914,16 @@ impl SseEncode for Vec<crate::api::core::SentinelAsset> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::SentinelAttachment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::SentinelAttachment>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::SentinelAttestation> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -67497,6 +67600,14 @@ impl SseEncode for crate::api::core::SentinelAsset {
     }
 }
 
+impl SseEncode for crate::api::core::SentinelAttachment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <Vec<u8>>::sse_encode(self.bytes, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::SentinelAttestation {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -68309,7 +68420,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -68404,7 +68515,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
