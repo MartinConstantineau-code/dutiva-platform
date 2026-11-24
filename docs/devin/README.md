@@ -37,6 +37,7 @@ and the wiki win, and the prompt is fixed.
 | [app-ops.md](app-ops.md) | dutiva-platform | Ops, built over its fake |
 | [app-sentinel.md](app-sentinel.md) | dutiva-platform | Sentinel, built over its fake |
 | [app-library.md](app-library.md) | dutiva-platform | Library, steps 1 to 3 of ADR-0028 |
+| [app-library-shelf2.md](app-library-shelf2.md) | dutiva-platform | Library's `shelf@2`: compression, deduplication, JPEG XL (ADR-0029); after the spike |
 | [supabase-conventions.md](supabase-conventions.md) | any backend | How every product's Supabase backend is built; paste with each backend prompt |
 | [backend-invest.md](backend-invest.md) | invest | `invest-bot`, `invest-ai`, the tables the core reads |
 | [backend-wellness.md](backend-wellness.md) | wellness | `mira-chat`, the portal functions, the vault |
@@ -58,4 +59,4 @@ A backend session gets three pastes: `shared-rules.md`,
 3. `site.md`: dutiva.ca's cutover.
 4. Press, Ops and Sentinel backends, locally, so they are ready the day
    a paid Supabase plan allows their projects.
-5. Library, once its playback spike passes.
+5. Library, once its playback spike passes; then `app-library-shelf2.md`.

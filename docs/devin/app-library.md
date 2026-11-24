@@ -20,8 +20,10 @@ report, because the ADR comes back before anything else is built.
 
 ## Read first
 
-ADR-0028 (Library) in full, ADR-0029 (`shelf@2`, proposed: read it, do
-not build it), ADR-0008, ADR-0017, ADR-0027, `docs/wiki/Core.md`,
+ADR-0028 (Library) in full, ADR-0029 (`shelf@2`, accepted 2026-11-24: read
+it, but build it in `app-library-shelf2.md`, not here), ADR-0028
+decision 14 (self-hosting: the `own` place; not in this session's
+testing build), ADR-0008, ADR-0017, ADR-0027, `docs/wiki/Core.md`,
 `docs/wiki/Store-and-Encryption.md`, `docs/wiki/Bindings.md`,
 `docs/wiki/Testing.md`. Note the naming: "the library" already means a
 part of Wellness (`library.rs`); this product's core domain is `shelf`.

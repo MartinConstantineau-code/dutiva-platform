@@ -1,9 +1,9 @@
 # ADR-0029: shelf@2, a Library that keeps more in the same space
 
-**Status:** Proposed (2026-11-24), for the founder's acceptance. Step 1
-(measuring real libraries) has its tool, `tool/shelf_bench.py`; the only
-numbers so far come from a corpus that is not a person's library (see
-Measurements).
+**Status:** Accepted (2026-11-24). Step 1
+done the same day: the founder's files and a public set measured
+(Measurements); with PNG to JPEG XL counted the public set saves 10.7%,
+over the 10% bar, so JPEG XL stays.
 **Date:** 2026-11-24
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `dutiva-core`'s `shelf` domain and its file format
@@ -70,9 +70,14 @@ end-to-end encrypted chunks, no transcoding, storage paid past 5 GB),
    - **JPEG to JPEG XL with reconstruction.** Kept only when decoding
      gives back the original file bit for bit, checked on the device
      before upload. Export and "Open with" hand back the original JPEG.
-   - **Nothing else in v2.** PNG to lossless JPEG XL keeps the pixels
-     but not the bytes, and recompressing the deflate inside Word files,
-     EPUBs and PDFs is fragile. Either may come in a later version,
+   - **PNG to lossless JPEG XL, opt-in (the founder, 2026-11-24).** It
+     keeps every pixel but not the PNG's bytes, so it is off until the
+     person agrees, once, that an exported PNG may differ byte for byte
+     from the one imported while showing the same image. Kept only when
+     the decoded pixels match exactly, checked on the device. Export
+     writes a fresh PNG.
+   - **Nothing else in v2.** Recompressing the deflate inside Word
+     files, EPUBs and PDFs is fragile. It may come in a later version,
      after its own measurements.
 5. **Compression per chunk.**
    - zstd at a fast level on import, so importing on a phone stays
@@ -149,6 +154,38 @@ in PNG to JPEG XL, which v2 leaves out.
 JPEG XL's 25% is in line with what is published for that transform; the
 JPEGs here are small fixtures.
 
+Third run (2026-11-24), **the public set**, built by
+`tool/shelf_public_set.py --archive --film`: 166 files, 499 MB. Wikimedia
+Commons rate-limited the cloud machine's address, so photos, screenshots,
+PDFs and audio came from the Internet Archive (public domain and CC0
+only); books from Standard Ebooks (CC0); the film is Big Buck Bunny
+(640x360, CC BY 3.0, Blender Foundation). Each file's source and licence
+is in the set's `MANIFEST.json`; the set itself is not kept in the repo.
+Only one PDF qualified, so documents are under-represented.
+
+| Kind | Files | MB | zstd 19 | JPEG XL | `shelf@2` (best) |
+|---|---|---|---|---|---|
+| audio | 17 | 150.8 | 4.8% | – | 4.8% |
+| JPEG photos | 98 | 145.3 | 1.1% | 21.0% (88 of 98 restored exactly) | 21.0% |
+| film | 1 | 121.3 | 0.5% | – | 0.5% |
+| EPUB | 20 | 33.6 | 0.2% | – | 0.2% |
+| PNG | 28 | 29.1 | 1.5% | 50.5% (pixels, all 28) | 1.5% |
+| PDF | 1 | 19.0 | 1.3% | – | 1.3% |
+| **All** | 166 | 499.2 | 2.1% | | **7.9%** |
+
+Deduplication found nothing in this set, as expected for files from
+different people; it is measured on real libraries. With PNG to JPEG XL
+(pixels) added, the set saves 10.7%.
+
+What the three runs say:
+- JPEG XL is nearly all of the saving. Without it, `shelf@2` saves about
+  2% on a mixed library.
+- Already-compressed files (film, music, EPUB, scanned PDFs) gain almost
+  nothing, as the Context expects.
+- **The 10% bar, read as written, removes the part that saves the most.**
+  The set saves 7.9% with JPEG XL and 2.1% without it. The founder's
+  call: see the last open question.
+
 ## Consequences
 
 - **Good:** libraries heavy in photos and documents should hold
@@ -172,7 +209,8 @@ JPEGs here are small fixtures.
    consent, run by them, sharing only the report. **Go/no-go:** if a
    typical mixed library saves less than 10%, `shelf@2` ships only
    compression and deduplication, without JPEG XL.
-2. **The format in the core:** content-defined chunks, manifests, keyed
+2. **The format in the core** (byte by byte in
+   [the `shelf` format spec](../specs/shelf-format.md)): content-defined chunks, manifests, keyed
    chunk ids, zstd per chunk and the round-trip check, with the
    corpus tests. Both bindings.
 3. **JPEG XL** on Android, iOS, Linux and the web, with its build sizes
@@ -184,17 +222,18 @@ JPEGs here are small fixtures.
 
 1. **The bar in step 1:** 10%.
 2. **Whose libraries:** the founder's, plus a public set of openly
-   licensed files chosen to look like a person's library: photos from
-   Wikimedia Commons, books from Project Gutenberg, the Blender
-   Foundation's open films, and public-domain PDFs and audio. The set's
-   list and licences go in `docs/NOTICES.md` when it is assembled.
+   licensed files chosen to look like a person's library, built by
+   `tool/shelf_public_set.py` (third run, above).
 3. **A patent search:** no. The advantage is building and tuning the
    engine well (decision 10).
 4. **Self-hosting:** allowed (ADR-0028, decision 14). `shelf@2` is the
    same on the person's own server, and deduplication still works
    inside their library.
 
-Open from the first measurement: whether PNG to lossless JPEG XL (same
-pixels, not the same bytes) should come into v2 for screenshots and
-graphics, kept only when the person allows that an export may differ
-byte for byte from what they imported.
+Settled by the measurements (2026-11-24):
+
+- **How to read the 10% bar:** answered by the founder: over the whole
+  library, counting PNG to JPEG XL. The public set saves 10.7%, so
+  **step 1 passes and JPEG XL stays**, for JPEG photos (byte for byte)
+  and PNG (pixels, opt-in).
+- **PNG to lossless JPEG XL in v2:** yes, opt-in (decision 4).

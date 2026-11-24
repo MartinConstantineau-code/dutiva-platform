@@ -146,7 +146,7 @@ code in this repository. Read it alongside:
   or public links in v1; files in Backblaze B2 Canada East, accounts in
   Supabase Canada; 5 GB synced free. Not built: a playback spike comes
   first.
-- [ADR-0029](../adr/0029-shelf-compression-dedup.md) (proposed
+- [ADR-0029](../adr/0029-shelf-compression-dedup.md) (accepted
   2026-11-24): `shelf@2`, compress then encrypt: content-defined chunks
   with a sealed manifest, deduplication inside one library only (keyed
   chunk ids), zstd per chunk with recompaction while charging, JPEG to
@@ -160,7 +160,8 @@ code in this repository. Read it alongside:
   in the vault; one device package behind one local address; one
   settings screen shape. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
-  [the memory record](../specs/memory-record.md).
+  [the memory record](../specs/memory-record.md) and
+  [Library's `shelf` formats](../specs/shelf-format.md).
 - Each product's fact sheet for what the product may claim:
   `docs/FACTS.md` in the Invest repo, `docs/CANONICAL_FACTS.md` in the
   Wellness repo. Invest is informational tooling, not investment advice.
