@@ -1296,6 +1296,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
   Future<List<String>> opsDeleteAccount();
 
+  /// The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+  Future<List<OpsMembership>> opsDeleteAccountBlockers();
+
   /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
   Future<void> opsDeleteRecord({required String kind, required String id});
 
@@ -1366,6 +1369,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<OpsHelmDraft> opsHelmDraftDocument({
     required String title,
     required String brief,
+    String? documentKind,
     String? folderPath,
     required String lang,
   });

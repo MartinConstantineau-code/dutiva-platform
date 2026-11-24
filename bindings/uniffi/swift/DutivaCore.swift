@@ -2395,6 +2395,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsDeleteAccount() throws  -> [String]
     
     /**
+     * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+     */
+    func opsDeleteAccountBlockers() throws  -> [OpsMembership]
+    
+    /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
     func opsDeleteRecord(kind: String, id: String) throws 
@@ -2497,7 +2502,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * A document draft from its title and a brief (online).
      */
-    func opsHelmDraftDocument(title: String, brief: String, folderPath: String?, lang: String) throws  -> OpsHelmDraft
+    func opsHelmDraftDocument(title: String, brief: String, documentKind: String?, folderPath: String?, lang: String) throws  -> OpsHelmDraft
     
     /**
      * A proposed plan with its steps from a goal (online).
@@ -8119,6 +8124,18 @@ open func opsDeleteAccount()throws  -> [String]  {
 }
     
     /**
+     * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+     */
+open func opsDeleteAccountBlockers()throws  -> [OpsMembership]  {
+    return try  FfiConverterSequenceTypeOpsMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account_blockers(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
 open func opsDeleteRecord(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8374,13 +8391,14 @@ open func opsHelmDraftComms(purpose: String, contactId: String?, toAddress: Stri
     /**
      * A document draft from its title and a brief (online).
      */
-open func opsHelmDraftDocument(title: String, brief: String, folderPath: String?, lang: String)throws  -> OpsHelmDraft  {
+open func opsHelmDraftDocument(title: String, brief: String, documentKind: String?, folderPath: String?, lang: String)throws  -> OpsHelmDraft  {
     return try  FfiConverterTypeOpsHelmDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(title),
         FfiConverterString.lower(brief),
+        FfiConverterOptionString.lower(documentKind),
         FfiConverterOptionString.lower(folderPath),
         FfiConverterString.lower(lang),uniffiCallStatus
     )
@@ -61087,6 +61105,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account() != 54923) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account_blockers() != 12971) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() != 58848) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -61147,7 +61168,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms() != 33489) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() != 57095) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() != 36540) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan() != 32074) {

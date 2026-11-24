@@ -506,8 +506,10 @@ void main() {
       expect(find.text(OpsRules.codes['blank_title']!.fr), findsOneWidget);
       await tester.enterText(key('helm-draft-first'), 'Accueil');
       await tester.enterText(key('helm-draft-second'), 'Comment accueillir une recrue');
+      await tester.enterText(key('helm-draft-kind'), ' politique ');
       await tap(tester, 'helm-draft-go');
       expect(core.documentList.single.status, 'draft');
+      expect(core.documentList.single.kind, 'politique', reason: 'the kind typed is sent');
       await back(tester);
       await tester.pumpAndSettle();
       await tester.tap(text(OpsCommon.work, french: true).last);
@@ -580,11 +582,18 @@ void main() {
         await tester.pumpAndSettle();
         await reach(tester, find.text(w(OpsLeaving.lastOwner, french: french)));
         expect(find.text(w(OpsLeaving.lastOwner, french: french)), findsOneWidget);
+        // The organizations that keep the account, by name.
+        final names = w(
+          OpsLeaving.lastOwnerOf,
+          french: french,
+        ).replaceAll('{names}', core.organization!);
+        expect(find.text(names), findsOneWidget);
         expect(core.signedIn, isNotNull);
         core.lastOwnerOnDelete = false;
         await tap(tester, 'delete-account');
         await tester.tap(key('delete-account-confirm'));
         await tester.pumpAndSettle();
+        expect(key('delete-account-blockers'), findsNothing);
         expect(core.accountDeleted, isTrue);
         expect(core.signedIn, isNull, reason: 'signed out after');
         expect(key('open-helm'), findsNothing);

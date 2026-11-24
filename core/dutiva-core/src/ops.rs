@@ -1653,6 +1653,37 @@ impl Core {
         Ok(out)
     }
 
+    /// The member's organizations that keep their account (offline): those
+    /// they alone own while others still belong, open ones only (the
+    /// server's `last_owner` rule for `delete-account`), as the door last
+    /// read each team. Empty when nothing stands in the way; after a
+    /// `last_owner` refusal the door has just been read again, so these are
+    /// the ones the server named. The member names another owner in each,
+    /// or leaves it, first.
+    ///
+    /// # Errors
+    /// `InvalidOps("not_ops")` outside Ops; a store failure.
+    pub fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>> {
+        let mut out = Vec::new();
+        for m in self.ops_memberships()? {
+            if m.role != "owner" || m.closing {
+                continue;
+            }
+            let others: Vec<OpsTeamMember> = self
+                .db()
+                .ops_records(Kind::Member, &m.organization_id)?
+                .into_iter()
+                .filter(|(v, _)| !is_deleted(v))
+                .filter_map(|(v, _)| serde_json::from_value(prepared(Kind::Member, v)).ok())
+                .filter(|t: &OpsTeamMember| t.id != m.member_id)
+                .collect();
+            if !others.is_empty() && !others.iter().any(|t| t.role == "owner") {
+                out.push(m);
+            }
+        }
+        Ok(out)
+    }
+
     /// Whether `member_id` names someone on the active team (or nobody).
     pub(crate) fn ops_member_ref(&self, member_id: Option<&str>) -> Result<Value> {
         let v = optional_id(member_id).map_err(|_| invalid("bad_member"))?;
@@ -3087,7 +3118,7 @@ pub(crate) mod testkit {
             }
             let org = body["org_id"].as_str().unwrap_or_default().to_owned();
             let Some(me) = self.member(&org, USER) else {
-                return Err(CoreError::Rejected("forbidden".into()));
+                return Err(CoreError::Rejected("not_a_member".into()));
             };
             let role = me["role"].as_str().unwrap_or_default().to_owned();
             let tier = match role.as_str() {
@@ -3245,7 +3276,12 @@ pub(crate) mod testkit {
                     let confirm = kind == "confirm-proposal";
                     let gated = matches!(tier, "viewer" | "consultant");
                     if gated && (confirm || p["member_id"].is_null()) {
-                        return Err(CoreError::Rejected("forbidden".into()));
+                        let code = if confirm {
+                            "not_in_tier"
+                        } else {
+                            "not_allowed"
+                        };
+                        return Err(CoreError::Rejected(code.into()));
                     }
                     let fail = if confirm { self.helm_fail.take() } else { None };
                     let status = match (confirm, &fail) {
@@ -3294,7 +3330,9 @@ pub(crate) mod testkit {
                     self.tables.entry("documents".into()).or_default().insert(
                         id.clone(),
                         json!({"id": id, "organization_id": org, "title": body["title"],
-                               "status": "draft", "kind": "other", "current_version_id": v,
+                               "status": "draft",
+                               "kind": body["document_kind"].as_str().unwrap_or("other"),
+                               "current_version_id": v,
                                "created_at": "2026-11-23T12:00:00Z"}),
                     );
                     self.tables

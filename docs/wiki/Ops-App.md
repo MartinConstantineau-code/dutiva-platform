@@ -93,7 +93,7 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
   model's.
 - **In the forms**: **Draft with Helm** on the comms drafts (what it is for,
   and to whom), **Draft a document with Helm** on the documents (a title, a
-  brief) and **Plan with Helm** on the plans (a goal), each only for a
+  brief, and the document's kind as its own form takes it) and **Plan with Helm** on the plans (a goal), each only for a
   member who writes that kind; what he drafts lands as a draft, read back,
   and opens in its own form for the person to read, change, and act on.
 
@@ -184,7 +184,8 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
   its name; it closes to every member at once and is deleted 30 days later
   unless an owner keeps it (others are told only an owner can). **Delete my
   account**, asked first: the core refuses the only owner of an
-  organization with other members, said in words; otherwise the account
+  organization with other members, said in words with the organizations
+  that keep the account named (`ops_delete_account_blockers`); otherwise the account
   goes and the device forgets everything, back at sign-in.
 
 Every date is picked from the platform's calendar (`DateField`), kept

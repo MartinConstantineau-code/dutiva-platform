@@ -4,7 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/actions.dart' show todayIso;
-import 'package:dutiva_hr/advisor.dart' show advisorFilePicker, pickAdvisorFiles;
+import 'package:dutiva_hr/advisor.dart' show advisorFailure, advisorFilePicker, pickAdvisorFiles;
 import 'package:dutiva_hr/calendar.dart' show CalendarScreen;
 import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/compliance.dart' show TaskForm;
@@ -12,6 +12,8 @@ import 'package:dutiva_hr/documents.dart' show DocumentScreen;
 import 'package:dutiva_hr/signing.dart';
 import 'package:dutiva_hr/core_port.dart'
     show
+        Failure,
+        FailureKind,
         HrAgedCase,
         HrProposedAction,
         HrAnalytics,
@@ -140,6 +142,12 @@ Future<void> press(WidgetTester tester, String key) async {
 }
 
 void main() {
+  test('the advisor’s usage limit reads the same by either code', () {
+    for (final code in ['rate_limited', 'ai_usage_limit']) {
+      expect(advisorFailure(Failure(kind: FailureKind.rejected, code: code)), HrAdvisor.errLimit);
+    }
+  });
+
   group('the public signing page', () {
     const token = '6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a99';
     // A PNG's first bytes; the engine's encoder does not run under the

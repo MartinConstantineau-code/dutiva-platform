@@ -27,7 +27,9 @@ import 'sign_in.dart' show FormError;
 /// The words for a failed send, by the core's code.
 Msg advisorFailure(Failure f) => switch (f) {
   Failure(kind: FailureKind.offline) => HrAdvisor.errOffline,
-  Failure(kind: FailureKind.rejected, code: 'rate_limited') => HrAdvisor.errLimit,
+  // The server's own code for its usage limit arrives as it is (`ai_usage_limit`).
+  Failure(kind: FailureKind.rejected, code: 'rate_limited' || 'ai_usage_limit') =>
+    HrAdvisor.errLimit,
   Failure(kind: FailureKind.rejected, code: 'message_too_long') => HrAdvisor.errTooLong,
   Failure(kind: FailureKind.rejected, code: 'modality_unsupported') => HrAdvisor.attachModality,
   Failure(kind: FailureKind.rejected, code: 'bad_attachments') => HrAdvisor.attachRefused,

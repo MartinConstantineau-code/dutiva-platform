@@ -524,7 +524,8 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `empty_message`, `message_too_long`, `thread_not_found`,
-    /// `use_device` (the brain is `device`), `rate_limited`, the server's
+    /// `use_device` (the brain is `device`), `rate_limited` (or the server's
+    /// own `ai_usage_limit`), the server's
     /// codes; `Offline`, `SignedOut`, `Server`; `InvalidHr` (`not_allowed`,
     /// `bad_language`).
     pub fn hr_advisor_send(

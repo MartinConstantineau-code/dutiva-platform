@@ -104,6 +104,9 @@ class DeleteAccountCard extends StatefulWidget {
 
 class _DeleteAccountCardState extends State<DeleteAccountCard> {
   Msg? _error;
+
+  /// The organizations a `last_owner` refusal names, by name.
+  List<String> _blockers = const [];
   bool _busy = false;
 
   Future<void> _delete() async {
@@ -132,14 +135,20 @@ class _DeleteAccountCardState extends State<DeleteAccountCard> {
     setState(() {
       _busy = true;
       _error = null;
+      _blockers = const [];
     });
     try {
       await widget.workspace.deleteAccount();
       Feel.commit();
       navigator.popUntil((r) => r.isFirst);
     } on Failure catch (f) {
+      final lastOwner = f.code == 'last_owner';
+      final names = lastOwner ? await widget.workspace.deleteAccountBlockers() : const <String>[];
       if (mounted) {
-        setState(() => _error = f.code == 'last_owner' ? OpsLeaving.lastOwner : failureWords(f));
+        setState(() {
+          _error = lastOwner ? OpsLeaving.lastOwner : failureWords(f);
+          _blockers = names;
+        });
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -153,6 +162,11 @@ class _DeleteAccountCardState extends State<DeleteAccountCard> {
     children: [
       Quiet(context.t(OpsLeaving.deleteBody)),
       if (_error != null) FormError(context.t(_error!)),
+      if (_blockers.isNotEmpty)
+        FormError(
+          context.tf(OpsLeaving.lastOwnerOf, {'names': _blockers.join(', ')}),
+          key: const ValueKey('delete-account-blockers'),
+        ),
       const SizedBox(height: Space.sm),
       Align(
         alignment: AlignmentDirectional.centerStart,

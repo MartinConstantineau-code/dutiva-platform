@@ -1118,6 +1118,9 @@ class HelmDraftScreen extends StatefulWidget {
 class _HelmDraftScreenState extends State<HelmDraftScreen> {
   final _first = TextEditingController();
   final _second = TextEditingController();
+
+  /// A document's kind, as its own form takes it (free text).
+  final _kind = TextEditingController();
   bool _busy = false;
   Msg? _error;
   OpsHelmDraft? _crisis;
@@ -1126,6 +1129,7 @@ class _HelmDraftScreenState extends State<HelmDraftScreen> {
   void dispose() {
     _first.dispose();
     _second.dispose();
+    _kind.dispose();
     super.dispose();
   }
 
@@ -1148,7 +1152,12 @@ class _HelmDraftScreenState extends State<HelmDraftScreen> {
           _second.text.trim().isEmpty ? null : _second.text.trim(),
           lang,
         ),
-        HelmDraftKind.document => await w.core.helmDraftDocument(_first.text, _second.text, lang),
+        HelmDraftKind.document => await w.core.helmDraftDocument(
+          _first.text,
+          _second.text,
+          _kind.text.trim().isEmpty ? null : _kind.text.trim(),
+          lang,
+        ),
         HelmDraftKind.plan => await w.core.helmDraftPlan(_first.text, lang),
       };
       if (d.kind == 'crisis') {
@@ -1233,6 +1242,14 @@ class _HelmDraftScreenState extends State<HelmDraftScreen> {
                 ? TextInputType.emailAddress
                 : TextInputType.multiline,
             decoration: InputDecoration(labelText: context.t(second)),
+          ),
+        ],
+        if (widget.kind == HelmDraftKind.document) ...[
+          const SizedBox(height: Space.md),
+          TextField(
+            key: const ValueKey('helm-draft-kind'),
+            controller: _kind,
+            decoration: InputDecoration(labelText: context.t(OpsDocuments.kind)),
           ),
         ],
         if (_error != null) FormError(context.t(_error!)),

@@ -3966,6 +3966,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Ops","OpsLeaving.deleteAsk","Delete your account?","Supprimer votre compte?","",,
 "Dutiva Ops","OpsLeaving.deleteAction","Delete it","Le supprimer","",,
 "Dutiva Ops","OpsLeaving.lastOwner","You are the only owner of an organization that has other members. Make one of them an owner, or close the organization, first.","Vous êtes le seul propriétaire d’une organisation qui a d’autres membres. Nommez d’abord l’un d’eux propriétaire, ou fermez l’organisation.","",,
+"Dutiva Ops","OpsLeaving.lastOwnerOf","Organizations to hand on first: {names}","Organisations à confier d’abord : {names}","",,
 "Dutiva Sentinel","SentinelCommon.appName","Dutiva Sentinel","Dutiva Sentinel","",,
 "Dutiva Sentinel","SentinelCommon.watch","Watch","Veille","",,
 "Dutiva Sentinel","SentinelCommon.estate","Estate","Parc","",,

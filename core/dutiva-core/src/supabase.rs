@@ -1307,18 +1307,7 @@ impl Remote for Supabase {
             body,
             None,
         )?;
-        match status {
-            200..=299 => Ok(answer),
-            401 => Err(CoreError::SignedOut),
-            403 => Err(CoreError::Rejected("forbidden".into())),
-            429 => Err(CoreError::Rejected("rate_limited".into())),
-            400..=499 => Err(CoreError::Rejected(error_code(&answer))),
-            s => Err(CoreError::Server(
-                answer["error"]
-                    .as_str()
-                    .map_or_else(|| format!("http_{s}"), str::to_owned),
-            )),
-        }
+        function_status(status, answer)
     }
 
     // The journal (`portal_journal_entries`), Your record
@@ -2166,6 +2155,64 @@ impl Remote for Supabase {
     }
 }
 
+/// An edge function's answer: through, signed out, refused, or a server
+/// failure. A 4xx is refused with the function's own code when its body
+/// names one (`not_in_tier`, `not_a_member`, `ai_usage_limit`, …): the
+/// first of `error_code`, `error` and `code` that is a code, not a
+/// sentence, since some functions put English for a log in `error` and the
+/// code beside it. With no code, a 403 is `forbidden`, a 429
+/// `rate_limited`, any other 4xx what the body holds.
+#[cfg(any(
+    feature = "practice",
+    feature = "journal",
+    feature = "hr_workspace",
+    feature = "press_workspace",
+    feature = "ops_workspace",
+    feature = "sentinel_workspace"
+))]
+fn function_status(status: u16, answer: Value) -> Result<Value> {
+    match status {
+        200..=299 => Ok(answer),
+        401 => Err(CoreError::SignedOut),
+        400..=499 => Err(CoreError::Rejected(function_code(&answer).unwrap_or_else(
+            || match status {
+                403 => "forbidden".into(),
+                429 => "rate_limited".into(),
+                _ => error_code(&answer),
+            },
+        ))),
+        s => Err(CoreError::Server(
+            answer["error"]
+                .as_str()
+                .map_or_else(|| format!("http_{s}"), str::to_owned),
+        )),
+    }
+}
+
+/// A function body's stable code, if it names one: `snake_case` ASCII, at
+/// most 64 characters.
+#[cfg(any(
+    feature = "practice",
+    feature = "journal",
+    feature = "hr_workspace",
+    feature = "press_workspace",
+    feature = "ops_workspace",
+    feature = "sentinel_workspace"
+))]
+fn function_code(value: &Value) -> Option<String> {
+    let is_code = |c: &&str| {
+        (1..=64).contains(&c.len())
+            && c.starts_with(|ch: char| ch.is_ascii_lowercase())
+            && c.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    };
+    ["error_code", "error", "code"]
+        .iter()
+        .filter_map(|k| value.get(*k).and_then(Value::as_str))
+        .find(is_code)
+        .map(str::to_owned)
+}
+
 /// A member write's answer: through, signed out, refused with a stable
 /// code, or a server failure worth retrying.
 #[cfg(feature = "guide")]
@@ -2245,6 +2292,68 @@ mod tests {
             "2026-11-11T09%3A00%3A00%2B00%3A00"
         );
         assert_eq!(query_value("a1b2-c3"), "a1b2-c3");
+    }
+
+    #[cfg(any(
+        feature = "practice",
+        feature = "journal",
+        feature = "hr_workspace",
+        feature = "press_workspace",
+        feature = "ops_workspace",
+        feature = "sentinel_workspace"
+    ))]
+    #[test]
+    fn a_functions_own_code_survives_any_4xx() {
+        let code = |status, body: Value| match function_status(status, body) {
+            Err(CoreError::Rejected(c)) => c,
+            other => panic!("{other:?}"),
+        };
+        // ops-ai's refusals reach the core as they are.
+        assert_eq!(code(403, json!({ "error": "not_in_tier" })), "not_in_tier");
+        assert_eq!(code(403, json!({ "error": "not_allowed" })), "not_allowed");
+        assert_eq!(
+            code(403, json!({ "error": "not_a_member" })),
+            "not_a_member"
+        );
+        assert_eq!(
+            code(409, json!({ "error": "last_owner", "org_ids": ["o"] })),
+            "last_owner"
+        );
+        assert_eq!(
+            code(429, json!({ "error": "ai_usage_limit" })),
+            "ai_usage_limit"
+        );
+        assert_eq!(code(429, json!({ "error": "too_soon" })), "too_soon");
+        // English for a log in `error`, the code beside it (HR's limits).
+        assert_eq!(
+            code(
+                429,
+                json!({ "error": "Export limit reached.", "code": "export_limit" })
+            ),
+            "export_limit"
+        );
+        // No code: today's mapping.
+        assert_eq!(code(403, json!({ "error": "Forbidden." })), "forbidden");
+        assert_eq!(code(403, Value::Null), "forbidden");
+        assert_eq!(
+            code(
+                429,
+                json!({ "error": "Too many requests in a short time." })
+            ),
+            "rate_limited"
+        );
+        assert_eq!(code(400, Value::Null), "unknown");
+        assert!(matches!(
+            function_status(401, json!({ "error": "x" })),
+            Err(CoreError::SignedOut)
+        ));
+        assert!(
+            matches!(function_status(503, json!({ "error": "no_route" })), Err(CoreError::Server(c)) if c == "no_route")
+        );
+        assert_eq!(
+            function_status(200, json!({ "ok": true })).unwrap(),
+            json!({ "ok": true })
+        );
     }
 
     #[test]

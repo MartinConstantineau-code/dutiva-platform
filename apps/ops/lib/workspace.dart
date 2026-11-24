@@ -350,6 +350,16 @@ class Workspace extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The names of the organizations that keep the account (offline); none
+  /// when they cannot be read.
+  Future<List<String>> deleteAccountBlockers() async {
+    try {
+      return [for (final m in await core.deleteAccountBlockers()) m.name];
+    } on Failure {
+      return const [];
+    }
+  }
+
   Future<void> signOut() async {
     await core.signOut();
     email = null;

@@ -1277,6 +1277,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account_blockers(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_document_duplicates(
@@ -2630,6 +2632,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account_blockers(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_duplicates(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2670,7 +2674,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_comms(`ptr`: Long,`purpose`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,`toAddress`: RustBuffer.ByValue,`channel`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(`ptr`: Long,`title`: RustBuffer.ByValue,`brief`: RustBuffer.ByValue,`folderPath`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(`ptr`: Long,`title`: RustBuffer.ByValue,`brief`: RustBuffer.ByValue,`documentKind`: RustBuffer.ByValue,`folderPath`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_plan(`ptr`: Long,`goal`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4485,6 +4489,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account() and 0xFFFF) != 54923) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account_blockers() and 0xFFFF) != 12971) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() and 0xFFFF) != 58848) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4545,7 +4552,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms() and 0xFFFF) != 33489) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() and 0xFFFF) != 57095) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() and 0xFFFF) != 36540) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan() and 0xFFFF) != 32074) {
@@ -8129,6 +8136,11 @@ public interface DutivaCoreInterface {
     fun `opsDeleteAccount`(): List<kotlin.String>
     
     /**
+     * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+     */
+    fun `opsDeleteAccountBlockers`(): List<OpsMembership>
+    
+    /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
     fun `opsDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
@@ -8231,7 +8243,7 @@ public interface DutivaCoreInterface {
     /**
      * A document draft from its title and a brief (online).
      */
-    fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft
+    fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `documentKind`: kotlin.String?, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft
     
     /**
      * A proposed plan with its steps from a goal (online).
@@ -14914,6 +14926,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+     */
+    @Throws(DutivaException::class)override fun `opsDeleteAccountBlockers`(): List<OpsMembership> {
+            return FfiConverterSequenceTypeOpsMembership.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account_blockers(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
      */
     @Throws(DutivaException::class)override fun `opsDeleteRecord`(`kind`: kotlin.String, `id`: kotlin.String)
@@ -15269,7 +15298,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     /**
      * A document draft from its title and a brief (online).
      */
-    @Throws(DutivaException::class)override fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft {
+    @Throws(DutivaException::class)override fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `documentKind`: kotlin.String?, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft {
             return FfiConverterTypeOpsHelmDraft.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -15278,6 +15307,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`title`),
         FfiConverterString.lower(`brief`),
+        FfiConverterOptionalString.lower(`documentKind`),
         FfiConverterOptionalString.lower(`folderPath`),
         FfiConverterString.lower(`lang`),_status)
 }

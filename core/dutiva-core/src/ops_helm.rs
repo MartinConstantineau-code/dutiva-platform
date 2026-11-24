@@ -1651,12 +1651,7 @@ impl Core {
         self.ops_sync_now(&mut session)?;
         let body = json!({ "kind": "confirm-proposal", "proposal_id": id,
                            "org_id": m.organization_id });
-        let answer = match self.ops_ai_answer(&body) {
-            Err(CoreError::Rejected(c)) if c == "forbidden" => {
-                return Err(CoreError::Rejected("not_in_tier".into()));
-            }
-            other => other?,
-        };
+        let answer = self.ops_ai_answer(&body)?;
         if answer.get("status").is_none()
             && let Some(code) = answer.get("error").and_then(Value::as_str)
         {
@@ -1693,12 +1688,7 @@ impl Core {
         if stored.is_some_and(|p| !p.may_dismiss) {
             return Err(CoreError::Rejected("not_allowed".into()));
         }
-        match self.ops_ai(json!({ "kind": "dismiss-proposal", "proposal_id": id })) {
-            Err(CoreError::Rejected(c)) if c == "forbidden" => {
-                return Err(CoreError::Rejected("not_allowed".into()));
-            }
-            other => other?,
-        };
+        self.ops_ai(json!({ "kind": "dismiss-proposal", "proposal_id": id }))?;
         self.helm_settle_here(&id, "dismissed", None)?;
         Ok(OpsHelmSettled {
             proposal_id: id,
@@ -1789,11 +1779,13 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected` (`title_and_brief_required`, `bad_folder_path`,
-    /// `not_in_tier`); `InvalidOps` (`not_allowed`, `bad_locale`); `Offline`.
+    /// `not_in_tier`); `InvalidOps` (`not_allowed`, `bad_locale`, `too_long`);
+    /// `Offline`.
     pub fn ops_helm_draft_document(
         &self,
         title: &str,
         brief: &str,
+        document_kind: Option<&str>,
         folder_path: Option<&str>,
         lang: &str,
     ) -> Result<OpsHelmDraft> {
@@ -1805,12 +1797,15 @@ impl Core {
         if let Some(d) = Self::helm_crisis_in(&format!("{title}\n{brief}"), lang) {
             return Ok(d);
         }
+        let document_kind = document_kind.map(str::trim).filter(|k| !k.is_empty());
+        if document_kind.is_some_and(|k| k.chars().count() > 60) {
+            return Err(invalid("too_long"));
+        }
         self.ops_writes(Kind::Document)?;
-        // The contract's document `kind` would share the request's own
-        // `kind` (`draft-document`), so none is sent: the document takes the
-        // server's default, and the person sets its kind in the form.
+        // `document_kind`: the request's own `kind` is the action.
         let d = self.ops_ai(json!({
             "kind": "draft-document", "title": title, "brief": brief,
+            "document_kind": document_kind,
             "folder_path": folder_path.map(str::trim).filter(|f| !f.is_empty()),
             "lang": lang,
         }))?;
@@ -2047,7 +2042,9 @@ impl Core {
     /// An organization left with no member closes (purged 30 days later)
     /// and is listed. Then this device forgets everything, as signing out
     /// does. Refused while they are the only owner of an open organization
-    /// with other members.
+    /// with other members: the door is read again then, so
+    /// [`Core::ops_delete_account_blockers`] names those organizations as
+    /// the server does.
     ///
     /// # Errors
     /// `InvalidOps("last_owner")`; `InvalidOps("not_ops")`; `Offline`,
@@ -2056,6 +2053,9 @@ impl Core {
         self.ops_product()?;
         let answer = match self.ops_ai_call(&json!({ "kind": "delete-account" })) {
             Err(CoreError::Rejected(c)) if c == "last_owner" => {
+                // The refusal's `org_ids` are the server's reading of the
+                // teams; reading them here makes the blockers the same.
+                let _ = self.ops_door();
                 return Err(invalid("last_owner"));
             }
             other => other?,
@@ -2522,6 +2522,29 @@ mod tests {
     }
 
     #[test]
+    fn the_servers_own_refusal_code_arrives_as_it_is() {
+        let fake = Fake::default();
+        let (core, org_id) = org(&fake);
+        become_(&core, &fake, &org_id, "consultant", &["work"], None);
+        // An organization-wide proposal this device has not read: the core
+        // has nothing to check, the server refuses with its own code.
+        let wide = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("helm_proposals".into())
+            .or_default()
+            .insert(
+                wide.clone(),
+                json!({"id": wide, "organization_id": org_id, "member_id": null,
+                   "tool_id": "tasks.create", "summary_en": "x", "summary_fr": "x",
+                   "status": "proposed", "origin": "sweep", "created_at": "2026-11-23T11:00:00Z"}),
+            );
+        assert_eq!(rejected(core.ops_helm_dismiss(&wide)), "not_allowed");
+    }
+
+    #[test]
     fn the_drafting_operations_land_as_drafts_and_are_read_back() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
@@ -2551,16 +2574,42 @@ mod tests {
             "purpose_required"
         );
         let doc = core
-            .ops_helm_draft_document("Onboarding", "How we welcome a hire", None, "en")
+            .ops_helm_draft_document(
+                "Onboarding",
+                "How we welcome a hire",
+                Some(" policy "),
+                None,
+                "en",
+            )
             .unwrap();
         assert_eq!(doc.kind, "document");
         let docs = core.ops_documents().unwrap();
         assert_eq!(
-            (docs[0].title.as_str(), docs[0].status.as_str()),
-            ("Onboarding", "draft")
+            (
+                docs[0].title.as_str(),
+                docs[0].status.as_str(),
+                docs[0].kind.as_str()
+            ),
+            ("Onboarding", "draft", "policy")
+        );
+        {
+            let s = fake.0.lock().unwrap();
+            let body = s.ai.last().unwrap();
+            // The action stays the request's `kind`; the document's is apart.
+            assert_eq!(
+                (&body["kind"], &body["document_kind"]),
+                (&json!("draft-document"), &json!("policy"))
+            );
+        }
+        core.ops_helm_draft_document("Agenda", "For Monday", None, None, "en")
+            .unwrap();
+        assert!(fake.0.lock().unwrap().ai.last().unwrap()["document_kind"].is_null());
+        assert_eq!(
+            refused(core.ops_helm_draft_document("A", "B", Some(&"k".repeat(61)), None, "en")),
+            "too_long"
         );
         assert_eq!(
-            rejected(core.ops_helm_draft_document("Onboarding", "", None, "en")),
+            rejected(core.ops_helm_draft_document("Onboarding", "", None, None, "en")),
             "title_and_brief_required"
         );
         let plan = core
@@ -2631,14 +2680,44 @@ mod tests {
 
     #[test]
     fn deleting_the_account_is_refused_for_the_last_owner_then_signs_out() {
+        const THIRD: &str = "3c9d2e1f-4a5b-4c6d-9e8f-7a6b5c4d3e2f";
         let fake = Fake::default();
         let (core, org_id) = org(&fake);
+        let names = |core: &Core| -> Vec<String> {
+            core.ops_delete_account_blockers()
+                .unwrap()
+                .into_iter()
+                .map(|m| m.name)
+                .collect()
+        };
+        assert_eq!(names(&core), Vec::<String>::new());
         fake.0.lock().unwrap().add_member(&org_id, OTHER, "member");
+        // The device has not read the new member yet: the refusal reads the
+        // door again, so the blockers are the server's.
         assert_eq!(refused(core.ops_delete_account()), "last_owner");
         assert!(
             core.signed_in_email().unwrap().is_some(),
             "nothing forgotten"
         );
+        let blockers = core.ops_delete_account_blockers().unwrap();
+        assert_eq!(
+            blockers
+                .iter()
+                .map(|m| (m.organization_id.as_str(), m.name.as_str()))
+                .collect::<Vec<_>>(),
+            [(org_id.as_str(), "Maple")]
+        );
+        // A second owner lifts it.
+        fake.0.lock().unwrap().add_member(&org_id, THIRD, "owner");
+        core.ops_door().unwrap();
+        assert_eq!(names(&core), Vec::<String>::new());
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("organization_members")
+            .unwrap()
+            .retain(|_, m| m["user_id"] != json!(THIRD));
         fake.0
             .lock()
             .unwrap()

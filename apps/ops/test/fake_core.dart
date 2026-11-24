@@ -2491,7 +2491,12 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<OpsHelmDraft> helmDraftDocument(String title, String brief, String lang) async {
+  Future<OpsHelmDraft> helmDraftDocument(
+    String title,
+    String brief,
+    String? documentKind,
+    String lang,
+  ) async {
     if (title.trim().isEmpty || brief.trim().isEmpty) throw rejected('title_and_brief_required');
     if (_crisisDraft('$title\n$brief') case final c?) return c;
     _writes('records');
@@ -2505,7 +2510,7 @@ class FakeCore implements CorePort {
         title: title.trim(),
         folderPath: '/',
         tags: const [],
-        kind: 'other',
+        kind: documentKind ?? 'other',
         status: 'draft',
         createdAt: _now,
         pendingSync: false,
@@ -2644,4 +2649,8 @@ class FakeCore implements CorePort {
     await signOut();
     return const [];
   }
+
+  @override
+  Future<List<OpsMembership>> deleteAccountBlockers() async =>
+      lastOwnerOnDelete ? [?_membership] : const [];
 }

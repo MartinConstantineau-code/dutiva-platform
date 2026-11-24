@@ -132,6 +132,13 @@ endpoint list):
   request body.
 - **Error codes** are read from `error_code`, `error` or `code` in the
   body, whichever is present.
+- **An edge function's refusal keeps its code** (`call_function`): on any
+  4xx but 401 the core takes the first of `error_code`, `error` and
+  `code` that is a code (`snake_case`, not a sentence: some functions put
+  English for a log in `error` and the code in `code`), so `not_in_tier`,
+  `not_a_member`, `last_owner`, `ai_usage_limit` or `too_soon` arrive as
+  `Rejected(code)`. Only a body with no code falls back: a 403 is
+  `forbidden`, a 429 `rate_limited`.
 - **Retryable refusals.** `ledger_write_failed` and `rate_limited` from
   the edge function count as `Server`, so the entry waits instead of
   being marked rejected.

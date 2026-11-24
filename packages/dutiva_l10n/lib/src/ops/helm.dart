@@ -402,4 +402,8 @@ abstract final class OpsLeaving {
     'You are the only owner of an organization that has other members. Make one of them an owner, or close the organization, first.',
     'Vous êtes le seul propriétaire d’une organisation qui a d’autres membres. Nommez d’abord l’un d’eux propriétaire, ou fermez l’organisation.',
   );
+  static const lastOwnerOf = Msg(
+    'Organizations to hand on first: {names}',
+    'Organisations à confier d’abord : {names}',
+  ); // [FR self-authored]
 }

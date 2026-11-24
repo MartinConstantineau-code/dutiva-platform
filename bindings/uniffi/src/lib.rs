@@ -3266,12 +3266,14 @@ impl DutivaCore {
         &self,
         title: String,
         brief: String,
+        document_kind: Option<String>,
         folder_path: Option<String>,
         lang: String,
     ) -> Result<OpsHelmDraft> {
         Ok(ops_helm_draft_out(self.0.ops_helm_draft_document(
             &title,
             &brief,
+            document_kind.as_deref(),
             folder_path.as_deref(),
             &lang,
         )?))
@@ -3335,6 +3337,16 @@ impl DutivaCore {
     /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
     pub fn ops_delete_account(&self) -> Result<Vec<String>> {
         Ok(self.0.ops_delete_account()?)
+    }
+
+    /// The member's organizations that keep their account (offline): those they alone own while others still belong, open ones only, as the door last read each team. After a `last_owner` refusal the door has just been read again, so these are the ones the server named.
+    pub fn ops_delete_account_blockers(&self) -> Result<Vec<OpsMembership>> {
+        Ok(self
+            .0
+            .ops_delete_account_blockers()?
+            .into_iter()
+            .map(ops_membership_out)
+            .collect())
     }
 
     /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.

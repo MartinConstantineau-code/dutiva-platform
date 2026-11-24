@@ -292,7 +292,12 @@ abstract interface class CorePort {
 
   // Helm's help in the forms (online): each lands as a draft, read back.
   Future<OpsHelmDraft> helmDraftComms(String purpose, String? contactId, String? to, String lang);
-  Future<OpsHelmDraft> helmDraftDocument(String title, String brief, String lang);
+  Future<OpsHelmDraft> helmDraftDocument(
+    String title,
+    String brief,
+    String? documentKind,
+    String lang,
+  );
   Future<OpsHelmDraft> helmDraftPlan(String goal, String lang);
   Future<List<OpsHelmMemory>> helmReviewMemories(String threadId, String lang);
   Future<void> helmKeepMemory(String id);
@@ -308,6 +313,11 @@ abstract interface class CorePort {
   /// Deletes the member's account, then forgets this device's copy; the
   /// organizations it left closing.
   Future<List<String>> deleteAccount();
+
+  /// The organizations that keep the account (offline): those the member
+  /// alone owns while others still belong. After a `last_owner` refusal,
+  /// the ones the server named.
+  Future<List<OpsMembership>> deleteAccountBlockers();
 }
 
 /// The real core.
@@ -632,8 +642,17 @@ class BridgeCore implements CorePort {
   Future<OpsHelmDraft> helmDraftComms(String purpose, String? contactId, String? to, String lang) =>
       _core.opsHelmDraftComms(purpose: purpose, contactId: contactId, toAddress: to, lang: lang);
   @override
-  Future<OpsHelmDraft> helmDraftDocument(String title, String brief, String lang) =>
-      _core.opsHelmDraftDocument(title: title, brief: brief, lang: lang);
+  Future<OpsHelmDraft> helmDraftDocument(
+    String title,
+    String brief,
+    String? documentKind,
+    String lang,
+  ) => _core.opsHelmDraftDocument(
+    title: title,
+    brief: brief,
+    documentKind: documentKind,
+    lang: lang,
+  );
   @override
   Future<OpsHelmDraft> helmDraftPlan(String goal, String lang) =>
       _core.opsHelmDraftPlan(goal: goal, lang: lang);
@@ -654,4 +673,6 @@ class BridgeCore implements CorePort {
   Future<OpsDoor> cancelCloseOrganization() => _core.opsCancelCloseOrganization();
   @override
   Future<List<String>> deleteAccount() => _core.opsDeleteAccount();
+  @override
+  Future<List<OpsMembership>> deleteAccountBlockers() => _core.opsDeleteAccountBlockers();
 }
