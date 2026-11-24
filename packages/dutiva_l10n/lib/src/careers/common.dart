@@ -1,0 +1,153 @@
+part of '../../careers.dart';
+
+/// The app, its shell, signing in and settings.
+abstract final class CareersCommon {
+  // The product's name: Carrières in French, as the web board says it.
+  static const appName = Msg('Dutiva Careers', 'Dutiva Carrières');
+
+  // The destinations.
+  static const jobs = Msg('Browse jobs', 'Parcourir les emplois');
+  static const applications = Msg('Applications', 'Candidatures');
+  static const claire = Msg('Claire', 'Claire');
+  static const profile = Msg('Profile', 'Profil');
+  static const settings = Msg('Settings', 'Paramètres');
+  static const aiTools = Msg('AI tools', 'Outils IA');
+
+  // Signing in.
+  static const signInTitle = Msg('Candidate account', 'Compte candidat');
+  static const signInIntro = Msg(
+    'We’ll email you a 6-digit sign-in code — no password needed.',
+    'Nous vous envoyons un code de connexion à 6 chiffres — aucun mot de passe requis.',
+  );
+  static const email = Msg('Email', 'Courriel');
+  static const sendCode = Msg('Send sign-in link', 'Envoyer le lien de connexion');
+  static const codeTitle = Msg('Check your inbox', 'Vérifiez votre boîte de réception');
+  static const codeIntro = Msg(
+    'We sent a 6-digit code to {email}. Enter it below to sign in.',
+    'Nous avons envoyé un code à 6 chiffres à {email}. Saisissez-le ci-dessous pour vous connecter.',
+  );
+  static const code = Msg('6-digit code', 'Code à 6 chiffres');
+  static const verify = Msg('Verify code', 'Vérifier le code');
+  static const otherEmail = Msg('Use a different email', 'Utiliser un autre courriel');
+  static const badEmail = Msg(
+    // [FR self-authored]
+    'Enter a valid email.',
+    'Entrez un courriel valide.',
+  );
+  static const badCode = Msg(
+    // [FR self-authored]
+    'That code did not work. Check it, or ask for a new one.',
+    'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
+  );
+  static const tooMany = Msg(
+    // [FR self-authored]
+    'Too many tries. Wait a minute, then try again.',
+    'Trop d’essais. Attendez une minute, puis réessayez.',
+  );
+  static const signOut = Msg('Sign out', 'Se déconnecter');
+
+  // The app's states.
+  static const notConfigured = Msg(
+    // [FR self-authored]
+    'This build has no server set, so it cannot open.',
+    'Cette version n’a pas de serveur configuré : elle ne peut pas s’ouvrir.',
+  );
+  static const storeError = Msg(
+    // [FR self-authored]
+    'This device’s copy could not be opened.',
+    'La copie sur cet appareil n’a pas pu être ouverte.',
+  );
+  static const openElsewhere = Msg(
+    // [FR self-authored]
+    'Dutiva Careers is open in another window.',
+    'Dutiva Carrières est ouvert dans une autre fenêtre.',
+  );
+  static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
+  static const offline = Msg(
+    // [FR self-authored]
+    'You are offline. What is on this device still opens; changes go when you are back.',
+    'Vous êtes hors ligne. Ce qui est sur cet appareil s’ouvre encore; les changements partiront à votre retour.',
+  );
+  static const syncFailed = Msg(
+    // [FR self-authored]
+    'Could not reach Dutiva. Showing what is on this device.',
+    'Impossible de joindre Dutiva. Affichage de ce qui est sur cet appareil.',
+  );
+  static const failed = Msg(
+    'Something went wrong. Please try again.',
+    'Une erreur s’est produite. Veuillez réessayer.',
+  );
+  static const pending = Msg(
+    // [FR self-authored]
+    'Saved here; it goes to Dutiva when you are online.',
+    'Enregistré ici; envoyé à Dutiva dès que vous serez en ligne.',
+  );
+  static const refused = Msg(
+    // [FR self-authored]
+    'Dutiva did not accept this change.',
+    'Dutiva n’a pas accepté ce changement.',
+  );
+  static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
+  static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
+  static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+
+  // Settings.
+  static const preferences = Msg('Preferences', 'Préférences');
+  static const language = Msg('Language', 'Langue');
+  static const systemLanguage = Msg('Device', 'Appareil'); // [FR self-authored]
+  static const theme = Msg('Theme', 'Thème');
+  static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
+  static const themeLight = Msg('Light', 'Clair');
+  static const themeDark = Msg('Dark', 'Sombre');
+  static const access = Msg('Sensory and access', 'Sens et accessibilité'); // [FR self-authored]
+  static const lowStimulationHint = Msg(
+    // [FR self-authored]
+    'Fewer colours and no motion or splashes.',
+    'Moins de couleurs, sans mouvement ni éclaboussure.',
+  );
+  static const reduceMotionHint = Msg(
+    // [FR self-authored]
+    'Screens change without sliding.',
+    'Les écrans changent sans glisser.',
+  );
+  static const account = Msg('Account', 'Compte');
+  static const accountBody = Msg(
+    'Signed in with a one-time email code.',
+    'Connecté avec un code unique envoyé par courriel.',
+  );
+  static const yourData = Msg('Your data', 'Vos données'); // [FR self-authored]
+  static const exportData = Msg(
+    'Download my data',
+    'Télécharger mes données',
+  ); // [FR self-authored]
+  static const exportBody = Msg(
+    // [FR self-authored]
+    'Your profile, applications, the agent’s work and Claire’s conversations, as one file to keep.',
+    'Votre profil, vos candidatures, le travail de l’agent et les conversations avec Claire, en un seul fichier à conserver.',
+  );
+  static const exported = Msg(
+    'Your file is ready.',
+    'Votre fichier est prêt.',
+  ); // [FR self-authored]
+  static const deleteProfile = Msg(
+    'Delete my profile',
+    'Supprimer mon profil',
+  ); // [FR self-authored]
+  static const deleteProfileBody = Msg(
+    // [FR self-authored]
+    'Your profile and every application go, for good. Your account stays, and you can start a new profile.',
+    'Votre profil et toutes vos candidatures sont supprimés définitivement. Votre compte reste, et vous pouvez créer un nouveau profil.',
+  );
+  static const deleteProfileAsk = Msg(
+    // [FR self-authored]
+    'Delete your profile and applications?',
+    'Supprimer votre profil et vos candidatures?',
+  );
+  static const deleted = Msg('Deleted.', 'Supprimé.'); // [FR self-authored]
+  static const help = Msg('Help', 'Aide'); // [FR self-authored]
+  static const helpBody = Msg(
+    // [FR self-authored]
+    'Questions about your account or an application? Write to support@dutiva.ca. You never need to talk to anyone to use Dutiva Careers.',
+    'Des questions sur votre compte ou une candidature? Écrivez à support@dutiva.ca. Vous n’avez jamais besoin de parler à quelqu’un pour utiliser Dutiva Carrières.',
+  );
+}
