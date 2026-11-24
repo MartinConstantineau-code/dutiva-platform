@@ -5204,8 +5204,9 @@ impl DutivaCore {
     }
 
     /// Opens (empty id) or changes a case; returns the id.
-    pub fn hr_save_case(&self, case: HrCase) -> Result<String> {
-        Ok(self.0.hr_save_case(hr_case_in(case))?)
+    /// (`hr_case`, not `case`: a C keyword breaks the generated header.)
+    pub fn hr_save_case(&self, hr_case: HrCase) -> Result<String> {
+        Ok(self.0.hr_save_case(hr_case_in(hr_case))?)
     }
 
     /// A case's notes, oldest first.

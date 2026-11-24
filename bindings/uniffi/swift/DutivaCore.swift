@@ -1868,8 +1868,9 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     
     /**
      * Opens (empty id) or changes a case; returns the id.
+     * (`hr_case`, not `case`: a C keyword breaks the generated header.)
      */
-    func hrSaveCase(`case`: HrCase) throws  -> String
+    func hrSaveCase(hrCase: HrCase) throws  -> String
     
     /**
      * Adds or changes a finding; returns its id.
@@ -6959,13 +6960,14 @@ open func hrRunAction(tool: String, params: String, lang: String, today: String)
     
     /**
      * Opens (empty id) or changes a case; returns the id.
+     * (`hr_case`, not `case`: a C keyword breaks the generated header.)
      */
-open func hrSaveCase(`case`: HrCase)throws  -> String  {
+open func hrSaveCase(hrCase: HrCase)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(
             self.uniffiCloneHandle(),
-        FfiConverterTypeHrCase_lower(`case`),uniffiCallStatus
+        FfiConverterTypeHrCase_lower(hrCase),uniffiCallStatus
     )
 })
 }
@@ -61240,7 +61242,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action() != 45192) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 26903) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 20068) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding() != 1772) {

@@ -1110,7 +1110,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(uint64_t ptr,
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_CASE
-RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(uint64_t ptr, RustBuffer case, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(uint64_t ptr, RustBuffer hr_case, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SAVE_FINDING

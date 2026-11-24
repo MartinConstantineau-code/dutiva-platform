@@ -2478,7 +2478,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_run_action(`ptr`: Long,`tool`: RustBuffer.ByValue,`params`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`hrCase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(`ptr`: Long,`finding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4264,7 +4264,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_run_action() and 0xFFFF) != 45192) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 20068) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding() and 0xFFFF) != 1772) {
@@ -7630,8 +7630,9 @@ public interface DutivaCoreInterface {
     
     /**
      * Opens (empty id) or changes a case; returns the id.
+     * (`hr_case`, not `case`: a C keyword breaks the generated header.)
      */
-    fun `hrSaveCase`(`case`: HrCase): kotlin.String
+    fun `hrSaveCase`(`hrCase`: HrCase): kotlin.String
     
     /**
      * Adds or changes a finding; returns its id.
@@ -13382,15 +13383,16 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     
     /**
      * Opens (empty id) or changes a case; returns the id.
+     * (`hr_case`, not `case`: a C keyword breaks the generated header.)
      */
-    @Throws(DutivaException::class)override fun `hrSaveCase`(`case`: HrCase): kotlin.String {
+    @Throws(DutivaException::class)override fun `hrSaveCase`(`hrCase`: HrCase): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(
         it,
         
-        FfiConverterTypeHrCase.lower(`case`),_status)
+        FfiConverterTypeHrCase.lower(`hrCase`),_status)
 }
     }
     )
