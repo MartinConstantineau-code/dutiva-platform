@@ -43,3 +43,11 @@ Thumbs.db
 
 # Local build logs
 *.log
+
+# This machine's Claude Code state: local settings, launch configs with
+# absolute paths, and other sessions' worktrees. Never the repo's.
+/.claude/
+
+# The LiteRT-LM runtime the retired tool/fetch_web_genai.sh downloaded for
+# Invest's web build (removed in eae7265; nothing loads it now).
+/apps/invest/web/genai/
