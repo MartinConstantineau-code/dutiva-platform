@@ -18,6 +18,12 @@ abstract final class CareersCommon {
   static const afternoon = Msg('Good afternoon', 'Bon après-midi');
   static const evening = Msg('Good evening', 'Bonsoir');
   static const night = Msg('A quiet hour', 'Une heure tranquille');
+  // The banner's second run, in gold italic after the welcome.
+  static const heroAccent = Msg(
+    // [FR self-authored]
+    'Find work that fits.',
+    'Trouvez le travail qui vous va.',
+  );
   static const welcomeLine = Msg(
     // [FR self-authored]
     'Here is what is open today. Apply when you are ready; your profile goes with every application.',
@@ -59,7 +65,22 @@ abstract final class CareersCommon {
     'Nous vous envoyons un code de connexion à 6 chiffres — aucun mot de passe requis.',
   );
   static const email = Msg('Email', 'Courriel');
-  static const sendCode = Msg('Send sign-in link', 'Envoyer le lien de connexion');
+  // A code, not a link: Wellness's words for the same button.
+  static const sendCode = Msg('Send code', 'Envoyer le code');
+  static const sending = Msg('Sending…', 'Envoi…'); // [FR self-authored]
+  static const verifying = Msg('Checking…', 'Vérification…'); // [FR self-authored]
+  // The bar above the sign-in card, as Wellness draws it.
+  static const backToBoard = Msg(
+    // [FR self-authored]
+    'Back to the job board',
+    'Retour aux offres d’emploi',
+  );
+  static const languageSwitch = Msg('Français', 'English');
+  static const languageSwitchLabel = Msg(
+    // [FR self-authored]
+    'Lire en français',
+    'Read in English',
+  );
   static const codeTitle = Msg('Check your inbox', 'Vérifiez votre boîte de réception');
   static const codeIntro = Msg(
     'We sent a 6-digit code to {email}. Enter it below to sign in.',

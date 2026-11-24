@@ -1,54 +1,29 @@
 // Signing in with an email code (self-serve, ADR-0026): a new email makes
 // the candidate's account. Nothing to sign up for separately, no password.
+// Drawn as Wellness draws its sign-in (the founder's direction, 2026-11-24):
+// a bar with the mark and the switches, then one soft card on the page.
 
-import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import 'app.dart';
+import 'brand.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
-/// A centred form page: title, intro, then its fields.
-class FormPage extends StatelessWidget {
-  const FormPage({super.key, required this.title, required this.intro, required this.children});
-
-  final String title;
-  final String intro;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: ListView(
-            shrinkWrap: true,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              const SizedBox(height: Space.sm),
-              Quiet(intro),
-              const SizedBox(height: Space.lg),
-              ...children,
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.workspace});
+  const SignInScreen({super.key, required this.workspace, this.prefs});
   final Workspace workspace;
+
+  /// The device's choices, for the bar's theme and language switches.
+  final Prefs? prefs;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -114,64 +89,249 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_sentTo == null) {
-      return FormPage(
-        title: context.t(CareersCommon.signInTitle),
-        intro: context.t(CareersCommon.signInIntro),
-        children: [
-          TextField(
-            key: const ValueKey('email'),
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            textInputAction: TextInputAction.send,
-            onSubmitted: (_) => _send(),
-            decoration: InputDecoration(labelText: context.t(CareersCommon.email)),
+    final t = DutivaTokens.of(context);
+    final sent = _sentTo != null;
+    final body = TextStyle(color: t.text2, fontSize: TypeScale.body, height: 1.6);
+    final card = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DecoratedBox(
+        decoration: softCard(context),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.xxl),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Align(alignment: Alignment.centerLeft, child: CareersMark(size: 44)),
+                const SizedBox(height: 20),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    context.t(sent ? CareersCommon.codeTitle : CareersCommon.signInTitle),
+                    style: hrDisplay(
+                      size: TypeScale.title + 4,
+                      color: t.text1,
+                    ).copyWith(letterSpacing: -0.6),
+                  ),
+                ),
+                const SizedBox(height: Space.sm),
+                Text(
+                  sent
+                      ? context.tf(CareersCommon.codeIntro, {'email': _sentTo!})
+                      : context.t(CareersCommon.signInIntro),
+                  style: body,
+                ),
+                const SizedBox(height: Space.xl),
+                if (!sent)
+                  TextField(
+                    key: const ValueKey('email'),
+                    controller: _email,
+                    enabled: !_busy,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(labelText: context.t(CareersCommon.email)),
+                  )
+                else
+                  TextField(
+                    key: const ValueKey('code'),
+                    controller: _code,
+                    enabled: !_busy,
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: t.text1,
+                      fontSize: 18,
+                      letterSpacing: 7.2,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _verify(),
+                    decoration: InputDecoration(
+                      labelText: context.t(CareersCommon.code),
+                      hintText: '000000',
+                    ),
+                  ),
+                if (_error != null) FormError(context.t(_error!)),
+                const SizedBox(height: Space.md),
+                FilledButton(
+                  key: ValueKey(sent ? 'verify' : 'send-code'),
+                  onPressed: _busy ? null : (sent ? _verify : _send),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_busy) ...[
+                        SizedBox.square(
+                          dimension: 15,
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation(t.text3),
+                          ),
+                        ),
+                        const SizedBox(width: Space.sm),
+                      ],
+                      Flexible(
+                        child: Text(
+                          context.t(switch ((sent, _busy)) {
+                            (false, false) => CareersCommon.sendCode,
+                            (false, true) => CareersCommon.sending,
+                            (true, false) => CareersCommon.verify,
+                            (true, true) => CareersCommon.verifying,
+                          }),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (!_busy && !sent) ...[
+                        const SizedBox(width: Space.sm),
+                        const Icon(LucideIcons.arrowRight, size: 15),
+                      ],
+                    ],
+                  ),
+                ),
+                if (sent) ...[
+                  const SizedBox(height: Space.xs),
+                  TextButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() {
+                            _sentTo = null;
+                            _code.clear();
+                            _error = null;
+                          }),
+                    icon: const Icon(LucideIcons.arrowLeft, size: 14),
+                    label: Text(context.t(CareersCommon.otherEmail)),
+                  ),
+                ],
+              ],
+            ),
           ),
-          if (_error != null) FormError(context.t(_error!)),
-          const SizedBox(height: Space.lg),
-          FilledButton(
-            key: const ValueKey('send-code'),
-            onPressed: _busy ? null : _send,
-            child: Text(context.t(CareersCommon.sendCode)),
+        ),
+      ),
+    );
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            _GateBar(prefs: widget.prefs),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxl * 2),
+                  child: card,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The bar above the card, as Wellness draws it: the mark and the name
+/// (on the web, the way back to the job board), then the light-or-dark
+/// switch and the language switch.
+class _GateBar extends StatelessWidget {
+  const _GateBar({required this.prefs});
+  final Prefs? prefs;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final fr = Localizations.localeOf(context).languageCode == 'fr';
+    final wide = MediaQuery.sizeOf(context).width >= 640;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final prefs = this.prefs;
+    final mark = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CareersMark(size: 36),
+        if (wide) ...[
+          const SizedBox(width: 10),
+          Text(
+            context.t(CareersCommon.appName),
+            style: TextStyle(
+              color: t.text1,
+              fontSize: TypeScale.body,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+            ),
           ),
         ],
-      );
-    }
-    return FormPage(
-      title: context.t(CareersCommon.codeTitle),
-      intro: context.tf(CareersCommon.codeIntro, {'email': _sentTo!}),
-      children: [
-        TextField(
-          key: const ValueKey('code'),
-          controller: _code,
-          keyboardType: TextInputType.number,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(6),
-          ],
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _verify(),
-          decoration: InputDecoration(labelText: context.t(CareersCommon.code)),
-        ),
-        if (_error != null) FormError(context.t(_error!)),
-        const SizedBox(height: Space.lg),
-        FilledButton(
-          key: const ValueKey('verify'),
-          onPressed: _busy ? null : _verify,
-          child: Text(context.t(CareersCommon.verify)),
-        ),
-        TextButton(
-          onPressed: _busy
-              ? null
-              : () => setState(() {
-                  _sentTo = null;
-                  _error = null;
-                }),
-          child: Text(context.t(CareersCommon.otherEmail)),
-        ),
       ],
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: SizedBox(
+          height: 64,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? Space.xl : Space.lg),
+            child: Row(
+              children: [
+                if (kIsWeb)
+                  Semantics(
+                    link: true,
+                    label: context.t(CareersCommon.backToBoard),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.control),
+                      onTap: () => launchUrl(
+                        Uri.base.resolve(fr ? '/fr/carrieres' : '/careers'),
+                        webOnlyWindowName: '_self',
+                      ),
+                      child: ExcludeSemantics(child: mark),
+                    ),
+                  )
+                else
+                  ExcludeSemantics(child: mark),
+                const Spacer(),
+                if (prefs != null) ...[
+                  IconButton.outlined(
+                    key: const ValueKey('gate-theme'),
+                    tooltip: context.t(CareersCommon.switchTheme),
+                    onPressed: () {
+                      Feel.selection();
+                      prefs.setThemeMode(dark ? ThemeMode.light : ThemeMode.dark);
+                    },
+                    icon: Icon(dark ? LucideIcons.sun : LucideIcons.moon, size: 15),
+                  ),
+                  const SizedBox(width: Space.xs),
+                  Tooltip(
+                    message: context.t(CareersCommon.languageSwitchLabel),
+                    child: OutlinedButton(
+                      key: const ValueKey('gate-language'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+                      ),
+                      onPressed: () {
+                        Feel.selection();
+                        prefs.setLocale(fr ? supportedLocales.first : supportedLocales.last);
+                      },
+                      child: Text(
+                        context.t(CareersCommon.languageSwitch),
+                        style: const TextStyle(
+                          fontSize: TypeScale.label,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

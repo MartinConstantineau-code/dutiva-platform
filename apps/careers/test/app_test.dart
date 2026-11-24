@@ -60,12 +60,18 @@ Future<void> reach(WidgetTester tester, Finder f) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump();
   if (f.hitTestable().evaluate().isNotEmpty) return;
+  // Built but out of view, above or below: brought into view.
+  if (f.evaluate().isNotEmpty) {
+    await tester.ensureVisible(f.first);
+    await tester.pumpAndSettle();
+    return;
+  }
   final list = find.byType(ListView).hitTestable().first;
-  await tester.scrollUntilVisible(
-    f,
-    200,
-    scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
-  );
+  final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+  // Not built: from the top, downwards.
+  tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(f, 200, scrollable: scrollable);
   await tester.pumpAndSettle();
 }
 
@@ -136,8 +142,12 @@ void main() {
     withProfile(c);
     await pumpApp(tester, core: c);
     expect(find.text(CareersCommon.tagline.en.toUpperCase()), findsOneWidget);
-    // Noon on the test's clock: the afternoon's welcome, by first name.
-    expect(find.text('${CareersCommon.afternoon.en}, Jane'), findsOneWidget);
+    // Noon on the test's clock: the afternoon's welcome, by first name,
+    // then the banner's gold run.
+    expect(
+      find.text('${CareersCommon.afternoon.en}, Jane. ${CareersCommon.heroAccent.en}'),
+      findsOneWidget,
+    );
     // The light-or-dark switch, then Claire from her corner.
     await tap(tester, 'theme-switch');
     expect(
@@ -180,6 +190,19 @@ void main() {
       expect(c.signedIn, 'jane@example.com');
       expect(find.text(w(CareersBoard.title)), findsOneWidget);
       expect(find.text(w(CareersBoard.empty)), findsOneWidget);
+    });
+
+    testWidgets('the bar above the card switches the language and the theme', (tester) async {
+      await pumpApp(tester, core: FakeCore());
+      expect(find.text(CareersCommon.sendCode.en), findsOneWidget);
+      await tap(tester, 'gate-language');
+      expect(find.text(CareersCommon.signInTitle.fr), findsOneWidget);
+      expect(find.text(CareersCommon.sendCode.fr), findsOneWidget);
+      await tap(tester, 'gate-theme');
+      expect(
+        Theme.of(tester.element(find.byKey(const ValueKey('email')))).brightness,
+        Brightness.dark,
+      );
     });
   });
 
@@ -328,8 +351,7 @@ void main() {
     await tap(tester, 'agent-save');
     expect(find.text(CareersRules.codes['bad_board']!.en), findsOneWidget);
     await enter(tester, 'agent-boards', 'greenhouse:maple');
-    await tester.tap(find.byKey(const ValueKey('agent-autonomy')));
-    await tester.pumpAndSettle();
+    await tap(tester, 'agent-autonomy');
     await tester.tap(find.text(CareersAgent.autoSubmit.en).last);
     await tester.pumpAndSettle();
     expect(find.text(CareersAgent.autoSubmitNote.en), findsOneWidget);

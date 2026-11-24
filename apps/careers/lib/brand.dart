@@ -5,7 +5,10 @@
 // endless list. Colours are the shared palette's (ADR-0017), the title face
 // HR's and Wellness's Lora.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_design/wellness.dart'
+    show WellnessRadii, WellnessTokens, WellnessTypeScale, wellnessWideBreakpoint;
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -22,6 +25,30 @@ Msg greeting(DateTime now) => switch (now.hour) {
   >= 17 && < 22 => CareersCommon.evening,
   _ => CareersCommon.night,
 };
+
+/// Careers' mark as Wellness draws its own on the sign-in: the briefcase
+/// on the signal green, in a rounded tile.
+class CareersMark extends StatelessWidget {
+  const CareersMark({super.key, this.size = 36});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: t.signal,
+          borderRadius: BorderRadius.circular(WellnessRadii.mark),
+        ),
+        child: Icon(LucideIcons.briefcaseBusiness, size: size * 0.46, color: t.onFill),
+      ),
+    );
+  }
+}
 
 /// The header at the top of the board: the mark, the name, the line, the
 /// theme switch and the way to the profile.
@@ -100,8 +127,12 @@ class BrandHeader extends StatelessWidget {
   }
 }
 
-/// The welcome: the hour's greeting with the person's first name, and a
-/// line that takes the hurry out.
+/// The welcome, drawn as Wellness's Home banner (its replication spec,
+/// ADR-0010, decision 4) without the painting, which is Wellness's own: a
+/// dusk ground (navy in light, moss in dark) with a low gold light, the
+/// dateline with its gold rule, the hour's greeting with the person's first
+/// name and a gold italic run, the line under it on wide windows, and the
+/// thin gold frame inset from the edges. Nothing here is tappable or moves.
 class Welcome extends StatelessWidget {
   const Welcome({super.key, required this.now, this.name});
   final DateTime now;
@@ -109,19 +140,172 @@ class Welcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = WellnessTokens.of(context);
+    final quiet = AccessScope.of(context).lowStimulation;
+    final phone = MediaQuery.sizeOf(context).width < wellnessWideBreakpoint;
+    final gold = quiet ? w.heroGoldQuiet : w.heroGold;
+    final shadow = [
+      Shadow(
+        color: w.heroGround.withValues(alpha: 0.55),
+        offset: const Offset(0, 1),
+        blurRadius: 14,
+      ),
+    ];
     final first = name?.trim().split(RegExp(r'\s+')).first ?? '';
     final hello = context.t(greeting(now));
-    return Column(
+    // The date as the person's language writes it, without the year.
+    final date = MaterialLocalizations.of(context)
+        .formatFullDate(now)
+        .replaceFirst(RegExp(r',?\s*\d{4}$'), '');
+    final headSize = phone ? WellnessTypeScale.heroHeadlinePhone : WellnessTypeScale.heroHeadline;
+    final dateSize = phone ? WellnessTypeScale.heroDatePhone : WellnessTypeScale.heroDate;
+
+    final words = Padding(
+      padding: phone
+          ? const EdgeInsets.fromLTRB(18, 24, 18, 18)
+          : const EdgeInsets.fromLTRB(24, 44, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  date.toUpperCase(),
+                  key: const ValueKey('welcome-date'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: w.heroText2,
+                    fontSize: dateSize,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: dateSize * 0.18,
+                    shadows: shadow,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ExcludeSemantics(
+                child: Container(
+                  width: 58,
+                  height: 1,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [gold, gold.withValues(alpha: 0)]),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: phone ? 6 : 8),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: phone ? double.infinity : headSize * 18),
+            child: Semantics(
+              header: true,
+              child: Text.rich(
+                key: const ValueKey('welcome-hello'),
+                TextSpan(
+                  style: hrDisplay(
+                    size: headSize,
+                    color: w.heroText,
+                  ).copyWith(letterSpacing: headSize * -0.015, shadows: shadow),
+                  children: [
+                    TextSpan(text: first.isEmpty ? '$hello. ' : '$hello, $first. '),
+                    TextSpan(
+                      text: context.t(CareersCommon.heroAccent),
+                      style: TextStyle(color: w.heroAccent, fontStyle: FontStyle.italic),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (!phone) ...[
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Text(
+                context.t(CareersCommon.welcomeLine),
+                style: TextStyle(
+                  color: w.heroText2,
+                  fontSize: WellnessTypeScale.heroLine,
+                  height: 1.55,
+                  shadows: shadow,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Container(
       key: const ValueKey('welcome'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          first.isEmpty ? hello : '$hello, $first',
-          style: hrDisplay(size: TypeScale.heroSmall, color: DutivaTokens.of(context).text1),
+      clipBehavior: Clip.antiAlias,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(WellnessRadii.hero),
+        border: Border.all(color: w.border),
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(WellnessRadii.hero),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [w.heroTop, w.heroGround],
         ),
-        const SizedBox(height: Space.xs),
-        Quiet(context.t(CareersCommon.welcomeLine)),
-      ],
+        boxShadow: [
+          BoxShadow(
+            color: w.shadow.withValues(alpha: 0.05),
+            offset: const Offset(0, 2),
+            blurRadius: 4,
+          ),
+          if (!quiet)
+            BoxShadow(
+              color: w.shadow.withValues(alpha: 0.3),
+              offset: const Offset(0, 26),
+              blurRadius: 52,
+              spreadRadius: -26,
+            ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // The low light: gold rising at the far edge, as a dusk sky holds
+          // it. Gone under low stimulation.
+          if (!quiet)
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.85, 0.9),
+                    radius: 1.1,
+                    colors: [gold.withValues(alpha: 0.22), gold.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            constraints: BoxConstraints(minHeight: phone ? 172 : 252),
+            alignment: Alignment.bottomLeft,
+            child: words,
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Padding(
+                padding: EdgeInsets.all(phone ? 7 : 10),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: quiet ? gold.withValues(alpha: 0.5) : w.heroFrame),
+                    borderRadius: BorderRadius.circular(
+                      phone ? WellnessRadii.heroFramePhone : WellnessRadii.heroFrame,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@
 // commits; AGENTS.md rule 8).
 
 import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_design/wellness.dart' show WellnessRadii;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
@@ -113,6 +114,30 @@ class CareersScreen extends StatelessWidget {
   );
 }
 
+/// Wellness's soft card: the panel on the page, rounded as Wellness's
+/// cards are, a faint edge and a long, low shadow (none under low
+/// stimulation, whose theme has no shadow colour).
+BoxDecoration softCard(BuildContext context) {
+  final t = DutivaTokens.of(context);
+  final shadow = Theme.of(context).shadowColor == Colors.transparent ? null : t.text1;
+  return BoxDecoration(
+    color: t.panel,
+    borderRadius: BorderRadius.circular(WellnessRadii.panel),
+    border: Border.all(color: t.line.withValues(alpha: 0.7)),
+    boxShadow: [
+      if (shadow != null) ...[
+        BoxShadow(color: shadow.withValues(alpha: 0.03), offset: const Offset(0, 1), blurRadius: 2),
+        BoxShadow(
+          color: shadow.withValues(alpha: 0.12),
+          offset: const Offset(0, 18),
+          blurRadius: 40,
+          spreadRadius: -24,
+        ),
+      ],
+    ],
+  );
+}
+
 /// A card with an optional title.
 class CareersCard extends StatelessWidget {
   const CareersCard({super.key, this.title, required this.children, this.trailing});
@@ -122,43 +147,43 @@ class CareersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
-      child: Material(
-        color: t.panel,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: t.line),
-          borderRadius: BorderRadius.circular(Radii.panel),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title!,
-                            style: hrDisplay(
-                              size: TypeScale.bodyLarge,
-                              color: DutivaTokens.of(context).text1,
+      child: Container(
+        decoration: softCard(context),
+        clipBehavior: Clip.antiAlias,
+        // Ink from the card's rows draws on the card, not under it.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.sm),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              title!,
+                              style: hrDisplay(
+                                size: TypeScale.bodyLarge,
+                                color: DutivaTokens.of(context).text1,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      ?trailing,
-                    ],
+                        ?trailing,
+                      ],
+                    ),
                   ),
-                ),
-              ...children,
-            ],
+                ...children,
+              ],
+            ),
           ),
         ),
       ),

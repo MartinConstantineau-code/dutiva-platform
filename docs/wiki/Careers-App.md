@@ -21,16 +21,32 @@ crawlable HTML on the website; the app is the signed-in side.
 ## How it looks
 
 A job board first, in the family's look (the founder's direction,
-2026-11-24): it opens as Wellness opens its places. The mark (a briefcase)
-ringed in gold with the name in Lora and its line in gold capitals, the
-light-or-dark switch and the way to the profile; a welcome by the hour with
-the candidate's first name; Claire's corner on the warm panel (gold's soft
-fill); then the board, ending in "That's everything for now" and the
-standing line that employers make every decision. Places fade into each
-other (instant with reduced motion); Ctrl+1 to Ctrl+4 switch them (Alt in
-the browser); Back on another place's first screen returns to the board.
-The palette is the shared one (ADR-0017), the theme HR's (`hrTheme`, Lora
-titles, as Wellness's and HR's).
+2026-11-24): it opens as Wellness opens its places, and is set as Wellness
+is set. The mark (a briefcase) ringed in gold with the name in Lora and its
+line in gold capitals, the light-or-dark switch and the way to the profile;
+then the welcome as Wellness's Home banner (`Welcome`, built to its
+replication spec without the painting, which is Wellness's own): a dusk
+ground, navy in light and moss in dark, with a low gold light, the dateline
+and its gold rule, "Good morning, Jane." and the gold italic "Find work that
+fits.", the line under it on wide windows, and the thin gold frame. Then
+Claire's corner on the warm panel (gold's soft fill); then the board,
+ending in "That's everything for now" and the standing line that employers
+make every decision. Cards are Wellness's soft cards (`softCard`: 24
+rounded, a faint edge, a long low shadow, none under low stimulation).
+Places fade into each other (instant with reduced motion); Ctrl+1 to Ctrl+4
+switch them (Alt in the browser); Back on another place's first screen
+returns to the board.
+
+The sign-in is drawn as Wellness's: a bar with the mark (on the web, the
+way back to the job board), the light-or-dark switch and the language
+switch, then one soft card with the mark's tile, the Lora title, the field
+and the pill button ("Send code", then "Verify code" and "Use a different
+email").
+
+The palette is the shared one (ADR-0017). The theme is `careersTheme`
+(`app.dart`): HR's (Lora titles) with Wellness's DM Sans for every other
+line and Wellness's 16 rounded fields, and Wellness's tokens alongside for
+the banner's colours (`WellnessTokens.hero*`).
 
 ## What it shows
 
@@ -98,7 +114,7 @@ titles, as Wellness's and HR's).
 | `lib/agent.dart` | `AgentScreen`: the agent's settings and log. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 17 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 18 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
 
 ## The web app
 
