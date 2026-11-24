@@ -30,6 +30,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         SentinelIntelItem,
         SentinelInvite,
         SentinelMembership,
+        SentinelMemory,
         SentinelOwnModel,
         SentinelPostureMark,
         SentinelProbeRun,
@@ -126,6 +127,14 @@ abstract interface class CorePort {
   Future<void> requestDeletion(String typedName);
   Future<void> cancelDeletion();
   Future<String> exportJson();
+
+  /// What the member asked Vigil to remember (their own, offline, queued).
+  Future<List<SentinelMemory>> memories();
+  Future<String> saveMemory(SentinelMemory m);
+  Future<void> deleteMemory(String id);
+
+  /// Deletes the member's own account (online), then this device's copy.
+  Future<void> deleteAccount();
 
   // Vigil (ADR-0018, ADR-0024 decision 5): the core builds every turn.
   Future<String> vigilBrain();
@@ -292,6 +301,15 @@ class BridgeCore implements CorePort {
   Future<void> cancelDeletion() => _core.sentinelCancelDeletion();
   @override
   Future<String> exportJson() => _core.sentinelExportJson();
+
+  @override
+  Future<List<SentinelMemory>> memories() => _core.sentinelMemories();
+  @override
+  Future<String> saveMemory(SentinelMemory m) => _core.sentinelSaveMemory(m: m);
+  @override
+  Future<void> deleteMemory(String id) => _core.sentinelDeleteMemory(id: id);
+  @override
+  Future<void> deleteAccount() => _core.sentinelDeleteAccount();
 
   @override
   Future<String> vigilBrain() => _core.sentinelVigilBrain();

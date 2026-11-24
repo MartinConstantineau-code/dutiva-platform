@@ -347,6 +347,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SentinelMembership dco_decode_box_autoadd_sentinel_membership(dynamic raw);
 
   @protected
+  SentinelMemory dco_decode_box_autoadd_sentinel_memory(dynamic raw);
+
+  @protected
   SentinelOwnModel dco_decode_box_autoadd_sentinel_own_model(dynamic raw);
 
   @protected
@@ -1322,6 +1325,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelMembership> dco_decode_list_sentinel_membership(dynamic raw);
 
   @protected
+  List<SentinelMemory> dco_decode_list_sentinel_memory(dynamic raw);
+
+  @protected
   List<SentinelPostureMark> dco_decode_list_sentinel_posture_mark(dynamic raw);
 
   @protected
@@ -1802,6 +1808,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SentinelMembership dco_decode_sentinel_membership(dynamic raw);
 
   @protected
+  SentinelMemory dco_decode_sentinel_memory(dynamic raw);
+
+  @protected
   SentinelOwnModel dco_decode_sentinel_own_model(dynamic raw);
 
   @protected
@@ -2251,6 +2260,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelMembership sse_decode_box_autoadd_sentinel_membership(SseDeserializer deserializer);
+
+  @protected
+  SentinelMemory sse_decode_box_autoadd_sentinel_memory(SseDeserializer deserializer);
 
   @protected
   SentinelOwnModel sse_decode_box_autoadd_sentinel_own_model(SseDeserializer deserializer);
@@ -3228,6 +3240,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelMembership> sse_decode_list_sentinel_membership(SseDeserializer deserializer);
 
   @protected
+  List<SentinelMemory> sse_decode_list_sentinel_memory(SseDeserializer deserializer);
+
+  @protected
   List<SentinelPostureMark> sse_decode_list_sentinel_posture_mark(SseDeserializer deserializer);
 
   @protected
@@ -3710,6 +3725,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SentinelMembership sse_decode_sentinel_membership(SseDeserializer deserializer);
 
   @protected
+  SentinelMemory sse_decode_sentinel_memory(SseDeserializer deserializer);
+
+  @protected
   SentinelOwnModel sse_decode_sentinel_own_model(SseDeserializer deserializer);
 
   @protected
@@ -4183,6 +4201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     SentinelMembership self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_sentinel_memory(SentinelMemory self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_sentinel_own_model(SentinelOwnModel self, SseSerializer serializer);
@@ -5184,6 +5205,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_sentinel_membership(List<SentinelMembership> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_sentinel_memory(List<SentinelMemory> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_sentinel_posture_mark(
     List<SentinelPostureMark> self,
     SseSerializer serializer,
@@ -5695,6 +5719,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sentinel_membership(SentinelMembership self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_memory(SentinelMemory self, SseSerializer serializer);
 
   @protected
   void sse_encode_sentinel_own_model(SentinelOwnModel self, SseSerializer serializer);

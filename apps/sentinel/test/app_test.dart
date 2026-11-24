@@ -603,4 +603,49 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Settings, the member’s own', () {
+    testWidgets('Vigil’s memories: kept, shown, forgotten', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.byKey(const ValueKey('remember')));
+      await tap(tester, 'remember');
+      expect(find.text(SentinelRules.codes['blank_value']!.en), findsOneWidget);
+      await enter(tester, 'memory-text', 'Port 8443 is the staging box');
+      await tap(tester, 'remember');
+      expect(core.memoryList.single.text, 'Port 8443 is the staging box');
+      expect(find.text('Port 8443 is the staging box'), findsOneWidget);
+    });
+
+    testWidgets('deleting one’s account: refused for the last owner, else signed out', (
+      tester,
+    ) async {
+      var core = busy();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(find.text(SentinelRules.codes['last_owner']!.en), findsOneWidget);
+      expect(core.accountDeleted, isFalse);
+    });
+
+    testWidgets('a member deletes their account and is signed out', (tester) async {
+      final core = busy(role: 'member');
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.accountDeleted, isTrue);
+      expect(find.text(SentinelCommon.signInTitle.fr), findsOneWidget);
+    });
+
+    testWidgets('the watch list offers no lookalike watch yet', (tester) async {
+      await pumpApp(tester, core: busy());
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'add-watch');
+      await tap(tester, 'watch-kind');
+      expect(find.text('Lookalike of a domain'), findsNothing);
+    });
+  });
 }

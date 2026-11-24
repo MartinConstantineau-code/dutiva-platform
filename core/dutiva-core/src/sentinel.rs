@@ -387,7 +387,8 @@ pub struct SentinelRiskAccept {
 pub struct SentinelWatchItem {
     /// Its id (empty for a new one).
     pub id: String,
-    /// `product`, `vendor`, `keyword`, `domain_lookalike`.
+    /// `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a
+    /// source of new names; the schema keeps the kind.)
     pub kind: String,
     /// What is watched.
     pub value: String,
@@ -616,6 +617,29 @@ pub struct SentinelSuggestion {
     pub sync: SentinelSyncState,
 }
 
+/// Something the member asked Vigil to remember (`sentinel_memories`): their
+/// own, in this organization, read by Vigil on `dutiva` as quoted context,
+/// never as an instruction (VIGIL.md, Memory).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SentinelMemory {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `preference`, `context`, `decision`, `exception`.
+    pub kind: String,
+    /// The asset it is about, if any.
+    pub asset_id: Option<String>,
+    /// What to remember.
+    pub text: String,
+    /// `manual` or `vigil`.
+    pub source: String,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Its sync state.
+    #[serde(skip)]
+    pub sync: SentinelSyncState,
+}
+
 /// The probe gate's answer for one check on one asset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SentinelGate {
@@ -651,6 +675,8 @@ pub(crate) enum Kind {
     ProbeRun,
     Import,
     Suggestion,
+    /// The member's own memories in this organization.
+    Memory,
     /// A conversation with Vigil on `dutiva`, kept here to read offline;
     /// never sent (the server keeps its own).
     VigilThread,
@@ -670,7 +696,7 @@ enum Push {
 }
 
 impl Kind {
-    pub(crate) const ALL: [Self; 17] = [
+    pub(crate) const ALL: [Self; 18] = [
         Self::Asset,
         Self::Verification,
         Self::AddressProof,
@@ -688,6 +714,7 @@ impl Kind {
         Self::ProbeRun,
         Self::Import,
         Self::Suggestion,
+        Self::Memory,
     ];
 
     pub(crate) fn code(self) -> &'static str {
@@ -709,6 +736,7 @@ impl Kind {
             Self::ProbeRun => "probe_run",
             Self::Import => "import",
             Self::Suggestion => "suggestion",
+            Self::Memory => "memory",
             Self::VigilThread => "vigil_thread",
             Self::VigilLocal => "vigil_local",
         }
@@ -733,6 +761,7 @@ impl Kind {
             Self::ProbeRun => "sentinel_probe_runs",
             Self::Import => "sentinel_imports",
             Self::Suggestion => "sentinel_suggestions",
+            Self::Memory => "sentinel_memories",
             // Kept here only: not in `ALL`, so never read from or sent to a
             // table.
             Self::VigilThread | Self::VigilLocal => "",
@@ -832,6 +861,18 @@ impl Kind {
                 "reason",
                 "expires_at",
             ]),
+            // `user_id` is the server's: the caller, set by its trigger.
+            Self::Memory => Push::Upsert(
+                "id",
+                &[
+                    "id",
+                    "organization_id",
+                    "kind",
+                    "asset_id",
+                    "text",
+                    "source",
+                ],
+            ),
             Self::Finding => Push::Patch(&["status", "triage_note"]),
             Self::Suggestion => Push::Patch(&["status"]),
             _ => Push::Never,

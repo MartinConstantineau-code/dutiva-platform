@@ -554,6 +554,38 @@ class FakeCore implements CorePort {
   @override
   Future<String> exportJson() async => '{}';
 
+  final memoryList = <SentinelMemory>[];
+  bool accountDeleted = false;
+
+  @override
+  Future<List<SentinelMemory>> memories() async => [...memoryList];
+  @override
+  Future<String> saveMemory(SentinelMemory m) async {
+    if (m.text.trim().isEmpty) throw refuse('blank_value');
+    final id = _id();
+    memoryList.insert(
+      0,
+      SentinelMemory(
+        id: id,
+        kind: m.kind,
+        assetId: m.assetId,
+        text: m.text.trim(),
+        source: 'manual',
+        pendingSync: true,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> deleteMemory(String id) async => memoryList.removeWhere((m) => m.id == id);
+  @override
+  Future<void> deleteAccount() async {
+    _online();
+    if (role == 'owner') throw refuse('last_owner');
+    accountDeleted = true;
+  }
+
   // Vigil.
   String brain = 'dutiva';
   SentinelOwnModel? ownModel;

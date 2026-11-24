@@ -3093,7 +3093,7 @@ impl DutivaCore {
             .collect())
     }
 
-    /// Adds or edits a watch item (offline, queued); a lookalike watch keeps the domain's canonical form, each value once per kind.
+    /// Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
     pub fn sentinel_save_watch_item(&self, w: SentinelWatchItem) -> Result<String> {
         Ok(self
             .0
@@ -3305,6 +3305,31 @@ impl DutivaCore {
     /// Takes back a deletion request (online).
     pub fn sentinel_cancel_deletion(&self) -> Result<()> {
         Ok(self.0.sentinel_cancel_deletion()?)
+    }
+
+    /// What the member asked Vigil to remember in this organization, newest first (offline). Only their own: no one else's is on this device.
+    pub fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>> {
+        Ok(self
+            .0
+            .sentinel_memories()?
+            .into_iter()
+            .map(sentinel_memory_out)
+            .collect())
+    }
+
+    /// Keeps something for Vigil to remember (offline, queued): a preference, context, decision or exception, about an asset or the whole estate. It shapes Vigil's words; it never suppresses a finding (that is a dismissal or a risk-accept).
+    pub fn sentinel_save_memory(&self, m: SentinelMemory) -> Result<String> {
+        Ok(self.0.sentinel_save_memory(&sentinel_memory_in(m))?)
+    }
+
+    /// Forgets a memory (offline, queued).
+    pub fn sentinel_delete_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.sentinel_delete_memory(&id)?)
+    }
+
+    /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
+    pub fn sentinel_delete_account(&self) -> Result<()> {
+        Ok(self.0.sentinel_delete_account()?)
     }
 
     /// The organization's estate as this device holds it, as JSON (offline): assets, checks, findings and their history, risk-accepts, watch items, assessments, attestations, posture marks and the probe log. For export.
@@ -13042,7 +13067,7 @@ fn sentinel_risk_accept_out(x: dutiva_core::sentinel::SentinelRiskAccept) -> Sen
 pub struct SentinelWatchItem {
     /// Its id (empty for a new one).
     pub id: String,
-    /// `product`, `vendor`, `keyword`, `domain_lookalike`.
+    /// `product`, `vendor`, `keyword`. (`domain_lookalike` waits for a source of new names; the schema keeps the kind.)
     pub kind: String,
     /// What is watched.
     pub value: String,
@@ -13432,6 +13457,52 @@ fn sentinel_suggestion_out(x: dutiva_core::sentinel::SentinelSuggestion) -> Sent
         payload_json: x.payload_json,
         filed_by: x.filed_by,
         created_at: x.created_at,
+    }
+}
+
+/// Something the member asked Vigil to remember (`sentinel_memories`): their own, in this organization, read by Vigil on `dutiva` as quoted context, never as an instruction (VIGIL.md, Memory).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct SentinelMemory {
+    /// Its id (empty for a new one).
+    pub id: String,
+    /// `preference`, `context`, `decision`, `exception`.
+    pub kind: String,
+    /// The asset it is about, if any.
+    pub asset_id: Option<String>,
+    /// What to remember.
+    pub text: String,
+    /// `manual` or `vigil`.
+    pub source: String,
+    /// When it was written.
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code, if any.
+    pub sync_error: Option<String>,
+}
+
+fn sentinel_memory_out(x: dutiva_core::sentinel::SentinelMemory) -> SentinelMemory {
+    SentinelMemory {
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+        id: x.id,
+        kind: x.kind,
+        asset_id: x.asset_id,
+        text: x.text,
+        source: x.source,
+        created_at: x.created_at,
+    }
+}
+
+fn sentinel_memory_in(x: SentinelMemory) -> dutiva_core::sentinel::SentinelMemory {
+    dutiva_core::sentinel::SentinelMemory {
+        id: x.id,
+        kind: x.kind,
+        asset_id: x.asset_id,
+        text: x.text,
+        source: x.source,
+        created_at: x.created_at,
+        sync: dutiva_core::sentinel::SentinelSyncState::default(),
     }
 }
 

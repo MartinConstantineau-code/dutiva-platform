@@ -175,6 +175,13 @@ impl Remote for Fake {
             ("sentinel-bot", Some("verify-asset"), _) => Ok(json!({
                 "verified": false, "result": "not_found", "proven_addresses": []})),
             ("sentinel-bot", Some("run"), _) => Ok(json!({"run_id": "r-1"})),
+            ("sentinel-bot", Some("delete-account"), _) => {
+                if s.orgs.iter().any(|o| o.2 == "owner") {
+                    Err(CoreError::Rejected("last_owner".into()))
+                } else {
+                    Ok(json!({"deleted": true}))
+                }
+            }
             ("sentinel-ai", _, Some("accept-suggestion")) => Ok(json!({"ref_id": "c-1"})),
             ("sentinel-ai", _, Some("chat")) => Ok(json!({
                 "thread_id": "77777777-7777-4777-8777-777777777777",
@@ -1003,18 +1010,14 @@ fn a_refusal_stays_on_its_row_and_is_not_sent_again() {
     fake.0.lock().unwrap().refuse = None;
     core.sync().unwrap();
     assert!(writes(&fake).iter().all(|w| w.1 != "sentinel_watch"));
-    // A lookalike watch keeps the domain's canonical form.
-    core.sentinel_save_watch_item(&SentinelWatchItem {
-        kind: "domain_lookalike".into(),
-        value: "HTTPS://Maple.CA".into(),
-        ..SentinelWatchItem::default()
-    })
-    .unwrap();
-    assert!(
-        core.sentinel_watch_items()
-            .unwrap()
-            .iter()
-            .any(|w| w.value == "maple.ca")
+    // A lookalike watch waits for a source of new names: not offered yet.
+    assert_eq!(
+        refused(core.sentinel_save_watch_item(&SentinelWatchItem {
+            kind: "domain_lookalike".into(),
+            value: "maple.ca".into(),
+            ..SentinelWatchItem::default()
+        })),
+        "bad_kind"
     );
 }
 
@@ -1339,4 +1342,68 @@ fn a_local_model_sees_vigils_rules_and_the_conversation_never_the_estate() {
     core.set_sentinel_vigil_brain("own").unwrap();
     core.clear_sentinel_vigil_own_model().unwrap();
     assert_eq!(core.sentinel_vigil_brain().unwrap(), "dutiva");
+}
+
+#[test]
+fn a_memory_is_the_members_own_and_only_its_columns_leave_the_device() {
+    let (fake, core, org) = member("member");
+    let dom = core.sentinel_save_asset(&domain("")).unwrap();
+    assert_eq!(
+        refused(core.sentinel_save_memory(&SentinelMemory {
+            kind: "rumour".into(),
+            text: "x".into(),
+            ..SentinelMemory::default()
+        })),
+        "bad_kind"
+    );
+    assert_eq!(
+        refused(core.sentinel_save_memory(&SentinelMemory {
+            text: "  ".into(),
+            ..SentinelMemory::default()
+        })),
+        "blank_value"
+    );
+    let id = core
+        .sentinel_save_memory(&SentinelMemory {
+            kind: "exception".into(),
+            asset_id: Some(dom.clone()),
+            text: "Port 8443 is the staging box".into(),
+            ..SentinelMemory::default()
+        })
+        .unwrap();
+    let m = &core.sentinel_memories().unwrap()[0];
+    assert_eq!(
+        (m.source.as_str(), m.asset_id.as_deref()),
+        ("manual", Some(dom.as_str()))
+    );
+    assert!(m.sync.pending);
+    writes(&fake);
+    core.sync().unwrap();
+    let w = writes(&fake);
+    let (_, _, row) = w.iter().find(|w| w.1 == "sentinel_memories").unwrap();
+    assert!(row.get("user_id").is_none(), "the server sets whose it is");
+    assert_eq!(row["organization_id"], json!(org));
+    core.sentinel_delete_memory(&id).unwrap();
+    assert_eq!(core.sentinel_memories().unwrap(), Vec::new());
+}
+
+#[test]
+fn deleting_ones_account_wipes_the_device_and_keeps_the_last_owner() {
+    let (_, core, _) = member("owner");
+    assert_eq!(refused(core.sentinel_delete_account()), "last_owner");
+    assert!(
+        core.sentinel_active_membership().unwrap().is_some(),
+        "nothing wiped"
+    );
+    let (fake, core, _) = member("member");
+    core.sentinel_save_asset(&domain("")).unwrap();
+    core.sentinel_delete_account().unwrap();
+    assert!(core.sentinel_active_membership().unwrap().is_none());
+    assert!(core.signed_in_email().unwrap().is_none());
+    let calls = fake.0.lock().unwrap().calls.clone();
+    assert!(
+        calls
+            .iter()
+            .any(|(n, b)| n == "sentinel-bot" && b["action"] == json!("delete-account"))
+    );
 }

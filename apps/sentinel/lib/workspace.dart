@@ -63,6 +63,7 @@ class Workspace extends ChangeNotifier {
   List<SentinelSuggestion> suggestions = const [];
   List<SentinelIntelItem> intel = const [];
   List<SentinelImport> imports = const [];
+  List<SentinelMemory> memories = const [];
 
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
@@ -99,6 +100,7 @@ class Workspace extends ChangeNotifier {
     suggestions = await core.suggestions();
     intel = await core.intel();
     imports = await core.imports();
+    memories = await core.memories();
   }
 
   /// The asset with [id], if it is here.
@@ -162,9 +164,17 @@ class Workspace extends ChangeNotifier {
     suggestions = const [];
     intel = const [];
     imports = const [];
+    memories = const [];
     notice = null;
     stage = Stage.signedOut;
     notifyListeners();
+  }
+
+  /// Deletes the member's own account, then this device's copy: they are
+  /// signed out. Throws the core's [Failure] (`last_owner`).
+  Future<void> deleteAccount() async {
+    await core.deleteAccount();
+    await signOut();
   }
 
   /// A change went through the core: the lists redraw, and it goes to the

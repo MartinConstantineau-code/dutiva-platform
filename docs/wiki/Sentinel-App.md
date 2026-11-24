@@ -57,7 +57,9 @@ is safe, and nothing in the app changes anything outside Sentinel.
   admin's to widen (the core says so when a member tries). Checks with
   their kind's own settings, what they look at (kinds or assets) and how
   often; a probing check is an owner's or admin's to turn on. The watch
-  list, and importing an nmap XML report the organization ran itself.
+  list (products, vendors, keywords; a lookalike-domain watch waits for a
+  source of newly seen names), and importing an nmap XML report the
+  organization ran itself.
 - **Findings**: open and closed, worst first; a finding's evidence
   (observed, expected, the bilingual line), first and last seen, its
   history, and triage (acknowledge or dismiss, with a note). A resolved
@@ -73,8 +75,9 @@ is safe, and nothing in the app changes anything outside Sentinel.
   90 days.
 - **Settings**: the organization and the member's role, switching
   organization, how far probes may go (an owner's or admin's), the team
-  and invitations, language, theme, sensory and access, export (the
-  estate as JSON), deleting the organization (an owner, by its name, 30
+  and invitations, what Vigil remembers (the member's own; it never hides
+  a finding), language, theme, sensory and access, export (the
+  estate as JSON), deleting one's own account (not as a last owner), deleting the organization (an owner, by its name, 30
   days on, taken back with Keep it), leaving (the last owner stays) and
   signing out.
 

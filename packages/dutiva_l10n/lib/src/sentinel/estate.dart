@@ -301,10 +301,6 @@ abstract final class SentinelEstate {
     'product': Msg('Product', 'Produit'), // [FR self-authored]
     'vendor': Msg('Vendor', 'Fournisseur'), // [FR self-authored]
     'keyword': Msg('Keyword', 'Mot-clé'), // [FR self-authored]
-    'domain_lookalike': Msg(
-      'Lookalike of a domain',
-      'Imitation d’un domaine',
-    ), // [FR self-authored]
   };
   static const watchValue = Msg('What to watch', 'Quoi surveiller'); // [FR self-authored]
 

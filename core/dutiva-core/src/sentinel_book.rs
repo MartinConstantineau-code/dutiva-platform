@@ -23,12 +23,12 @@ use crate::sentinel::{
     SENTINEL_CLAIMS, SENTINEL_MAX_PORTS, SENTINEL_RISK_ACCEPT_MAX_DAYS, SENTINEL_SEVERITIES,
     SENTINEL_STALE_RUN_HOURS, SentinelAddressProof, SentinelAsset, SentinelAttestation,
     SentinelCheck, SentinelCheckParams, SentinelControl, SentinelFinding, SentinelFindingEvent,
-    SentinelGate, SentinelImport, SentinelIntelItem, SentinelPostureMark, SentinelProbeRun,
-    SentinelRiskAccept, SentinelScope, SentinelStackItem, SentinelSuggestion, SentinelSweepRun,
-    SentinelSyncState, SentinelVerification, SentinelWatchItem, invalid, is_deleted, one_of,
-    or_default, parse_time, required, rfc3339, sentinel_canonical_identifier, sentinel_check_tier,
-    sentinel_expiry_state, sentinel_probe_gate, sentinel_severity_rank, sentinel_triage_allowed,
-    text,
+    SentinelGate, SentinelImport, SentinelIntelItem, SentinelMemory, SentinelPostureMark,
+    SentinelProbeRun, SentinelRiskAccept, SentinelScope, SentinelStackItem, SentinelSuggestion,
+    SentinelSweepRun, SentinelSyncState, SentinelVerification, SentinelWatchItem, invalid,
+    is_deleted, one_of, or_default, parse_time, required, rfc3339, sentinel_canonical_identifier,
+    sentinel_check_tier, sentinel_expiry_state, sentinel_probe_gate, sentinel_severity_rank,
+    sentinel_triage_allowed, text,
 };
 
 /// A challenge to publish, as `sentinel_start_verification` minted it.
@@ -901,23 +901,16 @@ impl Core {
         Ok(out)
     }
 
-    /// Adds or edits a watch item (offline, queued); a lookalike watch
-    /// keeps the domain's canonical form, each value once per kind.
+    /// Adds or edits a watch item (offline, queued): a product, vendor or
+    /// keyword, each value once per kind. A lookalike-domain watch waits for
+    /// a source of newly seen names, so it is not offered yet (`bad_kind`).
     ///
     /// # Errors
     /// `InvalidSentinel` (`bad_kind`, `blank_value`, `too_long`,
-    /// `bad_identifier`, `bad_severity`, `duplicate`, `not_found`).
+    /// `bad_severity`, `duplicate`, `not_found`).
     pub fn sentinel_save_watch_item(&self, w: &SentinelWatchItem) -> Result<String> {
-        let kind = one_of(
-            w.kind.trim(),
-            &["product", "vendor", "keyword", "domain_lookalike"],
-            "bad_kind",
-        )?;
-        let value = if kind == "domain_lookalike" {
-            sentinel_canonical_identifier("domain", &w.value)?
-        } else {
-            required(&w.value, 200, "blank_value")?
-        };
+        let kind = one_of(w.kind.trim(), &["product", "vendor", "keyword"], "bad_kind")?;
+        let value = required(&w.value, 200, "blank_value")?;
         let me = w.id.trim().to_owned();
         if self
             .sentinel_watch_items()?
@@ -1637,6 +1630,83 @@ impl Core {
         )?;
         self.sentinel_door()?;
         Ok(())
+    }
+
+    /// What the member asked Vigil to remember in this organization, newest
+    /// first (offline). Only their own: no one else's is on this device.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sentinel_memories(&self) -> Result<Vec<SentinelMemory>> {
+        let mut out: Vec<SentinelMemory> =
+            self.sentinel_list(Kind::Memory, |m: &mut SentinelMemory, s| {
+                m.sync = s;
+            })?;
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        Ok(out)
+    }
+
+    /// Keeps something for Vigil to remember (offline, queued): a
+    /// preference, context, decision or exception, about an asset or the
+    /// whole estate. It shapes Vigil's words; it never suppresses a finding
+    /// (that is a dismissal or a risk-accept).
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`bad_kind`, `blank_value`, `too_long`,
+    /// `not_found`, `no_organization`).
+    pub fn sentinel_save_memory(&self, m: &SentinelMemory) -> Result<String> {
+        let kind = one_of(
+            or_default(&m.kind, "context"),
+            &["preference", "context", "decision", "exception"],
+            "bad_kind",
+        )?;
+        let asset_id = match m
+            .asset_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            Some(id) => Some(self.sentinel_asset(id)?.id),
+            None => None,
+        };
+        let source = if m.id.trim().is_empty() {
+            "manual".to_owned()
+        } else {
+            let before: SentinelMemory =
+                serde_json::from_value(self.sentinel_get_value(Kind::Memory, &uuid_text(&m.id)?)?)
+                    .map_err(|_| invalid("not_found"))?;
+            before.source
+        };
+        self.sentinel_save(
+            Kind::Memory,
+            &m.id,
+            json!({ "kind": kind, "asset_id": asset_id,
+                    "text": required(&m.text, 2000, "blank_value")?, "source": source }),
+        )
+    }
+
+    /// Forgets a memory (offline, queued).
+    ///
+    /// # Errors
+    /// `InvalidSentinel("not_found")`.
+    pub fn sentinel_delete_memory(&self, id: &str) -> Result<()> {
+        self.sentinel_delete(Kind::Memory, id)
+    }
+
+    /// Deletes the member's own account (online, `sentinel-bot`'s
+    /// `delete-account`), then wipes this device. Their memberships and
+    /// conversations go with it; each organization's estate stays with the
+    /// organization. Refused while they are an organization's last owner.
+    ///
+    /// # Errors
+    /// `InvalidSentinel("last_owner")`; the remote's errors.
+    pub fn sentinel_delete_account(&self) -> Result<()> {
+        self.sentinel_function("sentinel-bot", &json!({ "action": "delete-account" }))
+            .map_err(|e| match e {
+                crate::error::CoreError::Rejected(code) => invalid(&code),
+                other => other,
+            })?;
+        self.sign_out()
     }
 
     /// The organization's estate as this device holds it, as JSON (offline):

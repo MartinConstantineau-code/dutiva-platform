@@ -210,6 +210,40 @@ abstract final class SentinelSettings {
   static const keep = Msg('Keep it', 'La garder'); // [FR self-authored]
   static const about = Msg('About', 'À propos'); // [FR self-authored]
   static const access = Msg('Sensory and access', 'Sensoriel et accès'); // [FR self-authored]
+  static const memories = Msg(
+    'What Vigil remembers',
+    'Ce dont Vigil se souvient',
+  ); // [FR self-authored]
+  static const memoriesIntro = Msg(
+    // [FR self-authored]
+    'Yours only. Vigil reads them on Dutiva to shape its words; they never hide a finding.',
+    'À vous seulement. Vigil les lit sur Dutiva pour nuancer ses réponses; ils ne cachent jamais un constat.',
+  );
+  static const memoriesEmpty = Msg(
+    'Nothing kept yet.',
+    'Rien de gardé encore.',
+  ); // [FR self-authored]
+  static const memoryKinds = {
+    'context': Msg('Context', 'Contexte'), // [FR self-authored]
+    'preference': Msg('Preference', 'Préférence'), // [FR self-authored]
+    'decision': Msg('Decision', 'Décision'), // [FR self-authored]
+    'exception': Msg('Known exception', 'Exception connue'), // [FR self-authored]
+  };
+  static const memoryText = Msg('What to remember', 'Quoi retenir'); // [FR self-authored]
+  static const remember = Msg('Remember', 'Retenir'); // [FR self-authored]
+  static const deleteAccount = Msg(
+    'Delete my account',
+    'Supprimer mon compte',
+  ); // [FR self-authored]
+  static const deleteAccountAsk = Msg(
+    'Delete your account?',
+    'Supprimer votre compte?',
+  ); // [FR self-authored]
+  static const deleteAccountBody = Msg(
+    // [FR self-authored]
+    'Your account, your memberships and your own conversations and memories are deleted, and this device is signed out. Each organization’s estate stays with the organization. This cannot be undone.',
+    'Votre compte, vos adhésions, vos propres conversations et souvenirs sont supprimés, et cet appareil est déconnecté. Le parc de chaque organisation reste à l’organisation. C’est irréversible.',
+  );
   static const lowStimulationHint = Msg(
     'Taps leave no ripple and nothing casts a shadow.',
     'Les touches ne laissent aucune onde et rien ne projette d’ombre.',

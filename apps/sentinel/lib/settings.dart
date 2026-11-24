@@ -34,6 +34,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<SentinelInvite> _invites = const [];
   final _email = TextEditingController();
   final _typed = TextEditingController();
+  final _memory = TextEditingController();
+  String _memoryKind = 'context';
   String _role = 'member';
   bool _teamOffline = false;
 
@@ -47,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void dispose() {
     _email.dispose();
     _typed.dispose();
+    _memory.dispose();
     super.dispose();
   }
 
@@ -111,6 +114,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final navigator = Navigator.of(context);
     try {
       await w.leaveOrganization();
+      Feel.commit();
+      navigator.popUntil((r) => r.isFirst);
+    } on Failure catch (f) {
+      if (mounted) say(context, failureWords(f));
+    }
+  }
+
+  Future<void> _remember() async {
+    final w = widget.workspace;
+    final ok = await attempt(
+      context,
+      w,
+      () => w.core.saveMemory(
+        SentinelMemory(
+          id: '',
+          kind: _memoryKind,
+          text: _memory.text,
+          source: 'manual',
+          pendingSync: false,
+        ),
+      ),
+    );
+    if (ok) _memory.clear();
+  }
+
+  Future<void> _deleteAccount() async {
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(SentinelSettings.deleteAccountAsk)),
+        content: Text(c.t(SentinelSettings.deleteAccountBody)),
+        actions: [
+          TextButton(
+            key: const ValueKey('delete-account-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(SentinelCommon.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('delete-account-confirm'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(SentinelSettings.deleteAccount)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final navigator = Navigator.of(context);
+    try {
+      await widget.workspace.deleteAccount();
       Feel.commit();
       navigator.popUntil((r) => r.isFirst);
     } on Failure catch (f) {
@@ -246,6 +299,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
           SentinelCard(
+            title: context.t(SentinelSettings.memories),
+            children: [
+              Quiet(context.t(SentinelSettings.memoriesIntro)),
+              const SizedBox(height: Space.sm),
+              if (w.memories.isEmpty) Quiet(context.t(SentinelSettings.memoriesEmpty)),
+              for (final m in w.memories)
+                RecordTile(
+                  key: ValueKey('memory-${m.id}'),
+                  title: m.text,
+                  subtitle: [
+                    context.t(SentinelSettings.memoryKinds[m.kind] ?? SentinelCommon.none),
+                    if (w.asset(m.assetId) case final a?) a.identifier,
+                  ].join(' · '),
+                  pending: m.pendingSync,
+                  error: m.syncError,
+                  trailing: DeleteButton(
+                    onDelete: () => attempt(context, w, () => w.core.deleteMemory(m.id)),
+                  ),
+                  onTap: () {},
+                ),
+              Choice<String>(
+                'memory-kind',
+                SentinelEstate.kind,
+                _memoryKind,
+                SentinelSettings.memoryKinds,
+                (v) => setState(() => _memoryKind = v ?? _memoryKind),
+              ),
+              Field('memory-text', SentinelSettings.memoryText, _memory, lines: 2),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonal(
+                  key: const ValueKey('remember'),
+                  onPressed: _remember,
+                  child: Text(context.t(SentinelSettings.remember)),
+                ),
+              ),
+            ],
+          ),
+          SentinelCard(
             title: context.t(SentinelSettings.language),
             children: [
               SegmentedButton<String>(
@@ -369,6 +461,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   key: const ValueKey('leave'),
                   onPressed: _leave,
                   child: Text(context.t(SentinelSettings.leave)),
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const ValueKey('delete-account'),
+                  style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(context).neg),
+                  onPressed: _deleteAccount,
+                  child: Text(context.t(SentinelSettings.deleteAccount)),
                 ),
               ),
               Align(
