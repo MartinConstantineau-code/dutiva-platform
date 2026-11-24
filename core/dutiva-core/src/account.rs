@@ -94,6 +94,8 @@ const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("portal_mira_feedback", &["user_id"], "*"),
     ("portal_notification_prefs", &["user_id"], "*"),
     ("portal_push_subscriptions", &["user_id"], "*"),
+    // portal_device_tokens stays out on purpose: a native push address
+    // is re-registerable infrastructure, not part of the member's record.
     ("portal_sync_tombstones", &["user_id"], "*"),
     // The text Mira indexed for the member; the vectors are noise in a file.
     (

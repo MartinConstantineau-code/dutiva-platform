@@ -8294,6 +8294,24 @@ impl DutivaCore {
         Ok(self.0.drop_push_endpoint(&endpoint)?)
     }
 
+    /// Keeps a native device's push address (`apns` or `fcm`), saved
+    /// again whenever the OS rotates the token.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_reminder`) for an unknown platform or a
+    /// token outside the server's bound; the online errors.
+    pub fn save_device_token(&self, platform: String, token: String) -> Result<()> {
+        Ok(self.0.save_device_token(&platform, &token)?)
+    }
+
+    /// Forgets a native device's push address.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn drop_device_token(&self, token: String) -> Result<()> {
+        Ok(self.0.drop_device_token(&token)?)
+    }
+
     /// The member's habits, each ticked or not on `day`.
     ///
     /// # Errors

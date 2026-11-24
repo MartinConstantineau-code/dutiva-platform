@@ -8126,6 +8126,17 @@ impl DutivaCore {
         Ok(self.0.drop_push_endpoint(&endpoint)?)
     }
 
+    /// Keeps a native device's push address (`apns` or `fcm`), saved
+    /// again whenever the OS rotates the token.
+    pub fn save_device_token(&self, platform: String, token: String) -> Result<(), Failure> {
+        Ok(self.0.save_device_token(&platform, &token)?)
+    }
+
+    /// Forgets a native device's push address.
+    pub fn drop_device_token(&self, token: String) -> Result<(), Failure> {
+        Ok(self.0.drop_device_token(&token)?)
+    }
+
     /// The member's habits, each ticked or not on `day`.
     pub fn habits(&self, day: String) -> Result<Vec<Habit>, Failure> {
         Ok(self

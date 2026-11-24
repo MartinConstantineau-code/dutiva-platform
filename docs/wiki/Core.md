@@ -268,6 +268,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
 | `drop_push_endpoint(endpoint)` | Forgets that address on the server. | online errors |
+| `save_device_token(platform, token)` | Keeps a native device's push address (`apns`/`fcm`), saved again on rotation — the server fans the same fixed-text wake to it. | `Rejected("invalid_reminder")`, online errors |
+| `drop_device_token(token)` | Forgets a native device's push address. | online errors |
 | `habits(day)` | The member's habits in order, each ticked or not on the day. | `InvalidCheckin` |
 | `add_habit(name)` | Adds a habit (1 to 200 characters); its id. | `InvalidCheckin` |
 | `set_habit_done(id, day, done)` | Ticks a habit on a day, or unticks it. | `InvalidCheckin` |

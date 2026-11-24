@@ -11,7 +11,10 @@
 //! - a quiet week pauses through an ISO date without losing the rest;
 //! - a push endpoint is an `https` address with its two keys, the one
 //!   thing the server stores to reach this browser, and is removed when
-//!   the member turns reminders off here.
+//!   the member turns reminders off here;
+//! - a device token is the same for a native app: the OS's APNs/FCM
+//!   address (`portal_device_tokens`), re-saved on rotation, dropped on
+//!   sign-out.
 //!
 //! Online only. A malformed value is refused as
 //! [`CoreError::Rejected`]`("invalid_reminder")` before anything is sent.
@@ -184,6 +187,46 @@ impl Core {
                 "/rest/v1/portal_push_subscriptions?endpoint=eq.{}",
                 encoded(endpoint)
             ),
+        )
+    }
+
+    /// Keeps a native device's push address: the token the OS issues
+    /// (`apns` on iOS, `fcm` on Android), saved again whenever the OS
+    /// rotates it. The server fans the same fixed-text wake to it as to
+    /// the web endpoints — nothing member-shaped rides this either.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_reminder")` for a platform other than `apns`/
+    /// `fcm` or a token outside the server's 8–4096 bound; `SignedOut`,
+    /// `Offline`, `Server`.
+    pub fn save_device_token(&self, platform: &str, token: &str) -> Result<()> {
+        let t = token.trim();
+        if !matches!(platform, "apns" | "fcm") || !(8..=4096).contains(&t.len()) {
+            return Err(invalid());
+        }
+        let session = self.fresh_session()?;
+        self.remote.upsert_member_row(
+            &session.access_token,
+            "portal_device_tokens",
+            "user_id,token",
+            &json!({
+                "user_id": session.user_id,
+                "platform": platform,
+                "token": t,
+            }),
+        )
+    }
+
+    /// Forgets a native device's push address — sign-out, a rotated-away
+    /// token, reminders off. RLS scopes the delete to the member's rows.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`.
+    pub fn drop_device_token(&self, token: &str) -> Result<()> {
+        let session = self.fresh_session()?;
+        self.remote.delete_rows(
+            &session.access_token,
+            &format!("/rest/v1/portal_device_tokens?token=eq.{}", encoded(token)),
         )
     }
 }
@@ -382,6 +425,28 @@ mod tests {
         assert_eq!(
             calls[1].1,
             "/rest/v1/portal_push_subscriptions?endpoint=eq.https%3A%2F%2Fpush.example%2Fabc%3Fx%3D1%26y%3D2"
+        );
+    }
+
+    #[test]
+    fn a_device_token_is_saved_and_dropped_and_only_a_real_one_is_sent() {
+        let (core, calls) = core(json!([]));
+        let token = "fcm-token_ABC:123&x=1";
+        core.save_device_token("fcm", token).unwrap();
+        core.drop_device_token(token).unwrap();
+        assert!(core.save_device_token("apns", &"a".repeat(64)).is_ok());
+        assert!(core.save_device_token("gcm", token).is_err());
+        assert!(core.save_device_token("fcm", "short").is_err());
+        assert!(core.save_device_token("fcm", "   ").is_err());
+        let calls = calls.lock().unwrap();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0].0, "upsert portal_device_tokens");
+        assert_eq!(calls[0].1, "user_id,token");
+        assert_eq!(calls[0].2["platform"], "fcm");
+        assert_eq!(calls[0].2["token"], token);
+        assert_eq!(
+            calls[1].1,
+            "/rest/v1/portal_device_tokens?token=eq.fcm-token_ABC%3A123%26x%3D1"
         );
     }
 }
