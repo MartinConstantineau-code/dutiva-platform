@@ -83,7 +83,9 @@ Future<Workspace> _boot() async {
       anonKey: _anonKey,
     );
   }
-  final workspace = Workspace(BridgeCore(core));
+  final workspace = Workspace(BridgeCore(core))
+    // A posting's Apply on the web board lands here (ADR-0026, decision 6).
+    ..link = kIsWeb ? portalLink(Uri.base) : null;
   await workspace.load();
   return workspace;
 }

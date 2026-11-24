@@ -24,6 +24,7 @@ Future<FakeCore> pumpApp(
   ThemeMode theme = ThemeMode.light,
   FakeCore? core,
   FakeDeviceModels? models,
+  ({String postingId, bool apply})? link,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -41,7 +42,7 @@ Future<FakeCore> pumpApp(
     fake,
     now: () => DateTime.utc(2026, 11, 23, 12),
     models: models ?? FakeDeviceModels(),
-  );
+  )..link = link;
   await workspace.load();
   await tester.pumpWidget(
     CareersApp(
@@ -102,6 +103,33 @@ void withProfile(FakeCore c) => c.me = const CareersProfile(
 );
 
 void main() {
+  test('a link from the web board names a posting, and whether to apply', () {
+    final apply = portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p%201/apply'));
+    expect((apply?.postingId, apply?.apply), ('p 1', true));
+    final view = portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p1'));
+    expect((view?.postingId, view?.apply), ('p1', false));
+    expect(portalLink(Uri.parse('https://dutiva.ca/careers/portal/settings')), isNull);
+    expect(portalLink(Uri.parse('https://dutiva.ca/careers/jobs/p1')), isNull);
+  });
+
+  testWidgets('opened at Apply from the web board, the form waits through signing in (fr)', (
+    tester,
+  ) async {
+    final c = FakeCore(postings: [posting('p1', 'Boulanger')]);
+    withProfile(c);
+    await pumpApp(tester, core: c, french: true, link: (postingId: 'p1', apply: true));
+    await enter(tester, 'email', 'jane@example.com');
+    await tap(tester, 'send-code');
+    await enter(tester, 'code', '123456');
+    await tap(tester, 'verify');
+    expect(find.byKey(const ValueKey('submit-application')), findsOneWidget);
+    expect(find.text('${CareersBoard.applyTitle.fr} Boulanger'), findsOneWidget);
+    // Back: the posting, then the board.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(CareersBoard.requirements.fr), findsOneWidget);
+  });
+
   group('signing in', () {
     testWidgets('a code signs a new candidate in, straight to the board', (tester) async {
       final c = await pumpApp(tester, core: FakeCore());

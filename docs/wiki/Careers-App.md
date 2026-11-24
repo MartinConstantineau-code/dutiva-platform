@@ -20,6 +20,9 @@ crawlable HTML on the website; the app is the signed-in side.
 
 ## What it shows
 
+- **Opened from the web board**: a posting's Apply links to
+  `/careers/portal/jobs/<id>/apply` (`portalLink`); the app opens that
+  posting and its apply form over the board, after signing in if needed.
 - **Sign-in with an emailed code**; a new email makes the account. There
   is no demo. Open in another window or tab, the browser says so and
   offers Use it here (`takeOverVault`).
@@ -81,7 +84,7 @@ crawlable HTML on the website; the app is the signed-in side.
 | `lib/agent.dart` | `AgentScreen`: the agent's settings and log. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 13 tests: sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 15 tests: a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
 
 ## The web app
 

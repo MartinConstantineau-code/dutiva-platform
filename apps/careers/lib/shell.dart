@@ -5,6 +5,8 @@
 // rule 8). Each tab keeps its own stack, so the bar stays while the person
 // drills in.
 
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -34,6 +36,41 @@ class _ShellState extends State<Shell> {
   static const _tabs = 4;
   int _tab = 0;
   final _stacks = List.generate(_tabs, (_) => GlobalKey<NavigatorState>());
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened at a posting from the web board: show it, and the apply form
+    // when that is what was asked, over the board.
+    final link = widget.workspace.takeLink();
+    if (link != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open(link));
+    }
+  }
+
+  Future<void> _open(({String postingId, bool apply}) link) async {
+    final w = widget.workspace;
+    final nav = _stacks[0].currentState;
+    if (nav == null) return;
+    unawaited(
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => PostingScreen(workspace: w, postingId: link.postingId),
+        ),
+      ),
+    );
+    if (!link.apply) return;
+    final p = await w.core.posting(link.postingId);
+    if (p != null && mounted) {
+      unawaited(
+        nav.push(
+          MaterialPageRoute<void>(
+            builder: (_) => ApplyScreen(workspace: w, posting: p),
+          ),
+        ),
+      );
+    }
+  }
 
   void _select(int i) {
     if (i == _tab) {

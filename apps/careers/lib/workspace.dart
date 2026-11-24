@@ -31,6 +31,15 @@ String dayOf([DateTime? now]) {
   return '${d.year}-${two(d.month)}-${two(d.day)}';
 }
 
+/// A link into the app from the web board (ADR-0026, decision 6):
+/// `/careers/portal/jobs/<id>` opens that posting, and `…/apply` goes on to
+/// applying. Any other path opens the app as usual.
+({String postingId, bool apply})? portalLink(Uri uri) {
+  final m = RegExp(r'(?:^|/)careers/portal/jobs/([^/?#]+)(/apply)?/?$').firstMatch(uri.path);
+  if (m == null) return null;
+  return (postingId: Uri.decodeComponent(m.group(1)!), apply: m.group(2) != null);
+}
+
 /// One candidate's view of their records.
 class Workspace extends ChangeNotifier {
   Workspace(this.core, {this.now, this.models = const PlatformDeviceModels()});
@@ -47,6 +56,17 @@ class Workspace extends ChangeNotifier {
 
   /// Today, as the core reads it.
   String get today => dayOf(clock);
+
+  /// A posting the app was opened at, kept through signing in; the shell
+  /// takes it once.
+  ({String postingId, bool apply})? link;
+
+  /// Takes the link the app was opened at, once.
+  ({String postingId, bool apply})? takeLink() {
+    final l = link;
+    link = null;
+    return l;
+  }
 
   Stage stage = Stage.opening;
   String? email;
