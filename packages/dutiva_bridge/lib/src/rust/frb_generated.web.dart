@@ -173,6 +173,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText dco_decode_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CareersBoardFilter dco_decode_box_autoadd_careers_board_filter(dynamic raw);
+
+  @protected
+  CareersPosting dco_decode_box_autoadd_careers_posting(dynamic raw);
+
+  @protected
+  CareersProfile dco_decode_box_autoadd_careers_profile(dynamic raw);
+
+  @protected
+  CareersResumeFields dco_decode_box_autoadd_careers_resume_fields(dynamic raw);
+
+  @protected
   CharterDraft dco_decode_box_autoadd_charter_draft(dynamic raw);
 
   @protected
@@ -474,6 +486,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapacityFactor dco_decode_capacity_factor(dynamic raw);
+
+  @protected
+  CareersApplication dco_decode_careers_application(dynamic raw);
+
+  @protected
+  CareersBoardFilter dco_decode_careers_board_filter(dynamic raw);
+
+  @protected
+  CareersFacets dco_decode_careers_facets(dynamic raw);
+
+  @protected
+  CareersPosting dco_decode_careers_posting(dynamic raw);
+
+  @protected
+  CareersProfile dco_decode_careers_profile(dynamic raw);
+
+  @protected
+  CareersResumeFields dco_decode_careers_resume_fields(dynamic raw);
 
   @protected
   CashMove dco_decode_cash_move(dynamic raw);
@@ -930,6 +960,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CapacityFactor> dco_decode_list_capacity_factor(dynamic raw);
+
+  @protected
+  List<CareersApplication> dco_decode_list_careers_application(dynamic raw);
+
+  @protected
+  List<CareersPosting> dco_decode_list_careers_posting(dynamic raw);
 
   @protected
   List<CashTotal> dco_decode_list_cash_total(dynamic raw);
@@ -1910,6 +1946,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CareersPosting? dco_decode_opt_box_autoadd_careers_posting(dynamic raw);
+
+  @protected
+  CareersProfile? dco_decode_opt_box_autoadd_careers_profile(dynamic raw);
+
+  @protected
   CharterDraft? dco_decode_opt_box_autoadd_charter_draft(dynamic raw);
 
   @protected
@@ -2520,6 +2562,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
+  CareersBoardFilter sse_decode_box_autoadd_careers_board_filter(SseDeserializer deserializer);
+
+  @protected
+  CareersPosting sse_decode_box_autoadd_careers_posting(SseDeserializer deserializer);
+
+  @protected
+  CareersProfile sse_decode_box_autoadd_careers_profile(SseDeserializer deserializer);
+
+  @protected
+  CareersResumeFields sse_decode_box_autoadd_careers_resume_fields(SseDeserializer deserializer);
+
+  @protected
   CharterDraft sse_decode_box_autoadd_charter_draft(SseDeserializer deserializer);
 
   @protected
@@ -2821,6 +2875,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CapacityFactor sse_decode_capacity_factor(SseDeserializer deserializer);
+
+  @protected
+  CareersApplication sse_decode_careers_application(SseDeserializer deserializer);
+
+  @protected
+  CareersBoardFilter sse_decode_careers_board_filter(SseDeserializer deserializer);
+
+  @protected
+  CareersFacets sse_decode_careers_facets(SseDeserializer deserializer);
+
+  @protected
+  CareersPosting sse_decode_careers_posting(SseDeserializer deserializer);
+
+  @protected
+  CareersProfile sse_decode_careers_profile(SseDeserializer deserializer);
+
+  @protected
+  CareersResumeFields sse_decode_careers_resume_fields(SseDeserializer deserializer);
 
   @protected
   CashMove sse_decode_cash_move(SseDeserializer deserializer);
@@ -3277,6 +3349,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CapacityFactor> sse_decode_list_capacity_factor(SseDeserializer deserializer);
+
+  @protected
+  List<CareersApplication> sse_decode_list_careers_application(SseDeserializer deserializer);
+
+  @protected
+  List<CareersPosting> sse_decode_list_careers_posting(SseDeserializer deserializer);
 
   @protected
   List<CashTotal> sse_decode_list_cash_total(SseDeserializer deserializer);
@@ -4257,6 +4335,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
+  CareersPosting? sse_decode_opt_box_autoadd_careers_posting(SseDeserializer deserializer);
+
+  @protected
+  CareersProfile? sse_decode_opt_box_autoadd_careers_profile(SseDeserializer deserializer);
+
+  @protected
   CharterDraft? sse_decode_opt_box_autoadd_charter_draft(SseDeserializer deserializer);
 
   @protected
@@ -4887,6 +4971,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_careers_board_filter(
+    CareersBoardFilter self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_careers_posting(CareersPosting self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_careers_profile(CareersProfile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_careers_resume_fields(
+    CareersResumeFields self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_charter_draft(CharterDraft self, SseSerializer serializer);
 
   @protected
@@ -5200,6 +5302,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_capacity_factor(CapacityFactor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_application(CareersApplication self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_board_filter(CareersBoardFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_facets(CareersFacets self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_posting(CareersPosting self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_profile(CareersProfile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_careers_resume_fields(CareersResumeFields self, SseSerializer serializer);
 
   @protected
   void sse_encode_cash_move(CashMove self, SseSerializer serializer);
@@ -5656,6 +5776,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_capacity_factor(List<CapacityFactor> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_careers_application(List<CareersApplication> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_careers_posting(List<CareersPosting> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_cash_total(List<CashTotal> self, SseSerializer serializer);
@@ -6679,6 +6805,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_bi_text(BiText? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_careers_posting(CareersPosting? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_careers_profile(CareersProfile? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_charter_draft(CharterDraft? self, SseSerializer serializer);

@@ -181,6 +181,22 @@ impl Core {
         )
     }
 
+    /// [`Core::open`] against HR's Supabase project as Dutiva Careers
+    /// (ADR-0026): a candidate's own profile, résumé and applications, and
+    /// the public job board. A database file and key of its own, never the
+    /// HR app's.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "careers")]
+    pub fn open_careers(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::careers(url, anon_key)),
+        )
+    }
+
     /// Whether this product keeps a cash ledger (Invest does; Wellness and
     /// HR do not, so their sync never asks for one).
     fn has_ledger(&self) -> bool {
@@ -482,12 +498,20 @@ impl Core {
         // organization's, ADR-0020): the step is skipped.
         #[cfg(feature = "memory")]
         let vault = personal
-            && !matches!(self.remote.domain(), "hr" | "press" | "ops" | "sentinel")
+            && !matches!(
+                self.remote.domain(),
+                "hr" | "press" | "ops" | "sentinel" | "careers"
+            )
             && self.push_memories(&mut session)?;
 
         #[cfg(feature = "hr_workspace")]
         if self.remote.domain() == "hr" {
             report.pushed += self.sync_hr(&mut session)?;
+        }
+
+        #[cfg(feature = "careers")]
+        if self.remote.domain() == "careers" {
+            report.pushed += self.sync_careers(&mut session)?;
         }
 
         #[cfg(feature = "press_workspace")]
@@ -712,7 +736,7 @@ fn link_tokens(url: &str) -> Result<(String, String, i64)> {
     ))
 }
 
-fn load_session(db: &Store) -> Result<Option<Session>> {
+pub(crate) fn load_session(db: &Store) -> Result<Option<Session>> {
     db.meta_get(SESSION_KEY)?
         .map(|s| serde_json::from_str(&s).map_err(|_| CoreError::Store("bad_session".into())))
         .transpose()

@@ -98,6 +98,14 @@ impl Supabase {
         Self::for_domain(base_url, anon_key, "sentinel")
     }
 
+    /// Dutiva Careers (ADR-0026): HR's project and HR's accounts, the
+    /// candidate's own side. Its own domain, so the app keeps its own vault
+    /// and its own sign-in, apart from the HR app's.
+    #[must_use]
+    pub fn careers(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "careers")
+    }
+
     /// Whether a new email may make an account by asking for a code.
     /// Wellness is open (ADR-0011: anyone signs up; its cloud AI stays
     /// invite-only, decided by its server), and so is HR (self-serve: an
@@ -105,7 +113,7 @@ impl Supabase {
     fn open_signup(&self) -> bool {
         matches!(
             self.domain,
-            "wellness" | "hr" | "press" | "ops" | "sentinel"
+            "wellness" | "hr" | "press" | "ops" | "sentinel" | "careers"
         )
     }
 
@@ -320,7 +328,8 @@ impl Remote for Supabase {
         feature = "mira",
         feature = "hr_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
         let (status, body) =
@@ -344,7 +353,8 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn upsert_member_row(
         &self,
@@ -1679,7 +1689,8 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn rpc(&self, access_token: &str, name: &str, args: &Value) -> Result<Value> {
         let (status, body) = self.write(
@@ -1707,7 +1718,8 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
@@ -1719,7 +1731,8 @@ impl Remote for Supabase {
         feature = "guide",
         feature = "hr_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
         let (status, body) = self.write(
@@ -2236,7 +2249,8 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
-    feature = "sentinel_workspace"
+    feature = "sentinel_workspace",
+    feature = "careers"
 ))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {

@@ -266,17 +266,17 @@ mod tests {
             &["Première ligne\nseconde ligne".into(), "Fin.".into()],
             &["Exporté de Dutiva — ID 123e".into(), "Confidentiel".into()],
         );
-        let text = crate::hr_attach::docx_text(&bytes).unwrap();
+        let text = crate::doc_text::docx_text(&bytes).unwrap();
         assert!(text.contains("Offer <letter> & terms"));
         assert!(text.contains("Première ligne\nseconde ligne"));
         assert!(text.contains("Exporté de Dutiva — ID 123e\nConfidentiel"));
         let core =
-            String::from_utf8(crate::hr_attach::unzip_entry(&bytes, "docProps/core.xml").unwrap())
+            String::from_utf8(crate::doc_text::unzip_entry(&bytes, "docProps/core.xml").unwrap())
                 .unwrap();
         assert!(core.contains("dutiva-export-id:123e4567-e89b-42d3-a456-426614174000"));
         assert!(core.contains("Érable &amp; Co (fr-CA)"));
         let footer =
-            String::from_utf8(crate::hr_attach::unzip_entry(&bytes, "word/footer1.xml").unwrap())
+            String::from_utf8(crate::doc_text::unzip_entry(&bytes, "word/footer1.xml").unwrap())
                 .unwrap();
         assert!(footer.contains("Exporté de Dutiva"));
         for part in [
@@ -286,7 +286,7 @@ mod tests {
             "docProps/custom.xml",
         ] {
             assert!(
-                crate::hr_attach::unzip_entry(&bytes, part).is_some(),
+                crate::doc_text::unzip_entry(&bytes, part).is_some(),
                 "{part}"
             );
         }

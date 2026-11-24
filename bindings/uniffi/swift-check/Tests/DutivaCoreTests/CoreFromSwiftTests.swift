@@ -113,6 +113,23 @@ import Testing
         #expect(hrApplicationStatusChoices(status: "withdrawn").isEmpty)
     }
 
+    @Test func aResumeReadsOnTheDeviceAndKeepsWhatWasTyped() throws {
+        // ADR-0026: the web's rules, in the core.
+        let text = "Jane Tremblay\nSenior Product Manager\njane@example.com\n"
+        let read = try careersReadResume(name: "cv.txt", bytes: Data(text.utf8))
+        #expect(read.name == "Jane Tremblay" && read.email == "jane@example.com")
+        let typed = CareersProfile(
+            id: "", name: "Jane T.", email: "", phone: nil, location: "", headline: "",
+            summary: "", resumeText: "", coverLetter: nil, linkedin: nil, website: nil,
+            currentRole: nil, yearsExperience: nil, workAuthorization: "unknown",
+            pendingSync: false, syncError: nil)
+        let p = careersPrefillProfile(profile: typed, read: read)
+        #expect(p.name == "Jane T." && p.headline == "Senior Product Manager")
+        #expect(throws: (any Error).self) {
+            try careersReadResume(name: "photo.png", bytes: Data([1]))
+        }
+    }
+
     @Test func theVaultHoldsOneUnsentCrisisTurnPerThread() throws {
         // ADR-0005, decision 3: the words survive a restart; only a
         // crisis turn is held.

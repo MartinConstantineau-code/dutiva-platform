@@ -38,8 +38,14 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(any(feature = "hr_workspace", feature = "careers"))]
+pub mod application_status;
 #[cfg(any(feature = "mira", feature = "tally"))]
 pub mod assistant;
+#[cfg(feature = "careers")]
+pub mod careers;
+#[cfg(feature = "resume")]
+pub mod careers_resume;
 #[cfg(feature = "charter")]
 pub mod charter;
 #[cfg(feature = "charter")]
@@ -48,6 +54,8 @@ pub mod charter_draft;
 pub mod checkups;
 #[cfg(feature = "community")]
 pub mod community;
+#[cfg(any(feature = "hr_workspace", feature = "resume"))]
+mod doc_text;
 #[cfg(feature = "hr")]
 pub mod hr;
 #[cfg(feature = "hr")]

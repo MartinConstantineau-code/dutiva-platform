@@ -1,8 +1,10 @@
 # ADR-0026: Dutiva Careers, the candidate portal as its own native app
 
-**Status:** Accepted (2026-11-23). Build order step 0 built (2026-11-23):
-the HR app's applications inbox (`hr_applications.rs`,
-`apps/hr/lib/applications.dart`).
+**Status:** Accepted (2026-11-23). Build order steps 0 and 1 built
+(2026-11-23): the HR app's applications inbox (`hr_applications.rs`,
+`apps/hr/lib/applications.dart`), and the core's `careers` domain
+(`careers.rs`, `careers_resume.rs`, `application_status.rs`), in both
+bindings.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** a new app, `apps/careers`; `dutiva-core`'s new domain
@@ -35,7 +37,8 @@ portal stays on the web until its own app").
     search coach, the job-search agent, and settings (language, theme,
     sign-out, deleting the profile).
 - **Its backend lives in HR's Supabase project.** The tables are
-  `candidate_profiles`, `candidate_resumes`, `candidate_applications`,
+  `candidate_profiles` (the résumé is its `resume_text`; migration 0153's
+  `candidate_resumes` is not on the live project), `candidate_applications`,
   `candidate_agent_settings`, `candidate_discovered_jobs`,
   `candidate_external_applications`, `candidate_chat_threads`,
   `candidate_chat_messages` and `candidate_ai_usage`. There is also the
@@ -165,7 +168,7 @@ portal stays on the web until its own app").
    employer's statuses, with the core's status rules shared as in
    decision 4.
 1. **The core.** The domain `careers`: `Core::open_careers`, sign-in,
-   the profile, résumés, applications, the board and sync, and the
+   the profile and its résumé, applications, the board and sync, and the
    `resume` feature. Both bindings. Tested in Rust against a fake
    server.
 2. **The app.** The board, a posting, applying, applications, the

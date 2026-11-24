@@ -23,50 +23,10 @@ use crate::api::Core;
 use crate::error::Result;
 use crate::hr_work::{HrSyncState, Kind, invalid};
 
-/// Every status an application can have, in the pipeline's order.
-pub const APPLICATION_STATUSES: [&str; 8] = [
-    "submitted",
-    "under_review",
-    "shortlisted",
-    "interview",
-    "offered",
-    "hired",
-    "rejected",
-    "withdrawn",
-];
-
-/// The statuses an employer may move an application to (never
-/// `withdrawn`, which only the candidate sets).
-pub const EMPLOYER_APPLICATION_STATUSES: [&str; 7] = [
-    "submitted",
-    "under_review",
-    "shortlisted",
-    "interview",
-    "offered",
-    "hired",
-    "rejected",
-];
-
-/// Whether an application in `status` is closed: the candidate can no
-/// longer withdraw it.
-#[must_use]
-pub fn application_closed(status: &str) -> bool {
-    matches!(status, "hired" | "rejected" | "withdrawn")
-}
-
-/// The statuses an employer may choose for an application now in
-/// `status`: every employer status, or none for one the candidate
-/// withdrew (or a status the core does not know).
-#[must_use]
-pub fn application_status_choices(status: &str) -> Vec<String> {
-    if status == "withdrawn" || !APPLICATION_STATUSES.contains(&status) {
-        return Vec::new();
-    }
-    EMPLOYER_APPLICATION_STATUSES
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect()
-}
+pub use crate::application_status::{
+    APPLICATION_STATUSES, EMPLOYER_APPLICATION_STATUSES, application_closed,
+    application_status_choices,
+};
 
 /// One application to the organization's postings.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

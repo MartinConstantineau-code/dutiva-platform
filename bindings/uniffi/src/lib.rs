@@ -61,6 +61,9 @@ pub enum DutivaError {
     /// An HR change its rules refuse; `code` names the rule.
     #[error("invalid_hr: {code}")]
     InvalidHr { code: String },
+    /// A candidate's change the Careers rules refuse; `code` names the rule.
+    #[error("invalid_careers: {code}")]
+    InvalidCareers { code: String },
     /// A Press change its rules refuse; `code` names the rule.
     #[error("invalid_press: {code}")]
     InvalidPress { code: String },
@@ -113,6 +116,7 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidSentinel(code) => Self::InvalidSentinel { code },
             CoreError::InvalidSpeech(code) => Self::InvalidSpeech { code },
             CoreError::InvalidHr(code) => Self::InvalidHr { code },
+            CoreError::InvalidCareers(code) => Self::InvalidCareers { code },
             CoreError::InvalidPress(code) => Self::InvalidPress { code },
             CoreError::InvalidOps(code) => Self::InvalidOps { code },
             CoreError::StoreLocked => Self::StoreLocked,
@@ -5101,6 +5105,87 @@ impl DutivaCore {
     /// Asks Paige for prompts worth tracking, for the review queue (online).
     pub fn press_propose_prompts(&self, lang: String) -> Result<()> {
         Ok(self.0.press_propose_prompts(&lang)?)
+    }
+
+    /// Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
+    /// and applications and the public board, on HR's project.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open_careers(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::Core::open_careers(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// The candidate's profile (offline); none before they make one.
+    pub fn careers_profile(&self) -> Result<Option<CareersProfile>> {
+        Ok(self.0.careers_profile()?.map(careers_profile_out))
+    }
+
+    /// Saves the candidate's profile, queued; its id.
+    pub fn careers_save_profile(&self, profile: CareersProfile) -> Result<String> {
+        Ok(self.0.careers_save_profile(careers_profile_in(profile))?)
+    }
+
+    /// The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+    pub fn careers_board(
+        &self,
+        filter: CareersBoardFilter,
+        today: String,
+    ) -> Result<Vec<CareersPosting>> {
+        Ok(self
+            .0
+            .careers_board(&careers_filter_in(filter), &today)?
+            .into_iter()
+            .map(careers_posting_out)
+            .collect())
+    }
+
+    /// The board's filter choices, from the postings open on `today`.
+    pub fn careers_board_facets(&self, today: String) -> Result<CareersFacets> {
+        Ok(careers_facets_out(self.0.careers_board_facets(&today)?))
+    }
+
+    /// One posting as last read; none once it has left the board.
+    pub fn careers_posting(&self, id: String) -> Result<Option<CareersPosting>> {
+        Ok(self.0.careers_posting(&id)?.map(careers_posting_out))
+    }
+
+    /// The candidate's applications, newest first (offline).
+    pub fn careers_applications(&self) -> Result<Vec<CareersApplication>> {
+        Ok(self
+            .0
+            .careers_applications()?
+            .into_iter()
+            .map(careers_application_out)
+            .collect())
+    }
+
+    /// Applies to a posting open on `today`, queued; an empty `resume`
+    /// sends the profile's. The application's id.
+    pub fn careers_apply(
+        &self,
+        posting_id: String,
+        cover_letter: Option<String>,
+        resume: String,
+        today: String,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .careers_apply(&posting_id, cover_letter, &resume, &today)?)
+    }
+
+    /// Withdraws one of the candidate's applications, queued.
+    pub fn careers_withdraw(&self, id: String) -> Result<()> {
+        Ok(self.0.careers_withdraw(&id)?)
     }
 
     /// HR's door (online): claims any waiting invitation, then reads the
@@ -11997,6 +12082,328 @@ pub struct HrAuthenticity {
     pub explanations: Vec<HrDataLine>,
     /// When they last changed.
     pub updated: Option<String>,
+}
+
+/// The candidate's profile, with their résumé as text.
+#[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
+pub struct CareersProfile {
+    /// The profile's id (empty before the first save).
+    pub id: String,
+    /// Their name.
+    pub name: String,
+    /// The email employers reach them at.
+    pub email: String,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// Where they are.
+    pub location: String,
+    /// A line under their name.
+    pub headline: String,
+    /// A few sentences about them.
+    pub summary: String,
+    /// Their résumé, as text.
+    pub resume_text: String,
+    /// A cover letter they reuse.
+    pub cover_letter: Option<String>,
+    /// Their `LinkedIn` address.
+    pub linkedin: Option<String>,
+    /// Their own site.
+    pub website: Option<String>,
+    /// Their current role.
+    pub current_role: Option<String>,
+    /// Years of experience, 0 to 60.
+    pub years_experience: Option<u32>,
+    /// `authorized`, `needs_sponsorship` or `unknown`.
+    pub work_authorization: String,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+fn careers_profile_out(x: dutiva_core::careers::CareersProfile) -> CareersProfile {
+    CareersProfile {
+        id: x.id,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        resume_text: x.resume_text,
+        cover_letter: x.cover_letter,
+        linkedin: x.linkedin,
+        website: x.website,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+        work_authorization: x.work_authorization,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+fn careers_profile_in(x: CareersProfile) -> dutiva_core::careers::CareersProfile {
+    dutiva_core::careers::CareersProfile {
+        id: x.id,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        resume_text: x.resume_text,
+        cover_letter: x.cover_letter,
+        linkedin: x.linkedin,
+        website: x.website,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+        work_authorization: x.work_authorization,
+        sync: dutiva_core::careers::CareersSync::default(),
+    }
+}
+
+/// One posting on the public board.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CareersPosting {
+    /// The posting's id.
+    pub id: String,
+    /// Its address on the web board.
+    pub slug: String,
+    /// The employer.
+    pub organization_name: String,
+    /// The role.
+    pub title: String,
+    /// The team.
+    pub department: String,
+    /// Where.
+    pub location: String,
+    /// As the employer wrote it ("Full-time").
+    pub employment: String,
+    /// The role, in the employer's words.
+    pub description: String,
+    /// What it asks for.
+    pub requirements: Vec<String>,
+    /// What the role does.
+    pub responsibilities: Vec<String>,
+    /// What it offers.
+    pub benefits: Vec<String>,
+    /// The salary's floor, decimal text, if published.
+    pub salary_min: Option<String>,
+    /// The salary's ceiling, decimal text, if published.
+    pub salary_max: Option<String>,
+    /// `year` or `hour`.
+    pub salary_period: String,
+    /// A word from the employer.
+    pub employer_blurb: Option<String>,
+    /// When it was posted (RFC 3339).
+    pub posted: Option<String>,
+    /// When applications close (RFC 3339), if they do.
+    pub closing: Option<String>,
+    /// `remote`, `hybrid` or `onsite`.
+    pub workplace: String,
+}
+
+fn careers_posting_out(x: dutiva_core::careers::CareersPosting) -> CareersPosting {
+    CareersPosting {
+        id: x.id,
+        slug: x.slug,
+        organization_name: x.organization_name,
+        title: x.title,
+        department: x.department,
+        location: x.location,
+        employment: x.employment,
+        description: x.description,
+        requirements: x.requirements,
+        responsibilities: x.responsibilities,
+        benefits: x.benefits,
+        salary_min: x.salary_min,
+        salary_max: x.salary_max,
+        salary_period: x.salary_period,
+        employer_blurb: x.employer_blurb,
+        posted: x.posted,
+        closing: x.closing,
+        workplace: x.workplace,
+    }
+}
+
+/// What the board shows; every field empty or zero shows everything.
+#[derive(Debug, Clone, PartialEq, Eq, Default, uniffi::Record)]
+pub struct CareersBoardFilter {
+    /// Words to look for.
+    pub query: String,
+    /// One location, exactly.
+    pub location: String,
+    /// `remote`, `hybrid` or `onsite`.
+    pub workplace: String,
+    /// One employer, exactly.
+    pub employer: String,
+    /// One team, exactly.
+    pub department: String,
+    /// A yearly salary the posting must reach.
+    pub salary_min: u32,
+    /// `newest` or `relevance`.
+    pub sort: String,
+}
+
+fn careers_filter_in(x: CareersBoardFilter) -> dutiva_core::careers::CareersBoardFilter {
+    dutiva_core::careers::CareersBoardFilter {
+        query: x.query,
+        location: x.location,
+        workplace: x.workplace,
+        employer: x.employer,
+        department: x.department,
+        salary_min: x.salary_min,
+        sort: x.sort,
+    }
+}
+
+/// The board's filter choices.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CareersFacets {
+    /// The locations, sorted.
+    pub locations: Vec<String>,
+    /// The employers, sorted.
+    pub employers: Vec<String>,
+    /// The teams, sorted.
+    pub departments: Vec<String>,
+    /// `remote`, `hybrid`, `onsite`, those present.
+    pub workplaces: Vec<String>,
+    /// The salary floors at least one posting reaches.
+    pub salary_bands: Vec<u32>,
+}
+
+fn careers_facets_out(x: dutiva_core::careers::CareersFacets) -> CareersFacets {
+    CareersFacets {
+        locations: x.locations,
+        employers: x.employers,
+        departments: x.departments,
+        workplaces: x.workplaces,
+        salary_bands: x.salary_bands,
+    }
+}
+
+/// One of the candidate's applications.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CareersApplication {
+    /// The application's id.
+    pub id: String,
+    /// The posting it answers.
+    pub posting_id: String,
+    /// The posting's title, if still on the board.
+    pub posting_title: Option<String>,
+    /// The employer, if the posting is still on the board.
+    pub organization_name: Option<String>,
+    /// Its status.
+    pub status: String,
+    /// When it was sent (RFC 3339; empty until the server has it).
+    pub applied_at: String,
+    /// The cover letter sent with it.
+    pub cover_letter: Option<String>,
+    /// The résumé as sent.
+    pub resume: String,
+    /// The candidate may withdraw it now.
+    pub may_withdraw: bool,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+fn careers_application_out(x: dutiva_core::careers::CareersApplication) -> CareersApplication {
+    CareersApplication {
+        id: x.id,
+        posting_id: x.posting_id,
+        posting_title: x.posting_title,
+        organization_name: x.organization_name,
+        status: x.status,
+        applied_at: x.applied_at,
+        cover_letter: x.cover_letter,
+        resume: x.resume,
+        may_withdraw: x.may_withdraw,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+/// What a résumé says, as far as the rules can tell.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CareersResumeFields {
+    /// The résumé's words.
+    pub text: String,
+    /// The name at the top.
+    pub name: Option<String>,
+    /// An email address.
+    pub email: Option<String>,
+    /// A phone number.
+    pub phone: Option<String>,
+    /// A `LinkedIn` address.
+    pub linkedin: Option<String>,
+    /// Another web address.
+    pub website: Option<String>,
+    /// "City, ON" near the top.
+    pub location: Option<String>,
+    /// The line under the name.
+    pub headline: Option<String>,
+    /// The summary section.
+    pub summary: Option<String>,
+    /// The current role.
+    pub current_role: Option<String>,
+    /// Years of experience.
+    pub years_experience: Option<u32>,
+}
+
+fn careers_resume_out(x: dutiva_core::careers_resume::CareersResumeFields) -> CareersResumeFields {
+    CareersResumeFields {
+        text: x.text,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        linkedin: x.linkedin,
+        website: x.website,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+    }
+}
+
+fn careers_resume_in(x: CareersResumeFields) -> dutiva_core::careers_resume::CareersResumeFields {
+    dutiva_core::careers_resume::CareersResumeFields {
+        text: x.text,
+        name: x.name,
+        email: x.email,
+        phone: x.phone,
+        linkedin: x.linkedin,
+        website: x.website,
+        location: x.location,
+        headline: x.headline,
+        summary: x.summary,
+        current_role: x.current_role,
+        years_experience: x.years_experience,
+    }
+}
+
+/// A résumé file's words, read into the profile's fields (PDF, Word or
+/// plain text, on the device).
+#[uniffi::export]
+pub fn careers_read_resume(name: String, bytes: Vec<u8>) -> Result<CareersResumeFields> {
+    Ok(careers_resume_out(
+        dutiva_core::careers_resume::read_resume(&name, &bytes)?,
+    ))
+}
+
+/// The profile with what a résumé says: its text replaces the résumé;
+/// every other field fills only where the candidate left it empty.
+#[uniffi::export]
+pub fn careers_prefill_profile(
+    profile: CareersProfile,
+    read: CareersResumeFields,
+) -> CareersProfile {
+    careers_profile_out(dutiva_core::careers_resume::prefill_profile(
+        careers_profile_in(profile),
+        careers_resume_in(read),
+    ))
 }
 
 /// One application to the organization's postings.

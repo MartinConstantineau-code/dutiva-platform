@@ -80,6 +80,14 @@ pub enum CoreError {
     /// write it), or `not_hr` (another product).
     #[error("invalid_hr: {0}")]
     InvalidHr(String),
+    /// A candidate's change the Careers rules refuse (`careers.rs`,
+    /// ADR-0026): `blank_name`, `bad_email`, `bad_url`, `bad_work_authorization`,
+    /// `too_long`, `no_profile`, `no_posting`, `posting_closed`,
+    /// `already_applied`, `blank_resume`, `not_found`, `application_closed`,
+    /// `unsupported_file`, `file_too_large`, `unreadable_file`, or
+    /// `not_careers` (another product).
+    #[error("invalid_careers: {0}")]
+    InvalidCareers(String),
     /// A Press change its rules refuse (`press.rs`, ADR-0022): `blank_name`,
     /// `blank_title`, `blank_subject`, `too_long`, `bad_channel`,
     /// `bad_status`, `bad_kind`, `bad_market`, `bad_language`,

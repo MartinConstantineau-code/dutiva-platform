@@ -741,6 +741,10 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_dutiva_uniffi_checksum_func_careers_prefill_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_careers_read_resume(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_carried_text(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_core_version(
@@ -872,6 +876,22 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text(
     ): Int
@@ -2103,6 +2123,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(
@@ -2165,6 +2187,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_free_dutivacore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -2231,6 +2255,22 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(`ptr`: Long,`postingId`: RustBuffer.ByValue,`coverLetter`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(`ptr`: Long,`filter`: RustBuffer.ByValue,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(`ptr`: Long,`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_carry_text(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3500,6 +3540,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_voicecall_view(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_careers_prefill_profile(`profile`: RustBuffer.ByValue,`read`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_careers_read_resume(`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_carried_text(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
@@ -3697,6 +3741,12 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_careers_prefill_profile() and 0xFFFF) != 32057) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_careers_read_resume() and 0xFFFF) != 65373) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_carried_text() and 0xFFFF) != 56906) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3893,6 +3943,30 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade() and 0xFFFF) != 26713) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications() and 0xFFFF) != 13476) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply() and 0xFFFF) != 45605) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board() and 0xFFFF) != 5722) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets() and 0xFFFF) != 20529) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting() and 0xFFFF) != 35411) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile() and 0xFFFF) != 2636) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile() and 0xFFFF) != 34047) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() and 0xFFFF) != 35129) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() and 0xFFFF) != 3845) {
@@ -5740,6 +5814,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers() and 0xFFFF) != 34709) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6860,6 +6937,47 @@ public interface DutivaCoreInterface {
      * `Rejected` (`order_not_found`, `order_not_open`), the online errors.
      */
     fun `cancelTrade`(`id`: kotlin.String)
+    
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+    fun `careersApplications`(): List<CareersApplication>
+    
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String
+    
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting>
+    
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets
+    
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    fun `careersPosting`(`id`: kotlin.String): CareersPosting?
+    
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    fun `careersProfile`(): CareersProfile?
+    
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String
+    
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    fun `careersWithdraw`(`id`: kotlin.String)
     
     /**
      * The words to carry to another Dutiva app (a confirmed memory, not
@@ -11047,6 +11165,152 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `careersApplications`(): List<CareersApplication> {
+            return FfiConverterSequenceTypeCareersApplication.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    @Throws(DutivaException::class)override fun `careersApply`(`postingId`: kotlin.String, `coverLetter`: kotlin.String?, `resume`: kotlin.String, `today`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(
+        it,
+        
+        FfiConverterString.lower(`postingId`),
+        FfiConverterOptionalString.lower(`coverLetter`),
+        FfiConverterString.lower(`resume`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    @Throws(DutivaException::class)override fun `careersBoard`(`filter`: CareersBoardFilter, `today`: kotlin.String): List<CareersPosting> {
+            return FfiConverterSequenceTypeCareersPosting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(
+        it,
+        
+        FfiConverterTypeCareersBoardFilter.lower(`filter`),
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    @Throws(DutivaException::class)override fun `careersBoardFacets`(`today`: kotlin.String): CareersFacets {
+            return FfiConverterTypeCareersFacets.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    @Throws(DutivaException::class)override fun `careersPosting`(`id`: kotlin.String): CareersPosting? {
+            return FfiConverterOptionalTypeCareersPosting.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    @Throws(DutivaException::class)override fun `careersProfile`(): CareersProfile? {
+            return FfiConverterOptionalTypeCareersProfile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    @Throws(DutivaException::class)override fun `careersSaveProfile`(`profile`: CareersProfile): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(
+        it,
+        
+        FfiConverterTypeCareersProfile.lower(`profile`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    @Throws(DutivaException::class)override fun `careersWithdraw`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(
         it,
         
         FfiConverterString.lower(`id`),_status)
@@ -22001,6 +22265,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
         
     /**
+     * Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
+     * and applications and the public board, on HR's project.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `openCareers`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
      * Dutiva HR's core (ADR-0020): an organization's records, no cash
      * ledger, no personal vault. A database file and key of its own.
      *
@@ -25515,6 +25802,736 @@ public object FfiConverterTypeCapacityFactor: FfiConverterRustBuffer<CapacityFac
             FfiConverterString.write(value.`id`, buf)
             FfiConverterUInt.write(value.`points`, buf)
             FfiConverterUInt.write(value.`max`, buf)
+    }
+}
+
+
+
+/**
+ * One of the candidate's applications.
+ */
+data class CareersApplication (
+    /**
+     * The application's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The posting it answers.
+     */
+    var `postingId`: kotlin.String
+    , 
+    /**
+     * The posting's title, if still on the board.
+     */
+    var `postingTitle`: kotlin.String?
+    , 
+    /**
+     * The employer, if the posting is still on the board.
+     */
+    var `organizationName`: kotlin.String?
+    , 
+    /**
+     * Its status.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was sent (RFC 3339; empty until the server has it).
+     */
+    var `appliedAt`: kotlin.String
+    , 
+    /**
+     * The cover letter sent with it.
+     */
+    var `coverLetter`: kotlin.String?
+    , 
+    /**
+     * The résumé as sent.
+     */
+    var `resume`: kotlin.String
+    , 
+    /**
+     * The candidate may withdraw it now.
+     */
+    var `mayWithdraw`: kotlin.Boolean
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersApplication: FfiConverterRustBuffer<CareersApplication> {
+    override fun read(buf: ByteBuffer): CareersApplication {
+        return CareersApplication(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersApplication) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`postingId`) +
+            FfiConverterOptionalString.allocationSize(value.`postingTitle`) +
+            FfiConverterOptionalString.allocationSize(value.`organizationName`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`appliedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`coverLetter`) +
+            FfiConverterString.allocationSize(value.`resume`) +
+            FfiConverterBoolean.allocationSize(value.`mayWithdraw`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: CareersApplication, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`postingId`, buf)
+            FfiConverterOptionalString.write(value.`postingTitle`, buf)
+            FfiConverterOptionalString.write(value.`organizationName`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`appliedAt`, buf)
+            FfiConverterOptionalString.write(value.`coverLetter`, buf)
+            FfiConverterString.write(value.`resume`, buf)
+            FfiConverterBoolean.write(value.`mayWithdraw`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * What the board shows; every field empty or zero shows everything.
+ */
+data class CareersBoardFilter (
+    /**
+     * Words to look for.
+     */
+    var `query`: kotlin.String
+    , 
+    /**
+     * One location, exactly.
+     */
+    var `location`: kotlin.String
+    , 
+    /**
+     * `remote`, `hybrid` or `onsite`.
+     */
+    var `workplace`: kotlin.String
+    , 
+    /**
+     * One employer, exactly.
+     */
+    var `employer`: kotlin.String
+    , 
+    /**
+     * One team, exactly.
+     */
+    var `department`: kotlin.String
+    , 
+    /**
+     * A yearly salary the posting must reach.
+     */
+    var `salaryMin`: kotlin.UInt
+    , 
+    /**
+     * `newest` or `relevance`.
+     */
+    var `sort`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersBoardFilter: FfiConverterRustBuffer<CareersBoardFilter> {
+    override fun read(buf: ByteBuffer): CareersBoardFilter {
+        return CareersBoardFilter(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersBoardFilter) = (
+            FfiConverterString.allocationSize(value.`query`) +
+            FfiConverterString.allocationSize(value.`location`) +
+            FfiConverterString.allocationSize(value.`workplace`) +
+            FfiConverterString.allocationSize(value.`employer`) +
+            FfiConverterString.allocationSize(value.`department`) +
+            FfiConverterUInt.allocationSize(value.`salaryMin`) +
+            FfiConverterString.allocationSize(value.`sort`)
+    )
+
+    override fun write(value: CareersBoardFilter, buf: ByteBuffer) {
+            FfiConverterString.write(value.`query`, buf)
+            FfiConverterString.write(value.`location`, buf)
+            FfiConverterString.write(value.`workplace`, buf)
+            FfiConverterString.write(value.`employer`, buf)
+            FfiConverterString.write(value.`department`, buf)
+            FfiConverterUInt.write(value.`salaryMin`, buf)
+            FfiConverterString.write(value.`sort`, buf)
+    }
+}
+
+
+
+/**
+ * The board's filter choices.
+ */
+data class CareersFacets (
+    /**
+     * The locations, sorted.
+     */
+    var `locations`: List<kotlin.String>
+    , 
+    /**
+     * The employers, sorted.
+     */
+    var `employers`: List<kotlin.String>
+    , 
+    /**
+     * The teams, sorted.
+     */
+    var `departments`: List<kotlin.String>
+    , 
+    /**
+     * `remote`, `hybrid`, `onsite`, those present.
+     */
+    var `workplaces`: List<kotlin.String>
+    , 
+    /**
+     * The salary floors at least one posting reaches.
+     */
+    var `salaryBands`: List<kotlin.UInt>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersFacets: FfiConverterRustBuffer<CareersFacets> {
+    override fun read(buf: ByteBuffer): CareersFacets {
+        return CareersFacets(
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersFacets) = (
+            FfiConverterSequenceString.allocationSize(value.`locations`) +
+            FfiConverterSequenceString.allocationSize(value.`employers`) +
+            FfiConverterSequenceString.allocationSize(value.`departments`) +
+            FfiConverterSequenceString.allocationSize(value.`workplaces`) +
+            FfiConverterSequenceUInt.allocationSize(value.`salaryBands`)
+    )
+
+    override fun write(value: CareersFacets, buf: ByteBuffer) {
+            FfiConverterSequenceString.write(value.`locations`, buf)
+            FfiConverterSequenceString.write(value.`employers`, buf)
+            FfiConverterSequenceString.write(value.`departments`, buf)
+            FfiConverterSequenceString.write(value.`workplaces`, buf)
+            FfiConverterSequenceUInt.write(value.`salaryBands`, buf)
+    }
+}
+
+
+
+/**
+ * One posting on the public board.
+ */
+data class CareersPosting (
+    /**
+     * The posting's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its address on the web board.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * The employer.
+     */
+    var `organizationName`: kotlin.String
+    , 
+    /**
+     * The role.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The team.
+     */
+    var `department`: kotlin.String
+    , 
+    /**
+     * Where.
+     */
+    var `location`: kotlin.String
+    , 
+    /**
+     * As the employer wrote it ("Full-time").
+     */
+    var `employment`: kotlin.String
+    , 
+    /**
+     * The role, in the employer's words.
+     */
+    var `description`: kotlin.String
+    , 
+    /**
+     * What it asks for.
+     */
+    var `requirements`: List<kotlin.String>
+    , 
+    /**
+     * What the role does.
+     */
+    var `responsibilities`: List<kotlin.String>
+    , 
+    /**
+     * What it offers.
+     */
+    var `benefits`: List<kotlin.String>
+    , 
+    /**
+     * The salary's floor, decimal text, if published.
+     */
+    var `salaryMin`: kotlin.String?
+    , 
+    /**
+     * The salary's ceiling, decimal text, if published.
+     */
+    var `salaryMax`: kotlin.String?
+    , 
+    /**
+     * `year` or `hour`.
+     */
+    var `salaryPeriod`: kotlin.String
+    , 
+    /**
+     * A word from the employer.
+     */
+    var `employerBlurb`: kotlin.String?
+    , 
+    /**
+     * When it was posted (RFC 3339).
+     */
+    var `posted`: kotlin.String?
+    , 
+    /**
+     * When applications close (RFC 3339), if they do.
+     */
+    var `closing`: kotlin.String?
+    , 
+    /**
+     * `remote`, `hybrid` or `onsite`.
+     */
+    var `workplace`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersPosting: FfiConverterRustBuffer<CareersPosting> {
+    override fun read(buf: ByteBuffer): CareersPosting {
+        return CareersPosting(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersPosting) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`organizationName`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`department`) +
+            FfiConverterString.allocationSize(value.`location`) +
+            FfiConverterString.allocationSize(value.`employment`) +
+            FfiConverterString.allocationSize(value.`description`) +
+            FfiConverterSequenceString.allocationSize(value.`requirements`) +
+            FfiConverterSequenceString.allocationSize(value.`responsibilities`) +
+            FfiConverterSequenceString.allocationSize(value.`benefits`) +
+            FfiConverterOptionalString.allocationSize(value.`salaryMin`) +
+            FfiConverterOptionalString.allocationSize(value.`salaryMax`) +
+            FfiConverterString.allocationSize(value.`salaryPeriod`) +
+            FfiConverterOptionalString.allocationSize(value.`employerBlurb`) +
+            FfiConverterOptionalString.allocationSize(value.`posted`) +
+            FfiConverterOptionalString.allocationSize(value.`closing`) +
+            FfiConverterString.allocationSize(value.`workplace`)
+    )
+
+    override fun write(value: CareersPosting, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`organizationName`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`department`, buf)
+            FfiConverterString.write(value.`location`, buf)
+            FfiConverterString.write(value.`employment`, buf)
+            FfiConverterString.write(value.`description`, buf)
+            FfiConverterSequenceString.write(value.`requirements`, buf)
+            FfiConverterSequenceString.write(value.`responsibilities`, buf)
+            FfiConverterSequenceString.write(value.`benefits`, buf)
+            FfiConverterOptionalString.write(value.`salaryMin`, buf)
+            FfiConverterOptionalString.write(value.`salaryMax`, buf)
+            FfiConverterString.write(value.`salaryPeriod`, buf)
+            FfiConverterOptionalString.write(value.`employerBlurb`, buf)
+            FfiConverterOptionalString.write(value.`posted`, buf)
+            FfiConverterOptionalString.write(value.`closing`, buf)
+            FfiConverterString.write(value.`workplace`, buf)
+    }
+}
+
+
+
+/**
+ * The candidate's profile, with their résumé as text.
+ */
+data class CareersProfile (
+    /**
+     * The profile's id (empty before the first save).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Their name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * The email employers reach them at.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * A phone number.
+     */
+    var `phone`: kotlin.String?
+    , 
+    /**
+     * Where they are.
+     */
+    var `location`: kotlin.String
+    , 
+    /**
+     * A line under their name.
+     */
+    var `headline`: kotlin.String
+    , 
+    /**
+     * A few sentences about them.
+     */
+    var `summary`: kotlin.String
+    , 
+    /**
+     * Their résumé, as text.
+     */
+    var `resumeText`: kotlin.String
+    , 
+    /**
+     * A cover letter they reuse.
+     */
+    var `coverLetter`: kotlin.String?
+    , 
+    /**
+     * Their `LinkedIn` address.
+     */
+    var `linkedin`: kotlin.String?
+    , 
+    /**
+     * Their own site.
+     */
+    var `website`: kotlin.String?
+    , 
+    /**
+     * Their current role.
+     */
+    var `currentRole`: kotlin.String?
+    , 
+    /**
+     * Years of experience, 0 to 60.
+     */
+    var `yearsExperience`: kotlin.UInt?
+    , 
+    /**
+     * `authorized`, `needs_sponsorship` or `unknown`.
+     */
+    var `workAuthorization`: kotlin.String
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersProfile: FfiConverterRustBuffer<CareersProfile> {
+    override fun read(buf: ByteBuffer): CareersProfile {
+        return CareersProfile(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersProfile) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterOptionalString.allocationSize(value.`phone`) +
+            FfiConverterString.allocationSize(value.`location`) +
+            FfiConverterString.allocationSize(value.`headline`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterString.allocationSize(value.`resumeText`) +
+            FfiConverterOptionalString.allocationSize(value.`coverLetter`) +
+            FfiConverterOptionalString.allocationSize(value.`linkedin`) +
+            FfiConverterOptionalString.allocationSize(value.`website`) +
+            FfiConverterOptionalString.allocationSize(value.`currentRole`) +
+            FfiConverterOptionalUInt.allocationSize(value.`yearsExperience`) +
+            FfiConverterString.allocationSize(value.`workAuthorization`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: CareersProfile, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterOptionalString.write(value.`phone`, buf)
+            FfiConverterString.write(value.`location`, buf)
+            FfiConverterString.write(value.`headline`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterString.write(value.`resumeText`, buf)
+            FfiConverterOptionalString.write(value.`coverLetter`, buf)
+            FfiConverterOptionalString.write(value.`linkedin`, buf)
+            FfiConverterOptionalString.write(value.`website`, buf)
+            FfiConverterOptionalString.write(value.`currentRole`, buf)
+            FfiConverterOptionalUInt.write(value.`yearsExperience`, buf)
+            FfiConverterString.write(value.`workAuthorization`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * What a résumé says, as far as the rules can tell.
+ */
+data class CareersResumeFields (
+    /**
+     * The résumé's words.
+     */
+    var `text`: kotlin.String
+    , 
+    /**
+     * The name at the top.
+     */
+    var `name`: kotlin.String?
+    , 
+    /**
+     * An email address.
+     */
+    var `email`: kotlin.String?
+    , 
+    /**
+     * A phone number.
+     */
+    var `phone`: kotlin.String?
+    , 
+    /**
+     * A `LinkedIn` address.
+     */
+    var `linkedin`: kotlin.String?
+    , 
+    /**
+     * Another web address.
+     */
+    var `website`: kotlin.String?
+    , 
+    /**
+     * "City, ON" near the top.
+     */
+    var `location`: kotlin.String?
+    , 
+    /**
+     * The line under the name.
+     */
+    var `headline`: kotlin.String?
+    , 
+    /**
+     * The summary section.
+     */
+    var `summary`: kotlin.String?
+    , 
+    /**
+     * The current role.
+     */
+    var `currentRole`: kotlin.String?
+    , 
+    /**
+     * Years of experience.
+     */
+    var `yearsExperience`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersResumeFields: FfiConverterRustBuffer<CareersResumeFields> {
+    override fun read(buf: ByteBuffer): CareersResumeFields {
+        return CareersResumeFields(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersResumeFields) = (
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`email`) +
+            FfiConverterOptionalString.allocationSize(value.`phone`) +
+            FfiConverterOptionalString.allocationSize(value.`linkedin`) +
+            FfiConverterOptionalString.allocationSize(value.`website`) +
+            FfiConverterOptionalString.allocationSize(value.`location`) +
+            FfiConverterOptionalString.allocationSize(value.`headline`) +
+            FfiConverterOptionalString.allocationSize(value.`summary`) +
+            FfiConverterOptionalString.allocationSize(value.`currentRole`) +
+            FfiConverterOptionalUInt.allocationSize(value.`yearsExperience`)
+    )
+
+    override fun write(value: CareersResumeFields, buf: ByteBuffer) {
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`email`, buf)
+            FfiConverterOptionalString.write(value.`phone`, buf)
+            FfiConverterOptionalString.write(value.`linkedin`, buf)
+            FfiConverterOptionalString.write(value.`website`, buf)
+            FfiConverterOptionalString.write(value.`location`, buf)
+            FfiConverterOptionalString.write(value.`headline`, buf)
+            FfiConverterOptionalString.write(value.`summary`, buf)
+            FfiConverterOptionalString.write(value.`currentRole`, buf)
+            FfiConverterOptionalUInt.write(value.`yearsExperience`, buf)
     }
 }
 
@@ -53207,6 +54224,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A candidate's change the Careers rules refuse; `code` names the rule.
+     */
+    class InvalidCareers(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * A Press change its rules refuse; `code` names the rule.
      */
     class InvalidPress(
@@ -53351,28 +54379,31 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             14 -> DutivaException.InvalidHr(
                 FfiConverterString.read(buf),
                 )
-            15 -> DutivaException.InvalidPress(
+            15 -> DutivaException.InvalidCareers(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.InvalidSentinel(
+            16 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            17 -> DutivaException.InvalidOps(
+            17 -> DutivaException.InvalidSentinel(
                 FfiConverterString.read(buf),
                 )
-            18 -> DutivaException.StoreLocked()
-            19 -> DutivaException.SignedOut()
-            20 -> DutivaException.Offline()
-            21 -> DutivaException.Rejected(
+            18 -> DutivaException.InvalidOps(
                 FfiConverterString.read(buf),
                 )
-            22 -> DutivaException.Server(
+            19 -> DutivaException.StoreLocked()
+            20 -> DutivaException.SignedOut()
+            21 -> DutivaException.Offline()
+            22 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            23 -> DutivaException.Store(
+            23 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            24 -> DutivaException.LocalVoice(
+            24 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            25 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -53436,6 +54467,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidHr -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidCareers -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -53551,50 +54587,55 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidPress -> {
+            is DutivaException.InvalidCareers -> {
                 buf.putInt(15)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidSentinel -> {
+            is DutivaException.InvalidPress -> {
                 buf.putInt(16)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidOps -> {
+            is DutivaException.InvalidSentinel -> {
                 buf.putInt(17)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidOps -> {
                 buf.putInt(18)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(19)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(20)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(21)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(19)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(20)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(21)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(22)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(23)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(24)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(25)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -54117,6 +55158,70 @@ public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
         } else {
             buf.put(1)
             FfiConverterTypeBiText.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCareersPosting: FfiConverterRustBuffer<CareersPosting?> {
+    override fun read(buf: ByteBuffer): CareersPosting? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCareersPosting.read(buf)
+    }
+
+    override fun allocationSize(value: CareersPosting?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCareersPosting.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CareersPosting?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCareersPosting.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCareersProfile: FfiConverterRustBuffer<CareersProfile?> {
+    override fun read(buf: ByteBuffer): CareersProfile? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCareersProfile.read(buf)
+    }
+
+    override fun allocationSize(value: CareersProfile?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCareersProfile.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CareersProfile?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCareersProfile.write(value, buf)
         }
     }
 }
@@ -55325,6 +56430,62 @@ public object FfiConverterSequenceTypeCapacityFactor: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCapacityFactor.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCareersApplication: FfiConverterRustBuffer<List<CareersApplication>> {
+    override fun read(buf: ByteBuffer): List<CareersApplication> {
+        val len = buf.getInt()
+        return List<CareersApplication>(len) {
+            FfiConverterTypeCareersApplication.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CareersApplication>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCareersApplication.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CareersApplication>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCareersApplication.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCareersPosting: FfiConverterRustBuffer<List<CareersPosting>> {
+    override fun read(buf: ByteBuffer): List<CareersPosting> {
+        val len = buf.getInt()
+        return List<CareersPosting>(len) {
+            FfiConverterTypeCareersPosting.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CareersPosting>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCareersPosting.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CareersPosting>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCareersPosting.write(it, buf)
         }
     }
 }
@@ -61824,6 +62985,39 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         }
     }
 }
+        /**
+         * The profile with what a résumé says: its text replaces the résumé;
+         * every other field fills only where the candidate left it empty.
+         */ fun `careersPrefillProfile`(`profile`: CareersProfile, `read`: CareersResumeFields): CareersProfile {
+            return FfiConverterTypeCareersProfile.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_careers_prefill_profile(
+    
+        
+        FfiConverterTypeCareersProfile.lower(`profile`),
+        FfiConverterTypeCareersResumeFields.lower(`read`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A résumé file's words, read into the profile's fields (PDF, Word or
+         * plain text, on the device).
+         */
+    @Throws(DutivaException::class) fun `careersReadResume`(`name`: kotlin.String, `bytes`: kotlin.ByteArray): CareersResumeFields {
+            return FfiConverterTypeCareersResumeFields.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_careers_read_resume(
+    
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    )
+    }
+    
+
         /**
          * Text shared into the app, as the member will see it; `None` when
          * nothing is left (ADR-0002).

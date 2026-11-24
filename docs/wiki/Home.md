@@ -128,8 +128,8 @@ code in this repository. Read it alongside:
   project and accounts with its own core domain `careers`; the public
   job board stays crawlable HTML; Claire on ADR-0018 with the crisis
   rule; the job-search agent stays on the server; an export added; the
-  HR app's applications inbox built first. Step 0 built: the inbox in
-  Hiring.
+  HR app's applications inbox built first. Steps 0 and 1 built: the
+  inbox in Hiring, and the core's `careers` domain in both bindings.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

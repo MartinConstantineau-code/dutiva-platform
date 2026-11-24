@@ -33,5 +33,6 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidPress ||
   FailureKind.invalidOps => investGenericError,
   FailureKind.invalidSentinel => investGenericError,
+  FailureKind.invalidCareers => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };

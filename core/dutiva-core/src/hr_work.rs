@@ -2375,7 +2375,7 @@ mod tests {
             word.mime,
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         );
-        let text = crate::hr_attach::docx_text(&word.bytes).unwrap();
+        let text = crate::doc_text::docx_text(&word.bytes).unwrap();
         assert!(text.contains(&core.hr_document(&id, "fr").unwrap().document.title));
         assert!(text.contains("Exporté de Dutiva — Maple Bakery"));
         assert!(text.contains(&word.export_id));

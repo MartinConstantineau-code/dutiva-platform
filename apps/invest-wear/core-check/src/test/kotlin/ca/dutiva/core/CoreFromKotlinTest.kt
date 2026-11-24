@@ -141,6 +141,20 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `a resume reads on the device and keeps what was typed (ADR-0026)`() {
+        val read = careersReadResume("cv.txt", "Jane Tremblay\nSenior Product Manager\njane@example.com\n".toByteArray())
+        assertEquals("Jane Tremblay", read.name)
+        assertEquals("jane@example.com", read.email)
+        val typed = CareersProfile(
+            "", "Jane T.", "", null, "", "", "", "", null, null, null, null, null, "unknown", false, null,
+        )
+        val p = careersPrefillProfile(typed, read)
+        assertEquals("Jane T.", p.name)
+        assertEquals("Senior Product Manager", p.headline)
+        assertFailsWith<DutivaException.InvalidCareers> { careersReadResume("photo.png", byteArrayOf(1)) }
+    }
+
+    @Test
     fun `the vault holds one unsent crisis turn per thread (ADR-0005, decision 3)`() {
         DutivaCore.wellnessPreview().use { core ->
             val signal = crisisSignal("I want to kill myself")

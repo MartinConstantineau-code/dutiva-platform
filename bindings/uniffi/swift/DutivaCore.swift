@@ -1100,6 +1100,47 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cancelTrade(id: String) throws 
     
     /**
+     * The candidate's applications, newest first (offline).
+     */
+    func careersApplications() throws  -> [CareersApplication]
+    
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+    func careersApply(postingId: String, coverLetter: String?, resume: String, today: String) throws  -> String
+    
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+    func careersBoard(filter: CareersBoardFilter, today: String) throws  -> [CareersPosting]
+    
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+    func careersBoardFacets(today: String) throws  -> CareersFacets
+    
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+    func careersPosting(id: String) throws  -> CareersPosting?
+    
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+    func careersProfile() throws  -> CareersProfile?
+    
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+    func careersSaveProfile(profile: CareersProfile) throws  -> String
+    
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+    func careersWithdraw(id: String) throws 
+    
+    /**
      * The words to carry to another Dutiva app (a confirmed memory, not
      * one kept on this device only).
      *
@@ -4681,6 +4722,25 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
 }
     
     /**
+     * Dutiva Careers' core (ADR-0026): a candidate's own profile, résumé
+     * and applications and the public board, on HR's project.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+public static func openCareers(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Dutiva HR's core (ADR-0020): an organization's records, no cash
      * ledger, no personal vault. A database file and key of its own.
      *
@@ -5239,6 +5299,112 @@ open func cancelPending(opId: String)throws   {try rustCallWithError(FfiConverte
 open func cancelTrade(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_trade(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The candidate's applications, newest first (offline).
+     */
+open func careersApplications()throws  -> [CareersApplication]  {
+    return try  FfiConverterSequenceTypeCareersApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_applications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Applies to a posting open on `today`, queued; an empty `resume`
+     * sends the profile's. The application's id.
+     */
+open func careersApply(postingId: String, coverLetter: String?, resume: String, today: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_apply(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postingId),
+        FfiConverterOptionString.lower(coverLetter),
+        FfiConverterString.lower(resume),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The board for a filter, open on `today` (`YYYY-MM-DD`), offline.
+     */
+open func careersBoard(filter: CareersBoardFilter, today: String)throws  -> [CareersPosting]  {
+    return try  FfiConverterSequenceTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCareersBoardFilter_lower(filter),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The board's filter choices, from the postings open on `today`.
+     */
+open func careersBoardFacets(today: String)throws  -> CareersFacets  {
+    return try  FfiConverterTypeCareersFacets_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_board_facets(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One posting as last read; none once it has left the board.
+     */
+open func careersPosting(id: String)throws  -> CareersPosting?  {
+    return try  FfiConverterOptionTypeCareersPosting.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_posting(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The candidate's profile (offline); none before they make one.
+     */
+open func careersProfile()throws  -> CareersProfile?  {
+    return try  FfiConverterOptionTypeCareersProfile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_profile(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Saves the candidate's profile, queued; its id.
+     */
+open func careersSaveProfile(profile: CareersProfile)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_save_profile(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCareersProfile_lower(profile),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Withdraws one of the candidate's applications, queued.
+     */
+open func careersWithdraw(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
     )
@@ -15936,6 +16102,980 @@ public func FfiConverterTypeCapacityFactor_lift(_ buf: RustBuffer) throws -> Cap
 #endif
 public func FfiConverterTypeCapacityFactor_lower(_ value: CapacityFactor) -> RustBuffer {
     return FfiConverterTypeCapacityFactor.lower(value)
+}
+
+
+/**
+ * One of the candidate's applications.
+ */
+public struct CareersApplication: Equatable, Hashable {
+    /**
+     * The application's id.
+     */
+    public var id: String
+    /**
+     * The posting it answers.
+     */
+    public var postingId: String
+    /**
+     * The posting's title, if still on the board.
+     */
+    public var postingTitle: String?
+    /**
+     * The employer, if the posting is still on the board.
+     */
+    public var organizationName: String?
+    /**
+     * Its status.
+     */
+    public var status: String
+    /**
+     * When it was sent (RFC 3339; empty until the server has it).
+     */
+    public var appliedAt: String
+    /**
+     * The cover letter sent with it.
+     */
+    public var coverLetter: String?
+    /**
+     * The résumé as sent.
+     */
+    public var resume: String
+    /**
+     * The candidate may withdraw it now.
+     */
+    public var mayWithdraw: Bool
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The application's id.
+         */id: String, 
+        /**
+         * The posting it answers.
+         */postingId: String, 
+        /**
+         * The posting's title, if still on the board.
+         */postingTitle: String?, 
+        /**
+         * The employer, if the posting is still on the board.
+         */organizationName: String?, 
+        /**
+         * Its status.
+         */status: String, 
+        /**
+         * When it was sent (RFC 3339; empty until the server has it).
+         */appliedAt: String, 
+        /**
+         * The cover letter sent with it.
+         */coverLetter: String?, 
+        /**
+         * The résumé as sent.
+         */resume: String, 
+        /**
+         * The candidate may withdraw it now.
+         */mayWithdraw: Bool, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.postingId = postingId
+        self.postingTitle = postingTitle
+        self.organizationName = organizationName
+        self.status = status
+        self.appliedAt = appliedAt
+        self.coverLetter = coverLetter
+        self.resume = resume
+        self.mayWithdraw = mayWithdraw
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersApplication: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersApplication: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersApplication {
+        return
+            try CareersApplication(
+                id: FfiConverterString.read(from: &buf), 
+                postingId: FfiConverterString.read(from: &buf), 
+                postingTitle: FfiConverterOptionString.read(from: &buf), 
+                organizationName: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                appliedAt: FfiConverterString.read(from: &buf), 
+                coverLetter: FfiConverterOptionString.read(from: &buf), 
+                resume: FfiConverterString.read(from: &buf), 
+                mayWithdraw: FfiConverterBool.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersApplication, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.postingId, into: &buf)
+        FfiConverterOptionString.write(value.postingTitle, into: &buf)
+        FfiConverterOptionString.write(value.organizationName, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.appliedAt, into: &buf)
+        FfiConverterOptionString.write(value.coverLetter, into: &buf)
+        FfiConverterString.write(value.resume, into: &buf)
+        FfiConverterBool.write(value.mayWithdraw, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersApplication_lift(_ buf: RustBuffer) throws -> CareersApplication {
+    return try FfiConverterTypeCareersApplication.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersApplication_lower(_ value: CareersApplication) -> RustBuffer {
+    return FfiConverterTypeCareersApplication.lower(value)
+}
+
+
+/**
+ * What the board shows; every field empty or zero shows everything.
+ */
+public struct CareersBoardFilter: Equatable, Hashable {
+    /**
+     * Words to look for.
+     */
+    public var query: String
+    /**
+     * One location, exactly.
+     */
+    public var location: String
+    /**
+     * `remote`, `hybrid` or `onsite`.
+     */
+    public var workplace: String
+    /**
+     * One employer, exactly.
+     */
+    public var employer: String
+    /**
+     * One team, exactly.
+     */
+    public var department: String
+    /**
+     * A yearly salary the posting must reach.
+     */
+    public var salaryMin: UInt32
+    /**
+     * `newest` or `relevance`.
+     */
+    public var sort: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Words to look for.
+         */query: String, 
+        /**
+         * One location, exactly.
+         */location: String, 
+        /**
+         * `remote`, `hybrid` or `onsite`.
+         */workplace: String, 
+        /**
+         * One employer, exactly.
+         */employer: String, 
+        /**
+         * One team, exactly.
+         */department: String, 
+        /**
+         * A yearly salary the posting must reach.
+         */salaryMin: UInt32, 
+        /**
+         * `newest` or `relevance`.
+         */sort: String) {
+        self.query = query
+        self.location = location
+        self.workplace = workplace
+        self.employer = employer
+        self.department = department
+        self.salaryMin = salaryMin
+        self.sort = sort
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersBoardFilter: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersBoardFilter: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersBoardFilter {
+        return
+            try CareersBoardFilter(
+                query: FfiConverterString.read(from: &buf), 
+                location: FfiConverterString.read(from: &buf), 
+                workplace: FfiConverterString.read(from: &buf), 
+                employer: FfiConverterString.read(from: &buf), 
+                department: FfiConverterString.read(from: &buf), 
+                salaryMin: FfiConverterUInt32.read(from: &buf), 
+                sort: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersBoardFilter, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.query, into: &buf)
+        FfiConverterString.write(value.location, into: &buf)
+        FfiConverterString.write(value.workplace, into: &buf)
+        FfiConverterString.write(value.employer, into: &buf)
+        FfiConverterString.write(value.department, into: &buf)
+        FfiConverterUInt32.write(value.salaryMin, into: &buf)
+        FfiConverterString.write(value.sort, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersBoardFilter_lift(_ buf: RustBuffer) throws -> CareersBoardFilter {
+    return try FfiConverterTypeCareersBoardFilter.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersBoardFilter_lower(_ value: CareersBoardFilter) -> RustBuffer {
+    return FfiConverterTypeCareersBoardFilter.lower(value)
+}
+
+
+/**
+ * The board's filter choices.
+ */
+public struct CareersFacets: Equatable, Hashable {
+    /**
+     * The locations, sorted.
+     */
+    public var locations: [String]
+    /**
+     * The employers, sorted.
+     */
+    public var employers: [String]
+    /**
+     * The teams, sorted.
+     */
+    public var departments: [String]
+    /**
+     * `remote`, `hybrid`, `onsite`, those present.
+     */
+    public var workplaces: [String]
+    /**
+     * The salary floors at least one posting reaches.
+     */
+    public var salaryBands: [UInt32]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The locations, sorted.
+         */locations: [String], 
+        /**
+         * The employers, sorted.
+         */employers: [String], 
+        /**
+         * The teams, sorted.
+         */departments: [String], 
+        /**
+         * `remote`, `hybrid`, `onsite`, those present.
+         */workplaces: [String], 
+        /**
+         * The salary floors at least one posting reaches.
+         */salaryBands: [UInt32]) {
+        self.locations = locations
+        self.employers = employers
+        self.departments = departments
+        self.workplaces = workplaces
+        self.salaryBands = salaryBands
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersFacets: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersFacets: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersFacets {
+        return
+            try CareersFacets(
+                locations: FfiConverterSequenceString.read(from: &buf), 
+                employers: FfiConverterSequenceString.read(from: &buf), 
+                departments: FfiConverterSequenceString.read(from: &buf), 
+                workplaces: FfiConverterSequenceString.read(from: &buf), 
+                salaryBands: FfiConverterSequenceUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersFacets, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.locations, into: &buf)
+        FfiConverterSequenceString.write(value.employers, into: &buf)
+        FfiConverterSequenceString.write(value.departments, into: &buf)
+        FfiConverterSequenceString.write(value.workplaces, into: &buf)
+        FfiConverterSequenceUInt32.write(value.salaryBands, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersFacets_lift(_ buf: RustBuffer) throws -> CareersFacets {
+    return try FfiConverterTypeCareersFacets.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersFacets_lower(_ value: CareersFacets) -> RustBuffer {
+    return FfiConverterTypeCareersFacets.lower(value)
+}
+
+
+/**
+ * One posting on the public board.
+ */
+public struct CareersPosting: Equatable, Hashable {
+    /**
+     * The posting's id.
+     */
+    public var id: String
+    /**
+     * Its address on the web board.
+     */
+    public var slug: String
+    /**
+     * The employer.
+     */
+    public var organizationName: String
+    /**
+     * The role.
+     */
+    public var title: String
+    /**
+     * The team.
+     */
+    public var department: String
+    /**
+     * Where.
+     */
+    public var location: String
+    /**
+     * As the employer wrote it ("Full-time").
+     */
+    public var employment: String
+    /**
+     * The role, in the employer's words.
+     */
+    public var description: String
+    /**
+     * What it asks for.
+     */
+    public var requirements: [String]
+    /**
+     * What the role does.
+     */
+    public var responsibilities: [String]
+    /**
+     * What it offers.
+     */
+    public var benefits: [String]
+    /**
+     * The salary's floor, decimal text, if published.
+     */
+    public var salaryMin: String?
+    /**
+     * The salary's ceiling, decimal text, if published.
+     */
+    public var salaryMax: String?
+    /**
+     * `year` or `hour`.
+     */
+    public var salaryPeriod: String
+    /**
+     * A word from the employer.
+     */
+    public var employerBlurb: String?
+    /**
+     * When it was posted (RFC 3339).
+     */
+    public var posted: String?
+    /**
+     * When applications close (RFC 3339), if they do.
+     */
+    public var closing: String?
+    /**
+     * `remote`, `hybrid` or `onsite`.
+     */
+    public var workplace: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The posting's id.
+         */id: String, 
+        /**
+         * Its address on the web board.
+         */slug: String, 
+        /**
+         * The employer.
+         */organizationName: String, 
+        /**
+         * The role.
+         */title: String, 
+        /**
+         * The team.
+         */department: String, 
+        /**
+         * Where.
+         */location: String, 
+        /**
+         * As the employer wrote it ("Full-time").
+         */employment: String, 
+        /**
+         * The role, in the employer's words.
+         */description: String, 
+        /**
+         * What it asks for.
+         */requirements: [String], 
+        /**
+         * What the role does.
+         */responsibilities: [String], 
+        /**
+         * What it offers.
+         */benefits: [String], 
+        /**
+         * The salary's floor, decimal text, if published.
+         */salaryMin: String?, 
+        /**
+         * The salary's ceiling, decimal text, if published.
+         */salaryMax: String?, 
+        /**
+         * `year` or `hour`.
+         */salaryPeriod: String, 
+        /**
+         * A word from the employer.
+         */employerBlurb: String?, 
+        /**
+         * When it was posted (RFC 3339).
+         */posted: String?, 
+        /**
+         * When applications close (RFC 3339), if they do.
+         */closing: String?, 
+        /**
+         * `remote`, `hybrid` or `onsite`.
+         */workplace: String) {
+        self.id = id
+        self.slug = slug
+        self.organizationName = organizationName
+        self.title = title
+        self.department = department
+        self.location = location
+        self.employment = employment
+        self.description = description
+        self.requirements = requirements
+        self.responsibilities = responsibilities
+        self.benefits = benefits
+        self.salaryMin = salaryMin
+        self.salaryMax = salaryMax
+        self.salaryPeriod = salaryPeriod
+        self.employerBlurb = employerBlurb
+        self.posted = posted
+        self.closing = closing
+        self.workplace = workplace
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersPosting: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersPosting: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersPosting {
+        return
+            try CareersPosting(
+                id: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                organizationName: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                department: FfiConverterString.read(from: &buf), 
+                location: FfiConverterString.read(from: &buf), 
+                employment: FfiConverterString.read(from: &buf), 
+                description: FfiConverterString.read(from: &buf), 
+                requirements: FfiConverterSequenceString.read(from: &buf), 
+                responsibilities: FfiConverterSequenceString.read(from: &buf), 
+                benefits: FfiConverterSequenceString.read(from: &buf), 
+                salaryMin: FfiConverterOptionString.read(from: &buf), 
+                salaryMax: FfiConverterOptionString.read(from: &buf), 
+                salaryPeriod: FfiConverterString.read(from: &buf), 
+                employerBlurb: FfiConverterOptionString.read(from: &buf), 
+                posted: FfiConverterOptionString.read(from: &buf), 
+                closing: FfiConverterOptionString.read(from: &buf), 
+                workplace: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersPosting, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.organizationName, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.department, into: &buf)
+        FfiConverterString.write(value.location, into: &buf)
+        FfiConverterString.write(value.employment, into: &buf)
+        FfiConverterString.write(value.description, into: &buf)
+        FfiConverterSequenceString.write(value.requirements, into: &buf)
+        FfiConverterSequenceString.write(value.responsibilities, into: &buf)
+        FfiConverterSequenceString.write(value.benefits, into: &buf)
+        FfiConverterOptionString.write(value.salaryMin, into: &buf)
+        FfiConverterOptionString.write(value.salaryMax, into: &buf)
+        FfiConverterString.write(value.salaryPeriod, into: &buf)
+        FfiConverterOptionString.write(value.employerBlurb, into: &buf)
+        FfiConverterOptionString.write(value.posted, into: &buf)
+        FfiConverterOptionString.write(value.closing, into: &buf)
+        FfiConverterString.write(value.workplace, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersPosting_lift(_ buf: RustBuffer) throws -> CareersPosting {
+    return try FfiConverterTypeCareersPosting.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersPosting_lower(_ value: CareersPosting) -> RustBuffer {
+    return FfiConverterTypeCareersPosting.lower(value)
+}
+
+
+/**
+ * The candidate's profile, with their résumé as text.
+ */
+public struct CareersProfile: Equatable, Hashable {
+    /**
+     * The profile's id (empty before the first save).
+     */
+    public var id: String
+    /**
+     * Their name.
+     */
+    public var name: String
+    /**
+     * The email employers reach them at.
+     */
+    public var email: String
+    /**
+     * A phone number.
+     */
+    public var phone: String?
+    /**
+     * Where they are.
+     */
+    public var location: String
+    /**
+     * A line under their name.
+     */
+    public var headline: String
+    /**
+     * A few sentences about them.
+     */
+    public var summary: String
+    /**
+     * Their résumé, as text.
+     */
+    public var resumeText: String
+    /**
+     * A cover letter they reuse.
+     */
+    public var coverLetter: String?
+    /**
+     * Their `LinkedIn` address.
+     */
+    public var linkedin: String?
+    /**
+     * Their own site.
+     */
+    public var website: String?
+    /**
+     * Their current role.
+     */
+    public var currentRole: String?
+    /**
+     * Years of experience, 0 to 60.
+     */
+    public var yearsExperience: UInt32?
+    /**
+     * `authorized`, `needs_sponsorship` or `unknown`.
+     */
+    public var workAuthorization: String
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The profile's id (empty before the first save).
+         */id: String, 
+        /**
+         * Their name.
+         */name: String, 
+        /**
+         * The email employers reach them at.
+         */email: String, 
+        /**
+         * A phone number.
+         */phone: String?, 
+        /**
+         * Where they are.
+         */location: String, 
+        /**
+         * A line under their name.
+         */headline: String, 
+        /**
+         * A few sentences about them.
+         */summary: String, 
+        /**
+         * Their résumé, as text.
+         */resumeText: String, 
+        /**
+         * A cover letter they reuse.
+         */coverLetter: String?, 
+        /**
+         * Their `LinkedIn` address.
+         */linkedin: String?, 
+        /**
+         * Their own site.
+         */website: String?, 
+        /**
+         * Their current role.
+         */currentRole: String?, 
+        /**
+         * Years of experience, 0 to 60.
+         */yearsExperience: UInt32?, 
+        /**
+         * `authorized`, `needs_sponsorship` or `unknown`.
+         */workAuthorization: String, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.location = location
+        self.headline = headline
+        self.summary = summary
+        self.resumeText = resumeText
+        self.coverLetter = coverLetter
+        self.linkedin = linkedin
+        self.website = website
+        self.currentRole = currentRole
+        self.yearsExperience = yearsExperience
+        self.workAuthorization = workAuthorization
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersProfile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersProfile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersProfile {
+        return
+            try CareersProfile(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                phone: FfiConverterOptionString.read(from: &buf), 
+                location: FfiConverterString.read(from: &buf), 
+                headline: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                resumeText: FfiConverterString.read(from: &buf), 
+                coverLetter: FfiConverterOptionString.read(from: &buf), 
+                linkedin: FfiConverterOptionString.read(from: &buf), 
+                website: FfiConverterOptionString.read(from: &buf), 
+                currentRole: FfiConverterOptionString.read(from: &buf), 
+                yearsExperience: FfiConverterOptionUInt32.read(from: &buf), 
+                workAuthorization: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersProfile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterOptionString.write(value.phone, into: &buf)
+        FfiConverterString.write(value.location, into: &buf)
+        FfiConverterString.write(value.headline, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterString.write(value.resumeText, into: &buf)
+        FfiConverterOptionString.write(value.coverLetter, into: &buf)
+        FfiConverterOptionString.write(value.linkedin, into: &buf)
+        FfiConverterOptionString.write(value.website, into: &buf)
+        FfiConverterOptionString.write(value.currentRole, into: &buf)
+        FfiConverterOptionUInt32.write(value.yearsExperience, into: &buf)
+        FfiConverterString.write(value.workAuthorization, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersProfile_lift(_ buf: RustBuffer) throws -> CareersProfile {
+    return try FfiConverterTypeCareersProfile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersProfile_lower(_ value: CareersProfile) -> RustBuffer {
+    return FfiConverterTypeCareersProfile.lower(value)
+}
+
+
+/**
+ * What a résumé says, as far as the rules can tell.
+ */
+public struct CareersResumeFields: Equatable, Hashable {
+    /**
+     * The résumé's words.
+     */
+    public var text: String
+    /**
+     * The name at the top.
+     */
+    public var name: String?
+    /**
+     * An email address.
+     */
+    public var email: String?
+    /**
+     * A phone number.
+     */
+    public var phone: String?
+    /**
+     * A `LinkedIn` address.
+     */
+    public var linkedin: String?
+    /**
+     * Another web address.
+     */
+    public var website: String?
+    /**
+     * "City, ON" near the top.
+     */
+    public var location: String?
+    /**
+     * The line under the name.
+     */
+    public var headline: String?
+    /**
+     * The summary section.
+     */
+    public var summary: String?
+    /**
+     * The current role.
+     */
+    public var currentRole: String?
+    /**
+     * Years of experience.
+     */
+    public var yearsExperience: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The résumé's words.
+         */text: String, 
+        /**
+         * The name at the top.
+         */name: String?, 
+        /**
+         * An email address.
+         */email: String?, 
+        /**
+         * A phone number.
+         */phone: String?, 
+        /**
+         * A `LinkedIn` address.
+         */linkedin: String?, 
+        /**
+         * Another web address.
+         */website: String?, 
+        /**
+         * "City, ON" near the top.
+         */location: String?, 
+        /**
+         * The line under the name.
+         */headline: String?, 
+        /**
+         * The summary section.
+         */summary: String?, 
+        /**
+         * The current role.
+         */currentRole: String?, 
+        /**
+         * Years of experience.
+         */yearsExperience: UInt32?) {
+        self.text = text
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.linkedin = linkedin
+        self.website = website
+        self.location = location
+        self.headline = headline
+        self.summary = summary
+        self.currentRole = currentRole
+        self.yearsExperience = yearsExperience
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CareersResumeFields: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersResumeFields: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersResumeFields {
+        return
+            try CareersResumeFields(
+                text: FfiConverterString.read(from: &buf), 
+                name: FfiConverterOptionString.read(from: &buf), 
+                email: FfiConverterOptionString.read(from: &buf), 
+                phone: FfiConverterOptionString.read(from: &buf), 
+                linkedin: FfiConverterOptionString.read(from: &buf), 
+                website: FfiConverterOptionString.read(from: &buf), 
+                location: FfiConverterOptionString.read(from: &buf), 
+                headline: FfiConverterOptionString.read(from: &buf), 
+                summary: FfiConverterOptionString.read(from: &buf), 
+                currentRole: FfiConverterOptionString.read(from: &buf), 
+                yearsExperience: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersResumeFields, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.email, into: &buf)
+        FfiConverterOptionString.write(value.phone, into: &buf)
+        FfiConverterOptionString.write(value.linkedin, into: &buf)
+        FfiConverterOptionString.write(value.website, into: &buf)
+        FfiConverterOptionString.write(value.location, into: &buf)
+        FfiConverterOptionString.write(value.headline, into: &buf)
+        FfiConverterOptionString.write(value.summary, into: &buf)
+        FfiConverterOptionString.write(value.currentRole, into: &buf)
+        FfiConverterOptionUInt32.write(value.yearsExperience, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersResumeFields_lift(_ buf: RustBuffer) throws -> CareersResumeFields {
+    return try FfiConverterTypeCareersResumeFields.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersResumeFields_lower(_ value: CareersResumeFields) -> RustBuffer {
+    return FfiConverterTypeCareersResumeFields.lower(value)
 }
 
 
@@ -52475,6 +53615,11 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidHr(code: String
     )
     /**
+     * A candidate's change the Careers rules refuse; `code` names the rule.
+     */
+    case InvalidCareers(code: String
+    )
+    /**
      * A Press change its rules refuse; `code` names the rule.
      */
     case InvalidPress(code: String
@@ -52572,28 +53717,31 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 14: return .InvalidHr(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 15: return .InvalidPress(
+        case 15: return .InvalidCareers(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 16: return .InvalidSentinel(
+        case 16: return .InvalidPress(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 17: return .InvalidOps(
+        case 17: return .InvalidSentinel(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 18: return .StoreLocked
-        case 19: return .SignedOut
-        case 20: return .Offline
-        case 21: return .Rejected(
+        case 18: return .InvalidOps(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 22: return .Server(
+        case 19: return .StoreLocked
+        case 20: return .SignedOut
+        case 21: return .Offline
+        case 22: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 23: return .Store(
+        case 23: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 24: return .LocalVoice(
+        case 24: return .Store(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 25: return .LocalVoice(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -52667,50 +53815,55 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidPress(code):
+        case let .InvalidCareers(code):
             writeInt(&buf, Int32(15))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidSentinel(code):
+        case let .InvalidPress(code):
             writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .InvalidOps(code):
+        case let .InvalidSentinel(code):
             writeInt(&buf, Int32(17))
             FfiConverterString.write(code, into: &buf)
             
         
-        case .StoreLocked:
+        case let .InvalidOps(code):
             writeInt(&buf, Int32(18))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(19))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(20))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(21))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(19))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(20))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(21))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(22))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(23))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .LocalVoice(code):
+        case let .Store(code):
             writeInt(&buf, Int32(24))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .LocalVoice(code):
+            writeInt(&buf, Int32(25))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -53419,6 +54572,54 @@ fileprivate struct FfiConverterOptionTypeBiText: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeBiText.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCareersPosting: FfiConverterRustBuffer {
+    typealias SwiftType = CareersPosting?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCareersPosting.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCareersPosting.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCareersProfile: FfiConverterRustBuffer {
+    typealias SwiftType = CareersProfile?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCareersProfile.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCareersProfile.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -54365,6 +55566,56 @@ fileprivate struct FfiConverterSequenceTypeCapacityFactor: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCapacityFactor.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCareersApplication: FfiConverterRustBuffer {
+    typealias SwiftType = [CareersApplication]
+
+    public static func write(_ value: [CareersApplication], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCareersApplication.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CareersApplication] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CareersApplication]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCareersApplication.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCareersPosting: FfiConverterRustBuffer {
+    typealias SwiftType = [CareersPosting]
+
+    public static func write(_ value: [CareersPosting], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCareersPosting.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CareersPosting] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CareersPosting]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCareersPosting.read(from: &buf))
         }
         return seq
     }
@@ -60170,6 +61421,32 @@ fileprivate struct FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer {
     }
 }
 /**
+ * The profile with what a résumé says: its text replaces the résumé;
+ * every other field fills only where the candidate left it empty.
+ */
+public func careersPrefillProfile(profile: CareersProfile, read: CareersResumeFields) -> CareersProfile  {
+    return try!  FfiConverterTypeCareersProfile_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_careers_prefill_profile(
+        FfiConverterTypeCareersProfile_lower(profile),
+        FfiConverterTypeCareersResumeFields_lower(read),uniffiCallStatus
+    )
+})
+}
+/**
+ * A résumé file's words, read into the profile's fields (PDF, Word or
+ * plain text, on the device).
+ */
+public func careersReadResume(name: String, bytes: Data)throws  -> CareersResumeFields  {
+    return try  FfiConverterTypeCareersResumeFields_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_careers_read_resume(
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+/**
  * Text shared into the app, as the member will see it; `None` when
  * nothing is left (ADR-0002).
  */
@@ -60675,6 +61952,12 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_careers_prefill_profile() != 32057) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_careers_read_resume() != 65373) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_carried_text() != 56906) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -60871,6 +62154,30 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_trade() != 26713) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_applications() != 13476) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_apply() != 45605) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board() != 5722) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_board_facets() != 20529) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_posting() != 35411) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_profile() != 2636) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_save_profile() != 34047) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() != 35129) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() != 3845) {
@@ -62716,6 +64023,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() != 27677) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_careers() != 34709) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() != 16377) {
