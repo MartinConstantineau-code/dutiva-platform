@@ -285,7 +285,10 @@ class _GateBar extends StatelessWidget {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(Radii.control),
                       onTap: () => launchUrl(
-                        Uri.base.resolve(fr ? '/fr/carrieres' : '/careers'),
+                        // The board is on the site, not the app's host (ADR-0027).
+                        Uri.parse(
+                          fr ? 'https://dutiva.ca/fr/carrieres' : 'https://dutiva.ca/careers',
+                        ),
                         webOnlyWindowName: '_self',
                       ),
                       child: ExcludeSemantics(child: mark),

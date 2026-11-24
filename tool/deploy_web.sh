@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Assembles and deploys every web surface from the one Vercel project
+# (ADR-0027): the site on dutiva.ca, HR's React build for the routes it
+# keeps there, and each Flutter web app on its own subdomain at /app.
+# deploy/vercel.dart writes the routing; deploy/middleware.js and
+# deploy/sw.js ship beside it.
+#
+#   tool/deploy_web.sh [--build hr,careers,press,ops,sentinel|all]
+#                      [--react <HR React repo>] [--no-react-build] [--no-react]
+#                      [--site <dir>] [--test-hosts] [--no-deploy] [--prod]
+#
+# --build       the Flutter apps to build first (base /app/). Every app with
+#               a build in apps/<app>/build/web is deployed either way:
+#               one deploy carries every app.
+# --react       HR's React repo (default ../dutiva-hr), built with
+#               `npm run build` unless --no-react-build; --no-react leaves
+#               its routes out.
+# --site        the static site's directory, with public/ and vercel.json
+#               (default site/).
+# --test-hosts  a preview whose host rules answer the `x-dutiva-host`
+#               request header instead (a preview has one address). Never
+#               with --prod.
+# --no-deploy   assemble only (build/deploy, ignored by Git).
+# --prod        deploy to production; without it, a preview.
+#
+# Before it, for each app built: its core for the browser, on Linux (WSL
+# here): tool/build_web_core.sh <app>.
+# Needs: Flutter, Node (for the React build), the Vercel CLI signed in,
+# and for HR, Careers and the React build HR's public Supabase address and
+# anon key in HR_SUPABASE_URL and HR_SUPABASE_ANON_KEY (the anon key is
+# public; never a service key). Press, Ops and Sentinel are built without
+# a backend: testing builds (ADR-0027, decision 5).
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+all_apps=(hr careers press ops sentinel)
+build=()
+react="$root/../dutiva-hr"
+react_build=1
+site="$root/site"
+test_hosts=
+deploy=1
+prod=
+
+while (($#)); do
+  case "$1" in
+    --build)
+      [[ "$2" == all ]] && build=("${all_apps[@]}") || IFS=, read -ra build <<<"$2"
+      shift 2 ;;
+    --react) react="$2"; shift 2 ;;
+    --no-react-build) react_build=; shift ;;
+    --no-react) react=; shift ;;
+    --site) site="$2"; shift 2 ;;
+    --test-hosts) test_hosts=1; shift ;;
+    --no-deploy) deploy=; shift ;;
+    --prod) prod=1; shift ;;
+    *) echo "deploy_web: unknown option $1" >&2; exit 64 ;;
+  esac
+done
+[[ -n "$prod" && -n "$test_hosts" ]] && { echo "deploy_web: --test-hosts is for a preview only" >&2; exit 64; }
+[[ -f "$site/public/index.html" && -f "$site/vercel.json" ]] || {
+  echo "deploy_web: $site has no public/index.html and vercel.json" >&2; exit 1; }
+
+needs_hr_project() {
+  : "${HR_SUPABASE_URL:?set HR_SUPABASE_URL}" "${HR_SUPABASE_ANON_KEY:?set HR_SUPABASE_ANON_KEY}"
+}
+
+# 1. The Flutter apps asked for.
+for app in "${build[@]}"; do
+  [[ " ${all_apps[*]} " == *" $app "* ]] || { echo "deploy_web: unknown app $app" >&2; exit 64; }
+  defines=()
+  shell=()
+  if [[ "$app" == press || "$app" == ops || "$app" == sentinel ]]; then
+    # No backend yet: a testing build, with no core (ADR-0027, decision 5).
+    shell=(--testing)
+    rm -rf "$root/apps/$app/web/pkg"
+  else
+    [[ -f "$root/apps/$app/web/pkg/dutiva_bridge_bg.wasm" ]] || {
+      echo "deploy_web: no core for the browser in $app; run tool/build_web_core.sh $app first" >&2
+      exit 1
+    }
+  fi
+  if [[ "$app" == hr || "$app" == careers ]]; then
+    needs_hr_project
+    defines=(--dart-define=SUPABASE_URL="$HR_SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$HR_SUPABASE_ANON_KEY")
+  fi
+  # The base path is /app/; Git Bash would rewrite it into a Windows path.
+  (cd "$root/apps/$app" && MSYS_NO_PATHCONV=1 flutter build web --release --wasm \
+    --no-web-resources-cdn --base-href /app/ "${defines[@]}")
+  (cd "$root" && dart run tool/web_shell.dart "$app" "${shell[@]}")
+done
+
+# 2. HR's React build, for the routes it keeps on dutiva.ca.
+if [[ -n "$react" ]]; then
+  [[ -f "$react/vercel.json" && -f "$react/package.json" ]] || {
+    echo "deploy_web: $react is not HR's React repo" >&2; exit 1; }
+  if [[ -n "$react_build" ]]; then
+    needs_hr_project
+    (cd "$react" && VITE_SUPABASE_URL="$HR_SUPABASE_URL" VITE_SUPABASE_ANON_KEY="$HR_SUPABASE_ANON_KEY" \
+      npm run build)
+    rm -rf "$react/dist-ssr" # the prerender's own input; never served
+  fi
+  [[ -f "$react/dist/contact/index.html" ]] || { echo "deploy_web: no React build in $react/dist" >&2; exit 1; }
+fi
+
+# 3. The output: build/deploy (ignored by Git), linked to the project.
+stage="$root/build/deploy"
+rm -rf "$stage"
+mkdir -p "$stage/public" "$stage/.vercel"
+printf '{"projectId":"prj_0hIKwqAVVhrI5CLaEJG7xfbl3NTk","orgId":"team_afBTqkBrwmfxefjgfgv06Axc","projectName":"dutiva-website"}\n' \
+  >"$stage/.vercel/project.json"
+pub="$stage/public"
+
+if [[ -n "$react" ]]; then
+  d="$react/dist"
+  cp -r "$d/assets" "$d/brand" "$pub/"
+  for f in bootstrap-auth.js bootstrap-theme.js favicon.ico site.webmanifest; do
+    [[ -f "$d/$f" ]] && cp "$d/$f" "$pub/"
+  done
+  for page in contact fr/contact status fr/etat tools/jurisdiction-check \
+    fr/outils/verification-juridiction careers fr/carrieres; do
+    mkdir -p "$pub/$page"
+    cp "$d/$page/index.html" "$pub/$page/"
+  done
+  mkdir -p "$pub/_web"
+  cp "$d/index.html" "$pub/_web/index.html" # the shell for the routes with no page
+fi
+# The site over the React build's root files where both have one.
+cp -r "$site/public/." "$pub/"
+cp "$root/deploy/sw.js" "$pub/sw.js"
+
+apps=()
+for app in "${all_apps[@]}"; do
+  web="$root/apps/$app/build/web"
+  [[ -f "$web/index.html" ]] || continue
+  grep -q '<base href="/app/">' "$web/index.html" || {
+    echo "deploy_web: $web was not built with --base-href /app/; build it again (--build $app)" >&2
+    exit 1
+  }
+  cp -r "$web" "$pub/_$app"
+  # Never shipped: source maps and type declarations.
+  rm -f "$pub/_$app/flutter.js.map" "$pub/_$app/pkg/"*.d.ts
+  apps+=("$app")
+done
+
+cp "$root/deploy/middleware.js" "$stage/middleware.js"
+gen=(--site "$site" --out "$stage/vercel.json" --apps "$(IFS=,; echo "${apps[*]}")")
+[[ -n "$react" ]] && gen+=(--react "$react")
+if [[ -n "$test_hosts" ]]; then
+  gen+=(--test-hosts)
+  sed -i 's/^const TEST_HOSTS = false$/const TEST_HOSTS = true/' "$stage/middleware.js"
+fi
+(cd "$root" && dart run deploy/vercel.dart "${gen[@]}")
+
+echo "deploy_web: $(du -sh "$pub" | cut -f1) in $stage (apps: ${apps[*]:-none})"
+for app in "${apps[@]}"; do echo "  _$app: $(du -sh "$pub/_$app" | cut -f1)"; done
+
+[[ -n "$deploy" ]] || exit 0
+if [[ -n "$prod" ]]; then
+  (cd "$stage" && vercel deploy --prod --yes)
+else
+  (cd "$stage" && vercel deploy --yes)
+fi

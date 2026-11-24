@@ -9,6 +9,7 @@
 5 prepared, not done: `tool/deploy_careers_web.sh` and the HR repo's
 routing for `/careers/portal`; the cutover waits for the app to be seen on
 a device and its web build deployed.
+**Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): the app is served at `careers.dutiva.ca/app`; `dutiva.ca/careers/portal` redirects there.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** a new app, `apps/careers`; `dutiva-core`'s new domain

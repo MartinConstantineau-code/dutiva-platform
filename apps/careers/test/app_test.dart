@@ -109,12 +109,14 @@ void withProfile(FakeCore c) => c.me = const CareersProfile(
 
 void main() {
   test('a link from the web board names a posting, and whether to apply', () {
-    final apply = portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p%201/apply'));
+    final apply = portalLink(Uri.parse('https://careers.dutiva.ca/app/jobs/p%201/apply'));
     expect((apply?.postingId, apply?.apply), ('p 1', true));
-    final view = portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p1'));
+    final view = portalLink(Uri.parse('https://careers.dutiva.ca/app/jobs/p1'));
     expect((view?.postingId, view?.apply), ('p1', false));
-    expect(portalLink(Uri.parse('https://dutiva.ca/careers/portal/settings')), isNull);
-    expect(portalLink(Uri.parse('https://dutiva.ca/careers/jobs/p1')), isNull);
+    expect(portalLink(Uri.parse('https://careers.dutiva.ca/app/settings')), isNull);
+    expect(portalLink(Uri.parse('https://careers.dutiva.ca/jobs/p1')), isNull);
+    // The old address is redirected before the app opens; it never names one.
+    expect(portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p1')), isNull);
   });
 
   testWidgets('opened at Apply from the web board, the form waits through signing in (fr)', (

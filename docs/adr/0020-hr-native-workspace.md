@@ -1,6 +1,7 @@
 # ADR-0020: HR's whole workspace, native, and the React app retired
 
 **Status:** Accepted (2026-11-22). Not built.
+**Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): the app moves to `hr.dutiva.ca/app`; `dutiva.ca/app` redirects there.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `apps/hr`, `dutiva-core`'s HR domain, and

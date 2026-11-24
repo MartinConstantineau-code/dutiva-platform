@@ -1,6 +1,7 @@
 # ADR-0008: Each app is also a web app, built from the same code
 
 **Status:** Accepted (2026-11-17)
+**Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): every web app is served from one Vercel project, each on its own subdomain at `/app`.
 **Date:** 2026-11-17
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness and Dutiva Invest: their apps

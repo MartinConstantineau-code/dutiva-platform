@@ -3,6 +3,7 @@
 **Status:** Accepted (2026-11-23). Built: `dutiva-canada/website`, every
 product's page in English and French, served from a preview address. The
 cutover of dutiva.ca waits on the list in Cutover.
+**Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): the site moves into this repo as `site/` and takes HR's public pages; `dutiva-canada/website` is archived; one Vercel project serves it with every app.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** the public pages of every Dutiva product, the new repo

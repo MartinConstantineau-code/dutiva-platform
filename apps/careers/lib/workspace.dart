@@ -32,10 +32,12 @@ String dayOf([DateTime? now]) {
 }
 
 /// A link into the app from the web board (ADR-0026, decision 6):
-/// `/careers/portal/jobs/<id>` opens that posting, and `…/apply` goes on to
-/// applying. Any other path opens the app as usual.
+/// `careers.dutiva.ca/app/jobs/<id>` opens that posting, and `…/apply` goes
+/// on to applying (ADR-0027; the board's old `dutiva.ca/careers/portal/…`
+/// links redirect there with their path). Any other path opens the app as
+/// usual.
 ({String postingId, bool apply})? portalLink(Uri uri) {
-  final m = RegExp(r'(?:^|/)careers/portal/jobs/([^/?#]+)(/apply)?/?$').firstMatch(uri.path);
+  final m = RegExp(r'^/app/jobs/([^/?#]+)(/apply)?/?$').firstMatch(uri.path);
   if (m == null) return null;
   return (postingId: Uri.decodeComponent(m.group(1)!), apply: m.group(2) != null);
 }

@@ -131,6 +131,12 @@ code in this repository. Read it alongside:
   HR app's applications inbox built first. Steps 0 to 4 built: the
   inbox in Hiring, the core's `careers` domain in both bindings, and the
   app with Claire, the tools and the agent; the cutover (step 5) prepared.
+- [ADR-0027](../adr/0027-one-project-app-subdomains.md) (accepted
+  2026-11-24): the marketing site moves here as `site/` with HR's public
+  pages; one Vercel project serves every domain; each app on its own
+  subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`,
+  `press.`, `ops.`, `sentinel.dutiva.ca`); a build with no backend is a
+  testing build that skips sign-in on an empty stand-in.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

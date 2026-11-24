@@ -47,16 +47,30 @@ table, not this page, when a version moves.
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page).
-  HR's web app is served at `dutiva.ca/app` from the HR repo's Vercel
-  project (ADR-0008 and ADR-0020 as amended): after the core,
-  `tool/deploy_hr_web.sh <hr repo> [--preview]` builds it with base
-  `/app/` (with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
-  project's public address and anon key), copies it into the HR repo's
-  `public/app/` (ignored by Git there; the Vercel CLI uploads it anyway)
-  and deploys. The HR repo's `vercel.json` gives `/app` its own headers:
-  cross-origin isolation, a security policy that allows the Wasm build's
-  code evaluation, a permissions policy that allows the core's
-  synchronous requests and the lock's passkey, and an uncached page.
+  Every web surface is served from one Vercel project, `dutiva-website`
+  ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
+  (`site/`) on dutiva.ca, HR's React build for the routes still
+  interactive there (contact, status, the jurisdiction tool, the public
+  job board, `/sign`, the demo, `/workspace/auth/confirm`), and each
+  Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
+  `press.`, `ops.`, `sentinel.dutiva.ca`; `invest.` and `wellness.` are
+  proxied to their old projects for now). `tool/deploy_web.sh [--build
+  hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
+  (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
+  project's public address and anon key; Press, Ops and Sentinel with no
+  backend, as testing builds), assembles everything in `build/deploy`
+  (each app under a private prefix such as `/_hr/`) and deploys; without
+  `--prod` it is a preview, and `--test-hosts` makes a preview's host
+  rules answer an `x-dutiva-host` header. `deploy/vercel.dart` writes the
+  routing and headers: the site's strict policy, the React CSP read from
+  the HR repo's `vercel.json`, and for each app cross-origin isolation, a
+  security policy that allows the Wasm build's code evaluation, a
+  permissions policy that allows the core's synchronous requests and the
+  lock's passkey, noindex and an uncached page.
+  `deploy/middleware.js` proxies the invest and wellness hosts, sends
+  www to the apex and hides the private prefixes; `deploy/sw.js`
+  retires the old service workers at `/sw.js`, `/app/sw.js` and
+  `/careers/portal/sw.js`.
   Wellness's web app also needs, before `flutter build web`, the
   device's own models' runtimes (all git-ignored):
   `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_gemma.sh

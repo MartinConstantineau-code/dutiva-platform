@@ -1,0 +1,75 @@
+# ADR-0027: One Vercel project, each app on its own subdomain, the site in this repo
+
+**Status:** Accepted (2026-11-24).
+**Date:** 2026-11-24
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** the marketing site (moved here as `site/`), the hosting
+of every web app, `tool/deploy_web.sh`, and the Press, Ops and Sentinel
+web builds until each has a backend.
+**Amends:** [ADR-0025](0025-one-marketing-site.md) (the site's repo, and
+its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
+[ADR-0026](0026-careers-native-app.md) (Careers' app address),
+[ADR-0008](0008-web-apps.md) (where each web app is served).
+**Builds on:** [ADR-0002](0002-identity-and-cross-domain-memory.md)
+(nothing joins one product's people with another's),
+[ADR-0019](0019-hr-press-ops-sentinel-native.md) (no demo in any app).
+
+## Context
+
+- The marketing site lived in `dutiva-canada/website` and copied this
+  repo's tokens; it had no backend and needed none.
+- HR's web app was at `dutiva.ca/app` and Careers' at
+  `dutiva.ca/careers/portal`, on the same origin as the marketing pages.
+  Invest and Wellness were each at their own subdomain, from their own
+  Vercel project.
+- Press, Ops and Sentinel have backends written but no Supabase project:
+  the organization's free plan holds two projects, HR's and Invest's.
+  The founder needs to open their apps and test them now.
+
+## Decision
+
+1. **The site lives here, in `site/`.** Its generator reads
+   `packages/dutiva_design/tokens/dutiva.json` directly (no copy). It
+   absorbs HR's public pages (legal hub and policies, help, guides,
+   blog, FAQ, about, pricing, templates, known limitations, changelog,
+   comparisons) with their English and French slugs unchanged.
+   `dutiva-canada/website` is archived. There is no marketing backend:
+   a form posts to its own product's backend (ADR-0002), never to a
+   shared one.
+2. **One Vercel project serves every domain** (`dutiva-website`, team
+   Dutiva Canada). `tool/deploy_web.sh` assembles the site, the HR React
+   build for the routes still interactive (contact, status, the
+   jurisdiction tool, the public job board, e-signing, the demo, the
+   workspace confirmation), and each Flutter web build under a private
+   prefix; host-conditioned rewrites and headers in `deploy/` route each
+   host. Every deploy carries every app; one rollback rolls back all.
+3. **Each app on its own subdomain, at `/app`:** `hr.dutiva.ca/app`,
+   `careers.dutiva.ca/app`, `invest.dutiva.ca/app`,
+   `wellness.dutiva.ca/app`, `press.dutiva.ca/app`, `ops.dutiva.ca/app`,
+   `sentinel.dutiva.ca/app`. Each is its own browser origin, so no app
+   shares storage or a service worker with the site or another app. The
+   old addresses (`dutiva.ca/app`, `dutiva.ca/careers/portal`) redirect
+   permanently; an installed copy at the old address must be installed
+   again.
+4. **Invest and Wellness are proxied for now.** Their hosts point at
+   this project, which passes every path through to their old projects
+   until their landing pages, invite request and staff console move.
+5. **A build without a backend is a testing build.** When an app is
+   built with no `SUPABASE_URL` (Press, Ops and Sentinel today), it
+   skips sign-in and opens on an in-memory stand-in, empty, with a
+   standing notice that nothing is saved or sent. The stand-in never
+   writes a verdict, a finding or a model's answer: what needs the
+   server says it is unavailable in this build. It holds no sample data,
+   so it is not a demo (ADR-0019). A build with a backend is unchanged
+   and carries none of it. The site does not link to a testing build;
+   those products' pages stay "not open yet".
+
+## Consequences
+
+- One place to deploy, one config to read; the cost is the whole upload
+  on every deploy and one shared rollback.
+- Each new subdomain needs its DNS record (Cloudflare) and its domain on
+  the project; HR's Supabase project needs the new app addresses in its
+  auth redirect allow-list.
+- When Press, Ops or Sentinel gets its Supabase project, its build
+  passes the project's address and the testing build ends.

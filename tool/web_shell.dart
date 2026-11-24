@@ -2,6 +2,10 @@
 // decision 2). Run after `flutter build web --wasm`:
 //
 //   dart run tool/web_shell.dart wellness
+//   dart run tool/web_shell.dart ops --testing
+//
+// `--testing` is for a build with no backend (ADR-0027, decision 5): it
+// carries no core, so the core is neither required nor preloaded.
 //
 // It fills `build/web/sw.js` (copied from the app's web/sw.js) with:
 // - VERSION: a hash of every built file, so a new build is a new cache;
@@ -24,11 +28,14 @@
 import 'dart:io';
 
 void main(List<String> args) {
-  if (args.length != 1) {
-    stderr.writeln('usage: dart run tool/web_shell.dart <wellness|invest>');
+  final testing = args.contains('--testing');
+  final apps = args.where((a) => a != '--testing').toList();
+  if (apps.length != 1) {
+    stderr.writeln('usage: dart run tool/web_shell.dart <app> [--testing]');
     exit(64);
   }
-  final root = Directory('apps/${args.single}/build/web');
+  final name = apps.single;
+  final root = Directory('apps/$name/build/web');
   final sw = File('${root.path}/sw.js');
   if (!sw.existsSync()) {
     stderr.writeln('web_shell: ${sw.path} is missing; build the app for the web first');
@@ -47,7 +54,7 @@ void main(List<String> args) {
   // The renderer the app's bootstrap starts (web/flutter_bootstrap.js):
   // CanvasKit with the dart2js build, or skwasm with the wasm one. Only
   // that one's files are precached.
-  final bootstrap = File('apps/${args.single}/web/flutter_bootstrap.js');
+  final bootstrap = File('apps/$name/web/flutter_bootstrap.js');
   final canvasKit =
       bootstrap.existsSync() && bootstrap.readAsStringSync().contains("renderer: 'canvaskit'");
   // CanvasKit comes in two variants (Chrome's and the rest); the browser
@@ -78,7 +85,7 @@ void main(List<String> args) {
       (n.startsWith('assets/') && !n.endsWith('.symbols'));
   final precache = names.where(boot).toList();
   final app = canvasKit ? 'main.dart.js' : 'main.dart.wasm';
-  for (final must in ['index.html', app, 'pkg/dutiva_bridge_bg.wasm']) {
+  for (final must in ['index.html', app, if (!testing) 'pkg/dutiva_bridge_bg.wasm']) {
     if (!precache.contains(must)) {
       stderr.writeln('web_shell: $must is missing from the build');
       exit(1);
@@ -101,7 +108,11 @@ void main(List<String> args) {
 
   final page = File('${root.path}/index.html');
   const stamp = '<meta name="dutiva-build" content="dev">';
-  final html = page.readAsStringSync();
+  var html = page.readAsStringSync();
+  if (testing) {
+    // No core in this build: drop its preloads, which would only 404.
+    html = html.replaceAll(RegExp(r'[ \t]*<link rel="preload" href="pkg/[^"]*"[^>]*>\r?\n'), '');
+  }
   if (!html.contains(stamp)) {
     stderr.writeln('web_shell: ${page.path} has no `$stamp` to fill, or was already stamped');
     exit(1);
@@ -109,7 +120,7 @@ void main(List<String> args) {
   page.writeAsStringSync(html.replaceFirst(stamp, '<meta name="dutiva-build" content="$version">'));
   final size = precache.fold<int>(0, (s, n) => s + files[n]!.lengthSync());
   stdout.writeln(
-    'web_shell: ${args.single} $version, ${precache.length} files precached '
+    'web_shell: $name $version, ${precache.length} files precached '
     '(${(size / 1048576).toStringAsFixed(1)} MB)',
   );
 }

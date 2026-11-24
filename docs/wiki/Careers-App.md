@@ -4,7 +4,8 @@ Back to [Home](Home.md). Dutiva Careers' Flutter app (`apps/careers`,
 package `dutiva_careers`), the candidate's side of Dutiva Web
 ([ADR-0026](../adr/0026-careers-native-app.md)): phone first, a rail on
 wide windows, and the same app installed from the browser at
-`/careers/portal` ([ADR-0008](../adr/0008-web-apps.md)). Self-serve: a
+`careers.dutiva.ca/app` ([ADR-0008](../adr/0008-web-apps.md),
+[ADR-0027](../adr/0027-one-project-app-subdomains.md)). Self-serve: a
 candidate signs up with an emailed code, makes a profile, applies, and can
 download or delete their data without talking to anyone.
 
@@ -51,7 +52,8 @@ the banner's colours (`WellnessTokens.hero*`).
 ## What it shows
 
 - **Opened from the web board**: a posting's Apply links to
-  `/careers/portal/jobs/<id>/apply` (`portalLink`); the app opens that
+  `/careers/portal/jobs/<id>/apply`, which redirects to
+  `careers.dutiva.ca/app/jobs/<id>/apply` (`portalLink`); the app opens that
   posting and its apply form over the board, after signing in if needed.
 - **Sign-in with an emailed code**; a new email makes the account. There
   is no demo. Open in another window or tab, the browser says so and
@@ -118,11 +120,13 @@ the banner's colours (`WellnessTokens.hero*`).
 
 ## The web app
 
-`tool/deploy_careers_web.sh` builds it with `--base-href
-/careers/portal/` into the HR repo's `public/careers/portal/` and deploys
-the HR site, as `tool/deploy_hr_web.sh` does for `/app` (the core for the
-browser first: `tool/build_web_core.sh careers`). The HR repo's
-`vercel.json` serves `/careers/portal` from that build, with `/app`'s
-headers (its own permissions policy, `noindex`, the page itself uncached).
+`tool/deploy_web.sh --build careers` builds it with `--base-href /app/`
+and serves it at `careers.dutiva.ca/app` from the one Vercel project
+([ADR-0027](../adr/0027-one-project-app-subdomains.md); the core for the
+browser first: `tool/build_web_core.sh careers`), with the app headers
+(its own permissions policy, `noindex`, the page itself uncached).
+`dutiva.ca/careers/portal/...` redirects there with its path, so a
+posting's Apply link still opens at the posting (`portalLink` reads
+`/app/jobs/<id>[/apply]`).
 `tool/check_pwa.dart` keeps `apps/careers/web` an installable, offline web
 app.
