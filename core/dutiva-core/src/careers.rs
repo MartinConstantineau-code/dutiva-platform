@@ -53,20 +53,43 @@ const HOURS_A_YEAR: u32 = 2080;
 // ------------------------------------------------------------------ kinds
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Kind {
+pub(crate) enum Kind {
     Profile,
     Application,
     Posting,
+    /// The job-search agent's settings (`candidate_agent_settings`), one
+    /// row keyed by the user.
+    AgentSettings,
+    /// A package the agent prepared (`candidate_external_applications`):
+    /// the server's, only skipped from here.
+    AgentApplication,
+    /// A conversation with Claire on a `device` or `own` model: in the
+    /// vault only, never sent or read from the server.
+    ClaireLocal,
+    /// A conversation with Claire on Dutiva's server, as last read.
+    Claire,
 }
 
 impl Kind {
-    const ALL: [Self; 3] = [Self::Profile, Self::Application, Self::Posting];
+    const ALL: [Self; 7] = [
+        Self::Profile,
+        Self::Application,
+        Self::Posting,
+        Self::AgentSettings,
+        Self::AgentApplication,
+        Self::ClaireLocal,
+        Self::Claire,
+    ];
 
-    fn code(self) -> &'static str {
+    pub(crate) fn code(self) -> &'static str {
         match self {
             Self::Profile => "profile",
             Self::Application => "application",
             Self::Posting => "posting",
+            Self::AgentSettings => "agent_settings",
+            Self::AgentApplication => "agent_application",
+            Self::ClaireLocal => "claire_local",
+            Self::Claire => "claire",
         }
     }
 
@@ -75,6 +98,9 @@ impl Kind {
             Self::Profile => "candidate_profiles",
             Self::Application => "candidate_applications",
             Self::Posting => "public_job_postings",
+            Self::AgentSettings => "candidate_agent_settings",
+            Self::AgentApplication => "candidate_external_applications",
+            Self::ClaireLocal | Self::Claire => "",
         }
     }
 }
@@ -91,7 +117,7 @@ pub struct CareersSync {
 // ------------------------------------------------------------------ store
 
 impl Store {
-    fn careers_put(&self, kind: Kind, id: &str, body: &Value) -> Result<()> {
+    pub(crate) fn careers_put(&self, kind: Kind, id: &str, body: &Value) -> Result<()> {
         self.conn.execute(
             "INSERT INTO careers_records (kind, id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, 1, 0, NULL)
@@ -102,7 +128,7 @@ impl Store {
         Ok(())
     }
 
-    fn careers_get(&self, kind: Kind, id: &str) -> Result<Option<Value>> {
+    pub(crate) fn careers_get(&self, kind: Kind, id: &str) -> Result<Option<Value>> {
         self.conn
             .query_row(
                 "SELECT body FROM careers_records WHERE kind = ?1 AND id = ?2",
@@ -114,7 +140,7 @@ impl Store {
             .transpose()
     }
 
-    fn careers_all(&self, kind: Kind) -> Result<Vec<(Value, CareersSync)>> {
+    pub(crate) fn careers_all(&self, kind: Kind) -> Result<Vec<(Value, CareersSync)>> {
         self.conn
             .prepare(
                 "SELECT body, revision > sent AND error IS NULL, error FROM careers_records
@@ -168,7 +194,7 @@ impl Store {
 
     /// Replaces the rows of `kind` with the server's, keeping every row
     /// still held on this device (queued or refused).
-    fn careers_apply(&self, kind: Kind, rows: &[Value]) -> Result<()> {
+    pub(crate) fn careers_apply(&self, kind: Kind, rows: &[Value]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
             "DELETE FROM careers_records WHERE kind = ?1 AND revision <= sent AND error IS NULL",
@@ -231,14 +257,14 @@ pub struct CareersProfile {
 /// What `candidate_profiles.work_authorization` takes.
 pub const WORK_AUTHORIZATIONS: [&str; 3] = ["authorized", "needs_sponsorship", "unknown"];
 
-fn s(v: &Value, key: &str) -> String {
+pub(crate) fn s(v: &Value, key: &str) -> String {
     v.get(key)
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_owned()
 }
 
-fn opt(v: &Value, key: &str) -> Option<String> {
+pub(crate) fn opt(v: &Value, key: &str) -> Option<String> {
     v.get(key)
         .and_then(Value::as_str)
         .map(str::trim)
@@ -246,7 +272,7 @@ fn opt(v: &Value, key: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn strings(v: &Value) -> Vec<String> {
+pub(crate) fn strings(v: &Value) -> Vec<String> {
     v.as_array().map_or_else(Vec::new, |a| {
         a.iter()
             .filter_map(|x| x.as_str().map(str::trim))
@@ -283,7 +309,7 @@ pub fn clamp_years(years: i64) -> u32 {
     u32::try_from(years.clamp(0, i64::from(MAX_YEARS_EXPERIENCE))).unwrap_or(0)
 }
 
-fn bounded(value: &str, max: usize) -> Result<String> {
+pub(crate) fn bounded(value: &str, max: usize) -> Result<String> {
     let v = value.trim();
     if v.chars().count() > max {
         return Err(invalid("too_long"));
@@ -291,7 +317,7 @@ fn bounded(value: &str, max: usize) -> Result<String> {
     Ok(v.to_owned())
 }
 
-fn bounded_opt(value: Option<String>, max: usize) -> Result<Option<String>> {
+pub(crate) fn bounded_opt(value: Option<String>, max: usize) -> Result<Option<String>> {
     value
         .map(|v| bounded(&v, max))
         .transpose()
@@ -652,7 +678,7 @@ pub struct CareersApplication {
 // ------------------------------------------------------------------- core
 
 impl Core {
-    fn careers_product(&self) -> Result<()> {
+    pub(crate) fn careers_product(&self) -> Result<()> {
         if self.remote.domain() == "careers" {
             Ok(())
         } else {
@@ -660,7 +686,7 @@ impl Core {
         }
     }
 
-    fn careers_user(&self) -> Result<String> {
+    pub(crate) fn careers_user(&self) -> Result<String> {
         load_session(&self.db())?
             .map(|s| s.user_id)
             .ok_or(CoreError::SignedOut)
@@ -886,7 +912,7 @@ impl Core {
         self.db().careers_put(Kind::Application, id, &body)
     }
 
-    fn careers_send(
+    pub(crate) fn careers_send(
         &self,
         session: &mut Session,
         send: impl Fn(&str) -> Result<()>,
@@ -905,7 +931,7 @@ impl Core {
         }
     }
 
-    fn careers_read(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
+    pub(crate) fn careers_read(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
         let rows = match self.remote.get_rows(&session.access_token, path) {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;
@@ -918,6 +944,8 @@ impl Core {
 
     /// Careers' step of a sync: the queued changes (oldest first), then
     /// the candidate's profile and applications and the board.
+    // One step per kind, in order: it reads best whole.
+    #[allow(clippy::too_many_lines)]
     pub(crate) fn sync_careers(&self, session: &mut Session) -> Result<u32> {
         let mut pushed = 0;
         // Bound first: a guard in the `for` header would hold the store's
@@ -973,7 +1001,28 @@ impl Core {
                         &json!({ "status": body["status"] }),
                     )
                 })?,
-                Kind::Posting => continue,
+                Kind::AgentSettings => {
+                    let mut row = body.clone();
+                    if let Some(o) = row.as_object_mut() {
+                        o.retain(|k, _| !k.starts_with('_') && k != "id" && k != "created_at");
+                    }
+                    self.careers_send(session, |t| {
+                        self.remote
+                            .upsert_member_row(t, kind.table(), "user_id", &row)
+                    })?
+                }
+                Kind::AgentApplication => self.careers_send(session, |t| {
+                    self.remote.patch_rows(
+                        t,
+                        &format!(
+                            "/rest/v1/{}?id=eq.{}&status=in.(needs_review,queued)",
+                            kind.table(),
+                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                        ),
+                        &json!({ "status": body["status"], "updated_at": crate::api::now_rfc3339() }),
+                    )
+                })?,
+                Kind::Posting | Kind::ClaireLocal | Kind::Claire => continue,
             };
             self.db()
                 .careers_sent(kind, &id, revision, refused.as_deref())?;
@@ -1023,6 +1072,31 @@ impl Core {
             ),
         )?;
         self.db().careers_apply(Kind::Posting, &postings)?;
+        // The agent: its settings (keyed by the user; the row's id is the
+        // user's here) and the packages it prepared, with their postings.
+        let mut settings = self.careers_read(
+            session,
+            &format!(
+                "/rest/v1/{}?select=user_id,enabled,autonomy,keywords,locations,remote_ok,\
+                 min_match_score,boards,daily_apply_cap,updated_at&user_id=eq.{user}&limit=1",
+                Kind::AgentSettings.table()
+            ),
+        )?;
+        for row in &mut settings {
+            row["id"] = row["user_id"].clone();
+        }
+        self.db().careers_apply(Kind::AgentSettings, &settings)?;
+        let packages = self.careers_read(
+            session,
+            &format!(
+                "/rest/v1/{}?select=id,discovered_job_id,status,tailored_resume,cover_letter,\
+                 match_score,channel,submitted_at,response,error,created_at,\
+                 candidate_discovered_jobs(company,title,location,url,apply_url,source)\
+                 &order=created_at.desc&limit=200",
+                Kind::AgentApplication.table()
+            ),
+        )?;
+        self.db().careers_apply(Kind::AgentApplication, &packages)?;
         Ok(pushed)
     }
 }
@@ -1145,6 +1219,8 @@ mod tests {
         tables: BTreeMap<String, BTreeMap<String, Value>>,
         reads: Vec<String>,
         refuse_insert: Option<String>,
+        /// Every function call, by name, with its body.
+        calls: Vec<(String, Value)>,
     }
 
     #[derive(Clone, Default)]
@@ -1242,9 +1318,9 @@ mod tests {
             Ok(())
         }
         fn upsert_member_row(&self, _: &str, table: &str, on: &str, row: &Value) -> Result<()> {
-            assert_eq!(on, "id");
+            assert!(matches!(on, "id" | "user_id"));
             assert!(row.get("_new").is_none(), "a device-only flag never leaves");
-            let id = row["id"].as_str().unwrap().to_owned();
+            let id = row[on].as_str().unwrap().to_owned();
             self.0
                 .lock()
                 .unwrap()
@@ -1272,6 +1348,54 @@ mod tests {
                 row[k] = v.clone();
             }
             Ok(())
+        }
+        fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            let id = param(path, "id").unwrap().to_owned();
+            s.tables.get_mut("candidate_profiles").unwrap().remove(&id);
+            // Its applications go with it (ON DELETE CASCADE).
+            if let Some(t) = s.tables.get_mut("candidate_applications") {
+                t.retain(|_, r| r["candidate_id"] != json!(id));
+            }
+            Ok(())
+        }
+        fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            let mut s = self.0.lock().unwrap();
+            s.calls.push((name.to_owned(), body.clone()));
+            Ok(
+                match (name, body["kind"].as_str(), body["action"].as_str()) {
+                    ("candidate-ai", Some("chat_thread_new"), _) => {
+                        json!({"thread": {"id": "6f1c1f9e-0000-4000-8000-000000000001"}})
+                    }
+                    ("candidate-ai", Some("chat"), _) => json!({
+                        "reply": "Lead with the ovens you ran.", "assistantId": "m2",
+                        "suggests": ["Practise the answer"], "sources": [{"label": "Your profile"}]
+                    }),
+                    ("candidate-ai", Some("chat_threads"), _) => {
+                        json!({"threads": [{"id": "t9", "title": "Salary", "created_at": "2026-11-20T00:00:00Z"}]})
+                    }
+                    ("candidate-ai", Some("chat_history"), _) => {
+                        if body["threadId"] == json!("t9") {
+                            json!({"turns": [
+                                {"role": "user", "content": "What should I ask for?", "created_at": "2026-11-20T01:00:00Z"},
+                                {"role": "assistant", "content": "A range.", "created_at": "2026-11-20T01:00:01Z"}
+                            ]})
+                        } else {
+                            json!({"turns": []})
+                        }
+                    }
+                    ("candidate-ai", None, _) => {
+                        json!({"score": 77, "suggestions": ["Name the ovens"]})
+                    }
+                    ("candidate-job-agent", _, Some("scan")) => {
+                        json!({"discovered": 3, "scored": 3, "prepared": 1, "submitted": 0, "errors": 0})
+                    }
+                    ("candidate-job-agent", _, Some("submit")) => {
+                        json!({"status": "manual_required", "channel": "manual"})
+                    }
+                    other => panic!("unexpected call {other:?}"),
+                },
+            )
         }
     }
 
@@ -1415,6 +1539,134 @@ mod tests {
         let a = &core.careers_applications().unwrap()[0];
         assert_eq!(a.sync.error.as_deref(), Some("42501"));
         assert_eq!(a.resume, "My own résumé");
+    }
+
+    #[test]
+    fn claire_answers_from_the_server_and_a_crisis_never_leaves() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        // A crisis turn: the fixed reply, nothing sent.
+        let r = core
+            .careers_claire_send(None, "I want to kill myself", "en")
+            .unwrap();
+        assert_eq!(r.kind, "crisis");
+        assert!(r.reply.contains("988"));
+        assert_eq!(fake.0.lock().unwrap().calls.len(), 0);
+        // An ordinary one: a new thread, then the turn, kept for offline.
+        let r = core
+            .careers_claire_send(None, "How do I stand out for a baker role?", "en")
+            .unwrap();
+        assert_eq!(r.reply, "Lead with the ovens you ran.");
+        assert_eq!(r.suggests, ["Practise the answer"]);
+        let thread = r.thread_id.unwrap();
+        assert_eq!(core.careers_claire_messages(&thread).unwrap().len(), 2);
+        // The next turn reads the conversation for the crisis rule too.
+        assert_eq!(
+            core.careers_claire_send(Some(&thread), "I keep thinking about suicide", "en")
+                .unwrap()
+                .kind,
+            "crisis"
+        );
+        // Reading the server's conversations again.
+        core.careers_claire_refresh().unwrap();
+        let threads = core.careers_claire_threads().unwrap();
+        assert!(threads.iter().any(|t| t.id == "t9" && t.title == "Salary"));
+        // A device model: the turn is built here, its answer kept here.
+        core.set_careers_claire_brain("device").unwrap();
+        assert!(matches!(
+            core.careers_claire_send(None, "Hello", "en"),
+            Err(CoreError::Rejected(c)) if c == "use_device"
+        ));
+        let turn = core.careers_claire_local_turn(None, "Hello", "fr").unwrap();
+        assert_eq!(turn.lines[0].role, "system");
+        assert!(turn.lines[0].content.contains("Claire"));
+        let kept = core
+            .careers_claire_local_answer(None, "Hello", "<think>…</think>Bonjour.")
+            .unwrap();
+        assert_eq!(kept.reply, "Bonjour.");
+        core.forget_careers_claire_thread(&kept.thread_id.unwrap())
+            .unwrap();
+    }
+
+    #[test]
+    fn the_agent_is_configured_here_and_runs_on_the_server() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let a = crate::careers_more::CareersAgentSettings {
+            enabled: true,
+            boards: vec!["greenhouse:maple".into()],
+            ..Default::default()
+        };
+        core.careers_save_agent_settings(&a).unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_external_applications".into())
+            .or_default()
+            .insert(
+                "6f1c1f9e-0000-4000-8000-0000000000aa".into(),
+                json!({"id": "6f1c1f9e-0000-4000-8000-0000000000aa", "status": "needs_review",
+                   "created_at": "2026-11-23T00:00:00Z",
+                   "candidate_discovered_jobs": {"company": "Maple", "title": "Baker"}}),
+            );
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let row = &s.tables["candidate_agent_settings"][USER];
+            assert_eq!(
+                row["boards"],
+                json!([{"ats": "greenhouse", "slug": "maple"}])
+            );
+            assert!(row.get("id").is_none(), "the table is keyed by user_id");
+        }
+        let settings = core.careers_agent_settings().unwrap();
+        assert!(settings.enabled && !settings.sync.pending);
+        let pkg = core.careers_agent_applications().unwrap();
+        assert!(pkg[0].awaiting);
+        assert_eq!(core.careers_agent_scan().unwrap().prepared, 1);
+        let id = pkg[0].id.clone();
+        assert_eq!(core.careers_agent_submit(&id).unwrap(), "manual_required");
+        assert!(matches!(
+            core.careers_agent_skip(&id),
+            Err(CoreError::InvalidCareers(c)) if c == "application_closed"
+        ));
+        // A tool over the profile's résumé.
+        assert!(matches!(
+            core.careers_tool("match-score", "Baker", "Bread", &[], ""),
+            Err(CoreError::InvalidCareers(c)) if c == "blank_resume"
+        ));
+        let t = core
+            .careers_tool(
+                "match-score",
+                "Baker",
+                "Bread",
+                &["Sourdough".into()],
+                "Ten years",
+            )
+            .unwrap();
+        assert_eq!(t.score, Some(77));
+    }
+
+    #[test]
+    fn the_candidate_leaves_with_their_data_and_can_delete_it() {
+        let fake = Fake::default();
+        seed_postings(&fake);
+        let core = core(&fake);
+        core.sync().unwrap();
+        let profile = core.careers_save_profile(me()).unwrap();
+        core.careers_apply("p1", None, "", "2026-11-23").unwrap();
+        core.sync().unwrap();
+        let out: Value = serde_json::from_str(&core.careers_export().unwrap()).unwrap();
+        assert_eq!(out["profile"]["id"], json!(profile));
+        assert_eq!(out["applications"].as_array().unwrap().len(), 1);
+        assert!(!out.to_string().contains("_new"));
+        core.careers_delete_profile().unwrap();
+        assert!(core.careers_profile().unwrap().is_none());
+        assert_eq!(core.careers_applications().unwrap().len(), 0);
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["candidate_profiles"].len(), 0);
+        assert_eq!(s.tables["candidate_applications"].len(), 0);
     }
 
     #[test]

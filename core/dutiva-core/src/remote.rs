@@ -556,7 +556,8 @@ pub trait Remote: Send + Sync {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn call_function(
         &self,
@@ -810,7 +811,8 @@ pub trait Remote: Send + Sync {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         let _ = (access_token, path);

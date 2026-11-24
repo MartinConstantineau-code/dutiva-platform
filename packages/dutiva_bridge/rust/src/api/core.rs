@@ -5258,6 +5258,198 @@ impl DutivaCore {
             .careers_apply(&posting_id, cover_letter, &resume, &today)?)
     }
 
+    /// Everything the candidate has here, as one JSON file (offline).
+    pub fn careers_export(&self) -> Result<String, Failure> {
+        Ok(self.0.careers_export()?)
+    }
+
+    /// Deletes the candidate's profile and its applications (online).
+    pub fn careers_delete_profile(&self) -> Result<(), Failure> {
+        Ok(self.0.careers_delete_profile()?)
+    }
+
+    /// The job-search agent's settings, as last read.
+    pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings, Failure> {
+        Ok(careers_agent_out(self.0.careers_agent_settings()?))
+    }
+
+    /// Saves the agent's settings, queued.
+    pub fn careers_save_agent_settings(
+        &self,
+        settings: CareersAgentSettings,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .careers_save_agent_settings(&careers_agent_in(settings))?)
+    }
+
+    /// The packages the agent prepared, newest first.
+    pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>, Failure> {
+        Ok(self
+            .0
+            .careers_agent_applications()?
+            .into_iter()
+            .map(careers_package_out)
+            .collect())
+    }
+
+    /// Skips a package still waiting, queued.
+    pub fn careers_agent_skip(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.careers_agent_skip(&id)?)
+    }
+
+    /// Asks the agent to search now (online).
+    pub fn careers_agent_scan(&self) -> Result<CareersAgentScan, Failure> {
+        Ok(careers_scan_out(self.0.careers_agent_scan()?))
+    }
+
+    /// Approves a package waiting for review (online); its new status.
+    pub fn careers_agent_submit(&self, id: String) -> Result<String, Failure> {
+        Ok(self.0.careers_agent_submit(&id)?)
+    }
+
+    /// One of the four tools on Dutiva's server (online).
+    pub fn careers_tool(
+        &self,
+        tool: String,
+        job_title: String,
+        job_description: String,
+        requirements: Vec<String>,
+        resume: String,
+    ) -> Result<CareersToolResult, Failure> {
+        Ok(careers_tool_out(self.0.careers_tool(
+            &tool,
+            &job_title,
+            &job_description,
+            &requirements,
+            &resume,
+        )?))
+    }
+
+    /// Where Claire thinks: `dutiva`, `device` or `own`.
+    pub fn careers_claire_brain(&self) -> Result<String, Failure> {
+        Ok(self.0.careers_claire_brain()?)
+    }
+
+    /// Chooses where Claire thinks.
+    pub fn set_careers_claire_brain(&self, brain: String) -> Result<(), Failure> {
+        Ok(self.0.set_careers_claire_brain(&brain)?)
+    }
+
+    /// Whether a local model may read the candidate's profile.
+    pub fn careers_claire_shares_profile(&self) -> Result<bool, Failure> {
+        Ok(self.0.careers_claire_shares_profile()?)
+    }
+
+    /// Turns sharing the profile with a local model on or off.
+    pub fn set_careers_claire_shares_profile(&self, on: bool) -> Result<(), Failure> {
+        Ok(self.0.set_careers_claire_shares_profile(on)?)
+    }
+
+    /// The candidate's own model, if one is kept.
+    pub fn careers_claire_own_model(&self) -> Result<Option<CareersOwnModel>, Failure> {
+        Ok(self.0.careers_claire_own_model()?.map(careers_own_out))
+    }
+
+    /// Keeps the candidate's own model and, if given, their key.
+    pub fn set_careers_claire_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.set_careers_claire_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the candidate's own model and its key.
+    pub fn clear_careers_claire_own_model(&self) -> Result<(), Failure> {
+        Ok(self.0.clear_careers_claire_own_model()?)
+    }
+
+    /// The models an address serves.
+    pub fn careers_claire_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        Ok(self.0.careers_claire_own_probe(&url, key)?)
+    }
+
+    /// Claire's conversations, newest first.
+    pub fn careers_claire_threads(&self) -> Result<Vec<CareersClaireThread>, Failure> {
+        Ok(self
+            .0
+            .careers_claire_threads()?
+            .into_iter()
+            .map(careers_thread_out)
+            .collect())
+    }
+
+    /// One conversation's messages, oldest first.
+    pub fn careers_claire_messages(
+        &self,
+        thread_id: String,
+    ) -> Result<Vec<CareersClaireMessage>, Failure> {
+        Ok(self
+            .0
+            .careers_claire_messages(&thread_id)?
+            .into_iter()
+            .map(careers_message_out)
+            .collect())
+    }
+
+    /// Reads Claire's conversations on Dutiva's server again (online).
+    pub fn careers_claire_refresh(&self) -> Result<(), Failure> {
+        Ok(self.0.careers_claire_refresh()?)
+    }
+
+    /// Sends the candidate's words to Claire; a crisis turn goes nowhere.
+    pub fn careers_claire_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireReply, Failure> {
+        Ok(careers_reply_out(self.0.careers_claire_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// A turn for a model on this device; a crisis turn has no lines.
+    pub fn careers_claire_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<CareersClaireTurn, Failure> {
+        Ok(careers_turn_out(self.0.careers_claire_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// Files a device model's reply, kept on this device only.
+    pub fn careers_claire_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<CareersClaireReply, Failure> {
+        Ok(careers_reply_out(self.0.careers_claire_local_answer(
+            thread_id.as_deref(),
+            &text,
+            &reply,
+        )?))
+    }
+
+    /// Forgets one conversation kept on this device.
+    pub fn forget_careers_claire_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.forget_careers_claire_thread(&thread_id)?)
+    }
+
     /// Withdraws one of the candidate's applications, queued.
     pub fn careers_withdraw(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.careers_withdraw(&id)?)
@@ -12208,6 +12400,310 @@ fn careers_resume_in(x: CareersResumeFields) -> dutiva_core::careers_resume::Car
         summary: x.summary,
         current_role: x.current_role,
         years_experience: x.years_experience,
+    }
+}
+
+/// The job-search agent's settings.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersAgentSettings {
+    /// The agent watches the boards.
+    pub enabled: bool,
+    /// `review` or `auto_submit`.
+    pub autonomy: String,
+    /// Words a role must match.
+    pub keywords: Vec<String>,
+    /// Places a role may be.
+    pub locations: Vec<String>,
+    /// Remote roles count.
+    pub remote_ok: bool,
+    /// The server's match score a posting must reach.
+    pub min_match_score: u32,
+    /// The boards watched, as `ats:slug`.
+    pub boards: Vec<String>,
+    /// The most it sends in a day.
+    pub daily_apply_cap: u32,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> CareersAgentSettings {
+    CareersAgentSettings {
+        enabled: x.enabled,
+        autonomy: x.autonomy,
+        keywords: x.keywords,
+        locations: x.locations,
+        remote_ok: x.remote_ok,
+        min_match_score: x.min_match_score,
+        boards: x.boards,
+        daily_apply_cap: x.daily_apply_cap,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+fn careers_agent_in(x: CareersAgentSettings) -> dutiva_core::careers_more::CareersAgentSettings {
+    dutiva_core::careers_more::CareersAgentSettings {
+        enabled: x.enabled,
+        autonomy: x.autonomy,
+        keywords: x.keywords,
+        locations: x.locations,
+        remote_ok: x.remote_ok,
+        min_match_score: x.min_match_score,
+        boards: x.boards,
+        daily_apply_cap: x.daily_apply_cap,
+        sync: dutiva_core::careers::CareersSync::default(),
+    }
+}
+
+/// One package the agent prepared.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersAgentApplication {
+    /// The package's id.
+    pub id: String,
+    /// Its status.
+    pub status: String,
+    /// The employer.
+    pub company: String,
+    /// The role.
+    pub title: String,
+    /// Where.
+    pub location: String,
+    /// The posting.
+    pub url: String,
+    /// Where to apply by hand.
+    pub apply_url: Option<String>,
+    /// `greenhouse` or `lever`.
+    pub source: String,
+    /// The résumé the agent tailored.
+    pub tailored_resume: String,
+    /// The cover letter it wrote.
+    pub cover_letter: String,
+    /// The server's match score.
+    pub match_score: Option<u32>,
+    /// `greenhouse_api` or `manual`, once sent.
+    pub channel: Option<String>,
+    /// When it was sent (RFC 3339).
+    pub submitted_at: Option<String>,
+    /// What went wrong, if it did.
+    pub error: Option<String>,
+    /// When it was prepared (RFC 3339).
+    pub created_at: String,
+    /// The candidate may approve or skip it now.
+    pub awaiting: bool,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+fn careers_package_out(
+    x: dutiva_core::careers_more::CareersAgentApplication,
+) -> CareersAgentApplication {
+    CareersAgentApplication {
+        id: x.id,
+        status: x.status,
+        company: x.company,
+        title: x.title,
+        location: x.location,
+        url: x.url,
+        apply_url: x.apply_url,
+        source: x.source,
+        tailored_resume: x.tailored_resume,
+        cover_letter: x.cover_letter,
+        match_score: x.match_score,
+        channel: x.channel,
+        submitted_at: x.submitted_at,
+        error: x.error,
+        created_at: x.created_at,
+        awaiting: x.awaiting,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+
+/// What a search found and did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersAgentScan {
+    /// Postings found.
+    pub discovered: u32,
+    /// Postings scored.
+    pub scored: u32,
+    /// Packages prepared.
+    pub prepared: u32,
+    /// Packages sent.
+    pub submitted: u32,
+    /// Boards or postings that failed.
+    pub errors: u32,
+}
+
+fn careers_scan_out(x: dutiva_core::careers_more::CareersAgentScan) -> CareersAgentScan {
+    CareersAgentScan {
+        discovered: x.discovered,
+        scored: x.scored,
+        prepared: x.prepared,
+        submitted: x.submitted,
+        errors: x.errors,
+    }
+}
+
+/// What one of the four tools gave back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersToolResult {
+    /// The tool.
+    pub tool: String,
+    /// The tailored résumé or the cover letter.
+    pub text: Option<String>,
+    /// The match score.
+    pub score: Option<u32>,
+    /// What to change to match better.
+    pub suggestions: Vec<String>,
+    /// Questions to prepare for.
+    pub questions: Vec<String>,
+    /// Points to make.
+    pub talking_points: Vec<String>,
+}
+
+fn careers_tool_out(x: dutiva_core::careers_more::CareersToolResult) -> CareersToolResult {
+    CareersToolResult {
+        tool: x.tool,
+        text: x.text,
+        score: x.score,
+        suggestions: x.suggestions,
+        questions: x.questions,
+        talking_points: x.talking_points,
+    }
+}
+
+/// The candidate's own model, as kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// A key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider.
+    pub cloud: bool,
+}
+
+fn careers_own_out(x: dutiva_core::careers_claire::CareersOwnModel) -> CareersOwnModel {
+    CareersOwnModel {
+        url: x.url,
+        model: x.model,
+        has_key: x.has_key,
+        cloud: x.cloud,
+    }
+}
+
+/// One conversation with Claire.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersClaireThread {
+    /// Its id.
+    pub id: String,
+    /// Its title, or its first words.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+fn careers_thread_out(x: dutiva_core::careers_claire::CareersClaireThread) -> CareersClaireThread {
+    CareersClaireThread {
+        id: x.id,
+        title: x.title,
+        updated_at: x.updated_at,
+        local: x.local,
+    }
+}
+
+/// One message in a conversation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersClaireMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+}
+
+fn careers_message_out(
+    x: dutiva_core::careers_claire::CareersClaireMessage,
+) -> CareersClaireMessage {
+    CareersClaireMessage {
+        role: x.role,
+        content: x.content,
+        at: x.at,
+    }
+}
+
+/// What a send gave back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersClaireReply {
+    /// `reply` or `crisis`.
+    pub kind: String,
+    /// The conversation it went into.
+    pub thread_id: Option<String>,
+    /// Claire's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// Someone else is in danger: 911 first.
+    pub others: bool,
+    /// Up to three short things to ask next.
+    pub suggests: Vec<String>,
+    /// Where her answer came from.
+    pub sources: Vec<String>,
+}
+
+fn careers_reply_out(x: dutiva_core::careers_claire::CareersClaireReply) -> CareersClaireReply {
+    CareersClaireReply {
+        kind: x.kind,
+        thread_id: x.thread_id,
+        reply: x.reply,
+        others: x.others,
+        suggests: x.suggests,
+        sources: x.sources,
+    }
+}
+
+/// One line of a turn for a device model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+fn careers_line_out(x: dutiva_core::careers_claire::CareersChatLine) -> CareersChatLine {
+    CareersChatLine {
+        role: x.role,
+        content: x.content,
+    }
+}
+
+/// A turn built for a model on this device.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersClaireTurn {
+    /// `turn` or `crisis`.
+    pub kind: String,
+    /// Someone else is in danger: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// Claire's rules, then the conversation, then the words.
+    pub lines: Vec<CareersChatLine>,
+}
+
+fn careers_turn_out(x: dutiva_core::careers_claire::CareersClaireTurn) -> CareersClaireTurn {
+    CareersClaireTurn {
+        kind: x.kind,
+        others: x.others,
+        crisis_reply: x.crisis_reply,
+        lines: x.lines.into_iter().map(careers_line_out).collect(),
     }
 }
 

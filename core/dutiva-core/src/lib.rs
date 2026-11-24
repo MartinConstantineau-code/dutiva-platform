@@ -44,6 +44,10 @@ pub mod application_status;
 pub mod assistant;
 #[cfg(feature = "careers")]
 pub mod careers;
+#[cfg(feature = "careers")]
+pub mod careers_claire;
+#[cfg(feature = "careers")]
+pub mod careers_more;
 #[cfg(feature = "resume")]
 pub mod careers_resume;
 #[cfg(feature = "charter")]
@@ -117,7 +121,8 @@ pub mod mira;
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
-    feature = "sentinel_workspace"
+    feature = "sentinel_workspace",
+    feature = "careers"
 ))]
 pub(crate) mod model_api;
 #[cfg(feature = "news")]

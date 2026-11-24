@@ -176,7 +176,8 @@ impl Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "hr_workspace"
+        feature = "hr_workspace",
+        feature = "careers"
     ))]
     fn write(
         &self,
@@ -214,7 +215,8 @@ impl Supabase {
         feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
-        feature = "hr_workspace"
+        feature = "hr_workspace",
+        feature = "careers"
     ))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let resp = self
@@ -342,7 +344,8 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         self.delete_where(access_token, path)
@@ -1309,7 +1312,8 @@ impl Remote for Supabase {
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "careers"
     ))]
     fn call_function(&self, access_token: &str, name: &str, body: &Value) -> Result<Value> {
         let (status, answer) = self.write(
@@ -2183,7 +2187,8 @@ impl Remote for Supabase {
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
-    feature = "sentinel_workspace"
+    feature = "sentinel_workspace",
+    feature = "careers"
 ))]
 fn function_status(status: u16, answer: Value) -> Result<Value> {
     match status {
@@ -2212,7 +2217,8 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
     feature = "hr_workspace",
     feature = "press_workspace",
     feature = "ops_workspace",
-    feature = "sentinel_workspace"
+    feature = "sentinel_workspace",
+    feature = "careers"
 ))]
 fn function_code(value: &Value) -> Option<String> {
     let is_code = |c: &&str| {

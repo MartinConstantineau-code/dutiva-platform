@@ -1,0 +1,594 @@
+//! The rest of a candidate's Careers (ADR-0026): leaving with their data
+//! (decision 10), the four AI tools on Dutiva's `candidate-ai` (decision 8),
+//! and the job-search agent's settings and log (decision 9). The agent runs
+//! on the server; from here the candidate configures it, reads what it
+//! prepared, approves or skips a package, and asks for a search now.
+//!
+//! Everything the agent decides (what it found, the match, what it sends)
+//! is the server's (rule 3): the device only reads it. `auto_submit` is
+//! the candidate's choice, made in words that say it applies on their
+//! behalf up to their cap; the core never sets it on its own.
+
+use serde_json::{Value, json};
+
+use crate::api::Core;
+use crate::careers::{CareersSync, Kind, MAX_RESUME, bounded, invalid, opt, s, strings};
+use crate::error::{CoreError, Result};
+
+/// A package the agent may hold (`candidate_external_applications`).
+pub const AGENT_STATUSES: [&str; 6] = [
+    "needs_review",
+    "queued",
+    "submitted",
+    "manual_required",
+    "skipped",
+    "failed",
+];
+/// How freely the agent applies.
+pub const AGENT_AUTONOMIES: [&str; 2] = ["review", "auto_submit"];
+/// The job boards the agent can watch.
+pub const AGENT_BOARDS: [&str; 2] = ["greenhouse", "lever"];
+/// The most the agent may send in a day (`daily_apply_cap`).
+pub const MAX_DAILY_APPLY: u32 = 25;
+/// The four AI tools, as `candidate-ai` names them.
+pub const CAREERS_TOOLS: [&str; 4] = [
+    "tailor-resume",
+    "cover-letter",
+    "match-score",
+    "interview-prep",
+];
+
+/// The agent's settings.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CareersAgentSettings {
+    /// The agent watches the boards.
+    pub enabled: bool,
+    /// `review` (packages wait for the candidate) or `auto_submit`.
+    pub autonomy: String,
+    /// Words a role must match.
+    pub keywords: Vec<String>,
+    /// Places a role may be.
+    pub locations: Vec<String>,
+    /// Remote roles count.
+    pub remote_ok: bool,
+    /// The server's match score a posting must reach (0 to 100).
+    pub min_match_score: u32,
+    /// The boards watched, as `ats:slug` (`greenhouse:maple`).
+    pub boards: Vec<String>,
+    /// The most it sends in a day.
+    pub daily_apply_cap: u32,
+    /// Whether its change waits for the server, or was refused.
+    pub sync: CareersSync,
+}
+
+impl Default for CareersAgentSettings {
+    /// The web's defaults: off, review first.
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            autonomy: "review".into(),
+            keywords: Vec::new(),
+            locations: Vec::new(),
+            remote_ok: true,
+            min_match_score: 70,
+            boards: Vec::new(),
+            daily_apply_cap: 5,
+            sync: CareersSync::default(),
+        }
+    }
+}
+
+/// One package the agent prepared.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CareersAgentApplication {
+    /// The package's id.
+    pub id: String,
+    /// One of [`AGENT_STATUSES`].
+    pub status: String,
+    /// The employer.
+    pub company: String,
+    /// The role.
+    pub title: String,
+    /// Where.
+    pub location: String,
+    /// The posting.
+    pub url: String,
+    /// Where to apply by hand, if the board gives one.
+    pub apply_url: Option<String>,
+    /// `greenhouse` or `lever`.
+    pub source: String,
+    /// The résumé the agent tailored.
+    pub tailored_resume: String,
+    /// The cover letter it wrote.
+    pub cover_letter: String,
+    /// The server's match score.
+    pub match_score: Option<u32>,
+    /// `greenhouse_api` or `manual`, once sent.
+    pub channel: Option<String>,
+    /// When it was sent (RFC 3339).
+    pub submitted_at: Option<String>,
+    /// What went wrong, if it did.
+    pub error: Option<String>,
+    /// When it was prepared (RFC 3339).
+    pub created_at: String,
+    /// The candidate may approve or skip it now.
+    pub awaiting: bool,
+    /// Whether its change waits for the server, or was refused.
+    pub sync: CareersSync,
+}
+
+/// What a search found and did.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CareersAgentScan {
+    /// Postings found.
+    pub discovered: u32,
+    /// Postings scored.
+    pub scored: u32,
+    /// Packages prepared.
+    pub prepared: u32,
+    /// Packages sent.
+    pub submitted: u32,
+    /// Boards or postings that failed.
+    pub errors: u32,
+}
+
+/// What one of the four tools gave back; the fields its tool fills.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CareersToolResult {
+    /// `tailor-resume`, `cover-letter`, `match-score` or `interview-prep`.
+    pub tool: String,
+    /// The tailored résumé or the cover letter.
+    pub text: Option<String>,
+    /// The match score (0 to 100).
+    pub score: Option<u32>,
+    /// What to change to match better.
+    pub suggestions: Vec<String>,
+    /// Questions to prepare for.
+    pub questions: Vec<String>,
+    /// Points to make.
+    pub talking_points: Vec<String>,
+}
+
+/// A whole score from 0 to 100, from a JSON number (a fractional one
+/// rounded, through its text so nothing is truncated by a cast).
+fn whole(v: &Value) -> Option<u32> {
+    v.as_i64()
+        .or_else(|| v.as_f64().and_then(|f| format!("{f:.0}").parse().ok()))
+        .and_then(|n: i64| u32::try_from(n.clamp(0, 100)).ok())
+}
+
+fn settings_of(v: &Value, sync: CareersSync) -> CareersAgentSettings {
+    let d = CareersAgentSettings::default();
+    CareersAgentSettings {
+        enabled: v["enabled"].as_bool().unwrap_or(false),
+        autonomy: opt(v, "autonomy")
+            .filter(|a| AGENT_AUTONOMIES.contains(&a.as_str()))
+            .unwrap_or(d.autonomy),
+        keywords: strings(&v["keywords"]),
+        locations: strings(&v["locations"]),
+        remote_ok: v["remote_ok"].as_bool().unwrap_or(true),
+        min_match_score: whole(&v["min_match_score"]).unwrap_or(d.min_match_score),
+        boards: v["boards"].as_array().map_or_else(Vec::new, |b| {
+            b.iter()
+                .filter_map(|x| Some(format!("{}:{}", x["ats"].as_str()?, x["slug"].as_str()?)))
+                .collect()
+        }),
+        daily_apply_cap: v["daily_apply_cap"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(d.daily_apply_cap),
+        sync,
+    }
+}
+
+fn package_of(v: &Value, sync: CareersSync) -> CareersAgentApplication {
+    let job = &v["candidate_discovered_jobs"];
+    let status = s(v, "status");
+    CareersAgentApplication {
+        id: s(v, "id"),
+        awaiting: matches!(status.as_str(), "needs_review" | "queued"),
+        status,
+        company: s(job, "company"),
+        title: s(job, "title"),
+        location: s(job, "location"),
+        url: s(job, "url"),
+        apply_url: opt(job, "apply_url"),
+        source: s(job, "source"),
+        tailored_resume: s(v, "tailored_resume"),
+        cover_letter: s(v, "cover_letter"),
+        match_score: whole(&v["match_score"]),
+        channel: opt(v, "channel"),
+        submitted_at: opt(v, "submitted_at"),
+        error: opt(v, "error"),
+        created_at: s(v, "created_at"),
+        sync,
+    }
+}
+
+/// The settings as the server takes them, or the rule they break.
+///
+/// # Errors
+/// `InvalidCareers` (`bad_autonomy`, `bad_board`, `bad_number`,
+/// `too_long`).
+pub fn clean_agent_settings(a: &CareersAgentSettings) -> Result<Value> {
+    if !AGENT_AUTONOMIES.contains(&a.autonomy.as_str()) {
+        return Err(invalid("bad_autonomy"));
+    }
+    if a.min_match_score > 100 || a.daily_apply_cap == 0 || a.daily_apply_cap > MAX_DAILY_APPLY {
+        return Err(invalid("bad_number"));
+    }
+    let words = |list: &[String]| -> Result<Vec<String>> {
+        if list.len() > 20 {
+            return Err(invalid("too_long"));
+        }
+        let mut out = Vec::new();
+        for w in list {
+            let w = bounded(w, 80)?;
+            if !w.is_empty() && !out.contains(&w) {
+                out.push(w);
+            }
+        }
+        Ok(out)
+    };
+    if a.boards.len() > 20 {
+        return Err(invalid("too_long"));
+    }
+    let mut boards = Vec::new();
+    for b in &a.boards {
+        let (ats, slug) = b
+            .trim()
+            .split_once(':')
+            .ok_or_else(|| invalid("bad_board"))?;
+        let slug = slug.trim().to_ascii_lowercase();
+        let ok_slug = !slug.is_empty()
+            && slug.len() <= 80
+            && slug
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        if !AGENT_BOARDS.contains(&ats.trim()) || !ok_slug {
+            return Err(invalid("bad_board"));
+        }
+        boards.push(json!({ "ats": ats.trim(), "slug": slug }));
+    }
+    Ok(json!({
+        "enabled": a.enabled,
+        "autonomy": a.autonomy,
+        "keywords": words(&a.keywords)?,
+        "locations": words(&a.locations)?,
+        "remote_ok": a.remote_ok,
+        "min_match_score": a.min_match_score,
+        "boards": boards,
+        "daily_apply_cap": a.daily_apply_cap,
+    }))
+}
+
+/// A tool's answer read into its result (the web's `parseModelResponse`
+/// shapes, camelCase as `candidate-ai` sends them).
+fn tool_result(tool: &str, v: &Value) -> CareersToolResult {
+    let text = |k: &str| {
+        v[k].as_str()
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+            .map(str::to_owned)
+    };
+    CareersToolResult {
+        tool: tool.to_owned(),
+        text: text("tailoredResume").or_else(|| text("coverLetter")),
+        score: whole(&v["score"]),
+        suggestions: strings(&v["suggestions"]),
+        questions: strings(&v["questions"]),
+        talking_points: strings(&v["talkingPoints"]),
+    }
+}
+
+impl Core {
+    fn careers_call(&self, name: &str, body: &Value) -> Result<Value> {
+        let mut session = self.fresh_session()?;
+        let out = std::cell::RefCell::new(Value::Null);
+        if let Some(code) = self.careers_send(&mut session, |t| {
+            *out.borrow_mut() = self.remote.call_function(t, name, body)?;
+            Ok(())
+        })? {
+            return Err(CoreError::Rejected(code));
+        }
+        let v = out.into_inner();
+        Ok(v.get("data").cloned().unwrap_or(v))
+    }
+
+    /// Everything the candidate has here, as one JSON file to keep: their
+    /// profile, their applications, the agent's settings and packages, and
+    /// Claire's conversations (both those on Dutiva's server, as last read,
+    /// and those kept on this device). Offline.
+    ///
+    /// # Errors
+    /// `InvalidCareers("not_careers")`; a store failure.
+    pub fn careers_export(&self) -> Result<String> {
+        self.careers_product()?;
+        let db = self.db();
+        let rows = |k: Kind| -> Result<Vec<Value>> {
+            Ok(db
+                .careers_all(k)?
+                .into_iter()
+                .map(|(mut v, _)| {
+                    if let Some(o) = v.as_object_mut() {
+                        o.retain(|k, _| !k.starts_with('_'));
+                    }
+                    v
+                })
+                .collect())
+        };
+        let out = json!({
+            "product": "Dutiva Careers",
+            "exported_at": crate::api::now_rfc3339(),
+            "profile": rows(Kind::Profile)?.into_iter().next(),
+            "applications": rows(Kind::Application)?,
+            "agent_settings": rows(Kind::AgentSettings)?.into_iter().next(),
+            "agent_applications": rows(Kind::AgentApplication)?,
+            "claire_conversations": rows(Kind::Claire)?,
+            "claire_conversations_on_this_device": rows(Kind::ClaireLocal)?,
+        });
+        Ok(serde_json::to_string_pretty(&out)?)
+    }
+
+    /// Deletes the candidate's profile on the server (its applications go
+    /// with it), then this device's copy of their Careers records. Their
+    /// account stays, signed in; they can make a new profile. Online.
+    ///
+    /// # Errors
+    /// `InvalidCareers("no_profile")`; `Offline`, `SignedOut`, `Rejected`.
+    pub fn careers_delete_profile(&self) -> Result<()> {
+        self.careers_product()?;
+        let id = self
+            .careers_profile()?
+            .map(|p| p.id)
+            .filter(|i| !i.is_empty())
+            .ok_or_else(|| invalid("no_profile"))?;
+        let id = uuid::Uuid::parse_str(&id).map_err(|_| invalid("no_profile"))?;
+        let mut session = self.fresh_session()?;
+        if let Some(code) = self.careers_send(&mut session, |t| {
+            self.remote
+                .delete_rows(t, &format!("/rest/v1/candidate_profiles?id=eq.{id}"))
+        })? {
+            return Err(CoreError::Rejected(code));
+        }
+        self.db().conn.execute(
+            "DELETE FROM careers_records WHERE kind IN (?1, ?2, ?3)",
+            rusqlite::params![
+                Kind::Profile.code(),
+                Kind::Application.code(),
+                Kind::AgentApplication.code()
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// The agent's settings as last read (the web's defaults before the
+    /// first save). Offline.
+    ///
+    /// # Errors
+    /// As [`Core::careers_export`].
+    pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings> {
+        self.careers_product()?;
+        Ok(self
+            .db()
+            .careers_all(Kind::AgentSettings)?
+            .into_iter()
+            .next()
+            .map_or_else(CareersAgentSettings::default, |(v, s)| settings_of(&v, s)))
+    }
+
+    /// Saves the agent's settings, queued.
+    ///
+    /// # Errors
+    /// `SignedOut`; `InvalidCareers` (`bad_autonomy`, `bad_board`,
+    /// `bad_number`, `too_long`).
+    pub fn careers_save_agent_settings(&self, settings: &CareersAgentSettings) -> Result<()> {
+        self.careers_product()?;
+        let user = self.careers_user()?;
+        let mut row = clean_agent_settings(settings)?;
+        row["user_id"] = json!(user);
+        row["id"] = json!(user);
+        row["updated_at"] = json!(crate::api::now_rfc3339());
+        self.db().careers_put(Kind::AgentSettings, &user, &row)
+    }
+
+    /// The packages the agent prepared, newest first, as last read.
+    ///
+    /// # Errors
+    /// As [`Core::careers_export`].
+    pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>> {
+        self.careers_product()?;
+        let mut out: Vec<CareersAgentApplication> = self
+            .db()
+            .careers_all(Kind::AgentApplication)?
+            .into_iter()
+            .map(|(v, s)| package_of(&v, s))
+            .collect();
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(a.id.cmp(&b.id)));
+        Ok(out)
+    }
+
+    /// Skips a package still waiting, queued.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`not_found`, `application_closed`).
+    pub fn careers_agent_skip(&self, id: &str) -> Result<()> {
+        self.careers_product()?;
+        let mut body = self
+            .db()
+            .careers_get(Kind::AgentApplication, id)?
+            .ok_or_else(|| invalid("not_found"))?;
+        if !matches!(s(&body, "status").as_str(), "needs_review" | "queued") {
+            return Err(invalid("application_closed"));
+        }
+        body["status"] = json!("skipped");
+        self.db().careers_put(Kind::AgentApplication, id, &body)
+    }
+
+    /// Asks the agent to search the candidate's boards now (online); then
+    /// a sync reads what it prepared.
+    ///
+    /// # Errors
+    /// `Offline`, `SignedOut`, `Rejected` (the server's codes).
+    pub fn careers_agent_scan(&self) -> Result<CareersAgentScan> {
+        self.careers_product()?;
+        let v = self.careers_call("candidate-job-agent", &json!({ "action": "scan" }))?;
+        let n = |k: &str| {
+            v[k].as_u64()
+                .and_then(|x| u32::try_from(x).ok())
+                .unwrap_or(0)
+        };
+        Ok(CareersAgentScan {
+            discovered: n("discovered"),
+            scored: n("scored"),
+            prepared: n("prepared"),
+            submitted: n("submitted"),
+            errors: n("errors"),
+        })
+    }
+
+    /// Approves a package waiting for review: the server sends it, or
+    /// marks it for applying by hand (online). Its new status.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`not_found`, `application_closed`); `Offline`,
+    /// `SignedOut`, `Rejected`.
+    pub fn careers_agent_submit(&self, id: &str) -> Result<String> {
+        self.careers_product()?;
+        let mut body = self
+            .db()
+            .careers_get(Kind::AgentApplication, id)?
+            .ok_or_else(|| invalid("not_found"))?;
+        if !matches!(s(&body, "status").as_str(), "needs_review" | "queued") {
+            return Err(invalid("application_closed"));
+        }
+        let v = self.careers_call(
+            "candidate-job-agent",
+            &json!({ "action": "submit", "application_id": id }),
+        )?;
+        let status = opt(&v, "status").unwrap_or_else(|| "queued".into());
+        body["status"] = json!(status);
+        if let Some(c) = opt(&v, "channel") {
+            body["channel"] = json!(c);
+        }
+        // As the server holds it now: nothing queued.
+        self.db().conn.execute(
+            "UPDATE careers_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+            rusqlite::params![Kind::AgentApplication.code(), id, body.to_string()],
+        )?;
+        Ok(status)
+    }
+
+    /// Runs one of the four tools on Dutiva's `candidate-ai` (online), over
+    /// the candidate's résumé (`resume`, or the profile's when empty) and a
+    /// role: its title, description and requirements, from a posting or
+    /// pasted. The tools never invent experience (the server's prompts);
+    /// the result is a draft for the candidate to read and change.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`unknown_tool`, `blank_resume`, `too_long`);
+    /// `Rejected` (`daily_limit`, the server's codes), `Offline`,
+    /// `SignedOut`.
+    pub fn careers_tool(
+        &self,
+        tool: &str,
+        job_title: &str,
+        job_description: &str,
+        requirements: &[String],
+        resume: &str,
+    ) -> Result<CareersToolResult> {
+        self.careers_product()?;
+        if !CAREERS_TOOLS.contains(&tool) {
+            return Err(invalid("unknown_tool"));
+        }
+        let profile = self.careers_profile()?.unwrap_or_default();
+        let resume = if resume.trim().is_empty() {
+            profile.resume_text.clone()
+        } else {
+            bounded(resume, MAX_RESUME)?
+        };
+        if resume.trim().is_empty() {
+            return Err(invalid("blank_resume"));
+        }
+        let title = bounded(job_title, 200)?;
+        let description = bounded(job_description, 20_000)?;
+        let requirements: Vec<String> = requirements
+            .iter()
+            .map(|r| bounded(r, 500))
+            .collect::<Result<Vec<_>>>()?
+            .into_iter()
+            .filter(|r| !r.is_empty())
+            .take(40)
+            .collect();
+        let mut payload = json!({
+            "resumeText": resume,
+            "jobTitle": title,
+            "jobDescription": description,
+            "requirements": requirements,
+        });
+        if tool == "cover-letter" {
+            payload["candidateName"] = json!(profile.name);
+        }
+        let v = self.careers_call(
+            "candidate-ai",
+            &json!({ "feature": tool, "payload": payload }),
+        )?;
+        if let Some(code) = v["code"].as_str() {
+            return Err(CoreError::Rejected(code.to_owned()));
+        }
+        Ok(tool_result(tool, &v))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_agent_takes_only_its_own_words_and_bounds() {
+        let ok = CareersAgentSettings {
+            boards: vec!["greenhouse:Maple-Bakery".into()],
+            keywords: vec!["baker".into(), "baker".into(), " ".into()],
+            ..CareersAgentSettings::default()
+        };
+        let row = clean_agent_settings(&ok).unwrap();
+        assert_eq!(
+            row["boards"],
+            json!([{"ats": "greenhouse", "slug": "maple-bakery"}])
+        );
+        assert_eq!(row["keywords"], json!(["baker"]));
+        let bad = |f: &dyn Fn(&mut CareersAgentSettings), code: &str| {
+            let mut a = ok.clone();
+            f(&mut a);
+            assert!(
+                matches!(clean_agent_settings(&a), Err(CoreError::InvalidCareers(c)) if c == code)
+            );
+        };
+        bad(&|a| a.autonomy = "yolo".into(), "bad_autonomy");
+        bad(&|a| a.boards = vec!["workday:maple".into()], "bad_board");
+        bad(&|a| a.boards = vec!["lever:../x".into()], "bad_board");
+        bad(&|a| a.daily_apply_cap = 0, "bad_number");
+        bad(&|a| a.min_match_score = 101, "bad_number");
+    }
+
+    #[test]
+    fn a_package_and_a_tool_read_as_the_server_sends_them() {
+        let p = package_of(
+            &json!({"id": "x", "status": "needs_review", "match_score": 81.6,
+                    "candidate_discovered_jobs": {"company": "Maple", "title": "Baker",
+                    "url": "https://boards.greenhouse.io/maple/jobs/1", "source": "greenhouse"}}),
+            CareersSync::default(),
+        );
+        assert!(p.awaiting && p.match_score == Some(82) && p.company == "Maple");
+        let t = tool_result(
+            "interview-prep",
+            &json!({"questions": ["Why sourdough?"], "talkingPoints": ["Ten years"]}),
+        );
+        assert_eq!(
+            (t.questions.len(), t.talking_points.len(), t.text),
+            (1, 1, None)
+        );
+        let c = tool_result("cover-letter", &json!({"coverLetter": "Dear Maple"}));
+        assert_eq!(c.text.as_deref(), Some("Dear Maple"));
+    }
+}
