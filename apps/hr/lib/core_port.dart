@@ -17,6 +17,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrAdvisorMessage,
         HrAgedCase,
         HrAnalytics,
+        HrApplication,
         HrAssessment,
         HrAuthenticity,
         HrClaim,
@@ -307,6 +308,18 @@ abstract interface class CorePort {
 
   /// A candidate's assessments, the server's (offline; owners and admins).
   Future<HrAssessment> candidateAssessment(String candidateId);
+
+  /// The applications sent through the careers portal to the
+  /// organization's postings, newest first (offline; ADR-0026).
+  Future<List<HrApplication>> applications();
+
+  /// Moves an application to [status]; the core refuses what the employer
+  /// may not set, and the server's guard decides at the next sync.
+  Future<void> setApplicationStatus(String id, String status);
+
+  /// The statuses an employer may choose for an application now in
+  /// [status] (none for one the candidate withdrew).
+  List<String> applicationStatusChoices(String status);
   Future<void> confirmMemory(String id);
   Future<void> correctMemory(String id, String words);
   Future<void> forgetMemory(String id);
@@ -616,6 +629,15 @@ class BridgeCore implements CorePort {
   @override
   Future<HrAssessment> candidateAssessment(String candidateId) =>
       _core.hrCandidateAssessment(candidateId: candidateId);
+
+  @override
+  Future<List<HrApplication>> applications() => _core.hrApplications();
+  @override
+  Future<void> setApplicationStatus(String id, String status) =>
+      _core.hrSetApplicationStatus(id: id, status: status);
+  @override
+  List<String> applicationStatusChoices(String status) =>
+      hrApplicationStatusChoices(status: status);
 
   @override
   Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang) =>

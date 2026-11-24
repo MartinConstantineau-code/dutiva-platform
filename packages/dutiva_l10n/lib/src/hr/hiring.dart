@@ -131,6 +131,47 @@ abstract final class HrHiring {
   static const yes = Msg('Yes', 'Oui');
   static const no = Msg('No', 'Non');
 
+  // The applications inbox (ADR-0026, step 0): what candidates sent
+  // through the careers portal to the organization's postings.
+  static const applications = Msg('Applications', 'Candidatures');
+  static const applicationsEmpty = Msg('No applications yet', 'Aucune candidature pour l’instant');
+  static const applicationsEmptyBody = Msg(
+    'Applications submitted through your active job postings appear here.',
+    'Les candidatures soumises via vos offres actives apparaîtront ici.',
+  );
+  static const match = Msg('Match', 'Correspondance');
+  static const matchNote = Msg(
+    // [FR self-authored]
+    'The match score is a working signal from Dutiva, never a hiring decision: a person decides.',
+    'Le score de correspondance est un signal de travail de Dutiva, jamais une décision d’embauche : une personne décide.',
+  );
+  static const coverLetter = Msg('Cover letter', 'Lettre de motivation');
+  static const submittedResume = Msg('Submitted resume', 'CV soumis');
+  static const suggestions = Msg('AI suggestions', 'Suggestions de l’IA');
+  static const withdrawnNote = Msg(
+    // [FR self-authored]
+    'The candidate withdrew this application, so its status can no longer change.',
+    'La personne candidate a retiré cette candidature : son statut ne peut plus changer.',
+  );
+  static const badStatus = Msg(
+    // [FR self-authored]
+    'That status is not one an employer can set.',
+    'Un employeur ne peut pas choisir ce statut.',
+  );
+
+  /// An application's status, in the words the candidate's side uses.
+  static Msg applicationStatusName(String code) => switch (code) {
+    'submitted' => const Msg('Submitted', 'Soumise'),
+    'under_review' => const Msg('Under review', 'En cours d’examen'),
+    'shortlisted' => const Msg('Shortlisted', 'Présélectionné'),
+    'interview' => const Msg('Interview', 'Entretien'),
+    'offered' => const Msg('Offer extended', 'Offre envoyée'),
+    'hired' => const Msg('Hired', 'Embauché'),
+    'rejected' => const Msg('Not selected', 'Non retenu'),
+    'withdrawn' => const Msg('Withdrawn', 'Retirée'),
+    _ => Msg(code, code),
+  };
+
   /// A level or a status the server wrote, in words.
   static Msg level(String code) => switch (code) {
     'high' => const Msg('High', 'Élevé'),

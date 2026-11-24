@@ -1292,6 +1292,59 @@ class FakeCore implements CorePort {
   /// A candidate's assessments, the server's; the device only reads them.
   final assessments = <String, HrAssessment>{};
 
+  /// Applications sent through the careers portal, newest first; tests
+  /// seed them. Only the status moves, as the core and server allow.
+  final applicationsSeen = <HrApplication>[];
+
+  static const _employerStatuses = [
+    'submitted',
+    'under_review',
+    'shortlisted',
+    'interview',
+    'offered',
+    'hired',
+    'rejected',
+  ];
+
+  @override
+  Future<List<HrApplication>> applications() async => List.of(applicationsSeen);
+
+  @override
+  List<String> applicationStatusChoices(String status) =>
+      status == 'withdrawn' ? const [] : _employerStatuses;
+
+  @override
+  Future<void> setApplicationStatus(String id, String status) async {
+    _writer();
+    final i = applicationsSeen.indexWhere((a) => a.id == id);
+    if (i < 0) throw const Failure(kind: FailureKind.invalidHr, code: 'not_found');
+    final a = applicationsSeen[i];
+    if (a.status == 'withdrawn') {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'application_withdrawn');
+    }
+    if (!_employerStatuses.contains(status)) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'bad_status');
+    }
+    asked.add('application $id $status');
+    applicationsSeen[i] = HrApplication(
+      id: a.id,
+      status: status,
+      appliedAt: a.appliedAt,
+      postingId: a.postingId,
+      postingTitle: a.postingTitle,
+      candidateName: a.candidateName,
+      candidateEmail: a.candidateEmail,
+      candidateHeadline: a.candidateHeadline,
+      candidateLocation: a.candidateLocation,
+      coverLetter: a.coverLetter,
+      resume: a.resume,
+      matchScore: a.matchScore,
+      suggestions: a.suggestions,
+      pendingSync: true,
+      syncError: null,
+    );
+  }
+
   @override
   Future<HrAssessment> candidateAssessment(String candidateId) async =>
       (_membership?.writes ?? false)

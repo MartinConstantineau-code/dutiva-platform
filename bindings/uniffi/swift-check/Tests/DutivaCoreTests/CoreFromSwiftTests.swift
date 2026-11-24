@@ -106,6 +106,13 @@ import Testing
         #expect(thinkSource(signal: calm, deviceOk: false, online: false) == .offline)
     }
 
+    @Test func anEmployerNeverWithdrawsAnApplication() {
+        // ADR-0026: the employer's statuses, never the candidate's word.
+        let choices = hrApplicationStatusChoices(status: "submitted")
+        #expect(choices.count == 7 && choices.contains("interview") && !choices.contains("withdrawn"))
+        #expect(hrApplicationStatusChoices(status: "withdrawn").isEmpty)
+    }
+
     @Test func theVaultHoldsOneUnsentCrisisTurnPerThread() throws {
         // ADR-0005, decision 3: the words survive a restart; only a
         // crisis turn is held.

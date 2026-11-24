@@ -99,7 +99,8 @@ product).
     ADR-0008) serves the workspace and `/sign/<token>`; the React
     workspace (`src/features/app`) is deleted; the marketing site moves
     to its own website repo, where any demo may live; the careers
-    portal stays on the web until its own app; `dutiva-canada/hr` keeps
+    portal stays on the web until its own app
+    ([ADR-0026](0026-careers-native-app.md)); `dutiva-canada/hr` keeps
     HR's backend, fact sheet and specs.
 
 ## Build order

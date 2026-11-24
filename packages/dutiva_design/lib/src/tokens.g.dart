@@ -128,6 +128,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     'resolved' ||
     'met' ||
     'strong' ||
+    'hired' ||
     'executed' ||
     'tailwind' => pos,
     'drifting' ||
@@ -149,9 +150,16 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     'refused' ||
     'lapsed' ||
     'headwind' => neg,
-    'queued' || 'acknowledged' || 'monitor' || 'low' || 'guarded' => info,
-    'draft' || 'new' || 'pending' || 'live' => signal,
-    'cancelled' || 'dismissed' || 'archived' || 'not_applicable' => text3,
+    'queued' ||
+    'acknowledged' ||
+    'monitor' ||
+    'low' ||
+    'guarded' ||
+    'shortlisted' ||
+    'interview' ||
+    'offered' => info,
+    'draft' || 'new' || 'pending' || 'live' || 'submitted' || 'under_review' => signal,
+    'cancelled' || 'dismissed' || 'archived' || 'not_applicable' || 'withdrawn' => text3,
     'active' => text2,
     _ => text2,
   };

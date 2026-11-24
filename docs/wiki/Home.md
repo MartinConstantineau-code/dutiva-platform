@@ -123,6 +123,13 @@ code in this repository. Read it alongside:
   Advisor on ADR-0018: all three places to think, the server decides
   what `dutiva` sees, a local model sees only the conversation, and a
   crisis turn gets HR's fixed reply and 988 on every place.
+- [ADR-0026](../adr/0026-careers-native-app.md) (accepted 2026-11-23):
+  the candidate portal becomes Dutiva Careers, `apps/careers`, on HR's
+  project and accounts with its own core domain `careers`; the public
+  job board stays crawlable HTML; Claire on ADR-0018 with the crisis
+  rule; the job-search agent stays on the server; an export added; the
+  HR app's applications inbox built first. Step 0 built: the inbox in
+  Hiring.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

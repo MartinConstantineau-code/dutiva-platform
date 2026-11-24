@@ -1582,6 +1582,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrAnalytics(today: String) throws  -> HrAnalytics
     
     /**
+     * The applications to the organization's postings, newest first
+     * (offline; empty without Hiring).
+     */
+    func hrApplications() throws  -> [HrApplication]
+    
+    /**
      * Approves a draft.
      */
     func hrApproveDocument(id: String) throws 
@@ -1909,6 +1915,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Sends an approved document for signature (online).
      */
     func hrSendForSignature(id: String, signers: [HrSigner], lang: String) throws 
+    
+    /**
+     * Moves an application to `status`, sent at the next sync.
+     */
+    func hrSetApplicationStatus(id: String, status: String) throws 
     
     /**
      * Changes a member's role (online).
@@ -6224,6 +6235,19 @@ open func hrAnalytics(today: String)throws  -> HrAnalytics  {
 }
     
     /**
+     * The applications to the organization's postings, newest first
+     * (offline; empty without Hiring).
+     */
+open func hrApplications()throws  -> [HrApplication]  {
+    return try  FfiConverterSequenceTypeHrApplication.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_applications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Approves a draft.
      */
 open func hrApproveDocument(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -7061,6 +7085,19 @@ open func hrSendForSignature(id: String, signers: [HrSigner], lang: String)throw
         FfiConverterString.lower(id),
         FfiConverterSequenceTypeHrSigner.lower(signers),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Moves an application to `status`, sent at the next sync.
+     */
+open func hrSetApplicationStatus(id: String, status: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_application_status(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(status),uniffiCallStatus
     )
 }
 }
@@ -20344,6 +20381,207 @@ public func FfiConverterTypeHrAnswer_lift(_ buf: RustBuffer) throws -> HrAnswer 
 #endif
 public func FfiConverterTypeHrAnswer_lower(_ value: HrAnswer) -> RustBuffer {
     return FfiConverterTypeHrAnswer.lower(value)
+}
+
+
+/**
+ * One application to the organization's postings.
+ */
+public struct HrApplication: Equatable, Hashable {
+    /**
+     * The application's id.
+     */
+    public var id: String
+    /**
+     * `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
+     * `hired`, `rejected` or `withdrawn`.
+     */
+    public var status: String
+    /**
+     * When it was sent (RFC 3339).
+     */
+    public var appliedAt: String
+    /**
+     * The posting it answers.
+     */
+    public var postingId: String
+    /**
+     * The posting's title.
+     */
+    public var postingTitle: String?
+    /**
+     * The applicant's name.
+     */
+    public var candidateName: String?
+    /**
+     * The applicant's email.
+     */
+    public var candidateEmail: String?
+    /**
+     * The applicant's headline.
+     */
+    public var candidateHeadline: String?
+    /**
+     * Where the applicant is.
+     */
+    public var candidateLocation: String?
+    /**
+     * The cover letter, if one was sent.
+     */
+    public var coverLetter: String?
+    /**
+     * The résumé as sent.
+     */
+    public var resume: String
+    /**
+     * The server's match score (0 to 100), if any.
+     */
+    public var matchScore: UInt32?
+    /**
+     * The server's suggestions sent with it.
+     */
+    public var suggestions: [String]
+    /**
+     * Its status change waits for the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The application's id.
+         */id: String, 
+        /**
+         * `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
+         * `hired`, `rejected` or `withdrawn`.
+         */status: String, 
+        /**
+         * When it was sent (RFC 3339).
+         */appliedAt: String, 
+        /**
+         * The posting it answers.
+         */postingId: String, 
+        /**
+         * The posting's title.
+         */postingTitle: String?, 
+        /**
+         * The applicant's name.
+         */candidateName: String?, 
+        /**
+         * The applicant's email.
+         */candidateEmail: String?, 
+        /**
+         * The applicant's headline.
+         */candidateHeadline: String?, 
+        /**
+         * Where the applicant is.
+         */candidateLocation: String?, 
+        /**
+         * The cover letter, if one was sent.
+         */coverLetter: String?, 
+        /**
+         * The résumé as sent.
+         */resume: String, 
+        /**
+         * The server's match score (0 to 100), if any.
+         */matchScore: UInt32?, 
+        /**
+         * The server's suggestions sent with it.
+         */suggestions: [String], 
+        /**
+         * Its status change waits for the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.status = status
+        self.appliedAt = appliedAt
+        self.postingId = postingId
+        self.postingTitle = postingTitle
+        self.candidateName = candidateName
+        self.candidateEmail = candidateEmail
+        self.candidateHeadline = candidateHeadline
+        self.candidateLocation = candidateLocation
+        self.coverLetter = coverLetter
+        self.resume = resume
+        self.matchScore = matchScore
+        self.suggestions = suggestions
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrApplication: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrApplication: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrApplication {
+        return
+            try HrApplication(
+                id: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                appliedAt: FfiConverterString.read(from: &buf), 
+                postingId: FfiConverterString.read(from: &buf), 
+                postingTitle: FfiConverterOptionString.read(from: &buf), 
+                candidateName: FfiConverterOptionString.read(from: &buf), 
+                candidateEmail: FfiConverterOptionString.read(from: &buf), 
+                candidateHeadline: FfiConverterOptionString.read(from: &buf), 
+                candidateLocation: FfiConverterOptionString.read(from: &buf), 
+                coverLetter: FfiConverterOptionString.read(from: &buf), 
+                resume: FfiConverterString.read(from: &buf), 
+                matchScore: FfiConverterOptionUInt32.read(from: &buf), 
+                suggestions: FfiConverterSequenceString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrApplication, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.appliedAt, into: &buf)
+        FfiConverterString.write(value.postingId, into: &buf)
+        FfiConverterOptionString.write(value.postingTitle, into: &buf)
+        FfiConverterOptionString.write(value.candidateName, into: &buf)
+        FfiConverterOptionString.write(value.candidateEmail, into: &buf)
+        FfiConverterOptionString.write(value.candidateHeadline, into: &buf)
+        FfiConverterOptionString.write(value.candidateLocation, into: &buf)
+        FfiConverterOptionString.write(value.coverLetter, into: &buf)
+        FfiConverterString.write(value.resume, into: &buf)
+        FfiConverterOptionUInt32.write(value.matchScore, into: &buf)
+        FfiConverterSequenceString.write(value.suggestions, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrApplication_lift(_ buf: RustBuffer) throws -> HrApplication {
+    return try FfiConverterTypeHrApplication.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrApplication_lower(_ value: HrApplication) -> RustBuffer {
+    return FfiConverterTypeHrApplication.lower(value)
 }
 
 
@@ -54958,6 +55196,31 @@ fileprivate struct FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrApplication: FfiConverterRustBuffer {
+    typealias SwiftType = [HrApplication]
+
+    public static func write(_ value: [HrApplication], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrApplication.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrApplication] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrApplication]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrApplication.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrAttachment: FfiConverterRustBuffer {
     typealias SwiftType = [HrAttachment]
 
@@ -59989,6 +60252,18 @@ public func guideSuggestLink(body: String, habitIds: [String], habitNames: [Stri
 })
 }
 /**
+ * The statuses an employer may choose for an application now in
+ * `status` (none for one the candidate withdrew).
+ */
+public func hrApplicationStatusChoices(status: String) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_application_status_choices(
+        FfiConverterString.lower(status),uniffiCallStatus
+    )
+})
+}
+/**
  * The library's categories, in order.
  */
 public func hrDocumentCategories(lang: String) -> [HrTemplateCategory]  {
@@ -60419,6 +60694,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 60298) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_application_status_choices() != 62657) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_hr_document_categories() != 33145) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -60797,6 +61075,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() != 47653) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_applications() != 50371) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document() != 45669) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -60987,6 +61268,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() != 49441) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status() != 16604) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role() != 7400) {

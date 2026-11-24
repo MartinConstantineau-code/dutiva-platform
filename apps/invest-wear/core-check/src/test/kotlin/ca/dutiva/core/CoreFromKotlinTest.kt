@@ -133,6 +133,14 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `an employer never withdraws an application (ADR-0026)`() {
+        val choices = hrApplicationStatusChoices("submitted")
+        assertEquals(7, choices.size)
+        assertTrue("interview" in choices && "withdrawn" !in choices)
+        assertTrue(hrApplicationStatusChoices("withdrawn").isEmpty())
+    }
+
+    @Test
     fun `the vault holds one unsent crisis turn per thread (ADR-0005, decision 3)`() {
         DutivaCore.wellnessPreview().use { core ->
             val signal = crisisSignal("I want to kill myself")

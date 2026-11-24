@@ -46,9 +46,12 @@ apps. Invest is the first product. Backends live in the product repos.
    provider with their own key, kept the same way, never on a crisis
    turn, with the conversation kept on the device
    ([ADR-0015](docs/adr/0015-invest-tally-own-and-device-models.md));
-   and HR's Advisor the same way, seeing only the conversation, never
+   HR's Advisor the same way, seeing only the conversation, never
    on a crisis turn
-   ([ADR-0021](docs/adr/0021-hr-advisor-ai.md)).
+   ([ADR-0021](docs/adr/0021-hr-advisor-ai.md)); and Careers' Claire
+   the same way, seeing only the conversation and the profile parts
+   the candidate shares, never on a crisis turn
+   ([ADR-0026](docs/adr/0026-careers-native-app.md)).
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop

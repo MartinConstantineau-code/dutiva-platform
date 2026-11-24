@@ -755,6 +755,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_application_status_choices(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_document_categories(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_document_questions(
@@ -1007,6 +1009,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_applications(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(
@@ -1134,6 +1138,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
     ): Int
@@ -2362,6 +2368,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_analytics(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_approve_document(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_archive_document(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2489,6 +2497,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_score_history(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_send_for_signature(`ptr`: Long,`id`: RustBuffer.ByValue,`signers`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_application_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(`ptr`: Long,`memberId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3504,6 +3514,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`habitIds`: RustBuffer.ByValue,`habitNames`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_application_status_choices(`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_document_categories(`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_document_questions(`tid`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3704,6 +3716,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 60298) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_application_status_choices() and 0xFFFF) != 62657) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_document_categories() and 0xFFFF) != 33145) {
@@ -4084,6 +4099,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() and 0xFFFF) != 47653) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_applications() and 0xFFFF) != 50371) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document() and 0xFFFF) != 45669) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4274,6 +4292,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() and 0xFFFF) != 49441) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status() and 0xFFFF) != 16604) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role() and 0xFFFF) != 7400) {
@@ -7323,6 +7344,12 @@ public interface DutivaCoreInterface {
     fun `hrAnalytics`(`today`: kotlin.String): HrAnalytics
     
     /**
+     * The applications to the organization's postings, newest first
+     * (offline; empty without Hiring).
+     */
+    fun `hrApplications`(): List<HrApplication>
+    
+    /**
      * Approves a draft.
      */
     fun `hrApproveDocument`(`id`: kotlin.String)
@@ -7650,6 +7677,11 @@ public interface DutivaCoreInterface {
      * Sends an approved document for signature (online).
      */
     fun `hrSendForSignature`(`id`: kotlin.String, `signers`: List<HrSigner>, `lang`: kotlin.String)
+    
+    /**
+     * Moves an application to `status`, sent at the next sync.
+     */
+    fun `hrSetApplicationStatus`(`id`: kotlin.String, `status`: kotlin.String)
     
     /**
      * Changes a member's role (online).
@@ -12351,6 +12383,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The applications to the organization's postings, newest first
+     * (offline; empty without Hiring).
+     */
+    @Throws(DutivaException::class)override fun `hrApplications`(): List<HrApplication> {
+            return FfiConverterSequenceTypeHrApplication.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_applications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Approves a draft.
      */
     @Throws(DutivaException::class)override fun `hrApproveDocument`(`id`: kotlin.String)
@@ -13506,6 +13556,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`id`),
         FfiConverterSequenceTypeHrSigner.lower(`signers`),
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Moves an application to `status`, sent at the next sync.
+     */
+    @Throws(DutivaException::class)override fun `hrSetApplicationStatus`(`id`: kotlin.String, `status`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_application_status(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`status`),_status)
 }
     }
     
@@ -29011,6 +29079,158 @@ public object FfiConverterTypeHrAnswer: FfiConverterRustBuffer<HrAnswer> {
     override fun write(value: HrAnswer, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
+ * One application to the organization's postings.
+ */
+data class HrApplication (
+    /**
+     * The application's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
+     * `hired`, `rejected` or `withdrawn`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was sent (RFC 3339).
+     */
+    var `appliedAt`: kotlin.String
+    , 
+    /**
+     * The posting it answers.
+     */
+    var `postingId`: kotlin.String
+    , 
+    /**
+     * The posting's title.
+     */
+    var `postingTitle`: kotlin.String?
+    , 
+    /**
+     * The applicant's name.
+     */
+    var `candidateName`: kotlin.String?
+    , 
+    /**
+     * The applicant's email.
+     */
+    var `candidateEmail`: kotlin.String?
+    , 
+    /**
+     * The applicant's headline.
+     */
+    var `candidateHeadline`: kotlin.String?
+    , 
+    /**
+     * Where the applicant is.
+     */
+    var `candidateLocation`: kotlin.String?
+    , 
+    /**
+     * The cover letter, if one was sent.
+     */
+    var `coverLetter`: kotlin.String?
+    , 
+    /**
+     * The résumé as sent.
+     */
+    var `resume`: kotlin.String
+    , 
+    /**
+     * The server's match score (0 to 100), if any.
+     */
+    var `matchScore`: kotlin.UInt?
+    , 
+    /**
+     * The server's suggestions sent with it.
+     */
+    var `suggestions`: List<kotlin.String>
+    , 
+    /**
+     * Its status change waits for the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrApplication: FfiConverterRustBuffer<HrApplication> {
+    override fun read(buf: ByteBuffer): HrApplication {
+        return HrApplication(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrApplication) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`appliedAt`) +
+            FfiConverterString.allocationSize(value.`postingId`) +
+            FfiConverterOptionalString.allocationSize(value.`postingTitle`) +
+            FfiConverterOptionalString.allocationSize(value.`candidateName`) +
+            FfiConverterOptionalString.allocationSize(value.`candidateEmail`) +
+            FfiConverterOptionalString.allocationSize(value.`candidateHeadline`) +
+            FfiConverterOptionalString.allocationSize(value.`candidateLocation`) +
+            FfiConverterOptionalString.allocationSize(value.`coverLetter`) +
+            FfiConverterString.allocationSize(value.`resume`) +
+            FfiConverterOptionalUInt.allocationSize(value.`matchScore`) +
+            FfiConverterSequenceString.allocationSize(value.`suggestions`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrApplication, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`appliedAt`, buf)
+            FfiConverterString.write(value.`postingId`, buf)
+            FfiConverterOptionalString.write(value.`postingTitle`, buf)
+            FfiConverterOptionalString.write(value.`candidateName`, buf)
+            FfiConverterOptionalString.write(value.`candidateEmail`, buf)
+            FfiConverterOptionalString.write(value.`candidateHeadline`, buf)
+            FfiConverterOptionalString.write(value.`candidateLocation`, buf)
+            FfiConverterOptionalString.write(value.`coverLetter`, buf)
+            FfiConverterString.write(value.`resume`, buf)
+            FfiConverterOptionalUInt.write(value.`matchScore`, buf)
+            FfiConverterSequenceString.write(value.`suggestions`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -56037,6 +56257,34 @@ public object FfiConverterSequenceTypeHrAnswer: FfiConverterRustBuffer<List<HrAn
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrApplication: FfiConverterRustBuffer<List<HrApplication>> {
+    override fun read(buf: ByteBuffer): List<HrApplication> {
+        val len = buf.getInt()
+        return List<HrApplication>(len) {
+            FfiConverterTypeHrApplication.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrApplication>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrApplication.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrApplication>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrApplication.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrAttachment: FfiConverterRustBuffer<List<HrAttachment>> {
     override fun read(buf: ByteBuffer): List<HrAttachment> {
         val len = buf.getInt()
@@ -61674,6 +61922,21 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterSequenceString.lower(`habitNames`),
         FfiConverterSequenceString.lower(`exerciseSlugs`),
         FfiConverterSequenceString.lower(`exerciseTitles`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The statuses an employer may choose for an application now in
+         * `status` (none for one the candidate withdrew).
+         */ fun `hrApplicationStatusChoices`(`status`: kotlin.String): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_application_status_choices(
+    
+        
+        FfiConverterString.lower(`status`),_status)
 }
     )
     }

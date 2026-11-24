@@ -641,6 +641,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAnswer dco_decode_hr_answer(dynamic raw);
 
   @protected
+  HrApplication dco_decode_hr_application(dynamic raw);
+
+  @protected
   HrAssessment dco_decode_hr_assessment(dynamic raw);
 
   @protected
@@ -1026,6 +1029,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrAnswer> dco_decode_list_hr_answer(dynamic raw);
+
+  @protected
+  List<HrApplication> dco_decode_list_hr_application(dynamic raw);
 
   @protected
   List<HrAttachment> dco_decode_list_hr_attachment(dynamic raw);
@@ -2982,6 +2988,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrAnswer sse_decode_hr_answer(SseDeserializer deserializer);
 
   @protected
+  HrApplication sse_decode_hr_application(SseDeserializer deserializer);
+
+  @protected
   HrAssessment sse_decode_hr_assessment(SseDeserializer deserializer);
 
   @protected
@@ -3367,6 +3376,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrAnswer> sse_decode_list_hr_answer(SseDeserializer deserializer);
+
+  @protected
+  List<HrApplication> sse_decode_list_hr_application(SseDeserializer deserializer);
 
   @protected
   List<HrAttachment> sse_decode_list_hr_attachment(SseDeserializer deserializer);
@@ -5355,6 +5367,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_answer(HrAnswer self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_application(HrApplication self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_assessment(HrAssessment self, SseSerializer serializer);
 
   @protected
@@ -5743,6 +5758,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_answer(List<HrAnswer> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_application(List<HrApplication> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_attachment(List<HrAttachment> self, SseSerializer serializer);

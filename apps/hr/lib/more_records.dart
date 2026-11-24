@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'applications.dart';
 import 'assessment.dart';
 import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
@@ -350,7 +351,8 @@ class _RecordFormState extends State<RecordForm> {
   }
 }
 
-/// Hiring: the postings and the candidates.
+/// Hiring: the postings, the candidates, and the applications sent through
+/// the careers portal.
 class HiringScreen extends StatelessWidget {
   const HiringScreen({super.key, required this.workspace});
   final Workspace workspace;
@@ -380,6 +382,18 @@ class HiringScreen extends StatelessWidget {
               children: [
                 tile('job_posting', HrFields.postings, LucideIcons.megaphone),
                 tile('candidate', HrFields.candidates, LucideIcons.userSearch),
+                ListTile(
+                  key: const ValueKey('open-applications'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.inbox),
+                  title: Text(context.t(HrHiring.applications)),
+                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ApplicationsScreen(workspace: workspace),
+                    ),
+                  ),
+                ),
               ],
             ),
           ],

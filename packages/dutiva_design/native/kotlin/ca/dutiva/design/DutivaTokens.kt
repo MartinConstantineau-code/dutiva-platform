@@ -36,12 +36,12 @@ data class DutivaColors(
     /** The one fixed colour for a status; unknown statuses read as text2. */
     fun status(status: String): Color =
         when (status) {
-            "healthy", "on_track", "achieved", "accepted", "verified", "resolved", "met", "strong", "executed", "tailwind" -> pos
+            "healthy", "on_track", "achieved", "accepted", "verified", "resolved", "met", "strong", "hired", "executed", "tailwind" -> pos
             "drifting", "behind", "expired", "stale", "medium", "exposed", "partial", "expiring", "reopened" -> warn
             "broken", "missed", "failed", "rejected", "critical", "high", "gap", "refused", "lapsed", "headwind" -> neg
-            "queued", "acknowledged", "monitor", "low", "guarded" -> info
-            "draft", "new", "pending", "live" -> signal
-            "cancelled", "dismissed", "archived", "not_applicable" -> text3
+            "queued", "acknowledged", "monitor", "low", "guarded", "shortlisted", "interview", "offered" -> info
+            "draft", "new", "pending", "live", "submitted", "under_review" -> signal
+            "cancelled", "dismissed", "archived", "not_applicable", "withdrawn" -> text3
             "active" -> text2
             else -> text2
         }

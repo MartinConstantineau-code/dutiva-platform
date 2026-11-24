@@ -17,6 +17,7 @@ import 'package:dutiva_hr/core_port.dart'
         HrAgedCase,
         HrProposedAction,
         HrAnalytics,
+        HrApplication,
         HrAssessment,
         HrAuthenticity,
         HrClaim,
@@ -1746,6 +1747,119 @@ void main() {
     testWidgets('a reader has no assessment to open', (tester) async {
       await openCandidate(tester, role: 'viewer');
       expect(find.byKey(const ValueKey('open-assessment')), findsNothing);
+    });
+  });
+
+  group('the applications inbox', () {
+    HrApplication application(
+      String id,
+      String name,
+      String status, {
+      String at = '2026-11-20T15:00:00Z',
+      int? match,
+    }) => HrApplication(
+      id: id,
+      status: status,
+      appliedAt: at,
+      postingId: 'p1',
+      postingTitle: 'Head baker',
+      candidateName: name,
+      candidateEmail: '${name.toLowerCase()}@example.ca',
+      candidateHeadline: 'Pastry chef',
+      candidateLocation: 'Ottawa',
+      coverLetter: 'I have baked for ten years.',
+      resume: 'Ten years of sourdough at Maple and Rye.',
+      matchScore: match,
+      suggestions: const ['Name the ovens you ran'],
+      pendingSync: false,
+    );
+
+    Future<FakeCore> openInbox(
+      WidgetTester tester, {
+      String role = 'owner',
+      bool french = false,
+      Size size = phone,
+      ThemeMode theme = ThemeMode.light,
+      List<HrApplication> apps = const [],
+    }) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery', role: role)
+        ..applicationsSeen.addAll(apps);
+      await pumpApp(tester, core: core, french: french, size: size, theme: theme);
+      await openTab(tester, HrCommon.allAreasTab, french: french);
+      final hiring = find.text(french ? HrCommon.hiring.fr : HrCommon.hiring.en);
+      await reach(tester, hiring);
+      await tester.tap(hiring);
+      await tester.pumpAndSettle();
+      await press(tester, 'open-applications');
+      return core;
+    }
+
+    for (final (french, size, theme) in [
+      (false, phone, ThemeMode.light),
+      (true, laptop, ThemeMode.dark),
+    ]) {
+      testWidgets('an employer reads an application and moves its status '
+          '(${french ? 'fr' : 'en'})', (tester) async {
+        String tx(Msg m) => french ? m.fr : m.en;
+        final core = await openInbox(
+          tester,
+          french: french,
+          size: size,
+          theme: theme,
+          apps: [
+            application('a2', 'Rosa', 'withdrawn', at: '2026-11-21T15:00:00Z'),
+            application('a1', 'Ada', 'submitted', match: 82),
+          ],
+        );
+        expect(find.text('Ada'), findsOneWidget);
+        expect(find.text(tx(HrHiring.applicationStatusName('withdrawn'))), findsOneWidget);
+        expect(find.text(tx(HrHiring.applicationStatusName('submitted'))), findsOneWidget);
+        await press(tester, 'application-a1');
+        expect(find.text('82 / 100'), findsOneWidget);
+        expect(find.text(tx(HrHiring.matchNote)), findsOneWidget);
+        expect(find.text('I have baked for ten years.'), findsOneWidget);
+        await reach(tester, find.textContaining('Name the ovens you ran'));
+        expect(find.byKey(const ValueKey('application-resume')), findsOneWidget);
+        // The choices are the employer's: never withdrawn.
+        await tester.ensureVisible(find.byKey(const ValueKey('application-status')));
+        await tester.tap(find.byKey(const ValueKey('application-status')));
+        await tester.pumpAndSettle();
+        expect(find.text(tx(HrHiring.applicationStatusName('withdrawn'))), findsNothing);
+        await tester.tap(find.text(tx(HrHiring.applicationStatusName('interview'))).last);
+        await tester.pumpAndSettle();
+        expect(core.asked, contains('application a1 interview'));
+        expect(find.text(tx(HrHiring.applicationStatusName('interview'))), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // A withdrawn one says so and offers no change.
+        // The system's back gesture, as on any device.
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await press(tester, 'application-a2');
+        expect(find.text(tx(HrHiring.withdrawnNote)), findsOneWidget);
+        expect(find.byKey(const ValueKey('application-status')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('with none yet, the inbox says where they come from (fr, dark)', (tester) async {
+      await openInbox(tester, french: true, theme: ThemeMode.dark);
+      expect(find.text(HrHiring.applicationsEmpty.fr), findsOneWidget);
+      expect(find.text(HrHiring.applicationsEmptyBody.fr), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a reader reads an application and cannot move it', (tester) async {
+      final core = await openInbox(
+        tester,
+        role: 'viewer',
+        apps: [application('a1', 'Ada', 'shortlisted')],
+      );
+      expect(find.text(HrAccess.readOnly.en), findsOneWidget);
+      await press(tester, 'application-a1');
+      expect(find.byKey(const ValueKey('application-status')), findsNothing);
+      expect(find.text(HrHiring.applicationStatusName('shortlisted').en), findsOneWidget);
+      expect(core.asked.where((a) => a.startsWith('application ')), isEmpty);
     });
   });
 

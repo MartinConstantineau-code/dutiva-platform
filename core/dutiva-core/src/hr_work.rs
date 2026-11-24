@@ -172,10 +172,14 @@ pub(crate) enum Kind {
     /// The device's own trail of what it exported (the web's local audit):
     /// on this device only, the velocity guard's memory.
     ExportTrail,
+    /// An application to one of the organization's postings, sent through
+    /// the careers portal (`candidate_applications`): read, and only its
+    /// status patched (ADR-0026, `hr_applications`).
+    Application,
 }
 
 impl Kind {
-    const FIXED: [Self; 27] = [
+    const FIXED: [Self; 28] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -203,6 +207,7 @@ impl Kind {
         Self::DocSignature,
         Self::DocExport,
         Self::ExportTrail,
+        Self::Application,
     ];
 
     /// The kinds an export carries: the organization's records and the
@@ -260,6 +265,7 @@ impl Kind {
             Self::DocSignature => "doc_signature",
             Self::DocExport => "doc_export",
             Self::ExportTrail => "export_trail",
+            Self::Application => "application",
             Self::More(_) => "",
         }
     }
@@ -293,6 +299,7 @@ impl Kind {
             Self::Authenticity => "hr_authenticity_scores",
             Self::DocSignature => "hr_document_signatures",
             Self::DocExport => "hr_document_exports",
+            Self::Application => "candidate_applications",
             Self::FlowRun | Self::ExportTrail | Self::More(_) => "",
         }
     }
@@ -375,6 +382,11 @@ impl Kind {
             Self::DocExport => {
                 "id,document_id,version_number,format,export_event_id,storage_path,file_sha256,                 size_bytes,content_type,created_at"
             }
+            // An application carries no organization column either: it is
+            // read through its posting's, with the applicant's profile.
+            Self::Application => {
+                "id,candidate_id,job_posting_id,status,cover_letter,submitted_resume,                 ai_match_score,ai_suggestions,applied_at,updated_at,                 hr_job_postings!inner(organization_id,title),                 candidate_profiles(name,email,headline,location)"
+            }
             Self::FlowRun | Self::MemoryAudit | Self::ExportTrail | Self::More(_) => "",
         })
     }
@@ -402,9 +414,11 @@ impl Kind {
             Self::FlowRun => Some(HrModule::Workflows),
             Self::LawUpdate => Some(HrModule::Knowledge),
             Self::More(_) => self.spec().map(|s| s.module),
-            Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => {
-                Some(HrModule::Hiring)
-            }
+            Self::Screening
+            | Self::WorkSample
+            | Self::Interview
+            | Self::Authenticity
+            | Self::Application => Some(HrModule::Hiring),
             Self::Notification | Self::Organization => None,
         }
     }
@@ -457,6 +471,8 @@ impl Kind {
                 "policy_review_days",
                 "signing_reminder_days",
             ]),
+            // The server's guard lets an organization change nothing else.
+            Self::Application => Some(&["status"]),
             Self::MemoryFact => Some(&[
                 "statement_en",
                 "statement_fr",
@@ -497,6 +513,9 @@ impl Kind {
             Self::Organization => format!("&id=eq.{org}"),
             Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => format!(
                 "&hr_candidates.organization_id=eq.{org}&order=created_at.desc&limit={ROWS_KEPT}"
+            ),
+            Self::Application => format!(
+                "&hr_job_postings.organization_id=eq.{org}&order=applied_at.desc&limit={ROWS_KEPT}"
             ),
             Self::MemoryFact => format!(
                 "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc&limit={ROWS_KEPT}"
@@ -3263,6 +3282,98 @@ Leave: two weeks.
                 .len(),
             0
         );
+    }
+
+    #[test]
+    fn applications_arrive_through_their_posting_and_only_their_status_moves() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        core.sync().unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let other = Uuid::new_v4().to_string();
+        let (a1, a2, a3) = (
+            Uuid::new_v4().to_string(),
+            Uuid::new_v4().to_string(),
+            Uuid::new_v4().to_string(),
+        );
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("candidate_applications".into()).or_default();
+            for (id, status, at, o) in [
+                (&a1, "submitted", "2026-11-20T10:00:00Z", &org),
+                (&a2, "withdrawn", "2026-11-21T10:00:00Z", &org),
+                (&a3, "submitted", "2026-11-22T10:00:00Z", &other),
+            ] {
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "candidate_id": "c1", "job_posting_id": "p1",
+                           "status": status, "cover_letter": "Dear Maple",
+                           "submitted_resume": "Ten years of bread", "ai_match_score": 82,
+                           "ai_suggestions": ["Name the ovens"], "applied_at": at,
+                           "organization_id": o,
+                           "hr_job_postings": {"organization_id": o, "title": "Baker"},
+                           "candidate_profiles": {"name": "Ada", "email": "ada@example.ca",
+                                                  "headline": "Baker", "location": "Ottawa"}}),
+                );
+            }
+        }
+        core.sync().unwrap();
+        let reads = fake.0.lock().unwrap().reads.clone();
+        let asked = reads
+            .iter()
+            .find(|p| p.starts_with("/rest/v1/candidate_applications"))
+            .unwrap();
+        assert!(asked.contains("hr_job_postings!inner(organization_id,title)"));
+        assert!(asked.contains(&format!("hr_job_postings.organization_id=eq.{org}")));
+        // Newest first; another organization's never arrives.
+        let apps = core.hr_applications().unwrap();
+        assert_eq!(
+            apps.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(),
+            [a2.as_str(), a1.as_str()]
+        );
+        assert_eq!(apps[1].posting_title.as_deref(), Some("Baker"));
+        assert_eq!(apps[1].match_score, Some(82));
+
+        // The employer never withdraws, and never moves a withdrawn one.
+        assert!(matches!(
+            core.hr_set_application_status(&a1, "withdrawn"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_status"
+        ));
+        assert!(matches!(
+            core.hr_set_application_status(&a2, "interview"),
+            Err(CoreError::InvalidHr(c)) if c == "application_withdrawn"
+        ));
+        assert!(matches!(
+            core.hr_set_application_status(&a3, "interview"),
+            Err(CoreError::InvalidHr(c)) if c == "not_found"
+        ));
+        // Offline: drafted here, shown at once, pending.
+        core.hr_set_application_status(&a1, "interview").unwrap();
+        let moved = core
+            .hr_applications()
+            .unwrap()
+            .into_iter()
+            .find(|a| a.id == a1)
+            .unwrap();
+        assert_eq!(moved.status, "interview");
+        assert!(moved.sync.pending);
+        // The sync patches the status alone; the résumé stays the candidate's.
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["candidate_applications"][&a1];
+        assert_eq!(row["status"], json!("interview"));
+        assert_eq!(row["submitted_resume"], json!("Ten years of bread"));
+        drop(s);
+        assert!(!core.hr_applications().unwrap()[1].sync.pending);
+
+        // A reader sees the inbox but cannot move anyone.
+        fake.0.lock().unwrap().role = "viewer".into();
+        core.sync().unwrap();
+        assert!(matches!(
+            core.hr_set_application_status(&a1, "hired"),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
     }
 
     #[test]

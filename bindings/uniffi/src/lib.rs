@@ -5678,6 +5678,22 @@ impl DutivaCore {
         Ok(hr_analytics_out(self.0.hr_analytics(&today)?))
     }
 
+    /// The applications to the organization's postings, newest first
+    /// (offline; empty without Hiring).
+    pub fn hr_applications(&self) -> Result<Vec<HrApplication>> {
+        Ok(self
+            .0
+            .hr_applications()?
+            .into_iter()
+            .map(hr_application_out)
+            .collect())
+    }
+
+    /// Moves an application to `status`, sent at the next sync.
+    pub fn hr_set_application_status(&self, id: String, status: String) -> Result<()> {
+        Ok(self.0.hr_set_application_status(&id, &status)?)
+    }
+
     /// Everything assessed about a candidate (offline; owners and admins).
     pub fn hr_candidate_assessment(&self, candidate_id: String) -> Result<HrAssessment> {
         Ok(hr_assessment_out(
@@ -11980,6 +11996,69 @@ pub struct HrAuthenticity {
     pub explanations: Vec<HrDataLine>,
     /// When they last changed.
     pub updated: Option<String>,
+}
+
+/// One application to the organization's postings.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrApplication {
+    /// The application's id.
+    pub id: String,
+    /// `submitted`, `under_review`, `shortlisted`, `interview`, `offered`,
+    /// `hired`, `rejected` or `withdrawn`.
+    pub status: String,
+    /// When it was sent (RFC 3339).
+    pub applied_at: String,
+    /// The posting it answers.
+    pub posting_id: String,
+    /// The posting's title.
+    pub posting_title: Option<String>,
+    /// The applicant's name.
+    pub candidate_name: Option<String>,
+    /// The applicant's email.
+    pub candidate_email: Option<String>,
+    /// The applicant's headline.
+    pub candidate_headline: Option<String>,
+    /// Where the applicant is.
+    pub candidate_location: Option<String>,
+    /// The cover letter, if one was sent.
+    pub cover_letter: Option<String>,
+    /// The résumé as sent.
+    pub resume: String,
+    /// The server's match score (0 to 100), if any.
+    pub match_score: Option<u32>,
+    /// The server's suggestions sent with it.
+    pub suggestions: Vec<String>,
+    /// Its status change waits for the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+fn hr_application_out(a: dutiva_core::hr_applications::HrApplication) -> HrApplication {
+    HrApplication {
+        id: a.id,
+        status: a.status,
+        applied_at: a.applied_at,
+        posting_id: a.posting_id,
+        posting_title: a.posting_title,
+        candidate_name: a.candidate_name,
+        candidate_email: a.candidate_email,
+        candidate_headline: a.candidate_headline,
+        candidate_location: a.candidate_location,
+        cover_letter: a.cover_letter,
+        resume: a.resume,
+        match_score: a.match_score,
+        suggestions: a.suggestions,
+        pending_sync: a.sync.pending,
+        sync_error: a.sync.error,
+    }
+}
+
+/// The statuses an employer may choose for an application now in
+/// `status` (none for one the candidate withdrew).
+#[uniffi::export]
+pub fn hr_application_status_choices(status: String) -> Vec<String> {
+    dutiva_core::hr_applications::application_status_choices(&status)
 }
 
 /// Everything assessed about one candidate.

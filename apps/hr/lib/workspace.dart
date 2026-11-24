@@ -339,6 +339,8 @@ Msg ruleMessage(Failure f) {
     'not_allowed' => HrAccess.ruleNotAllowed,
     'too_long' => HrAccess.ruleTooLong,
     'bad_manager' => HrAccess.ruleBadManager,
+    'application_withdrawn' => HrHiring.withdrawnNote,
+    'bad_status' => HrHiring.badStatus,
     _ => HrAccess.ruleGeneric,
   };
 }
