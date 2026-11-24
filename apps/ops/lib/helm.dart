@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core_port.dart';
 import 'device_model.dart';
 import 'helm_settings.dart';
+import 'local_core.dart' show testingBuildCode;
 import 'records.dart' show DocumentForm;
 import 'relationships.dart' show CommsDraftForm;
 import 'ui.dart';
@@ -91,6 +92,7 @@ Future<List<OpsAttachment>> Function() helmFilePicker = pickHelmFiles;
 
 /// What went wrong with Helm, in words.
 Msg helmTrouble(Failure f) => switch ((f.kind, f.code)) {
+  (_, testingBuildCode) => OpsCommon.testingUnavailable,
   (FailureKind.offline, _) => OpsHelm.errOffline,
   (FailureKind.invalidOps, _) => failureWords(f),
   (_, 'no_device_model') => OpsHelm.errNoDeviceModel,

@@ -88,11 +88,15 @@ class NotConfigured implements Exception {
 }
 
 class PressApp extends StatelessWidget {
-  const PressApp({super.key, required this.boot, required this.prefs});
+  const PressApp({super.key, required this.boot, required this.prefs, this.testing = false});
 
   /// The desk, once the core is open.
   final Future<Workspace> boot;
   final Prefs prefs;
+
+  /// The testing build, on the stand-in core: its notice stays on top of
+  /// every screen.
+  final bool testing;
 
   ThemeData _theme(Brightness b) {
     final base = accessTheme(
@@ -127,7 +131,7 @@ class PressApp extends StatelessWidget {
           settings: prefs.access,
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
-            child: child!,
+            child: testing ? TestingNotice(child: child!) : child!,
           ),
         ),
       ),
