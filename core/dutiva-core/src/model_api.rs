@@ -211,6 +211,17 @@ pub(crate) fn strip_thinking(text: &str) -> String {
 /// # Errors
 /// [`CoreError::Rejected`] `bad_address`, or `not_private` for `http` to
 /// a public address.
+// Every assistant's own model; not the voice engine's (`own_voice` reads
+// `private_endpoint` only).
+#[cfg(any(
+    feature = "mira",
+    feature = "tally",
+    feature = "hr_workspace",
+    feature = "press_workspace",
+    feature = "ops_workspace",
+    feature = "sentinel_workspace",
+    feature = "careers"
+))]
 pub fn chat_base(url: &str) -> Result<(String, bool)> {
     let u = url.trim().trim_end_matches('/');
     let lower = u.to_ascii_lowercase();
