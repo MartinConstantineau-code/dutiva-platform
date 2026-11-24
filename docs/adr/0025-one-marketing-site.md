@@ -1,0 +1,119 @@
+# ADR-0025: One marketing site for every product, in its own repo
+
+**Status:** Accepted (2026-11-23). Built: `dutiva-canada/website`, every
+product's page in English and French, served from a preview address. The
+cutover of dutiva.ca waits on the list in Cutover.
+**Date:** 2026-11-23
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** the public pages of every Dutiva product, the new repo
+`dutiva-canada/website`, and the marketing parts of `dutiva-canada/hr`,
+`dutiva-canada/invest` and `dutiva-canada/wellness`.
+**Builds on:** [ADR-0001](0001-native-platform.md) (marketing sites stay
+small static pages, not Flutter),
+[ADR-0002](0002-identity-and-cross-domain-memory.md) (nothing joins one
+product's people with another's), [ADR-0008](0008-web-apps.md) (each app
+is its own web app), [ADR-0017](0017-one-shared-look.md) (one shared
+look), [ADR-0019](0019-hr-press-ops-sentinel-native.md) (one product per
+repo; a demo lives only outside the apps),
+[ADR-0020](0020-hr-native-workspace.md) (decision 10: HR's marketing site
+moves to its own website repo).
+
+## Context
+
+- **Three marketing sites, each inside a product repo.** dutiva.ca is the
+  HR repo's React site: HR's landing, pricing, a legal hub of 26
+  policies, help, blog, guides, careers, and "door" pages for Invest,
+  Wellness and PR. invest.dutiva.ca and wellness.dutiva.ca each have their
+  own React landing beside their app. Press, Ops and Sentinel have none.
+- **They have drifted.** The HR site still sells "the operations around
+  it" (now Dutiva Ops), says every door is by invitation (Wellness's
+  sign-up is open, ADR-0011), and calls the Press product "Dutiva PR".
+  Invest's web brand still describes the retired "obsidian terminal".
+- **ADR-0020 (decision 10)** moves HR's marketing site to its own website
+  repo; **ADR-0019** wants one product per repo. Nothing yet presents the
+  six products together.
+- **The founder's choices (2026-11-23):** one site at dutiva.ca for the
+  ecosystem; plain HTML from a small generator, not a framework; a page
+  for each product, those not yet open marked "in development"; the repo
+  is `dutiva-canada/website`.
+
+## Decision
+
+1. **One site, dutiva.ca, in its own repo.** `dutiva-canada/website`
+   holds the public pages of every product: the home page (the six
+   products, how every Dutiva app works), one page per product and the
+   site's own privacy notice. English has no prefix; French lives under
+   `/fr` with its own slugs (`/hr` and `/fr/rh`, `/wellness` and
+   `/fr/mieux-etre`, `/press` and `/fr/presse`).
+2. **Static HTML from a small Dart generator.** Each page is Dart code
+   over `Msg(en, fr)` pairs; `tool/build.dart` writes `public/`, which is
+   committed and served as it is (Vercel, no build step). No JavaScript,
+   no cookies, no forms, no analytics, nothing loaded from another
+   origin; one stylesheet and one subset font (Lora), hashed and cached
+   forever. The CSP allows nothing else.
+3. **The shared look, from the shared base.** The site's CSS custom
+   properties are generated from a copy of `tokens/dutiva.json`
+   (`tool/gen_tokens.dart`, whose `--check` compares the copy with this
+   repo's). This is how ADR-0017 decision 3 reaches the marketing site:
+   the generator sits in the website repo, the source stays here. The
+   system font for text, Lora for the titles of the calm products' pages
+   (HR, Wellness, Press, Ops, the home page), both themes from the
+   visitor's setting.
+4. **Each product's fact sheet governs its page**, and an accepted ADR
+   newer than the fact sheet wins (Wellness's open sign-up, ADR-0011;
+   Press, Ops and Sentinel self-serve, ADR-0022 to 0024). Strings the
+   product's catalogue already has are ported as they are; new French is
+   marked `[FR self-authored]`. The site's tests hold each page's
+   required lines (its standing disclaimer, Invest's "invite-only" and
+   "Asking doesn't guarantee a spot", Sentinel's "nothing detected
+   within the checks that ran") and the words its fact sheet forbids.
+5. **A product not yet open says so.** Press, Ops and Sentinel each get a
+   page in the future tense: what it will be, its required framing, "not
+   open yet", no date, no price and no waitlist (none exists; a question
+   goes to support@dutiva.ca).
+6. **The site links to each app; it holds no account.** Calls to action
+   go to the product's own app (`dutiva.ca/app`, `invest.dutiva.ca/app`,
+   `wellness.dutiva.ca/app`) or its own invite request. Nothing on the
+   site signs anyone in, stores anything, or carries anything between
+   products (ADR-0002).
+7. **Marks.** HR uses the Dutiva maple leaf; Invest and Wellness their
+   app icons. Press, Ops and Sentinel have no mark of their own yet (their
+   app icons are the Dutiva leaf, and Sentinel's committed PNGs are
+   unreadable: their bytes were rewritten as text); the site shows their
+   initial on the shared green until each mark is drawn.
+
+## Cutover
+
+dutiva.ca moves to the new site's Vercel project only when all of this
+holds; until then the site deploys to a preview address.
+
+1. **HR's web app stays reachable.** `/app/*` and `/sign/*` keep serving
+   HR's web app (ADR-0020): either the website project rewrites them to
+   HR's project, or `tool/deploy_hr_web.sh` deploys the app into the
+   website's `public/app`.
+2. **HR's other pages are carried or redirected.** The legal hub (the
+   site's HR page links `/legal` and `/fr/juridique`), help, FAQ, about,
+   contact, status, changelog, known limitations, guides, blog,
+   templates, comparisons, tools and careers are ported to the website
+   repo or kept reachable; the door pages redirect (`/investors` to
+   `/invest`, `/wellbeing` to `/wellness`, `/public-relations` to
+   `/press`, and their French slugs), and `/employer` to `/app`.
+3. **The invite and waitlist forms keep a home.** Invest's invite request
+   and HR's waitlist post to their own product's backend; until this site
+   has a way to reach them without a shared service, its buttons go to
+   the product's own site.
+4. **The fact sheets catch up:** Wellness's `CANONICAL_FACTS.md` (open
+   sign-up, ADR-0011), Press's `FACTS.md` (self-serve, ADR-0022), HR's
+   `CANONICAL_FACTS.md` (the app at `/app`, operations moved to Ops).
+5. **Search engines are told:** the sitemap submitted, old URLs
+   redirected permanently, never left to 404.
+
+## Consequences
+
+- One place to change what Dutiva says about any product, in both
+  languages, under tests that know each fact sheet.
+- Product repos lose their landing pages over time; each keeps its app's
+  web build, backend, fact sheet and specs.
+- The site cannot take a form until a product's backend offers it one;
+  every self-serve step happens in the product's own app.
+- A seventh product adds a page and a row in `lib/products.dart`.
