@@ -19,7 +19,29 @@ let tokenDir = URL(fileURLWithPath: #filePath)
 
 func tokens(_ product: String) throws -> [String: Any] {
     let data = try Data(contentsOf: tokenDir.appendingPathComponent("\(product).json"))
-    return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let own = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    guard let base = own["base"] as? String else { return own }
+    // A product on the shared base (ADR-0017): the base's groups, with the
+    // product's own values over them, one level down, as tool/gen_tokens.dart
+    // merges them.
+    var merged = try tokens(base)
+    for (group, value) in own {
+        guard let mine = value as? [String: Any] else {
+            merged[group] = value
+            continue
+        }
+        var theirs = merged[group] as? [String: Any] ?? [:]
+        for (key, v) in mine {
+            if let inner = v as? [String: Any], var under = theirs[key] as? [String: Any] {
+                under.merge(inner) { _, new in new }
+                theirs[key] = under
+            } else {
+                theirs[key] = v
+            }
+        }
+        merged[group] = theirs
+    }
+    return merged
 }
 
 /// `#RRGGBB` or `#RRGGBB@NN` (NN percent alpha) as 0xAARRGGBB, the
@@ -42,7 +64,8 @@ func colours<C>(_ set: Any, as _: C.Type, argb value: (C) -> UInt32) -> [String:
 
 func expectColours(_ json: [String: Any], _ theme: String, _ actual: [String: UInt32]) throws {
     let color = try #require(json["color"] as? [String: Any])
-    let expected = try #require(color[theme] as? [String: String])
+    // A theme's colours; a `$comment` beside them is not one.
+    let expected = try #require(color[theme] as? [String: Any]).compactMapValues { $0 as? String }
     #expect(Set(actual.keys) == Set(expected.keys), "\(theme): the same colour names")
     for (name, spec) in expected {
         #expect(actual[name] == (try argb(spec)), "\(theme).\(name)")
@@ -82,12 +105,15 @@ func numbers(_ json: [String: Any], _ group: String) throws -> [String: Double] 
         #expect(dark.status("something new") == dark.text2)
     }
 
-    @Test func componentsAreSRGBFractions() {
-        let signal = DutivaTokens.light.signal  // #0D7A4A
+    @Test func componentsAreSRGBFractions() throws {
+        let signal = DutivaTokens.light.signal
+        let color = try #require(try tokens("invest")["color"] as? [String: Any])
+        let spec = try #require((color["light"] as? [String: Any])?["signal"] as? String)
+        let rgb = try argb(spec)
         #expect(signal.alpha == 1)
-        #expect(abs(signal.red - 13.0 / 255) < 1e-9)
-        #expect(abs(signal.green - 122.0 / 255) < 1e-9)
-        #expect(abs(signal.blue - 74.0 / 255) < 1e-9)
+        #expect(abs(signal.red - Double(rgb >> 16 & 0xFF) / 255) < 1e-9)
+        #expect(abs(signal.green - Double(rgb >> 8 & 0xFF) / 255) < 1e-9)
+        #expect(abs(signal.blue - Double(rgb & 0xFF) / 255) < 1e-9)
         #expect(DutivaTokens.dark.scrim.alpha < 1)
     }
 }
