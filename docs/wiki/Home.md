@@ -113,6 +113,12 @@ code in this repository. Read it alongside:
   rules and exact amounts, five destinations (finance and governance
   meet under Entities), Helm on ADR-0018 at the top of every page.
   To be built over a fake.
+- [ADR-0025](../adr/0025-one-marketing-site.md) (accepted 2026-11-23):
+  one marketing site, dutiva.ca, for every product, in its own repo
+  (`dutiva-canada/website`): static HTML from a small Dart generator, no
+  scripts or trackers, the shared tokens, each product's fact sheet
+  enforced by tests, Press, Ops and Sentinel marked in development. Built;
+  dutiva.ca's cutover waits on its list.
 - [ADR-0021](../adr/0021-hr-advisor-ai.md) (accepted 2026-11-22): HR's
   Advisor on ADR-0018: all three places to think, the server decides
   what `dutiva` sees, a local model sees only the conversation, and a

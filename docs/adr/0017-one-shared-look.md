@@ -61,7 +61,9 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
    today, and also a CSS custom-property file per product, so the web
    sites and any app outside this repo (Dutiva Web) read the same
    values instead of copying them. The generated files are never
-   edited.
+   edited. (Amended 2026-11-23, [ADR-0025](0025-one-marketing-site.md):
+   the marketing site generates its CSS in its own repo from a checked
+   copy of `dutiva.json`.)
 4. **Two designed themes, both shared.** Light and dark are designed
    once, in the base, accents included, and every colour holds the
    floor in both.
