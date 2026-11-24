@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'helm.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -24,6 +25,7 @@ class RecordsScreen extends StatelessWidget {
       listenable: w,
       builder: (context, _) => OpsPage(
         title: context.t(OpsCommon.records),
+        actions: [HelmButton(workspace: w)],
         children: [
           OpsCard(
             title: context.t(OpsDocuments.title),
@@ -36,6 +38,7 @@ class RecordsScreen extends StatelessWidget {
               () => DocumentForm(workspace: w),
             ),
             children: [
+              ?helmDraftButton(context, w, HelmDraftKind.document),
               if (w.documents.isEmpty) Quiet(context.t(OpsDocuments.empty)),
               for (final d in w.documents)
                 RecordTile(

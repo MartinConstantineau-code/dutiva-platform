@@ -338,6 +338,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsOpportunity dco_decode_box_autoadd_ops_opportunity(dynamic raw);
 
   @protected
+  OpsOwnModel dco_decode_box_autoadd_ops_own_model(dynamic raw);
+
+  @protected
   OpsParty dco_decode_box_autoadd_ops_party(dynamic raw);
 
   @protected
@@ -1235,10 +1238,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsApproval> dco_decode_list_ops_approval(dynamic raw);
 
   @protected
+  List<OpsAttachment> dco_decode_list_ops_attachment(dynamic raw);
+
+  @protected
   List<OpsAuditEvent> dco_decode_list_ops_audit_event(dynamic raw);
 
   @protected
   List<OpsCapitalCall> dco_decode_list_ops_capital_call(dynamic raw);
+
+  @protected
+  List<OpsChatLine> dco_decode_list_ops_chat_line(dynamic raw);
 
   @protected
   List<OpsCommitment> dco_decode_list_ops_commitment(dynamic raw);
@@ -1286,7 +1295,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsGovRecord> dco_decode_list_ops_gov_record(dynamic raw);
 
   @protected
+  List<OpsHelmMemory> dco_decode_list_ops_helm_memory(dynamic raw);
+
+  @protected
+  List<OpsHelmMessage> dco_decode_list_ops_helm_message(dynamic raw);
+
+  @protected
+  List<OpsHelmOutcome> dco_decode_list_ops_helm_outcome(dynamic raw);
+
+  @protected
+  List<OpsHelmPlanStep> dco_decode_list_ops_helm_plan_step(dynamic raw);
+
+  @protected
   List<OpsHelmProposal> dco_decode_list_ops_helm_proposal(dynamic raw);
+
+  @protected
+  List<OpsHelmSource> dco_decode_list_ops_helm_source(dynamic raw);
+
+  @protected
+  List<OpsHelmThread> dco_decode_list_ops_helm_thread(dynamic raw);
+
+  @protected
+  List<OpsHelmTool> dco_decode_list_ops_helm_tool(dynamic raw);
 
   @protected
   List<OpsHolding> dco_decode_list_ops_holding(dynamic raw);
@@ -1598,10 +1628,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsApproval dco_decode_ops_approval(dynamic raw);
 
   @protected
+  OpsAttachment dco_decode_ops_attachment(dynamic raw);
+
+  @protected
   OpsAuditEvent dco_decode_ops_audit_event(dynamic raw);
 
   @protected
   OpsCapitalCall dco_decode_ops_capital_call(dynamic raw);
+
+  @protected
+  OpsChatLine dco_decode_ops_chat_line(dynamic raw);
 
   @protected
   OpsCommitment dco_decode_ops_commitment(dynamic raw);
@@ -1652,7 +1688,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsGovRecord dco_decode_ops_gov_record(dynamic raw);
 
   @protected
+  OpsHelmDraft dco_decode_ops_helm_draft(dynamic raw);
+
+  @protected
+  OpsHelmMemory dco_decode_ops_helm_memory(dynamic raw);
+
+  @protected
+  OpsHelmMessage dco_decode_ops_helm_message(dynamic raw);
+
+  @protected
+  OpsHelmOutcome dco_decode_ops_helm_outcome(dynamic raw);
+
+  @protected
+  OpsHelmPlanStep dco_decode_ops_helm_plan_step(dynamic raw);
+
+  @protected
   OpsHelmProposal dco_decode_ops_helm_proposal(dynamic raw);
+
+  @protected
+  OpsHelmReply dco_decode_ops_helm_reply(dynamic raw);
+
+  @protected
+  OpsHelmSettled dco_decode_ops_helm_settled(dynamic raw);
+
+  @protected
+  OpsHelmSource dco_decode_ops_helm_source(dynamic raw);
+
+  @protected
+  OpsHelmSummary dco_decode_ops_helm_summary(dynamic raw);
+
+  @protected
+  OpsHelmThread dco_decode_ops_helm_thread(dynamic raw);
+
+  @protected
+  OpsHelmTool dco_decode_ops_helm_tool(dynamic raw);
+
+  @protected
+  OpsHelmTools dco_decode_ops_helm_tools(dynamic raw);
+
+  @protected
+  OpsHelmTurn dco_decode_ops_helm_turn(dynamic raw);
 
   @protected
   OpsHolding dco_decode_ops_holding(dynamic raw);
@@ -1680,6 +1755,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsOpportunity dco_decode_ops_opportunity(dynamic raw);
+
+  @protected
+  OpsOwnModel dco_decode_ops_own_model(dynamic raw);
 
   @protected
   OpsParty dco_decode_ops_party(dynamic raw);
@@ -1785,6 +1863,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsMembership? dco_decode_opt_box_autoadd_ops_membership(dynamic raw);
+
+  @protected
+  OpsOwnModel? dco_decode_opt_box_autoadd_ops_own_model(dynamic raw);
 
   @protected
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
@@ -2383,6 +2464,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsOpportunity sse_decode_box_autoadd_ops_opportunity(SseDeserializer deserializer);
+
+  @protected
+  OpsOwnModel sse_decode_box_autoadd_ops_own_model(SseDeserializer deserializer);
 
   @protected
   OpsParty sse_decode_box_autoadd_ops_party(SseDeserializer deserializer);
@@ -3282,10 +3366,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsApproval> sse_decode_list_ops_approval(SseDeserializer deserializer);
 
   @protected
+  List<OpsAttachment> sse_decode_list_ops_attachment(SseDeserializer deserializer);
+
+  @protected
   List<OpsAuditEvent> sse_decode_list_ops_audit_event(SseDeserializer deserializer);
 
   @protected
   List<OpsCapitalCall> sse_decode_list_ops_capital_call(SseDeserializer deserializer);
+
+  @protected
+  List<OpsChatLine> sse_decode_list_ops_chat_line(SseDeserializer deserializer);
 
   @protected
   List<OpsCommitment> sse_decode_list_ops_commitment(SseDeserializer deserializer);
@@ -3333,7 +3423,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsGovRecord> sse_decode_list_ops_gov_record(SseDeserializer deserializer);
 
   @protected
+  List<OpsHelmMemory> sse_decode_list_ops_helm_memory(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmMessage> sse_decode_list_ops_helm_message(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmOutcome> sse_decode_list_ops_helm_outcome(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmPlanStep> sse_decode_list_ops_helm_plan_step(SseDeserializer deserializer);
+
+  @protected
   List<OpsHelmProposal> sse_decode_list_ops_helm_proposal(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmSource> sse_decode_list_ops_helm_source(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmThread> sse_decode_list_ops_helm_thread(SseDeserializer deserializer);
+
+  @protected
+  List<OpsHelmTool> sse_decode_list_ops_helm_tool(SseDeserializer deserializer);
 
   @protected
   List<OpsHolding> sse_decode_list_ops_holding(SseDeserializer deserializer);
@@ -3645,10 +3756,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsApproval sse_decode_ops_approval(SseDeserializer deserializer);
 
   @protected
+  OpsAttachment sse_decode_ops_attachment(SseDeserializer deserializer);
+
+  @protected
   OpsAuditEvent sse_decode_ops_audit_event(SseDeserializer deserializer);
 
   @protected
   OpsCapitalCall sse_decode_ops_capital_call(SseDeserializer deserializer);
+
+  @protected
+  OpsChatLine sse_decode_ops_chat_line(SseDeserializer deserializer);
 
   @protected
   OpsCommitment sse_decode_ops_commitment(SseDeserializer deserializer);
@@ -3699,7 +3816,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsGovRecord sse_decode_ops_gov_record(SseDeserializer deserializer);
 
   @protected
+  OpsHelmDraft sse_decode_ops_helm_draft(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmMemory sse_decode_ops_helm_memory(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmMessage sse_decode_ops_helm_message(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmOutcome sse_decode_ops_helm_outcome(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmPlanStep sse_decode_ops_helm_plan_step(SseDeserializer deserializer);
+
+  @protected
   OpsHelmProposal sse_decode_ops_helm_proposal(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmReply sse_decode_ops_helm_reply(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmSettled sse_decode_ops_helm_settled(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmSource sse_decode_ops_helm_source(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmSummary sse_decode_ops_helm_summary(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmThread sse_decode_ops_helm_thread(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmTool sse_decode_ops_helm_tool(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmTools sse_decode_ops_helm_tools(SseDeserializer deserializer);
+
+  @protected
+  OpsHelmTurn sse_decode_ops_helm_turn(SseDeserializer deserializer);
 
   @protected
   OpsHolding sse_decode_ops_holding(SseDeserializer deserializer);
@@ -3727,6 +3883,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsOpportunity sse_decode_ops_opportunity(SseDeserializer deserializer);
+
+  @protected
+  OpsOwnModel sse_decode_ops_own_model(SseDeserializer deserializer);
 
   @protected
   OpsParty sse_decode_ops_party(SseDeserializer deserializer);
@@ -3832,6 +3991,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsMembership? sse_decode_opt_box_autoadd_ops_membership(SseDeserializer deserializer);
+
+  @protected
+  OpsOwnModel? sse_decode_opt_box_autoadd_ops_own_model(SseDeserializer deserializer);
 
   @protected
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
@@ -4451,6 +4613,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_ops_opportunity(OpsOpportunity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ops_own_model(OpsOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_ops_party(OpsParty self, SseSerializer serializer);
@@ -5362,10 +5527,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_ops_approval(List<OpsApproval> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ops_attachment(List<OpsAttachment> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ops_audit_event(List<OpsAuditEvent> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ops_capital_call(List<OpsCapitalCall> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_chat_line(List<OpsChatLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ops_commitment(List<OpsCommitment> self, SseSerializer serializer);
@@ -5419,7 +5590,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_ops_gov_record(List<OpsGovRecord> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ops_helm_memory(List<OpsHelmMemory> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_message(List<OpsHelmMessage> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_outcome(List<OpsHelmOutcome> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_plan_step(List<OpsHelmPlanStep> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ops_helm_proposal(List<OpsHelmProposal> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_source(List<OpsHelmSource> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_thread(List<OpsHelmThread> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_helm_tool(List<OpsHelmTool> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ops_holding(List<OpsHolding> self, SseSerializer serializer);
@@ -5731,10 +5923,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_ops_approval(OpsApproval self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ops_attachment(OpsAttachment self, SseSerializer serializer);
+
+  @protected
   void sse_encode_ops_audit_event(OpsAuditEvent self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_capital_call(OpsCapitalCall self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_chat_line(OpsChatLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_commitment(OpsCommitment self, SseSerializer serializer);
@@ -5785,7 +5983,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_ops_gov_record(OpsGovRecord self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ops_helm_draft(OpsHelmDraft self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_memory(OpsHelmMemory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_message(OpsHelmMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_outcome(OpsHelmOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_plan_step(OpsHelmPlanStep self, SseSerializer serializer);
+
+  @protected
   void sse_encode_ops_helm_proposal(OpsHelmProposal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_reply(OpsHelmReply self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_settled(OpsHelmSettled self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_source(OpsHelmSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_summary(OpsHelmSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_thread(OpsHelmThread self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_tool(OpsHelmTool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_tools(OpsHelmTools self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_helm_turn(OpsHelmTurn self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_holding(OpsHolding self, SseSerializer serializer);
@@ -5813,6 +6050,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_ops_opportunity(OpsOpportunity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_own_model(OpsOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_party(OpsParty self, SseSerializer serializer);
@@ -5921,6 +6161,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_ops_membership(OpsMembership? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_ops_own_model(OpsOwnModel? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);

@@ -238,6 +238,83 @@ class _OrganizationDoorState extends State<OrganizationDoor> {
   );
 }
 
+/// An organization that is closing (Ops's 0005): said plainly, with its
+/// purge day. An owner may keep it until then; anyone may work in another
+/// of their organizations or sign out.
+class ClosingDoor extends StatefulWidget {
+  const ClosingDoor({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<ClosingDoor> createState() => _ClosingDoorState();
+}
+
+class _ClosingDoorState extends State<ClosingDoor> {
+  Msg? _error;
+  bool _busy = false;
+
+  Future<void> _run(Future<void> Function() act) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await act();
+      Feel.commit();
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = failureWords(f));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.workspace;
+    final m = w.active;
+    final owner = m?.role == 'owner';
+    final purge = dayPart(m?.purgeAfter);
+    return FormPage(
+      title: context.tf(OpsLeaving.closingTitle, {'name': m?.name ?? ''}),
+      intro: [
+        if (purge != null)
+          context.tf(OpsLeaving.closingBody, {'day': formatDay(purge, french: context.isFrench)}),
+        context.t(owner ? OpsLeaving.closingOwner : OpsLeaving.closingOther),
+      ].join(' '),
+      children: [
+        for (final other in w.memberships)
+          if (other.organizationId != m?.organizationId && !other.expired && !other.closing)
+            ListTile(
+              key: ValueKey('switch-${other.organizationId}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(other.name),
+              subtitle: Text(context.t(OpsCommon.switchOrg)),
+              onTap: _busy ? null : () => _run(() => w.switchTo(other.organizationId)),
+            ),
+        if (_error != null) FormError(context.t(_error!)),
+        const SizedBox(height: Space.lg),
+        if (owner)
+          FilledButton(
+            key: const ValueKey('keep-org'),
+            onPressed: _busy ? null : () => _run(w.cancelClose),
+            child: Text(context.t(OpsLeaving.keepIt)),
+          )
+        else
+          FilledButton(
+            key: const ValueKey('closing-check'),
+            onPressed: _busy ? null : () => _run(w.checkDoor),
+            child: Text(context.t(OpsCommon.checkAgain)),
+          ),
+        TextButton(
+          key: const ValueKey('closing-sign-out'),
+          onPressed: _busy ? null : w.signOut,
+          child: Text(context.t(OpsCommon.signOut)),
+        ),
+      ],
+    );
+  }
+}
+
 /// An access window that has passed (ADR-0023, decision 1): said plainly,
 /// with the way out. The member can check again (an owner may have
 /// extended it), work in another of their organizations, or leave.

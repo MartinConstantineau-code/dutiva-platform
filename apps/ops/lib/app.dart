@@ -159,6 +159,7 @@ class OpsApp extends StatelessWidget {
               Stage.signedOut => SignInScreen(workspace: w),
               Stage.needsOrganization => OrganizationDoor(workspace: w),
               Stage.expired => ExpiredDoor(workspace: w),
+              Stage.closing => ClosingDoor(workspace: w),
               Stage.ready => Shell(prefs: prefs, workspace: w),
             },
           );

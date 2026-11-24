@@ -105,7 +105,8 @@ pub mod mira;
     feature = "tally",
     feature = "voice",
     feature = "hr_workspace",
-    feature = "press_workspace"
+    feature = "press_workspace",
+    feature = "ops_workspace"
 ))]
 pub(crate) mod model_api;
 #[cfg(feature = "news")]
@@ -118,6 +119,8 @@ pub mod ops;
 pub mod ops_finance;
 #[cfg(feature = "ops_workspace")]
 pub mod ops_governance;
+#[cfg(feature = "ops_workspace")]
+pub mod ops_helm;
 #[cfg(feature = "ops_workspace")]
 pub mod ops_records;
 #[cfg(feature = "ops_workspace")]

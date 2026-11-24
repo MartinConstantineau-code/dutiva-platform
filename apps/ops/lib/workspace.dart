@@ -11,6 +11,7 @@ import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'device_model.dart';
 
 /// Where the person is.
 enum Stage {
@@ -25,6 +26,10 @@ enum Stage {
 
   /// The organization worked in is past the member's access window.
   expired,
+
+  /// The organization worked in is closing: closed to every member until
+  /// an owner keeps it, purged on its day.
+  closing,
 
   /// At work in an organization.
   ready,
@@ -52,9 +57,12 @@ String? dayPart(String? at) => at == null || at.length < 10 ? null : at.substrin
 
 /// One person's view of the organization's records.
 class Workspace extends ChangeNotifier {
-  Workspace(this.core);
+  Workspace(this.core, {this.models = const PlatformDeviceModels()});
 
   final CorePort core;
+
+  /// The models this device can run for Helm.
+  final DeviceModels models;
 
   Stage stage = Stage.opening;
   String? email;
@@ -92,6 +100,9 @@ class Workspace extends ChangeNotifier {
   List<OpsShareholder> shareholders = const [];
   List<OpsFiling> filings = const [];
   List<OpsNotification> notifications = const [];
+
+  /// Helm's proposals waiting for a person, as the last sync read them.
+  List<OpsHelmProposal> inbox = const [];
 
   /// The core's record kinds, with this member's reach on each.
   List<OpsRecordKind> kinds = const [];
@@ -152,6 +163,7 @@ class Workspace extends ChangeNotifier {
   void _settleStage() {
     stage = switch (active) {
       null => Stage.needsOrganization,
+      final m when m.closing => Stage.closing,
       final m when m.expired => Stage.expired,
       _ => Stage.ready,
     };
@@ -191,6 +203,7 @@ class Workspace extends ChangeNotifier {
     shareholders = await core.shareholders();
     filings = await core.filings();
     notifications = await core.notifications();
+    inbox = await core.helmInbox();
     kinds = await core.recordKinds();
     refs = {
       for (final k in kinds)
@@ -235,6 +248,7 @@ class Workspace extends ChangeNotifier {
     shareholders = const [];
     filings = const [];
     notifications = const [];
+    inbox = const [];
     kinds = const [];
     refs = const {};
     balances = const {};
@@ -309,6 +323,31 @@ class Workspace extends ChangeNotifier {
     _settleStage();
     notifyListeners();
     if (stage == Stage.ready) unawaited(sync());
+  }
+
+  /// Closes the organization worked in (its owner, typing its name).
+  /// Throws the core's [Failure].
+  Future<void> closeOrganization(String confirmName) async {
+    await core.closeOrganization(confirmName);
+    await _afterDoor();
+  }
+
+  /// Keeps a closing organization (an owner). Throws the core's [Failure].
+  Future<void> cancelClose() async {
+    await core.cancelCloseOrganization();
+    await _afterDoor();
+  }
+
+  /// Deletes the member's account; the device forgets everything, as
+  /// signing out does. Throws the core's [Failure] (and then nothing here
+  /// changes).
+  Future<void> deleteAccount() async {
+    await core.deleteAccount();
+    email = null;
+    _clear();
+    notice = null;
+    stage = Stage.signedOut;
+    notifyListeners();
   }
 
   Future<void> signOut() async {

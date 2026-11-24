@@ -1,5 +1,5 @@
 /// Dutiva Ops's catalogue (ADR-0023): the shell, the door, the five
-/// destinations, the team and the refusals.
+/// destinations, the team, the refusals, and Helm.
 ///
 /// Ops has no web catalogue to port from: every French string here is
 /// self-authored and marked so where it is defined. Ops's fact sheet
@@ -21,3 +21,4 @@ part 'src/ops/work.dart';
 part 'src/ops/records.dart';
 part 'src/ops/entities.dart';
 part 'src/ops/rules.dart';
+part 'src/ops/helm.dart';

@@ -13,7 +13,7 @@ reach included, and the app shows its refusal codes in words
 Its backend (its own Supabase project) lives in Ops's repo. Until that
 project exists, the app is built and tested over the in-memory fake
 (`apps/ops/test/fake_core.dart`); a build with no server set says so.
-Helm, the assistant, is build step 5: this build has no Helm button yet.
+Helm, the assistant, opens from a button at the top of every page.
 
 ## The pattern
 
@@ -53,6 +53,50 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   received sum (`called`) are the core's, never added up in the app. Amounts are typed as the person writes them (`1500,50`
   in French); the core reads them exactly.
 
+## Helm
+
+Helm (ADR-0023, decision 5; [ADR-0018](../adr/0018-one-ai-pattern.md)) is
+the core's (`ops_helm.rs`, [Core](Core.md#ops)): the app writes no prompt
+and reads no reply. Built as Paige is ([Press app](Press-App.md)):
+
+- **The button** (`helm.dart`, `HelmButton`, a ship's wheel) at the top of
+  Home, Relationships, Work, Records and Entities: a phone's bar holds
+  five, so Helm is no sixth tab.
+- **His conversations**, newest first (the server's read again when online;
+  those on this device marked so), and **a conversation**: the reply, what
+  it stood on (the records it names; how many it looked through), what to
+  ask next, up to four files from the system's picker (`file_selector`;
+  images to Dutiva only), and each action as what it is: a **draft** (it
+  waits for the person, with **Undo** while it is as written), a
+  **proposal** with **Confirm** (asked first: it runs as the person, within
+  their role) and **Dismiss** right there, then its outcome (done,
+  dismissed, or failed with the core's reason in words), or a **refusal**
+  in words. The last answer can be asked again; an answer rated helpful or
+  not; the conversation renamed, cleared, deleted, and (on Dutiva, not for
+  a viewer) **What should Helm remember?**: up to three proposals, each kept
+  or forgotten by the person. The newest words stay in view.
+- **A crisis** reaches no model anywhere: the core's fixed reply and the
+  crisis card, **Call or text 988**, and **Call 911** first when someone
+  else is in danger. Nothing is sent or kept; a crisis in a drafting brief
+  drafts nothing.
+- **Where Helm thinks** (`helm_settings.dart`, the shared shape): Dutiva,
+  this device (the platform's model, or Gemma downloaded with its size
+  shown first, `device_model.dart` over `dutiva_device_ai`), or the
+  member's own model ("Find it for me", the address, key and model under
+  Advanced, the cloud note); the crisis line; and **What Helm may do for
+  you**: the tier the server derives from the role and how many tools of
+  each risk he is told of.
+- **On Home**: **Waiting for your confirm**, Helm's proposals (the
+  organization's and the scheduled pass's said so), Confirm and Dismiss
+  only where the core says this member may; and **Summarize with Helm**,
+  the server's counts worded (or the fixed line), the figures never the
+  model's.
+- **In the forms**: **Draft with Helm** on the comms drafts (what it is for,
+  and to whom), **Draft a document with Helm** on the documents (a title, a
+  brief) and **Plan with Helm** on the plans (a goal), each only for a
+  member who writes that kind; what he drafts lands as a draft, read back,
+  and opens in its own form for the person to read, change, and act on.
+
 ## What it shows
 
 - **Sign-in with an emailed code**, then **the door**: a member in no
@@ -60,7 +104,9 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   (`ops_create_organization`). Waiting invitations are claimed at the
   door. A member whose access window has passed is told so, with the
   day, and may check again, work in another of their organizations,
-  leave, or sign out. There is no demo. Open in another window or tab,
+  leave, or sign out. An organization that is closing says so, with the
+  day it is deleted; an owner may **Keep the organization**, anyone may
+  work in another one or sign out. There is no demo. Open in another window or tab,
   the browser says so and offers Use it here.
 - **Five destinations**: Home, Relationships, Work, Records and
   Entities (ADR-0023, decision 3). A bottom bar on phones (the
@@ -130,10 +176,16 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   with; the app hard-codes none of it); open invitations to write again
   or withdraw; the audit trail. Others see the team and that owners and
   admins manage it. **Your data**: everything the member reaches, as the
-  core's JSON (`ops_export`) or one CSV per table (`ops_export_csv`),
-  handed to the platform's share sheet (`share_plus`; a download in the
-  browser), the trail told on the sync that follows. Language, theme,
-  and the shared sensory and access settings.
+  core's JSON (`ops_export`, with Helm's conversations) or one CSV per
+  table (`ops_export_csv`), handed to the platform's share sheet
+  (`share_plus`; a download in the browser), the trail told on the sync
+  that follows. Language, theme, and the shared sensory and access
+  settings. **Close the organization** (`leaving.dart`): its owner types
+  its name; it closes to every member at once and is deleted 30 days later
+  unless an owner keeps it (others are told only an owner can). **Delete my
+  account**, asked first: the core refuses the only owner of an
+  organization with other members, said in words; otherwise the account
+  goes and the device forgets everything, back at sign-in.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD` (a moment's unchanged day keeps its time). Each record
@@ -171,5 +223,16 @@ team by name and address in its list and in a picker, the member's own
 name and the organization's profile, the export through the share
 sheet (the core's JSON and CSV), roles and grants, settings, and that
 every `InvalidOps` code in this wiki has its words and the catalogue
-makes no claim the fact sheet forbids. The mail app and the share sheet
-are swapped out (`ui.openLink`, `ui.shareFiles`).
+makes no claim the fact sheet forbids. `apps/ops/test/helm_test.dart`
+drives Helm the same way, with a `FakeDeviceModels` for the device: the
+button on every page, a conversation's draft undone, proposal confirmed
+and dismissed, failure and refusal in words, files, asking again, rating,
+renaming, clearing, remembering and deleting, offline, the crisis card
+(988; 911 for someone else; on the device; in a brief) with nothing sent,
+the device's turn and no model, an image refused off Dutiva, Where Helm
+thinks with the own model and a viewer's tools, the inbox on Home (a
+viewer confirms nothing), the summary, the three drafts in the forms,
+closing the organization and keeping it, a member of a closing one, and
+deleting the account with the last owner's refusal. The mail app, the share sheet and
+the file picker are swapped out (`ui.openLink`, `ui.shareFiles`,
+`helm.helmFilePicker`).

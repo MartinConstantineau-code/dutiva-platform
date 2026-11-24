@@ -1156,6 +1156,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearHrAdvisorOwnModel() throws 
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    func clearOpsHelmOwnModel() throws 
+    
+    /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
      *
@@ -2315,9 +2320,19 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsAuditEvents() throws  -> [OpsAuditEvent]
     
     /**
+     * Takes back the active organization's closing (an owner, before its purge; online).
+     */
+    func opsCancelCloseOrganization() throws  -> OpsDoor
+    
+    /**
      * The capital calls, by due day (offline).
      */
     func opsCapitalCalls() throws  -> [OpsCapitalCall]
+    
+    /**
+     * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+     */
+    func opsCloseOrganization(confirmName: String) throws  -> OpsDoor
     
     /**
      * The commitments, each with `called` the exact sum of its received calls (offline).
@@ -2363,6 +2378,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
      */
     func opsDecideApproval(id: String, approve: Bool, note: String) throws 
+    
+    /**
+     * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+     */
+    func opsDeleteAccount() throws  -> [String]
     
     /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
@@ -2435,9 +2455,144 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsGovRecords() throws  -> [OpsGovRecord]
     
     /**
+     * Where Helm thinks on this device: `dutiva`, `device` or `own`.
+     */
+    func opsHelmBrain() throws  -> String
+    
+    /**
+     * Clears a conversation's messages and keeps it (a server one online).
+     */
+    func opsHelmClearThread(threadId: String) throws 
+    
+    /**
+     * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+     */
+    func opsHelmConfirm(proposalId: String) throws  -> OpsHelmSettled
+    
+    /**
+     * Deletes a conversation (a server one online; one kept here is forgotten).
+     */
+    func opsHelmDeleteThread(threadId: String) throws 
+    
+    /**
+     * Dismisses one of Helm's proposals (online); nothing runs.
+     */
+    func opsHelmDismiss(proposalId: String) throws  -> OpsHelmSettled
+    
+    /**
+     * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+     */
+    func opsHelmDraftComms(purpose: String, contactId: String?, toAddress: String?, channel: String?, lang: String) throws  -> OpsHelmDraft
+    
+    /**
+     * A document draft from its title and a brief (online).
+     */
+    func opsHelmDraftDocument(title: String, brief: String, folderPath: String?, lang: String) throws  -> OpsHelmDraft
+    
+    /**
+     * A proposed plan with its steps from a goal (online).
+     */
+    func opsHelmDraftPlan(goal: String, title: String?, lang: String) throws  -> OpsHelmDraft
+    
+    /**
+     * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+     */
+    func opsHelmFeedback(threadId: String, messageId: String, rating: Int32, reason: String?) throws 
+    
+    /**
+     * Forgets a memory Helm proposed (online).
+     */
+    func opsHelmForgetMemory(id: String) throws 
+    
+    /**
+     * Reads a server conversation's history again (online).
+     */
+    func opsHelmHistory(threadId: String) throws  -> [OpsHelmMessage]
+    
+    /**
+     * The proposals waiting for a person, newest first (offline).
+     */
+    func opsHelmInbox() throws  -> [OpsHelmProposal]
+    
+    /**
+     * Keeps a memory Helm proposed (online).
+     */
+    func opsHelmKeepMemory(id: String) throws 
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    func opsHelmLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> OpsHelmReply
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    func opsHelmLocalTurn(threadId: String?, text: String, lang: String, files: [OpsAttachment]) throws  -> OpsHelmTurn
+    
+    /**
+     * A conversation's messages as kept here (offline).
+     */
+    func opsHelmMessages(threadId: String) throws  -> [OpsHelmMessage]
+    
+    /**
+     * The member's own model for Helm, if set.
+     */
+    func opsHelmOwnModel() throws  -> OpsOwnModel?
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    func opsHelmOwnProbe(url: String, key: String?) throws  -> [String]
+    
+    /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
     func opsHelmProposals() throws  -> [OpsHelmProposal]
+    
+    /**
+     * Reads the member's server conversations again (online).
+     */
+    func opsHelmRefreshThreads() throws  -> [OpsHelmThread]
+    
+    /**
+     * Asks Helm again for a server conversation's last answer (online).
+     */
+    func opsHelmRegenerate(threadId: String, lang: String) throws  -> OpsHelmReply
+    
+    /**
+     * Renames a conversation (a server one online).
+     */
+    func opsHelmRenameThread(threadId: String, title: String) throws 
+    
+    /**
+     * Up to three memories Helm proposes from a conversation (online); drafts until kept.
+     */
+    func opsHelmReviewMemories(threadId: String, lang: String) throws  -> [OpsHelmMemory]
+    
+    /**
+     * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+     */
+    func opsHelmSend(threadId: String?, text: String, lang: String, files: [OpsAttachment]) throws  -> OpsHelmReply
+    
+    /**
+     * The organization's or a module's summary: the server's counts, worded (online).
+     */
+    func opsHelmSummary(scope: String, lang: String) throws  -> OpsHelmSummary
+    
+    /**
+     * The member's conversations with Helm, newest first (offline).
+     */
+    func opsHelmThreads() throws  -> [OpsHelmThread]
+    
+    /**
+     * What this member's Helm is told of: role, tier and tools (online).
+     */
+    func opsHelmTools() throws  -> OpsHelmTools
+    
+    /**
+     * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+     */
+    func opsHelmUndo(threadId: String, messageId: String) throws  -> UInt32
     
     /**
      * The holdings (offline).
@@ -3620,6 +3775,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setOpsActiveOrganization(organizationId: String) throws 
     
     /**
+     * Chooses where Helm thinks on this device; never synced.
+     */
+    func setOpsHelmBrain(brain: String) throws 
+    
+    /**
+     * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+     */
+    func setOpsHelmOwnModel(url: String, model: String, key: String?) throws 
+    
+    /**
      * Keeps the person's own model and key or token (`Some("")` forgets
      * it, `None` keeps the one kept for the same address).
      *
@@ -4788,6 +4953,17 @@ open func checkups(lang: String, now: String)throws  -> Checkups  {
 open func clearHrAdvisorOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets the member's own model and its key.
+     */
+open func clearOpsHelmOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_ops_helm_own_model(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
@@ -7378,6 +7554,18 @@ open func opsAuditEvents()throws  -> [OpsAuditEvent]  {
 }
     
     /**
+     * Takes back the active organization's closing (an owner, before its purge; online).
+     */
+open func opsCancelCloseOrganization()throws  -> OpsDoor  {
+    return try  FfiConverterTypeOpsDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_cancel_close_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The capital calls, by due day (offline).
      */
 open func opsCapitalCalls()throws  -> [OpsCapitalCall]  {
@@ -7385,6 +7573,19 @@ open func opsCapitalCalls()throws  -> [OpsCapitalCall]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+     */
+open func opsCloseOrganization(confirmName: String)throws  -> OpsDoor  {
+    return try  FfiConverterTypeOpsDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_close_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(confirmName),uniffiCallStatus
     )
 })
 }
@@ -7500,6 +7701,18 @@ open func opsDecideApproval(id: String, approve: Bool, note: String)throws   {tr
         FfiConverterString.lower(note),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+     */
+open func opsDeleteAccount()throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -7677,6 +7890,251 @@ open func opsGovRecords()throws  -> [OpsGovRecord]  {
 }
     
     /**
+     * Where Helm thinks on this device: `dutiva`, `device` or `own`.
+     */
+open func opsHelmBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Clears a conversation's messages and keeps it (a server one online).
+     */
+open func opsHelmClearThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_clear_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+     */
+open func opsHelmConfirm(proposalId: String)throws  -> OpsHelmSettled  {
+    return try  FfiConverterTypeOpsHelmSettled_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_confirm(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(proposalId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Deletes a conversation (a server one online; one kept here is forgotten).
+     */
+open func opsHelmDeleteThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_delete_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Dismisses one of Helm's proposals (online); nothing runs.
+     */
+open func opsHelmDismiss(proposalId: String)throws  -> OpsHelmSettled  {
+    return try  FfiConverterTypeOpsHelmSettled_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_dismiss(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(proposalId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+     */
+open func opsHelmDraftComms(purpose: String, contactId: String?, toAddress: String?, channel: String?, lang: String)throws  -> OpsHelmDraft  {
+    return try  FfiConverterTypeOpsHelmDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_comms(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(purpose),
+        FfiConverterOptionString.lower(contactId),
+        FfiConverterOptionString.lower(toAddress),
+        FfiConverterOptionString.lower(channel),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A document draft from its title and a brief (online).
+     */
+open func opsHelmDraftDocument(title: String, brief: String, folderPath: String?, lang: String)throws  -> OpsHelmDraft  {
+    return try  FfiConverterTypeOpsHelmDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(title),
+        FfiConverterString.lower(brief),
+        FfiConverterOptionString.lower(folderPath),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A proposed plan with its steps from a goal (online).
+     */
+open func opsHelmDraftPlan(goal: String, title: String?, lang: String)throws  -> OpsHelmDraft  {
+    return try  FfiConverterTypeOpsHelmDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_plan(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(goal),
+        FfiConverterOptionString.lower(title),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+     */
+open func opsHelmFeedback(threadId: String, messageId: String, rating: Int32, reason: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_feedback(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),
+        FfiConverterInt32.lower(rating),
+        FfiConverterOptionString.lower(reason),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a memory Helm proposed (online).
+     */
+open func opsHelmForgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_forget_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Reads a server conversation's history again (online).
+     */
+open func opsHelmHistory(threadId: String)throws  -> [OpsHelmMessage]  {
+    return try  FfiConverterSequenceTypeOpsHelmMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_history(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The proposals waiting for a person, newest first (offline).
+     */
+open func opsHelmInbox()throws  -> [OpsHelmProposal]  {
+    return try  FfiConverterSequenceTypeOpsHelmProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_inbox(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps a memory Helm proposed (online).
+     */
+open func opsHelmKeepMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_keep_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+open func opsHelmLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> OpsHelmReply  {
+    return try  FfiConverterTypeOpsHelmReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),
+        FfiConverterSequenceString.lower(fileNames),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+open func opsHelmLocalTurn(threadId: String?, text: String, lang: String, files: [OpsAttachment])throws  -> OpsHelmTurn  {
+    return try  FfiConverterTypeOpsHelmTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeOpsAttachment.lower(files),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A conversation's messages as kept here (offline).
+     */
+open func opsHelmMessages(threadId: String)throws  -> [OpsHelmMessage]  {
+    return try  FfiConverterSequenceTypeOpsHelmMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own model for Helm, if set.
+     */
+open func opsHelmOwnModel()throws  -> OpsOwnModel?  {
+    return try  FfiConverterOptionTypeOpsOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+open func opsHelmOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
 open func opsHelmProposals()throws  -> [OpsHelmProposal]  {
@@ -7684,6 +8142,127 @@ open func opsHelmProposals()throws  -> [OpsHelmProposal]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Reads the member's server conversations again (online).
+     */
+open func opsHelmRefreshThreads()throws  -> [OpsHelmThread]  {
+    return try  FfiConverterSequenceTypeOpsHelmThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_refresh_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Asks Helm again for a server conversation's last answer (online).
+     */
+open func opsHelmRegenerate(threadId: String, lang: String)throws  -> OpsHelmReply  {
+    return try  FfiConverterTypeOpsHelmReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_regenerate(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Renames a conversation (a server one online).
+     */
+open func opsHelmRenameThread(threadId: String, title: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_rename_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(title),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Up to three memories Helm proposes from a conversation (online); drafts until kept.
+     */
+open func opsHelmReviewMemories(threadId: String, lang: String)throws  -> [OpsHelmMemory]  {
+    return try  FfiConverterSequenceTypeOpsHelmMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_review_memories(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+     */
+open func opsHelmSend(threadId: String?, text: String, lang: String, files: [OpsAttachment])throws  -> OpsHelmReply  {
+    return try  FfiConverterTypeOpsHelmReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeOpsAttachment.lower(files),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organization's or a module's summary: the server's counts, worded (online).
+     */
+open func opsHelmSummary(scope: String, lang: String)throws  -> OpsHelmSummary  {
+    return try  FfiConverterTypeOpsHelmSummary_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_summary(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(scope),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's conversations with Helm, newest first (offline).
+     */
+open func opsHelmThreads()throws  -> [OpsHelmThread]  {
+    return try  FfiConverterSequenceTypeOpsHelmThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What this member's Helm is told of: role, tier and tools (online).
+     */
+open func opsHelmTools()throws  -> OpsHelmTools  {
+    return try  FfiConverterTypeOpsHelmTools_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_tools(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+     */
+open func opsHelmUndo(threadId: String, messageId: String)throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
     )
 })
 }
@@ -10449,6 +11028,32 @@ open func setOpsActiveOrganization(organizationId: String)throws   {try rustCall
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_active_organization(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses where Helm thinks on this device; never synced.
+     */
+open func setOpsHelmBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+     */
+open func setOpsHelmOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 }
 }
@@ -30536,6 +31141,75 @@ public func FfiConverterTypeOpsApproval_lower(_ value: OpsApproval) -> RustBuffe
 
 
 /**
+ * A file attached to a message for Helm.
+ */
+public struct OpsAttachment: Equatable, Hashable {
+    /**
+     * Its file name (its extension says what it is).
+     */
+    public var name: String
+    /**
+     * Its bytes.
+     */
+    public var bytes: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its file name (its extension says what it is).
+         */name: String, 
+        /**
+         * Its bytes.
+         */bytes: Data) {
+        self.name = name
+        self.bytes = bytes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsAttachment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsAttachment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsAttachment {
+        return
+            try OpsAttachment(
+                name: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsAttachment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterData.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAttachment_lift(_ buf: RustBuffer) throws -> OpsAttachment {
+    return try FfiConverterTypeOpsAttachment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAttachment_lower(_ value: OpsAttachment) -> RustBuffer {
+    return FfiConverterTypeOpsAttachment.lower(value)
+}
+
+
+/**
  * One entry of the organization's audit trail (owners and admins).
  */
 public struct OpsAuditEvent: Equatable, Hashable {
@@ -30810,6 +31484,75 @@ public func FfiConverterTypeOpsCapitalCall_lift(_ buf: RustBuffer) throws -> Ops
 #endif
 public func FfiConverterTypeOpsCapitalCall_lower(_ value: OpsCapitalCall) -> RustBuffer {
     return FfiConverterTypeOpsCapitalCall.lower(value)
+}
+
+
+/**
+ * One line of a turn for a model on this device.
+ */
+public struct OpsChatLine: Equatable, Hashable {
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `system`, `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String) {
+        self.role = role
+        self.content = content
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsChatLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsChatLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsChatLine {
+        return
+            try OpsChatLine(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsChatLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsChatLine_lift(_ buf: RustBuffer) throws -> OpsChatLine {
+    return try FfiConverterTypeOpsChatLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsChatLine_lower(_ value: OpsChatLine) -> RustBuffer {
+    return FfiConverterTypeOpsChatLine.lower(value)
 }
 
 
@@ -33148,7 +33891,622 @@ public func FfiConverterTypeOpsGovRecord_lower(_ value: OpsGovRecord) -> RustBuf
 
 
 /**
- * A proposal Helm filed (read here; settled through Helm, build step 5).
+ * Something Helm drafted for a form (or, for a crisis, nothing).
+ */
+public struct OpsHelmDraft: Equatable, Hashable {
+    /**
+     * `comms`, `document`, `plan` or `crisis`.
+     */
+    public var kind: String
+    /**
+     * The draft's id.
+     */
+    public var id: String?
+    /**
+     * Its subject or title.
+     */
+    public var title: String
+    /**
+     * Its words in English.
+     */
+    public var bodyEn: String
+    /**
+     * Its words in French.
+     */
+    public var bodyFr: String
+    /**
+     * A comms draft's recipient.
+     */
+    public var toAddress: String
+    /**
+     * A comms draft's channel.
+     */
+    public var channel: String
+    /**
+     * The `mailto:` for the member's own mail.
+     */
+    public var mailto: String?
+    /**
+     * A document's first version.
+     */
+    public var versionId: String?
+    /**
+     * A plan's steps.
+     */
+    public var steps: [OpsHelmPlanStep]
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    public var crisisReply: String?
+    /**
+     * The crisis is about someone else.
+     */
+    public var others: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `comms`, `document`, `plan` or `crisis`.
+         */kind: String, 
+        /**
+         * The draft's id.
+         */id: String?, 
+        /**
+         * Its subject or title.
+         */title: String, 
+        /**
+         * Its words in English.
+         */bodyEn: String, 
+        /**
+         * Its words in French.
+         */bodyFr: String, 
+        /**
+         * A comms draft's recipient.
+         */toAddress: String, 
+        /**
+         * A comms draft's channel.
+         */channel: String, 
+        /**
+         * The `mailto:` for the member's own mail.
+         */mailto: String?, 
+        /**
+         * A document's first version.
+         */versionId: String?, 
+        /**
+         * A plan's steps.
+         */steps: [OpsHelmPlanStep], 
+        /**
+         * The fixed reply for a crisis turn.
+         */crisisReply: String?, 
+        /**
+         * The crisis is about someone else.
+         */others: Bool) {
+        self.kind = kind
+        self.id = id
+        self.title = title
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.toAddress = toAddress
+        self.channel = channel
+        self.mailto = mailto
+        self.versionId = versionId
+        self.steps = steps
+        self.crisisReply = crisisReply
+        self.others = others
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmDraft: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmDraft {
+        return
+            try OpsHelmDraft(
+                kind: FfiConverterString.read(from: &buf), 
+                id: FfiConverterOptionString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                toAddress: FfiConverterString.read(from: &buf), 
+                channel: FfiConverterString.read(from: &buf), 
+                mailto: FfiConverterOptionString.read(from: &buf), 
+                versionId: FfiConverterOptionString.read(from: &buf), 
+                steps: FfiConverterSequenceTypeOpsHelmPlanStep.read(from: &buf), 
+                crisisReply: FfiConverterOptionString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmDraft, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.toAddress, into: &buf)
+        FfiConverterString.write(value.channel, into: &buf)
+        FfiConverterOptionString.write(value.mailto, into: &buf)
+        FfiConverterOptionString.write(value.versionId, into: &buf)
+        FfiConverterSequenceTypeOpsHelmPlanStep.write(value.steps, into: &buf)
+        FfiConverterOptionString.write(value.crisisReply, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmDraft_lift(_ buf: RustBuffer) throws -> OpsHelmDraft {
+    return try FfiConverterTypeOpsHelmDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmDraft_lower(_ value: OpsHelmDraft) -> RustBuffer {
+    return FfiConverterTypeOpsHelmDraft.lower(value)
+}
+
+
+/**
+ * A memory Helm proposes; a draft until a person keeps it.
+ */
+public struct OpsHelmMemory: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `preference`, `fact`, `process`, `party`.
+     */
+    public var kind: String
+    /**
+     * What it is about.
+     */
+    public var key: String
+    /**
+     * What it says.
+     */
+    public var value: String
+    /**
+     * `mine` or `org`.
+     */
+    public var scope: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `preference`, `fact`, `process`, `party`.
+         */kind: String, 
+        /**
+         * What it is about.
+         */key: String, 
+        /**
+         * What it says.
+         */value: String, 
+        /**
+         * `mine` or `org`.
+         */scope: String) {
+        self.id = id
+        self.kind = kind
+        self.key = key
+        self.value = value
+        self.scope = scope
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmMemory: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmMemory: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmMemory {
+        return
+            try OpsHelmMemory(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                key: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                scope: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmMemory, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterString.write(value.scope, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmMemory_lift(_ buf: RustBuffer) throws -> OpsHelmMemory {
+    return try FfiConverterTypeOpsHelmMemory.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmMemory_lower(_ value: OpsHelmMemory) -> RustBuffer {
+    return FfiConverterTypeOpsHelmMemory.lower(value)
+}
+
+
+/**
+ * One message in a conversation with Helm.
+ */
+public struct OpsHelmMessage: Equatable, Hashable {
+    /**
+     * `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+    /**
+     * When.
+     */
+    public var at: String?
+    /**
+     * The server's id for this message.
+     */
+    public var messageId: String?
+    /**
+     * What Helm did with the turn's actions.
+     */
+    public var outcomes: [OpsHelmOutcome]
+    /**
+     * What the reply stood on.
+     */
+    public var sources: [OpsHelmSource]
+    /**
+     * The member's rating: 1, -1, or none.
+     */
+    public var feedback: Int32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String, 
+        /**
+         * When.
+         */at: String?, 
+        /**
+         * The server's id for this message.
+         */messageId: String?, 
+        /**
+         * What Helm did with the turn's actions.
+         */outcomes: [OpsHelmOutcome], 
+        /**
+         * What the reply stood on.
+         */sources: [OpsHelmSource], 
+        /**
+         * The member's rating: 1, -1, or none.
+         */feedback: Int32?) {
+        self.role = role
+        self.content = content
+        self.at = at
+        self.messageId = messageId
+        self.outcomes = outcomes
+        self.sources = sources
+        self.feedback = feedback
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmMessage {
+        return
+            try OpsHelmMessage(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionString.read(from: &buf), 
+                messageId: FfiConverterOptionString.read(from: &buf), 
+                outcomes: FfiConverterSequenceTypeOpsHelmOutcome.read(from: &buf), 
+                sources: FfiConverterSequenceTypeOpsHelmSource.read(from: &buf), 
+                feedback: FfiConverterOptionInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.messageId, into: &buf)
+        FfiConverterSequenceTypeOpsHelmOutcome.write(value.outcomes, into: &buf)
+        FfiConverterSequenceTypeOpsHelmSource.write(value.sources, into: &buf)
+        FfiConverterOptionInt32.write(value.feedback, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmMessage_lift(_ buf: RustBuffer) throws -> OpsHelmMessage {
+    return try FfiConverterTypeOpsHelmMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmMessage_lower(_ value: OpsHelmMessage) -> RustBuffer {
+    return FfiConverterTypeOpsHelmMessage.lower(value)
+}
+
+
+/**
+ * What Helm did with one action of a turn: a draft, a proposal or a refusal.
+ */
+public struct OpsHelmOutcome: Equatable, Hashable {
+    /**
+     * `draft`, `proposal` or `refused`.
+     */
+    public var kind: String
+    /**
+     * The tool.
+     */
+    public var toolId: String
+    /**
+     * A draft went through.
+     */
+    public var ok: Bool
+    /**
+     * What it does, in English (from the tool and its params).
+     */
+    public var summaryEn: String
+    /**
+     * What it does, in French.
+     */
+    public var summaryFr: String
+    /**
+     * The table a draft wrote.
+     */
+    public var refTable: String?
+    /**
+     * The row a draft wrote.
+     */
+    public var refId: String?
+    /**
+     * A proposal's id, for its confirm.
+     */
+    public var proposalId: String?
+    /**
+     * A proposal's status as last read.
+     */
+    public var status: String
+    /**
+     * A refusal's or a failure's code.
+     */
+    public var error: String?
+    /**
+     * A draft undone since.
+     */
+    public var undone: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `draft`, `proposal` or `refused`.
+         */kind: String, 
+        /**
+         * The tool.
+         */toolId: String, 
+        /**
+         * A draft went through.
+         */ok: Bool, 
+        /**
+         * What it does, in English (from the tool and its params).
+         */summaryEn: String, 
+        /**
+         * What it does, in French.
+         */summaryFr: String, 
+        /**
+         * The table a draft wrote.
+         */refTable: String?, 
+        /**
+         * The row a draft wrote.
+         */refId: String?, 
+        /**
+         * A proposal's id, for its confirm.
+         */proposalId: String?, 
+        /**
+         * A proposal's status as last read.
+         */status: String, 
+        /**
+         * A refusal's or a failure's code.
+         */error: String?, 
+        /**
+         * A draft undone since.
+         */undone: Bool) {
+        self.kind = kind
+        self.toolId = toolId
+        self.ok = ok
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.refTable = refTable
+        self.refId = refId
+        self.proposalId = proposalId
+        self.status = status
+        self.error = error
+        self.undone = undone
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmOutcome {
+        return
+            try OpsHelmOutcome(
+                kind: FfiConverterString.read(from: &buf), 
+                toolId: FfiConverterString.read(from: &buf), 
+                ok: FfiConverterBool.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                refTable: FfiConverterOptionString.read(from: &buf), 
+                refId: FfiConverterOptionString.read(from: &buf), 
+                proposalId: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                error: FfiConverterOptionString.read(from: &buf), 
+                undone: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmOutcome, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.toolId, into: &buf)
+        FfiConverterBool.write(value.ok, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterOptionString.write(value.refTable, into: &buf)
+        FfiConverterOptionString.write(value.refId, into: &buf)
+        FfiConverterOptionString.write(value.proposalId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.error, into: &buf)
+        FfiConverterBool.write(value.undone, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmOutcome_lift(_ buf: RustBuffer) throws -> OpsHelmOutcome {
+    return try FfiConverterTypeOpsHelmOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmOutcome_lower(_ value: OpsHelmOutcome) -> RustBuffer {
+    return FfiConverterTypeOpsHelmOutcome.lower(value)
+}
+
+
+/**
+ * A plan step Helm drafted.
+ */
+public struct OpsHelmPlanStep: Equatable, Hashable {
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * Days after the plan's start.
+     */
+    public var offsetDays: Int32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * Days after the plan's start.
+         */offsetDays: Int32) {
+        self.title = title
+        self.offsetDays = offsetDays
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmPlanStep: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmPlanStep: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmPlanStep {
+        return
+            try OpsHelmPlanStep(
+                title: FfiConverterString.read(from: &buf), 
+                offsetDays: FfiConverterInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmPlanStep, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterInt32.write(value.offsetDays, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmPlanStep_lift(_ buf: RustBuffer) throws -> OpsHelmPlanStep {
+    return try FfiConverterTypeOpsHelmPlanStep.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmPlanStep_lower(_ value: OpsHelmPlanStep) -> RustBuffer {
+    return FfiConverterTypeOpsHelmPlanStep.lower(value)
+}
+
+
+/**
+ * A proposal Helm filed (synced read only; settled through Helm).
  */
 public struct OpsHelmProposal: Equatable, Hashable {
     /**
@@ -33183,6 +34541,22 @@ public struct OpsHelmProposal: Equatable, Hashable {
      * When it was filed.
      */
     public var createdAt: String?
+    /**
+     * When it left `proposed`.
+     */
+    public var decidedAt: String?
+    /**
+     * A failed proposal's code.
+     */
+    public var error: String?
+    /**
+     * Whether this member may confirm it.
+     */
+    public var mayConfirm: Bool
+    /**
+     * Whether this member may dismiss it.
+     */
+    public var mayDismiss: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -33210,7 +34584,19 @@ public struct OpsHelmProposal: Equatable, Hashable {
          */origin: String, 
         /**
          * When it was filed.
-         */createdAt: String?) {
+         */createdAt: String?, 
+        /**
+         * When it left `proposed`.
+         */decidedAt: String?, 
+        /**
+         * A failed proposal's code.
+         */error: String?, 
+        /**
+         * Whether this member may confirm it.
+         */mayConfirm: Bool, 
+        /**
+         * Whether this member may dismiss it.
+         */mayDismiss: Bool) {
         self.id = id
         self.memberId = memberId
         self.toolId = toolId
@@ -33219,6 +34605,10 @@ public struct OpsHelmProposal: Equatable, Hashable {
         self.status = status
         self.origin = origin
         self.createdAt = createdAt
+        self.decidedAt = decidedAt
+        self.error = error
+        self.mayConfirm = mayConfirm
+        self.mayDismiss = mayDismiss
     }
 
     
@@ -33244,7 +34634,11 @@ public struct FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer {
                 summaryFr: FfiConverterString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 origin: FfiConverterString.read(from: &buf), 
-                createdAt: FfiConverterOptionString.read(from: &buf)
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                decidedAt: FfiConverterOptionString.read(from: &buf), 
+                error: FfiConverterOptionString.read(from: &buf), 
+                mayConfirm: FfiConverterBool.read(from: &buf), 
+                mayDismiss: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -33257,6 +34651,10 @@ public struct FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer {
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterString.write(value.origin, into: &buf)
         FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.decidedAt, into: &buf)
+        FfiConverterOptionString.write(value.error, into: &buf)
+        FfiConverterBool.write(value.mayConfirm, into: &buf)
+        FfiConverterBool.write(value.mayDismiss, into: &buf)
     }
 }
 
@@ -33273,6 +34671,748 @@ public func FfiConverterTypeOpsHelmProposal_lift(_ buf: RustBuffer) throws -> Op
 #endif
 public func FfiConverterTypeOpsHelmProposal_lower(_ value: OpsHelmProposal) -> RustBuffer {
     return FfiConverterTypeOpsHelmProposal.lower(value)
+}
+
+
+/**
+ * What a message to Helm gave back.
+ */
+public struct OpsHelmReply: Equatable, Hashable {
+    /**
+     * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+     */
+    public var kind: String
+    /**
+     * The conversation it went into.
+     */
+    public var threadId: String?
+    /**
+     * Helm's words.
+     */
+    public var reply: String
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    public var others: Bool
+    /**
+     * The assistant message's id on the server.
+     */
+    public var messageId: String?
+    /**
+     * What Helm did with the turn's actions.
+     */
+    public var outcomes: [OpsHelmOutcome]
+    /**
+     * What the reply stood on.
+     */
+    public var sources: [OpsHelmSource]
+    /**
+     * Next things to ask.
+     */
+    public var suggests: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+         */kind: String, 
+        /**
+         * The conversation it went into.
+         */threadId: String?, 
+        /**
+         * Helm's words.
+         */reply: String, 
+        /**
+         * The crisis is about someone else (911 first).
+         */others: Bool, 
+        /**
+         * The assistant message's id on the server.
+         */messageId: String?, 
+        /**
+         * What Helm did with the turn's actions.
+         */outcomes: [OpsHelmOutcome], 
+        /**
+         * What the reply stood on.
+         */sources: [OpsHelmSource], 
+        /**
+         * Next things to ask.
+         */suggests: [String]) {
+        self.kind = kind
+        self.threadId = threadId
+        self.reply = reply
+        self.others = others
+        self.messageId = messageId
+        self.outcomes = outcomes
+        self.sources = sources
+        self.suggests = suggests
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmReply {
+        return
+            try OpsHelmReply(
+                kind: FfiConverterString.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                reply: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                messageId: FfiConverterOptionString.read(from: &buf), 
+                outcomes: FfiConverterSequenceTypeOpsHelmOutcome.read(from: &buf), 
+                sources: FfiConverterSequenceTypeOpsHelmSource.read(from: &buf), 
+                suggests: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.reply, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.messageId, into: &buf)
+        FfiConverterSequenceTypeOpsHelmOutcome.write(value.outcomes, into: &buf)
+        FfiConverterSequenceTypeOpsHelmSource.write(value.sources, into: &buf)
+        FfiConverterSequenceString.write(value.suggests, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmReply_lift(_ buf: RustBuffer) throws -> OpsHelmReply {
+    return try FfiConverterTypeOpsHelmReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmReply_lower(_ value: OpsHelmReply) -> RustBuffer {
+    return FfiConverterTypeOpsHelmReply.lower(value)
+}
+
+
+/**
+ * A proposal settled through Helm.
+ */
+public struct OpsHelmSettled: Equatable, Hashable {
+    /**
+     * The proposal.
+     */
+    public var proposalId: String
+    /**
+     * `executed`, `failed` or `dismissed`.
+     */
+    public var status: String
+    /**
+     * A failure's code.
+     */
+    public var error: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The proposal.
+         */proposalId: String, 
+        /**
+         * `executed`, `failed` or `dismissed`.
+         */status: String, 
+        /**
+         * A failure's code.
+         */error: String?) {
+        self.proposalId = proposalId
+        self.status = status
+        self.error = error
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmSettled: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmSettled: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmSettled {
+        return
+            try OpsHelmSettled(
+                proposalId: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                error: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmSettled, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.proposalId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.error, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSettled_lift(_ buf: RustBuffer) throws -> OpsHelmSettled {
+    return try FfiConverterTypeOpsHelmSettled.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSettled_lower(_ value: OpsHelmSettled) -> RustBuffer {
+    return FfiConverterTypeOpsHelmSettled.lower(value)
+}
+
+
+/**
+ * What a reply of Helm stood on.
+ */
+public struct OpsHelmSource: Equatable, Hashable {
+    /**
+     * `read` or `record`.
+     */
+    public var kind: String
+    /**
+     * A read's tool.
+     */
+    public var toolId: String
+    /**
+     * How many rows a read found.
+     */
+    public var count: UInt32
+    /**
+     * A record's table.
+     */
+    public var table: String
+    /**
+     * A record's id.
+     */
+    public var id: String
+    /**
+     * What a person would call the record.
+     */
+    public var label: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `read` or `record`.
+         */kind: String, 
+        /**
+         * A read's tool.
+         */toolId: String, 
+        /**
+         * How many rows a read found.
+         */count: UInt32, 
+        /**
+         * A record's table.
+         */table: String, 
+        /**
+         * A record's id.
+         */id: String, 
+        /**
+         * What a person would call the record.
+         */label: String) {
+        self.kind = kind
+        self.toolId = toolId
+        self.count = count
+        self.table = table
+        self.id = id
+        self.label = label
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmSource {
+        return
+            try OpsHelmSource(
+                kind: FfiConverterString.read(from: &buf), 
+                toolId: FfiConverterString.read(from: &buf), 
+                count: FfiConverterUInt32.read(from: &buf), 
+                table: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmSource, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.toolId, into: &buf)
+        FfiConverterUInt32.write(value.count, into: &buf)
+        FfiConverterString.write(value.table, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSource_lift(_ buf: RustBuffer) throws -> OpsHelmSource {
+    return try FfiConverterTypeOpsHelmSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSource_lower(_ value: OpsHelmSource) -> RustBuffer {
+    return FfiConverterTypeOpsHelmSource.lower(value)
+}
+
+
+/**
+ * A module's or the organization's summary: the server's counts, worded.
+ */
+public struct OpsHelmSummary: Equatable, Hashable {
+    /**
+     * `overview` or a module.
+     */
+    public var scope: String
+    /**
+     * The server's counts, as its JSON.
+     */
+    public var stats: String
+    /**
+     * The opening words.
+     */
+    public var intro: String
+    /**
+     * `model` or `lines`.
+     */
+    public var source: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `overview` or a module.
+         */scope: String, 
+        /**
+         * The server's counts, as its JSON.
+         */stats: String, 
+        /**
+         * The opening words.
+         */intro: String, 
+        /**
+         * `model` or `lines`.
+         */source: String) {
+        self.scope = scope
+        self.stats = stats
+        self.intro = intro
+        self.source = source
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmSummary {
+        return
+            try OpsHelmSummary(
+                scope: FfiConverterString.read(from: &buf), 
+                stats: FfiConverterString.read(from: &buf), 
+                intro: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.scope, into: &buf)
+        FfiConverterString.write(value.stats, into: &buf)
+        FfiConverterString.write(value.intro, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSummary_lift(_ buf: RustBuffer) throws -> OpsHelmSummary {
+    return try FfiConverterTypeOpsHelmSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmSummary_lower(_ value: OpsHelmSummary) -> RustBuffer {
+    return FfiConverterTypeOpsHelmSummary.lower(value)
+}
+
+
+/**
+ * One conversation with Helm.
+ */
+public struct OpsHelmThread: Equatable, Hashable {
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * When it last changed.
+     */
+    public var updatedAt: String?
+    /**
+     * Kept on this device only.
+     */
+    public var local: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (`local-…` for one kept on this device only).
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * When it last changed.
+         */updatedAt: String?, 
+        /**
+         * Kept on this device only.
+         */local: Bool) {
+        self.id = id
+        self.title = title
+        self.updatedAt = updatedAt
+        self.local = local
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmThread {
+        return
+            try OpsHelmThread(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                local: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.local, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmThread_lift(_ buf: RustBuffer) throws -> OpsHelmThread {
+    return try FfiConverterTypeOpsHelmThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmThread_lower(_ value: OpsHelmThread) -> RustBuffer {
+    return FfiConverterTypeOpsHelmThread.lower(value)
+}
+
+
+/**
+ * One tool Helm is told of.
+ */
+public struct OpsHelmTool: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `read`, `draft` or `commit`.
+     */
+    public var risk: String
+    /**
+     * Its module.
+     */
+    public var module: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `read`, `draft` or `commit`.
+         */risk: String, 
+        /**
+         * Its module.
+         */module: String?) {
+        self.id = id
+        self.risk = risk
+        self.module = module
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmTool: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmTool: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmTool {
+        return
+            try OpsHelmTool(
+                id: FfiConverterString.read(from: &buf), 
+                risk: FfiConverterString.read(from: &buf), 
+                module: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmTool, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.risk, into: &buf)
+        FfiConverterOptionString.write(value.module, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTool_lift(_ buf: RustBuffer) throws -> OpsHelmTool {
+    return try FfiConverterTypeOpsHelmTool.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTool_lower(_ value: OpsHelmTool) -> RustBuffer {
+    return FfiConverterTypeOpsHelmTool.lower(value)
+}
+
+
+/**
+ * What this member's Helm is told of (the server's choice, by tier).
+ */
+public struct OpsHelmTools: Equatable, Hashable {
+    /**
+     * The member's role.
+     */
+    public var role: String
+    /**
+     * `viewer`, `member`, `governing` or `consultant`.
+     */
+    public var tier: String
+    /**
+     * The tools.
+     */
+    public var tools: [OpsHelmTool]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The member's role.
+         */role: String, 
+        /**
+         * `viewer`, `member`, `governing` or `consultant`.
+         */tier: String, 
+        /**
+         * The tools.
+         */tools: [OpsHelmTool]) {
+        self.role = role
+        self.tier = tier
+        self.tools = tools
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmTools: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmTools: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmTools {
+        return
+            try OpsHelmTools(
+                role: FfiConverterString.read(from: &buf), 
+                tier: FfiConverterString.read(from: &buf), 
+                tools: FfiConverterSequenceTypeOpsHelmTool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmTools, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.tier, into: &buf)
+        FfiConverterSequenceTypeOpsHelmTool.write(value.tools, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTools_lift(_ buf: RustBuffer) throws -> OpsHelmTools {
+    return try FfiConverterTypeOpsHelmTools.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTools_lower(_ value: OpsHelmTools) -> RustBuffer {
+    return FfiConverterTypeOpsHelmTools.lower(value)
+}
+
+
+/**
+ * A turn to run on this device's model.
+ */
+public struct OpsHelmTurn: Equatable, Hashable {
+    /**
+     * `turn` or `crisis` (run nothing).
+     */
+    public var kind: String
+    /**
+     * The crisis is about someone else.
+     */
+    public var others: Bool
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    public var crisisReply: String?
+    /**
+     * What the model reads.
+     */
+    public var lines: [OpsChatLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` or `crisis` (run nothing).
+         */kind: String, 
+        /**
+         * The crisis is about someone else.
+         */others: Bool, 
+        /**
+         * The fixed reply for a crisis turn.
+         */crisisReply: String?, 
+        /**
+         * What the model reads.
+         */lines: [OpsChatLine]) {
+        self.kind = kind
+        self.others = others
+        self.crisisReply = crisisReply
+        self.lines = lines
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsHelmTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsHelmTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsHelmTurn {
+        return
+            try OpsHelmTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                crisisReply: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypeOpsChatLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsHelmTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.crisisReply, into: &buf)
+        FfiConverterSequenceTypeOpsChatLine.write(value.lines, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTurn_lift(_ buf: RustBuffer) throws -> OpsHelmTurn {
+    return try FfiConverterTypeOpsHelmTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsHelmTurn_lower(_ value: OpsHelmTurn) -> RustBuffer {
+    return FfiConverterTypeOpsHelmTurn.lower(value)
 }
 
 
@@ -33907,6 +36047,14 @@ public struct OpsMembership: Equatable, Hashable {
      */
     public var expired: Bool
     /**
+     * The organization is closing: it opens to no member until an owner cancels.
+     */
+    public var closing: Bool
+    /**
+     * When a closing organization is purged (RFC 3339).
+     */
+    public var purgeAfter: String?
+    /**
      * Whether this member manages the team (owner or admin, not expired).
      */
     public var manages: Bool
@@ -33957,6 +36105,12 @@ public struct OpsMembership: Equatable, Hashable {
          * The server's flag: the window had passed when the door read it.
          */expired: Bool, 
         /**
+         * The organization is closing: it opens to no member until an owner cancels.
+         */closing: Bool, 
+        /**
+         * When a closing organization is purged (RFC 3339).
+         */purgeAfter: String?, 
+        /**
          * Whether this member manages the team (owner or admin, not expired).
          */manages: Bool, 
         /**
@@ -33978,6 +36132,8 @@ public struct OpsMembership: Equatable, Hashable {
         self.grantedModules = grantedModules
         self.accessExpiresAt = accessExpiresAt
         self.expired = expired
+        self.closing = closing
+        self.purgeAfter = purgeAfter
         self.manages = manages
         self.modulesRead = modulesRead
         self.modulesWritten = modulesWritten
@@ -34010,6 +36166,8 @@ public struct FfiConverterTypeOpsMembership: FfiConverterRustBuffer {
                 grantedModules: FfiConverterSequenceString.read(from: &buf), 
                 accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
                 expired: FfiConverterBool.read(from: &buf), 
+                closing: FfiConverterBool.read(from: &buf), 
+                purgeAfter: FfiConverterOptionString.read(from: &buf), 
                 manages: FfiConverterBool.read(from: &buf), 
                 modulesRead: FfiConverterSequenceString.read(from: &buf), 
                 modulesWritten: FfiConverterSequenceString.read(from: &buf), 
@@ -34028,6 +36186,8 @@ public struct FfiConverterTypeOpsMembership: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.grantedModules, into: &buf)
         FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
         FfiConverterBool.write(value.expired, into: &buf)
+        FfiConverterBool.write(value.closing, into: &buf)
+        FfiConverterOptionString.write(value.purgeAfter, into: &buf)
         FfiConverterBool.write(value.manages, into: &buf)
         FfiConverterSequenceString.write(value.modulesRead, into: &buf)
         FfiConverterSequenceString.write(value.modulesWritten, into: &buf)
@@ -34684,6 +36844,95 @@ public func FfiConverterTypeOpsOpportunity_lift(_ buf: RustBuffer) throws -> Ops
 #endif
 public func FfiConverterTypeOpsOpportunity_lower(_ value: OpsOpportunity) -> RustBuffer {
     return FfiConverterTypeOpsOpportunity.lower(value)
+}
+
+
+/**
+ * The member's own model for Helm, as kept (never its key).
+ */
+public struct OpsOwnModel: Equatable, Hashable {
+    /**
+     * The `OpenAI`-style base address.
+     */
+    public var url: String
+    /**
+     * The model's name there.
+     */
+    public var model: String
+    /**
+     * Whether a key is kept for it.
+     */
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The `OpenAI`-style base address.
+         */url: String, 
+        /**
+         * The model's name there.
+         */model: String, 
+        /**
+         * Whether a key is kept for it.
+         */hasKey: Bool, 
+        /**
+         * A cloud provider: what the member types goes to it.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsOwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsOwnModel {
+        return
+            try OpsOwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsOwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOwnModel_lift(_ buf: RustBuffer) throws -> OpsOwnModel {
+    return try FfiConverterTypeOpsOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsOwnModel_lower(_ value: OpsOwnModel) -> RustBuffer {
+    return FfiConverterTypeOpsOwnModel.lower(value)
 }
 
 
@@ -45570,6 +47819,30 @@ fileprivate struct FfiConverterOptionTypeOpsMembership: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeOpsOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = OpsOwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeOpsOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeOpsOwnModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeOwnModel: FfiConverterRustBuffer {
     typealias SwiftType = OwnModel?
 
@@ -48738,6 +51011,31 @@ fileprivate struct FfiConverterSequenceTypeOpsApproval: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOpsAttachment: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsAttachment]
+
+    public static func write(_ value: [OpsAttachment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsAttachment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsAttachment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsAttachment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsAttachment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOpsAuditEvent: FfiConverterRustBuffer {
     typealias SwiftType = [OpsAuditEvent]
 
@@ -48780,6 +51078,31 @@ fileprivate struct FfiConverterSequenceTypeOpsCapitalCall: FfiConverterRustBuffe
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeOpsCapitalCall.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsChatLine: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsChatLine]
+
+    public static func write(_ value: [OpsChatLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsChatLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsChatLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsChatLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsChatLine.read(from: &buf))
         }
         return seq
     }
@@ -49163,6 +51486,106 @@ fileprivate struct FfiConverterSequenceTypeOpsGovRecord: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmMemory: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmMemory]
+
+    public static func write(_ value: [OpsHelmMemory], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmMemory.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmMemory] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmMemory]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmMemory.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmMessage]
+
+    public static func write(_ value: [OpsHelmMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmOutcome: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmOutcome]
+
+    public static func write(_ value: [OpsHelmOutcome], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmOutcome.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmOutcome] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmOutcome]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmOutcome.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmPlanStep: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmPlanStep]
+
+    public static func write(_ value: [OpsHelmPlanStep], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmPlanStep.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmPlanStep] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmPlanStep]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmPlanStep.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuffer {
     typealias SwiftType = [OpsHelmProposal]
 
@@ -49180,6 +51603,81 @@ fileprivate struct FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeOpsHelmProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmSource: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmSource]
+
+    public static func write(_ value: [OpsHelmSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmThread: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmThread]
+
+    public static func write(_ value: [OpsHelmThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmThread.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsHelmTool: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsHelmTool]
+
+    public static func write(_ value: [OpsHelmTool], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsHelmTool.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsHelmTool] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsHelmTool]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsHelmTool.read(from: &buf))
         }
         return seq
     }
@@ -51547,6 +54045,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() != 38752) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_ops_helm_own_model() != 985) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model() != 61301) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -52087,7 +54588,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events() != 51866) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_cancel_close_organization() != 14945) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls() != 45039) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_close_organization() != 44558) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments() != 6867) {
@@ -52115,6 +54622,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval() != 27064) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account() != 54923) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() != 58848) {
@@ -52159,7 +54669,88 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records() != 25080) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_brain() != 14520) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_clear_thread() != 39044) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_confirm() != 31217) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_delete_thread() != 8963) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_dismiss() != 6168) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms() != 33489) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() != 57095) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan() != 32074) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_feedback() != 14133) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_forget_memory() != 1754) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_history() != 8954) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_inbox() != 10188) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_keep_memory() != 10152) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_answer() != 2939) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_turn() != 16051) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_messages() != 38399) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_model() != 29547) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_probe() != 8756) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals() != 25006) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_refresh_threads() != 21213) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_regenerate() != 54585) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_rename_thread() != 30161) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_review_memories() != 30638) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_send() != 39445) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_summary() != 21015) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_threads() != 16971) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_tools() != 56678) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_undo() != 25080) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings() != 58587) {
@@ -52754,6 +55345,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization() != 27266) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_brain() != 55803) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_own_model() != 21747) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() != 21218) {

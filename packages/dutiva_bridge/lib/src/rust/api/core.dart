@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_proposal_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_attachments_in`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_chat_line_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_draft_out`, `ops_helm_memory_out`, `ops_helm_message_out`, `ops_helm_outcome_out`, `ops_helm_plan_step_out`, `ops_helm_proposal_out`, `ops_helm_reply_out`, `ops_helm_settled_out`, `ops_helm_source_out`, `ops_helm_summary_out`, `ops_helm_thread_out`, `ops_helm_tool_out`, `ops_helm_tools_out`, `ops_helm_turn_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_own_model_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -445,6 +445,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Forgets the member's own model and its key.
   Future<void> clearHrAdvisorOwnModel();
+
+  /// Forgets the member's own model and its key.
+  Future<void> clearOpsHelmOwnModel();
 
   /// Forgets the person's own model and its key; the conversations kept
   /// here go too when `forget_talks`.
@@ -1215,8 +1218,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The organization's audit trail, newest first (owners and admins; the latest 200 as the last sync read them).
   Future<List<OpsAuditEvent>> opsAuditEvents();
 
+  /// Takes back the active organization's closing (an owner, before its purge; online).
+  Future<OpsDoor> opsCancelCloseOrganization();
+
   /// The capital calls, by due day (offline).
   Future<List<OpsCapitalCall>> opsCapitalCalls();
+
+  /// Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+  Future<OpsDoor> opsCloseOrganization({required String confirmName});
 
   /// The commitments, each with `called` the exact sum of its received calls (offline).
   Future<List<OpsCommitment>> opsCommitments();
@@ -1244,6 +1253,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
   Future<void> opsDecideApproval({required String id, required bool approve, required String note});
+
+  /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+  Future<List<String>> opsDeleteAccount();
 
   /// Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
   Future<void> opsDeleteRecord({required String kind, required String id});
@@ -1287,8 +1299,127 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The minute book, latest first (offline).
   Future<List<OpsGovRecord>> opsGovRecords();
 
+  /// Where Helm thinks on this device: `dutiva`, `device` or `own`.
+  Future<String> opsHelmBrain();
+
+  /// Clears a conversation's messages and keeps it (a server one online).
+  Future<void> opsHelmClearThread({required String threadId});
+
+  /// Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+  Future<OpsHelmSettled> opsHelmConfirm({required String proposalId});
+
+  /// Deletes a conversation (a server one online; one kept here is forgotten).
+  Future<void> opsHelmDeleteThread({required String threadId});
+
+  /// Dismisses one of Helm's proposals (online); nothing runs.
+  Future<OpsHelmSettled> opsHelmDismiss({required String proposalId});
+
+  /// A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+  Future<OpsHelmDraft> opsHelmDraftComms({
+    required String purpose,
+    String? contactId,
+    String? toAddress,
+    String? channel,
+    required String lang,
+  });
+
+  /// A document draft from its title and a brief (online).
+  Future<OpsHelmDraft> opsHelmDraftDocument({
+    required String title,
+    required String brief,
+    String? folderPath,
+    required String lang,
+  });
+
+  /// A proposed plan with its steps from a goal (online).
+  Future<OpsHelmDraft> opsHelmDraftPlan({
+    required String goal,
+    String? title,
+    required String lang,
+  });
+
+  /// The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+  Future<void> opsHelmFeedback({
+    required String threadId,
+    required String messageId,
+    required int rating,
+    String? reason,
+  });
+
+  /// Forgets a memory Helm proposed (online).
+  Future<void> opsHelmForgetMemory({required String id});
+
+  /// Reads a server conversation's history again (online).
+  Future<List<OpsHelmMessage>> opsHelmHistory({required String threadId});
+
+  /// The proposals waiting for a person, newest first (offline).
+  Future<List<OpsHelmProposal>> opsHelmInbox();
+
+  /// Keeps a memory Helm proposed (online).
+  Future<void> opsHelmKeepMemory({required String id});
+
+  /// Files a reply from this device's model in the conversation kept here.
+  Future<OpsHelmReply> opsHelmLocalAnswer({
+    String? threadId,
+    required String text,
+    required String reply,
+    required List<String> fileNames,
+  });
+
+  /// The turn for a model on this device (or the fixed reply for a crisis turn).
+  Future<OpsHelmTurn> opsHelmLocalTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+    required List<OpsAttachment> files,
+  });
+
+  /// A conversation's messages as kept here (offline).
+  Future<List<OpsHelmMessage>> opsHelmMessages({required String threadId});
+
+  /// The member's own model for Helm, if set.
+  Future<OpsOwnModel?> opsHelmOwnModel();
+
+  /// The models an own address offers ("Find it for me").
+  Future<List<String>> opsHelmOwnProbe({required String url, String? key});
+
   /// Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
   Future<List<OpsHelmProposal>> opsHelmProposals();
+
+  /// Reads the member's server conversations again (online).
+  Future<List<OpsHelmThread>> opsHelmRefreshThreads();
+
+  /// Asks Helm again for a server conversation's last answer (online).
+  Future<OpsHelmReply> opsHelmRegenerate({required String threadId, required String lang});
+
+  /// Renames a conversation (a server one online).
+  Future<void> opsHelmRenameThread({required String threadId, required String title});
+
+  /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
+  Future<List<OpsHelmMemory>> opsHelmReviewMemories({
+    required String threadId,
+    required String lang,
+  });
+
+  /// Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+  Future<OpsHelmReply> opsHelmSend({
+    String? threadId,
+    required String text,
+    required String lang,
+    required List<OpsAttachment> files,
+  });
+
+  /// The organization's or a module's summary: the server's counts, worded (online).
+  Future<OpsHelmSummary> opsHelmSummary({required String scope, required String lang});
+
+  /// The member's conversations with Helm, newest first (offline).
+  Future<List<OpsHelmThread>> opsHelmThreads();
+
+  /// What this member's Helm is told of: role, tier and tools (online).
+  Future<OpsHelmTools> opsHelmTools();
+
+  /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+  Future<int> opsHelmUndo({required String threadId, required String messageId});
 
   /// The holdings (offline).
   Future<List<OpsHolding>> opsHoldings();
@@ -2057,6 +2188,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Works in another of the member's organizations.
   Future<void> setOpsActiveOrganization({required String organizationId});
+
+  /// Chooses where Helm thinks on this device; never synced.
+  Future<void> setOpsHelmBrain({required String brain});
+
+  /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+  Future<void> setOpsHelmOwnModel({required String url, required String model, String? key});
 
   /// Keeps the person's own model and key or token (`Some("")` forgets
   /// it, `None` keeps the one kept for the same address).
@@ -10967,6 +11104,31 @@ class OpsApproval {
           syncError == other.syncError;
 }
 
+/// A file attached to a message for Helm.
+class OpsAttachment {
+  /// Its file name (its extension says what it is).
+  final String name;
+
+  /// Its bytes.
+  final Uint8List bytes;
+
+  const OpsAttachment({required this.name, required this.bytes});
+
+  static Future<OpsAttachment> default_() =>
+      RustLib.instance.api.crateApiCoreOpsAttachmentDefault();
+
+  @override
+  int get hashCode => name.hashCode ^ bytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsAttachment &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          bytes == other.bytes;
+}
+
 /// One entry of the organization's audit trail (owners and admins).
 class OpsAuditEvent {
   /// Its id.
@@ -11106,6 +11268,28 @@ class OpsCapitalCall {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// One line of a turn for a model on this device.
+class OpsChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  const OpsChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
 }
 
 /// A commitment (`finance_commitments`): a party's promise of capital.
@@ -12297,7 +12481,294 @@ class OpsGovRecord {
           syncError == other.syncError;
 }
 
-/// A proposal Helm filed (read here; settled through Helm, build step 5).
+/// Something Helm drafted for a form (or, for a crisis, nothing).
+class OpsHelmDraft {
+  /// `comms`, `document`, `plan` or `crisis`.
+  final String kind;
+
+  /// The draft's id.
+  final String? id;
+
+  /// Its subject or title.
+  final String title;
+
+  /// Its words in English.
+  final String bodyEn;
+
+  /// Its words in French.
+  final String bodyFr;
+
+  /// A comms draft's recipient.
+  final String toAddress;
+
+  /// A comms draft's channel.
+  final String channel;
+
+  /// The `mailto:` for the member's own mail.
+  final String? mailto;
+
+  /// A document's first version.
+  final String? versionId;
+
+  /// A plan's steps.
+  final List<OpsHelmPlanStep> steps;
+
+  /// The fixed reply for a crisis turn.
+  final String? crisisReply;
+
+  /// The crisis is about someone else.
+  final bool others;
+
+  const OpsHelmDraft({
+    required this.kind,
+    this.id,
+    required this.title,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.toAddress,
+    required this.channel,
+    this.mailto,
+    this.versionId,
+    required this.steps,
+    this.crisisReply,
+    required this.others,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      id.hashCode ^
+      title.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      toAddress.hashCode ^
+      channel.hashCode ^
+      mailto.hashCode ^
+      versionId.hashCode ^
+      steps.hashCode ^
+      crisisReply.hashCode ^
+      others.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmDraft &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          id == other.id &&
+          title == other.title &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          toAddress == other.toAddress &&
+          channel == other.channel &&
+          mailto == other.mailto &&
+          versionId == other.versionId &&
+          steps == other.steps &&
+          crisisReply == other.crisisReply &&
+          others == other.others;
+}
+
+/// A memory Helm proposes; a draft until a person keeps it.
+class OpsHelmMemory {
+  /// Its id.
+  final String id;
+
+  /// `preference`, `fact`, `process`, `party`.
+  final String kind;
+
+  /// What it is about.
+  final String key;
+
+  /// What it says.
+  final String value;
+
+  /// `mine` or `org`.
+  final String scope;
+
+  const OpsHelmMemory({
+    required this.id,
+    required this.kind,
+    required this.key,
+    required this.value,
+    required this.scope,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ kind.hashCode ^ key.hashCode ^ value.hashCode ^ scope.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmMemory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          key == other.key &&
+          value == other.value &&
+          scope == other.scope;
+}
+
+/// One message in a conversation with Helm.
+class OpsHelmMessage {
+  /// `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  /// When.
+  final String? at;
+
+  /// The server's id for this message.
+  final String? messageId;
+
+  /// What Helm did with the turn's actions.
+  final List<OpsHelmOutcome> outcomes;
+
+  /// What the reply stood on.
+  final List<OpsHelmSource> sources;
+
+  /// The member's rating: 1, -1, or none.
+  final int? feedback;
+
+  const OpsHelmMessage({
+    required this.role,
+    required this.content,
+    this.at,
+    this.messageId,
+    required this.outcomes,
+    required this.sources,
+    this.feedback,
+  });
+
+  @override
+  int get hashCode =>
+      role.hashCode ^
+      content.hashCode ^
+      at.hashCode ^
+      messageId.hashCode ^
+      outcomes.hashCode ^
+      sources.hashCode ^
+      feedback.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmMessage &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content &&
+          at == other.at &&
+          messageId == other.messageId &&
+          outcomes == other.outcomes &&
+          sources == other.sources &&
+          feedback == other.feedback;
+}
+
+/// What Helm did with one action of a turn: a draft, a proposal or a refusal.
+class OpsHelmOutcome {
+  /// `draft`, `proposal` or `refused`.
+  final String kind;
+
+  /// The tool.
+  final String toolId;
+
+  /// A draft went through.
+  final bool ok;
+
+  /// What it does, in English (from the tool and its params).
+  final String summaryEn;
+
+  /// What it does, in French.
+  final String summaryFr;
+
+  /// The table a draft wrote.
+  final String? refTable;
+
+  /// The row a draft wrote.
+  final String? refId;
+
+  /// A proposal's id, for its confirm.
+  final String? proposalId;
+
+  /// A proposal's status as last read.
+  final String status;
+
+  /// A refusal's or a failure's code.
+  final String? error;
+
+  /// A draft undone since.
+  final bool undone;
+
+  const OpsHelmOutcome({
+    required this.kind,
+    required this.toolId,
+    required this.ok,
+    required this.summaryEn,
+    required this.summaryFr,
+    this.refTable,
+    this.refId,
+    this.proposalId,
+    required this.status,
+    this.error,
+    required this.undone,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      toolId.hashCode ^
+      ok.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      refTable.hashCode ^
+      refId.hashCode ^
+      proposalId.hashCode ^
+      status.hashCode ^
+      error.hashCode ^
+      undone.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmOutcome &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          toolId == other.toolId &&
+          ok == other.ok &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          refTable == other.refTable &&
+          refId == other.refId &&
+          proposalId == other.proposalId &&
+          status == other.status &&
+          error == other.error &&
+          undone == other.undone;
+}
+
+/// A plan step Helm drafted.
+class OpsHelmPlanStep {
+  /// Its title.
+  final String title;
+
+  /// Days after the plan's start.
+  final int offsetDays;
+
+  const OpsHelmPlanStep({required this.title, required this.offsetDays});
+
+  @override
+  int get hashCode => title.hashCode ^ offsetDays.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmPlanStep &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          offsetDays == other.offsetDays;
+}
+
+/// A proposal Helm filed (synced read only; settled through Helm).
 class OpsHelmProposal {
   /// Its id.
   final String id;
@@ -12323,6 +12794,18 @@ class OpsHelmProposal {
   /// When it was filed.
   final String? createdAt;
 
+  /// When it left `proposed`.
+  final String? decidedAt;
+
+  /// A failed proposal's code.
+  final String? error;
+
+  /// Whether this member may confirm it.
+  final bool mayConfirm;
+
+  /// Whether this member may dismiss it.
+  final bool mayDismiss;
+
   const OpsHelmProposal({
     required this.id,
     this.memberId,
@@ -12332,6 +12815,10 @@ class OpsHelmProposal {
     required this.status,
     required this.origin,
     this.createdAt,
+    this.decidedAt,
+    this.error,
+    required this.mayConfirm,
+    required this.mayDismiss,
   });
 
   @override
@@ -12343,7 +12830,11 @@ class OpsHelmProposal {
       summaryFr.hashCode ^
       status.hashCode ^
       origin.hashCode ^
-      createdAt.hashCode;
+      createdAt.hashCode ^
+      decidedAt.hashCode ^
+      error.hashCode ^
+      mayConfirm.hashCode ^
+      mayDismiss.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -12357,7 +12848,303 @@ class OpsHelmProposal {
           summaryFr == other.summaryFr &&
           status == other.status &&
           origin == other.origin &&
-          createdAt == other.createdAt;
+          createdAt == other.createdAt &&
+          decidedAt == other.decidedAt &&
+          error == other.error &&
+          mayConfirm == other.mayConfirm &&
+          mayDismiss == other.mayDismiss;
+}
+
+/// What a message to Helm gave back.
+class OpsHelmReply {
+  /// `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+  final String kind;
+
+  /// The conversation it went into.
+  final String? threadId;
+
+  /// Helm's words.
+  final String reply;
+
+  /// The crisis is about someone else (911 first).
+  final bool others;
+
+  /// The assistant message's id on the server.
+  final String? messageId;
+
+  /// What Helm did with the turn's actions.
+  final List<OpsHelmOutcome> outcomes;
+
+  /// What the reply stood on.
+  final List<OpsHelmSource> sources;
+
+  /// Next things to ask.
+  final List<String> suggests;
+
+  const OpsHelmReply({
+    required this.kind,
+    this.threadId,
+    required this.reply,
+    required this.others,
+    this.messageId,
+    required this.outcomes,
+    required this.sources,
+    required this.suggests,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      threadId.hashCode ^
+      reply.hashCode ^
+      others.hashCode ^
+      messageId.hashCode ^
+      outcomes.hashCode ^
+      sources.hashCode ^
+      suggests.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmReply &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          reply == other.reply &&
+          others == other.others &&
+          messageId == other.messageId &&
+          outcomes == other.outcomes &&
+          sources == other.sources &&
+          suggests == other.suggests;
+}
+
+/// A proposal settled through Helm.
+class OpsHelmSettled {
+  /// The proposal.
+  final String proposalId;
+
+  /// `executed`, `failed` or `dismissed`.
+  final String status;
+
+  /// A failure's code.
+  final String? error;
+
+  const OpsHelmSettled({required this.proposalId, required this.status, this.error});
+
+  @override
+  int get hashCode => proposalId.hashCode ^ status.hashCode ^ error.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmSettled &&
+          runtimeType == other.runtimeType &&
+          proposalId == other.proposalId &&
+          status == other.status &&
+          error == other.error;
+}
+
+/// What a reply of Helm stood on.
+class OpsHelmSource {
+  /// `read` or `record`.
+  final String kind;
+
+  /// A read's tool.
+  final String toolId;
+
+  /// How many rows a read found.
+  final int count;
+
+  /// A record's table.
+  final String table;
+
+  /// A record's id.
+  final String id;
+
+  /// What a person would call the record.
+  final String label;
+
+  const OpsHelmSource({
+    required this.kind,
+    required this.toolId,
+    required this.count,
+    required this.table,
+    required this.id,
+    required this.label,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      toolId.hashCode ^
+      count.hashCode ^
+      table.hashCode ^
+      id.hashCode ^
+      label.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmSource &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          toolId == other.toolId &&
+          count == other.count &&
+          table == other.table &&
+          id == other.id &&
+          label == other.label;
+}
+
+/// A module's or the organization's summary: the server's counts, worded.
+class OpsHelmSummary {
+  /// `overview` or a module.
+  final String scope;
+
+  /// The server's counts, as its JSON.
+  final String stats;
+
+  /// The opening words.
+  final String intro;
+
+  /// `model` or `lines`.
+  final String source;
+
+  const OpsHelmSummary({
+    required this.scope,
+    required this.stats,
+    required this.intro,
+    required this.source,
+  });
+
+  @override
+  int get hashCode => scope.hashCode ^ stats.hashCode ^ intro.hashCode ^ source.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmSummary &&
+          runtimeType == other.runtimeType &&
+          scope == other.scope &&
+          stats == other.stats &&
+          intro == other.intro &&
+          source == other.source;
+}
+
+/// One conversation with Helm.
+class OpsHelmThread {
+  /// Its id (`local-…` for one kept on this device only).
+  final String id;
+
+  /// Its title.
+  final String title;
+
+  /// When it last changed.
+  final String? updatedAt;
+
+  /// Kept on this device only.
+  final bool local;
+
+  const OpsHelmThread({required this.id, required this.title, this.updatedAt, required this.local});
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          local == other.local;
+}
+
+/// One tool Helm is told of.
+class OpsHelmTool {
+  /// Its id.
+  final String id;
+
+  /// `read`, `draft` or `commit`.
+  final String risk;
+
+  /// Its module.
+  final String? module;
+
+  const OpsHelmTool({required this.id, required this.risk, this.module});
+
+  @override
+  int get hashCode => id.hashCode ^ risk.hashCode ^ module.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmTool &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          risk == other.risk &&
+          module == other.module;
+}
+
+/// What this member's Helm is told of (the server's choice, by tier).
+class OpsHelmTools {
+  /// The member's role.
+  final String role;
+
+  /// `viewer`, `member`, `governing` or `consultant`.
+  final String tier;
+
+  /// The tools.
+  final List<OpsHelmTool> tools;
+
+  const OpsHelmTools({required this.role, required this.tier, required this.tools});
+
+  @override
+  int get hashCode => role.hashCode ^ tier.hashCode ^ tools.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmTools &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          tier == other.tier &&
+          tools == other.tools;
+}
+
+/// A turn to run on this device's model.
+class OpsHelmTurn {
+  /// `turn` or `crisis` (run nothing).
+  final String kind;
+
+  /// The crisis is about someone else.
+  final bool others;
+
+  /// The fixed reply for a crisis turn.
+  final String? crisisReply;
+
+  /// What the model reads.
+  final List<OpsChatLine> lines;
+
+  const OpsHelmTurn({
+    required this.kind,
+    required this.others,
+    this.crisisReply,
+    required this.lines,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsHelmTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          crisisReply == other.crisisReply &&
+          lines == other.lines;
 }
 
 /// A holding (`finance_holdings`): what an entity holds; its position's amounts are exact decimals.
@@ -12691,6 +13478,12 @@ class OpsMembership {
   /// The server's flag: the window had passed when the door read it.
   final bool expired;
 
+  /// The organization is closing: it opens to no member until an owner cancels.
+  final bool closing;
+
+  /// When a closing organization is purged (RFC 3339).
+  final String? purgeAfter;
+
   /// Whether this member manages the team (owner or admin, not expired).
   final bool manages;
 
@@ -12714,6 +13507,8 @@ class OpsMembership {
     required this.grantedModules,
     this.accessExpiresAt,
     required this.expired,
+    required this.closing,
+    this.purgeAfter,
     required this.manages,
     required this.modulesRead,
     required this.modulesWritten,
@@ -12732,6 +13527,8 @@ class OpsMembership {
       grantedModules.hashCode ^
       accessExpiresAt.hashCode ^
       expired.hashCode ^
+      closing.hashCode ^
+      purgeAfter.hashCode ^
       manages.hashCode ^
       modulesRead.hashCode ^
       modulesWritten.hashCode ^
@@ -12752,6 +13549,8 @@ class OpsMembership {
           grantedModules == other.grantedModules &&
           accessExpiresAt == other.accessExpiresAt &&
           expired == other.expired &&
+          closing == other.closing &&
+          purgeAfter == other.purgeAfter &&
           manages == other.manages &&
           modulesRead == other.modulesRead &&
           modulesWritten == other.modulesWritten &&
@@ -13087,6 +13886,41 @@ class OpsOpportunity {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// The member's own model for Helm, as kept (never its key).
+class OpsOwnModel {
+  /// The `OpenAI`-style base address.
+  final String url;
+
+  /// The model's name there.
+  final String model;
+
+  /// Whether a key is kept for it.
+  final bool hasKey;
+
+  /// A cloud provider: what the member types goes to it.
+  final bool cloud;
+
+  const OpsOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
 }
 
 /// A party (`finance_parties`): a counterparty, investor, lender or vendor.

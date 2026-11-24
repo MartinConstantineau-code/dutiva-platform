@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core_port.dart';
 import 'finance.dart';
 import 'governance.dart';
+import 'helm.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -52,6 +53,7 @@ class EntitiesScreen extends StatelessWidget {
       listenable: w,
       builder: (context, _) => OpsPage(
         title: context.t(OpsCommon.entities),
+        actions: [HelmButton(workspace: w)],
         children: [
           Quiet(context.t(OpsEntities.intro)),
           const SizedBox(height: Space.md),

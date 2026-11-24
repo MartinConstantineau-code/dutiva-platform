@@ -4,8 +4,9 @@
 // handed to the inviter's own mail in the core's words, withdrawing them,
 // the audit trail), taking one's data (the core's export, through the
 // platform's share sheet), this device's choices (language, theme, sensory
-// and access), syncing, leaving and signing out. Self-serve throughout
-// (AGENTS.md): nothing here waits on anyone at Dutiva.
+// and access), syncing, leaving and signing out, closing the organization
+// (its owner) and deleting one's account (`leaving.dart`). Self-serve
+// throughout (AGENTS.md): nothing here waits on anyone at Dutiva.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -16,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core_port.dart';
+import 'leaving.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -139,7 +141,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       leading: const Icon(LucideIcons.arrowLeftRight),
                       title: Text(other.name),
                       subtitle: Text(
-                        context.t(other.expired ? OpsCommon.expiredOrg : OpsCommon.switchOrg),
+                        context.t(
+                          other.closing
+                              ? OpsLeaving.closingOrg
+                              : other.expired
+                              ? OpsCommon.expiredOrg
+                              : OpsCommon.switchOrg,
+                        ),
                       ),
                       onTap: () async {
                         final navigator = Navigator.of(context);
@@ -181,6 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TeamCard(workspace: w),
             if (m?.manages ?? false) AuditCard(workspace: w),
             if (m != null && !m.expired) ExportCard(workspace: w),
+            if (m != null && (m.manages || m.role == 'owner')) CloseCard(workspace: w),
             OpsCard(
               title: context.t(OpsCommon.language),
               children: [
@@ -247,6 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
+            DeleteAccountCard(workspace: w),
           ],
         );
       },

@@ -17,6 +17,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         OpsAccountBalance,
         OpsActivity,
         OpsApproval,
+        OpsAttachment,
+        OpsChatLine,
         OpsAuditEvent,
         OpsCapitalCall,
         OpsCommitment,
@@ -35,6 +37,20 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         OpsFinanceDecision,
         OpsGovDecision,
         OpsGovRecord,
+        OpsHelmDraft,
+        OpsHelmMemory,
+        OpsHelmMessage,
+        OpsHelmOutcome,
+        OpsHelmPlanStep,
+        OpsHelmProposal,
+        OpsHelmReply,
+        OpsHelmSettled,
+        OpsHelmSource,
+        OpsHelmSummary,
+        OpsHelmThread,
+        OpsHelmTool,
+        OpsHelmTools,
+        OpsHelmTurn,
         OpsHolding,
         OpsHome,
         OpsInvitation,
@@ -44,6 +60,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         OpsNotification,
         OpsOfficer,
         OpsOpportunity,
+        OpsOwnModel,
         OpsParty,
         OpsPlan,
         OpsPlanStep,
@@ -223,6 +240,74 @@ abstract interface class CorePort {
 
   /// Sends what is queued and reads the records again.
   Future<SyncResult> sync();
+
+  // Helm (ADR-0018, ADR-0023 decision 5): the core builds every turn and
+  // files every reply; a crisis turn reaches no model.
+  Future<String> helmBrain();
+  Future<void> setHelmBrain(String brain);
+  Future<OpsOwnModel?> helmOwnModel();
+  Future<void> setHelmOwnModel(String url, String model, String? key);
+  Future<void> clearHelmOwnModel();
+  Future<List<String>> helmOwnProbe(String url, String? key);
+
+  /// What this member's Helm is told of, by tier (online).
+  Future<OpsHelmTools> helmTools();
+  Future<List<OpsHelmThread>> helmThreads();
+
+  /// The server's conversations read again (online).
+  Future<List<OpsHelmThread>> helmRefreshThreads();
+  Future<List<OpsHelmMessage>> helmMessages(String threadId);
+
+  /// A server conversation's history read again (online).
+  Future<List<OpsHelmMessage>> helmHistory(String threadId);
+  Future<OpsHelmReply> helmSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<OpsAttachment> files = const [],
+  ]);
+  Future<OpsHelmReply> helmRegenerate(String threadId, String lang);
+  Future<int> helmUndo(String threadId, String messageId);
+  Future<void> helmFeedback(String threadId, String messageId, int rating);
+  Future<void> helmRenameThread(String threadId, String title);
+  Future<void> helmClearThread(String threadId);
+  Future<void> helmDeleteThread(String threadId);
+  Future<OpsHelmTurn> helmLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<OpsAttachment> files = const [],
+  ]);
+  Future<OpsHelmReply> helmLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]);
+
+  /// Helm's proposals waiting for a person (offline).
+  Future<List<OpsHelmProposal>> helmInbox();
+  Future<OpsHelmSettled> helmConfirm(String proposalId);
+  Future<OpsHelmSettled> helmDismiss(String proposalId);
+
+  // Helm's help in the forms (online): each lands as a draft, read back.
+  Future<OpsHelmDraft> helmDraftComms(String purpose, String? contactId, String? to, String lang);
+  Future<OpsHelmDraft> helmDraftDocument(String title, String brief, String lang);
+  Future<OpsHelmDraft> helmDraftPlan(String goal, String lang);
+  Future<List<OpsHelmMemory>> helmReviewMemories(String threadId, String lang);
+  Future<void> helmKeepMemory(String id);
+  Future<void> helmForgetMemory(String id);
+
+  /// The server's counts for [scope] (`overview` or a module), worded.
+  Future<OpsHelmSummary> helmSummary(String scope, String lang);
+
+  // Leaving for good (online).
+  Future<OpsDoor> closeOrganization(String confirmName);
+  Future<OpsDoor> cancelCloseOrganization();
+
+  /// Deletes the member's account, then forgets this device's copy; the
+  /// organizations it left closing.
+  Future<List<String>> deleteAccount();
 }
 
 /// The real core.
@@ -470,4 +555,103 @@ class BridgeCore implements CorePort {
 
   @override
   Future<SyncResult> sync() => _core.sync_();
+
+  @override
+  Future<String> helmBrain() => _core.opsHelmBrain();
+  @override
+  Future<void> setHelmBrain(String brain) => _core.setOpsHelmBrain(brain: brain);
+  @override
+  Future<OpsOwnModel?> helmOwnModel() => _core.opsHelmOwnModel();
+  @override
+  Future<void> setHelmOwnModel(String url, String model, String? key) =>
+      _core.setOpsHelmOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearHelmOwnModel() => _core.clearOpsHelmOwnModel();
+  @override
+  Future<List<String>> helmOwnProbe(String url, String? key) =>
+      _core.opsHelmOwnProbe(url: url, key: key);
+  @override
+  Future<OpsHelmTools> helmTools() => _core.opsHelmTools();
+  @override
+  Future<List<OpsHelmThread>> helmThreads() => _core.opsHelmThreads();
+  @override
+  Future<List<OpsHelmThread>> helmRefreshThreads() => _core.opsHelmRefreshThreads();
+  @override
+  Future<List<OpsHelmMessage>> helmMessages(String threadId) =>
+      _core.opsHelmMessages(threadId: threadId);
+  @override
+  Future<List<OpsHelmMessage>> helmHistory(String threadId) =>
+      _core.opsHelmHistory(threadId: threadId);
+  @override
+  Future<OpsHelmReply> helmSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<OpsAttachment> files = const [],
+  ]) => _core.opsHelmSend(threadId: threadId, text: text, lang: lang, files: files);
+  @override
+  Future<OpsHelmReply> helmRegenerate(String threadId, String lang) =>
+      _core.opsHelmRegenerate(threadId: threadId, lang: lang);
+  @override
+  Future<int> helmUndo(String threadId, String messageId) =>
+      _core.opsHelmUndo(threadId: threadId, messageId: messageId);
+  @override
+  Future<void> helmFeedback(String threadId, String messageId, int rating) =>
+      _core.opsHelmFeedback(threadId: threadId, messageId: messageId, rating: rating);
+  @override
+  Future<void> helmRenameThread(String threadId, String title) =>
+      _core.opsHelmRenameThread(threadId: threadId, title: title);
+  @override
+  Future<void> helmClearThread(String threadId) => _core.opsHelmClearThread(threadId: threadId);
+  @override
+  Future<void> helmDeleteThread(String threadId) => _core.opsHelmDeleteThread(threadId: threadId);
+  @override
+  Future<OpsHelmTurn> helmLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<OpsAttachment> files = const [],
+  ]) => _core.opsHelmLocalTurn(threadId: threadId, text: text, lang: lang, files: files);
+  @override
+  Future<OpsHelmReply> helmLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]) =>
+      _core.opsHelmLocalAnswer(threadId: threadId, text: text, reply: reply, fileNames: fileNames);
+  @override
+  Future<List<OpsHelmProposal>> helmInbox() => _core.opsHelmInbox();
+  @override
+  Future<OpsHelmSettled> helmConfirm(String proposalId) =>
+      _core.opsHelmConfirm(proposalId: proposalId);
+  @override
+  Future<OpsHelmSettled> helmDismiss(String proposalId) =>
+      _core.opsHelmDismiss(proposalId: proposalId);
+  @override
+  Future<OpsHelmDraft> helmDraftComms(String purpose, String? contactId, String? to, String lang) =>
+      _core.opsHelmDraftComms(purpose: purpose, contactId: contactId, toAddress: to, lang: lang);
+  @override
+  Future<OpsHelmDraft> helmDraftDocument(String title, String brief, String lang) =>
+      _core.opsHelmDraftDocument(title: title, brief: brief, lang: lang);
+  @override
+  Future<OpsHelmDraft> helmDraftPlan(String goal, String lang) =>
+      _core.opsHelmDraftPlan(goal: goal, lang: lang);
+  @override
+  Future<List<OpsHelmMemory>> helmReviewMemories(String threadId, String lang) =>
+      _core.opsHelmReviewMemories(threadId: threadId, lang: lang);
+  @override
+  Future<void> helmKeepMemory(String id) => _core.opsHelmKeepMemory(id: id);
+  @override
+  Future<void> helmForgetMemory(String id) => _core.opsHelmForgetMemory(id: id);
+  @override
+  Future<OpsHelmSummary> helmSummary(String scope, String lang) =>
+      _core.opsHelmSummary(scope: scope, lang: lang);
+  @override
+  Future<OpsDoor> closeOrganization(String confirmName) =>
+      _core.opsCloseOrganization(confirmName: confirmName);
+  @override
+  Future<OpsDoor> cancelCloseOrganization() => _core.opsCancelCloseOrganization();
+  @override
+  Future<List<String>> deleteAccount() => _core.opsDeleteAccount();
 }

@@ -15,6 +15,10 @@ dependencies:
     path: ../../packages/dutiva_access
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
+  # Helm on this device (ADR-0018, decision 3): the platform's own model or
+  # Gemma, run between two core calls; never the core's.
+  dutiva_device_ai:
+    path: ../../packages/dutiva_device_ai
   dutiva_design:
     path: ../../packages/dutiva_design
   dutiva_l10n:
@@ -25,6 +29,9 @@ dependencies:
     path: ../../packages/dutiva_web
   flutter:
     sdk: flutter
+  # The files a member attaches to a message for Helm (images, text), from
+  # the system's picker; the same package Press uses.
+  file_selector: ^1.1.0
   # The records copy's key lives in the platform's secure store.
   flutter_secure_storage: ^11.2.0
   lucide_icons_flutter: ^4.0.2

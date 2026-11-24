@@ -3,7 +3,9 @@
 // reach: what of theirs is due today and late, approvals waiting on their
 // decision, open opportunities, what changed lately, filings coming due,
 // and notifications. Before the first record, it leads the setup path;
-// it never shows a made-up number. Settings open from its corner.
+// it never shows a made-up number. Helm's proposals wait here for a
+// person's confirm, and his summary words the server's own counts.
+// Settings open from its corner, Helm from the top, as on every page.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -15,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'core_port.dart';
 import 'governance.dart';
+import 'helm.dart';
 import 'records.dart';
 import 'relationships.dart';
 import 'settings.dart';
@@ -105,6 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) => OpsPage(
         title: w.active?.name ?? context.t(OpsCommon.home),
         actions: [
+          HelmButton(workspace: w),
           IconButton(
             key: const ValueKey('open-settings'),
             tooltip: context.t(OpsCommon.settings),
@@ -150,6 +154,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+          HelmInboxCard(workspace: w),
+          if (!w.isEmpty && !access.focusMode) HelmSummaryCard(workspace: w),
           if (h != null && !w.isEmpty && !access.hideCounts && !access.focusMode)
             OpsCard(
               children: [

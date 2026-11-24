@@ -122,6 +122,11 @@ pub struct OpsMembership {
     pub access_expires_at: Option<String>,
     /// The server's flag: the window had passed when the door read it.
     pub expired: bool,
+    /// The organization is closing (`ops_close_org`): it opens to no member
+    /// until an owner cancels, and is purged at `purge_after`.
+    pub closing: bool,
+    /// When a closing organization is purged (RFC 3339).
+    pub purge_after: Option<String>,
 }
 
 /// A role's rank, as the server ranks it (owner 70 … viewer 10).
@@ -164,17 +169,25 @@ impl OpsMembership {
                 .is_some_and(|t| t <= OffsetDateTime::now_utc())
     }
 
+    /// Whether the member reaches nothing here: the window has passed, or
+    /// the organization is closing (the server's reach helpers answer as
+    /// for a non-member).
+    #[must_use]
+    pub fn is_shut(&self) -> bool {
+        self.closing || self.is_expired()
+    }
+
     /// Whether this member manages the team (`owner`, `admin`).
     #[must_use]
     pub fn manages(&self) -> bool {
-        !self.is_expired() && matches!(self.role.as_str(), "owner" | "admin")
+        !self.is_shut() && matches!(self.role.as_str(), "owner" | "admin")
     }
 
     /// `can_reach_module`: reads.
     #[must_use]
     pub fn reaches(&self, module: &str) -> bool {
         OPS_MODULES.contains(&module)
-            && !self.is_expired()
+            && !self.is_shut()
             && (self.role != "consultant" || self.granted_modules.iter().any(|m| m == module))
     }
 
@@ -184,7 +197,7 @@ impl OpsMembership {
         let Some(floor) = module_floor(module, false) else {
             return false;
         };
-        if self.is_expired() {
+        if self.is_shut() {
             return false;
         }
         match self.role.as_str() {
@@ -200,7 +213,7 @@ impl OpsMembership {
         let Some(floor) = module_floor(module, true) else {
             return false;
         };
-        !self.is_expired()
+        !self.is_shut()
             && !matches!(self.role.as_str(), "consultant" | "viewer")
             && ops_role_rank(&self.role) >= floor
     }
@@ -345,7 +358,8 @@ pub struct OpsAuditEvent {
     pub created_at: Option<String>,
 }
 
-/// A proposal Helm filed (read here; settled through Helm, build step 5).
+/// A proposal Helm filed (read here, synced read only; settled through Helm:
+/// [`Core::ops_helm_confirm`], [`Core::ops_helm_dismiss`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OpsHelmProposal {
@@ -365,6 +379,19 @@ pub struct OpsHelmProposal {
     pub origin: String,
     /// When it was filed.
     pub created_at: Option<String>,
+    /// When it left `proposed`.
+    pub decided_at: Option<String>,
+    /// The database's code for a proposal that `failed` (its `result.error`).
+    #[serde(skip)]
+    pub error: Option<String>,
+    /// Whether this member may confirm it: a commit is never a viewer's or a
+    /// consultant's (the server's gate runs again on the confirm).
+    #[serde(skip)]
+    pub may_confirm: bool,
+    /// Whether this member may dismiss it: their own, or an organization-wide
+    /// one unless they are a viewer or a consultant (`proposal_by_server`).
+    #[serde(skip)]
+    pub may_dismiss: bool,
 }
 
 /// One recently changed record, for Home.
@@ -491,6 +518,11 @@ pub(crate) enum Kind {
     Notification,
     AuditEvent,
     HelmProposal,
+    /// A conversation with Helm on `dutiva`, kept here to read offline;
+    /// never sent (the server keeps its own). Not in `ALL`.
+    HelmThread,
+    /// A conversation with Helm on `device` or `own`: on this device only.
+    HelmLocal,
 }
 
 impl Kind {
@@ -568,6 +600,8 @@ impl Kind {
             Self::Notification => "notification",
             Self::AuditEvent => "audit_event",
             Self::HelmProposal => "helm_proposal",
+            Self::HelmThread => "helm_thread",
+            Self::HelmLocal => "helm_local",
         }
     }
 
@@ -615,6 +649,9 @@ impl Kind {
             Self::Notification => "notifications",
             Self::AuditEvent => "audit_events",
             Self::HelmProposal => "helm_proposals",
+            // Kept here only: not in `ALL`, so never read from or sent to
+            // a table.
+            Self::HelmThread | Self::HelmLocal => "",
         }
     }
 
@@ -650,16 +687,24 @@ impl Kind {
             | Self::Workflow
             | Self::WorkflowRun
             | Self::Approval => &["work"],
-            Self::Member | Self::Notification | Self::AuditEvent | Self::HelmProposal => &[],
+            Self::Member
+            | Self::Notification
+            | Self::AuditEvent
+            | Self::HelmProposal
+            | Self::HelmThread
+            | Self::HelmLocal => &[],
         }
     }
 
     fn access(self) -> Access {
         match self {
             Self::DocumentVersion => Access::InsertOnly,
-            Self::Member | Self::WorkflowRun | Self::AuditEvent | Self::HelmProposal => {
-                Access::ReadOnly
-            }
+            Self::Member
+            | Self::WorkflowRun
+            | Self::AuditEvent
+            | Self::HelmProposal
+            | Self::HelmThread
+            | Self::HelmLocal => Access::ReadOnly,
             Self::Notification => Access::Own,
             _ => Access::Write,
         }
@@ -771,11 +816,15 @@ impl Kind {
 }
 
 fn kind_reads(m: &OpsMembership, kind: Kind) -> bool {
-    if m.is_expired() {
+    if m.is_shut() {
         return false;
     }
     match kind {
-        Kind::Member | Kind::Notification | Kind::HelmProposal => true,
+        Kind::Member
+        | Kind::Notification
+        | Kind::HelmProposal
+        | Kind::HelmThread
+        | Kind::HelmLocal => true,
         Kind::AuditEvent => m.manages(),
         k => k.modules().iter().any(|module| m.reaches(module)),
     }
@@ -784,7 +833,7 @@ fn kind_reads(m: &OpsMembership, kind: Kind) -> bool {
 fn kind_writes(m: &OpsMembership, kind: Kind) -> bool {
     match kind.access() {
         Access::Write | Access::InsertOnly => kind.modules().iter().any(|module| m.writes(module)),
-        Access::Own => !m.is_expired(),
+        Access::Own => !m.is_shut(),
         Access::ReadOnly => false,
     }
 }
@@ -792,7 +841,7 @@ fn kind_writes(m: &OpsMembership, kind: Kind) -> bool {
 fn kind_deletes(m: &OpsMembership, kind: Kind) -> bool {
     match kind.access() {
         Access::Write => kind.modules().iter().any(|module| m.deletes(module)),
-        Access::Own => !m.is_expired(),
+        Access::Own => !m.is_shut(),
         Access::InsertOnly | Access::ReadOnly => false,
     }
 }
@@ -1135,6 +1184,7 @@ impl Store {
             let extra = json!({
                 "member_id": m.member_id, "legal_name": m.legal_name,
                 "country": m.country, "default_locale": m.default_locale,
+                "closing": m.closing, "purge_after": m.purge_after,
             });
             tx.execute(
                 "INSERT INTO meta (key, value) VALUES (?1, ?2)
@@ -1199,6 +1249,8 @@ impl Store {
                         granted_modules: serde_json::from_str(&modules)?,
                         access_expires_at,
                         expired,
+                        closing: extra["closing"].as_bool() == Some(true),
+                        purge_after: extra["purge_after"].as_str().map(str::to_owned),
                     })
                 },
             )
@@ -1216,6 +1268,24 @@ impl Store {
         Ok(())
     }
 
+    /// Keeps a row that is never sent (revision 0): Helm's conversations,
+    /// and a proposal's status as Helm last settled it.
+    pub(crate) fn ops_put_quiet(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET body = excluded.body",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
     pub(crate) fn ops_record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
         self.conn
             .query_row(
@@ -1228,7 +1298,7 @@ impl Store {
             .transpose()
     }
 
-    fn ops_records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, OpsSyncState)>> {
+    pub(crate) fn ops_records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, OpsSyncState)>> {
         self.conn
             .prepare(
                 "SELECT body, revision > sent AND error IS NULL, error FROM ops_records
@@ -1280,7 +1350,7 @@ impl Store {
         Ok(out)
     }
 
-    fn ops_forget(&self, kind: Kind, id: &str) -> Result<()> {
+    pub(crate) fn ops_forget(&self, kind: Kind, id: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM ops_records WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id],
@@ -1309,7 +1379,7 @@ impl Store {
     /// Replaces `org`'s rows of `kind` with the server's, keeping every row
     /// still held here (queued or refused) and noting that the server holds
     /// it.
-    fn ops_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
+    pub(crate) fn ops_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
             "DELETE FROM ops_records WHERE kind = ?1 AND organization_id = ?2
@@ -1341,7 +1411,7 @@ impl Store {
 // -------------------------------------------------------------------- core
 
 impl Core {
-    fn ops_product(&self) -> Result<()> {
+    pub(crate) fn ops_product(&self) -> Result<()> {
         if self.remote.domain() == "ops" {
             Ok(())
         } else {
@@ -1350,7 +1420,11 @@ impl Core {
     }
 
     /// One online call, renewing the session once if it had lapsed.
-    fn ops_call<T>(&self, session: &mut Session, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    pub(crate) fn ops_call<T>(
+        &self,
+        session: &mut Session,
+        call: impl Fn(&str) -> Result<T>,
+    ) -> Result<T> {
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.renew(session)?;
@@ -1476,6 +1550,11 @@ impl Core {
                             .and_then(Value::as_str)
                             .map(str::to_owned),
                         expired: r.get("expired").and_then(Value::as_bool) == Some(true),
+                        closing: r.get("closing").and_then(Value::as_bool) == Some(true),
+                        purge_after: r
+                            .get("purge_after")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned),
                     })
                 })
                 .collect()
@@ -1495,7 +1574,7 @@ impl Core {
     /// name); an expired member reads none (and keeps none).
     fn ops_read_team(&self, session: &mut Session, m: &OpsMembership) -> Result<()> {
         let org = &m.organization_id;
-        if m.is_expired() {
+        if m.is_shut() {
             return self.db().ops_apply(Kind::Member, org, &[]);
         }
         let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
@@ -2108,7 +2187,7 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn ops_helm_proposals(&self) -> Result<Vec<OpsHelmProposal>> {
-        let mut out = self.ops_list(Kind::HelmProposal, |_: &mut OpsHelmProposal, _| {})?;
+        let mut out = self.ops_helm_proposal_rows()?;
         out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
         Ok(out)
     }
@@ -2229,11 +2308,14 @@ impl Core {
         };
         let org = m.organization_id.clone();
         let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
-        if m.is_expired() {
-            // Past the window the member reaches nothing: the copies go.
+        if m.is_shut() {
+            // Past the window, or in a closing organization, the member
+            // reaches nothing: the copies go, Helm's server conversations
+            // with them (a conversation kept on this device stays theirs).
             for kind in Kind::ALL {
                 self.db().ops_apply(kind, &org, &[])?;
             }
+            self.db().ops_apply(Kind::HelmThread, &org, &[])?;
             return Ok(0);
         }
         let mut pushed = 0;
@@ -2620,7 +2702,7 @@ impl Core {
     /// store failure.
     pub fn ops_export(&self, lang: &str) -> Result<String> {
         let m = self.ops_active()?;
-        if m.is_expired() {
+        if m.is_shut() {
             return Err(invalid("not_allowed"));
         }
         let mut modules = serde_json::Map::new();
@@ -2688,6 +2770,7 @@ impl Core {
         for (k, v) in own {
             doc[k] = v;
         }
+        doc["helm_conversations"] = self.ops_helm_export(&m.organization_id)?;
         self.ops_note_export(&m.organization_id)?;
         Ok(serde_json::to_string_pretty(&doc)?)
     }
@@ -2702,7 +2785,7 @@ impl Core {
     /// store failure.
     pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
         let m = self.ops_active()?;
-        if m.is_expired() {
+        if m.is_shut() {
             return Err(invalid("not_allowed"));
         }
         let mut out = Vec::new();
@@ -2881,6 +2964,18 @@ pub(crate) mod testkit {
         pub emails: BTreeMap<String, String>,
         /// `ops_record_export` calls.
         pub exports: u32,
+        /// Every `ops-ai` request, as sent.
+        pub ai: Vec<Value>,
+        /// The actions the next chat turn comes back with.
+        pub helm_actions: Vec<Value>,
+        /// Helm's server conversations by id.
+        pub helm_threads: BTreeMap<String, Value>,
+        /// Helm's server messages, in order (`thread_id` on each).
+        pub helm_messages: Vec<Value>,
+        /// A confirm that fails with this database code.
+        pub helm_fail: Option<String>,
+        /// Closing organizations and their purge time.
+        pub closing: BTreeMap<String, String>,
     }
 
     #[derive(Clone, Default)]
@@ -2949,6 +3044,302 @@ pub(crate) mod testkit {
                 return "ada@maple.ca".into();
             }
             self.emails.get(user).cloned().unwrap_or_default()
+        }
+
+        /// `ops-ai`, as far as the core reaches it: the tier from the role,
+        /// conversations, the grammar's outcomes, the confirm path, drafting
+        /// and the account.
+        #[allow(clippy::too_many_lines)]
+        fn helm(&mut self, body: &Value) -> Result<Value> {
+            self.ai.push(body.clone());
+            let kind = body["kind"].as_str().unwrap_or_default().to_owned();
+            if kind == "delete-account" {
+                let mine: Vec<Value> = self
+                    .tables
+                    .get("organization_members")
+                    .into_iter()
+                    .flat_map(BTreeMap::values)
+                    .filter(|m| m["user_id"] == json!(USER))
+                    .cloned()
+                    .collect();
+                let mut closing = Vec::new();
+                for me in &mine {
+                    let org = me["organization_id"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    let others = self.tables["organization_members"]
+                        .values()
+                        .filter(|m| {
+                            m["organization_id"] == json!(org) && m["user_id"] != json!(USER)
+                        })
+                        .count();
+                    if me["role"] == json!("owner") && self.owners(&org) <= 1 && others > 0 {
+                        return Err(CoreError::Rejected("last_owner".into()));
+                    }
+                    if others == 0 {
+                        closing.push(json!(org));
+                    }
+                }
+                let members = self.tables.get_mut("organization_members").unwrap();
+                members.retain(|_, m| m["user_id"] != json!(USER));
+                return Ok(json!({"deleted": true, "closing_org_ids": closing}));
+            }
+            let org = body["org_id"].as_str().unwrap_or_default().to_owned();
+            let Some(me) = self.member(&org, USER) else {
+                return Err(CoreError::Rejected("forbidden".into()));
+            };
+            let role = me["role"].as_str().unwrap_or_default().to_owned();
+            let tier = match role.as_str() {
+                "viewer" => "viewer",
+                "consultant" => "consultant",
+                "owner" | "admin" => "governing",
+                _ => "member",
+            };
+            let lang = body["lang"].as_str().unwrap_or("en");
+            let thread_id = body["thread_id"].as_str().map(str::to_owned);
+            let assistant = |s: &mut Self, thread: &str, reply: &str, actions: &[Value]| {
+                let (u, a) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
+                s.helm_messages
+                    .push(json!({"id": u, "thread_id": thread, "role": "user",
+                    "content": body["message"], "created_at": "2026-11-23T12:00:00Z"}));
+                s.helm_messages
+                    .push(json!({"id": a, "thread_id": thread, "role": "assistant",
+                    "content": reply, "proposals": actions,
+                    "chat_sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
+                    "created_at": "2026-11-23T12:00:01Z"}));
+                (u, a)
+            };
+            match kind.as_str() {
+                "tools" => {
+                    let all = [
+                        ("work.tasks", "read", "work"),
+                        ("relationships.pipeline", "read", "relationships"),
+                        ("comms.draft", "draft", "relationships"),
+                        ("tasks.create", "commit", "work"),
+                        ("team.invite", "commit", ""),
+                    ];
+                    let tools: Vec<Value> = all
+                        .iter()
+                        .filter(|(id, risk, _)| match tier {
+                            "viewer" => *risk == "read",
+                            "consultant" => *risk != "commit",
+                            "member" => *id != "team.invite",
+                            _ => true,
+                        })
+                        .map(|(id, risk, module)| {
+                            json!({"id": id, "risk": risk,
+                                   "module": if module.is_empty() { Value::Null } else { json!(module) }})
+                        })
+                        .collect();
+                    Ok(json!({"role": role, "tier": tier, "tools": tools}))
+                }
+                "chat" => {
+                    let thread = thread_id.unwrap_or_else(|| {
+                        let id = Uuid::new_v4().to_string();
+                        self.helm_threads.insert(
+                            id.clone(),
+                            json!({"id": id, "title": body["message"], "updated_at": "2026-11-23T12:00:00Z"}),
+                        );
+                        id
+                    });
+                    let mut actions = std::mem::take(&mut self.helm_actions);
+                    for a in &mut actions {
+                        if a["kind"] == json!("proposal") {
+                            let id = Uuid::new_v4().to_string();
+                            a["proposal_id"] = json!(id);
+                            self.tables
+                                .entry("helm_proposals".into())
+                                .or_default()
+                                .insert(
+                                    id.clone(),
+                                    json!({"id": id, "organization_id": org, "member_id": me["id"],
+                                       "tool_id": a["tool_id"], "summary_en": a["summary_en"],
+                                       "summary_fr": a["summary_fr"], "params": a["params"],
+                                       "status": "proposed", "origin": "chat",
+                                       "created_at": "2026-11-23T12:00:00Z"}),
+                                );
+                        }
+                    }
+                    let (u, a) = assistant(self, &thread, "Here is what I found.", &actions);
+                    Ok(
+                        json!({"reply": "Here is what I found.", "crisis": false, "actions": actions,
+                              "sources": [{"kind": "read", "tool_id": "work.tasks", "count": 2}],
+                              "suggests": ["Show the pipeline"], "message_id": a,
+                              "user_message_id": u, "thread_id": thread}),
+                    )
+                }
+                "chat_regenerate" => {
+                    let thread = thread_id.unwrap_or_default();
+                    let n = self.helm_messages.len();
+                    let asked = self.helm_messages[n - 2]["content"].clone();
+                    self.helm_messages.truncate(n - 2);
+                    let (u, a) = assistant(self, &thread, "Here is a fresh answer.", &[]);
+                    self.helm_messages[n - 2]["content"] = asked;
+                    Ok(
+                        json!({"reply": "Here is a fresh answer.", "crisis": false, "actions": [],
+                              "sources": [], "suggests": [], "message_id": a,
+                              "user_message_id": u, "thread_id": thread}),
+                    )
+                }
+                "chat_undo" => {
+                    let id = body["message_id"].as_str().unwrap_or_default();
+                    let had = self.helm_messages.iter().any(|m| {
+                        m["id"] == json!(id)
+                            && m["proposals"]
+                                .as_array()
+                                .is_some_and(|p| p.iter().any(|o| o["kind"] == json!("draft")))
+                    });
+                    if had {
+                        Ok(json!({"ok": true, "undone": 1}))
+                    } else {
+                        Err(CoreError::Rejected("not_undoable".into()))
+                    }
+                }
+                "chat_history" => {
+                    let turns: Vec<Value> = self
+                        .helm_messages
+                        .iter()
+                        .filter(|m| m["thread_id"] == body["thread_id"])
+                        .cloned()
+                        .collect();
+                    Ok(json!({"turns": turns}))
+                }
+                "chat_threads" => {
+                    Ok(json!({"threads": self.helm_threads.values().cloned().collect::<Vec<_>>()}))
+                }
+                "chat_thread_rename" => {
+                    let t = body["thread_id"].as_str().unwrap_or_default();
+                    match self.helm_threads.get_mut(t) {
+                        Some(row) => {
+                            row["title"] = body["title"].clone();
+                            Ok(json!({"ok": true}))
+                        }
+                        None => Err(CoreError::Rejected("unknown_thread".into())),
+                    }
+                }
+                "chat_thread_delete" | "chat_clear" => {
+                    let t = body["thread_id"].clone();
+                    self.helm_messages.retain(|m| m["thread_id"] != t);
+                    if kind == "chat_thread_delete" {
+                        self.helm_threads.remove(t.as_str().unwrap_or_default());
+                        Ok(json!({"deleted": true}))
+                    } else {
+                        Ok(json!({"cleared": true}))
+                    }
+                }
+                "chat_feedback" => Ok(json!({"ok": true})),
+                "confirm-proposal" | "dismiss-proposal" => {
+                    let id = body["proposal_id"].as_str().unwrap_or_default().to_owned();
+                    let Some(p) = self
+                        .tables
+                        .get("helm_proposals")
+                        .and_then(|t| t.get(&id))
+                        .cloned()
+                    else {
+                        return Err(CoreError::Rejected("not_found".into()));
+                    };
+                    if p["status"] != json!("proposed") {
+                        return Err(CoreError::Rejected("not_pending".into()));
+                    }
+                    let confirm = kind == "confirm-proposal";
+                    let gated = matches!(tier, "viewer" | "consultant");
+                    if gated && (confirm || p["member_id"].is_null()) {
+                        return Err(CoreError::Rejected("forbidden".into()));
+                    }
+                    let fail = if confirm { self.helm_fail.take() } else { None };
+                    let status = match (confirm, &fail) {
+                        (false, _) => "dismissed",
+                        (true, Some(_)) => "failed",
+                        (true, None) => "executed",
+                    };
+                    if status == "executed" {
+                        let task = Uuid::new_v4().to_string();
+                        self.tables.entry("tasks".into()).or_default().insert(
+                            task.clone(),
+                            json!({"id": task, "organization_id": org, "title": p["params"]["title"],
+                                   "status": "open", "priority": "normal",
+                                   "created_at": "2026-11-23T12:00:00Z"}),
+                        );
+                    }
+                    let row = self
+                        .tables
+                        .get_mut("helm_proposals")
+                        .unwrap()
+                        .get_mut(&id)
+                        .unwrap();
+                    row["status"] = json!(status);
+                    if let Some(code) = &fail {
+                        row["result"] = json!({"error": code});
+                        return Ok(json!({"proposal_id": id, "status": status, "error": code}));
+                    }
+                    Ok(json!({"proposal_id": id, "status": status, "result": {}}))
+                }
+                "draft-comms" => {
+                    let id = Uuid::new_v4().to_string();
+                    let to = body["to_address"].as_str().unwrap_or_default().to_owned();
+                    let draft = json!({"id": id, "organization_id": org, "subject": "Thank you",
+                        "body_en": "Thank you for the meeting.", "body_fr": "Merci pour la rencontre.",
+                        "to_address": to, "channel": "email", "status": "draft", "origin": "helm",
+                        "created_at": "2026-11-23T12:00:00Z"});
+                    self.tables
+                        .entry("comms_drafts".into())
+                        .or_default()
+                        .insert(id, draft.clone());
+                    let words = if lang == "fr" { "Merci" } else { "Thank%20you" };
+                    Ok(json!({"draft": draft, "mailto": format!("mailto:{to}?subject={words}")}))
+                }
+                "draft-document" => {
+                    let (id, v) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
+                    self.tables.entry("documents".into()).or_default().insert(
+                        id.clone(),
+                        json!({"id": id, "organization_id": org, "title": body["title"],
+                               "status": "draft", "kind": "other", "current_version_id": v,
+                               "created_at": "2026-11-23T12:00:00Z"}),
+                    );
+                    self.tables
+                        .entry("document_versions".into())
+                        .or_default()
+                        .insert(
+                            v.clone(),
+                            json!({"id": v, "organization_id": org, "document_id": id, "version": 1,
+                               "content": "Welcome.", "created_at": "2026-11-23T12:00:00Z"}),
+                        );
+                    Ok(
+                        json!({"document": {"id": id, "version_id": v, "title": body["title"],
+                                           "status": "draft", "text": "Welcome."}}),
+                    )
+                }
+                "draft-plan" => {
+                    let id = Uuid::new_v4().to_string();
+                    self.tables.entry("plans".into()).or_default().insert(
+                        id.clone(),
+                        json!({"id": id, "organization_id": org, "title": "Open the office",
+                               "status": "proposed", "origin": "helm",
+                               "created_at": "2026-11-23T12:00:00Z"}),
+                    );
+                    let steps = [("Sign the lease", 0), ("Hire a lead", 14)];
+                    for (i, (t, d)) in steps.iter().enumerate() {
+                        let sid = Uuid::new_v4().to_string();
+                        self.tables.entry("plan_steps".into()).or_default().insert(
+                            sid.clone(),
+                            json!({"id": sid, "organization_id": org, "plan_id": id, "title": t,
+                                   "offset_days": d, "position": i + 1}),
+                        );
+                    }
+                    Ok(
+                        json!({"plan": {"id": id, "title": "Open the office", "status": "proposed",
+                        "steps": steps.iter().map(|(t, d)| json!({"title": t, "offset_days": d})).collect::<Vec<_>>()}}),
+                    )
+                }
+                "review-memories" => Ok(json!({"memories": [
+                    {"id": Uuid::new_v4().to_string(), "kind": "preference", "key": "meetings",
+                     "value": "Mornings", "scope": "mine"}]})),
+                "summary" => Ok(json!({"scope": body["scope"],
+                    "stats": {"open_tasks": 0, "overdue_tasks": 0}, "intro": "No task is open.",
+                    "source": "lines"})),
+                _ => Err(CoreError::Rejected("unknown_kind".into())),
+            }
         }
 
         fn owners(&self, org: &str) -> usize {
@@ -3054,7 +3445,9 @@ pub(crate) mod testkit {
                                    "legal_name": p("legal_name", ""), "country": p("country", "CA"),
                                    "default_locale": p("default_locale", "en"), "role": m["role"],
                                    "granted_modules": m["granted_modules"],
-                                   "access_expires_at": m["access_expires_at"], "expired": expired})
+                                   "access_expires_at": m["access_expires_at"], "expired": expired,
+                                   "closing": s.closing.contains_key(org),
+                                   "purge_after": s.closing.get(org)})
                         })
                         .collect();
                     Ok(Value::Array(rows))
@@ -3199,6 +3592,29 @@ pub(crate) mod testkit {
                     s.exports += 1;
                     Ok(json!({}))
                 }
+                "ops_close_org" => {
+                    if my_role.as_deref() != Some("owner") {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    if s.closing.contains_key(&org) {
+                        return Ok(json!({"error": "already_closing"}));
+                    }
+                    let typed = args["p_confirm_name"].as_str().unwrap_or_default();
+                    if typed.trim().to_lowercase() != s.orgs[&org].to_lowercase() {
+                        return Ok(json!({"error": "wrong_name"}));
+                    }
+                    s.closing.insert(org, "2026-12-23T12:00:00Z".into());
+                    Ok(json!({"purge_after": "2026-12-23T12:00:00Z"}))
+                }
+                "ops_cancel_close" => {
+                    if my_role.as_deref() != Some("owner") {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    if s.closing.remove(&org).is_none() {
+                        return Ok(json!({"error": "not_closing"}));
+                    }
+                    Ok(json!({}))
+                }
                 "ops_move_plan_step" => {
                     let step = args["p_step"].as_str().unwrap_or_default().to_owned();
                     let Some(plan) = s
@@ -3268,6 +3684,10 @@ pub(crate) mod testkit {
                 }
                 _ => Err(CoreError::Rejected("unknown".into())),
             }
+        }
+        fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            assert_eq!(name, "ops-ai", "Helm's server is ops-ai");
+            self.0.lock().unwrap().helm(body)
         }
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
             let mut s = self.0.lock().unwrap();

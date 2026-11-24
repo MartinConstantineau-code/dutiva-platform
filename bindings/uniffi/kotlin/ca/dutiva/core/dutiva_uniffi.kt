@@ -875,6 +875,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_ops_helm_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
@@ -1235,7 +1237,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_cancel_close_organization(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_close_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments(
     ): Int
@@ -1254,6 +1260,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_deals(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record(
     ): Int
@@ -1283,7 +1291,61 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_clear_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_confirm(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_delete_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_dismiss(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_feedback(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_forget_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_history(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_inbox(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_keep_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_probe(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_refresh_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_regenerate(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_rename_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_review_memories(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_summary(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_tools(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_undo(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings(
     ): Int
@@ -1681,6 +1743,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice(
@@ -2011,6 +2077,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_ops_helm_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2372,7 +2440,11 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_audit_events(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_cancel_close_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_close_organization(`ptr`: Long,`confirmName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_commitments(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2392,6 +2464,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_decide_approval(`ptr`: Long,`id`: RustBuffer.ByValue,`approve`: Byte,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_record(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_document_duplicates(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2420,8 +2494,62 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_gov_records(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_clear_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_confirm(`ptr`: Long,`proposalId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_delete_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_dismiss(`ptr`: Long,`proposalId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_comms(`ptr`: Long,`purpose`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,`toAddress`: RustBuffer.ByValue,`channel`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(`ptr`: Long,`title`: RustBuffer.ByValue,`brief`: RustBuffer.ByValue,`folderPath`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_plan(`ptr`: Long,`goal`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_feedback(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`rating`: Int,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_history(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_inbox(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_keep_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,`fileNames`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_refresh_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_regenerate(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_rename_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_review_memories(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_summary(`ptr`: Long,`scope`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_tools(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_holdings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_home(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2817,6 +2945,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3434,6 +3566,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() and 0xFFFF) != 38752) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_ops_helm_own_model() and 0xFFFF) != 985) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_model() and 0xFFFF) != 61301) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3974,7 +4109,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events() and 0xFFFF) != 51866) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_cancel_close_organization() and 0xFFFF) != 14945) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_capital_calls() and 0xFFFF) != 45039) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_close_organization() and 0xFFFF) != 44558) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_commitments() and 0xFFFF) != 6867) {
@@ -4002,6 +4143,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_decide_approval() and 0xFFFF) != 27064) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_account() and 0xFFFF) != 54923) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_delete_record() and 0xFFFF) != 58848) {
@@ -4046,7 +4190,88 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_gov_records() and 0xFFFF) != 25080) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_brain() and 0xFFFF) != 14520) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_clear_thread() and 0xFFFF) != 39044) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_confirm() and 0xFFFF) != 31217) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_delete_thread() and 0xFFFF) != 8963) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_dismiss() and 0xFFFF) != 6168) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_comms() and 0xFFFF) != 33489) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_document() and 0xFFFF) != 57095) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_draft_plan() and 0xFFFF) != 32074) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_feedback() and 0xFFFF) != 14133) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_forget_memory() and 0xFFFF) != 1754) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_history() and 0xFFFF) != 8954) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_inbox() and 0xFFFF) != 10188) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_keep_memory() and 0xFFFF) != 10152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_answer() and 0xFFFF) != 2939) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_local_turn() and 0xFFFF) != 16051) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_messages() and 0xFFFF) != 38399) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_model() and 0xFFFF) != 29547) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_own_probe() and 0xFFFF) != 8756) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_proposals() and 0xFFFF) != 25006) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_refresh_threads() and 0xFFFF) != 21213) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_regenerate() and 0xFFFF) != 54585) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_rename_thread() and 0xFFFF) != 30161) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_review_memories() and 0xFFFF) != 30638) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_send() and 0xFFFF) != 39445) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_summary() and 0xFFFF) != 21015) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_threads() and 0xFFFF) != 16971) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_tools() and 0xFFFF) != 56678) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_helm_undo() and 0xFFFF) != 25080) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings() and 0xFFFF) != 58587) {
@@ -4641,6 +4866,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_active_organization() and 0xFFFF) != 27266) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_brain() and 0xFFFF) != 55803) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_ops_helm_own_model() and 0xFFFF) != 21747) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_model() and 0xFFFF) != 21218) {
@@ -6106,6 +6337,11 @@ public interface DutivaCoreInterface {
     fun `clearHrAdvisorOwnModel`()
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    fun `clearOpsHelmOwnModel`()
+    
+    /**
      * Forgets the person's own model and its key; the conversations kept
      * here go too when `forget_talks`.
      *
@@ -7265,9 +7501,19 @@ public interface DutivaCoreInterface {
     fun `opsAuditEvents`(): List<OpsAuditEvent>
     
     /**
+     * Takes back the active organization's closing (an owner, before its purge; online).
+     */
+    fun `opsCancelCloseOrganization`(): OpsDoor
+    
+    /**
      * The capital calls, by due day (offline).
      */
     fun `opsCapitalCalls`(): List<OpsCapitalCall>
+    
+    /**
+     * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+     */
+    fun `opsCloseOrganization`(`confirmName`: kotlin.String): OpsDoor
     
     /**
      * The commitments, each with `called` the exact sum of its received calls (offline).
@@ -7313,6 +7559,11 @@ public interface DutivaCoreInterface {
      * Decides a pending approval, once (offline, queued): a manager or above who isn't its requester; stamped with who and when.
      */
     fun `opsDecideApproval`(`id`: kotlin.String, `approve`: kotlin.Boolean, `note`: kotlin.String)
+    
+    /**
+     * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+     */
+    fun `opsDeleteAccount`(): List<kotlin.String>
     
     /**
      * Deletes any record by its kind (`company`, `contact`, `opportunity`, `activity`, `comms_draft`, `comms_log`, `task`, `plan`, `plan_step`, `workflow`, `approval`, `document`, `document_link`, `knowledge`, `entity`, `party`, `account`, `movement`, `holding`, `deal`, `commitment`, `capital_call`, `finance_decision`, `gov_record`, `gov_decision`, `officer`, `shareholder`, `filing`, `notification`) (offline, queued), by the module's delete floor. A document's version is never deleted but with its document; what the server writes is not deleted here.
@@ -7385,9 +7636,144 @@ public interface DutivaCoreInterface {
     fun `opsGovRecords`(): List<OpsGovRecord>
     
     /**
+     * Where Helm thinks on this device: `dutiva`, `device` or `own`.
+     */
+    fun `opsHelmBrain`(): kotlin.String
+    
+    /**
+     * Clears a conversation's messages and keeps it (a server one online).
+     */
+    fun `opsHelmClearThread`(`threadId`: kotlin.String)
+    
+    /**
+     * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+     */
+    fun `opsHelmConfirm`(`proposalId`: kotlin.String): OpsHelmSettled
+    
+    /**
+     * Deletes a conversation (a server one online; one kept here is forgotten).
+     */
+    fun `opsHelmDeleteThread`(`threadId`: kotlin.String)
+    
+    /**
+     * Dismisses one of Helm's proposals (online); nothing runs.
+     */
+    fun `opsHelmDismiss`(`proposalId`: kotlin.String): OpsHelmSettled
+    
+    /**
+     * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+     */
+    fun `opsHelmDraftComms`(`purpose`: kotlin.String, `contactId`: kotlin.String?, `toAddress`: kotlin.String?, `channel`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft
+    
+    /**
+     * A document draft from its title and a brief (online).
+     */
+    fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft
+    
+    /**
+     * A proposed plan with its steps from a goal (online).
+     */
+    fun `opsHelmDraftPlan`(`goal`: kotlin.String, `title`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft
+    
+    /**
+     * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+     */
+    fun `opsHelmFeedback`(`threadId`: kotlin.String, `messageId`: kotlin.String, `rating`: kotlin.Int, `reason`: kotlin.String?)
+    
+    /**
+     * Forgets a memory Helm proposed (online).
+     */
+    fun `opsHelmForgetMemory`(`id`: kotlin.String)
+    
+    /**
+     * Reads a server conversation's history again (online).
+     */
+    fun `opsHelmHistory`(`threadId`: kotlin.String): List<OpsHelmMessage>
+    
+    /**
+     * The proposals waiting for a person, newest first (offline).
+     */
+    fun `opsHelmInbox`(): List<OpsHelmProposal>
+    
+    /**
+     * Keeps a memory Helm proposed (online).
+     */
+    fun `opsHelmKeepMemory`(`id`: kotlin.String)
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    fun `opsHelmLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): OpsHelmReply
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    fun `opsHelmLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<OpsAttachment>): OpsHelmTurn
+    
+    /**
+     * A conversation's messages as kept here (offline).
+     */
+    fun `opsHelmMessages`(`threadId`: kotlin.String): List<OpsHelmMessage>
+    
+    /**
+     * The member's own model for Helm, if set.
+     */
+    fun `opsHelmOwnModel`(): OpsOwnModel?
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    fun `opsHelmOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+    
+    /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
     fun `opsHelmProposals`(): List<OpsHelmProposal>
+    
+    /**
+     * Reads the member's server conversations again (online).
+     */
+    fun `opsHelmRefreshThreads`(): List<OpsHelmThread>
+    
+    /**
+     * Asks Helm again for a server conversation's last answer (online).
+     */
+    fun `opsHelmRegenerate`(`threadId`: kotlin.String, `lang`: kotlin.String): OpsHelmReply
+    
+    /**
+     * Renames a conversation (a server one online).
+     */
+    fun `opsHelmRenameThread`(`threadId`: kotlin.String, `title`: kotlin.String)
+    
+    /**
+     * Up to three memories Helm proposes from a conversation (online); drafts until kept.
+     */
+    fun `opsHelmReviewMemories`(`threadId`: kotlin.String, `lang`: kotlin.String): List<OpsHelmMemory>
+    
+    /**
+     * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+     */
+    fun `opsHelmSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<OpsAttachment>): OpsHelmReply
+    
+    /**
+     * The organization's or a module's summary: the server's counts, worded (online).
+     */
+    fun `opsHelmSummary`(`scope`: kotlin.String, `lang`: kotlin.String): OpsHelmSummary
+    
+    /**
+     * The member's conversations with Helm, newest first (offline).
+     */
+    fun `opsHelmThreads`(): List<OpsHelmThread>
+    
+    /**
+     * What this member's Helm is told of: role, tier and tools (online).
+     */
+    fun `opsHelmTools`(): OpsHelmTools
+    
+    /**
+     * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+     */
+    fun `opsHelmUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.UInt
     
     /**
      * The holdings (offline).
@@ -8568,6 +8954,16 @@ public interface DutivaCoreInterface {
      * Works in another of the member's organizations.
      */
     fun `setOpsActiveOrganization`(`organizationId`: kotlin.String)
+    
+    /**
+     * Chooses where Helm thinks on this device; never synced.
+     */
+    fun `setOpsHelmBrain`(`brain`: kotlin.String)
+    
+    /**
+     * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+     */
+    fun `setOpsHelmOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
      * Keeps the person's own model and key or token (`Some("")` forgets
@@ -9834,6 +10230,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets the member's own model and its key.
+     */
+    @Throws(DutivaException::class)override fun `clearOpsHelmOwnModel`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_ops_helm_own_model(
         it,
         _status)
 }
@@ -13324,6 +13736,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Takes back the active organization's closing (an owner, before its purge; online).
+     */
+    @Throws(DutivaException::class)override fun `opsCancelCloseOrganization`(): OpsDoor {
+            return FfiConverterTypeOpsDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_cancel_close_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The capital calls, by due day (offline).
      */
     @Throws(DutivaException::class)override fun `opsCapitalCalls`(): List<OpsCapitalCall> {
@@ -13333,6 +13762,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_capital_calls(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+     */
+    @Throws(DutivaException::class)override fun `opsCloseOrganization`(`confirmName`: kotlin.String): OpsDoor {
+            return FfiConverterTypeOpsDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_close_organization(
+        it,
+        
+        FfiConverterString.lower(`confirmName`),_status)
 }
     }
     )
@@ -13495,6 +13942,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+     */
+    @Throws(DutivaException::class)override fun `opsDeleteAccount`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_delete_account(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -13743,6 +14207,341 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Where Helm thinks on this device: `dutiva`, `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Clears a conversation's messages and keeps it (a server one online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmClearThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_clear_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmConfirm`(`proposalId`: kotlin.String): OpsHelmSettled {
+            return FfiConverterTypeOpsHelmSettled.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_confirm(
+        it,
+        
+        FfiConverterString.lower(`proposalId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Deletes a conversation (a server one online; one kept here is forgotten).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmDeleteThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_delete_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Dismisses one of Helm's proposals (online); nothing runs.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmDismiss`(`proposalId`: kotlin.String): OpsHelmSettled {
+            return FfiConverterTypeOpsHelmSettled.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_dismiss(
+        it,
+        
+        FfiConverterString.lower(`proposalId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmDraftComms`(`purpose`: kotlin.String, `contactId`: kotlin.String?, `toAddress`: kotlin.String?, `channel`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft {
+            return FfiConverterTypeOpsHelmDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_comms(
+        it,
+        
+        FfiConverterString.lower(`purpose`),
+        FfiConverterOptionalString.lower(`contactId`),
+        FfiConverterOptionalString.lower(`toAddress`),
+        FfiConverterOptionalString.lower(`channel`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A document draft from its title and a brief (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmDraftDocument`(`title`: kotlin.String, `brief`: kotlin.String, `folderPath`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft {
+            return FfiConverterTypeOpsHelmDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_document(
+        it,
+        
+        FfiConverterString.lower(`title`),
+        FfiConverterString.lower(`brief`),
+        FfiConverterOptionalString.lower(`folderPath`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A proposed plan with its steps from a goal (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmDraftPlan`(`goal`: kotlin.String, `title`: kotlin.String?, `lang`: kotlin.String): OpsHelmDraft {
+            return FfiConverterTypeOpsHelmDraft.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_draft_plan(
+        it,
+        
+        FfiConverterString.lower(`goal`),
+        FfiConverterOptionalString.lower(`title`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmFeedback`(`threadId`: kotlin.String, `messageId`: kotlin.String, `rating`: kotlin.Int, `reason`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_feedback(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),
+        FfiConverterInt.lower(`rating`),
+        FfiConverterOptionalString.lower(`reason`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets a memory Helm proposed (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmForgetMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_forget_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Reads a server conversation's history again (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmHistory`(`threadId`: kotlin.String): List<OpsHelmMessage> {
+            return FfiConverterSequenceTypeOpsHelmMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_history(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The proposals waiting for a person, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmInbox`(): List<OpsHelmProposal> {
+            return FfiConverterSequenceTypeOpsHelmProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_inbox(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Keeps a memory Helm proposed (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmKeepMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_keep_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Files a reply from this device's model in the conversation kept here.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): OpsHelmReply {
+            return FfiConverterTypeOpsHelmReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_answer(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),
+        FfiConverterSequenceString.lower(`fileNames`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The turn for a model on this device (or the fixed reply for a crisis turn).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<OpsAttachment>): OpsHelmTurn {
+            return FfiConverterTypeOpsHelmTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_local_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeOpsAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A conversation's messages as kept here (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmMessages`(`threadId`: kotlin.String): List<OpsHelmMessage> {
+            return FfiConverterSequenceTypeOpsHelmMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_messages(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own model for Helm, if set.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmOwnModel`(): OpsOwnModel? {
+            return FfiConverterOptionalTypeOpsOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an own address offers ("Find it for me").
+     */
+    @Throws(DutivaException::class)override fun `opsHelmOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_own_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Helm's proposals for this member and the organization, newest first, as the last sync read them (settled through Helm).
      */
     @Throws(DutivaException::class)override fun `opsHelmProposals`(): List<OpsHelmProposal> {
@@ -13752,6 +14551,172 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_proposals(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Reads the member's server conversations again (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmRefreshThreads`(): List<OpsHelmThread> {
+            return FfiConverterSequenceTypeOpsHelmThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_refresh_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Asks Helm again for a server conversation's last answer (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmRegenerate`(`threadId`: kotlin.String, `lang`: kotlin.String): OpsHelmReply {
+            return FfiConverterTypeOpsHelmReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_regenerate(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Renames a conversation (a server one online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmRenameThread`(`threadId`: kotlin.String, `title`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_rename_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`title`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Up to three memories Helm proposes from a conversation (online); drafts until kept.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmReviewMemories`(`threadId`: kotlin.String, `lang`: kotlin.String): List<OpsHelmMemory> {
+            return FfiConverterSequenceTypeOpsHelmMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_review_memories(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<OpsAttachment>): OpsHelmReply {
+            return FfiConverterTypeOpsHelmReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeOpsAttachment.lower(`files`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organization's or a module's summary: the server's counts, worded (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmSummary`(`scope`: kotlin.String, `lang`: kotlin.String): OpsHelmSummary {
+            return FfiConverterTypeOpsHelmSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_summary(
+        it,
+        
+        FfiConverterString.lower(`scope`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's conversations with Helm, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmThreads`(): List<OpsHelmThread> {
+            return FfiConverterSequenceTypeOpsHelmThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_threads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What this member's Helm is told of: role, tier and tools (online).
+     */
+    @Throws(DutivaException::class)override fun `opsHelmTools`(): OpsHelmTools {
+            return FfiConverterTypeOpsHelmTools.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_tools(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+     */
+    @Throws(DutivaException::class)override fun `opsHelmUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_helm_undo(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
 }
     }
     )
@@ -17507,6 +18472,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Chooses where Helm thinks on this device; never synced.
+     */
+    @Throws(DutivaException::class)override fun `setOpsHelmBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+     */
+    @Throws(DutivaException::class)override fun `setOpsHelmOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_ops_helm_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     
@@ -34797,6 +35798,53 @@ public object FfiConverterTypeOpsApproval: FfiConverterRustBuffer<OpsApproval> {
 
 
 /**
+ * A file attached to a message for Helm.
+ */
+data class OpsAttachment (
+    /**
+     * Its file name (its extension says what it is).
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its bytes.
+     */
+    var `bytes`: kotlin.ByteArray
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsAttachment: FfiConverterRustBuffer<OpsAttachment> {
+    override fun read(buf: ByteBuffer): OpsAttachment {
+        return OpsAttachment(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsAttachment) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterByteArray.allocationSize(value.`bytes`)
+    )
+
+    override fun write(value: OpsAttachment, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterByteArray.write(value.`bytes`, buf)
+    }
+}
+
+
+
+/**
  * One entry of the organization's audit trail (owners and admins).
  */
 data class OpsAuditEvent (
@@ -34997,6 +36045,53 @@ public object FfiConverterTypeOpsCapitalCall: FfiConverterRustBuffer<OpsCapitalC
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One line of a turn for a model on this device.
+ */
+data class OpsChatLine (
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsChatLine: FfiConverterRustBuffer<OpsChatLine> {
+    override fun read(buf: ByteBuffer): OpsChatLine {
+        return OpsChatLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsChatLine) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`)
+    )
+
+    override fun write(value: OpsChatLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
     }
 }
 
@@ -36739,7 +37834,458 @@ public object FfiConverterTypeOpsGovRecord: FfiConverterRustBuffer<OpsGovRecord>
 
 
 /**
- * A proposal Helm filed (read here; settled through Helm, build step 5).
+ * Something Helm drafted for a form (or, for a crisis, nothing).
+ */
+data class OpsHelmDraft (
+    /**
+     * `comms`, `document`, `plan` or `crisis`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The draft's id.
+     */
+    var `id`: kotlin.String?
+    , 
+    /**
+     * Its subject or title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its words in English.
+     */
+    var `bodyEn`: kotlin.String
+    , 
+    /**
+     * Its words in French.
+     */
+    var `bodyFr`: kotlin.String
+    , 
+    /**
+     * A comms draft's recipient.
+     */
+    var `toAddress`: kotlin.String
+    , 
+    /**
+     * A comms draft's channel.
+     */
+    var `channel`: kotlin.String
+    , 
+    /**
+     * The `mailto:` for the member's own mail.
+     */
+    var `mailto`: kotlin.String?
+    , 
+    /**
+     * A document's first version.
+     */
+    var `versionId`: kotlin.String?
+    , 
+    /**
+     * A plan's steps.
+     */
+    var `steps`: List<OpsHelmPlanStep>
+    , 
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    var `crisisReply`: kotlin.String?
+    , 
+    /**
+     * The crisis is about someone else.
+     */
+    var `others`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmDraft: FfiConverterRustBuffer<OpsHelmDraft> {
+    override fun read(buf: ByteBuffer): OpsHelmDraft {
+        return OpsHelmDraft(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeOpsHelmPlanStep.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmDraft) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`toAddress`) +
+            FfiConverterString.allocationSize(value.`channel`) +
+            FfiConverterOptionalString.allocationSize(value.`mailto`) +
+            FfiConverterOptionalString.allocationSize(value.`versionId`) +
+            FfiConverterSequenceTypeOpsHelmPlanStep.allocationSize(value.`steps`) +
+            FfiConverterOptionalString.allocationSize(value.`crisisReply`) +
+            FfiConverterBoolean.allocationSize(value.`others`)
+    )
+
+    override fun write(value: OpsHelmDraft, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`toAddress`, buf)
+            FfiConverterString.write(value.`channel`, buf)
+            FfiConverterOptionalString.write(value.`mailto`, buf)
+            FfiConverterOptionalString.write(value.`versionId`, buf)
+            FfiConverterSequenceTypeOpsHelmPlanStep.write(value.`steps`, buf)
+            FfiConverterOptionalString.write(value.`crisisReply`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+    }
+}
+
+
+
+/**
+ * A memory Helm proposes; a draft until a person keeps it.
+ */
+data class OpsHelmMemory (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `preference`, `fact`, `process`, `party`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What it is about.
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * What it says.
+     */
+    var `value`: kotlin.String
+    , 
+    /**
+     * `mine` or `org`.
+     */
+    var `scope`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmMemory: FfiConverterRustBuffer<OpsHelmMemory> {
+    override fun read(buf: ByteBuffer): OpsHelmMemory {
+        return OpsHelmMemory(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmMemory) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterString.allocationSize(value.`scope`)
+    )
+
+    override fun write(value: OpsHelmMemory, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterString.write(value.`scope`, buf)
+    }
+}
+
+
+
+/**
+ * One message in a conversation with Helm.
+ */
+data class OpsHelmMessage (
+    /**
+     * `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    , 
+    /**
+     * When.
+     */
+    var `at`: kotlin.String?
+    , 
+    /**
+     * The server's id for this message.
+     */
+    var `messageId`: kotlin.String?
+    , 
+    /**
+     * What Helm did with the turn's actions.
+     */
+    var `outcomes`: List<OpsHelmOutcome>
+    , 
+    /**
+     * What the reply stood on.
+     */
+    var `sources`: List<OpsHelmSource>
+    , 
+    /**
+     * The member's rating: 1, -1, or none.
+     */
+    var `feedback`: kotlin.Int?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmMessage: FfiConverterRustBuffer<OpsHelmMessage> {
+    override fun read(buf: ByteBuffer): OpsHelmMessage {
+        return OpsHelmMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeOpsHelmOutcome.read(buf),
+            FfiConverterSequenceTypeOpsHelmSource.read(buf),
+            FfiConverterOptionalInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmMessage) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`) +
+            FfiConverterOptionalString.allocationSize(value.`at`) +
+            FfiConverterOptionalString.allocationSize(value.`messageId`) +
+            FfiConverterSequenceTypeOpsHelmOutcome.allocationSize(value.`outcomes`) +
+            FfiConverterSequenceTypeOpsHelmSource.allocationSize(value.`sources`) +
+            FfiConverterOptionalInt.allocationSize(value.`feedback`)
+    )
+
+    override fun write(value: OpsHelmMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+            FfiConverterOptionalString.write(value.`at`, buf)
+            FfiConverterOptionalString.write(value.`messageId`, buf)
+            FfiConverterSequenceTypeOpsHelmOutcome.write(value.`outcomes`, buf)
+            FfiConverterSequenceTypeOpsHelmSource.write(value.`sources`, buf)
+            FfiConverterOptionalInt.write(value.`feedback`, buf)
+    }
+}
+
+
+
+/**
+ * What Helm did with one action of a turn: a draft, a proposal or a refusal.
+ */
+data class OpsHelmOutcome (
+    /**
+     * `draft`, `proposal` or `refused`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The tool.
+     */
+    var `toolId`: kotlin.String
+    , 
+    /**
+     * A draft went through.
+     */
+    var `ok`: kotlin.Boolean
+    , 
+    /**
+     * What it does, in English (from the tool and its params).
+     */
+    var `summaryEn`: kotlin.String
+    , 
+    /**
+     * What it does, in French.
+     */
+    var `summaryFr`: kotlin.String
+    , 
+    /**
+     * The table a draft wrote.
+     */
+    var `refTable`: kotlin.String?
+    , 
+    /**
+     * The row a draft wrote.
+     */
+    var `refId`: kotlin.String?
+    , 
+    /**
+     * A proposal's id, for its confirm.
+     */
+    var `proposalId`: kotlin.String?
+    , 
+    /**
+     * A proposal's status as last read.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * A refusal's or a failure's code.
+     */
+    var `error`: kotlin.String?
+    , 
+    /**
+     * A draft undone since.
+     */
+    var `undone`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmOutcome: FfiConverterRustBuffer<OpsHelmOutcome> {
+    override fun read(buf: ByteBuffer): OpsHelmOutcome {
+        return OpsHelmOutcome(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmOutcome) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`toolId`) +
+            FfiConverterBoolean.allocationSize(value.`ok`) +
+            FfiConverterString.allocationSize(value.`summaryEn`) +
+            FfiConverterString.allocationSize(value.`summaryFr`) +
+            FfiConverterOptionalString.allocationSize(value.`refTable`) +
+            FfiConverterOptionalString.allocationSize(value.`refId`) +
+            FfiConverterOptionalString.allocationSize(value.`proposalId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`error`) +
+            FfiConverterBoolean.allocationSize(value.`undone`)
+    )
+
+    override fun write(value: OpsHelmOutcome, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`toolId`, buf)
+            FfiConverterBoolean.write(value.`ok`, buf)
+            FfiConverterString.write(value.`summaryEn`, buf)
+            FfiConverterString.write(value.`summaryFr`, buf)
+            FfiConverterOptionalString.write(value.`refTable`, buf)
+            FfiConverterOptionalString.write(value.`refId`, buf)
+            FfiConverterOptionalString.write(value.`proposalId`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+            FfiConverterBoolean.write(value.`undone`, buf)
+    }
+}
+
+
+
+/**
+ * A plan step Helm drafted.
+ */
+data class OpsHelmPlanStep (
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Days after the plan's start.
+     */
+    var `offsetDays`: kotlin.Int
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmPlanStep: FfiConverterRustBuffer<OpsHelmPlanStep> {
+    override fun read(buf: ByteBuffer): OpsHelmPlanStep {
+        return OpsHelmPlanStep(
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmPlanStep) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterInt.allocationSize(value.`offsetDays`)
+    )
+
+    override fun write(value: OpsHelmPlanStep, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterInt.write(value.`offsetDays`, buf)
+    }
+}
+
+
+
+/**
+ * A proposal Helm filed (synced read only; settled through Helm).
  */
 data class OpsHelmProposal (
     /**
@@ -36781,6 +38327,26 @@ data class OpsHelmProposal (
      * When it was filed.
      */
     var `createdAt`: kotlin.String?
+    , 
+    /**
+     * When it left `proposed`.
+     */
+    var `decidedAt`: kotlin.String?
+    , 
+    /**
+     * A failed proposal's code.
+     */
+    var `error`: kotlin.String?
+    , 
+    /**
+     * Whether this member may confirm it.
+     */
+    var `mayConfirm`: kotlin.Boolean
+    , 
+    /**
+     * Whether this member may dismiss it.
+     */
+    var `mayDismiss`: kotlin.Boolean
     
 ){
     
@@ -36805,6 +38371,10 @@ public object FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer<OpsHelmPro
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -36816,7 +38386,11 @@ public object FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer<OpsHelmPro
             FfiConverterString.allocationSize(value.`summaryFr`) +
             FfiConverterString.allocationSize(value.`status`) +
             FfiConverterString.allocationSize(value.`origin`) +
-            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`error`) +
+            FfiConverterBoolean.allocationSize(value.`mayConfirm`) +
+            FfiConverterBoolean.allocationSize(value.`mayDismiss`)
     )
 
     override fun write(value: OpsHelmProposal, buf: ByteBuffer) {
@@ -36828,6 +38402,538 @@ public object FfiConverterTypeOpsHelmProposal: FfiConverterRustBuffer<OpsHelmPro
             FfiConverterString.write(value.`status`, buf)
             FfiConverterString.write(value.`origin`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`decidedAt`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+            FfiConverterBoolean.write(value.`mayConfirm`, buf)
+            FfiConverterBoolean.write(value.`mayDismiss`, buf)
+    }
+}
+
+
+
+/**
+ * What a message to Helm gave back.
+ */
+data class OpsHelmReply (
+    /**
+     * `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The conversation it went into.
+     */
+    var `threadId`: kotlin.String?
+    , 
+    /**
+     * Helm's words.
+     */
+    var `reply`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else (911 first).
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The assistant message's id on the server.
+     */
+    var `messageId`: kotlin.String?
+    , 
+    /**
+     * What Helm did with the turn's actions.
+     */
+    var `outcomes`: List<OpsHelmOutcome>
+    , 
+    /**
+     * What the reply stood on.
+     */
+    var `sources`: List<OpsHelmSource>
+    , 
+    /**
+     * Next things to ask.
+     */
+    var `suggests`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmReply: FfiConverterRustBuffer<OpsHelmReply> {
+    override fun read(buf: ByteBuffer): OpsHelmReply {
+        return OpsHelmReply(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeOpsHelmOutcome.read(buf),
+            FfiConverterSequenceTypeOpsHelmSource.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmReply) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`reply`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`messageId`) +
+            FfiConverterSequenceTypeOpsHelmOutcome.allocationSize(value.`outcomes`) +
+            FfiConverterSequenceTypeOpsHelmSource.allocationSize(value.`sources`) +
+            FfiConverterSequenceString.allocationSize(value.`suggests`)
+    )
+
+    override fun write(value: OpsHelmReply, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`reply`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`messageId`, buf)
+            FfiConverterSequenceTypeOpsHelmOutcome.write(value.`outcomes`, buf)
+            FfiConverterSequenceTypeOpsHelmSource.write(value.`sources`, buf)
+            FfiConverterSequenceString.write(value.`suggests`, buf)
+    }
+}
+
+
+
+/**
+ * A proposal settled through Helm.
+ */
+data class OpsHelmSettled (
+    /**
+     * The proposal.
+     */
+    var `proposalId`: kotlin.String
+    , 
+    /**
+     * `executed`, `failed` or `dismissed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * A failure's code.
+     */
+    var `error`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmSettled: FfiConverterRustBuffer<OpsHelmSettled> {
+    override fun read(buf: ByteBuffer): OpsHelmSettled {
+        return OpsHelmSettled(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmSettled) = (
+            FfiConverterString.allocationSize(value.`proposalId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: OpsHelmSettled, buf: ByteBuffer) {
+            FfiConverterString.write(value.`proposalId`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+    }
+}
+
+
+
+/**
+ * What a reply of Helm stood on.
+ */
+data class OpsHelmSource (
+    /**
+     * `read` or `record`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * A read's tool.
+     */
+    var `toolId`: kotlin.String
+    , 
+    /**
+     * How many rows a read found.
+     */
+    var `count`: kotlin.UInt
+    , 
+    /**
+     * A record's table.
+     */
+    var `table`: kotlin.String
+    , 
+    /**
+     * A record's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What a person would call the record.
+     */
+    var `label`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmSource: FfiConverterRustBuffer<OpsHelmSource> {
+    override fun read(buf: ByteBuffer): OpsHelmSource {
+        return OpsHelmSource(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmSource) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`toolId`) +
+            FfiConverterUInt.allocationSize(value.`count`) +
+            FfiConverterString.allocationSize(value.`table`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`label`)
+    )
+
+    override fun write(value: OpsHelmSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`toolId`, buf)
+            FfiConverterUInt.write(value.`count`, buf)
+            FfiConverterString.write(value.`table`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`label`, buf)
+    }
+}
+
+
+
+/**
+ * A module's or the organization's summary: the server's counts, worded.
+ */
+data class OpsHelmSummary (
+    /**
+     * `overview` or a module.
+     */
+    var `scope`: kotlin.String
+    , 
+    /**
+     * The server's counts, as its JSON.
+     */
+    var `stats`: kotlin.String
+    , 
+    /**
+     * The opening words.
+     */
+    var `intro`: kotlin.String
+    , 
+    /**
+     * `model` or `lines`.
+     */
+    var `source`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmSummary: FfiConverterRustBuffer<OpsHelmSummary> {
+    override fun read(buf: ByteBuffer): OpsHelmSummary {
+        return OpsHelmSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmSummary) = (
+            FfiConverterString.allocationSize(value.`scope`) +
+            FfiConverterString.allocationSize(value.`stats`) +
+            FfiConverterString.allocationSize(value.`intro`) +
+            FfiConverterString.allocationSize(value.`source`)
+    )
+
+    override fun write(value: OpsHelmSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`scope`, buf)
+            FfiConverterString.write(value.`stats`, buf)
+            FfiConverterString.write(value.`intro`, buf)
+            FfiConverterString.write(value.`source`, buf)
+    }
+}
+
+
+
+/**
+ * One conversation with Helm.
+ */
+data class OpsHelmThread (
+    /**
+     * Its id (`local-…` for one kept on this device only).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * When it last changed.
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Kept on this device only.
+     */
+    var `local`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmThread: FfiConverterRustBuffer<OpsHelmThread> {
+    override fun read(buf: ByteBuffer): OpsHelmThread {
+        return OpsHelmThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`local`)
+    )
+
+    override fun write(value: OpsHelmThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`local`, buf)
+    }
+}
+
+
+
+/**
+ * One tool Helm is told of.
+ */
+data class OpsHelmTool (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `read`, `draft` or `commit`.
+     */
+    var `risk`: kotlin.String
+    , 
+    /**
+     * Its module.
+     */
+    var `module`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmTool: FfiConverterRustBuffer<OpsHelmTool> {
+    override fun read(buf: ByteBuffer): OpsHelmTool {
+        return OpsHelmTool(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmTool) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`risk`) +
+            FfiConverterOptionalString.allocationSize(value.`module`)
+    )
+
+    override fun write(value: OpsHelmTool, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`risk`, buf)
+            FfiConverterOptionalString.write(value.`module`, buf)
+    }
+}
+
+
+
+/**
+ * What this member's Helm is told of (the server's choice, by tier).
+ */
+data class OpsHelmTools (
+    /**
+     * The member's role.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * `viewer`, `member`, `governing` or `consultant`.
+     */
+    var `tier`: kotlin.String
+    , 
+    /**
+     * The tools.
+     */
+    var `tools`: List<OpsHelmTool>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmTools: FfiConverterRustBuffer<OpsHelmTools> {
+    override fun read(buf: ByteBuffer): OpsHelmTools {
+        return OpsHelmTools(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeOpsHelmTool.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmTools) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`tier`) +
+            FfiConverterSequenceTypeOpsHelmTool.allocationSize(value.`tools`)
+    )
+
+    override fun write(value: OpsHelmTools, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`tier`, buf)
+            FfiConverterSequenceTypeOpsHelmTool.write(value.`tools`, buf)
+    }
+}
+
+
+
+/**
+ * A turn to run on this device's model.
+ */
+data class OpsHelmTurn (
+    /**
+     * `turn` or `crisis` (run nothing).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The crisis is about someone else.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The fixed reply for a crisis turn.
+     */
+    var `crisisReply`: kotlin.String?
+    , 
+    /**
+     * What the model reads.
+     */
+    var `lines`: List<OpsChatLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsHelmTurn: FfiConverterRustBuffer<OpsHelmTurn> {
+    override fun read(buf: ByteBuffer): OpsHelmTurn {
+        return OpsHelmTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeOpsChatLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsHelmTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`crisisReply`) +
+            FfiConverterSequenceTypeOpsChatLine.allocationSize(value.`lines`)
+    )
+
+    override fun write(value: OpsHelmTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`crisisReply`, buf)
+            FfiConverterSequenceTypeOpsChatLine.write(value.`lines`, buf)
     }
 }
 
@@ -37324,6 +39430,16 @@ data class OpsMembership (
     var `expired`: kotlin.Boolean
     , 
     /**
+     * The organization is closing: it opens to no member until an owner cancels.
+     */
+    var `closing`: kotlin.Boolean
+    , 
+    /**
+     * When a closing organization is purged (RFC 3339).
+     */
+    var `purgeAfter`: kotlin.String?
+    , 
+    /**
      * Whether this member manages the team (owner or admin, not expired).
      */
     var `manages`: kotlin.Boolean
@@ -37369,6 +39485,8 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterSequenceString.read(buf),
@@ -37386,6 +39504,8 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
             FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
             FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
             FfiConverterBoolean.allocationSize(value.`expired`) +
+            FfiConverterBoolean.allocationSize(value.`closing`) +
+            FfiConverterOptionalString.allocationSize(value.`purgeAfter`) +
             FfiConverterBoolean.allocationSize(value.`manages`) +
             FfiConverterSequenceString.allocationSize(value.`modulesRead`) +
             FfiConverterSequenceString.allocationSize(value.`modulesWritten`) +
@@ -37403,6 +39523,8 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
             FfiConverterSequenceString.write(value.`grantedModules`, buf)
             FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
             FfiConverterBoolean.write(value.`expired`, buf)
+            FfiConverterBoolean.write(value.`closing`, buf)
+            FfiConverterOptionalString.write(value.`purgeAfter`, buf)
             FfiConverterBoolean.write(value.`manages`, buf)
             FfiConverterSequenceString.write(value.`modulesRead`, buf)
             FfiConverterSequenceString.write(value.`modulesWritten`, buf)
@@ -37883,6 +40005,69 @@ public object FfiConverterTypeOpsOpportunity: FfiConverterRustBuffer<OpsOpportun
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * The member's own model for Helm, as kept (never its key).
+ */
+data class OpsOwnModel (
+    /**
+     * The `OpenAI`-style base address.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The model's name there.
+     */
+    var `model`: kotlin.String
+    , 
+    /**
+     * Whether a key is kept for it.
+     */
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsOwnModel: FfiConverterRustBuffer<OpsOwnModel> {
+    override fun read(buf: ByteBuffer): OpsOwnModel {
+        return OpsOwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsOwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: OpsOwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
     }
 }
 
@@ -46731,6 +48916,38 @@ public object FfiConverterOptionalTypeOpsMembership: FfiConverterRustBuffer<OpsM
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeOpsOwnModel: FfiConverterRustBuffer<OpsOwnModel?> {
+    override fun read(buf: ByteBuffer): OpsOwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeOpsOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: OpsOwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeOpsOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: OpsOwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeOpsOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeOwnModel: FfiConverterRustBuffer<OwnModel?> {
     override fun read(buf: ByteBuffer): OwnModel? {
         if (buf.get().toInt() == 0) {
@@ -50315,6 +52532,34 @@ public object FfiConverterSequenceTypeOpsApproval: FfiConverterRustBuffer<List<O
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeOpsAttachment: FfiConverterRustBuffer<List<OpsAttachment>> {
+    override fun read(buf: ByteBuffer): List<OpsAttachment> {
+        val len = buf.getInt()
+        return List<OpsAttachment>(len) {
+            FfiConverterTypeOpsAttachment.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsAttachment>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsAttachment.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsAttachment>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsAttachment.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeOpsAuditEvent: FfiConverterRustBuffer<List<OpsAuditEvent>> {
     override fun read(buf: ByteBuffer): List<OpsAuditEvent> {
         val len = buf.getInt()
@@ -50361,6 +52606,34 @@ public object FfiConverterSequenceTypeOpsCapitalCall: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOpsCapitalCall.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsChatLine: FfiConverterRustBuffer<List<OpsChatLine>> {
+    override fun read(buf: ByteBuffer): List<OpsChatLine> {
+        val len = buf.getInt()
+        return List<OpsChatLine>(len) {
+            FfiConverterTypeOpsChatLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsChatLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsChatLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsChatLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsChatLine.write(it, buf)
         }
     }
 }
@@ -50791,6 +53064,118 @@ public object FfiConverterSequenceTypeOpsGovRecord: FfiConverterRustBuffer<List<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeOpsHelmMemory: FfiConverterRustBuffer<List<OpsHelmMemory>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmMemory> {
+        val len = buf.getInt()
+        return List<OpsHelmMemory>(len) {
+            FfiConverterTypeOpsHelmMemory.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmMemory>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmMemory.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmMemory>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmMemory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmMessage: FfiConverterRustBuffer<List<OpsHelmMessage>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmMessage> {
+        val len = buf.getInt()
+        return List<OpsHelmMessage>(len) {
+            FfiConverterTypeOpsHelmMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmOutcome: FfiConverterRustBuffer<List<OpsHelmOutcome>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmOutcome> {
+        val len = buf.getInt()
+        return List<OpsHelmOutcome>(len) {
+            FfiConverterTypeOpsHelmOutcome.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmOutcome>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmOutcome.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmOutcome>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmOutcome.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmPlanStep: FfiConverterRustBuffer<List<OpsHelmPlanStep>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmPlanStep> {
+        val len = buf.getInt()
+        return List<OpsHelmPlanStep>(len) {
+            FfiConverterTypeOpsHelmPlanStep.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmPlanStep>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmPlanStep.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmPlanStep>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmPlanStep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuffer<List<OpsHelmProposal>> {
     override fun read(buf: ByteBuffer): List<OpsHelmProposal> {
         val len = buf.getInt()
@@ -50809,6 +53194,90 @@ public object FfiConverterSequenceTypeOpsHelmProposal: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOpsHelmProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmSource: FfiConverterRustBuffer<List<OpsHelmSource>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmSource> {
+        val len = buf.getInt()
+        return List<OpsHelmSource>(len) {
+            FfiConverterTypeOpsHelmSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmSource.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmThread: FfiConverterRustBuffer<List<OpsHelmThread>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmThread> {
+        val len = buf.getInt()
+        return List<OpsHelmThread>(len) {
+            FfiConverterTypeOpsHelmThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsHelmTool: FfiConverterRustBuffer<List<OpsHelmTool>> {
+    override fun read(buf: ByteBuffer): List<OpsHelmTool> {
+        val len = buf.getInt()
+        return List<OpsHelmTool>(len) {
+            FfiConverterTypeOpsHelmTool.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsHelmTool>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsHelmTool.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsHelmTool>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsHelmTool.write(it, buf)
         }
     }
 }

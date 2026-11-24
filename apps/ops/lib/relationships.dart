@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'helm.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -38,6 +39,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
         ];
         return OpsPage(
           title: context.t(OpsCommon.relationships),
+          actions: [HelmButton(workspace: w)],
           children: [
             OpsCard(
               title: context.t(OpsOpportunities.title),
@@ -186,6 +188,7 @@ class _RelationshipsScreenState extends State<RelationshipsScreen> {
               ),
               children: [
                 Quiet(context.t(OpsComms.neverSends)),
+                ?helmDraftButton(context, w, HelmDraftKind.comms),
                 const SizedBox(height: Space.sm),
                 if (w.commsDrafts.isEmpty) Quiet(context.t(OpsComms.noDrafts)),
                 for (final d in w.commsDrafts)

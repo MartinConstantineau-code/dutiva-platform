@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'helm.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -49,6 +50,7 @@ class _WorkScreenState extends State<WorkScreen> {
             w.workflows.where((x) => x.id == id).firstOrNull?.title ?? '';
         return OpsPage(
           title: context.t(OpsCommon.work),
+          actions: [HelmButton(workspace: w)],
           children: [
             OpsCard(
               title: context.t(OpsTasks.title),
@@ -135,6 +137,7 @@ class _WorkScreenState extends State<WorkScreen> {
                 () => PlanForm(workspace: w),
               ),
               children: [
+                ?helmDraftButton(context, w, HelmDraftKind.plan),
                 if (w.plans.isEmpty) Quiet(context.t(OpsPlans.empty)),
                 for (final p in w.plans)
                   RecordTile(

@@ -81,6 +81,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/ops/records.dart',
   'packages/dutiva_l10n/lib/src/ops/entities.dart',
   'packages/dutiva_l10n/lib/src/ops/rules.dart',
+  'packages/dutiva_l10n/lib/src/ops/helm.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.

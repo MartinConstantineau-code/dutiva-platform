@@ -249,6 +249,26 @@ abstract final class OpsRules {
       'It is paused: set it to run first.',
       'Il est en pause : réglez-le d’abord pour qu’il s’exécute.',
     ), // [FR self-authored]
+    'wrong_name': Msg(
+      'Type the organization’s name exactly as it is.',
+      'Tapez le nom de l’organisation exactement tel qu’il est.',
+    ), // [FR self-authored]
+    'already_closing': Msg(
+      'It is already closing.',
+      'Elle est déjà en cours de fermeture.',
+    ), // [FR self-authored]
+    'not_closing': Msg(
+      'It is not closing.',
+      'Elle n’est pas en cours de fermeture.',
+    ), // [FR self-authored]
+    'too_late': Msg(
+      'It is too late: the organization has been deleted.',
+      'Il est trop tard : l’organisation a été supprimée.',
+    ), // [FR self-authored]
+    'bad_scope': Msg(
+      'Choose the whole organization or one of its modules.',
+      'Choisissez toute l’organisation ou l’un de ses modules.',
+    ), // [FR self-authored]
     'filing_status_by_sweep': Msg(
       // [FR self-authored]
       'Its status follows its due day. Record it as filed, or take that mark back.',

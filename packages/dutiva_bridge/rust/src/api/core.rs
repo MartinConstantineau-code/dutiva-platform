@@ -3057,6 +3057,296 @@ impl DutivaCore {
         Ok(ops_home_out(self.0.ops_home(&now)?))
     }
 
+    /// Where Helm thinks on this device: `dutiva`, `device` or `own`.
+    pub fn ops_helm_brain(&self) -> Result<String, Failure> {
+        Ok(self.0.ops_helm_brain()?)
+    }
+
+    /// Chooses where Helm thinks on this device; never synced.
+    pub fn set_ops_helm_brain(&self, brain: String) -> Result<(), Failure> {
+        Ok(self.0.set_ops_helm_brain(&brain)?)
+    }
+
+    /// The member's own model for Helm, if set.
+    pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>, Failure> {
+        Ok(self.0.ops_helm_own_model()?.map(ops_own_model_out))
+    }
+
+    /// Keeps the member's own model for Helm (its key, if typed, stays in the vault).
+    pub fn set_ops_helm_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.set_ops_helm_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the member's own model and its key.
+    pub fn clear_ops_helm_own_model(&self) -> Result<(), Failure> {
+        Ok(self.0.clear_ops_helm_own_model()?)
+    }
+
+    /// The models an own address offers ("Find it for me").
+    pub fn ops_helm_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        Ok(self.0.ops_helm_own_probe(&url, key)?)
+    }
+
+    /// What this member's Helm is told of: role, tier and tools (online).
+    pub fn ops_helm_tools(&self) -> Result<OpsHelmTools, Failure> {
+        Ok(ops_helm_tools_out(self.0.ops_helm_tools()?))
+    }
+
+    /// The member's conversations with Helm, newest first (offline).
+    pub fn ops_helm_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_threads()?
+            .into_iter()
+            .map(ops_helm_thread_out)
+            .collect())
+    }
+
+    /// Reads the member's server conversations again (online).
+    pub fn ops_helm_refresh_threads(&self) -> Result<Vec<OpsHelmThread>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_refresh_threads()?
+            .into_iter()
+            .map(ops_helm_thread_out)
+            .collect())
+    }
+
+    /// A conversation's messages as kept here (offline).
+    pub fn ops_helm_messages(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_messages(&thread_id)?
+            .into_iter()
+            .map(ops_helm_message_out)
+            .collect())
+    }
+
+    /// Reads a server conversation's history again (online).
+    pub fn ops_helm_history(&self, thread_id: String) -> Result<Vec<OpsHelmMessage>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_history(&thread_id)?
+            .into_iter()
+            .map(ops_helm_message_out)
+            .collect())
+    }
+
+    /// Sends the member's words to Helm where he thinks (`dutiva` or `own`), with any files; a crisis turn goes nowhere.
+    pub fn ops_helm_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<OpsAttachment>,
+    ) -> Result<OpsHelmReply, Failure> {
+        Ok(ops_helm_reply_out(self.0.ops_helm_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+            &ops_attachments_in(files),
+        )?))
+    }
+
+    /// Asks Helm again for a server conversation's last answer (online).
+    pub fn ops_helm_regenerate(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<OpsHelmReply, Failure> {
+        Ok(ops_helm_reply_out(
+            self.0.ops_helm_regenerate(&thread_id, &lang)?,
+        ))
+    }
+
+    /// Undoes the drafts of an assistant turn while each is as written (online); how many went back.
+    pub fn ops_helm_undo(&self, thread_id: String, message_id: String) -> Result<u32, Failure> {
+        Ok(self.0.ops_helm_undo(&thread_id, &message_id)?)
+    }
+
+    /// The member's rating of an assistant turn: 1, -1 (with a reason) or 0 (online).
+    pub fn ops_helm_feedback(
+        &self,
+        thread_id: String,
+        message_id: String,
+        rating: i32,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .ops_helm_feedback(&thread_id, &message_id, rating, reason)?)
+    }
+
+    /// Renames a conversation (a server one online).
+    pub fn ops_helm_rename_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
+        Ok(self.0.ops_helm_rename_thread(&thread_id, &title)?)
+    }
+
+    /// Clears a conversation's messages and keeps it (a server one online).
+    pub fn ops_helm_clear_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.ops_helm_clear_thread(&thread_id)?)
+    }
+
+    /// Deletes a conversation (a server one online; one kept here is forgotten).
+    pub fn ops_helm_delete_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.ops_helm_delete_thread(&thread_id)?)
+    }
+
+    /// The turn for a model on this device (or the fixed reply for a crisis turn).
+    pub fn ops_helm_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+        files: Vec<OpsAttachment>,
+    ) -> Result<OpsHelmTurn, Failure> {
+        Ok(ops_helm_turn_out(self.0.ops_helm_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+            &ops_attachments_in(files),
+        )?))
+    }
+
+    /// Files a reply from this device's model in the conversation kept here.
+    pub fn ops_helm_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+        file_names: Vec<String>,
+    ) -> Result<OpsHelmReply, Failure> {
+        Ok(ops_helm_reply_out(self.0.ops_helm_local_answer(
+            thread_id.as_deref(),
+            &text,
+            &reply,
+            &file_names,
+        )?))
+    }
+
+    /// The proposals waiting for a person, newest first (offline).
+    pub fn ops_helm_inbox(&self) -> Result<Vec<OpsHelmProposal>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_inbox()?
+            .into_iter()
+            .map(ops_helm_proposal_out)
+            .collect())
+    }
+
+    /// Confirms one of Helm's proposals (online): the server runs it under the confirmer's session.
+    pub fn ops_helm_confirm(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
+        Ok(ops_helm_settled_out(self.0.ops_helm_confirm(&proposal_id)?))
+    }
+
+    /// Dismisses one of Helm's proposals (online); nothing runs.
+    pub fn ops_helm_dismiss(&self, proposal_id: String) -> Result<OpsHelmSettled, Failure> {
+        Ok(ops_helm_settled_out(self.0.ops_helm_dismiss(&proposal_id)?))
+    }
+
+    /// A comms draft from what it is for (online), handed to the member's own mail; nothing transmits.
+    pub fn ops_helm_draft_comms(
+        &self,
+        purpose: String,
+        contact_id: Option<String>,
+        to_address: Option<String>,
+        channel: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        Ok(ops_helm_draft_out(self.0.ops_helm_draft_comms(
+            &purpose,
+            contact_id.as_deref(),
+            to_address.as_deref(),
+            channel.as_deref(),
+            &lang,
+        )?))
+    }
+
+    /// A document draft from its title and a brief (online).
+    pub fn ops_helm_draft_document(
+        &self,
+        title: String,
+        brief: String,
+        folder_path: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        Ok(ops_helm_draft_out(self.0.ops_helm_draft_document(
+            &title,
+            &brief,
+            folder_path.as_deref(),
+            &lang,
+        )?))
+    }
+
+    /// A proposed plan with its steps from a goal (online).
+    pub fn ops_helm_draft_plan(
+        &self,
+        goal: String,
+        title: Option<String>,
+        lang: String,
+    ) -> Result<OpsHelmDraft, Failure> {
+        Ok(ops_helm_draft_out(self.0.ops_helm_draft_plan(
+            &goal,
+            title.as_deref(),
+            &lang,
+        )?))
+    }
+
+    /// Up to three memories Helm proposes from a conversation (online); drafts until kept.
+    pub fn ops_helm_review_memories(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<OpsHelmMemory>, Failure> {
+        Ok(self
+            .0
+            .ops_helm_review_memories(&thread_id, &lang)?
+            .into_iter()
+            .map(ops_helm_memory_out)
+            .collect())
+    }
+
+    /// Keeps a memory Helm proposed (online).
+    pub fn ops_helm_keep_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.ops_helm_keep_memory(&id)?)
+    }
+
+    /// Forgets a memory Helm proposed (online).
+    pub fn ops_helm_forget_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.ops_helm_forget_memory(&id)?)
+    }
+
+    /// The organization's or a module's summary: the server's counts, worded (online).
+    pub fn ops_helm_summary(&self, scope: String, lang: String) -> Result<OpsHelmSummary, Failure> {
+        Ok(ops_helm_summary_out(
+            self.0.ops_helm_summary(&scope, &lang)?,
+        ))
+    }
+
+    /// Closes the active organization (its owner, typing its name; online): purged in 30 days unless cancelled.
+    pub fn ops_close_organization(&self, confirm_name: String) -> Result<OpsDoor, Failure> {
+        Ok(ops_door_out(self.0.ops_close_organization(&confirm_name)?))
+    }
+
+    /// Takes back the active organization's closing (an owner, before its purge; online).
+    pub fn ops_cancel_close_organization(&self) -> Result<OpsDoor, Failure> {
+        Ok(ops_door_out(self.0.ops_cancel_close_organization()?))
+    }
+
+    /// Deletes the member's Ops account (online), then forgets this device's copy; the organizations it leaves closing.
+    pub fn ops_delete_account(&self) -> Result<Vec<String>, Failure> {
+        Ok(self.0.ops_delete_account()?)
+    }
+
     /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
     pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>, Failure> {
         Ok(self
@@ -13583,7 +13873,7 @@ fn ops_gov_record_in(x: OpsGovRecord) -> dutiva_core::ops_governance::OpsGovReco
     }
 }
 
-/// A proposal Helm filed (read here; settled through Helm, build step 5).
+/// A proposal Helm filed (synced read only; settled through Helm).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpsHelmProposal {
     /// Its id.
@@ -13602,10 +13892,22 @@ pub struct OpsHelmProposal {
     pub origin: String,
     /// When it was filed.
     pub created_at: Option<String>,
+    /// When it left `proposed`.
+    pub decided_at: Option<String>,
+    /// A failed proposal's code.
+    pub error: Option<String>,
+    /// Whether this member may confirm it.
+    pub may_confirm: bool,
+    /// Whether this member may dismiss it.
+    pub may_dismiss: bool,
 }
 
 fn ops_helm_proposal_out(x: dutiva_core::ops::OpsHelmProposal) -> OpsHelmProposal {
     OpsHelmProposal {
+        decided_at: x.decided_at,
+        error: x.error,
+        may_confirm: x.may_confirm,
+        may_dismiss: x.may_dismiss,
         id: x.id,
         member_id: x.member_id,
         tool_id: x.tool_id,
@@ -13842,6 +14144,10 @@ pub struct OpsMembership {
     pub access_expires_at: Option<String>,
     /// The server's flag: the window had passed when the door read it.
     pub expired: bool,
+    /// The organization is closing: it opens to no member until an owner cancels.
+    pub closing: bool,
+    /// When a closing organization is purged (RFC 3339).
+    pub purge_after: Option<String>,
     /// Whether this member manages the team (owner or admin, not expired).
     pub manages: bool,
     /// The modules this member reads.
@@ -13868,6 +14174,8 @@ fn ops_membership_out(x: dutiva_core::ops::OpsMembership) -> OpsMembership {
         role: x.role,
         granted_modules: x.granted_modules,
         access_expires_at: x.access_expires_at,
+        closing: x.closing,
+        purge_after: x.purge_after,
     }
 }
 
@@ -14551,5 +14859,410 @@ fn ops_workflow_run_out(x: dutiva_core::ops_work::OpsWorkflowRun) -> OpsWorkflow
         subject_type: x.subject_type,
         subject_id: x.subject_id,
         created_by: x.created_by,
+    }
+}
+
+// ------------------------------------------------- Helm (ops_helm.rs)
+
+/// A file attached to a message for Helm.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct OpsAttachment {
+    /// Its file name (its extension says what it is).
+    pub name: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+}
+
+fn ops_attachments_in(files: Vec<OpsAttachment>) -> Vec<dutiva_core::ops_helm::OpsAttachment> {
+    files
+        .into_iter()
+        .map(|f| dutiva_core::ops_helm::OpsAttachment {
+            name: f.name,
+            bytes: f.bytes,
+        })
+        .collect()
+}
+
+/// The member's own model for Helm, as kept (never its key).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it.
+    pub cloud: bool,
+}
+
+fn ops_own_model_out(x: dutiva_core::ops_helm::OpsOwnModel) -> OpsOwnModel {
+    OpsOwnModel {
+        url: x.url,
+        model: x.model,
+        has_key: x.has_key,
+        cloud: x.cloud,
+    }
+}
+
+/// One conversation with Helm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmThread {
+    /// Its id (`local-…` for one kept on this device only).
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// When it last changed.
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+fn ops_helm_thread_out(x: dutiva_core::ops_helm::OpsHelmThread) -> OpsHelmThread {
+    OpsHelmThread {
+        id: x.id,
+        title: x.title,
+        updated_at: x.updated_at,
+        local: x.local,
+    }
+}
+
+/// What Helm did with one action of a turn: a draft, a proposal or a refusal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmOutcome {
+    /// `draft`, `proposal` or `refused`.
+    pub kind: String,
+    /// The tool.
+    pub tool_id: String,
+    /// A draft went through.
+    pub ok: bool,
+    /// What it does, in English (from the tool and its params).
+    pub summary_en: String,
+    /// What it does, in French.
+    pub summary_fr: String,
+    /// The table a draft wrote.
+    pub ref_table: Option<String>,
+    /// The row a draft wrote.
+    pub ref_id: Option<String>,
+    /// A proposal's id, for its confirm.
+    pub proposal_id: Option<String>,
+    /// A proposal's status as last read.
+    pub status: String,
+    /// A refusal's or a failure's code.
+    pub error: Option<String>,
+    /// A draft undone since.
+    pub undone: bool,
+}
+
+fn ops_helm_outcome_out(x: dutiva_core::ops_helm::OpsHelmOutcome) -> OpsHelmOutcome {
+    OpsHelmOutcome {
+        kind: x.kind,
+        tool_id: x.tool_id,
+        ok: x.ok,
+        summary_en: x.summary_en,
+        summary_fr: x.summary_fr,
+        ref_table: x.ref_table,
+        ref_id: x.ref_id,
+        proposal_id: x.proposal_id,
+        status: x.status,
+        error: x.error,
+        undone: x.undone,
+    }
+}
+
+/// What a reply of Helm stood on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmSource {
+    /// `read` or `record`.
+    pub kind: String,
+    /// A read's tool.
+    pub tool_id: String,
+    /// How many rows a read found.
+    pub count: u32,
+    /// A record's table.
+    pub table: String,
+    /// A record's id.
+    pub id: String,
+    /// What a person would call the record.
+    pub label: String,
+}
+
+fn ops_helm_source_out(x: dutiva_core::ops_helm::OpsHelmSource) -> OpsHelmSource {
+    OpsHelmSource {
+        kind: x.kind,
+        tool_id: x.tool_id,
+        count: x.count,
+        table: x.table,
+        id: x.id,
+        label: x.label,
+    }
+}
+
+/// One message in a conversation with Helm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When.
+    pub at: Option<String>,
+    /// The server's id for this message.
+    pub message_id: Option<String>,
+    /// What Helm did with the turn's actions.
+    pub outcomes: Vec<OpsHelmOutcome>,
+    /// What the reply stood on.
+    pub sources: Vec<OpsHelmSource>,
+    /// The member's rating: 1, -1, or none.
+    pub feedback: Option<i32>,
+}
+
+fn ops_helm_message_out(x: dutiva_core::ops_helm::OpsHelmMessage) -> OpsHelmMessage {
+    OpsHelmMessage {
+        role: x.role,
+        content: x.content,
+        at: x.at,
+        message_id: x.message_id,
+        outcomes: x.outcomes.into_iter().map(ops_helm_outcome_out).collect(),
+        sources: x.sources.into_iter().map(ops_helm_source_out).collect(),
+        feedback: x.feedback,
+    }
+}
+
+/// What a message to Helm gave back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmReply {
+    /// `reply`, or `crisis` (the fixed reply and the crisis card; nothing sent).
+    pub kind: String,
+    /// The conversation it went into.
+    pub thread_id: Option<String>,
+    /// Helm's words.
+    pub reply: String,
+    /// The crisis is about someone else (911 first).
+    pub others: bool,
+    /// The assistant message's id on the server.
+    pub message_id: Option<String>,
+    /// What Helm did with the turn's actions.
+    pub outcomes: Vec<OpsHelmOutcome>,
+    /// What the reply stood on.
+    pub sources: Vec<OpsHelmSource>,
+    /// Next things to ask.
+    pub suggests: Vec<String>,
+}
+
+fn ops_helm_reply_out(x: dutiva_core::ops_helm::OpsHelmReply) -> OpsHelmReply {
+    OpsHelmReply {
+        kind: x.kind,
+        thread_id: x.thread_id,
+        reply: x.reply,
+        others: x.others,
+        message_id: x.message_id,
+        outcomes: x.outcomes.into_iter().map(ops_helm_outcome_out).collect(),
+        sources: x.sources.into_iter().map(ops_helm_source_out).collect(),
+        suggests: x.suggests,
+    }
+}
+
+/// One line of a turn for a model on this device.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+fn ops_chat_line_out(x: dutiva_core::ops_helm::OpsChatLine) -> OpsChatLine {
+    OpsChatLine {
+        role: x.role,
+        content: x.content,
+    }
+}
+
+/// A turn to run on this device's model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmTurn {
+    /// `turn` or `crisis` (run nothing).
+    pub kind: String,
+    /// The crisis is about someone else.
+    pub others: bool,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// What the model reads.
+    pub lines: Vec<OpsChatLine>,
+}
+
+fn ops_helm_turn_out(x: dutiva_core::ops_helm::OpsHelmTurn) -> OpsHelmTurn {
+    OpsHelmTurn {
+        kind: x.kind,
+        others: x.others,
+        crisis_reply: x.crisis_reply,
+        lines: x.lines.into_iter().map(ops_chat_line_out).collect(),
+    }
+}
+
+/// One tool Helm is told of.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmTool {
+    /// Its id.
+    pub id: String,
+    /// `read`, `draft` or `commit`.
+    pub risk: String,
+    /// Its module.
+    pub module: Option<String>,
+}
+
+fn ops_helm_tool_out(x: dutiva_core::ops_helm::OpsHelmTool) -> OpsHelmTool {
+    OpsHelmTool {
+        id: x.id,
+        risk: x.risk,
+        module: x.module,
+    }
+}
+
+/// What this member's Helm is told of (the server's choice, by tier).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmTools {
+    /// The member's role.
+    pub role: String,
+    /// `viewer`, `member`, `governing` or `consultant`.
+    pub tier: String,
+    /// The tools.
+    pub tools: Vec<OpsHelmTool>,
+}
+
+fn ops_helm_tools_out(x: dutiva_core::ops_helm::OpsHelmTools) -> OpsHelmTools {
+    OpsHelmTools {
+        role: x.role,
+        tier: x.tier,
+        tools: x.tools.into_iter().map(ops_helm_tool_out).collect(),
+    }
+}
+
+/// A proposal settled through Helm.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmSettled {
+    /// The proposal.
+    pub proposal_id: String,
+    /// `executed`, `failed` or `dismissed`.
+    pub status: String,
+    /// A failure's code.
+    pub error: Option<String>,
+}
+
+fn ops_helm_settled_out(x: dutiva_core::ops_helm::OpsHelmSettled) -> OpsHelmSettled {
+    OpsHelmSettled {
+        proposal_id: x.proposal_id,
+        status: x.status,
+        error: x.error,
+    }
+}
+
+/// A plan step Helm drafted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmPlanStep {
+    /// Its title.
+    pub title: String,
+    /// Days after the plan's start.
+    pub offset_days: i32,
+}
+
+fn ops_helm_plan_step_out(x: dutiva_core::ops_helm::OpsHelmPlanStep) -> OpsHelmPlanStep {
+    OpsHelmPlanStep {
+        title: x.title,
+        offset_days: x.offset_days,
+    }
+}
+
+/// Something Helm drafted for a form (or, for a crisis, nothing).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmDraft {
+    /// `comms`, `document`, `plan` or `crisis`.
+    pub kind: String,
+    /// The draft's id.
+    pub id: Option<String>,
+    /// Its subject or title.
+    pub title: String,
+    /// Its words in English.
+    pub body_en: String,
+    /// Its words in French.
+    pub body_fr: String,
+    /// A comms draft's recipient.
+    pub to_address: String,
+    /// A comms draft's channel.
+    pub channel: String,
+    /// The `mailto:` for the member's own mail.
+    pub mailto: Option<String>,
+    /// A document's first version.
+    pub version_id: Option<String>,
+    /// A plan's steps.
+    pub steps: Vec<OpsHelmPlanStep>,
+    /// The fixed reply for a crisis turn.
+    pub crisis_reply: Option<String>,
+    /// The crisis is about someone else.
+    pub others: bool,
+}
+
+fn ops_helm_draft_out(x: dutiva_core::ops_helm::OpsHelmDraft) -> OpsHelmDraft {
+    OpsHelmDraft {
+        kind: x.kind,
+        id: x.id,
+        title: x.title,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        to_address: x.to_address,
+        channel: x.channel,
+        mailto: x.mailto,
+        version_id: x.version_id,
+        steps: x.steps.into_iter().map(ops_helm_plan_step_out).collect(),
+        crisis_reply: x.crisis_reply,
+        others: x.others,
+    }
+}
+
+/// A memory Helm proposes; a draft until a person keeps it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmMemory {
+    /// Its id.
+    pub id: String,
+    /// `preference`, `fact`, `process`, `party`.
+    pub kind: String,
+    /// What it is about.
+    pub key: String,
+    /// What it says.
+    pub value: String,
+    /// `mine` or `org`.
+    pub scope: String,
+}
+
+fn ops_helm_memory_out(x: dutiva_core::ops_helm::OpsHelmMemory) -> OpsHelmMemory {
+    OpsHelmMemory {
+        id: x.id,
+        kind: x.kind,
+        key: x.key,
+        value: x.value,
+        scope: x.scope,
+    }
+}
+
+/// A module's or the organization's summary: the server's counts, worded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpsHelmSummary {
+    /// `overview` or a module.
+    pub scope: String,
+    /// The server's counts, as its JSON.
+    pub stats: String,
+    /// The opening words.
+    pub intro: String,
+    /// `model` or `lines`.
+    pub source: String,
+}
+
+fn ops_helm_summary_out(x: dutiva_core::ops_helm::OpsHelmSummary) -> OpsHelmSummary {
+    OpsHelmSummary {
+        scope: x.scope,
+        stats: x.stats,
+        intro: x.intro,
+        source: x.source,
     }
 }
