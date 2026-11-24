@@ -203,7 +203,7 @@ impl Core {
         self.remote.domain() == "wellness"
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "memory", feature = "guide"))]
     fn in_memory(remote: Box<dyn Remote>) -> Self {
         Self::with_store(Store::open_in_memory(&[9; 32]).unwrap(), remote)
     }
@@ -619,6 +619,33 @@ impl Core {
         self.renew(&session)
     }
 
+    /// Runs one push, renewing the session once. `Ok(None)` when it went
+    /// through, `Ok(Some(code))` when the server refused it.
+    #[cfg(any(
+        feature = "guide",
+        feature = "habits",
+        feature = "journal",
+        feature = "hr_workspace"
+    ))]
+    pub(crate) fn with_renewal(
+        &self,
+        session: &mut Session,
+        push: impl Fn(&str) -> Result<()>,
+    ) -> Result<Option<String>> {
+        let sent = match push(&session.access_token) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                push(&session.access_token)
+            }
+            other => other,
+        };
+        match sent {
+            Ok(()) => Ok(None),
+            Err(CoreError::Rejected(code)) => Ok(Some(code)),
+            Err(e) => Err(e),
+        }
+    }
+
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         match self.remote.refresh(&session.refresh_token) {
             Ok(next) => {
@@ -705,7 +732,9 @@ pub(crate) fn now_rfc3339() -> String {
         .unwrap_or_default()
 }
 
-#[cfg(test)]
+// These exercise Wellness's vault and guide; each workspace product's own
+// tests live in its modules and run in a build of that product alone.
+#[cfg(all(test, feature = "memory", feature = "guide"))]
 mod tests {
     use std::collections::{HashSet, VecDeque};
     use std::sync::{Arc, Mutex, mpsc};

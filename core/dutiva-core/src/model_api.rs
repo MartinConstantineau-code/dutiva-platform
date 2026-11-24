@@ -130,6 +130,9 @@ pub(crate) fn model_names(v: &Value) -> Vec<String> {
 /// the end), handing each piece of the reply to [`on_piece`] as it comes;
 /// returns everything read. A reasoning model's `<think>…</think>` at the
 /// start is held back from [`on_piece`] (it is its working, not its reply).
+// Used by the streaming assistants; a build of one workspace product leaves
+// it out.
+#[allow(dead_code)]
 pub(crate) fn read_stream(
     body: Box<dyn std::io::Read + Send>,
     on_piece: &mut dyn FnMut(&str) -> bool,

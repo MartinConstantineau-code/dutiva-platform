@@ -1344,27 +1344,6 @@ impl Core {
         }?;
         self.db().apply_guide(&lines, &sections)
     }
-
-    /// Runs one push, renewing the session once. `Ok(None)` when it went
-    /// through, `Ok(Some(code))` when the server refused it.
-    pub(crate) fn with_renewal(
-        &self,
-        session: &mut crate::remote::Session,
-        push: impl Fn(&str) -> Result<()>,
-    ) -> Result<Option<String>> {
-        let sent = match push(&session.access_token) {
-            Err(CoreError::SignedOut) => {
-                *session = self.renew(session)?;
-                push(&session.access_token)
-            }
-            other => other,
-        };
-        match sent {
-            Ok(()) => Ok(None),
-            Err(CoreError::Rejected(code)) => Ok(Some(code)),
-            Err(e) => Err(e),
-        }
-    }
 }
 
 #[cfg(test)]

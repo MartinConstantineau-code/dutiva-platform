@@ -167,7 +167,8 @@ impl Supabase {
         feature = "checkups",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "hr_workspace"
     ))]
     fn write(
         &self,
@@ -204,7 +205,8 @@ impl Supabase {
         feature = "news",
         feature = "press_workspace",
         feature = "ops_workspace",
-        feature = "sentinel_workspace"
+        feature = "sentinel_workspace",
+        feature = "hr_workspace"
     ))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let resp = self

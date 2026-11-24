@@ -65,10 +65,20 @@ Errors differ in shape, not in content:
 | `AlreadySent` | `alreadySent` | `AlreadySent` |
 | `InvalidMemory` | `invalidMemory` | `InvalidMemory` |
 | `MemoryNotFound` | `memoryNotFound` | `MemoryNotFound` |
+| `InvalidCheckin` | `invalidCheckin` | `InvalidCheckin` |
+| `InvalidMessage` | `invalidMessage` | `InvalidMessage` |
+| `InvalidGuide` | `invalidGuide` | `InvalidGuide` |
+| `InvalidPractice` | `invalidPractice` | `InvalidPractice` |
+| `InvalidPost` | `invalidPost` | `InvalidPost` |
 | `StoreLocked` | `storeLocked` | `StoreLocked` |
 | `SignedOut` | `signedOut` | `SignedOut` |
 | `Offline` | `offline` | `Offline` |
 | `InvalidSpeech(code)` | `invalidSpeech`, `code` set | `InvalidSpeech { code }` |
+| `InvalidPhoto(code)` | `invalidPhoto`, `code` set | `InvalidPhoto { code }` |
+| `InvalidHr(code)` | `invalidHr`, `code` set | `InvalidHr { code }` |
+| `InvalidPress(code)` | `invalidPress`, `code` set | `InvalidPress { code }` |
+| `InvalidOps(code)` | `invalidOps`, `code` set | `InvalidOps { code }` |
+| `InvalidSentinel(code)` | `invalidSentinel`, `code` set | `InvalidSentinel { code }` |
 | `Rejected(code)` | `rejected`, `code` set | `Rejected { code }` |
 | `Server(code)` | `server`, `code` set | `Server { code }` |
 | `Store(code)` | `store`, `code` set | `Store { code }` |

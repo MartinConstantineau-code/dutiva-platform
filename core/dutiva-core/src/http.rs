@@ -51,6 +51,9 @@ impl Request {
     }
 
     /// A raw body; the caller sets its `Content-Type`.
+    // Used by the media, voice and streaming features; a build of one
+    // workspace product leaves them out.
+    #[allow(dead_code)]
     pub(crate) fn bytes(mut self, body: &[u8]) -> Self {
         self.body = Some(body.to_vec());
         self
@@ -60,10 +63,16 @@ impl Request {
 /// A response: its status, its headers, and its body to read once.
 pub(crate) struct Response {
     pub(crate) status: u16,
+    // Used by the media, voice and streaming features; a build of one
+    // workspace product leaves them out.
+    #[allow(dead_code)]
     headers: Vec<(String, String)>,
     body: Box<dyn Read + Send>,
 }
 
+// Used by the media, voice and streaming features; a build of one workspace
+// product leaves `header` and `into_reader` out.
+#[allow(dead_code)]
 impl Response {
     /// A header's value, by case-insensitive name.
     pub(crate) fn header(&self, name: &str) -> Option<&str> {
