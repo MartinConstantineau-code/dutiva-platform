@@ -16,6 +16,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         FailureKind,
         SentinelAddressProof,
         SentinelAsset,
+        SentinelAttachment,
         SentinelAttestation,
         SentinelChallenge,
         SentinelCheck,
@@ -145,9 +146,24 @@ abstract interface class CorePort {
   Future<List<String>> vigilOwnProbe(String url, String? key);
   Future<List<SentinelVigilThread>> vigilThreads();
   Future<List<SentinelVigilMessage>> vigilMessages(String threadId);
-  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang);
-  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang);
-  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply);
+  Future<SentinelVigilReply> vigilSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files,
+  ]);
+  Future<SentinelVigilTurn> vigilLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files,
+  ]);
+  Future<SentinelVigilReply> vigilLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames,
+  ]);
   Future<void> forgetVigilThread(String threadId);
 }
 
@@ -331,14 +347,31 @@ class BridgeCore implements CorePort {
   Future<List<SentinelVigilMessage>> vigilMessages(String threadId) =>
       _core.sentinelVigilMessages(threadId: threadId);
   @override
-  Future<SentinelVigilReply> vigilSend(String? threadId, String text, String lang) =>
-      _core.sentinelVigilSend(threadId: threadId, text: text, lang: lang);
+  Future<SentinelVigilReply> vigilSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files = const [],
+  ]) => _core.sentinelVigilSend(threadId: threadId, text: text, lang: lang, files: files);
   @override
-  Future<SentinelVigilTurn> vigilLocalTurn(String? threadId, String text, String lang) =>
-      _core.sentinelVigilLocalTurn(threadId: threadId, text: text, lang: lang);
+  Future<SentinelVigilTurn> vigilLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<SentinelAttachment> files = const [],
+  ]) => _core.sentinelVigilLocalTurn(threadId: threadId, text: text, lang: lang, files: files);
   @override
-  Future<SentinelVigilReply> vigilLocalAnswer(String? threadId, String text, String reply) =>
-      _core.sentinelVigilLocalAnswer(threadId: threadId, text: text, reply: reply);
+  Future<SentinelVigilReply> vigilLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]) => _core.sentinelVigilLocalAnswer(
+    threadId: threadId,
+    text: text,
+    reply: reply,
+    fileNames: fileNames,
+  );
   @override
   Future<void> forgetVigilThread(String threadId) =>
       _core.forgetSentinelVigilThread(threadId: threadId);

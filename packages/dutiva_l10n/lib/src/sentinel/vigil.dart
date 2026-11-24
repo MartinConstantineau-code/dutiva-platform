@@ -43,6 +43,34 @@ abstract final class SentinelVigil {
   static const call988 = Msg('Call or text 988', 'Appeler ou texter le 988'); // [FR self-authored]
   static const call911 = Msg('Call 911', 'Appeler le 911'); // [FR self-authored]
 
+  // Files with a message.
+  static const attach = Msg('Attach a file', 'Joindre un fichier'); // [FR self-authored]
+  static const removeFile = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
+  static const attachHint = Msg(
+    'Images and text files (a scan export, a log, notes), up to four.',
+    'Images et fichiers texte (un export d’analyse, un journal, des notes), jusqu’à quatre.',
+  ); // [FR self-authored]
+  static const attachTooMany = Msg(
+    'Four files at most.',
+    'Quatre fichiers au plus.',
+  ); // [FR self-authored]
+  static const attachTooLarge = Msg(
+    'That file is too large.',
+    'Ce fichier est trop volumineux.',
+  ); // [FR self-authored]
+  static const attachUnsupported = Msg(
+    'Vigil reads images and text files only (.txt, .md, .csv, .json, .xml, .log).',
+    'Vigil ne lit que les images et les fichiers texte (.txt, .md, .csv, .json, .xml, .log).',
+  ); // [FR self-authored]
+  static const attachImageDutiva = Msg(
+    'Only Vigil on Dutiva reads images. A model on this device or your own reads text files.',
+    'Seul Vigil sur Dutiva lit les images. Un modèle sur cet appareil ou le vôtre lit les fichiers texte.',
+  ); // [FR self-authored]
+  static const attachImageNotReady = Msg(
+    'Vigil cannot read images right now. Text files still work.',
+    'Vigil ne peut pas lire les images pour l’instant. Les fichiers texte fonctionnent toujours.',
+  ); // [FR self-authored]
+
   // What goes wrong, in words.
   static const errGeneric = Msg(
     'Vigil could not answer. Try again in a moment.',

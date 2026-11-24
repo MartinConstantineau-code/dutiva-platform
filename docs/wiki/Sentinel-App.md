@@ -38,7 +38,11 @@ is safe, and nothing in the app changes anything outside Sentinel.
   reply and a card to call 988 (911 when someone else is in danger). On
   `dutiva`, what Vigil proposes waits on Watch's review inbox; nothing runs
   from the conversation. A model on this device sees only Vigil's rules and
-  the conversation, never the estate.
+  the conversation, never the estate. A paperclip attaches up to four
+  files (images, and text such as a scan export or a log) through the
+  system's picker; each shows as a chip the member can take back. An image
+  goes to Vigil on Dutiva only; a model here reads text. The conversation
+  keeps the files' names, never their bytes.
 - **Watch**: the latest posture mark and its band (a status colour from
   the tokens, always with its word), the change since the mark before,
   what changed in a day, what lapses soon, assets not yet proven, the

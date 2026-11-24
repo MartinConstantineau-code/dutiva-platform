@@ -3405,12 +3405,19 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         lang: String,
+        files: Vec<SentinelAttachment>,
     ) -> Result<SentinelVigilReply> {
-        Ok(sentinel_vigil_reply_out(self.0.sentinel_vigil_send(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(sentinel_vigil_reply_out(
+            self.0.sentinel_vigil_send(
+                thread_id.as_deref(),
+                &text,
+                &lang,
+                &files
+                    .into_iter()
+                    .map(sentinel_attachment_in)
+                    .collect::<Vec<_>>(),
+            )?,
+        ))
     }
 
     /// The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
@@ -3419,12 +3426,19 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         lang: String,
+        files: Vec<SentinelAttachment>,
     ) -> Result<SentinelVigilTurn> {
-        Ok(sentinel_vigil_turn_out(self.0.sentinel_vigil_local_turn(
-            thread_id.as_deref(),
-            &text,
-            &lang,
-        )?))
+        Ok(sentinel_vigil_turn_out(
+            self.0.sentinel_vigil_local_turn(
+                thread_id.as_deref(),
+                &text,
+                &lang,
+                &files
+                    .into_iter()
+                    .map(sentinel_attachment_in)
+                    .collect::<Vec<_>>(),
+            )?,
+        ))
     }
 
     /// Files a reply from this device's model (or the member's own) in the conversation kept here.
@@ -3433,10 +3447,11 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         reply: String,
+        file_names: Vec<String>,
     ) -> Result<SentinelVigilReply> {
         Ok(sentinel_vigil_reply_out(
             self.0
-                .sentinel_vigil_local_answer(thread_id.as_deref(), &text, &reply)?,
+                .sentinel_vigil_local_answer(thread_id.as_deref(), &text, &reply, &file_names)?,
         ))
     }
 
@@ -13668,6 +13683,24 @@ fn sentinel_watch_summary_out(
         unverified_assets: x.unverified_assets,
         last_run_at: x.last_run_at,
         heartbeat_late: x.heartbeat_late,
+    }
+}
+
+/// A file the member attaches to a message for Vigil.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct SentinelAttachment {
+    /// Its file name (its extension says what it is).
+    pub name: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+}
+
+fn sentinel_attachment_in(
+    x: SentinelAttachment,
+) -> dutiva_core::sentinel_vigil::SentinelAttachment {
+    dutiva_core::sentinel_vigil::SentinelAttachment {
+        name: x.name,
+        bytes: x.bytes,
     }
 }
 

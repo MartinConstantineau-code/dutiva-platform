@@ -2656,9 +2656,9 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,`fileNames`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2666,7 +2666,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4392,10 +4392,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain() and 0xFFFF) != 26641) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() and 0xFFFF) != 12710) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() and 0xFFFF) != 44029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() and 0xFFFF) != 65285) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() and 0xFFFF) != 60031) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages() and 0xFFFF) != 3372) {
@@ -4407,7 +4407,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe() and 0xFFFF) != 5943) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() and 0xFFFF) != 4209) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() and 0xFFFF) != 23559) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads() and 0xFFFF) != 48968) {
@@ -8076,12 +8076,12 @@ public interface DutivaCoreInterface {
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
-    fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): SentinelVigilReply
+    fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): SentinelVigilReply
     
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
-    fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilTurn
+    fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilTurn
     
     /**
      * A conversation's messages (offline).
@@ -8101,7 +8101,7 @@ public interface DutivaCoreInterface {
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
-    fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilReply
+    fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilReply
     
     /**
      * The member's conversations with Vigil in the active organization, newest first (offline).
@@ -16123,7 +16123,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
-    @Throws(DutivaException::class)override fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): SentinelVigilReply {
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String, `fileNames`: List<kotlin.String>): SentinelVigilReply {
             return FfiConverterTypeSentinelVigilReply.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -16132,7 +16132,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`reply`),_status)
+        FfiConverterString.lower(`reply`),
+        FfiConverterSequenceString.lower(`fileNames`),_status)
 }
     }
     )
@@ -16143,7 +16144,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
-    @Throws(DutivaException::class)override fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilTurn {
+    @Throws(DutivaException::class)override fun `sentinelVigilLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilTurn {
             return FfiConverterTypeSentinelVigilTurn.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -16152,7 +16153,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),_status)
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeSentinelAttachment.lower(`files`),_status)
 }
     }
     )
@@ -16217,7 +16219,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
-    @Throws(DutivaException::class)override fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): SentinelVigilReply {
+    @Throws(DutivaException::class)override fun `sentinelVigilSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String, `files`: List<SentinelAttachment>): SentinelVigilReply {
             return FfiConverterTypeSentinelVigilReply.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -16226,7 +16228,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterOptionalString.lower(`threadId`),
         FfiConverterString.lower(`text`),
-        FfiConverterString.lower(`lang`),_status)
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceTypeSentinelAttachment.lower(`files`),_status)
 }
     }
     )
@@ -38386,6 +38389,53 @@ public object FfiConverterTypeSentinelAsset: FfiConverterRustBuffer<SentinelAsse
 
 
 /**
+ * A file the member attaches to a message for Vigil.
+ */
+data class SentinelAttachment (
+    /**
+     * Its file name (its extension says what it is).
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its bytes.
+     */
+    var `bytes`: kotlin.ByteArray
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelAttachment: FfiConverterRustBuffer<SentinelAttachment> {
+    override fun read(buf: ByteBuffer): SentinelAttachment {
+        return SentinelAttachment(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelAttachment) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterByteArray.allocationSize(value.`bytes`)
+    )
+
+    override fun write(value: SentinelAttachment, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterByteArray.write(value.`bytes`, buf)
+    }
+}
+
+
+
+/**
  * An attestation (`sentinel_attestations`).
  */
 data class SentinelAttestation (
@@ -49281,6 +49331,34 @@ public object FfiConverterSequenceTypeSentinelAsset: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeSentinelAsset.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSentinelAttachment: FfiConverterRustBuffer<List<SentinelAttachment>> {
+    override fun read(buf: ByteBuffer): List<SentinelAttachment> {
+        val len = buf.getInt()
+        return List<SentinelAttachment>(len) {
+            FfiConverterTypeSentinelAttachment.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SentinelAttachment>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSentinelAttachment.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SentinelAttachment>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSentinelAttachment.write(it, buf)
         }
     }
 }

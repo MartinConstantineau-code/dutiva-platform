@@ -4,6 +4,9 @@
 // message reaches no model anywhere: the core gives the fixed reply, and the
 // card offers 988 (and 911 when someone else is in danger). What Vigil
 // proposes waits in the review queue on Watch; nothing runs from here.
+// A message may carry up to four files: images go to Vigil on Dutiva only,
+// text files to any model; the core checks them and a conversation keeps
+// their names, never their bytes.
 //
 // Vigil opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
@@ -11,6 +14,7 @@
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -29,10 +33,11 @@ Future<SentinelVigilReply> askVigil(
   required String? threadId,
   required String text,
   required String lang,
+  List<SentinelAttachment> files = const [],
 }) async {
   final brain = await core.vigilBrain();
-  if (brain != 'device') return core.vigilSend(threadId, text, lang);
-  final turn = await core.vigilLocalTurn(threadId, text, lang);
+  if (brain != 'device') return core.vigilSend(threadId, text, lang, files);
+  final turn = await core.vigilLocalTurn(threadId, text, lang, files);
   if (turn.kind == 'crisis') {
     return SentinelVigilReply(
       kind: 'crisis',
@@ -44,8 +49,46 @@ Future<SentinelVigilReply> askVigil(
   final engine = await models.ready();
   if (engine == null) throw const Failure(kind: FailureKind.rejected, code: 'no_device_model');
   final answer = await engine.answer(turn.lines, lang: lang);
-  return core.vigilLocalAnswer(threadId, text, answer);
+  return core.vigilLocalAnswer(threadId, text, answer, [for (final f in files) f.name]);
 }
+
+/// The system's file picker, for what Vigil reads: images and text files.
+Future<List<SentinelAttachment>> pickVigilFiles() async {
+  const group = XTypeGroup(
+    label: 'files',
+    extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'txt', 'md', 'csv', 'json', 'xml', 'log'],
+    mimeTypes: [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+      'text/plain',
+      'text/markdown',
+      'text/csv',
+      'application/json',
+      'application/xml',
+      'text/xml',
+    ],
+    uniformTypeIdentifiers: [
+      'public.png',
+      'public.jpeg',
+      'org.webmproject.webp',
+      'com.compuserve.gif',
+      'public.plain-text',
+      'net.daringfireball.markdown',
+      'public.comma-separated-values-text',
+      'public.json',
+      'public.xml',
+      'public.log',
+    ],
+  );
+  final files = await openFiles(acceptedTypeGroups: const [group]);
+  return [for (final f in files) SentinelAttachment(name: f.name, bytes: await f.readAsBytes())];
+}
+
+/// The picker the conversation uses; a test swaps it.
+@visibleForTesting
+Future<List<SentinelAttachment>> Function() vigilFilePicker = pickVigilFiles;
 
 /// What went wrong with Vigil, in words.
 Msg vigilTrouble(Failure f) => switch ((f.kind, f.code)) {
@@ -55,6 +98,11 @@ Msg vigilTrouble(Failure f) => switch ((f.kind, f.code)) {
   (_, 'rate_limited') => SentinelVigil.errLimit,
   (_, 'vigil_unavailable' || 'no_route' || 'no_key') => SentinelVigil.errNotReady,
   (_, 'own_model_unreachable' || 'needs_key' || 'own_model_missing') => SentinelVigil.errOwn,
+  (_, 'attach_too_many') => SentinelVigil.attachTooMany,
+  (_, 'attach_too_large' || 'attach_too_much_text') => SentinelVigil.attachTooLarge,
+  (_, 'attach_unsupported') => SentinelVigil.attachUnsupported,
+  (_, 'image_dutiva_only') => SentinelVigil.attachImageDutiva,
+  (_, 'image_unsupported') => SentinelVigil.attachImageNotReady,
   _ => SentinelVigil.errGeneric,
 };
 
@@ -163,10 +211,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _sources = const [];
   SentinelVigilReply? _crisis;
   final _text = TextEditingController();
+  List<SentinelAttachment> _files = const [];
   bool _busy = false;
   Msg? _error;
 
   CorePort get _core => widget.workspace.core;
+
+  Future<void> _attach() async {
+    final picked = await vigilFilePicker();
+    if (picked.isEmpty || !mounted) return;
+    setState(() {
+      _files = [..._files, ...picked];
+      _error = _files.length > 4 ? SentinelVigil.attachTooMany : null;
+    });
+  }
 
   @override
   void initState() {
@@ -189,7 +247,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Future<void> _send() async {
     final text = _text.text.trim();
-    if (text.isEmpty || _busy) return;
+    final files = _files;
+    if (text.isEmpty && files.isEmpty || _busy) return;
     final lang = context.isFrench ? 'fr' : 'en';
     setState(() {
       _busy = true;
@@ -203,8 +262,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
         threadId: _thread,
         text: text,
         lang: lang,
+        files: files,
       );
       _text.clear();
+      _files = const [];
       if (r.kind == 'crisis') {
         setState(() => _crisis = r);
       } else {
@@ -274,6 +335,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ],
                   ),
                 ),
+                if (_files.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                    child: Wrap(
+                      spacing: Space.sm,
+                      runSpacing: Space.xs,
+                      children: [
+                        for (final (i, f) in _files.indexed)
+                          InputChip(
+                            key: ValueKey('file-${f.name}'),
+                            label: Text(f.name),
+                            deleteButtonTooltipMessage: context.tf(SentinelVigil.removeFile, {
+                              'name': f.name,
+                            }),
+                            onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
+                          ),
+                      ],
+                    ),
+                  ),
                 Container(
                   decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: tk.line)),
@@ -281,6 +361,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
                   child: Row(
                     children: [
+                      IconButton(
+                        key: const ValueKey('vigil-attach'),
+                        tooltip:
+                            '${context.t(SentinelVigil.attach)}. ${context.t(SentinelVigil.attachHint)}',
+                        icon: const Icon(LucideIcons.paperclip),
+                        onPressed: _busy ? null : _attach,
+                      ),
                       Expanded(
                         child: TextField(
                           key: const ValueKey('vigil-text'),

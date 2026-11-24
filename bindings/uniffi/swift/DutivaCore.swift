@@ -3287,12 +3287,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
-    func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String) throws  -> SentinelVigilReply
+    func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> SentinelVigilReply
     
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
-    func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String) throws  -> SentinelVigilTurn
+    func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilTurn
     
     /**
      * A conversation's messages (offline).
@@ -3312,7 +3312,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
-    func sentinelVigilSend(threadId: String?, text: String, lang: String) throws  -> SentinelVigilReply
+    func sentinelVigilSend(threadId: String?, text: String, lang: String, files: [SentinelAttachment]) throws  -> SentinelVigilReply
     
     /**
      * The member's conversations with Vigil in the active organization, newest first (offline).
@@ -9514,14 +9514,15 @@ open func sentinelVigilBrain()throws  -> String  {
     /**
      * Files a reply from this device's model (or the member's own) in the conversation kept here.
      */
-open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String)throws  -> SentinelVigilReply  {
+open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> SentinelVigilReply  {
     return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_answer(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(reply),uniffiCallStatus
+        FfiConverterString.lower(reply),
+        FfiConverterSequenceString.lower(fileNames),uniffiCallStatus
     )
 })
 }
@@ -9529,14 +9530,15 @@ open func sentinelVigilLocalAnswer(threadId: String?, text: String, reply: Strin
     /**
      * The turn for a model on this device: Vigil's rules, the conversation kept here and the member's words; or, for a crisis turn, the fixed reply and nothing to run.
      */
-open func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String)throws  -> SentinelVigilTurn  {
+open func sentinelVigilLocalTurn(threadId: String?, text: String, lang: String, files: [SentinelAttachment])throws  -> SentinelVigilTurn  {
     return try  FfiConverterTypeSentinelVigilTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_local_turn(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeSentinelAttachment.lower(files),uniffiCallStatus
     )
 })
 }
@@ -9583,14 +9585,15 @@ open func sentinelVigilOwnProbe(url: String, key: String?)throws  -> [String]  {
     /**
      * Sends the member's words to Vigil where it thinks: `dutiva` (online, `sentinel-ai`) or `own` (their model, called here). On `device` the app runs the turn ([`Core::sentinel_vigil_local_turn`]). A crisis turn goes nowhere and gets the fixed reply.
      */
-open func sentinelVigilSend(threadId: String?, text: String, lang: String)throws  -> SentinelVigilReply  {
+open func sentinelVigilSend(threadId: String?, text: String, lang: String, files: [SentinelAttachment])throws  -> SentinelVigilReply  {
     return try  FfiConverterTypeSentinelVigilReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_vigil_send(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypeSentinelAttachment.lower(files),uniffiCallStatus
     )
 })
 }
@@ -35787,6 +35790,75 @@ public func FfiConverterTypeSentinelAsset_lower(_ value: SentinelAsset) -> RustB
 
 
 /**
+ * A file the member attaches to a message for Vigil.
+ */
+public struct SentinelAttachment: Equatable, Hashable {
+    /**
+     * Its file name (its extension says what it is).
+     */
+    public var name: String
+    /**
+     * Its bytes.
+     */
+    public var bytes: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its file name (its extension says what it is).
+         */name: String, 
+        /**
+         * Its bytes.
+         */bytes: Data) {
+        self.name = name
+        self.bytes = bytes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SentinelAttachment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelAttachment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelAttachment {
+        return
+            try SentinelAttachment(
+                name: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelAttachment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterData.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAttachment_lift(_ buf: RustBuffer) throws -> SentinelAttachment {
+    return try FfiConverterTypeSentinelAttachment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelAttachment_lower(_ value: SentinelAttachment) -> RustBuffer {
+    return FfiConverterTypeSentinelAttachment.lower(value)
+}
+
+
+/**
  * An attestation (`sentinel_attestations`).
  */
 public struct SentinelAttestation: Equatable, Hashable {
@@ -47466,6 +47538,31 @@ fileprivate struct FfiConverterSequenceTypeSentinelAsset: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSentinelAttachment: FfiConverterRustBuffer {
+    typealias SwiftType = [SentinelAttachment]
+
+    public static func write(_ value: [SentinelAttachment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSentinelAttachment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SentinelAttachment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SentinelAttachment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSentinelAttachment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeSentinelAttestation: FfiConverterRustBuffer {
     typealias SwiftType = [SentinelAttestation]
 
@@ -50032,10 +50129,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_brain() != 26641) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() != 12710) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_answer() != 44029) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() != 65285) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_local_turn() != 60031) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_messages() != 3372) {
@@ -50047,7 +50144,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_own_probe() != 5943) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() != 4209) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_send() != 23559) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_vigil_threads() != 48968) {
