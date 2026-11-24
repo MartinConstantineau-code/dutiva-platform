@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subprocessor List | Dutiva</title>
+<meta name="description" content="Subprocessor List: Third parties that process data on Dutiva’s behalf. — Dutiva. Bilingual EN/FR. For Canadian employers.">
+<link rel="canonical" href="https://dutiva.ca/legal/subprocessors">
+<link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/legal/subprocessors">
+<link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/juridique/sous-traitants">
+<link rel="alternate" hreflang="x-default" href="https://dutiva.ca/legal/subprocessors">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutiva">
+<meta property="og:title" content="Subprocessor List | Dutiva">
+<meta property="og:description" content="Subprocessor List: Third parties that process data on Dutiva’s behalf. — Dutiva. Bilingual EN/FR. For Canadian employers.">
+<meta property="og:url" content="https://dutiva.ca/legal/subprocessors">
+<meta property="og:locale" content="en_CA">
+<meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
+<link rel="preload" href="/assets/fonts/Lora.3115193bd8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.67ae62854a.css">
+</head>
+<body class="serif">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="wrap top-row">
+<a class="brand" href="/" aria-label="Dutiva home"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="32" height="32"><span>Dutiva</span></a>
+<a class="lang" href="/fr/juridique/sous-traitants" hreflang="fr-CA" lang="fr-CA">Français</a>
+</div>
+<nav class="wrap nav" aria-label="Main"><ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul></nav>
+</header>
+<main id="main">
+<nav class="wrap crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Dutiva</a></li><li><a href="/legal">Legal &amp; compliance</a></li><li aria-current="page">Subprocessor List</li></ol></nav>
+<article class="wrap narrow doc">
+<p><a class="back" href="/legal">All legal &amp; compliance documents</a></p>
+<div>
+<h1>Subprocessor List</h1>
+<p class="fine">Last updated: <time datetime="2026-08-26">August 26, 2026</time> · Effective date: <time datetime="2026-06-01">June 1, 2026</time></p>
+<div class="callout"><p>Dutiva Canada Inc. (“Dutiva”) uses third-party service providers (“subprocessors”) to operate and improve the platform. This page lists the subprocessors we currently use, their purpose, the location of their data processing operations, and the categories of data they may access. This list is updated when we add or change subprocessors.</p></div>
+<section><h2>1. Infrastructure and Hosting</h2>
+<p>Supabase Inc. — Purpose: Database, authentication, file storage, and backend API infrastructure. Data processed: Account data, workspace data, generated documents, usage logs. Processing location: United States (AWS infrastructure; Canada region available and used where configured).</p>
+<p>Vercel Inc. — Purpose: Frontend hosting, edge network delivery, and deployment infrastructure. Data processed: Web traffic, request metadata, static assets. Processing location: United States and global CDN edge nodes.</p></section>
+<section><h2>2. AI and Language Model Services</h2>
+<p>DigitalOcean Gradient AI — Purpose: AI model routing and inference services powering Dutiva Advisor responses and document generation. Data processed: Advisor message text, jurisdiction context, selected template inputs, retrieved guidance context. Processing location: Canada, the United States, or the Netherlands (serverless inference; the provider routes each request to the nearest available region and does not offer region selection on serverless). Data submitted for inference is subject to the provider’s data processing terms and is not used to train third-party foundation models under Dutiva’s arrangement.</p></section>
+<section><h2>3. Payment Processing</h2>
+<p>Stripe, Inc. — Purpose: Payment processing, subscription management, and billing portal. Data processed: Payment card data (stored and processed by Stripe; Dutiva does not store full card numbers), billing address, transaction records, subscription status. Processing location: United States.</p></section>
+<section><h2>4. Email and Transactional Communication</h2>
+<p>Resend Inc. (or equivalent transactional email provider) — Purpose: Transactional email delivery including account verification, password reset, document notifications, billing receipts, and support communications. Data processed: Email address, message content, delivery metadata. Processing location: United States.</p></section>
+<section><h2>5. Error Monitoring</h2>
+<p>Dutiva does not use a third-party error-tracking subprocessor (such as Sentry or Datadog). When the application encounters an error, a minimized report is sent to a Dutiva-operated function and stored in Dutiva’s own database (Supabase, listed in Section 1). Each report is limited to a coarse error message, the route pattern, a release identifier, coarse browser and operating-system family, and locale — it carries no user, session, or authentication identifiers and no input content. Processing and storage follow the Supabase entry above.</p></section>
+<section><h2>6. Analytics</h2>
+<p>First-party analytics are processed in-house. Help Centre and support-funnel events (searches, article views, helpfulness votes, and support ticket events) are sent to a Dutiva-operated edge function pinned to the Canada (ca-central-1) region and stored in Dutiva’s own database (Supabase, Section 1). They carry a daily-rotated anonymous identifier or a workspace (organization) identifier, never an individual user identifier, and are not shared with any third-party analytics provider. These events are collected only after the visitor consents through the consent banner.</p>
+<p>Optional third-party website analytics: Google Tag Manager and Google Analytics 4 (Google LLC — United States). Where used, they load only after the visitor has granted consent through the consent banner. Tag Manager is the loader; GA4 may fire from that container, or from a measurement ID with IP anonymization enabled when Tag Manager is not configured.</p></section>
+<section><h2>7. Bot Protection and CAPTCHA</h2>
+<p>To protect public forms (such as beta-signup and support requests) from spam and automated abuse, Dutiva may use a CAPTCHA / bot-protection provider: Cloudflare, Inc. (Cloudflare Turnstile) by default, or Intuition Machines, Inc. (hCaptcha) where configured. When enabled, the provider evaluates technical signals from the visitor’s browser — including IP address and interaction signals — to distinguish humans from automated clients. This protection is engaged only on public submission forms and only when bot-protection keys are configured. Cloudflare may also provide DNS, network-security, and availability services where used. Processing location: United States and global edge network.</p>
+<p>TrustedSite (Halo Security) — Purpose: public-website security-scan trustmark. Data processed: visitor IP address and browser or device signals when the trustmark script loads on marketing pages. The signed-in workspace does not load this script. Processing location: United States.</p></section>
+<section><h2>8. Cross-Border Data Transfers</h2>
+<p>Most of Dutiva’s subprocessors are based in the United States. Personal data transferred to U.S.-based subprocessors is subject to U.S. law, including potential access by U.S. government authorities under applicable surveillance laws. We select subprocessors that maintain appropriate technical and contractual safeguards, including data processing agreements aligned with PIPEDA requirements.</p>
+<p>For Quebec residents: cross-border transfers of personal information are subject to requirements under Quebec Law 25 (Act Respecting the Protection of Personal Information in the Private Sector). We conduct privacy impact assessments for cross-border transfers where required and maintain documentation of transfer safeguards.</p></section>
+<section><h2>9. Subprocessor Changes</h2>
+<p>Dutiva will update this list when subprocessors are added, changed, or removed. We aim to provide reasonable notice of material changes to our subprocessor list. Enterprise customers with data processing agreements may be entitled to specific notice periods as set out in their agreement.</p>
+<p>For questions about subprocessors or data transfers, contact privacy@dutiva.ca.</p></section>
+</div>
+</article>
+</main>
+<footer class="foot">
+<div class="wrap foot-grid">
+<div>
+<p class="foot-brand"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>Built in Ottawa, Canada. In English and French.</p>
+</div>
+<div>
+<h2>Products</h2>
+<ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul>
+</div>
+<div>
+<h2>Resources</h2>
+<ul>
+<li><a href="/pricing">Pricing</a></li>
+<li><a href="/templates">Templates</a></li>
+<li><a href="/guides">Guides</a></li>
+<li><a href="/blog">Blog</a></li>
+<li><a href="/help">Help Centre</a></li>
+<li><a href="/faq">FAQ</a></li>
+<li><a href="/changelog">Changelog</a></li>
+<li><a href="/known-limitations">Known limitations</a></li>
+<li><a href="/status">Service status</a></li>
+</ul>
+</div>
+<div>
+<h2>Company</h2>
+<ul>
+<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
+<li><a href="/about">About Us</a></li>
+<li><a href="/contact">Contact</a></li>
+<li><a href="/vs/hrdownloads">Dutiva vs Citation Canada</a></li>
+<li><a href="/vs/sixfifty">Dutiva vs SixFifty</a></li>
+<li><a href="/privacy">Privacy on this site</a></li>
+</ul>
+</div>
+<div>
+<h2>Legal</h2>
+<ul>
+<li><a href="/legal/privacy">Privacy Policy</a></li>
+<li><a href="/legal/terms">Terms of Service</a></li>
+<li><a href="/legal/cookies">Cookie Policy</a></li>
+<li><a href="/legal/disclaimer">Disclaimer</a></li>
+<li><a href="/legal/accessibility">Accessibility</a></li>
+<li><a href="/legal">View all policies</a></li>
+</ul>
+</div>
+</div>
+<p class="wrap copy">© 2026 Dutiva Canada Inc. All rights reserved.</p>
+</footer>
+</body>
+</html>

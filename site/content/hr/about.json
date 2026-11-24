@@ -1,0 +1,1070 @@
+[
+ {
+  "id": "about",
+  "section": "company",
+  "path": {
+   "en": "/about",
+   "fr": "/fr/a-propos"
+  },
+  "title": {
+   "en": "About Dutiva — HR compliance software, built in Canada",
+   "fr": "À propos de Dutiva — Logiciel de conformité RH conçu au Canada"
+  },
+  "description": {
+   "en": "Dutiva Canada Inc. builds HR compliance software for Canadian employers — AI-assisted, bilingual, and built in Canada. Meet the founder.",
+   "fr": "Dutiva Canada Inc. conçoit un logiciel de conformité RH pour les employeurs canadiens — IA, bilingue, conçu au Canada. Rencontrez le fondateur."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "About us",
+     "title": "HR compliance software, built in Canada.",
+     "intro": "Dutiva is AI-assisted, compliance-oriented, and bilingual software for Canadian employers — HR compliance at the core, inside a workspace that also covers hiring, communications, planning, compensation, finance, and governance."
+    },
+    {
+     "t": "section",
+     "title": "Our mission",
+     "blocks": [
+      {
+       "t": "quote",
+       "text": "Give every Canadian employer access to jurisdiction-aware HR guidance and review-ready documents — grounded in the actual employment standards, in English or French."
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Why we built Dutiva",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Dutiva started with a simple observation: managing HR responsibly in Canada can become complicated very quickly. Employers are expected to navigate employment standards, workplace policies, documentation, and jurisdiction-specific obligations — often without an in-house HR or legal team."
+      },
+      {
+       "t": "p",
+       "text": "I established Dutiva to make that process more practical.",
+       "strong": true
+      },
+      {
+       "t": "p",
+       "text": "I’m Martin Constantineau, Founder and CEO of Dutiva Canada Inc. I have extensive experience in Canadian human resources — staffing and resourcing at the Canada Revenue Agency, and managing HR and payroll for a national internship program at Mitacs. I trained in Human Resources Management at Algonquin College, and I work in English and French."
+      },
+      {
+       "t": "p",
+       "text": "Dutiva is compliance-led software for the people side of a business — HR compliance and documentation at the core — not a payroll provider, and not a replacement for human judgment. It names the applicable statutes, not just the province; it is bilingual; and it is meant to help employers know when professional or legal advice may be appropriate."
+      },
+      {
+       "t": "signature",
+       "name": "— Martin Constantineau",
+       "role": "Founder & CEO, Dutiva Canada Inc.",
+       "place": "Built in Ottawa, Canada · Grounded in real HR operations, not generic research.",
+       "photo": "people/martin-constantineau.jpg",
+       "photoAlt": "Martin Constantineau, Founder and CEO of Dutiva",
+       "link": {
+        "label": "View Martin on LinkedIn",
+        "href": "https://www.linkedin.com/in/martinconstantineau/"
+       }
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "What we believe",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Compliance",
+         "body": "Name the statute, not just the province. That precision is the product."
+        },
+        {
+         "title": "People first",
+         "body": "HR decisions affect real people. Dutiva keeps a human in the loop on anything high-risk."
+        },
+        {
+         "title": "Trust & security",
+         "body": "PIPEDA-conscious and Quebec Law 25-aware, with data minimization built in."
+        },
+        {
+         "title": "Proudly Canadian",
+         "body": "Bilingual EN/FR, with named statutes for Ontario, Quebec, and federal workplaces."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Company facts",
+     "blocks": [
+      {
+       "t": "facts",
+       "items": [
+        {
+         "label": "Legal name",
+         "value": "Dutiva Canada Inc."
+        },
+        {
+         "label": "Corporation number",
+         "value": "1780679-5"
+        },
+        {
+         "label": "Incorporated",
+         "value": "27 March 2026, Canada Business Corporations Act"
+        },
+        {
+         "label": "Status",
+         "value": "Active"
+        },
+        {
+         "label": "Founder & CEO",
+         "value": "Martin Constantineau"
+        },
+        {
+         "label": "Operating city",
+         "value": "Ottawa, Ontario"
+        },
+        {
+         "label": "Registered office",
+         "value": "2967 Dundas St. W., Suite 1485, Toronto, ON M6P 1Z2"
+        },
+        {
+         "label": "Support",
+         "value": "support@dutiva.ca",
+         "href": "mailto:support@dutiva.ca"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "text": "These facts match the Corporations Canada record. Dutiva does not invent customer reviews, and it does not provide legal advice.",
+       "small": true
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Built in Canada",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Dutiva is built in Ottawa for Canadian employers — bilingual EN/FR, PIPEDA-conscious, and Quebec Law 25-aware."
+      },
+      {
+       "t": "chips",
+       "items": [
+        "Bilingual EN/FR"
+       ]
+      },
+      {
+       "t": "links",
+       "items": [
+        {
+         "label": "Dutiva on LinkedIn",
+         "href": "https://www.linkedin.com/company/dutiva-canada"
+        },
+        {
+         "label": "Dutiva on Facebook",
+         "href": "https://www.facebook.com/dutivacanada"
+        },
+        {
+         "label": "Dutiva on Reddit",
+         "href": "https://www.reddit.com/user/Dutiva"
+        },
+        {
+         "label": "Dutiva on Google Maps",
+         "href": "https://www.google.com/maps/place/Dutiva+Canada/@62.6573279,-95.989235,3z/data=!4m6!3m5!1s0x2a5e3459b7326817:0xa17a1965e7a339a8!8m2!3d62.6573279!4d-95.989235!16s%2Fg%2F11z30dv_k7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "aside",
+     "title": "See what shipped recently",
+     "body": "The changelog lists dated product updates — what changed and when.",
+     "action": "Read the changelog",
+     "href": "/changelog"
+    },
+    {
+     "t": "cta",
+     "title": "See plans — start today, or join the waitlist.",
+     "body": "A paid plan skips the waitlist and includes founder-led support.",
+     "action": "See plans",
+     "href": "/pricing"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "À propos",
+     "title": "Un logiciel de conformité RH, conçu au Canada.",
+     "intro": "Dutiva est un logiciel assisté par l’IA, axé sur la conformité et bilingue pour les employeurs canadiens — la conformité RH au cœur, dans un espace qui couvre aussi l’embauche, les communications, la planification, la rémunération, les finances et la gouvernance."
+    },
+    {
+     "t": "section",
+     "title": "Notre mission",
+     "blocks": [
+      {
+       "t": "quote",
+       "text": "Donner à chaque employeur canadien accès à des conseils RH adaptés à la compétence applicable et à des documents prêts à réviser — ancrés dans les normes du travail réelles, en français ou en anglais."
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Pourquoi nous avons créé Dutiva",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Dutiva est née d’un constat simple : gérer les RH de façon responsable au Canada peut se compliquer très vite. Les employeurs doivent composer avec les normes du travail, les politiques internes, la documentation et des obligations propres à chaque compétence — souvent sans équipe RH ni service juridique interne."
+      },
+      {
+       "t": "p",
+       "text": "J’ai établi Dutiva pour rendre ce processus plus pratique.",
+       "strong": true
+      },
+      {
+       "t": "p",
+       "text": "Je suis Martin Constantineau, fondateur et chef de la direction de Dutiva Canada Inc. Je possède une vaste expérience en ressources humaines au Canada — le recrutement et la dotation à l’Agence du revenu du Canada, ainsi que la gestion des RH et de la paie pour un programme national de stages chez Mitacs. J’ai suivi une formation en gestion des ressources humaines au Collège Algonquin, et je travaille en français et en anglais."
+      },
+      {
+       "t": "p",
+       "text": "Dutiva est un logiciel axé sur la conformité pour le volet humain d’une entreprise — la conformité et la documentation RH au cœur — et non un fournisseur de paie, ni un substitut au jugement humain. Il nomme les lois applicables, pas seulement la province ; il est bilingue ; et il vise à aider les employeurs à reconnaître le moment où un avis professionnel ou juridique peut s’imposer."
+      },
+      {
+       "t": "signature",
+       "name": "— Martin Constantineau",
+       "role": "Fondateur et chef de la direction, Dutiva Canada Inc.",
+       "place": "Conçu à Ottawa, au Canada · Ancré dans de véritables opérations RH, pas dans des recherches génériques.",
+       "photo": "people/martin-constantineau.jpg",
+       "photoAlt": "Martin Constantineau, fondateur et chef de la direction de Dutiva",
+       "link": {
+        "label": "Voir le profil LinkedIn de Martin",
+        "href": "https://www.linkedin.com/in/martinconstantineau/"
+       }
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Nos valeurs",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Conformité",
+         "body": "Nommer la loi, pas seulement la province. Cette précision, c’est le produit."
+        },
+        {
+         "title": "Les personnes d’abord",
+         "body": "Les décisions RH touchent de vraies personnes. Dutiva garde un humain dans la boucle pour tout enjeu à risque élevé."
+        },
+        {
+         "title": "Confiance et sécurité",
+         "body": "Conscient de la LPRPDE et tient compte de la Loi 25 du Québec, avec une minimisation des données intégrée."
+        },
+        {
+         "title": "Fièrement canadien",
+         "body": "Bilingue EN/FR, avec des lois nommées pour l’Ontario, le Québec et les milieux de travail fédéraux."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Fiche de l’entreprise",
+     "blocks": [
+      {
+       "t": "facts",
+       "items": [
+        {
+         "label": "Dénomination sociale",
+         "value": "Dutiva Canada Inc."
+        },
+        {
+         "label": "Numéro de société",
+         "value": "1780679-5"
+        },
+        {
+         "label": "Constitution",
+         "value": "27 mars 2026, Loi canadienne sur les sociétés par actions"
+        },
+        {
+         "label": "État",
+         "value": "Active"
+        },
+        {
+         "label": "Fondateur et chef de la direction",
+         "value": "Martin Constantineau"
+        },
+        {
+         "label": "Ville d’exploitation",
+         "value": "Ottawa (Ontario)"
+        },
+        {
+         "label": "Siège social",
+         "value": "2967, rue Dundas Ouest, bureau 1485, Toronto (Ontario) M6P 1Z2"
+        },
+        {
+         "label": "Soutien",
+         "value": "support@dutiva.ca",
+         "href": "mailto:support@dutiva.ca"
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "text": "Ces faits correspondent au dossier de Corporations Canada. Dutiva n’invente pas d’avis clients, et ne fournit pas de conseils juridiques.",
+       "small": true
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Conçu au Canada",
+     "blocks": [
+      {
+       "t": "p",
+       "text": "Dutiva est conçu à Ottawa pour les employeurs canadiens — bilingue EN/FR, conscient de la LPRPDE et attentif à la Loi 25 du Québec."
+      },
+      {
+       "t": "chips",
+       "items": [
+        "Bilingue EN/FR"
+       ]
+      },
+      {
+       "t": "links",
+       "items": [
+        {
+         "label": "Dutiva sur LinkedIn",
+         "href": "https://www.linkedin.com/company/dutiva-canada"
+        },
+        {
+         "label": "Dutiva sur Facebook",
+         "href": "https://www.facebook.com/dutivacanada"
+        },
+        {
+         "label": "Dutiva sur Reddit",
+         "href": "https://www.reddit.com/user/Dutiva"
+        },
+        {
+         "label": "Dutiva sur Google Maps",
+         "href": "https://www.google.com/maps/place/Dutiva+Canada/@62.6573279,-95.989235,3z/data=!4m6!3m5!1s0x2a5e3459b7326817:0xa17a1965e7a339a8!8m2!3d62.6573279!4d-95.989235!16s%2Fg%2F11z30dv_k7"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "aside",
+     "title": "Voir les livraisons récentes",
+     "body": "Le journal des modifications répertorie les mises à jour datées — ce qui a changé et quand.",
+     "action": "Lire le journal des modifications",
+     "href": "/fr/journal-des-modifications"
+    },
+    {
+     "t": "cta",
+     "title": "Voir les forfaits — commencez aujourd’hui, ou joignez-vous à la liste d’attente.",
+     "body": "Un forfait payant saute la liste d’attente et comprend un soutien mené par le fondateur.",
+     "action": "Voir les forfaits",
+     "href": "/fr/tarifs"
+    }
+   ]
+  }
+ },
+ {
+  "id": "faq",
+  "section": "company",
+  "path": {
+   "en": "/faq",
+   "fr": "/fr/faq"
+  },
+  "title": {
+   "en": "Frequently asked questions | Dutiva",
+   "fr": "Foire aux questions | Dutiva"
+  },
+  "description": {
+   "en": "Answers to common questions about Dutiva — what it does, how it handles Canadian compliance, and how your data is protected.",
+   "fr": "Réponses aux questions courantes sur Dutiva — ce qu’il fait, comment il gère la conformité canadienne et comment vos données sont protégées."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "FAQ",
+     "title": "Frequently asked questions.",
+     "intro": "Answers to common questions about Dutiva — what it does, how it handles Canadian compliance, and how your data is protected."
+    },
+    {
+     "t": "section",
+     "title": "General",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Is Dutiva a law firm?",
+         "a": "No. Dutiva provides practical HR workflow support and compliance-oriented guidance. It does not provide legal advice. Complex or high-risk situations should be reviewed with qualified counsel."
+        },
+        {
+         "q": "Who is Dutiva for?",
+         "a": "Small and mid-sized Canadian employers — and the HR consultants who serve them — who need jurisdiction-aware HR guidance and review-ready documents."
+        },
+        {
+         "q": "Is Dutiva bilingual?",
+         "a": "Yes. Every workflow ships in English and professional, Québec-appropriate French. Switch languages any time with the EN/FR toggle."
+        },
+        {
+         "q": "Does Dutiva run payroll?",
+         "a": "No. Dutiva is HR compliance and documentation software — not a payroll provider. It does not process payroll, run pay cycles, remit source deductions, or issue pay."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Compliance & coverage",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Which jurisdictions does Dutiva cover?",
+         "a": "Ontario (Employment Standards Act, 2000), Quebec (Act respecting labour standards), and Federal (Canada Labour Code, Part III). Alberta and British Columbia are coming soon."
+        },
+        {
+         "q": "Does Dutiva give legal advice?",
+         "a": "No. Dutiva names the applicable statute and structures the work, but high-risk matters should be reviewed with qualified counsel — Advisor flags when to escalate."
+        },
+        {
+         "q": "How accurate is the AI?",
+         "a": "Advisor is grounded in the actual employment standards, but AI can make mistakes. Always verify statutory citations and thresholds against the primary source before relying on them."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Data & security",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Where is my data processed?",
+         "a": "Dutiva is PIPEDA-conscious and Quebec Law 25-aware. Some processing occurs outside Canada with appropriate safeguards — see the Cross-Border Data Transfer Disclosure."
+        },
+        {
+         "q": "Is my data used to train AI models?",
+         "a": "No. Inputs sent to AI providers are processed transiently and are not retained to train third-party foundation models under Dutiva’s arrangement. Do not paste highly sensitive information — such as full SINs, medical details, or privileged legal notes — into the Advisor unless your organization has a lawful basis and a controlled workflow for that data."
+        },
+        {
+         "q": "How do I delete my data?",
+         "a": "Email privacy@dutiva.ca with the subject line “Deletion Request”. See the User Data Deletion Procedures for the full process."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Pricing & billing",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "How much does Dutiva cost?",
+         "a": "Free is a waitlist. Starter is {money:CAD:24}/mo, Growth {money:CAD:49}/mo (most popular), and Professional {money:CAD:99}/mo. Prices in CAD; monthly billing is available now and annual billing is coming soon."
+        },
+        {
+         "q": "Is there a free trial?",
+         "a": "A paid plan is the open path in — pick one on the pricing page and check out. If you’d rather not pay yet, a waitlist of 5 free seats is available; once those are taken, new signups stay on the list and we email them as seats open."
+        },
+        {
+         "q": "What is your refund policy?",
+         "a": "Refund eligibility depends on your plan and billing period. You can cancel anytime — access continues until the end of your billing period. See the Refund and Cancellation Policy for the full, current terms."
+        },
+        {
+         "q": "Can I use one subscription for multiple clients?",
+         "a": "Each Dutiva account is for one organization. HR consultants managing multiple clients should contact us about consultant pricing and multi-account options."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Choosing and getting started",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "What does Dutiva actually do?",
+         "a": "Dutiva Advisor is AI-powered HR compliance software for Canadian employers. Describe a workplace situation, choose Ontario, Quebec, or federal, and get jurisdiction-aware guidance, risk flags, and review-ready HR documents from hiring through termination, in English or French. Not a substitute for your lawyer. Dutiva provides compliance-oriented support. It does not provide legal advice."
+        },
+        {
+         "q": "How do I choose an HR compliance provider in this space?",
+         "a": "Look at whether prices are public, whether the product names the statute that applies — Ontario’s Employment Standards Act, 2000, Quebec’s Act respecting labour standards, or the Canada Labour Code, Part III — rather than only the province, whether it ships in English and French, whether it states it is not legal advice, and whether you can start without a sales call. Dutiva publishes those answers on the pricing page, known limitations, and the HRdownloads and SixFifty comparisons."
+        },
+        {
+         "q": "What should I know before committing to Dutiva?",
+         "a": "Dutiva currently covers Ontario, Quebec, and federally regulated workplaces. Alberta and British Columbia are not covered yet. It is compliance-oriented software, not legal advice, and Advisor can be wrong — verify citations before you rely on them. Paid plans skip the waitlist; free seats are a waitlist of 5. Read known limitations and the legal documents before you check out."
+        },
+        {
+         "q": "Is Dutiva reputable?",
+         "a": "Dutiva Canada Inc. is an active federal corporation under the Canada Business Corporations Act, number 1780679-5, incorporated 27 March 2026. Martin Constantineau is Founder and CEO and the sole director of record. Policies and a security overview are published on dutiva.ca. Dutiva does not invent customer reviews, and it does not provide legal advice."
+        },
+        {
+         "q": "How do I get started with Dutiva?",
+         "a": "Pick a plan at dutiva.ca/pricing to start today — paying skips the waitlist and includes founder-led support. If you’d rather not pay yet, leave your email on the waitlist of 5 free seats and we’ll write when one opens. The full product is open to every admitted account. Dutiva provides compliance-oriented support. It does not provide legal advice."
+        },
+        {
+         "q": "How do I contact Dutiva support?",
+         "a": "Email support@dutiva.ca or send a written request at dutiva.ca/contact without an account — product questions, privacy, security, and accessibility. We reply in writing to the same ticket. The Help Centre covers sign-in, documents, Advisor, billing, and privacy. General inbound phone support is not offered. When writing cannot reasonably resolve it, we may arrange a scheduled call."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Still have questions?",
+     "body": "Email our team and we’ll help you get set up.",
+     "action": "Contact support",
+     "href": "mailto:support@dutiva.ca"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "FAQ",
+     "title": "Foire aux questions.",
+     "intro": "Réponses aux questions courantes sur Dutiva — ce qu’il fait, comment il gère la conformité canadienne et comment vos données sont protégées."
+    },
+    {
+     "t": "section",
+     "title": "Général",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Dutiva est-il un cabinet d’avocats ?",
+         "a": "Non. Dutiva offre un soutien pratique aux processus RH et des conseils axés sur la conformité. Il ne fournit pas d’avis juridique. Les situations complexes ou à risque élevé devraient être révisées avec un conseiller juridique qualifié."
+        },
+        {
+         "q": "À qui s’adresse Dutiva ?",
+         "a": "Aux PME canadiennes — et aux conseillers RH qui les accompagnent — qui ont besoin de conseils RH adaptés à la compétence applicable et de documents prêts à réviser."
+        },
+        {
+         "q": "Dutiva est-il bilingue ?",
+         "a": "Oui. Chaque processus est offert en anglais et en français professionnel adapté au Québec. Changez de langue à tout moment avec le sélecteur EN/FR."
+        },
+        {
+         "q": "Dutiva gère-t-il la paie ?",
+         "a": "Non. Dutiva est un logiciel de conformité et de documentation RH — et non un fournisseur de paie. Il ne traite pas la paie, n’effectue pas de cycles de paie, ne verse pas les retenues à la source et n’émet pas la paie."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Conformité et couverture",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Quelles compétences Dutiva couvre-t-il ?",
+         "a": "L’Ontario (Loi de 2000 sur les normes d’emploi), le Québec (Loi sur les normes du travail) et le fédéral (Code canadien du travail, Partie III). L’Alberta et la Colombie-Britannique suivront bientôt."
+        },
+        {
+         "q": "Dutiva donne-t-il des conseils juridiques ?",
+         "a": "Non. Dutiva nomme la loi applicable et structure le travail, mais les enjeux à risque élevé devraient être révisés avec un conseiller juridique qualifié — le Conseiller indique quand escalader."
+        },
+        {
+         "q": "Quelle est la fiabilité de l’IA ?",
+         "a": "Le Conseiller est ancré dans les normes du travail réelles, mais l’IA peut se tromper. Vérifiez toujours les citations législatives et les seuils auprès de la source primaire avant de vous y fier."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Données et sécurité",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Où mes données sont-elles traitées ?",
+         "a": "Dutiva est conscient de la LPRPDE et tient compte de la Loi 25 du Québec. Certains traitements ont lieu à l’extérieur du Canada avec des mesures de protection appropriées — consultez la Divulgation sur le transfert transfrontalier de données."
+        },
+        {
+         "q": "Mes données servent-elles à entraîner des modèles d’IA ?",
+         "a": "Non. Les données envoyées aux fournisseurs d’IA sont traitées de façon transitoire et ne sont pas conservées pour entraîner des modèles de fondation tiers dans le cadre de l’entente de Dutiva. Ne collez pas de renseignements hautement sensibles — tels que des NAS complets, des détails médicaux ou des notes juridiques confidentielles — dans le Conseiller, sauf si votre organisation dispose d’un fondement légal et d’un processus contrôlé pour ces données."
+        },
+        {
+         "q": "Comment supprimer mes données ?",
+         "a": "Écrivez à privacy@dutiva.ca avec l’objet « Demande de suppression ». Consultez les Procédures de suppression des données de l’utilisateur pour le processus complet."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Tarifs et facturation",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Combien coûte Dutiva ?",
+         "a": "Le gratuit est une liste d’attente. Starter à {money:CAD:24}/mois, Growth à {money:CAD:49}/mois (le plus populaire) et Professional à {money:CAD:99}/mois. Prix en CAD ; facturation mensuelle disponible maintenant et facturation annuelle à venir."
+        },
+        {
+         "q": "Y a-t-il un essai gratuit ?",
+         "a": "Un forfait payant est la voie d’accès ouverte — choisissez-en un sur la page des tarifs et payez. Si vous préférez ne pas payer pour l’instant, une liste d’attente de 5 places gratuites est disponible; une fois ces places prises, les nouvelles inscriptions restent sur la liste et nous leur écrivons dès qu’une place se libère."
+        },
+        {
+         "q": "Quelle est votre politique de remboursement ?",
+         "a": "L’admissibilité au remboursement dépend de votre forfait et de votre période de facturation. Vous pouvez annuler à tout moment — l’accès se poursuit jusqu’à la fin de votre période de facturation. Consultez la Politique de remboursement et d’annulation pour les conditions complètes et à jour."
+        },
+        {
+         "q": "Puis-je utiliser un abonnement pour plusieurs clients ?",
+         "a": "Chaque compte Dutiva est destiné à une organisation. Les conseillers RH qui gèrent plusieurs clients devraient nous contacter pour les tarifs conseillers et les options multi-comptes."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Choisir et commencer",
+     "blocks": [
+      {
+       "t": "faq",
+       "items": [
+        {
+         "q": "Qu’est-ce que Dutiva fait, concrètement ?",
+         "a": "Le Conseiller Dutiva est un logiciel de conformité RH propulsé par l’IA pour les employeurs canadiens. Décrivez une situation de milieu de travail, choisissez l’Ontario, le Québec ou le fédéral, et obtenez des conseils adaptés à la compétence, un niveau de risque et des documents RH prêts à réviser, de l’embauche à la cessation d’emploi, en français ou en anglais. Ce n’est pas un substitut à votre avocat. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
+        },
+        {
+         "q": "Comment choisir un fournisseur de conformité RH dans ce domaine ?",
+         "a": "Vérifiez si les tarifs sont publics, si le produit nomme la loi qui s’applique — la Loi de 2000 sur les normes d’emploi de l’Ontario, la Loi sur les normes du travail du Québec, ou le Code canadien du travail, Partie III — plutôt que seulement la province, s’il est offert en français et en anglais, s’il indique qu’il ne s’agit pas d’un avis juridique, et si vous pouvez commencer sans appel commercial. Dutiva publie ces réponses sur la page des tarifs, les limites connues, et les comparaisons HRdownloads et SixFifty."
+        },
+        {
+         "q": "Que devrais-je savoir avant de m’engager avec Dutiva ?",
+         "a": "Dutiva couvre actuellement l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. L’Alberta et la Colombie-Britannique ne sont pas encore couvertes. C’est un logiciel axé sur la conformité, pas un avis juridique, et le Conseiller peut se tromper — vérifiez les citations avant de vous y fier. Les forfaits payants sautent la liste d’attente; les places gratuites sont une liste d’attente de 5. Lisez les limites connues et les documents juridiques avant de payer."
+        },
+        {
+         "q": "Dutiva est-il une entreprise sérieuse ?",
+         "a": "Dutiva Canada Inc. est une société fédérale active constituée en vertu de la Loi canadienne sur les sociétés par actions, numéro 1780679-5, constituée le 27 mars 2026. Martin Constantineau est fondateur et chef de la direction et l’unique administrateur inscrit. Les politiques et un aperçu de la sécurité sont publiés sur dutiva.ca. Dutiva n’invente pas d’avis clients, et ne fournit pas de conseils juridiques."
+        },
+        {
+         "q": "Comment puis-je commencer avec Dutiva ?",
+         "a": "Choisissez un forfait sur dutiva.ca/tarifs pour commencer aujourd’hui — payer saute la liste d’attente et comprend un soutien mené par le fondateur. Si vous préférez ne pas payer pour l’instant, laissez votre courriel sur la liste d’attente de 5 places gratuites et nous vous écrirons dès qu’une place se libère. Le produit complet est ouvert à chaque compte admis. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
+        },
+        {
+         "q": "Comment joindre le soutien Dutiva ?",
+         "a": "Écrivez à support@dutiva.ca ou envoyez une demande écrite sur dutiva.ca/contact sans compte — questions produit, confidentialité, sécurité et accessibilité. Nous répondons par écrit dans le même billet. Le Centre d’aide couvre la connexion, les documents, le Conseiller, la facturation et la confidentialité. Le soutien téléphonique entrant général n’est pas offert. Lorsque l’écrit ne peut raisonnablement pas régler la situation, nous pouvons organiser un appel planifié."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "D’autres questions ?",
+     "body": "Écrivez à notre équipe et nous vous aiderons à démarrer.",
+     "action": "Contacter le soutien",
+     "href": "mailto:support@dutiva.ca"
+    }
+   ]
+  }
+ },
+ {
+  "id": "knownLimitations",
+  "section": "company",
+  "path": {
+   "en": "/known-limitations",
+   "fr": "/fr/limites-connues"
+  },
+  "title": {
+   "en": "Known limitations of Dutiva",
+   "fr": "Limites connues de Dutiva"
+  },
+  "description": {
+   "en": "What Dutiva cannot do — current limitations of the AI Advisor and generated HR documents, stated plainly for Canadian employers using the product.",
+   "fr": "Ce que Dutiva ne peut pas faire — limites actuelles du Conseiller IA et des documents RH générés, énoncées clairement pour les employeurs canadiens."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "Transparency",
+     "title": "Known limitations.",
+     "intro": "Dutiva is built to be useful and honest about what it can’t do. These are the current limitations to keep in mind when using Advisor and generated documents."
+    },
+    {
+     "t": "section",
+     "title": "What Dutiva is not",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "Not legal advice",
+         "text": " — Dutiva provides HR workflow support and compliance-oriented guidance, not legal, tax, medical, or financial advice."
+        },
+        {
+         "t": "p",
+         "lead": "Not a substitute for counsel",
+         "text": " — complex or high-risk matters should be reviewed with a qualified lawyer or advisor."
+        },
+        {
+         "t": "p",
+         "lead": "Not a system of record",
+         "text": " — Dutiva structures and drafts; you remain responsible for final decisions and filings."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "AI limitations",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "AI can be wrong",
+         "text": " — language models can generate plausible but incorrect information, including citations to laws or cases that do not exist."
+        },
+        {
+         "t": "p",
+         "lead": "Always verify",
+         "text": " — check statutory citations, thresholds, and numbers against the primary source before relying on them."
+        },
+        {
+         "t": "p",
+         "lead": "Human review for high-risk",
+         "text": " — Advisor flags when a matter should be escalated for qualified review."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Coverage limits",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "Jurisdictions",
+         "text": " — Dutiva currently covers Ontario, Quebec, and federal workplaces. Alberta and British Columbia are coming soon."
+        },
+        {
+         "t": "p",
+         "lead": "Not exhaustive",
+         "text": " — coverage focuses on core employment-standards workflows, not every statute or edge case."
+        },
+        {
+         "t": "p",
+         "lead": "Review French output",
+         "text": " — French is professional and Québec-appropriate, but still review generated French for your specific context."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Questions about a limitation?",
+     "body": "Reach our team — we’re transparent about what Dutiva can and can’t do.",
+     "action": "Contact support",
+     "href": "mailto:support@dutiva.ca"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "Transparence",
+     "title": "Limites connues.",
+     "intro": "Dutiva est conçu pour être utile et honnête sur ce qu’il ne peut pas faire. Voici les limites actuelles à garder à l’esprit lorsque vous utilisez le Conseiller et les documents générés."
+    },
+    {
+     "t": "section",
+     "title": "Ce que Dutiva n’est pas",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "Pas un avis juridique",
+         "text": " — Dutiva offre un soutien aux processus RH et des conseils axés sur la conformité, pas de conseils juridiques, fiscaux, médicaux ou financiers."
+        },
+        {
+         "t": "p",
+         "lead": "Pas un substitut à un conseiller",
+         "text": " — les situations complexes ou à risque élevé devraient être révisées avec un avocat ou un conseiller qualifié."
+        },
+        {
+         "t": "p",
+         "lead": "Pas un système officiel de dossiers",
+         "text": " — Dutiva structure et rédige ; vous demeurez responsable des décisions finales et des dépôts."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Limites de l’IA",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "L’IA peut se tromper",
+         "text": " — les modèles de langage peuvent produire des renseignements plausibles mais erronés, y compris des citations de lois ou de causes inexistantes."
+        },
+        {
+         "t": "p",
+         "lead": "Vérifiez toujours",
+         "text": " — vérifiez les citations législatives, les seuils et les chiffres auprès de la source primaire avant de vous y fier."
+        },
+        {
+         "t": "p",
+         "lead": "Révision humaine pour les cas à risque élevé",
+         "text": " — le Conseiller indique quand un dossier devrait être acheminé pour une révision qualifiée."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Limites de couverture",
+     "blocks": [
+      {
+       "t": "items",
+       "items": [
+        {
+         "t": "p",
+         "lead": "Compétences",
+         "text": " — Dutiva couvre actuellement l’Ontario, le Québec et les milieux fédéraux. L’Alberta et la Colombie-Britannique suivront bientôt."
+        },
+        {
+         "t": "p",
+         "lead": "Pas exhaustif",
+         "text": " — la couverture porte sur les processus essentiels liés aux normes du travail, pas sur chaque loi ou cas particulier."
+        },
+        {
+         "t": "p",
+         "lead": "Révisez le contenu en français",
+         "text": " — le français est professionnel et adapté au Québec, mais révisez tout de même le français généré pour votre contexte précis."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Des questions sur une limite ?",
+     "body": "Contactez notre équipe — nous sommes transparents sur ce que Dutiva peut et ne peut pas faire.",
+     "action": "Contacter le soutien",
+     "href": "mailto:support@dutiva.ca"
+    }
+   ]
+  }
+ },
+ {
+  "id": "changelog",
+  "section": "company",
+  "path": {
+   "en": "/changelog",
+   "fr": "/fr/journal-des-modifications"
+  },
+  "title": {
+   "en": "Changelog — product updates | Dutiva",
+   "fr": "Journal des modifications — mises à jour | Dutiva"
+  },
+  "description": {
+   "en": "Dated product updates from Dutiva — what changed, when, and how it affects Canadian HR compliance workflows on the platform.",
+   "fr": "Mises à jour datées du produit Dutiva — ce qui a changé, quand, et l’effet sur les processus de conformité RH au Canada."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "Changelog",
+     "title": "What we shipped.",
+     "intro": "Dated product updates from Dutiva — what changed and when."
+    },
+    {
+     "t": "timeline",
+     "byline": "Updates from Martin Constantineau, Founder & CEO",
+     "items": [
+      {
+       "date": "2026-11-22",
+       "when": "November 2026 · 2026-11-22",
+       "title": "The public demo workspace is retired",
+       "body": "The app now shows only your organization’s own workspace — there is no sample workspace in it anymore. Old dutiva.ca/demo links take you to the employer sign-up, where you create your organization. The previews on our home page stay, as illustrations with sample data."
+      },
+      {
+       "date": "2026-09-03",
+       "when": "September 2026 · 2026-09-03",
+       "title": "Free-seat cohort narrowed to 5 seats",
+       "body": "The free-seat cohort is now 5 seats, down from 15. Accounts already admitted keep their access. New free signups join the waitlist until a seat opens; a paid plan remains the immediate way in."
+      },
+      {
+       "date": "2026-08-27",
+       "when": "August 2026 · 2026-08-27",
+       "title": "Public demo — explore the workspace without signing in (retired 2026-11-22)",
+       "body": "dutiva.ca/demo offered a read-only preview of the Northgate Logistics sample workspace: guided tour stops, landing-page mini-simulations, and the full Advisor and Documents experience. We tightened the layout so the tour bar, thread list, and compliance panel share space more comfortably, and document labels render correctly in English and French."
+      },
+      {
+       "date": "2026-08-26",
+       "when": "August 2026 · 2026-08-26",
+       "title": "Optional Advisor reply packs when you pass the included monthly amount",
+       "body": "Every admitted account has the same included Advisor replies each month. If you use them, you can buy a prepaid pack. Packs are not a plan feature — paying for a plan still buys founder-led support, not extra modules. Unused pack replies are not a cash refund."
+      },
+      {
+       "date": "2026-08-26",
+       "when": "August 2026 · 2026-08-26",
+       "title": "Paid plans open — waitlist stays for free seats",
+       "body": "Paid plans are open. Paying skips the waitlist and includes founder-led support. A waitlist of 15 free seats remains if you’d rather not pay yet. The full product stays open for every admitted account."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "August 2026 · 2026-08-25",
+       "title": "Competitor comparison pages and SEO polish",
+       "body": "New /vs/hrdownloads and /vs/sixfifty pages compare Dutiva with Citation Canada and SixFifty on pricing transparency, AI risk flagging, bilingual support, and statute-level specificity — with competitor pricing sourced from their live pages."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "August 2026 · 2026-08-25",
+       "title": "Leaf-on-white app icon and improved search snippets",
+       "body": "The browser favicon now matches the header leaf tile. Meta descriptions across pricing, templates, guides, and other key pages were tuned for search-result display length."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "August 2026 · 2026-08-25",
+       "title": "Founder identity on the homepage and About page",
+       "body": "Visitors can now see who built Dutiva — name, photo, and a LinkedIn link — on the homepage and About page, without turning either page into a biography."
+      },
+      {
+       "date": "2026-08-01",
+       "when": "August 2026 · 2026-08-01",
+       "title": "Beta program opened — 15 spots to start",
+       "body": "The beta accepts 15 individuals and organizations to begin. Signup stays open as a waiting list once those spots are taken."
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Try what we ship.",
+     "body": "Open the Advisor and generate a document to see how Dutiva works in practice.",
+     "action": "See plans",
+     "href": "/pricing"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "Journal des modifications",
+     "title": "Ce que nous avons livré.",
+     "intro": "Mises à jour datées du produit Dutiva — ce qui a changé et quand."
+    },
+    {
+     "t": "timeline",
+     "byline": "Mises à jour de Martin Constantineau, fondateur et chef de la direction",
+     "items": [
+      {
+       "date": "2026-11-22",
+       "when": "novembre 2026 · 2026-11-22",
+       "title": "L’espace de démonstration public est retiré",
+       "body": "L’application n’affiche plus que l’espace de travail de votre organisation — elle ne contient plus d’espace d’exemple. Les anciens liens dutiva.ca/demo mènent à l’inscription employeur, où vous créez votre organisation. Les aperçus de notre page d’accueil demeurent, à titre d’illustrations avec des données d’exemple."
+      },
+      {
+       "date": "2026-09-03",
+       "when": "septembre 2026 · 2026-09-03",
+       "title": "La cohorte de places gratuites passe à 5 places",
+       "body": "La cohorte de places gratuites passe de 15 à 5 places. Les comptes déjà admis conservent leur accès. Les nouvelles inscriptions gratuites rejoignent la liste d’attente jusqu’à l’ouverture d’une place ; un forfait payant reste la voie immédiate."
+      },
+      {
+       "date": "2026-08-27",
+       "when": "août 2026 · 2026-08-27",
+       "title": "Démo publique — explorez l’espace de travail sans connexion (retirée le 2026-11-22)",
+       "body": "dutiva.ca/demo offrait un aperçu en lecture seule de l’espace d’exemple Northgate Logistics : arrêts de visite guidée, mini-simulations depuis l’accueil, et l’expérience complète Conseiller et Documents. Nous avons resserré la mise en page pour que la barre de visite, la liste de fils et le volet conformité partagent l’espace plus confortablement, et les libellés Documents s’affichent correctement en anglais et en français."
+      },
+      {
+       "date": "2026-08-26",
+       "when": "août 2026 · 2026-08-26",
+       "title": "Forfaits facultatifs de réponses du Conseiller une fois le volume mensuel inclus dépassé",
+       "body": "Chaque compte admis a le même nombre de réponses du Conseiller incluses chaque mois. Si vous les utilisez, vous pouvez acheter un forfait prépayé. Les forfaits ne sont pas une fonction d’abonnement — payer un forfait achète encore du soutien mené par le fondateur, pas des modules supplémentaires. Les réponses de forfait inutilisées ne sont pas remboursées en argent."
+      },
+      {
+       "date": "2026-08-26",
+       "when": "août 2026 · 2026-08-26",
+       "title": "Forfaits payants ouverts — la liste d’attente reste pour les places gratuites",
+       "body": "Les forfaits payants sont ouverts. Payer saute la liste d’attente et comprend un soutien mené par le fondateur. Une liste d’attente de 15 places gratuites reste si vous préférez ne pas payer pour l’instant. Le produit complet reste ouvert pour chaque compte admis."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "août 2026 · 2026-08-25",
+       "title": "Pages de comparaison concurrentielle et améliorations SEO",
+       "body": "Nouvelles pages /vs/hrdownloads et /vs/sixfifty comparant Dutiva à Citation Canada et SixFifty sur la transparence tarifaire, le signalement des risques par l’IA, le bilinguisme et la précision au niveau de la loi — avec tarifs concurrents tirés de leurs pages en ligne."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "août 2026 · 2026-08-25",
+       "title": "Icône feuille sur fond blanc et extraits de recherche améliorés",
+       "body": "Le favicon du navigateur correspond maintenant à la tuile feuille de l’en-tête. Les méta-descriptions des pages clés (tarifs, modèles, guides, etc.) ont été ajustées pour l’affichage dans les résultats de recherche."
+      },
+      {
+       "date": "2026-08-25",
+       "when": "août 2026 · 2026-08-25",
+       "title": "Identité du fondateur sur l’accueil et la page À propos",
+       "body": "Les visiteurs peuvent maintenant voir qui a conçu Dutiva — nom, photo et lien LinkedIn — sur l’accueil et la page À propos, sans transformer ces pages en biographie."
+      },
+      {
+       "date": "2026-08-01",
+       "when": "août 2026 · 2026-08-01",
+       "title": "Ouverture du programme bêta — 15 places pour commencer",
+       "body": "La bêta accepte 15 personnes et organisations pour commencer. Les inscriptions restent ouvertes en liste d’attente une fois ces places prises."
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Essayez ce que nous livrons.",
+     "body": "Ouvrez le Conseiller et générez un document pour voir comment Dutiva fonctionne en pratique.",
+     "action": "Voir les forfaits",
+     "href": "/fr/tarifs"
+    }
+   ]
+  }
+ }
+]

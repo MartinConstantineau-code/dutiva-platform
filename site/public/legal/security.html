@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Overview | Dutiva</title>
+<meta name="description" content="Security Overview: Infrastructure, access control, and safeguards. — Dutiva. Bilingual EN/FR. For Canadian employers. Published by Dutiva Canada Inc.">
+<link rel="canonical" href="https://dutiva.ca/legal/security">
+<link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/legal/security">
+<link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/juridique/apercu-securite">
+<link rel="alternate" hreflang="x-default" href="https://dutiva.ca/legal/security">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutiva">
+<meta property="og:title" content="Security Overview | Dutiva">
+<meta property="og:description" content="Security Overview: Infrastructure, access control, and safeguards. — Dutiva. Bilingual EN/FR. For Canadian employers. Published by Dutiva Canada Inc.">
+<meta property="og:url" content="https://dutiva.ca/legal/security">
+<meta property="og:locale" content="en_CA">
+<meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
+<link rel="preload" href="/assets/fonts/Lora.3115193bd8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.67ae62854a.css">
+</head>
+<body class="serif">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="wrap top-row">
+<a class="brand" href="/" aria-label="Dutiva home"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="32" height="32"><span>Dutiva</span></a>
+<a class="lang" href="/fr/juridique/apercu-securite" hreflang="fr-CA" lang="fr-CA">Français</a>
+</div>
+<nav class="wrap nav" aria-label="Main"><ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul></nav>
+</header>
+<main id="main">
+<nav class="wrap crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Dutiva</a></li><li><a href="/legal">Legal &amp; compliance</a></li><li aria-current="page">Security Overview</li></ol></nav>
+<article class="wrap narrow doc">
+<p><a class="back" href="/legal">All legal &amp; compliance documents</a></p>
+<div>
+<h1>Security Overview</h1>
+<p class="fine">Last updated: <time datetime="2026-07-15">July 15, 2026</time> · Effective date: <time datetime="2026-06-01">June 1, 2026</time></p>
+<div class="callout"><p>Dutiva Canada Inc. takes the security of customer data seriously. This overview describes the security controls, infrastructure design, encryption practices, access management, vulnerability management, and incident response capabilities in place to protect the Dutiva platform and the data you entrust to us.</p></div>
+<section><h2>1. Infrastructure Security</h2>
+<p>Dutiva is hosted on Vercel (frontend and edge delivery) and Supabase (database, authentication, and backend API). Both platforms are built on major cloud infrastructure providers with industry-standard physical and network security controls, including geographic redundancy, DDoS mitigation, and infrastructure-level monitoring.</p>
+<p>Production infrastructure is logically separated from development and staging environments. Access to production systems is restricted to authorized personnel on a need-to-know basis.</p></section>
+<section><h2>2. Encryption</h2>
+<p>Data in transit: All communication between users and the Dutiva platform is encrypted using TLS 1.2 or higher. This includes web application traffic, API calls, and communication between platform components.</p>
+<p>Data at rest: User data stored in Supabase databases is encrypted at rest using AES-256 encryption. Generated documents, workspace data, and account information are stored in encrypted form.</p>
+<p>AI API communication: Data submitted to AI service providers is transmitted over encrypted channels. We do not transmit sensitive personal employee data to AI providers beyond what is required by the specific workflow and template.</p></section>
+<section><h2>3. Access Controls</h2>
+<p>Authentication: Dutiva uses Supabase Auth for user authentication, which supports email/password authentication with email verification, as well as OAuth-based flows where configured. Password storage uses bcrypt hashing.</p>
+<p>Authorization: Access to user data is enforced through row-level security (RLS) policies at the database level. Users can only access data belonging to their own account or organization. Dutiva staff access to customer data is restricted and logged.</p>
+<p>Internal access: Internal access to production systems and customer data is restricted to authorized personnel and requires multi-factor authentication where supported. Access rights are reviewed periodically and revoked promptly when no longer required.</p></section>
+<section><h2>4. Vulnerability Management</h2>
+<p>Dutiva uses automated dependency scanning to identify known vulnerabilities in platform dependencies. Security updates are applied on a priority basis, with critical vulnerabilities addressed promptly.</p>
+<p>We use static application security testing (SAST) and secret detection in our development pipeline to identify security issues before code reaches production.</p>
+<p>Penetration testing is on our security roadmap. We will publish results summaries when third-party assessments are completed.</p></section>
+<section><h2>5. Incident Response</h2>
+<p>Dutiva maintains an incident and breach response policy covering detection, containment, eradication, notification, and post-incident review. Security incidents involving personal data are handled in accordance with PIPEDA, Quebec Law 25, and our public Incident and Breach Response Policy.</p>
+<p>To report a security vulnerability, contact security@dutiva.ca. We aim to acknowledge reports promptly in accordance with our published support response targets and keep you informed of our investigation. We do not currently offer a formal bug bounty program but appreciate responsible disclosure.</p></section>
+<section><h2>6. AI and Data Handling Security</h2>
+<p>Queries sent to the Dutiva Advisor and document generator are processed using third-party AI APIs. We minimize the data submitted to AI providers to what is required for the specific request. We do not send social insurance numbers, medical records, full payment credentials, or other highly sensitive data to AI APIs.</p>
+<p>AI API providers we use have committed, under their respective API terms, not to use submitted data to train their foundation models. We maintain data processing agreements with our AI providers where available.</p></section>
+<section><h2>7. Compliance Roadmap</h2>
+<p>Dutiva is building toward SOC 2 Type II compliance. We will update this page as compliance milestones are achieved. Our current security program is designed with SOC 2 trust service criteria (Security, Availability, Confidentiality, and Privacy) as a framework.</p>
+<p>Enterprise customers requiring security questionnaire responses, data processing agreements, or evidence of specific controls should contact security@dutiva.ca.</p></section>
+<section><h2>8. Contact</h2>
+<p>Security questions and vulnerability reports: security@dutiva.ca. Privacy and data handling questions: privacy@dutiva.ca. General questions: support@dutiva.ca.</p></section>
+</div>
+</article>
+</main>
+<footer class="foot">
+<div class="wrap foot-grid">
+<div>
+<p class="foot-brand"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>Built in Ottawa, Canada. In English and French.</p>
+</div>
+<div>
+<h2>Products</h2>
+<ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul>
+</div>
+<div>
+<h2>Resources</h2>
+<ul>
+<li><a href="/pricing">Pricing</a></li>
+<li><a href="/templates">Templates</a></li>
+<li><a href="/guides">Guides</a></li>
+<li><a href="/blog">Blog</a></li>
+<li><a href="/help">Help Centre</a></li>
+<li><a href="/faq">FAQ</a></li>
+<li><a href="/changelog">Changelog</a></li>
+<li><a href="/known-limitations">Known limitations</a></li>
+<li><a href="/status">Service status</a></li>
+</ul>
+</div>
+<div>
+<h2>Company</h2>
+<ul>
+<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
+<li><a href="/about">About Us</a></li>
+<li><a href="/contact">Contact</a></li>
+<li><a href="/vs/hrdownloads">Dutiva vs Citation Canada</a></li>
+<li><a href="/vs/sixfifty">Dutiva vs SixFifty</a></li>
+<li><a href="/privacy">Privacy on this site</a></li>
+</ul>
+</div>
+<div>
+<h2>Legal</h2>
+<ul>
+<li><a href="/legal/privacy">Privacy Policy</a></li>
+<li><a href="/legal/terms">Terms of Service</a></li>
+<li><a href="/legal/cookies">Cookie Policy</a></li>
+<li><a href="/legal/disclaimer">Disclaimer</a></li>
+<li><a href="/legal/accessibility">Accessibility</a></li>
+<li><a href="/legal">View all policies</a></li>
+</ul>
+</div>
+</div>
+<p class="wrap copy">© 2026 Dutiva Canada Inc. All rights reserved.</p>
+</footer>
+</body>
+</html>

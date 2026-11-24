@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique sur l’IA et la technologie | Dutiva</title>
+<meta name="description" content="Politique sur l’IA et la technologie: Comment le Conseiller et les fonctions de génération sont conçus et utilisés. Document officiel Dutiva Canada Inc.">
+<link rel="canonical" href="https://dutiva.ca/fr/juridique/politique-ia-technologie">
+<link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/legal/ai-technology">
+<link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/juridique/politique-ia-technologie">
+<link rel="alternate" hreflang="x-default" href="https://dutiva.ca/legal/ai-technology">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutiva">
+<meta property="og:title" content="Politique sur l’IA et la technologie | Dutiva">
+<meta property="og:description" content="Politique sur l’IA et la technologie: Comment le Conseiller et les fonctions de génération sont conçus et utilisés. Document officiel Dutiva Canada Inc.">
+<meta property="og:url" content="https://dutiva.ca/fr/juridique/politique-ia-technologie">
+<meta property="og:locale" content="fr_CA">
+<meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
+<link rel="preload" href="/assets/fonts/Lora.3115193bd8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.67ae62854a.css">
+</head>
+<body class="serif">
+<a class="skip" href="#main">Passer au contenu</a>
+<header class="top">
+<div class="wrap top-row">
+<a class="brand" href="/fr" aria-label="Accueil Dutiva"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="32" height="32"><span>Dutiva</span></a>
+<a class="lang" href="/legal/ai-technology" hreflang="en-CA" lang="en-CA">English</a>
+</div>
+<nav class="wrap nav" aria-label="Principal"><ul><li><a href="/fr/rh">Dutiva — conformité RH</a></li><li><a href="/fr/invest">Dutiva Invest</a></li><li><a href="/fr/mieux-etre">Dutiva Mieux-être</a></li><li><a href="/fr/presse">Dutiva Press</a></li><li><a href="/fr/ops">Dutiva Ops</a></li><li><a href="/fr/sentinel">Dutiva Sentinel</a></li></ul></nav>
+</header>
+<main id="main">
+<nav class="wrap crumbs" aria-label="Fil d’Ariane"><ol><li><a href="/fr">Dutiva</a></li><li><a href="/fr/juridique">Juridique et conformité</a></li><li aria-current="page">Politique sur l’IA et la technologie</li></ol></nav>
+<article class="wrap narrow doc">
+<p><a class="back" href="/fr/juridique">Tous les documents juridiques et de conformité</a></p>
+<div>
+<h1>Politique relative à l’IA et aux technologies</h1>
+<p class="fine">Dernière mise à jour : <time datetime="2026-08-26">26 août 2026</time> · Date d’entrée en vigueur : <time datetime="2026-06-01">1er juin 2026</time></p>
+<div class="callout"><p>Juridique | Dernière mise à jour : 15 juillet 2026</p><p>La présente Politique explique les technologies utilisées pour exploiter Dutiva, y compris le fonctionnement actuel du Conseiller, les fournisseurs technologiques, les limites de traitement des données, les mécanismes de récupération du contexte et les mesures de protection entourant les processus RH assistés par l’IA.</p><p>La présente Politique doit être lue avec la Politique de confidentialité, les Conditions d’utilisation, l’Avis de non-responsabilité juridique, la Divulgation relative à l’utilisation de l’IA, l’Accord de traitement des données et la Politique de conservation et de suppression des données.</p></div>
+<section><h2>1. Objet et portée</h2>
+<p>Dutiva est une plateforme logicielle-service canadienne de conformité RH destinée aux employeurs, aux professionnels des RH et aux responsables d’entreprise. Certaines fonctionnalités utilisent l’intelligence artificielle, la récupération de contexte, l’automatisation et des fournisseurs technologiques tiers pour soutenir les processus RH.</p>
+<p>La présente Politique vise à fournir une transparence concrète sur l’utilisation actuelle de ces technologies. Elle ne crée pas d’engagements de service au-delà des Conditions d’utilisation et ne remplace pas les avis propres à certaines fonctionnalités affichés dans l’application.</p></section>
+<section><h2>2. Fonctionnement actuel du Conseiller</h2>
+<p>Le Conseiller Dutiva fonctionne au moyen de la fonction en périphérie côté serveur advisor-chat de Dutiva. La configuration de production actuelle achemine les messages du Conseiller vers DigitalOcean Gradient AI et utilise DeepSeek 3.2 (`deepseek-3.2`) pour générer les réponses. Le fournisseur et le modèle sont résolus au moment de la requête à partir de la table d’acheminement de Dutiva et peuvent changer sans déploiement logiciel.</p>
+<p>Dutiva peut mettre à jour les modèles, fournisseurs, méthodes de récupération du contexte, instructions système, mesures de protection et logique d’acheminement au fil du temps afin d’améliorer la fiabilité, la performance bilingue, la latence, les coûts, la sécurité ou les mesures d’utilisation responsable. Les changements importants qui touchent le public seront reflétés dans la présente Politique, la Divulgation relative à l’utilisation de l’IA ou les avis dans le produit, selon le cas.</p></section>
+<section><h2>3. Renseignements pouvant être transmis aux fournisseurs d’IA</h2>
+<p>Les requêtes au Conseiller peuvent comprendre :</p>
+<ul class="lines"><li>le message de l’utilisateur ;</li><li>un historique récent et limité de la conversation ;</li><li>la province, le territoire ou le régime fédéral sélectionné ;</li><li>le contexte d’accompagnement RH récupéré ;</li><li>l’identifiant du processus actif ou le contexte du modèle ;</li><li>un contexte limité de l’espace de travail, par exemple le nom de l’organisation, la province ou le régime applicable, le rôle, la taille de l’employeur, la préférence linguistique, le forfait et l’état du processus.</li></ul>
+<p>Dutiva limite le contexte transmis aux fournisseurs d’IA à ce qui est raisonnablement nécessaire pour générer une réponse utile. Dutiva n’inclut pas intentionnellement les numéros de carte de paiement, les identifiants bancaires, les identifiants de compte complets ni les identifiants du portail de facturation dans les requêtes d’IA.</p>
+<p>Les utilisateurs ne devraient pas soumettre de numéros d’assurance sociale, de dossiers médicaux, de renseignements personnels sur la santé, de renseignements bancaires, de dossiers d’employés protégés, de fichiers de conventions collectives ou d’autres renseignements d’employés hautement sensibles au Conseiller, sauf si Dutiva fournit expressément un processus contrôlé pour ce type de renseignements et que le client dispose d’un fondement légal pour les utiliser.</p></section>
+<section><h2>4. Récupération du contexte et contexte d’accompagnement</h2>
+<p>Dutiva peut fournir au modèle un contexte interne d’accompagnement RH extrait de sa base de connaissances de conformité, notamment des notes propres à la province ou au régime applicable, des listes de contrôle, le contexte des modèles de documents et des indications structurées.</p>
+<p>Le Conseiller reçoit des instructions pour utiliser le contexte récupéré lorsqu’il est disponible, éviter d’inventer des citations ou des références législatives, identifier les hypothèses et les incertitudes, et signaler les questions à risque élevé qui devraient faire l’objet d’une révision par des professionnels qualifiés en RH, en droit, en paie, en protection des renseignements personnels ou dans tout autre domaine pertinent.</p>
+<p>Le contexte récupéré améliore l’ancrage des réponses, mais il ne garantit pas qu’une réponse est complète, à jour ou adaptée aux faits, au milieu de travail, aux contrats, aux politiques, aux conventions collectives ou au secteur d’activité du client.</p></section>
+<section><h2>5. Contrôles des résultats et mesures de protection</h2>
+<p>Dutiva applique des contrôles pratiques aux réponses assistées par l’IA, notamment :</p>
+<ul class="lines"><li>des appels côté serveur aux fournisseurs afin que les secrets des fournisseurs de modèles ne soient pas exposés dans le navigateur ;</li><li>la minimisation des instructions et du contexte lorsque cela est raisonnablement possible ;</li><li>des limites de longueur des messages, un historique limité de conversation et des limites de débit ;</li><li>des instructions système qui demandent des notes relatives à la province ou au régime applicable, des niveaux de risque, des prochaines étapes, un fondement juridique et des indications de révision professionnelle, lorsque pertinent ;</li><li>des mesures de protection, de prévention des abus et de mise en forme ;</li><li>des rappels persistants indiquant que Dutiva fournit un soutien aux processus RH et un accompagnement axé sur la conformité, et non des conseils juridiques.</li></ul>
+<p>Ces contrôles réduisent les risques, mais ils ne peuvent pas éliminer les erreurs de l’IA ni les résultats inappropriés.</p></section>
+<section><h2>6. Fournisseurs technologiques</h2>
+<p>Dutiva s’appuie actuellement sur les catégories de fournisseurs et de technologies suivantes :</p>
+<ul class="lines"><li>Supabase : authentification, base de données, stockage, fonctions en périphérie et infrastructure de données de l’application.</li><li>Vercel : hébergement, fonctions sans serveur, déploiement et journaux opérationnels.</li><li>DigitalOcean Gradient AI : acheminement des modèles d’IA et inférence pour les fonctionnalités liées au Conseiller.</li><li>Stripe : facturation des abonnements, paiement en ligne, factures, taxes et traitement des paiements.</li><li>Cloudflare : DNS, acheminement du trafic, performance, disponibilité et protection du réseau.</li><li>Google Analytics, s’il est activé : analytique du produit ou du site Web.</li><li>React et Vite : cadre applicatif frontal et outils de compilation.</li></ul>
+<p>Tous les fournisseurs ne reçoivent pas toutes les catégories de renseignements. L’accès d’un fournisseur dépend de la fonctionnalité, de la configuration et des données nécessaires pour exploiter cette partie du service.</p></section>
+<section><h2>7. Limites de l’IA et révision professionnelle</h2>
+<p>Les systèmes d’IA peuvent produire du contenu inexact, incomplet, désuet, inventé, biaisé ou incohérent. Dutiva ne garantit pas que les réponses de l’IA tiennent compte de toutes les lois, de tous les règlements, de toute la jurisprudence, des conventions collectives, des contrats de travail, des politiques du milieu de travail, des directives administratives, des exigences de paie, des obligations relatives aux droits de la personne ou des faits propres au milieu de travail.</p>
+<p>Dutiva ne prend pas de décisions finales en matière de milieu de travail pour les clients. Les employeurs, professionnels des RH et utilisateurs autorisés demeurent responsables de réviser les résultats, de confirmer les faits, d’appliquer le droit en vigueur et le contexte du milieu de travail, de documenter les décisions et d’obtenir une révision professionnelle qualifiée lorsque cela est approprié.</p>
+<p>Avant d’agir dans des dossiers de cessation d’emploi, de mise à pied, d’accommodement, d’enquête, d’incident de confidentialité, d’équité salariale, de milieu syndiqué, de rémunération des dirigeants, d’emploi transfrontalier ou d’autres questions à risque élevé, les clients devraient obtenir une révision juridique ou professionnelle qualifiée.</p></section>
+<section><h2>8. Conservation des données, entraînement et amélioration du produit</h2>
+<p>Le flux actuel du navigateur de Dutiva peut conserver l’état de conversation du Conseiller en session pour l’expérience utilisateur et la continuité du processus. Dutiva peut également traiter des dossiers opérationnels limités, des journaux, des signaux d’utilisation et des événements de sécurité afin de fournir, dépanner, sécuriser, surveiller et améliorer le service, comme il est décrit dans la Politique de confidentialité et la Politique de conservation et de suppression des données.</p>
+<p>Dutiva n’utilise pas les requêtes envoyées au Conseiller ni les documents RH générés par les clients pour entraîner des modèles de fondation de tiers, sauf si une entente écrite distincte ou un consentement explicite le prévoit.</p>
+<p>Le traitement et la conservation effectués par les fournisseurs sont régis par leurs conditions, leurs configurations et les ententes de Dutiva avec ces fournisseurs. Lorsque cela est disponible, Dutiva utilise des contrôles de configuration, contractuels et opérationnels destinés à limiter la conservation et l’utilisation inutiles du contenu des clients.</p></section>
+<section><h2>9. Systèmes automatisés et révision humaine</h2>
+<p>Dutiva utilise l’automatisation pour soutenir la génération d’ébauches, la récupération du contexte d’accompagnement, les limites de débit, la surveillance de la sécurité et l’état des processus. Dutiva est conçu pour assister les processus des employeurs et des RH ; il n’est pas conçu pour prendre des décisions finales d’embauche, de discipline, d’accommodement, de cessation d’emploi, de rémunération ou d’autres décisions d’emploi au nom des clients.</p>
+<p>Lorsqu’un résultat automatisé ou assisté par l’IA est utilisé pour soutenir une décision en milieu de travail, le client demeure responsable de la révision humaine, de la vérification des faits et de la prise de décision. Les clients devraient tenir compte des exigences supplémentaires en matière de protection des renseignements personnels, de droits de la personne, de normes du travail, de relations de travail et de gouvernance interne avant d’utiliser des résultats automatisés dans des décisions en milieu de travail.</p></section>
+<section><h2>10. Modifications à la présente Politique</h2>
+<p>Dutiva peut mettre à jour la présente Politique à mesure que son service, ses fournisseurs, sa configuration de modèles, son système de récupération du contexte, ses mesures de protection ou ses obligations légales évoluent. Les changements importants seront reflétés par la mise à jour de la date ci-dessus, la publication d’une Politique révisée ou la communication d’un avis supplémentaire lorsque cela est approprié.</p></section>
+<section><h2>11. Questions</h2>
+<p>Les questions concernant l’utilisation de l’IA, de l’automatisation ou des fournisseurs technologiques par Dutiva peuvent être envoyées à support@dutiva.ca.</p></section>
+</div>
+</article>
+</main>
+<footer class="foot">
+<div class="wrap foot-grid">
+<div>
+<p class="foot-brand"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>Conçu à Ottawa, au Canada. En français et en anglais.</p>
+</div>
+<div>
+<h2>Produits</h2>
+<ul><li><a href="/fr/rh">Dutiva — conformité RH</a></li><li><a href="/fr/invest">Dutiva Invest</a></li><li><a href="/fr/mieux-etre">Dutiva Mieux-être</a></li><li><a href="/fr/presse">Dutiva Press</a></li><li><a href="/fr/ops">Dutiva Ops</a></li><li><a href="/fr/sentinel">Dutiva Sentinel</a></li></ul>
+</div>
+<div>
+<h2>Ressources</h2>
+<ul>
+<li><a href="/fr/tarifs">Tarifs</a></li>
+<li><a href="/fr/modeles">Modèles</a></li>
+<li><a href="/fr/guides">Guides</a></li>
+<li><a href="/fr/blogue">Blogue</a></li>
+<li><a href="/fr/aide">Centre d’aide</a></li>
+<li><a href="/fr/faq">FAQ</a></li>
+<li><a href="/fr/journal-des-modifications">Journal des modifications</a></li>
+<li><a href="/fr/limites-connues">Limites connues</a></li>
+<li><a href="/fr/etat">État des services</a></li>
+</ul>
+</div>
+<div>
+<h2>Entreprise</h2>
+<ul>
+<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
+<li><a href="/fr/a-propos">À propos</a></li>
+<li><a href="/fr/contact">Contact</a></li>
+<li><a href="/fr/vs/hrdownloads">Dutiva face à Citation Canada</a></li>
+<li><a href="/fr/vs/sixfifty">Dutiva face à SixFifty</a></li>
+<li><a href="/fr/confidentialite">Confidentialité de ce site</a></li>
+</ul>
+</div>
+<div>
+<h2>Mentions légales</h2>
+<ul>
+<li><a href="/fr/juridique/politique-de-confidentialite">Politique de confidentialité</a></li>
+<li><a href="/fr/juridique/conditions-utilisation">Conditions d’utilisation</a></li>
+<li><a href="/fr/juridique/politique-de-temoins">Politique de témoins</a></li>
+<li><a href="/fr/juridique/avis-juridique">Avis de non-responsabilité</a></li>
+<li><a href="/fr/juridique/declaration-accessibilite">Accessibilité</a></li>
+<li><a href="/fr/juridique">Voir toutes les politiques</a></li>
+</ul>
+</div>
+</div>
+<p class="wrap copy">© 2026 Dutiva Canada Inc. Tous droits réservés.</p>
+</footer>
+</body>
+</html>

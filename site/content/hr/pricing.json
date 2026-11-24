@@ -1,0 +1,3996 @@
+[
+ {
+  "id": "pricing",
+  "section": "hr",
+  "path": {
+   "en": "/pricing",
+   "fr": "/fr/tarifs"
+  },
+  "title": {
+   "en": "Pricing — plans for Canadian employers | Dutiva",
+   "fr": "Tarifs — forfaits pour les employeurs canadiens | Dutiva"
+  },
+  "description": {
+   "en": "Public CAD plans for Canadian employers — Free waitlist, Starter, Growth, and Professional. Monthly billing, no setup fees, cancel anytime.",
+   "fr": "Forfaits publics en CAD pour employeurs canadiens — liste d’attente, Starter, Growth et Professional. Facturation mensuelle, annulation en tout temps."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "Pricing",
+     "title": "Pick a plan that fits today. Upgrade when your HR work grows.",
+     "intro": "No long-term contracts and no setup fees. Cancel anytime — your plan stays active until the end of your billing period. Prices in CAD."
+    },
+    {
+     "t": "plans",
+     "items": [
+      {
+       "name": "Free",
+       "desc": "For evaluation and very small employers.",
+       "note": "Waitlist — limited capacity once a seat opens. Free access lasts 3 months. It may be extended after that.",
+       "price": {
+        "text": "Free"
+       },
+       "features": [
+        "1 user, 5 active employees",
+        "20 Advisor replies / month",
+        "Help Centre and email (2 business days)"
+       ],
+       "action": "Join the waitlist",
+       "href": "https://hr.dutiva.ca/app"
+      },
+      {
+       "name": "Starter",
+       "desc": "For an owner-managed microbusiness.",
+       "price": {
+        "money": "24",
+        "per": "/mo"
+       },
+       "currency": "CAD",
+       "features": [
+        "2 users, 10 active employees",
+        "80 Advisor replies / month",
+        "Email support — paid tickets first"
+       ],
+       "action": "Sign in to continue",
+       "href": "https://hr.dutiva.ca/app"
+      },
+      {
+       "name": "Growth",
+       "desc": "For a growing small business that needs repeatable HR processes.",
+       "price": {
+        "money": "49",
+        "per": "/mo"
+       },
+       "currency": "CAD",
+       "features": [
+        "5 users, 50 active employees",
+        "200 Advisor replies / month",
+        "Operational dashboard and analytics"
+       ],
+       "action": "Sign in to continue",
+       "href": "https://hr.dutiva.ca/app",
+       "badge": "Most popular",
+       "popular": true
+      },
+      {
+       "name": "Professional",
+       "desc": "For an established SMB with multiple managers or more complex HR activity.",
+       "price": {
+        "money": "99",
+        "per": "/mo"
+       },
+       "currency": "CAD",
+       "features": [
+        "10 users, 100 active employees",
+        "400 Advisor replies / month",
+        "Scheduled onboarding call"
+       ],
+       "action": "Sign in to continue",
+       "href": "https://hr.dutiva.ca/app"
+      }
+     ]
+    },
+    {
+     "t": "chips",
+     "band": true,
+     "items": [
+      "Secure Stripe checkout",
+      "No setup fees",
+      "Cancel anytime",
+      "Privacy-first, built in Canada"
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Compare what each plan includes.",
+     "blocks": [
+      {
+       "t": "table",
+       "caption": "Compare what each plan includes.",
+       "head": [
+        {
+         "text": "Features"
+        },
+        {
+         "text": "Free",
+         "sub": {
+          "text": "Free"
+         }
+        },
+        {
+         "text": "Starter",
+         "sub": {
+          "money": "24",
+          "per": "/mo"
+         }
+        },
+        {
+         "text": "Growth",
+         "sub": {
+          "money": "49",
+          "per": "/mo"
+         }
+        },
+        {
+         "text": "Professional",
+         "sub": {
+          "money": "99",
+          "per": "/mo"
+         }
+        }
+       ],
+       "groups": [
+        {
+         "heading": "Access",
+         "rows": [
+          {
+           "th": "Skip the waitlist",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Workspace users",
+           "cells": [
+            {
+             "text": "1"
+            },
+            {
+             "text": "2"
+            },
+            {
+             "text": "5"
+            },
+            {
+             "text": "10"
+            }
+           ]
+          },
+          {
+           "th": "Active employees",
+           "cells": [
+            {
+             "text": "5"
+            },
+            {
+             "text": "10"
+            },
+            {
+             "text": "50"
+            },
+            {
+             "text": "100"
+            }
+           ]
+          },
+          {
+           "th": "Active HR cases",
+           "cells": [
+            {
+             "text": "3"
+            },
+            {
+             "text": "Unlimited"
+            },
+            {
+             "text": "Unlimited"
+            },
+            {
+             "text": "Unlimited"
+            }
+           ]
+          },
+          {
+           "th": "Open tasks",
+           "cells": [
+            {
+             "text": "10"
+            },
+            {
+             "text": "Unlimited"
+            },
+            {
+             "text": "Unlimited"
+            },
+            {
+             "text": "Unlimited"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "AI Advisor",
+         "rows": [
+          {
+           "th": "Advisor replies / month",
+           "cells": [
+            {
+             "text": "20 / month"
+            },
+            {
+             "text": "80 / month"
+            },
+            {
+             "text": "200 / month"
+            },
+            {
+             "text": "400 / month"
+            }
+           ]
+          },
+          {
+           "th": "Advisor reply rollover",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "text": "Up to 80 for 90 days"
+            },
+            {
+             "text": "Up to 200 for 90 days"
+            },
+            {
+             "text": "Up to 400 for 90 days"
+            }
+           ]
+          },
+          {
+           "th": "Prepaid reply packs",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Opt-in metered overage",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Cross-record Advisor memory",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Employees & cases",
+         "rows": [
+          {
+           "th": "Employee profiles",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Employee notes",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Leave records",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Expiry tracking",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "HR cases",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Case notes",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Tasks",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Calendar",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Planning",
+         "rows": [
+          {
+           "th": "Compliance findings",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Obligations",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Policy register",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Policy review reminders",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Documents",
+         "rows": [
+          {
+           "th": "Document templates",
+           "cells": [
+            {
+             "text": "All 50"
+            },
+            {
+             "text": "All 50"
+            },
+            {
+             "text": "All 50"
+            },
+            {
+             "text": "All 50"
+            }
+           ]
+          },
+          {
+           "th": "Saved documents",
+           "cells": [
+            {
+             "text": "5 total"
+            },
+            {
+             "text": "20 / month"
+            },
+            {
+             "text": "100 / month"
+            },
+            {
+             "text": "300 / month"
+            }
+           ]
+          },
+          {
+           "th": "Signature envelopes",
+           "cells": [
+            {
+             "text": "1 total"
+            },
+            {
+             "text": "5 / month"
+            },
+            {
+             "text": "25 / month"
+            },
+            {
+             "text": "100 / month"
+            }
+           ]
+          },
+          {
+           "th": "PDF export",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Word (.docx) export",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Document repository",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Workflows & guides",
+         "rows": [
+          {
+           "th": "Guided workflows",
+           "cells": [
+            {
+             "text": "3 selected"
+            },
+            {
+             "text": "All 12"
+            },
+            {
+             "text": "All 12"
+            },
+            {
+             "text": "All 12"
+            }
+           ]
+          },
+          {
+           "th": "Reference guides",
+           "cells": [
+            {
+             "text": "All 8"
+            },
+            {
+             "text": "All 8"
+            },
+            {
+             "text": "All 8"
+            },
+            {
+             "text": "All 8"
+            }
+           ]
+          },
+          {
+           "th": "Links to official sources",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Dashboard & analytics",
+         "rows": [
+          {
+           "th": "Guided setup",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Operational dashboard",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Operational analytics",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Compliance trends",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Case aging insights",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Workforce insights",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Workplace registers",
+         "rows": [
+          {
+           "th": "Communications register",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Compensation register",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Wellbeing register",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Support",
+         "rows": [
+          {
+           "th": "Help Centre",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Support",
+           "cells": [
+            {
+             "text": "Email"
+            },
+            {
+             "text": "Email"
+            },
+            {
+             "text": "Email"
+            },
+            {
+             "text": "Email"
+            }
+           ]
+          },
+          {
+           "th": "Support queue priority",
+           "cells": [
+            {
+             "text": "Standard"
+            },
+            {
+             "text": "Paid first"
+            },
+            {
+             "text": "Priority"
+            },
+            {
+             "text": "Highest"
+            }
+           ]
+          },
+          {
+           "th": "Initial reply (business days)",
+           "cells": [
+            {
+             "text": "2 days"
+            },
+            {
+             "text": "2 days"
+            },
+            {
+             "text": "1 day"
+            },
+            {
+             "text": "1 day"
+            }
+           ]
+          },
+          {
+           "th": "Self-serve onboarding",
+           "cells": [
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Onboarding walkthrough on request",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "text": "On request"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          },
+          {
+           "th": "Scheduled onboarding call",
+           "cells": [
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": false,
+             "label": "Not included"
+            },
+            {
+             "check": true,
+             "label": "Included"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "small": true,
+       "text": "Limits apply to your active workspace. Footnotes explain how employees, documents, signatures, and Advisor rollover are counted. Initial-reply times are targets, not resolution promises."
+      },
+      {
+       "t": "list",
+       "small": true,
+       "items": [
+        "Active employees only — terminated or archived profiles do not count.",
+        "Unused included Advisor replies on paid plans may roll over for 90 days, up to one month of your current plan. Pack and overage replies do not roll over.",
+        "A document counts on first save to the repository. Free is a total during free access; paid plans reset each calendar month (UTC).",
+        "A signature envelope counts on first send. Free is a total during free access; paid plans reset each calendar month (UTC).",
+        "Initial reply times are targets for a first response, not promises that the issue will be resolved in that window.",
+        "Document templates are for review before use. They are not lawyer-approved for your situation."
+       ]
+      }
+     ],
+     "intro": "Paid plans skip the waitlist and include founder-led support. Billed securely through Stripe."
+    },
+    {
+     "t": "section",
+     "title": "Common questions",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Is this legal advice?",
+         "body": "No. Dutiva provides general HR compliance guidance and document templates. For specific legal situations, consult an employment lawyer."
+        },
+        {
+         "title": "Which jurisdictions are covered?",
+         "body": "Ontario, Quebec, and Federal, with Alberta and British Columbia coming soon."
+        },
+        {
+         "title": "How does billing work?",
+         "body": "Paid plans are billed securely through Stripe in Canadian dollars, monthly. Annual billing is coming soon. Manage or cancel your subscription anytime."
+        },
+        {
+         "title": "Is annual billing cheaper?",
+         "body": "Annual billing is coming soon — it will include two months free compared with paying month to month. Email support@dutiva.ca to be notified when it is available."
+        },
+        {
+         "title": "Can I change plans later?",
+         "body": "Yes. Upgrade, downgrade, or cancel anytime from your billing settings. Downgrades and cancellations take effect at the end of your current billing period."
+        },
+        {
+         "title": "What is your refund policy?",
+         "body": "Refund eligibility depends on your plan and billing period. You can cancel anytime — your access continues until the end of your billing period. See our Refund & Cancellation Policy for the full, current terms."
+        },
+        {
+         "title": "Can I use one subscription for multiple clients?",
+         "body": "Each Dutiva account is for one organization. HR consultants managing multiple clients should contact us about consultant pricing and multi-account options."
+        },
+        {
+         "title": "Are extra Advisor replies part of a paid plan?",
+         "body": "Each plan includes Advisor replies each month (Free 20, Starter 80, Growth 200, Professional 400). On paid plans you can buy prepaid packs (50 for {money:CAD:5}, 200 for {money:CAD:15}) and, in Settings, opt in to bill extra replies at {money:CAD:0.12} each (cap 500/month)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Still deciding?",
+     "body": "Pick a paid plan to start today, or join the waitlist if you’d rather not pay yet.",
+     "action": "Join the waitlist",
+     "href": "https://hr.dutiva.ca/app",
+     "more": {
+      "label": "Ask a question",
+      "href": "/contact?topic=sales"
+     }
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "Tarifs",
+     "title": "Choisissez un forfait qui convient aujourd’hui. Évoluez quand vos RH grandissent.",
+     "intro": "Aucun contrat à long terme ni frais d’installation. Annulez à tout moment — votre forfait reste actif jusqu’à la fin de votre période de facturation. Prix en CAD."
+    },
+    {
+     "t": "plans",
+     "items": [
+      {
+       "name": "Gratuit",
+       "desc": "Pour l’évaluation et les très petits employeurs.",
+       "note": "Liste d’attente — capacité limitée dès qu’une place se libère. L’accès gratuit dure 3 mois. Il pourrait être prolongé par la suite.",
+       "price": {
+        "text": "Gratuit"
+       },
+       "features": [
+        "1 utilisateur, 5 employés actifs",
+        "20 réponses du Conseiller / mois",
+        "Centre d’aide et courriel (2 jours ouvrables)"
+       ],
+       "action": "Joindre la liste d’attente",
+       "href": "https://hr.dutiva.ca/app"
+      },
+      {
+       "name": "Starter",
+       "desc": "Pour une microentreprise gérée par le propriétaire.",
+       "price": {
+        "money": "24",
+        "per": "/mois"
+       },
+       "currency": "CAD",
+       "features": [
+        "2 utilisateurs, 10 employés actifs",
+        "80 réponses du Conseiller / mois",
+        "Soutien par courriel — billets payants en premier"
+       ],
+       "action": "Connectez-vous pour continuer",
+       "href": "https://hr.dutiva.ca/app"
+      },
+      {
+       "name": "Growth",
+       "desc": "Pour une PME en croissance qui a besoin de processus RH répétables.",
+       "price": {
+        "money": "49",
+        "per": "/mois"
+       },
+       "currency": "CAD",
+       "features": [
+        "5 utilisateurs, 50 employés actifs",
+        "200 réponses du Conseiller / mois",
+        "Tableau de bord opérationnel et analytique"
+       ],
+       "action": "Connectez-vous pour continuer",
+       "href": "https://hr.dutiva.ca/app",
+       "badge": "Le plus populaire",
+       "popular": true
+      },
+      {
+       "name": "Professional",
+       "desc": "Pour une PME établie avec plusieurs gestionnaires ou une activité RH plus complexe.",
+       "price": {
+        "money": "99",
+        "per": "/mois"
+       },
+       "currency": "CAD",
+       "features": [
+        "10 utilisateurs, 100 employés actifs",
+        "400 réponses du Conseiller / mois",
+        "Appel d’accueil planifié"
+       ],
+       "action": "Connectez-vous pour continuer",
+       "href": "https://hr.dutiva.ca/app"
+      }
+     ]
+    },
+    {
+     "t": "chips",
+     "band": true,
+     "items": [
+      "Paiement Stripe sécurisé",
+      "Aucuns frais d’installation",
+      "Annulation en tout temps",
+      "Confidentialité d’abord, conçu au Canada"
+     ]
+    },
+    {
+     "t": "section",
+     "title": "Comparez ce que chaque forfait comprend.",
+     "blocks": [
+      {
+       "t": "table",
+       "caption": "Comparez ce que chaque forfait comprend.",
+       "head": [
+        {
+         "text": "Fonctionnalités"
+        },
+        {
+         "text": "Gratuit",
+         "sub": {
+          "text": "Gratuit"
+         }
+        },
+        {
+         "text": "Starter",
+         "sub": {
+          "money": "24",
+          "per": "/mois"
+         }
+        },
+        {
+         "text": "Growth",
+         "sub": {
+          "money": "49",
+          "per": "/mois"
+         }
+        },
+        {
+         "text": "Professional",
+         "sub": {
+          "money": "99",
+          "per": "/mois"
+         }
+        }
+       ],
+       "groups": [
+        {
+         "heading": "Accès",
+         "rows": [
+          {
+           "th": "Sauter la liste d’attente",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Utilisateurs de l’espace",
+           "cells": [
+            {
+             "text": "1"
+            },
+            {
+             "text": "2"
+            },
+            {
+             "text": "5"
+            },
+            {
+             "text": "10"
+            }
+           ]
+          },
+          {
+           "th": "Employés actifs",
+           "cells": [
+            {
+             "text": "5"
+            },
+            {
+             "text": "10"
+            },
+            {
+             "text": "50"
+            },
+            {
+             "text": "100"
+            }
+           ]
+          },
+          {
+           "th": "Dossiers RH actifs",
+           "cells": [
+            {
+             "text": "3"
+            },
+            {
+             "text": "Illimité"
+            },
+            {
+             "text": "Illimité"
+            },
+            {
+             "text": "Illimité"
+            }
+           ]
+          },
+          {
+           "th": "Tâches ouvertes",
+           "cells": [
+            {
+             "text": "10"
+            },
+            {
+             "text": "Illimité"
+            },
+            {
+             "text": "Illimité"
+            },
+            {
+             "text": "Illimité"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Conseiller IA",
+         "rows": [
+          {
+           "th": "Réponses du Conseiller / mois",
+           "cells": [
+            {
+             "text": "20 / mois"
+            },
+            {
+             "text": "80 / mois"
+            },
+            {
+             "text": "200 / mois"
+            },
+            {
+             "text": "400 / mois"
+            }
+           ]
+          },
+          {
+           "th": "Report des réponses du Conseiller",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "text": "Jusqu’à 80 pendant 90 jours"
+            },
+            {
+             "text": "Jusqu’à 200 pendant 90 jours"
+            },
+            {
+             "text": "Jusqu’à 400 pendant 90 jours"
+            }
+           ]
+          },
+          {
+           "th": "Forfaits de réponses prépayés",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Dépassement mesuré (sur demande)",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Mémoire du Conseiller entre dossiers",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Employés et dossiers",
+         "rows": [
+          {
+           "th": "Profils d’employés",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Notes sur les employés",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Dossiers de congé",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Suivi des échéances",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Dossiers RH",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Notes de dossier",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Tâches",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Calendrier",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Planification",
+         "rows": [
+          {
+           "th": "Constatations de conformité",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Obligations",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Registre des politiques",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Rappels de révision des politiques",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Documents",
+         "rows": [
+          {
+           "th": "Modèles de documents",
+           "cells": [
+            {
+             "text": "Les 50"
+            },
+            {
+             "text": "Les 50"
+            },
+            {
+             "text": "Les 50"
+            },
+            {
+             "text": "Les 50"
+            }
+           ]
+          },
+          {
+           "th": "Documents enregistrés",
+           "cells": [
+            {
+             "text": "5 au total"
+            },
+            {
+             "text": "20 / mois"
+            },
+            {
+             "text": "100 / mois"
+            },
+            {
+             "text": "300 / mois"
+            }
+           ]
+          },
+          {
+           "th": "Enveloppes de signature",
+           "cells": [
+            {
+             "text": "1 au total"
+            },
+            {
+             "text": "5 / mois"
+            },
+            {
+             "text": "25 / mois"
+            },
+            {
+             "text": "100 / mois"
+            }
+           ]
+          },
+          {
+           "th": "Export PDF",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Export Word (.docx)",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Dépôt de documents",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Flux et guides",
+         "rows": [
+          {
+           "th": "Flux guidés",
+           "cells": [
+            {
+             "text": "3 sélectionnés"
+            },
+            {
+             "text": "Les 12"
+            },
+            {
+             "text": "Les 12"
+            },
+            {
+             "text": "Les 12"
+            }
+           ]
+          },
+          {
+           "th": "Guides de référence",
+           "cells": [
+            {
+             "text": "Les 8"
+            },
+            {
+             "text": "Les 8"
+            },
+            {
+             "text": "Les 8"
+            },
+            {
+             "text": "Les 8"
+            }
+           ]
+          },
+          {
+           "th": "Liens vers les sources officielles",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Tableau de bord et analytique",
+         "rows": [
+          {
+           "th": "Configuration guidée",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Tableau de bord opérationnel",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Analytique opérationnelle",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Tendances de conformité",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Insights sur le vieillissement des dossiers",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Insights sur l’effectif",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Registres du milieu de travail",
+         "rows": [
+          {
+           "th": "Registre des communications",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Registre de la rémunération",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Registre du bien-être",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "heading": "Soutien",
+         "rows": [
+          {
+           "th": "Centre d’aide",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Soutien",
+           "cells": [
+            {
+             "text": "Courriel"
+            },
+            {
+             "text": "Courriel"
+            },
+            {
+             "text": "Courriel"
+            },
+            {
+             "text": "Courriel"
+            }
+           ]
+          },
+          {
+           "th": "Priorité dans la file de soutien",
+           "cells": [
+            {
+             "text": "Standard"
+            },
+            {
+             "text": "Payants d’abord"
+            },
+            {
+             "text": "Prioritaire"
+            },
+            {
+             "text": "La plus élevée"
+            }
+           ]
+          },
+          {
+           "th": "Première réponse (jours ouvrables)",
+           "cells": [
+            {
+             "text": "2 jours"
+            },
+            {
+             "text": "2 jours"
+            },
+            {
+             "text": "1 jour"
+            },
+            {
+             "text": "1 jour"
+            }
+           ]
+          },
+          {
+           "th": "Accueil en libre-service",
+           "cells": [
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Visite d’accueil sur demande",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "text": "Sur demande"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          },
+          {
+           "th": "Appel d’accueil planifié",
+           "cells": [
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": false,
+             "label": "Non inclus"
+            },
+            {
+             "check": true,
+             "label": "Inclus"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "p",
+       "small": true,
+       "text": "Les limites s’appliquent à votre espace de travail actif. Les notes de bas de page expliquent le décompte des employés, documents, signatures et reports du Conseiller. Les délais de première réponse sont des cibles, pas des promesses de résolution."
+      },
+      {
+       "t": "list",
+       "small": true,
+       "items": [
+        "Employés actifs seulement — les profils résiliés ou archivés ne comptent pas.",
+        "Les réponses du Conseiller incluses et inutilisées sur les forfaits payants peuvent être reportées 90 jours, jusqu’à un mois de votre forfait actuel. Les réponses des forfaits prépayés et du dépassement ne se reportent pas.",
+        "Un document compte à la première sauvegarde dans le dépôt. Le forfait gratuit est un total pendant l’accès gratuit ; les forfaits payants se réinitialisent chaque mois civil (UTC).",
+        "Une enveloppe de signature compte au premier envoi. Le forfait gratuit est un total pendant l’accès gratuit ; les forfaits payants se réinitialisent chaque mois civil (UTC).",
+        "Les délais de première réponse sont des cibles pour un premier avis, pas des promesses que le dossier sera résolu dans ce délai.",
+        "Les modèles de documents sont à revoir avant usage. Ils ne sont pas approuvés par un avocat pour votre situation."
+       ]
+      }
+     ],
+     "intro": "Les forfaits payants sautent la liste d’attente et comprennent un soutien mené par le fondateur. Facturés en toute sécurité via Stripe."
+    },
+    {
+     "t": "section",
+     "title": "Questions fréquentes",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Est-ce un avis juridique ?",
+         "body": "Non. Dutiva fournit des orientations générales en conformité RH et des modèles de documents. Pour une situation juridique précise, consultez un avocat en droit du travail."
+        },
+        {
+         "title": "Quelles juridictions sont couvertes ?",
+         "body": "Ontario, Québec et fédéral, avec l’Alberta et la Colombie-Britannique à venir."
+        },
+        {
+         "title": "Comment fonctionne la facturation ?",
+         "body": "Les forfaits payants sont facturés en toute sécurité via Stripe en dollars canadiens, mensuellement. La facturation annuelle arrive bientôt. Gérez ou annulez votre abonnement à tout moment."
+        },
+        {
+         "title": "La facturation annuelle est-elle moins chère ?",
+         "body": "La facturation annuelle arrive bientôt — elle comprendra deux mois gratuits par rapport au paiement mensuel. Écrivez à support@dutiva.ca pour être avisé dès qu’elle est disponible."
+        },
+        {
+         "title": "Puis-je changer de forfait plus tard ?",
+         "body": "Oui. Passez à un forfait supérieur ou inférieur, ou annulez à tout moment depuis vos paramètres de facturation. Les rétrogradations et les annulations prennent effet à la fin de votre période de facturation en cours."
+        },
+        {
+         "title": "Quelle est votre politique de remboursement ?",
+         "body": "L’admissibilité au remboursement dépend de votre forfait et de votre période de facturation. Vous pouvez annuler à tout moment — votre accès se poursuit jusqu’à la fin de votre période de facturation. Consultez notre politique de remboursement et d’annulation pour les conditions complètes et à jour."
+        },
+        {
+         "title": "Puis-je utiliser un abonnement pour plusieurs clients ?",
+         "body": "Chaque compte Dutiva est destiné à une organisation. Les conseillers RH qui gèrent plusieurs clients devraient nous contacter pour les tarifs conseillers et les options multi-comptes."
+        },
+        {
+         "title": "Les réponses supplémentaires du Conseiller font-elles partie d’un forfait payant ?",
+         "body": "Chaque forfait inclut des réponses du Conseiller chaque mois (Gratuit 20, Starter 80, Growth 200, Professional 400). Sur les forfaits payants, vous pouvez acheter des forfaits prépayés (50 pour {money:CAD:5}, 200 pour {money:CAD:15}) et, dans les paramètres, activer la facturation des réponses en trop à {money:CAD:0.12} chacune (plafond 500/mois)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Vous hésitez encore ?",
+     "body": "Choisissez un forfait payant pour commencer aujourd’hui, ou joignez-vous à la liste d’attente si vous préférez ne pas payer pour l’instant.",
+     "action": "Joindre la liste d’attente",
+     "href": "https://hr.dutiva.ca/app",
+     "more": {
+      "label": "Poser une question",
+      "href": "/fr/contact?topic=sales"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "templates",
+  "section": "hr",
+  "path": {
+   "en": "/templates",
+   "fr": "/fr/modeles"
+  },
+  "title": {
+   "en": "HR document templates for Canadian employers | Dutiva",
+   "fr": "Modèles de documents RH pour employeurs canadiens | Dutiva"
+  },
+  "description": {
+   "en": "Browse jurisdiction-aware HR templates for Ontario, Quebec, and federal workplaces — hiring, policies, discipline, and termination from Dutiva.",
+   "fr": "Parcourez les modèles RH adaptés à l’Ontario, au Québec et au fédéral — embauche, politiques, discipline et cessation d’emploi avec Dutiva."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "Document templates",
+     "title": "Canadian HR templates, ready to generate.",
+     "intro": "A growing library of employer-side templates — offers, agreements, policies, discipline, and termination — each jurisdiction-aware for Ontario, Quebec, and Federal workplaces."
+    },
+    {
+     "t": "section",
+     "title": "50 templates",
+     "blocks": [
+      {
+       "t": "h3",
+       "text": "Hiring & onboarding"
+      },
+      {
+       "t": "p",
+       "text": "Offers and the agreements that start the relationship.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Offer of employment letter (Ontario)",
+         "body": "A bilingual Ontario offer of employment: role, pay, hours, benefits, vacation, probation, conditions, governing terms and acceptance.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Employment agreement (Ontario)",
+         "body": "A full indefinite-term Ontario employment contract: hours, pay, benefits, leaves, IP, restrictive covenants, termination, layoff and governing terms.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Independent contractor agreement",
+         "body": "Engages a contractor, not an employee. Misclassification is a leading liability — the real relationship decides status.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Québec offer letter",
+         "body": "An offer letter tuned to Québec: French-language default, LSA terms, and Civil Code framing.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "QC"
+         ]
+        },
+        {
+         "title": "Probationary period review",
+         "body": "The end-of-probation assessment and its outcome — confirmed, extended, or ended — recorded while the statutory notice clock is still short.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Candidate rejection letter",
+         "body": "A respectful, professional decline sent to an unsuccessful candidate after interview.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Onboarding package",
+         "body": "A first-week onboarding bundle: welcome letter, benefits enrollment, IT equipment checklist, statutory holiday calendar, and first-week schedule. French by default in Quebec per the Charter of the French Language.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Employment changes"
+      },
+      {
+       "t": "p",
+       "text": "Confirming a change to the terms someone already works under.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Promotion & salary adjustment",
+         "body": "Confirms a new role, pay, or reporting line — and keeps the existing contract intact rather than silently rewriting it.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Return from leave confirmation",
+         "body": "Confirms the return date and the position being returned to — same role or a comparable one, at no less than the pay the leave started at.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Leave request form",
+         "body": "One form for any leave — records the dates, the type, and how to stay in touch, without asking for more than the leave requires.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Agreements & IP"
+      },
+      {
+       "t": "p",
+       "text": "Confidentiality and restrictive-covenant agreements.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Confidentiality agreement",
+         "body": "Protects confidential business, client, and personal information handled during employment.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Restrictive covenants agreement",
+         "body": "Non-solicitation and (where lawful) non-competition terms. In Ontario, employee non-competes are largely banned.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Policies & handbook"
+      },
+      {
+       "t": "p",
+       "text": "The standing rules every employee is held to.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Employee handbook (Ontario)",
+         "body": "The consolidated Ontario guide to how the workplace runs — respect & human rights, hours & pay, leaves, remote work, monitoring, health & safety, confidentiality, privacy, conduct and how employment ends.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Remote & hybrid work policy",
+         "body": "Sets eligibility, hours, equipment, expenses, data security, and health-and-safety for work away from the office.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Vacation & leave policy",
+         "body": "Consolidates statutory and company leave — vacation, sick, personal, bereavement, and job-protected leaves.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Code of conduct",
+         "body": "The baseline behavioural standard — respect, integrity, conflicts of interest, and how concerns are raised.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Respectful workplace policy",
+         "body": "The base policy every jurisdiction Dutiva covers requires — harassment, discrimination and violence, what respect looks like day to day, and how a report is handled. Québec and federal workplaces prescribe further content the document lists for you to add.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Attendance policy",
+         "body": "Sets attendance expectations and how absences are reported — separating absence someone chooses from absence they cannot help.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Sick leave policy",
+         "body": "What sick leave you offer, how to use it, and what evidence you ask for — separate from attendance, which never counts it.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Expense reimbursement policy",
+         "body": "Defines eligible expenses, submission timelines, and reimbursement obligations. Sets a company floor that meets or exceeds every province you operate in.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Policy template",
+         "body": "A generic policy shell — purpose, scope, and detail sections the Advisor tailors once you describe what the policy should cover. Start here when no specific template fits.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Performance & discipline"
+      },
+      {
+       "t": "p",
+       "text": "Warnings, improvement plans, and the record of a workplace investigation.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Written warning",
+         "body": "Documents a performance or conduct concern, the expected change, and the consequence if it continues.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Performance improvement plan (PIP)",
+         "body": "A structured, time-boxed plan with clear goals, support, and check-ins. Framed as help first, not a paper trail.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Workplace investigation report",
+         "body": "The findings of a workplace investigation — allegations, evidence, what was found on a balance of probabilities, and the process that got there.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Accommodation"
+      },
+      {
+       "t": "p",
+       "text": "The duty-to-accommodate process, from request to documented plan.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Accommodation documentation",
+         "body": "Confidential record of functional limitations and the accommodation plan — no diagnosis on file.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Medical information request letter",
+         "body": "Requests functional-limitation information from a treating provider to support an accommodation — never a diagnosis.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Accommodation request form",
+         "body": "The form you issue when an employee asks for an adjustment — collects functional limitations and what they need, never a diagnosis.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Accommodation request response",
+         "body": "The written answer to an accommodation request — what was asked, what was considered, what was decided, and when it will be reviewed.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Accommodation plan",
+         "body": "The working agreement once an accommodation is in place — the measures, who is responsible for each, and when it gets reviewed.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Undue hardship assessment",
+         "body": "The internal worksheet behind a refusal — every option canvassed, the evidence for each factor, and the conclusion that follows from them.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Termination & offboarding"
+      },
+      {
+       "t": "p",
+       "text": "The highest-risk documents — review before use.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Termination letter (without cause)",
+         "body": "Ends employment without cause. High exposure — confirm notice, severance, and benefit continuation before sending.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Resignation acceptance",
+         "body": "Confirms an employee’s resignation, the last day, and final-pay logistics — closing the record cleanly.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Group termination notice",
+         "body": "For terminating 50+ employees in a short window. Triggers enhanced notice and government-notification duties.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Full & final release",
+         "body": "Release of claims provided in exchange for enhanced termination payment. Requires independent legal advice for the employee before signing.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Offboarding checklist",
+         "body": "Final-pay, benefits, equipment, and ROE checklist for an employee’s last day.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Record of Employment preparation",
+         "body": "Assembles what the ROE needs before you file it, and records the reason code you used — the field that decides the EI claim.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Reference letter",
+         "body": "Confirms role, dates and — where you choose to give one — an assessment you can stand behind, written to one consistent standard.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Temporary layoff notice",
+         "body": "Notice of an individual temporary layoff — start date, expected recall, what continues, and the point at which it becomes a termination.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Wellbeing"
+      },
+      {
+       "t": "p",
+       "text": "Voluntary, employee-owned plans for staying well at work. They request no diagnosis, and they are not accommodations.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Wellness action plan",
+         "body": "An employee’s own plan for staying well at work — what helps, what the early signs are, and what they want their manager to do. Voluntary, issued blank for the employee to fill in, and no diagnosis is ever requested.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Compensation"
+      },
+      {
+       "t": "p",
+       "text": "What someone is paid and what else they receive, stated without creating an entitlement that was not already there.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Total compensation summary",
+         "body": "What someone receives beyond salary, separated honestly — pay, benefits provided, and employer contributions — without one inflated total.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Salary review letter",
+         "body": "The outcome of a pay review, including the year there is no increase — said in the first line, with the actual reason and what would change it.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Internal communications"
+      },
+      {
+       "t": "p",
+       "text": "What the rest of the team is told, and when — announcements, memos and notices.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Layoff announcement script",
+         "body": "What to say to the team, in what order — for the meeting after the individual conversations, never instead of them.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Team restructuring announcement",
+         "body": "The written follow-up to the meeting — the new structure, what is not changing, and when people will hear more.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Employee FAQ — layoff & restructuring",
+         "body": "The questions the team will actually ask, with answers agreed in advance — including the ones you are not going to answer.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Policy introduction memo",
+         "body": "Introduces a new policy — what it is for, what changes in practice, and what to do if it affects something you already had.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Policy acknowledgement form",
+         "body": "One signature covering a set of policies rolled out together — for onboarding, an annual refresh, or a policy issued outside the studio.",
+         "tag": {
+          "text": "Low risk",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Policy update notification",
+         "body": "Tells people what actually changed in a policy they already have — what moved, what did not, and whether they need to acknowledge it again.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Investigation notice to a participant",
+         "body": "Tells a respondent or a witness what is happening, what is being asked of them, and what protections apply — before the interview, not after.",
+         "tag": {
+          "text": "High risk",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Departure announcement",
+         "body": "Tells the team someone has left — the date, the cover, the contact. Written so that a resignation and a dismissal read the same way.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Incident communication",
+         "body": "What to tell staff after a serious incident — what is known, what is being done, what to do now, and nothing that has to be retracted tomorrow.",
+         "tag": {
+          "text": "Medium risk",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Generate your first document.",
+     "body": "Sign in to open Document Studio and start from any template above.",
+     "action": "See plans",
+     "href": "/pricing"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "Modèles de documents",
+     "title": "Des modèles RH canadiens, prêts à générer.",
+     "intro": "Une bibliothèque grandissante de modèles pour employeurs — offres, ententes, politiques, discipline et cessation — chacun adapté aux règles de l’Ontario, du Québec et du régime fédéral."
+    },
+    {
+     "t": "section",
+     "title": "50 modèles",
+     "blocks": [
+      {
+       "t": "h3",
+       "text": "Embauche et intégration"
+      },
+      {
+       "t": "p",
+       "text": "Offres et ententes qui amorcent la relation.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Lettre d’offre d’emploi (Ontario)",
+         "body": "Une offre d’emploi bilingue de l’Ontario : poste, rémunération, heures, avantages, vacances, probation, conditions, dispositions applicables et acceptation.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Contrat de travail (Ontario)",
+         "body": "Un contrat de travail complet à durée indéterminée pour l’Ontario : heures, rémunération, avantages, congés, propriété intellectuelle, clauses restrictives, cessation, mise à pied et dispositions applicables.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Contrat de travailleur autonome",
+         "body": "Engage un travailleur autonome, non un employé. La mauvaise classification est une source majeure de responsabilité.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Lettre d’offre — Québec",
+         "body": "Une lettre d’offre adaptée au Québec : français par défaut, conditions de la LNT et cadre du Code civil.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "QC"
+         ]
+        },
+        {
+         "title": "Évaluation de la période de probation",
+         "body": "L’évaluation de fin de probation et son résultat — confirmation, prolongation ou fin d’emploi — consignée pendant que le délai de préavis légal est encore court.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Lettre de refus de candidature",
+         "body": "Un refus respectueux et professionnel envoyé à un candidat non retenu après l’entrevue.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Trousse d’intégration",
+         "body": "Une trousse d’intégration pour la première semaine : lettre de bienvenue, inscription aux avantages sociaux, liste de vérification de l’équipement informatique, calendrier des jours fériés et horaire de la première semaine. En français par défaut au Québec conformément à la Charte de la langue française.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Changements en cours d’emploi"
+      },
+      {
+       "t": "p",
+       "text": "Confirmer une modification aux conditions déjà en vigueur.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Promotion et ajustement salarial",
+         "body": "Confirme un nouveau poste, une nouvelle rémunération ou un nouveau lien hiérarchique — en laissant le contrat existant intact plutôt qu’en le réécrivant en silence.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Confirmation de retour de congé",
+         "body": "Confirme la date de retour et le poste réintégré — le même ou un poste comparable, à une rémunération au moins égale à celle du début du congé.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Formulaire de demande de congé",
+         "body": "Un seul formulaire pour tout congé : dates, type et modalités de contact, sans exiger plus que ce que le congé requiert.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Ententes et PI"
+      },
+      {
+       "t": "p",
+       "text": "Ententes de confidentialité et clauses restrictives.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Entente de confidentialité",
+         "body": "Protège les renseignements confidentiels d’affaires, clients et personnels traités durant l’emploi.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Entente de clauses restrictives",
+         "body": "Clauses de non-sollicitation et (là où c’est permis) de non-concurrence. En Ontario, les non-concurrences sont largement interdites.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Politiques et manuel"
+      },
+      {
+       "t": "p",
+       "text": "Les règles permanentes applicables à tout le personnel.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Manuel de l’employé (Ontario)",
+         "body": "Le guide ontarien regroupé du fonctionnement du milieu — respect et droits de la personne, heures et paie, congés, télétravail, surveillance, santé-sécurité, confidentialité, vie privée, conduite et fin d’emploi.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Politique de télétravail et hybride",
+         "body": "Définit l’admissibilité, les heures, l’équipement, les dépenses, la sécurité des données et la santé-sécurité hors bureau.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Politique de vacances et de congés",
+         "body": "Regroupe les congés légaux et de l’entreprise — vacances, maladie, personnel, deuil et congés protégés.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Code de conduite",
+         "body": "La norme de comportement de base — respect, intégrité, conflits d’intérêts et façon de soulever des préoccupations.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Politique sur le respect en milieu de travail",
+         "body": "La politique de base exigée dans chaque juridiction couverte par Dutiva — harcèlement, discrimination et violence, respect au quotidien et traitement d’un signalement. Le Québec et le régime fédéral prescrivent du contenu additionnel que le document énumère pour que vous l’ajoutiez.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Politique de présence au travail",
+         "body": "Établit les attentes en matière de présence et le signalement des absences — en distinguant l’absence choisie de celle qui est subie.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Politique de congé de maladie",
+         "body": "Le congé de maladie offert, son utilisation et la preuve exigée — distinct de la présence au travail, qui ne le comptabilise jamais.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Politique de remboursement des dépenses",
+         "body": "Définit les dépenses admissibles, les délais de soumission et les obligations de remboursement. Établit un seuil d’entreprise qui atteint ou dépasse celui de chaque province où vous exercez.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Modèle de politique",
+         "body": "Un modèle de politique générique — objet, portée et sections de détail que le Conseiller adaptera une fois que vous aurez décrit ce que la politique doit couvrir. Commencez ici lorsqu’aucun modèle spécifique ne convient.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Rendement et discipline"
+      },
+      {
+       "t": "p",
+       "text": "Avertissements, plans d’amélioration et le rapport d’une enquête en milieu de travail.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Avertissement écrit",
+         "body": "Documente une préoccupation de rendement ou de conduite, le changement attendu et la conséquence en cas de récidive.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Plan d’amélioration du rendement (PAR)",
+         "body": "Un plan structuré et limité dans le temps, avec objectifs clairs, soutien et suivis. Conçu comme un appui, non un dossier.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Rapport d’enquête en milieu de travail",
+         "body": "Les conclusions d’une enquête en milieu de travail : allégations, preuve, constats selon la prépondérance des probabilités et processus suivi.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Accommodement"
+      },
+      {
+       "t": "p",
+       "text": "Le processus d’obligation d’accommodement, de la demande au plan documenté.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Documentation d’accommodement",
+         "body": "Dossier confidentiel des limitations fonctionnelles et du plan d’accommodement — aucun diagnostic au dossier.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Lettre de demande de renseignements médicaux",
+         "body": "Demande des renseignements sur les limitations fonctionnelles à un professionnel traitant pour appuyer un accommodement — jamais un diagnostic.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Formulaire de demande d’accommodement",
+         "body": "Le formulaire remis lorsqu’un employé demande un ajustement : il recueille les limitations fonctionnelles et le besoin exprimé, jamais un diagnostic.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Réponse à une demande d’accommodement",
+         "body": "La réponse écrite à une demande d’accommodement : ce qui a été demandé, ce qui a été examiné, ce qui a été décidé et quand la décision sera révisée.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Plan d’accommodement",
+         "body": "L’entente de fonctionnement une fois l’accommodement en place : les mesures, la personne responsable de chacune et le moment de la révision.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Évaluation de la contrainte excessive",
+         "body": "La feuille de travail interne qui fonde un refus : chaque option envisagée, la preuve relative à chaque facteur et la conclusion qui en découle.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Cessation et départ"
+      },
+      {
+       "t": "p",
+       "text": "Les documents les plus à risque — à réviser avant usage.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Lettre de cessation d’emploi (sans motif)",
+         "body": "Met fin à l’emploi sans motif. Exposition élevée — confirmez l’avis, l’indemnité et le maintien des avantages avant l’envoi.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Acceptation de démission",
+         "body": "Confirme la démission d’un employé, le dernier jour et la paie finale — pour clore le dossier proprement.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Avis de licenciement collectif",
+         "body": "Pour la cessation de 50 employés et plus dans une courte période. Déclenche un avis bonifié et l’obligation d’aviser le gouvernement.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Quittance complète et finale",
+         "body": "Quittance de réclamations fournie en échange d’une indemnité de cessation bonifiée. Nécessite un avis juridique indépendant pour l’employé avant la signature.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Liste de vérification de départ",
+         "body": "Liste de vérification pour la paie finale, les avantages, l’équipement et le RE au dernier jour d’un employé.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON"
+         ]
+        },
+        {
+         "title": "Préparation du relevé d’emploi",
+         "body": "Rassemble les éléments requis au relevé d’emploi avant sa transmission et consigne le code de motif utilisé — le champ qui détermine la demande d’assurance-emploi.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Lettre de recommandation",
+         "body": "Confirme le poste, les dates et, si vous choisissez d’en donner une, une appréciation que vous pouvez soutenir, rédigée selon une norme constante.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Avis de mise à pied temporaire",
+         "body": "Avis de mise à pied temporaire individuelle : date de début, rappel prévu, ce qui se poursuit et le moment où elle devient une cessation d’emploi.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Mieux-être"
+      },
+      {
+       "t": "p",
+       "text": "Plans volontaires, appartenant à la personne salariée, pour rester bien au travail. Ils ne demandent aucun diagnostic et ne constituent pas des accommodements.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Plan d’action pour le bien-être",
+         "body": "Le plan personnel d’une personne salariée pour rester bien au travail : ce qui aide, les signes précurseurs et ce qu’elle attend de son gestionnaire. Volontaire, remis vierge pour que la personne le remplisse, et aucun diagnostic n’y est jamais demandé.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Rémunération"
+      },
+      {
+       "t": "p",
+       "text": "Ce qu’une personne reçoit en rémunération et en avantages, énoncé sans créer de droit qui n’existait pas déjà.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Sommaire de la rémunération globale",
+         "body": "Ce qu’une personne reçoit au-delà du salaire, présenté honnêtement — rémunération, avantages fournis et cotisations de l’employeur — sans total gonflé.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Lettre de révision salariale",
+         "body": "Le résultat d’une révision salariale, y compris l’année sans augmentation — annoncé dès la première ligne, avec le motif réel et ce qui pourrait changer la donne.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      },
+      {
+       "t": "h3",
+       "text": "Communications internes"
+      },
+      {
+       "t": "p",
+       "text": "Ce que le reste de l’équipe apprend, et quand — annonces, notes de service et avis.",
+       "small": true
+      },
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Script d’annonce de licenciements",
+         "body": "Ce qu’il faut dire à l’équipe, et dans quel ordre — pour la rencontre qui suit les entretiens individuels, jamais à leur place.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Annonce de réorganisation d’équipe",
+         "body": "Le suivi écrit de la rencontre : la nouvelle structure, ce qui ne change pas et le moment où l’équipe en saura plus.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "FAQ pour les employés — licenciements et réorganisation",
+         "body": "Les questions que l’équipe posera réellement, avec des réponses convenues d’avance — y compris celles auxquelles vous ne répondrez pas.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Note d’introduction d’une politique",
+         "body": "Présente une nouvelle politique : son objet, ce qui change en pratique, et la marche à suivre si elle touche un droit déjà acquis.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Formulaire d’accusé de réception de politiques",
+         "body": "Une seule signature pour un ensemble de politiques diffusées ensemble — intégration, mise à jour annuelle ou politique émise hors du studio.",
+         "tag": {
+          "text": "Risque faible",
+          "kind": "low"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Avis de mise à jour d’une politique",
+         "body": "Indique ce qui a réellement changé dans une politique existante : ce qui a bougé, ce qui n’a pas bougé, et s’il faut en accuser réception de nouveau.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Avis d’enquête à une personne participante",
+         "body": "Informe la personne mise en cause ou le témoin de ce qui se passe, de ce qu’on attend d’elle et des protections applicables — avant l’entretien, non après.",
+         "tag": {
+          "text": "Risque élevé",
+          "kind": "high"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Annonce de départ",
+         "body": "Informe l’équipe du départ d’une personne : la date, la relève, le contact. Rédigée pour qu’une démission et un congédiement se lisent de la même façon.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        },
+        {
+         "title": "Communication à la suite d’un incident",
+         "body": "Ce qu’il faut dire au personnel après un incident grave : ce qui est connu, ce qui est fait, ce qu’il faut faire maintenant, et rien qui devra être rétracté demain.",
+         "tag": {
+          "text": "Risque moyen",
+          "kind": "medium"
+         },
+         "chips": [
+          "ON",
+          "QC",
+          "FED"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Générez votre premier document.",
+     "body": "Connectez-vous pour ouvrir le Studio de documents et démarrer à partir de n’importe quel modèle ci-dessus.",
+     "action": "Voir les forfaits",
+     "href": "/fr/tarifs"
+    }
+   ]
+  }
+ }
+]

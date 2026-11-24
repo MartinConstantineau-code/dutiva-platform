@@ -1,0 +1,14 @@
+[
+ {
+  "find": "Dutiva is currently invite-only. ",
+  "replace": "",
+  "why": "ADR-0020 decision 6 (self-serve sign-up)",
+  "hits": 1
+ },
+ {
+  "find": "Dutiva est actuellement accessible sur invitation seulement. ",
+  "replace": "",
+  "why": "ADR-0020 decision 6 (self-serve sign-up)",
+  "hits": 1
+ }
+]

@@ -1,0 +1,68 @@
+# site: dutiva.ca
+
+The Dutiva marketing site at **dutiva.ca**: one static site for the whole
+ecosystem and HR's public pages, in English (no prefix) and French
+(`/fr`). The decisions behind it are ADR-0025
+(`docs/adr/0025-one-marketing-site.md`) and ADR-0027 (it lives here, in
+the platform's Dart workspace).
+
+```
+lib/site.dart          Lang, Msg (en/fr pairs), the page layout and components
+lib/products.dart      The six products, their paths, status and marks
+lib/money.dart         formatMoney, a port of the platform's (never a bare $)
+lib/pages/             One file per page: home and privacy, hr, invest, wellness,
+                       coming (Press, Ops, Sentinel: in development)
+lib/hr_pages.dart      Renders HR's carried pages from content/hr/*.json
+lib/build.dart         Builds every page, the hashed assets, 404, sitemap, robots
+content/hr/            HR's pages as JSON, from tool/import_hr (never edit)
+assets/site.css        The look, over the generated tokens
+assets/tokens.css      Generated from packages/dutiva_design/tokens/dutiva.json
+public/                The built site, committed; Vercel serves it as it is
+redirects.json         HR's old doors and app addresses, for the hosting config
+tool/                  build.dart, gen_tokens.dart, serve.dart, import_hr/
+test/site_test.dart    Links, hreflang, money, emoji, size, each product's claims
+```
+
+| Page | English | French |
+|---|---|---|
+| Home | `/` | `/fr` |
+| Dutiva (HR) | `/hr` | `/fr/rh` |
+| Dutiva Invest | `/invest` | `/fr/invest` |
+| Dutiva Wellness | `/wellness` | `/fr/mieux-etre` |
+| Dutiva Press | `/press` | `/fr/presse` |
+| Dutiva Ops | `/ops` | `/fr/ops` |
+| Dutiva Sentinel | `/sentinel` | `/fr/sentinel` |
+| Privacy on this site | `/privacy` | `/fr/confidentialite` |
+| HR's pages (carried) | `/about`, `/pricing`, `/legal/*`, `/help/*`, `/guides/*`, `/blog/*`, … | HR's French slugs, unchanged |
+
+## Commands
+
+```bash
+dart pub get
+dart run tool/build.dart                # after any change: rebuilds public/
+dart run tool/serve.dart                # http://localhost:4321, with clean URLs
+dart run tool/gen_tokens.dart           # after the platform's dutiva.json changes
+node tool/import_hr/import_hr.mjs ../../dutiva-hr   # re-carry HR's pages (needs its node_modules)
+```
+
+## Before committing
+
+```bash
+dart format --set-exit-if-changed lib tool test
+dart analyze
+dart test
+dart run tool/build.dart --check
+dart run tool/gen_tokens.dart --check
+```
+
+## Hosting
+
+Vercel, as a static project: no build step (`public/` is committed),
+clean URLs, no trailing slash, strict headers in `vercel.json` (no
+scripts allowed at all). The site sets no cookies and loads nothing from
+another origin.
+
+One Vercel project serves this site with every app (ADR-0027); the
+hosting config in `deploy/` reads this folder's `vercel.json` headers and
+`redirects.json`. HR's interactive pages keep coming from its React build
+at the same paths.

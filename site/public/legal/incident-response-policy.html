@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident and Breach Response Policy | Dutiva</title>
+<meta name="description" content="Incident and Breach Response Policy: How Dutiva detects, contains, and reports security incidents. Official Dutiva Canada Inc. policy document.">
+<link rel="canonical" href="https://dutiva.ca/legal/incident-response-policy">
+<link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/legal/incident-response-policy">
+<link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/juridique/intervention-incidents">
+<link rel="alternate" hreflang="x-default" href="https://dutiva.ca/legal/incident-response-policy">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutiva">
+<meta property="og:title" content="Incident and Breach Response Policy | Dutiva">
+<meta property="og:description" content="Incident and Breach Response Policy: How Dutiva detects, contains, and reports security incidents. Official Dutiva Canada Inc. policy document.">
+<meta property="og:url" content="https://dutiva.ca/legal/incident-response-policy">
+<meta property="og:locale" content="en_CA">
+<meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
+<link rel="preload" href="/assets/fonts/Lora.3115193bd8.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.67ae62854a.css">
+</head>
+<body class="serif">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="wrap top-row">
+<a class="brand" href="/" aria-label="Dutiva home"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="32" height="32"><span>Dutiva</span></a>
+<a class="lang" href="/fr/juridique/intervention-incidents" hreflang="fr-CA" lang="fr-CA">Français</a>
+</div>
+<nav class="wrap nav" aria-label="Main"><ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul></nav>
+</header>
+<main id="main">
+<nav class="wrap crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Dutiva</a></li><li><a href="/legal">Legal &amp; compliance</a></li><li aria-current="page">Incident and Breach Response Policy</li></ol></nav>
+<article class="wrap narrow doc">
+<p><a class="back" href="/legal">All legal &amp; compliance documents</a></p>
+<div>
+<h1>Incident and Breach Response Policy</h1>
+<p class="fine">Last updated: <time datetime="2026-06-01">June 1, 2026</time> · Effective date: <time datetime="2026-06-01">June 1, 2026</time></p>
+<div class="callout"><p>This Incident and Breach Response Policy explains how Dutiva Canada Inc. (“Dutiva,” “we,” “us,” or “our”) identifies, escalates, contains, assesses, documents, communicates, and learns from security incidents, privacy breaches, confidentiality incidents, and related provider incidents involving Dutiva systems or personal information.</p><p>This Policy should be read with Dutiva’s Privacy Policy, Data Processing Agreement, Data Retention and Deletion Policy, Terms of Service, AI Usage Disclosure, AI &amp; Technology Policy, and any applicable subscription or order terms.</p></div>
+<section><h2>1. Scope and Definitions</h2>
+<p>This Policy applies to suspected or confirmed incidents involving Dutiva systems, production infrastructure, authentication systems, provider credentials, customer data, personal information, generated documents, Advisor processing, AI model-provider requests, electronic-signature workflows, payment-related integrations, support systems, subprocessors, or related operational records.</p>
+<p>For this Policy, a security incident means an event that may compromise the confidentiality, integrity, availability, or resilience of Dutiva systems, data, accounts, credentials, workflows, or infrastructure. A privacy breach means loss of, unauthorized access to, unauthorized disclosure of, or unauthorized use of personal information. Under PIPEDA, this may be described as a breach of security safeguards. For Quebec personal information, this may be described as a confidentiality incident.</p>
+<p>Not every security event is a reportable privacy breach. Dutiva assesses each incident based on the information involved, likelihood of misuse, affected individuals or customers, legal thresholds, contractual obligations, and the steps needed to reduce harm and prevent recurrence.</p></section>
+<section><h2>2. Response Roles</h2>
+<p>Dutiva assigns response responsibilities based on the incident type, severity, affected systems, and personal-information impact. The following roles may be involved:</p>
+<ul class="lines"><li>Incident Lead: coordinates triage, containment, investigation, status updates, decision logging, and post-incident review.</li><li>Privacy Officer: assesses personal-information impact, notification duties, privacy-risk thresholds, breach records, confidentiality-incident registers, and regulator communications.</li><li>Engineering Owner: investigates technical cause, reviews logs, rotates credentials, patches code, validates fixes, and verifies remediation.</li><li>Customer Communications Owner: prepares customer-facing updates, support guidance, affected-user notices, and follow-up messaging where required.</li><li>Legal Counsel: reviews high-risk notifications, regulator filings, contractual duties, evidence preservation, privilege considerations, and litigation or tribunal exposure.</li><li>Executive Sponsor, where needed: supports priority decisions, customer-impact decisions, resource allocation, and external communications for material incidents.</li></ul></section>
+<section><h2>3. Response Phases</h2>
+<p>Dutiva’s incident response process generally follows these phases. Some phases may run in parallel where urgency requires immediate containment or notification support:</p>
+<ul class="lines"><li>Detect: receive and review signals from monitoring, logs, provider alerts, users, support tickets, security researchers, internal review, or unusual service behaviour.</li><li>Triage: classify severity, systems affected, data categories, customer impact, individual impact, active exploitation risk, provider involvement, and whether personal information may be involved.</li><li>Contain: revoke or rotate credentials, isolate systems, disable affected features, block abusive traffic, suspend risky processing, apply emergency fixes, or preserve affected workflows while preventing further harm.</li><li>Investigate: preserve relevant evidence, identify root cause, determine affected records, estimate affected individuals or customers, reconstruct the timeline, and confirm whether a provider or subprocessor was involved.</li><li>Assess: determine legal, privacy, contractual, customer, operational, security, and reputational implications, including whether notification thresholds are met.</li><li>Notify: provide notices to customers, regulators, affected individuals, providers, insurers, law enforcement, or other parties where required or appropriate.</li><li>Recover: restore service, validate fixes, monitor for recurrence, update safeguards, and move the incident to post-incident review once operationally stable.</li><li>Improve: track corrective actions, policy updates, technical changes, training needs, and product or process changes separately from the incident record.</li></ul></section>
+<section><h2>4. Timing Standards</h2>
+<p>Dutiva treats potential security incidents and privacy incidents as urgent. Where feasible, Dutiva targets initial triage within 24 hours of discovery and an initial privacy or legal notification assessment within 72 hours after confirming that personal information may be involved.</p>
+<p>These timing standards are internal escalation targets. They do not replace legal or contractual requirements, and they may vary depending on incident complexity, evidence availability, provider involvement, law-enforcement restrictions, or the need to prevent additional harm.</p>
+<p>Under PIPEDA, reportable breaches must be reported to the Office of the Privacy Commissioner of Canada and affected individuals must be notified as soon as feasible after Dutiva determines that the breach creates a real risk of significant harm. Quebec confidentiality incidents that present a risk of serious injury must be reported to the Commission d’accès à l’information du Québec and affected persons with diligence, subject to applicable investigation limits.</p></section>
+<section><h2>5. PIPEDA Breach Assessment</h2>
+<p>For personal information under Dutiva’s control, Dutiva assesses whether a breach of security safeguards creates a real risk of significant harm by considering the sensitivity of the personal information involved and the probability that the information has been, is being, or will be misused. Dutiva may also consider the circumstances of the breach, exposure duration, threat actor indicators, mitigation already taken, likelihood of identity theft, financial loss, humiliation, reputational harm, employment harm, or other reasonably foreseeable harms.</p>
+<p>Where Dutiva determines that the real-risk-of-significant-harm threshold is met, Dutiva will:</p>
+<ul class="lines"><li>report the breach to the Office of the Privacy Commissioner of Canada as soon as feasible;</li><li>notify affected individuals as soon as feasible unless prohibited by law;</li><li>notify other organizations or government institutions where appropriate and where doing so may reduce or mitigate harm;</li><li>provide notice content required by applicable law and information reasonably useful for affected individuals to reduce risk;</li><li>keep records of every breach of security safeguards for at least 24 months after the day Dutiva determines that the breach occurred, unless a longer period is required or reasonably necessary.</li></ul></section>
+<section><h2>6. Quebec Confidentiality Incidents</h2>
+<p>For Quebec personal information, Dutiva assesses whether a confidentiality incident presents a risk of serious injury. The assessment considers, among other factors, the sensitivity of the personal information, the anticipated consequences of its use, and the likelihood that the information will be used for injurious purposes. Dutiva consults the Privacy Officer as part of this assessment where required or appropriate.</p>
+<p>Where Dutiva determines that the risk-of-serious-injury threshold is met, Dutiva will:</p>
+<ul class="lines"><li>notify the Commission d’accès à l’information du Québec with diligence;</li><li>notify affected persons with diligence unless doing so could hamper an investigation carried out under law to prevent, detect, or repress crime or offences under law;</li><li>take reasonable measures to reduce the risk of injury and prevent new incidents of the same nature;</li><li>provide supplementary information to the Commission d’accès à l’information du Québec with diligence if Dutiva becomes aware of additional required information after the initial notice;</li><li>record the incident in Dutiva’s confidentiality-incident register; and</li><li>retain Quebec confidentiality-incident register entries for at least five years after the date or period on which Dutiva became aware of the incident.</li></ul></section>
+<section><h2>7. Customer and Processor Notifications</h2>
+<p>Where Dutiva processes Customer Personal Information on behalf of a customer, Dutiva will notify the affected customer without undue delay after Dutiva confirms an incident involving Customer Personal Information that requires customer action, notification support, or contractual escalation.</p>
+<p>Customer notices will include information reasonably available to Dutiva, which may include the nature of the incident, known or estimated timing, affected systems, affected data categories, containment and remediation steps taken, recommended customer actions, whether regulator or individual notification may be required, and the Dutiva contact point for follow-up.</p>
+<p>Where the customer is responsible for the underlying personal information, the customer remains responsible for assessing and meeting its own notification, recordkeeping, employee, regulator, contractual, and workplace obligations. Dutiva will provide reasonable cooperation through available product, support, legal, and technical channels.</p></section>
+<section><h2>8. Provider and Subprocessor Incidents</h2>
+<p>Some incidents may originate from or involve a service provider, subprocessor, model provider, payment provider, hosting provider, security provider, analytics provider where enabled, or other third-party system used to provide Dutiva.</p>
+<p>When Dutiva receives notice of a provider incident, Dutiva will assess the incident in the context of Dutiva’s service, determine whether Dutiva systems, Customer Data, or personal information may be affected, request information reasonably needed for Dutiva’s assessment, and coordinate customer or regulator communications where required.</p>
+<p>A provider outage, vulnerability, or security event does not automatically mean that Dutiva personal information was affected. Dutiva will assess the available facts before communicating confirmed personal-information impact, while providing timely operational updates where appropriate.</p></section>
+<section><h2>9. Communications and Notice Content</h2>
+<p>Incident communications should be accurate, proportionate, timely, and based on known facts. Dutiva avoids speculation, overstatement, under-disclosure, and unnecessary disclosure of sensitive technical details that could increase security risk.</p>
+<p>Depending on the incident and legal requirements, notices may include a description of the incident, the date or period when it occurred, when Dutiva became aware of it, affected data categories, affected individuals or customers, mitigation steps taken, steps individuals or customers can take to reduce risk, whether public notice is used, contact information, and any required regulator filing details.</p>
+<p>Dutiva may update incident communications as additional facts are confirmed. Supplemental notices may be provided where required by law, contractual commitments, regulator expectations, or customer-support needs.</p></section>
+<section><h2>10. Incident Records and Retention</h2>
+<p>Dutiva maintains incident records appropriate to the incident type, severity, legal requirements, and operational need. Incident records may include:</p>
+<ul class="lines"><li>date discovered, estimated date or period of occurrence, internal timeline, and date Dutiva became aware of the incident;</li><li>systems, providers, subprocessors, customers, individuals, accounts, records, and data categories involved;</li><li>containment, eradication, recovery, monitoring, and mitigation steps taken or planned;</li><li>risk assessment, privacy threshold analysis, notification analysis, notices sent, and regulator filings;</li><li>customer communications, affected-individual communications, public notices, and support guidance where applicable;</li><li>root cause, corrective actions, responsible owners, deadlines, verification evidence, and closure decision.</li></ul>
+<p>Incident and breach records are retained according to Dutiva’s Data Retention and Deletion Policy and applicable legal requirements, including statutory breach-record and confidentiality-incident register periods.</p></section>
+<section><h2>11. Post-Incident Review and Improvement</h2>
+<p>After material incidents, Dutiva will conduct a post-incident review to identify root cause, missed signals, delayed decisions, control gaps, vendor issues, training needs, product changes, policy updates, and follow-up owners.</p>
+<p>Security fixes and policy updates are tracked separately from the incident so remediation does not depend on memory or informal notes. Dutiva may update safeguards, monitoring, escalation paths, user messaging, provider controls, documentation, or training based on incident learnings.</p></section>
+<section><h2>12. Official References and Related Policies</h2>
+<p>Reference points include guidance from the Office of the Privacy Commissioner of Canada on mandatory PIPEDA breach reporting and guidance from the Commission d’accès à l’information du Québec on confidentiality incidents for private enterprises.</p>
+<p>Related Dutiva policies include the Privacy Policy, Data Processing Agreement, Data Retention and Deletion Policy, Terms of Service, Legal Disclaimer, Cookie Policy, AI Usage Disclosure, and AI &amp; Technology Policy.</p></section>
+<section><h2>13. Contact</h2>
+<p>Questions about this Policy or privacy-related incident handling can be sent to the Dutiva Privacy Officer at privacy@dutiva.ca.</p>
+<p>Security concerns or suspected misuse of Dutiva can also be reported through support channels at support@dutiva.ca with the subject line “Security Incident”.</p></section>
+</div>
+</article>
+</main>
+<footer class="foot">
+<div class="wrap foot-grid">
+<div>
+<p class="foot-brand"><img src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>Built in Ottawa, Canada. In English and French.</p>
+</div>
+<div>
+<h2>Products</h2>
+<ul><li><a href="/hr">Dutiva — HR compliance</a></li><li><a href="/invest">Dutiva Invest</a></li><li><a href="/wellness">Dutiva Wellness</a></li><li><a href="/press">Dutiva Press</a></li><li><a href="/ops">Dutiva Ops</a></li><li><a href="/sentinel">Dutiva Sentinel</a></li></ul>
+</div>
+<div>
+<h2>Resources</h2>
+<ul>
+<li><a href="/pricing">Pricing</a></li>
+<li><a href="/templates">Templates</a></li>
+<li><a href="/guides">Guides</a></li>
+<li><a href="/blog">Blog</a></li>
+<li><a href="/help">Help Centre</a></li>
+<li><a href="/faq">FAQ</a></li>
+<li><a href="/changelog">Changelog</a></li>
+<li><a href="/known-limitations">Known limitations</a></li>
+<li><a href="/status">Service status</a></li>
+</ul>
+</div>
+<div>
+<h2>Company</h2>
+<ul>
+<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
+<li><a href="/about">About Us</a></li>
+<li><a href="/contact">Contact</a></li>
+<li><a href="/vs/hrdownloads">Dutiva vs Citation Canada</a></li>
+<li><a href="/vs/sixfifty">Dutiva vs SixFifty</a></li>
+<li><a href="/privacy">Privacy on this site</a></li>
+</ul>
+</div>
+<div>
+<h2>Legal</h2>
+<ul>
+<li><a href="/legal/privacy">Privacy Policy</a></li>
+<li><a href="/legal/terms">Terms of Service</a></li>
+<li><a href="/legal/cookies">Cookie Policy</a></li>
+<li><a href="/legal/disclaimer">Disclaimer</a></li>
+<li><a href="/legal/accessibility">Accessibility</a></li>
+<li><a href="/legal">View all policies</a></li>
+</ul>
+</div>
+</div>
+<p class="wrap copy">© 2026 Dutiva Canada Inc. All rights reserved.</p>
+</footer>
+</body>
+</html>

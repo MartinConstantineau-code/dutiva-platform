@@ -1,0 +1,72 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in `site/`. The platform's
+root `AGENTS.md` applies too.
+
+## What this is
+
+The Dutiva marketing site (dutiva.ca): static pages presenting every
+Dutiva product, and HR's public pages (legal hub and policies, help,
+guides, blog, FAQ, about, pricing, templates, known limitations,
+changelog, comparisons), built by a small Dart generator into `public/`.
+Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
+its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`);
+Press, Ops and Sentinel run testing builds this site never links.
+
+## Rules
+
+1. **Each product's fact sheet governs its page.** HR:
+   `dutiva-canada/hr` `docs/CANONICAL_FACTS.md`; Invest:
+   `dutiva-canada/invest` `docs/FACTS.md`; Wellness:
+   `dutiva-canada/wellness` `docs/CANONICAL_FACTS.md`; Press, Ops,
+   Sentinel: `docs/FACTS.md` in `pr`, `ops`, `cyber-security`. Where an
+   accepted platform ADR is newer than a fact sheet, the ADR wins (Wellness
+   access, ADR-0011; Press, Ops and Sentinel self-serve, ADR-0022 to 0024).
+   Claim only what is built; a product in development speaks in the future
+   tense, with no date and no price. `test/site_test.dart` holds each
+   page's required lines and forbidden words; add to it when a fact sheet
+   adds one.
+2. **Bilingual everything.** Every string is a `Msg(en, fr)`. Where the
+   product's own catalogue already says it, port the string as it is;
+   mark new French `// [FR self-authored]`. EN and FR carry the same
+   hedge strength. Follow each product's vocabulary (Invest: "portfolio",
+   never "book").
+3. **Money is never a bare `$`:** `formatMoney` (`CA$24.00`,
+   `24,00 $ CA`).
+4. **No emoji. No trackers, cookies, forms, scripts or third-party
+   requests.** The CSP in `vercel.json` allows only this site's own
+   styles, images and font.
+5. **Design tokens, not literals.** Colours, radii, sizes and spacing come
+   from `assets/tokens.css`, generated from the platform's shared base
+   (`packages/dutiva_design/tokens/dutiva.json`, ADR-0017), read
+   directly. Rerun `dart run tool/gen_tokens.dart`; never edit it by hand.
+   Both themes (light and dark) follow the visitor's system setting; check
+   both, and phone and laptop widths.
+6. **Fast.** No JavaScript, one stylesheet, one subset font (Lora, for
+   the titles of the calm products' pages), hashed assets cached forever.
+   The tests hold the size budget.
+7. **Nothing joins one product's people with another's** (the platform's
+   ADR-0002): this site links to each app; it never signs anyone in or
+   shares anything between products.
+8. **HR's carried pages are data.** `content/hr/*.json` comes from the
+   HR repo's own modules through `tool/import_hr/import_hr.mjs` (run it
+   again, never edit the JSON by hand); `lib/hr_pages.dart` renders it.
+   A line a newer ADR overrides goes in the script's `FIXES`, with its
+   ADR. HR's interactive pages (contact, status, the jurisdiction tool,
+   the job board, signing, the demo) stay on its React build at the same
+   paths; `redirects.json` lists the old doors for the hosting config.
+9. **No demo inside any app.** A product demo may live here, outside the
+   apps (ADR-0019, decision 5); none exists yet.
+
+## Before committing
+
+```bash
+dart format --set-exit-if-changed lib tool test
+dart analyze
+dart test
+dart run tool/build.dart --check
+dart run tool/gen_tokens.dart --check
+```
+
+`public/` is generated: rebuild it with `dart run tool/build.dart` and
+commit it with the change that caused it.

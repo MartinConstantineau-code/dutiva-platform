@@ -1,0 +1,542 @@
+[
+ {
+  "id": "vsHrdownloads",
+  "section": "compare",
+  "path": {
+   "en": "/vs/hrdownloads",
+   "fr": "/fr/vs/hrdownloads"
+  },
+  "title": {
+   "en": "Dutiva vs Citation Canada (formerly HRdownloads): Canadian HR compliance comparison",
+   "fr": "Dutiva vs Citation Canada (anciennement HRdownloads) : comparaison de conformité RH au Canada"
+  },
+  "description": {
+   "en": "Compare Dutiva and Citation Canada (HRdownloads) on pricing transparency, AI risk flags, bilingual EN/FR, statute specificity, and self-serve access.",
+   "fr": "Comparez Dutiva et Citation Canada (HRdownloads) sur tarifs, signalement des risques IA, bilinguisme EN/FR, précision au niveau de la loi et libre-service."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "Citation Canada (HRdownloads)",
+     "title": "Dutiva vs Citation Canada (formerly HRdownloads): Canadian HR compliance comparison",
+     "intro": "A side-by-side look at Dutiva and Citation Canada (formerly HRdownloads) for Canadian employers who need jurisdiction-aware HR guidance and review-ready documents. Competitor details summarize public positioning on citationcanada.com — confirm specifics with them before you decide."
+    },
+    {
+     "t": "section",
+     "title": "Compare on",
+     "blocks": [
+      {
+       "t": "table",
+       "head": [
+        {
+         "text": "Compare on"
+        },
+        {
+         "text": "Dutiva"
+        },
+        {
+         "text": "Citation Canada (HRdownloads)"
+        }
+       ],
+       "groups": [
+        {
+         "rows": [
+          {
+           "th": "Pricing transparency",
+           "cells": [
+            {
+             "text": "Public CAD pricing on dutiva.ca/pricing — Free waitlist, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
+            },
+            {
+             "text": "Interactive starting prices on citationcanada.com/pricing — Essentials, Plus, and Expert tiers update by employee count, in CAD and billed annually — but every plan still ends in Get a quote, not self-serve checkout."
+            }
+           ]
+          },
+          {
+           "th": "AI risk flagging",
+           "cells": [
+            {
+             "text": "Advisor returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
+            },
+            {
+             "text": "Live HR and OHS advisors, compliance alerts, and workplace safety risk tools — not an AI Advisor that returns Medium/High risk levels before you act on an HR decision."
+            }
+           ]
+          },
+          {
+           "th": "Bilingual EN/FR",
+           "cells": [
+            {
+             "text": "Every workflow ships in English and professional, Québec-appropriate French — switch any time with the EN/FR toggle."
+            },
+            {
+             "text": "English/French content options and a Français (CA) interface on public materials — confirm Québec-appropriate legal French for your templates."
+            }
+           ]
+          },
+          {
+           "th": "Statute-level specificity",
+           "cells": [
+            {
+             "text": "Names the applicable statute — Employment Standards Act, 2000; Canada Labour Code, Part III; Act respecting labour standards — not just the province."
+            },
+            {
+             "text": "Expert-drafted Canadian templates with legislative tracking across provinces and territories — verify how statutes are cited for your jurisdiction."
+            }
+           ]
+          },
+          {
+           "th": "Self-serve access",
+           "cells": [
+            {
+             "text": "Pick a plan and check out on dutiva.ca/pricing — no sales call."
+            },
+            {
+             "text": "No free trial — a free demo with an account executive, then a customized quote (per their request-a-quote FAQ)."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "intro": "Citation Canada (rebranded from HRdownloads in 2024) offers the Atlas platform — HRIS, templates, training, and live HR/OHS advisors for Canadian employers. Dutiva has not independently verified their current plan features or quoted pricing."
+    },
+    {
+     "t": "section",
+     "title": "Common questions",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "How does Dutiva compare to Citation Canada on bilingual support?",
+         "body": "Dutiva ships every workflow in English and Québec-appropriate French by default. Citation Canada advertises English/French content options — confirm scope and legal French quality for your province before assuming parity."
+        },
+        {
+         "title": "Does Dutiva name the statute like Citation Canada templates for Ontario or Quebec?",
+         "body": "Dutiva names the applicable statute — for example Employment Standards Act, 2000 or Act respecting labour standards — in Advisor guidance and document workflows. Citation Canada tracks legislation across Canadian jurisdictions through expert-drafted templates; verify citation style for your use case."
+        },
+        {
+         "title": "How does Dutiva pricing compare with Citation Canada?",
+         "body": "Dutiva lists plan prices directly on dutiva.ca/pricing and you can check out yourself. Citation Canada’s pricing page shows starting prices once you pick headcount and a tier (HR, Safety, or bundled) — still in CAD, billed annually — but purchase goes through Get a quote and a demo, not instant self-serve signup."
+        },
+        {
+         "title": "Can I try Dutiva without a sales call?",
+         "body": "Yes — pick a plan at dutiva.ca/pricing and check out yourself. Citation Canada does not offer a free trial; their site directs you to a demo and customized quote."
+        },
+        {
+         "title": "How does Dutiva compare with larger HR compliance libraries?",
+         "body": "Dutiva publishes named comparisons with Citation Canada (HRdownloads) and SixFifty — public CAD pricing, bilingual EN/FR, statute-level guidance, and self-serve checkout. Larger vendors may have broader template libraries or a longer market presence; compare those published pages rather than a generic “market leader” label. Dutiva does not provide legal advice."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Try Dutiva on your next HR decision",
+     "body": "Pick a plan and check out yourself — no sales call. A waitlist is available if you’d rather not pay yet.",
+     "action": "See plans",
+     "href": "/pricing"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "Citation Canada (HRdownloads)",
+     "title": "Dutiva vs Citation Canada (anciennement HRdownloads) : comparaison de conformité RH au Canada",
+     "intro": "Un comparatif de Dutiva et Citation Canada (anciennement HRdownloads) pour les employeurs canadiens qui ont besoin de conseils RH adaptés à la compétence et de documents prêts à réviser. Les détails sur le concurrent résument le positionnement public sur citationcanada.com — confirmez les points précis avec eux avant de décider."
+    },
+    {
+     "t": "section",
+     "title": "Comparer sur",
+     "blocks": [
+      {
+       "t": "table",
+       "head": [
+        {
+         "text": "Comparer sur"
+        },
+        {
+         "text": "Dutiva"
+        },
+        {
+         "text": "Citation Canada (HRdownloads)"
+        }
+       ],
+       "groups": [
+        {
+         "rows": [
+          {
+           "th": "Transparence tarifaire",
+           "cells": [
+            {
+             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — liste d’attente gratuite, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
+            },
+            {
+             "text": "Prix de départ interactifs sur citationcanada.com/tarifs — les paliers Essentials, Plus et Expert varient selon l’effectif, en CAD et facturés annuellement — mais chaque forfait se termine par Obtenir une soumission, pas un paiement en libre-service."
+            }
+           ]
+          },
+          {
+           "th": "Signalement des risques par l’IA",
+           "cells": [
+            {
+             "text": "Le Conseiller indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
+            },
+            {
+             "text": "Conseillers RH et SST en direct, alertes de conformité et outils de risque en milieu de travail — pas de Conseiller IA qui indique les niveaux de risque moyen/élevé avant que vous agissiez sur une décision RH."
+            }
+           ]
+          },
+          {
+           "th": "Bilingue EN/FR",
+           "cells": [
+            {
+             "text": "Chaque processus est offert en anglais et en français professionnel adapté au Québec — changez de langue à tout moment avec le sélecteur EN/FR."
+            },
+            {
+             "text": "Options de contenu anglais/français et interface Français (CA) sur les documents publics — confirmez le français juridique adapté au Québec pour vos modèles."
+            }
+           ]
+          },
+          {
+           "th": "Précision au niveau de la loi",
+           "cells": [
+            {
+             "text": "Nomme la loi applicable — Loi de 2000 sur les normes d’emploi ; Code canadien du travail, Partie III ; Loi sur les normes du travail — pas seulement la province."
+            },
+            {
+             "text": "Modèles canadiens rédigés par des experts avec suivi législatif dans les provinces et territoires — vérifiez comment les lois sont citées pour votre compétence."
+            }
+           ]
+          },
+          {
+           "th": "Accès en libre-service",
+           "cells": [
+            {
+             "text": "Choisissez un forfait et payez sur dutiva.ca/tarifs — sans appel commercial."
+            },
+            {
+             "text": "Aucun essai gratuit — démo gratuite avec un directeur de compte, puis soumission personnalisée (selon leur FAQ de demande de soumission)."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "intro": "Citation Canada (rebrandé depuis HRdownloads en 2024) offre la plateforme Atlas — SIRH, modèles, formation et conseillers RH/SST en direct pour les employeurs canadiens. Dutiva n’a pas vérifié de façon indépendante leurs fonctionnalités de forfait actuelles ni leurs tarifs soumis."
+    },
+    {
+     "t": "section",
+     "title": "Questions fréquentes",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Comment Dutiva se compare-t-il à Citation Canada pour le soutien bilingue ?",
+         "body": "Dutiva offre chaque processus en anglais et en français adapté au Québec par défaut. Citation Canada annonce des options de contenu anglais/français — confirmez la portée et la qualité du français juridique pour votre province avant d’assumer une parité."
+        },
+        {
+         "title": "Dutiva nomme-t-il la loi comme les modèles de Citation Canada pour l’Ontario ou le Québec ?",
+         "body": "Dutiva nomme la loi applicable — par exemple la Loi de 2000 sur les normes d’emploi ou la Loi sur les normes du travail — dans les conseils du Conseiller et les processus documentaires. Citation Canada suit la législation dans les compétences canadiennes via des modèles d’experts ; vérifiez le style de citation pour votre cas d’usage."
+        },
+        {
+         "title": "Comment les tarifs de Dutiva se comparent-ils à Citation Canada ?",
+         "body": "Dutiva affiche ses forfaits directement sur dutiva.ca/tarifs et vous pouvez payer vous-même. La page tarifs de Citation Canada affiche des prix de départ une fois l’effectif et le palier choisis (RH, SST ou combiné) — toujours en CAD, facturés annuellement — mais l’achat passe par Obtenir une soumission et une démo, pas une inscription instantanée en libre-service."
+        },
+        {
+         "title": "Puis-je essayer Dutiva sans appel commercial ?",
+         "body": "Oui — choisissez un forfait sur dutiva.ca/tarifs et payez vous-même. Citation Canada n’offre pas d’essai gratuit ; leur site vous oriente vers une démo et une soumission personnalisée."
+        },
+        {
+         "title": "Comment Dutiva se compare-t-il aux plus grandes bibliothèques de conformité RH ?",
+         "body": "Dutiva publie des comparaisons nommées avec Citation Canada (HRdownloads) et SixFifty — tarifs publics en CAD, bilinguisme EN/FR, conseils au niveau de la loi et paiement en libre-service. Les plus grands fournisseurs peuvent avoir des bibliothèques de modèles plus vastes ou une présence plus ancienne sur le marché ; comparez ces pages publiées plutôt qu’une étiquette générique de « chef de file ». Dutiva ne fournit pas de conseils juridiques."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Essayez Dutiva pour votre prochaine décision RH",
+     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Une liste d’attente est disponible si vous préférez ne pas payer pour l’instant.",
+     "action": "Voir les forfaits",
+     "href": "/fr/tarifs"
+    }
+   ]
+  }
+ },
+ {
+  "id": "vsSixfifty",
+  "section": "compare",
+  "path": {
+   "en": "/vs/sixfifty",
+   "fr": "/fr/vs/sixfifty"
+  },
+  "title": {
+   "en": "Dutiva vs SixFifty: employment law document platform comparison",
+   "fr": "Dutiva vs SixFifty : comparaison de plateformes de documents en droit du travail"
+  },
+  "description": {
+   "en": "Compare Dutiva and SixFifty for Canadian employers — US-only scope vs Canadian statute guidance, pricing transparency, and self-serve access.",
+   "fr": "Comparez Dutiva et SixFifty pour employeurs canadiens — portée américaine vs conseils canadiens au niveau de la loi, tarifs et libre-service."
+  },
+  "body": {
+   "en": [
+    {
+     "t": "hero",
+     "eyebrow": "SixFifty",
+     "title": "Dutiva vs SixFifty: employment law document platform comparison",
+     "intro": "How Dutiva and SixFifty compare for Canadian employers evaluating employment-law document platforms. SixFifty’s public materials cover US federal, state, and local employment law — not Canadian employment standards. Dutiva is built for Ontario, Quebec, and federal Canadian workplaces."
+    },
+    {
+     "t": "section",
+     "title": "Compare on",
+     "blocks": [
+      {
+       "t": "table",
+       "head": [
+        {
+         "text": "Compare on"
+        },
+        {
+         "text": "Dutiva"
+        },
+        {
+         "text": "SixFifty"
+        }
+       ],
+       "groups": [
+        {
+         "rows": [
+          {
+           "th": "Pricing transparency",
+           "cells": [
+            {
+             "text": "Public CAD pricing on dutiva.ca/pricing — Free waitlist, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
+            },
+            {
+             "text": "Starting prices on sixfifty.com/pricing — in-house Employment suite from {money:USD:75}/mo billed annually (varies by employee count); consultant licenses from {money:USD:5000}/yr — but purchase still goes through Book a demo / custom quote, not self-serve signup."
+            }
+           ]
+          },
+          {
+           "th": "AI risk flagging",
+           "cells": [
+            {
+             "text": "Advisor returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
+            },
+            {
+             "text": "SixFifty AI answers US employment law questions and the platform sends legal-update alerts — not Medium/High risk flagging before you act on a specific HR decision."
+            }
+           ]
+          },
+          {
+           "th": "Bilingual EN/FR",
+           "cells": [
+            {
+             "text": "Every workflow ships in English and professional, Québec-appropriate French — switch any time with the EN/FR toggle."
+            },
+            {
+             "text": "US English product focused on US federal, state, and local law — no Canadian French employment-standards product found in public materials."
+            }
+           ]
+          },
+          {
+           "th": "Statute-level specificity",
+           "cells": [
+            {
+             "text": "Names the applicable statute — Employment Standards Act, 2000; Canada Labour Code, Part III; Act respecting labour standards — not just the province."
+            },
+            {
+             "text": "US federal, state, and local employment law only — no Canadian employment-standards coverage in public product materials."
+            }
+           ]
+          },
+          {
+           "th": "Self-serve access",
+           "cells": [
+            {
+             "text": "Pick a plan and check out on dutiva.ca/pricing — no sales call."
+            },
+            {
+             "text": "Full platform access typically follows a demo and quote; limited free US tools (for example Policy Navigator or a sample NDA) are available without a subscription."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "intro": "SixFifty is a US employment-law compliance platform (Research, AI Q&A, document generation, legal-update merge). Dutiva has not found Canadian employment-standards coverage in SixFifty’s public product materials."
+    },
+    {
+     "t": "section",
+     "title": "Common questions",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Is Dutiva built for Canadian employment standards like SixFifty is for US law?",
+         "body": "Dutiva focuses on Ontario, Quebec, and federal Canadian employment standards — naming the statute, not just the province. SixFifty’s public product scope is US federal, state, and local employment law."
+        },
+        {
+         "title": "Does Dutiva flag compliance risk before I act?",
+         "body": "Advisor returns Medium and High risk levels with reasoning and escalation cues. SixFifty AI answers US law questions and sends legal-update alerts — a different model from pre-action risk levels on a specific HR decision."
+        },
+        {
+         "title": "How transparent is Dutiva pricing compared with SixFifty?",
+         "body": "Dutiva publishes CAD plan prices on dutiva.ca/pricing and you can check out yourself. SixFifty’s pricing page lists starting points — in-house Employment suite from {money:USD:75}/mo billed annually (varies by employee count) and consultant licenses from {money:USD:5000}/yr — but purchase still flows through Book a demo / custom quote."
+        },
+        {
+         "title": "How does Dutiva compare with larger HR compliance libraries?",
+         "body": "Dutiva publishes named comparisons with Citation Canada (HRdownloads) and SixFifty — public CAD pricing, bilingual EN/FR, statute-level guidance, and self-serve checkout. Larger vendors may have broader template libraries or a longer market presence; compare those published pages rather than a generic “market leader” label. Dutiva does not provide legal advice."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Try Dutiva on your next HR decision",
+     "body": "Pick a plan and check out yourself — no sales call. A waitlist is available if you’d rather not pay yet.",
+     "action": "See plans",
+     "href": "/pricing"
+    }
+   ],
+   "fr": [
+    {
+     "t": "hero",
+     "eyebrow": "SixFifty",
+     "title": "Dutiva vs SixFifty : comparaison de plateformes de documents en droit du travail",
+     "intro": "Comment Dutiva et SixFifty se comparent pour les employeurs canadiens qui évaluent des plateformes de documents en droit du travail. Les documents publics de SixFifty couvrent le droit du travail fédéral, étatique et local des É.-U. — pas les normes d’emploi canadiennes. Dutiva est conçu pour les milieux de travail ontariens, québécois et fédéraux au Canada."
+    },
+    {
+     "t": "section",
+     "title": "Comparer sur",
+     "blocks": [
+      {
+       "t": "table",
+       "head": [
+        {
+         "text": "Comparer sur"
+        },
+        {
+         "text": "Dutiva"
+        },
+        {
+         "text": "SixFifty"
+        }
+       ],
+       "groups": [
+        {
+         "rows": [
+          {
+           "th": "Transparence tarifaire",
+           "cells": [
+            {
+             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — liste d’attente gratuite, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
+            },
+            {
+             "text": "Prix de départ sur sixfifty.com/pricing — suite Employment interne à partir de {money:USD:75}/mois facturés annuellement (varie selon l’effectif); licences conseillers à partir de {money:USD:5000}/an — mais l’achat passe encore par Réserver une démo / soumission personnalisée, pas une inscription en libre-service."
+            }
+           ]
+          },
+          {
+           "th": "Signalement des risques par l’IA",
+           "cells": [
+            {
+             "text": "Le Conseiller indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
+            },
+            {
+             "text": "SixFifty AI répond à des questions sur le droit du travail américain et la plateforme envoie des alertes de mises à jour juridiques — pas de signalement moyen/élevé avant d’agir sur une décision RH précise."
+            }
+           ]
+          },
+          {
+           "th": "Bilingue EN/FR",
+           "cells": [
+            {
+             "text": "Chaque processus est offert en anglais et en français professionnel adapté au Québec — changez de langue à tout moment avec le sélecteur EN/FR."
+            },
+            {
+             "text": "Produit en anglais américain axé sur le droit fédéral, étatique et local des É.-U. — aucun produit de normes d’emploi canadiennes en français trouvé dans les documents publics."
+            }
+           ]
+          },
+          {
+           "th": "Précision au niveau de la loi",
+           "cells": [
+            {
+             "text": "Nomme la loi applicable — Loi de 2000 sur les normes d’emploi ; Code canadien du travail, Partie III ; Loi sur les normes du travail — pas seulement la province."
+            },
+            {
+             "text": "Droit du travail fédéral, étatique et local des É.-U. seulement — aucune couverture des normes d’emploi canadiennes dans les documents publics du produit."
+            }
+           ]
+          },
+          {
+           "th": "Accès en libre-service",
+           "cells": [
+            {
+             "text": "Choisissez un forfait et payez sur dutiva.ca/tarifs — sans appel commercial."
+            },
+            {
+             "text": "L’accès complet suit généralement une démo et une soumission ; des outils américains gratuits limités (p. ex. Policy Navigator ou un NDA d’exemple) sont disponibles sans abonnement."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "intro": "SixFifty est une plateforme de conformité en droit du travail américain (Recherche, Q&R IA, génération de documents, fusion de mises à jour juridiques). Dutiva n’a pas trouvé de couverture des normes d’emploi canadiennes dans les documents publics du produit SixFifty."
+    },
+    {
+     "t": "section",
+     "title": "Questions fréquentes",
+     "blocks": [
+      {
+       "t": "cards",
+       "items": [
+        {
+         "title": "Dutiva est-il conçu pour les normes d’emploi canadiennes comme SixFifty l’est pour le droit américain ?",
+         "body": "Dutiva se concentre sur les normes d’emploi ontariennes, québécoises et fédérales au Canada — en nommant la loi, pas seulement la province. La portée publique du produit SixFifty est le droit du travail fédéral, étatique et local des É.-U."
+        },
+        {
+         "title": "Dutiva signale-t-il les risques de conformité avant que j’agisse ?",
+         "body": "Le Conseiller indique les niveaux de risque moyen et élevé avec raisonnement et indications d’escalade. SixFifty AI répond à des questions de droit américain et envoie des alertes de mises à jour — un modèle différent des niveaux de risque avant action sur une décision RH précise."
+        },
+        {
+         "title": "Quelle est la transparence tarifaire de Dutiva comparée à SixFifty ?",
+         "body": "Dutiva publie ses tarifs en CAD sur dutiva.ca/tarifs et vous pouvez payer vous-même. La page tarifs de SixFifty indique des prix de départ — suite Employment interne à partir de {money:USD:75}/mois facturés annuellement (varie selon l’effectif) et licences conseillers à partir de {money:USD:5000}/an — mais l’achat passe encore par Réserver une démo / soumission personnalisée."
+        },
+        {
+         "title": "Comment Dutiva se compare-t-il aux plus grandes bibliothèques de conformité RH ?",
+         "body": "Dutiva publie des comparaisons nommées avec Citation Canada (HRdownloads) et SixFifty — tarifs publics en CAD, bilinguisme EN/FR, conseils au niveau de la loi et paiement en libre-service. Les plus grands fournisseurs peuvent avoir des bibliothèques de modèles plus vastes ou une présence plus ancienne sur le marché ; comparez ces pages publiées plutôt qu’une étiquette générique de « chef de file ». Dutiva ne fournit pas de conseils juridiques."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "cta",
+     "title": "Essayez Dutiva pour votre prochaine décision RH",
+     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Une liste d’attente est disponible si vous préférez ne pas payer pour l’instant.",
+     "action": "Voir les forfaits",
+     "href": "/fr/tarifs"
+    }
+   ]
+  }
+ }
+]
