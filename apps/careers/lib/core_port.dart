@@ -1,0 +1,210 @@
+// What the Careers app needs from the core. The real one is the Rust core
+// over flutter_rust_bridge (`BridgeCore`); tests use an in-memory fake, so
+// every screen is checked in both languages and themes without the native
+// library. Every rule is the core's (`careers.rs`, `careers_more.rs`,
+// `careers_claire.rs`, `careers_resume.rs`; ADR-0026); the app only asks.
+
+import 'dart:typed_data';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+
+export 'package:dutiva_bridge/dutiva_bridge.dart'
+    show
+        CareersAgentApplication,
+        CareersAgentScan,
+        CareersAgentSettings,
+        CareersApplication,
+        CareersBoardFilter,
+        CareersChatLine,
+        CareersClaireMessage,
+        CareersClaireReply,
+        CareersClaireThread,
+        CareersClaireTurn,
+        CareersFacets,
+        CareersOwnModel,
+        CareersPosting,
+        CareersProfile,
+        CareersResumeFields,
+        CareersToolResult,
+        Failure,
+        FailureKind,
+        RustLib,
+        SyncResult;
+
+abstract interface class CorePort {
+  // Signing in.
+  Future<String?> signedInEmail();
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+  Future<void> signOut();
+
+  /// Sends what is queued and reads the candidate's records again.
+  Future<SyncResult> sync();
+
+  // The profile and its résumé.
+  Future<CareersProfile?> profile();
+  Future<String> saveProfile(CareersProfile profile);
+  CareersResumeFields readResume(String name, Uint8List bytes);
+  CareersProfile prefill(CareersProfile profile, CareersResumeFields read);
+
+  // The board and applying.
+  Future<List<CareersPosting>> board(CareersBoardFilter filter, String today);
+  Future<CareersFacets> facets(String today);
+  Future<CareersPosting?> posting(String id);
+  Future<List<CareersApplication>> applications();
+  Future<String> apply(String postingId, String? coverLetter, String resume, String today);
+  Future<void> withdraw(String id);
+
+  // Leaving with the data.
+  Future<String> exportJson();
+  Future<void> deleteProfile();
+
+  // The job-search agent (it runs on the server).
+  Future<CareersAgentSettings> agentSettings();
+  Future<void> saveAgentSettings(CareersAgentSettings settings);
+  Future<List<CareersAgentApplication>> agentApplications();
+  Future<void> agentSkip(String id);
+  Future<CareersAgentScan> agentScan();
+  Future<String> agentSubmit(String id);
+
+  // The four tools.
+  Future<CareersToolResult> tool(
+    String tool,
+    String title,
+    String description,
+    List<String> requirements,
+    String resume,
+  );
+
+  // Claire.
+  Future<String> claireBrain();
+  Future<void> setClaireBrain(String brain);
+  Future<bool> claireSharesProfile();
+  Future<void> setClaireSharesProfile(bool on);
+  Future<CareersOwnModel?> claireOwnModel();
+  Future<void> setClaireOwnModel(String url, String model, String? key);
+  Future<void> clearClaireOwnModel();
+  Future<List<String>> claireOwnProbe(String url, String? key);
+  Future<List<CareersClaireThread>> claireThreads();
+  Future<List<CareersClaireMessage>> claireMessages(String threadId);
+  Future<void> claireRefresh();
+  Future<CareersClaireReply> claireSend(String? threadId, String text, String lang);
+  Future<CareersClaireTurn> claireLocalTurn(String? threadId, String text, String lang);
+  Future<CareersClaireReply> claireLocalAnswer(String? threadId, String text, String reply);
+  Future<void> forgetClaireThread(String threadId);
+}
+
+/// The real core.
+class BridgeCore implements CorePort {
+  BridgeCore(this._core);
+  final DutivaCore _core;
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> signOut() => _core.signOut();
+  @override
+  Future<SyncResult> sync() => _core.sync_();
+
+  @override
+  Future<CareersProfile?> profile() => _core.careersProfile();
+  @override
+  Future<String> saveProfile(CareersProfile profile) => _core.careersSaveProfile(profile: profile);
+  @override
+  CareersResumeFields readResume(String name, Uint8List bytes) =>
+      careersReadResume(name: name, bytes: bytes);
+  @override
+  CareersProfile prefill(CareersProfile profile, CareersResumeFields read) =>
+      careersPrefillProfile(profile: profile, read: read);
+
+  @override
+  Future<List<CareersPosting>> board(CareersBoardFilter filter, String today) =>
+      _core.careersBoard(filter: filter, today: today);
+  @override
+  Future<CareersFacets> facets(String today) => _core.careersBoardFacets(today: today);
+  @override
+  Future<CareersPosting?> posting(String id) => _core.careersPosting(id: id);
+  @override
+  Future<List<CareersApplication>> applications() => _core.careersApplications();
+  @override
+  Future<String> apply(String postingId, String? coverLetter, String resume, String today) => _core
+      .careersApply(postingId: postingId, coverLetter: coverLetter, resume: resume, today: today);
+  @override
+  Future<void> withdraw(String id) => _core.careersWithdraw(id: id);
+
+  @override
+  Future<String> exportJson() => _core.careersExport();
+  @override
+  Future<void> deleteProfile() => _core.careersDeleteProfile();
+
+  @override
+  Future<CareersAgentSettings> agentSettings() => _core.careersAgentSettings();
+  @override
+  Future<void> saveAgentSettings(CareersAgentSettings settings) =>
+      _core.careersSaveAgentSettings(settings: settings);
+  @override
+  Future<List<CareersAgentApplication>> agentApplications() => _core.careersAgentApplications();
+  @override
+  Future<void> agentSkip(String id) => _core.careersAgentSkip(id: id);
+  @override
+  Future<CareersAgentScan> agentScan() => _core.careersAgentScan();
+  @override
+  Future<String> agentSubmit(String id) => _core.careersAgentSubmit(id: id);
+
+  @override
+  Future<CareersToolResult> tool(
+    String tool,
+    String title,
+    String description,
+    List<String> requirements,
+    String resume,
+  ) => _core.careersTool(
+    tool: tool,
+    jobTitle: title,
+    jobDescription: description,
+    requirements: requirements,
+    resume: resume,
+  );
+
+  @override
+  Future<String> claireBrain() => _core.careersClaireBrain();
+  @override
+  Future<void> setClaireBrain(String brain) => _core.setCareersClaireBrain(brain: brain);
+  @override
+  Future<bool> claireSharesProfile() => _core.careersClaireSharesProfile();
+  @override
+  Future<void> setClaireSharesProfile(bool on) => _core.setCareersClaireSharesProfile(on_: on);
+  @override
+  Future<CareersOwnModel?> claireOwnModel() => _core.careersClaireOwnModel();
+  @override
+  Future<void> setClaireOwnModel(String url, String model, String? key) =>
+      _core.setCareersClaireOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearClaireOwnModel() => _core.clearCareersClaireOwnModel();
+  @override
+  Future<List<String>> claireOwnProbe(String url, String? key) =>
+      _core.careersClaireOwnProbe(url: url, key: key);
+  @override
+  Future<List<CareersClaireThread>> claireThreads() => _core.careersClaireThreads();
+  @override
+  Future<List<CareersClaireMessage>> claireMessages(String threadId) =>
+      _core.careersClaireMessages(threadId: threadId);
+  @override
+  Future<void> claireRefresh() => _core.careersClaireRefresh();
+  @override
+  Future<CareersClaireReply> claireSend(String? threadId, String text, String lang) =>
+      _core.careersClaireSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<CareersClaireTurn> claireLocalTurn(String? threadId, String text, String lang) =>
+      _core.careersClaireLocalTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<CareersClaireReply> claireLocalAnswer(String? threadId, String text, String reply) =>
+      _core.careersClaireLocalAnswer(threadId: threadId, text: text, reply: reply);
+  @override
+  Future<void> forgetClaireThread(String threadId) =>
+      _core.forgetCareersClaireThread(threadId: threadId);
+}

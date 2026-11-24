@@ -1,0 +1,95 @@
+# Careers app
+
+Back to [Home](Home.md). Dutiva Careers' Flutter app (`apps/careers`,
+package `dutiva_careers`), the candidate's side of Dutiva Web
+([ADR-0026](../adr/0026-careers-native-app.md)): phone first, a rail on
+wide windows, and the same app installed from the browser at
+`/careers/portal` ([ADR-0008](../adr/0008-web-apps.md)). Self-serve: a
+candidate signs up with an emailed code, makes a profile, applies, and can
+download or delete their data without talking to anyone.
+
+It runs on HR's Supabase project and HR's accounts, in a vault and a
+sign-in of its own (`Core::open_careers`, its own key in the platform's
+secure store, `careers.db`; never the HR app's). It reads and writes the
+candidate's records through the core's `careers` and `resume` features
+(`careers.rs`, `careers_more.rs`, `careers_claire.rs`,
+`careers_resume.rs`; see [Core](Core.md#careers)). Every rule is the
+core's, every verdict the server's, and the app shows the core's refusal
+codes in words (`CareersRules.codes`). The public job board stays
+crawlable HTML on the website; the app is the signed-in side.
+
+## What it shows
+
+- **Sign-in with an emailed code**; a new email makes the account. There
+  is no demo. Open in another window or tab, the browser says so and
+  offers Use it here (`takeOverVault`).
+- **Four destinations**: Browse jobs, Applications, Claire, Profile. A
+  bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
+  on wide windows; each tab keeps its own stack. Settings, the AI tools and
+  the job-search agent open from Profile.
+- **The board**: the postings open today, as the core last read them, with
+  search, filters (location, work arrangement, employer, department,
+  salary floor) and sort, the core's rules. Salaries are money
+  (`formatMoney`), never a bare figure. A posting shows the employer's
+  words; Apply opens the apply form, or asks for the profile first.
+- **Applying**: a cover letter (the profile's, or one the tools drafted),
+  the résumé (the profile's unless changed here), then a review that names
+  who receives it. Once per posting.
+- **Applications**: newest first, each status in the words both sides use
+  (`CareersBoard.status`, the same as HR's inbox) and its one colour. One
+  opens to what was sent; while it is not closed it can be withdrawn, after
+  a question.
+- **Profile**: every field the server keeps. **Read my résumé from a
+  file** reads a PDF, Word or text file on the device (the core's
+  `careers_read_resume`) and fills only the fields left empty
+  (`careers_prefill_profile`).
+- **Claire**: her conversations (those kept on this device marked so, and
+  forgettable), a conversation with up to three suggested next asks, and
+  **Where Claire thinks** (`dutiva`, this device, or the candidate's own
+  model, with the shared widgets of `dutiva_device_ai`), with whether a
+  local model may read the profile (off by default). A crisis message
+  reaches no model anywhere: the core's fixed reply and a card to call 988
+  (911 when someone else is in danger).
+- **The AI tools**: tailor the résumé, draft a cover letter, see the match,
+  prepare for the interview, over a posting on the board, one applied to,
+  or one pasted. Each is a draft; the match score says it is a working
+  signal and a person decides. A drafted letter can go straight into an
+  application.
+- **The job-search agent**: on or off, the boards it watches
+  (`greenhouse:name`, `lever:name`), roles, places, remote, the lowest
+  match, the daily cap, and whether it waits for approval or applies on the
+  candidate's behalf (said in those words when chosen). Run a search now;
+  what it prepared, with approve and send, skip, or open the posting.
+- **Settings**: language, theme, sensory and access, download all their
+  data as one JSON file, delete the profile and its applications, help
+  offered by email and never required, and sign out.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `Core::open_careers`. |
+| `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states. |
+| `lib/workspace.dart` | `Workspace`: the stage, the profile and applications as the core holds them, sync with a quiet notice. |
+| `lib/core_port.dart` | `CorePort` and `BridgeCore`: every call the screens make. |
+| `lib/shell.dart` | The four destinations, a bar or a rail. |
+| `lib/board.dart` | `BoardScreen`, `PostingScreen`, `ApplyScreen`, `salaryOf`. |
+| `lib/applications.dart` | `ApplicationsScreen`, `ApplicationScreen` (withdraw). |
+| `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file). |
+| `lib/claire.dart`, `lib/claire_settings.dart`, `lib/device_model.dart` | Claire, Where Claire thinks, the device's model. |
+| `lib/tools.dart` | `ToolsScreen`: the four tools. |
+| `lib/agent.dart` | `AgentScreen`: the agent's settings and log. |
+| `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
+| `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 13 tests: sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
+
+## The web app
+
+`tool/deploy_careers_web.sh` builds it with `--base-href
+/careers/portal/` into the HR repo's `public/careers/portal/` and deploys
+the HR site, as `tool/deploy_hr_web.sh` does for `/app` (the core for the
+browser first: `tool/build_web_core.sh careers`). The HR repo's
+`vercel.json` serves `/careers/portal` from that build, with `/app`'s
+headers (its own permissions policy, `noindex`, the page itself uncached).
+`tool/check_pwa.dart` keeps `apps/careers/web` an installable, offline web
+app.

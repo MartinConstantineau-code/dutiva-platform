@@ -128,8 +128,9 @@ code in this repository. Read it alongside:
   project and accounts with its own core domain `careers`; the public
   job board stays crawlable HTML; Claire on ADR-0018 with the crisis
   rule; the job-search agent stays on the server; an export added; the
-  HR app's applications inbox built first. Steps 0 and 1 built: the
-  inbox in Hiring, and the core's `careers` domain in both bindings.
+  HR app's applications inbox built first. Steps 0 to 4 built: the
+  inbox in Hiring, the core's `careers` domain in both bindings, and the
+  app with Claire, the tools and the agent; the cutover (step 5) prepared.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
@@ -159,6 +160,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Press app](Press-App.md) | The Press Flutter app (ADR-0022): the five destinations, the newsroom's own act, pitches sent from the person's mail, the fake it is built over |
 | [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0023): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail, the fake it is built over |
 | [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0024): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves, the fake it is built over |
+| [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0026): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server, the fake it is built over |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |

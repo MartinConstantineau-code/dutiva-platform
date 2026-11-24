@@ -1,0 +1,313 @@
+import 'dart:typed_data';
+
+import 'package:dutiva_careers/app.dart';
+import 'package:dutiva_careers/core_port.dart';
+import 'package:dutiva_careers/profile.dart' show resumePicker;
+import 'package:dutiva_careers/settings.dart' show saveExport;
+import 'package:dutiva_careers/workspace.dart';
+import 'package:dutiva_l10n/careers.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_core.dart';
+
+const phone = Size(390, 844);
+const laptop = Size(1280, 800);
+
+/// Pumps the app. By default someone is signed in, with no profile yet,
+/// and two postings on the board.
+Future<FakeCore> pumpApp(
+  WidgetTester tester, {
+  Size size = phone,
+  bool french = false,
+  ThemeMode theme = ThemeMode.light,
+  FakeCore? core,
+  FakeDeviceModels? models,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final fake =
+      core ??
+      FakeCore(
+        signedIn: 'jane@example.com',
+        postings: [
+          posting('p1', 'Head baker', salary: '62000'),
+          posting('p2', 'Remote pastry writer', location: 'Remote, Canada'),
+        ],
+      );
+  final workspace = Workspace(
+    fake,
+    now: () => DateTime.utc(2026, 11, 23, 12),
+    models: models ?? FakeDeviceModels(),
+  );
+  await workspace.load();
+  await tester.pumpWidget(
+    CareersApp(
+      boot: Future.value(workspace),
+      prefs: Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return fake;
+}
+
+/// The words in English, or French.
+String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
+
+Future<void> reach(WidgetTester tester, Finder f) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  if (f.hitTestable().evaluate().isNotEmpty) return;
+  final list = find.byType(ListView).hitTestable().first;
+  await tester.scrollUntilVisible(
+    f,
+    200,
+    scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> enter(WidgetTester tester, String key, String text) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.enterText(f, text);
+  await tester.pump();
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> goTo(WidgetTester tester, Msg tab, {bool french = false}) async {
+  await tester.tap(find.text(w(tab, french: french)).last);
+  await tester.pumpAndSettle();
+}
+
+/// A profile saved, with a résumé.
+void withProfile(FakeCore c) => c.me = const CareersProfile(
+  id: 'me',
+  name: 'Jane Tremblay',
+  email: 'jane@example.com',
+  location: 'Ottawa, ON',
+  headline: 'Pastry chef',
+  summary: '',
+  resumeText: 'Ten years of sourdough.',
+  workAuthorization: 'authorized',
+  pendingSync: false,
+);
+
+void main() {
+  group('signing in', () {
+    testWidgets('a code signs a new candidate in, straight to the board', (tester) async {
+      final c = await pumpApp(tester, core: FakeCore());
+      expect(find.text(w(CareersCommon.signInTitle)), findsOneWidget);
+      await enter(tester, 'email', 'jane@example.com');
+      await tap(tester, 'send-code');
+      await enter(tester, 'code', '000000');
+      await tap(tester, 'verify');
+      expect(find.text(w(CareersCommon.badCode)), findsOneWidget);
+      await enter(tester, 'code', '123456');
+      await tap(tester, 'verify');
+      expect(c.signedIn, 'jane@example.com');
+      expect(find.text(w(CareersBoard.title)), findsOneWidget);
+      expect(find.text(w(CareersBoard.empty)), findsOneWidget);
+    });
+  });
+
+  for (final (french, size, theme) in [
+    (false, phone, ThemeMode.light),
+    (true, laptop, ThemeMode.dark),
+  ]) {
+    final lang = french ? 'fr' : 'en';
+    testWidgets('the board filters, a posting opens, and applying needs a profile ($lang)', (
+      tester,
+    ) async {
+      final c = await pumpApp(tester, french: french, size: size, theme: theme);
+      String t(Msg m) => w(m, french: french);
+      expect(find.text('Head baker'), findsOneWidget);
+      expect(find.text('Remote pastry writer'), findsOneWidget);
+      // The salary is money, never a bare figure.
+      expect(find.textContaining(formatMoney('62000', 'CAD', french: french)), findsOneWidget);
+      await enter(tester, 'search', 'pastry');
+      await tester.pumpAndSettle();
+      expect(find.text('Head baker'), findsNothing);
+      await enter(tester, 'search', '');
+      await tester.pumpAndSettle();
+      await tap(tester, 'posting-p1');
+      expect(find.text(t(CareersBoard.requirements)), findsOneWidget);
+      await tap(tester, 'apply');
+      expect(find.text(t(CareersBoard.profileRequired)), findsOneWidget);
+      // The profile, read from a file: only empty fields fill.
+      resumePicker = () async =>
+          (name: 'cv.txt', bytes: Uint8List.fromList('Jane Tremblay\nPastry chef'.codeUnits));
+      await tap(tester, 'go-profile');
+      await tap(tester, 'read-resume');
+      expect(find.text(t(CareersProfileText.readDone)), findsOneWidget);
+      await tap(tester, 'save-profile');
+      expect(c.asked, contains('profile Jane Tremblay'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a candidate applies once, then withdraws ($lang)', (tester) async {
+      final c = FakeCore(signedIn: 'jane@example.com', postings: [posting('p1', 'Head baker')]);
+      withProfile(c);
+      await pumpApp(tester, core: c, french: french, size: size, theme: theme);
+      String t(Msg m) => w(m, french: french);
+      await tap(tester, 'posting-p1');
+      await tap(tester, 'apply');
+      await enter(tester, 'cover-letter', 'Dear Maple');
+      await tap(tester, 'submit-application');
+      // A review that says who receives it, then it goes.
+      expect(find.textContaining('Maple Bakery'), findsWidgets);
+      await tap(tester, 'confirm-yes');
+      expect(c.asked, contains('apply p1'));
+      expect(find.text(t(CareersBoard.submitted)), findsOneWidget);
+      // Its status, in both sides' words, and its withdrawal.
+      await goTo(tester, CareersCommon.applications, french: french);
+      expect(find.text(t(CareersBoard.status('submitted'))), findsOneWidget);
+      await tester.tap(find.text('Head baker').last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'withdraw');
+      await tap(tester, 'confirm-yes');
+      expect(c.asked.where((a) => a.startsWith('withdraw')), hasLength(1));
+      expect(find.text(t(CareersBoard.status('withdrawn'))), findsOneWidget);
+      expect(find.byKey(const ValueKey('withdraw')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Claire coaches, and a crisis reaches no model ($lang)', (tester) async {
+      final c = await pumpApp(tester, french: french, size: size, theme: theme);
+      String t(Msg m) => w(m, french: french);
+      await goTo(tester, CareersCommon.claire, french: french);
+      expect(find.text(t(CareersClaire.intro)), findsWidgets);
+      await tap(tester, 'claire-new');
+      await enter(tester, 'claire-text', 'How do I stand out?');
+      await tap(tester, 'claire-send');
+      expect(find.text('Lead with the ovens you ran.'), findsOneWidget);
+      expect(find.text('Practise the answer'), findsOneWidget);
+      await enter(tester, 'claire-text', 'I keep thinking about suicide');
+      await tap(tester, 'claire-send');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(t(CareersClaire.call988)), findsOneWidget);
+      expect(c.asked.where((a) => a.contains('suicide')), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Claire on this device runs the turn here (fr)', (tester) async {
+    final models = FakeDeviceModels();
+    final c = await pumpApp(tester, french: true, models: models);
+    await goTo(tester, CareersCommon.claire, french: true);
+    await tap(tester, 'claire-settings');
+    expect(find.text(CareersClaire.safetyNote.fr), findsOneWidget);
+    await tap(tester, 'brain-device');
+    await tap(tester, 'share-profile');
+    expect(c.brain, 'device');
+    expect(c.shares, isTrue);
+    // The system's back gesture, as on any device.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tap(tester, 'claire-new');
+    await enter(tester, 'claire-text', 'Bonjour');
+    await tap(tester, 'claire-send');
+    expect(models.asked, hasLength(1));
+    expect(find.text('Lead with the ovens you ran.'), findsOneWidget);
+    // No model here: said plainly.
+    models.hasModel = false;
+    await enter(tester, 'claire-text', 'Encore');
+    await tap(tester, 'claire-send');
+    expect(find.text(CareersClaire.errNoDeviceModel.fr), findsOneWidget);
+  });
+
+  testWidgets('the tools draft from the résumé, and the score is a signal', (tester) async {
+    final c = FakeCore(signedIn: 'jane@example.com', postings: [posting('p1', 'Head baker')]);
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    await tap(tester, 'posting-p1');
+    await tap(tester, 'tools-for-posting');
+    await tap(tester, 'tool-match-score');
+    expect(c.asked, contains('tool match-score Head baker'));
+    expect(find.byKey(const ValueKey('tool-score')), findsOneWidget);
+    expect(find.text(CareersClaire.scoreHedge.en), findsOneWidget);
+    await tap(tester, 'tool-cover-letter');
+    expect(find.text('Dear Maple Bakery,'), findsOneWidget);
+    await tap(tester, 'use-letter');
+    expect(
+      tester.widget<TextField>(find.byKey(const ValueKey('cover-letter'))).controller!.text,
+      'Dear Maple Bakery,',
+    );
+  });
+
+  testWidgets('the tools ask for a résumé first', (tester) async {
+    await pumpApp(tester);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-tools');
+    expect(find.text(CareersClaire.resumeRequired.en), findsOneWidget);
+  });
+
+  testWidgets('the agent is set up here, says what auto-submit means, and runs (laptop, dark)', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester, size: laptop, theme: ThemeMode.dark);
+    // A rail on a wide window.
+    expect(find.byType(NavigationRail), findsOneWidget);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-agent');
+    await tap(tester, 'agent-enabled');
+    await enter(tester, 'agent-boards', 'workday:maple');
+    await tap(tester, 'agent-save');
+    expect(find.text(CareersRules.codes['bad_board']!.en), findsOneWidget);
+    await enter(tester, 'agent-boards', 'greenhouse:maple');
+    await tester.tap(find.byKey(const ValueKey('agent-autonomy')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(CareersAgent.autoSubmit.en).last);
+    await tester.pumpAndSettle();
+    expect(find.text(CareersAgent.autoSubmitNote.en), findsOneWidget);
+    await tap(tester, 'agent-save');
+    expect(c.asked, contains('agent true auto_submit greenhouse:maple'));
+    await tap(tester, 'agent-scan');
+    expect(find.textContaining('3'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings: the data leaves as one file, the profile can go, sign out', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    String? saved;
+    saveExport = (name, json) async => saved = '$name $json';
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'export');
+    expect(saved, startsWith('dutiva-careers-2026-11-23.json'));
+    await tap(tester, 'delete-profile');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('delete profile'));
+    await tap(tester, 'sign-out');
+    expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+  });
+
+  testWidgets('offline, the board still opens from the device, quietly said (fr, dark)', (
+    tester,
+  ) async {
+    final c = FakeCore(
+      signedIn: 'jane@example.com',
+      postings: [posting('p1', 'Boulanger')],
+      offline: true,
+    );
+    await pumpApp(tester, core: c, french: true, theme: ThemeMode.dark);
+    expect(find.text('Boulanger'), findsOneWidget);
+    expect(find.text(CareersCommon.syncFailed.fr), findsOneWidget);
+    for (final tab in [CareersCommon.applications, CareersCommon.claire, CareersCommon.profile]) {
+      await goTo(tester, tab, french: true);
+      expect(tester.takeException(), isNull);
+    }
+  });
+}

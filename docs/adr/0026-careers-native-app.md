@@ -1,10 +1,14 @@
 # ADR-0026: Dutiva Careers, the candidate portal as its own native app
 
-**Status:** Accepted (2026-11-23). Build order steps 0 and 1 built
-(2026-11-23): the HR app's applications inbox (`hr_applications.rs`,
-`apps/hr/lib/applications.dart`), and the core's `careers` domain
-(`careers.rs`, `careers_resume.rs`, `application_status.rs`), in both
-bindings.
+**Status:** Accepted (2026-11-23). Build order steps 0 to 4 built
+(2026-11-24): the HR app's applications inbox (`hr_applications.rs`,
+`apps/hr/lib/applications.dart`); the core's `careers` domain
+(`careers.rs`, `careers_resume.rs`, `application_status.rs`,
+`careers_more.rs`, `careers_claire.rs`) in both bindings; and the app,
+`apps/careers`, with Claire, the four tools and the agent's screens. Step
+5 prepared, not done: `tool/deploy_careers_web.sh` and the HR repo's
+routing for `/careers/portal`; the cutover waits for the app to be seen on
+a device and its web build deployed.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** a new app, `apps/careers`; `dutiva-core`'s new domain
@@ -144,6 +148,10 @@ portal stays on the web until its own app").
     with no invite. The app adds an export of everything the candidate
     has: profile, résumés, applications, the agent's log and Claire's
     conversations, as JSON and PDF. Deleting the profile stays.
+
+    **Amended 2026-11-24:** the export is one JSON file for now; a PDF of
+    it waits for the document renderer to leave HR's workspace feature, so
+    Careers does not carry the HR workspace to print one.
     Withdrawing an application stays. Help is offered in the app and
     never required.
 11. **Everything else, as every app.** Bilingual: the web's 333

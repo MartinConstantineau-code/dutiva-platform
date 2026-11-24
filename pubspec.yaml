@@ -12,6 +12,7 @@ workspace:
   - apps/press
   - apps/ops
   - apps/sentinel
+  - apps/careers
   - apps/wellness
   - packages/dutiva_design
   - packages/dutiva_l10n

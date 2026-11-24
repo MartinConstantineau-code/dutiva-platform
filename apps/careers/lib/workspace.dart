@@ -1,0 +1,134 @@
+// The app's state over the core: who is signed in and what the core holds
+// of their own records (ADR-0026). Reads come from the device's copy, so the
+// app opens offline; a change is saved by the core at once and sent on the
+// next sync. No rule lives here: the core decides, the server writes every
+// verdict, and refusals come back as codes.
+
+import 'dart:async';
+
+import 'package:dutiva_l10n/careers.dart';
+import 'package:flutter/foundation.dart';
+
+import 'core_port.dart';
+import 'device_model.dart';
+
+/// Where the person is.
+enum Stage {
+  /// Opening the device's copy.
+  opening,
+
+  /// Nobody signed in on this device.
+  signedOut,
+
+  /// Signed in: the board, their applications, Claire and their profile.
+  ready,
+}
+
+/// Today as `YYYY-MM-DD`, from [now] or the device's clock.
+String dayOf([DateTime? now]) {
+  final d = now ?? DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+/// One candidate's view of their records.
+class Workspace extends ChangeNotifier {
+  Workspace(this.core, {this.now, this.models = const PlatformDeviceModels()});
+
+  final CorePort core;
+
+  /// The models this device can run for Claire.
+  final DeviceModels models;
+
+  /// The clock, for a test; the device's otherwise.
+  final DateTime Function()? now;
+
+  DateTime get clock => (now ?? DateTime.now)();
+
+  /// Today, as the core reads it.
+  String get today => dayOf(clock);
+
+  Stage stage = Stage.opening;
+  String? email;
+  CareersProfile? profile;
+  List<CareersApplication> applications = const [];
+
+  /// The last sync's problem, shown quietly; null when it went through.
+  Msg? notice;
+  bool syncing = false;
+
+  /// A profile they can apply with: saved, with a résumé.
+  bool get canApply =>
+      (profile?.id.isNotEmpty ?? false) && (profile?.resumeText.trim().isNotEmpty ?? false);
+
+  /// Opens from the device's copy, then syncs in the background.
+  Future<void> load() async {
+    email = await core.signedInEmail();
+    if (email == null) {
+      stage = Stage.signedOut;
+      notifyListeners();
+      return;
+    }
+    await _readLocal();
+    stage = Stage.ready;
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  Future<void> _readLocal() async {
+    profile = await core.profile();
+    applications = await core.applications();
+  }
+
+  /// After the code is accepted.
+  Future<void> signedIn(String signedInEmail) async {
+    email = signedInEmail;
+    await _readLocal();
+    stage = Stage.ready;
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  Future<void> signOut() async {
+    await core.signOut();
+    email = null;
+    profile = null;
+    applications = const [];
+    notice = null;
+    stage = Stage.signedOut;
+    notifyListeners();
+  }
+
+  /// Deletes the profile and its applications on the server, then this
+  /// device's copy of them. Throws the core's [Failure].
+  Future<void> deleteProfile() async {
+    await core.deleteProfile();
+    await changed();
+  }
+
+  /// A change went through the core: the lists redraw, and it goes to the
+  /// server on a sync.
+  Future<void> changed() async {
+    await _readLocal();
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  /// Sends what is queued and reads everything again. Offline keeps the
+  /// device's copy as it is, with a quiet word.
+  Future<void> sync() async {
+    if (syncing || stage == Stage.signedOut) return;
+    syncing = true;
+    notifyListeners();
+    try {
+      await core.sync();
+      notice = null;
+    } on Failure {
+      notice = CareersCommon.syncFailed;
+    } finally {
+      syncing = false;
+      await _readLocal();
+      notifyListeners();
+    }
+  }
+}
