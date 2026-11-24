@@ -76,11 +76,11 @@ moves to its own website repo).
    `wellness.dutiva.ca/app`) or its own invite request. Nothing on the
    site signs anyone in, stores anything, or carries anything between
    products (ADR-0002).
-7. **Marks.** HR uses the Dutiva maple leaf; Invest and Wellness their
-   app icons. Press, Ops and Sentinel have no mark of their own yet (their
-   app icons are the Dutiva leaf, and Sentinel's committed PNGs are
-   unreadable: their bytes were rewritten as text); the site shows their
-   initial on the shared green until each mark is drawn.
+7. **Marks.** HR uses the Dutiva maple leaf; Invest, Wellness and
+   Sentinel their app icons (Sentinel's lantern, the founder's choice,
+   2026-11-23, drawn by `tool/brand_icons.py`). Press and Ops have no mark
+   of their own yet (their app icons are the Dutiva leaf); the site shows
+   their initial on the shared green until each mark is drawn.
 
 ## Cutover
 

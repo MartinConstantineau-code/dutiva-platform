@@ -100,9 +100,11 @@ shared look's shapes (pill chips, 16 px cards). Status colours come from
 `apps/sentinel/web` is Press's shell renamed: an installable, offline web
 app (`tool/check_pwa.dart`), its copy of the estate kept by
 `dutiva_web` (window lock, OPFS bytes, a WebCrypto-wrapped key), and
-`noindex`: nothing in Sentinel is for crawlers. Its icons and favicon
-are Press's and Ops's (the Dutiva maple leaf) until Sentinel has a mark
-of its own.
+`noindex`: nothing in Sentinel is for crawlers. Its mark is the lantern
+(the founder's choice, 2026-11-23): Vigil keeping watch, a cream lantern
+with a gold flame on the shared navy. `tool/brand_icons.py sentinel`
+draws its favicon and icons, and draws the Android and iOS icons too
+once the app has those platforms.
 
 ## Tests
 
