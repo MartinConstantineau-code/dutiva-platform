@@ -78,12 +78,26 @@ fn main() {
         sqlite.define("HAVE_LOCALTIME_R", None);
     }
 
-    sqlite.compile("sqlcipher");
     println!("cargo:rustc-link-search=native={}", out.display());
-    // libtomcrypt's Windows random source (CryptGenRandom) lives in advapi32.
-    // Windows is not a product target; with the GNU toolchain, rustc places
-    // this ahead of `-lsqlcipher`, so host tests run on Linux (WSL, CI).
-    if target.contains("windows") {
-        println!("cargo:rustc-link-lib=advapi32");
+    if target.ends_with("windows-gnu") {
+        // libtomcrypt's Windows random source (CryptGenRandom) lives in
+        // advapi32, and GNU ld resolves left to right: rustc places any
+        // `-ladvapi32` this crate asks for ahead of rusqlite's
+        // `-lsqlcipher`, so it never satisfies the archive. Instead the
+        // objects go in `libsqlcipher_objs.a` and `libsqlcipher.a` is a
+        // linker script naming them, then advapi32, in that order. Windows
+        // is not a product target; this keeps host tests linking there.
+        sqlite.compile("sqlcipher_objs");
+        std::fs::write(
+            out.join("libsqlcipher.a"),
+            "INPUT(-lsqlcipher_objs -ladvapi32)\n",
+        )
+        .expect("write the linker script");
+    } else {
+        sqlite.compile("sqlcipher");
+        if target.contains("windows") {
+            // MSVC: the linker searches every library, in any order.
+            println!("cargo:rustc-link-lib=advapi32");
+        }
     }
 }

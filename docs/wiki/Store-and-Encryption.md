@@ -25,7 +25,11 @@ Why this shape:
 - **Randomness fails closed.** Fortuna is seeded from the operating
   system (`/dev/urandom`, or `CryptGenRandom` on Windows). The
   clock-jitter fallback is compiled out, so if the system source fails,
-  opening a database fails rather than using weak randomness.
+  opening a database fails rather than using weak randomness. On the
+  Windows GNU toolchain (host tests only), `libsqlcipher.a` is a one-line
+  linker script naming `libsqlcipher_objs.a` and then advapi32, because
+  GNU ld resolves left to right and rustc would otherwise put advapi32
+  ahead of the archive.
 - **Temp files stay off plaintext disk.** `SQLITE_TEMP_STORE` is 2
   (memory unless asked) everywhere and 3 (always memory) on Android.
 
