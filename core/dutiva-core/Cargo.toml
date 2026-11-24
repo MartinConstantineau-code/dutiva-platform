@@ -51,6 +51,11 @@ careers = ["sync", "safety"]
 # file's words, and the web's rules that prefill the profile from them.
 # Behind a feature so a watch leaves it out.
 resume = ["careers", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
+# Dutiva Library's file encryption (ADR-0028, decision 2): `shelf@1`,
+# each item sealed in 1 MiB XChaCha20-Poly1305 chunks under its own key.
+# Pure functions, no store. Joins the default list with the `shelf`
+# domain (build order step 2).
+shelf = ["dep:chacha20poly1305", "dep:getrandom"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
@@ -164,6 +169,8 @@ unicode-normalization = { version = "0.1.24", optional = true }
 # The device's IANA zone name (the system's on a device, Intl's in the
 # browser), for the Charter's quiet hours.
 iana-time-zone = { version = "0.1.65", optional = true }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"], optional = true }
+getrandom = { version = "0.4.3", optional = true }
 
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen
@@ -189,6 +196,7 @@ js-sys = { version = "0.3.105", optional = true }
 web-sys = { version = "0.3.105", features = ["XmlHttpRequest", "XmlHttpRequestResponseType"], optional = true }
 # lopdf's randomness from the page, as uuid's.
 lopdf = { version = "0.47.0", default-features = false, features = ["wasm_js"], optional = true }
+getrandom = { version = "0.4.3", features = ["wasm_js"], optional = true }
 
 [[example]]
 # Emits the recall set's expected signals for tool/gen_crisis.dart.

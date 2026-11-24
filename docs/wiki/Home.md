@@ -137,6 +137,23 @@ code in this repository. Read it alongside:
   subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`,
   `press.`, `ops.`, `sentinel.dutiva.ca`); a build with no backend is a
   testing build that skips sign-in on an empty stand-in.
+- [ADR-0028](../adr/0028-library-native-app.md) (accepted
+  2026-11-24): Dutiva Library, `apps/library`, a private vault for a
+  person's own documents, books, films, music and photos; its own
+  product and project; end-to-end encrypted in 1 MiB chunks, so the
+  server holds ciphertext only; search, thumbnails and playback on the
+  device, no transcoding; synced or this-device-only items; no sharing
+  or public links in v1; files in Backblaze B2 Canada East, accounts in
+  Supabase Canada; 5 GB synced free. Not built: a playback spike comes
+  first.
+- [ADR-0029](../adr/0029-shelf-compression-dedup.md) (proposed
+  2026-11-24): `shelf@2`, compress then encrypt: content-defined chunks
+  with a sealed manifest, deduplication inside one library only (keyed
+  chunk ids), zstd per chunk with recompaction while charging, JPEG to
+  JPEG XL restored bit for bit, every transform checked before the
+  original is let go; nothing lossy; the allowance counts what is
+  stored; no claim without its benchmark. Step 1 measures real
+  libraries with `tool/shelf_bench.py`.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
