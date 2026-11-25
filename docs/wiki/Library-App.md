@@ -153,9 +153,10 @@ file is read through its `blob:` address by `file_selector`), `media-src`
 every file fails to add ("That didn't work") and nothing plays.
 `deploy/vercel.dart` gives Library's page all three (and HR's and
 Careers' the first), and `tool/deploy_web.sh --build library` ships it
-at `library.dutiva.ca/app` once its DNS is added; its bare host goes to
-the site's home page, since Library has no fact sheet for a page of its
-own yet. Not yet deployed.
+at `library.dutiva.ca/app` (live since 2026-11-25: a CNAME to
+`cname.vercel-dns.com` at Cloudflare, DNS only, like the other apps);
+its bare host goes to the site's home page, since Library has no fact
+sheet for a page of its own yet.
 
 Seen in Chrome (2026-11-24, a laptop, cross-origin isolated, the deployed
 headers with those three additions): five files added (a text, an EPUB,

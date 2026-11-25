@@ -64,8 +64,7 @@ table, not this page, when a version moves.
   interactive there (contact, status, the jurisdiction tool, the public
   job board, `/sign`, the demo, `/workspace/auth/confirm`), and each
   Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
-  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca` once
-  its DNS is added; `invest.` and `wellness.` are
+  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.` are
   proxied to their old projects for now). `tool/deploy_web.sh [--build
   hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
   (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
