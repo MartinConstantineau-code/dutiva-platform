@@ -92,13 +92,21 @@ pub fn png_of(layout: &PngLayout, pixels: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Whether a PNG holds only what its pixels say: no colour profile,
-/// gamma, text or other chunk a fresh PNG of the same pixels would lose,
-/// and no animation. Only such a PNG is transformed.
+/// sRGB's own gamma as `gAMA` writes it (1/2.2, times 100,000).
+const SRGB_GAMMA: u32 = 45_455;
+
+/// Whether a PNG holds only what its pixels say, give or take what the
+/// founder allowed to be dropped (2026-11-25): its physical size (`pHYs`,
+/// DPI) and a gamma that is sRGB's own (`gAMA` at 1/2.2). No colour
+/// profile, other gamma, chromaticities, text or other chunk a fresh PNG of
+/// the same pixels would lose, and no animation. Only such a PNG is
+/// transformed.
 #[must_use]
 pub fn plain_png(png: &[u8]) -> bool {
     const SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
-    const KEPT: [&[u8; 4]; 6] = [b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND", b"sRGB"];
+    const KEPT: [&[u8; 4]; 7] = [
+        b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND", b"sRGB", b"pHYs",
+    ];
     if !png.starts_with(SIGNATURE) {
         return false;
     }
@@ -106,7 +114,13 @@ pub fn plain_png(png: &[u8]) -> bool {
     while let Some(head) = png.get(at..at + 8) {
         let len = u32::from_be_bytes([head[0], head[1], head[2], head[3]]) as usize;
         let kind = &head[4..8];
-        if !KEPT.iter().any(|k| &k[..] == kind) {
+        let allowed = KEPT.iter().any(|k| &k[..] == kind)
+            || (kind == b"gAMA"
+                && len == 4
+                && png
+                    .get(at + 8..at + 12)
+                    .is_some_and(|g| u32::from_be_bytes([g[0], g[1], g[2], g[3]]) == SRGB_GAMMA));
+        if !allowed {
             return false;
         }
         at += 12 + len;
@@ -287,6 +301,12 @@ mod tests {
         assert!(!plain_png(&tail));
         assert!(!plain_png(&p[..p.len() - 3]));
         assert!(!plain_png(b"GIF89a"));
+        // DPI and sRGB's own gamma may be dropped; any other gamma may not.
+        let f = |n: &str| {
+            std::fs::read(format!("{}/src/fixtures/{n}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+        };
+        assert!(plain_png(&f("shelf_dpi_gamma.png")));
+        assert!(!plain_png(&f("shelf_other_gamma.png")));
     }
 
     #[test]

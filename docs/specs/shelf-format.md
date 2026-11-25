@@ -43,9 +43,12 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
    - a JPEG whose frame is sequential with Huffman coding (SOF0 or SOF1):
      `jxl-oxide` 0.12.6 stops on an internal check rebuilding a
      progressive JPEG, and libjxl refuses arithmetic coding;
-   - a PNG holding only `IHDR`, `PLTE`, `tRNS`, `IDAT`, `sRGB` and `IEND`,
-     ending at `IEND` (a colour profile, gamma, text, physical size or an
-     animation would be lost by a fresh PNG). Its pixels: palettes
+   - a PNG holding only `IHDR`, `PLTE`, `tRNS`, `IDAT`, `sRGB`, `pHYs`,
+     `gAMA` at sRGB's own value (45455, that is 1/2.2) and `IEND`, ending
+     at `IEND`. A fresh PNG drops `pHYs` (its DPI) and that `gAMA`, as the
+     founder allowed (2026-11-25): the image shows the same. A colour
+     profile, another gamma, chromaticities, text or an animation would be
+     lost, so such a PNG is kept as it is. Its pixels: palettes
      expanded, bit depths under 8 widened to 8, 16-bit samples
      big-endian, channels interleaved.
 

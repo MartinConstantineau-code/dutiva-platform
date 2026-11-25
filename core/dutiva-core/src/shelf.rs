@@ -2956,6 +2956,8 @@ mod tests {
     const PLAIN_PNG: &[u8] = include_bytes!("fixtures/shelf_plain.png");
     const GREY16_PNG: &[u8] = include_bytes!("fixtures/shelf_grey16.png");
     const TEXT_PNG: &[u8] = include_bytes!("fixtures/shelf_text.png");
+    const DPI_GAMMA_PNG: &[u8] = include_bytes!("fixtures/shelf_dpi_gamma.png");
+    const OTHER_GAMMA_PNG: &[u8] = include_bytes!("fixtures/shelf_other_gamma.png");
 
     #[test]
     fn png_pixels_wait_for_the_person_to_agree() {
@@ -2984,6 +2986,8 @@ mod tests {
             PLAIN_PNG,
             GREY16_PNG,
             TEXT_PNG,
+            DPI_GAMMA_PNG,
+            OTHER_GAMMA_PNG,
         ] {
             let (item, files) = keep(&core, "photo", bytes);
             assert_eq!(original_back(&core, &item, &files), bytes);
@@ -3054,13 +3058,16 @@ mod tests {
     #[test]
     fn a_png_is_kept_as_its_pixels_only_once_agreed() {
         let core = library();
-        let (item, files) = keep(&core, "chart.png", PLAIN_PNG);
+        // One library's files: items with the same pixels share chunks.
+        let mut files = Files::new();
+        let item = keep_into(&core, "chart.png", PLAIN_PNG, &mut files);
         assert_eq!(item.transform, "none");
         assert_eq!(read_back(&core, &item, &files), PLAIN_PNG);
 
         core.shelf_set_png_pixels(true).unwrap();
-        for bytes in [PLAIN_PNG, GREY16_PNG] {
-            let (item, files) = keep(&core, "chart.png", bytes);
+        // A PNG with its DPI and sRGB's own gamma: those two are dropped.
+        for bytes in [PLAIN_PNG, GREY16_PNG, DPI_GAMMA_PNG] {
+            let item = keep_into(&core, "chart.png", bytes, &mut files);
             assert_eq!(item.transform, "png_jxl_pixels");
             let back = original_back(&core, &item, &files);
             // The same pixels, not the same bytes.
@@ -3069,10 +3076,13 @@ mod tests {
                 shelf_transform::png_pixels(bytes)
             );
         }
-        // A PNG with more than its pixels (a text chunk) stays as it is.
-        let (item, files) = keep(&core, "chart.png", TEXT_PNG);
-        assert_eq!(item.transform, "none");
-        assert_eq!(read_back(&core, &item, &files), TEXT_PNG);
+        // A PNG with more than its pixels (a text chunk, another gamma)
+        // stays as it is.
+        for bytes in [TEXT_PNG, OTHER_GAMMA_PNG] {
+            let item = keep_into(&core, "chart.png", bytes, &mut files);
+            assert_eq!(item.transform, "none");
+            assert_eq!(read_back(&core, &item, &files), bytes);
+        }
     }
 
     /// Writes `fixtures/shelf_baseline.jxl` for the test above it reads it:

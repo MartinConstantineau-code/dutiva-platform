@@ -263,9 +263,10 @@ measurements, not from a choice of policy:
 - Only sequential JPEGs (SOF0, SOF1) are tried: `jxl-oxide` stops on an
   internal check (a panic, which aborts a release build) rebuilding a
   progressive JPEG.
-- A PNG is tried only when it holds nothing but its pixels (no colour
-  profile, gamma, text, physical size or animation), since a fresh PNG
-  of the same pixels would drop those.
+- A PNG is tried only when a fresh PNG of the same pixels loses nothing
+  that changes how it shows: its physical size (DPI) and a gamma that is
+  sRGB's own may be dropped (the founder, 2026-11-25); a colour profile,
+  another gamma, chromaticities, text or an animation may not.
 
 **Measured** on the public set's images, release build, one thread,
 libjxl's default effort (7), on the laptop (x86-64, Linux under WSL):
@@ -273,12 +274,15 @@ libjxl's default effort (7), on the laptop (x86-64, Linux under WSL):
 | Images | Files | Repacked | Before | After | Saved | Per file (average, slowest) |
 |---|---|---|---|---|---|---|
 | JPEG | 127 | 73 | 249.6 MB | 205.1 MB | 17.8% | 354 ms, 2.2 s |
-| PNG (agreed) | 30 | 7 | 21.4 MB | 21.0 MB | 1.9% | 52 ms, 0.6 s |
+| PNG (agreed) | 30 | 18 | 21.4 MB | 19.7 MB | 7.8% | 255 ms, 2.3 s |
 
 Of the 54 JPEGs kept as they are: 20 progressive (8.3 MB), 28 that
 `jxl-oxide` couldn't rebuild and 4 it rebuilt differently, 2 libjxl
-refused. Of the 23 PNGs: every one carried gamma, a colour profile,
-physical size or text. Step 1's 21.0% for the photos counted what
+refused. Of the 12 PNGs kept as they are, each carried a colour
+profile, chromaticities, text or another chunk a fresh PNG would lose.
+With only the pixels allowed (the first rule, 2026-11-24), 7 PNGs were
+repacked and they saved 1.9%; allowing DPI and sRGB's gamma took it to
+7.8%. The JPEG row, measured again with the PNG change, was the same. Step 1's 21.0% for the photos counted what
 libjxl's own decoder gives back; reading with `jxl-oxide` everywhere
 costs about 3 points.
 
