@@ -39,8 +39,10 @@ class Product {
     required this.oneLine,
     required this.access,
     required this.assistant,
+    required this.side,
     this.mark,
     this.app,
+    this.offeredByOrganizations = false,
   });
 
   final String id;
@@ -52,8 +54,15 @@ class Product {
   final Msg oneLine;
   final Access access;
 
-  /// The assistant's name, the same in both languages.
+  /// The assistant's name, the same in both languages; empty for none.
   final String assistant;
+
+  /// The side of the site the product is listed on.
+  final Side side;
+
+  /// A person's app that an organization can also offer its people
+  /// (Wellness): listed for organizations too.
+  final bool offeredByOrganizations;
 
   /// The mark's source asset (assets/...); null shows the product's
   /// initial on the shared green until its mark is drawn.
@@ -74,13 +83,15 @@ const hr = Product(
   id: 'hr',
   name: Msg.same('Dutiva'),
   path: Msg('/hr', '/fr/rh'),
-  area: Msg('HR compliance', 'Conformité RH'),
+  area: Msg('People and policies', 'Personnel et politiques'), // [FR self-authored]
   oneLine: Msg(
-    'HR compliance support for Canadian employers.',
-    'Soutien à la conformité RH pour les employeurs canadiens.',
+    'Ask an HR question, get grounded guidance, and leave with a document ready for review.',
+    'Posez une question RH, obtenez des conseils ancrés dans les lois applicables et repartez '
+        'avec un document prêt à réviser.',
   ),
   access: Access.open,
   assistant: 'Advisor',
+  side: Side.organizations,
   mark: 'marks/dutiva.webp',
   app: 'https://hr.dutiva.ca/app',
 );
@@ -91,11 +102,14 @@ const invest = Product(
   path: Msg('/invest', '/fr/invest'),
   area: Msg('Your portfolio', 'Votre portefeuille'), // [FR self-authored]
   oneLine: Msg(
-    'Your portfolio in one place, checked every day, with Tally to help.',
-    'Votre portefeuille au même endroit, vérifié chaque jour, avec Tally pour vous aider.',
+    'Write down why you own each investment, and see in plain words whether that reason '
+        'still holds.',
+    'Notez pourquoi vous détenez chaque placement, et voyez en mots simples si cette raison '
+        'tient toujours.',
   ),
   access: Access.invite,
   assistant: 'Tally',
+  side: Side.you,
   mark: 'marks/invest.webp',
   app: 'https://invest.dutiva.ca/app',
 );
@@ -106,11 +120,14 @@ const wellness = Product(
   path: Msg('/wellness', '/fr/mieux-etre'),
   area: Msg('Wellbeing', 'Mieux-être'), // [FR self-authored]
   oneLine: Msg(
-    'A private space to keep track of how you’re doing.',
-    'Un espace privé pour suivre comment vous allez.',
+    'Daily check-ins, habits and a private journal, with Mira keeping track alongside you.',
+    // [FR self-authored]
+    'Bilans quotidiens, habitudes et journal privé, avec Mira qui fait le suivi avec vous.',
   ),
   access: Access.open,
   assistant: 'Mira',
+  side: Side.you,
+  offeredByOrganizations: true,
   mark: 'marks/wellness.webp',
   app: 'https://wellness.dutiva.ca/app',
 );
@@ -121,12 +138,14 @@ const press = Product(
   path: Msg('/press', '/fr/presse'),
   area: Msg('Press and communications', 'Presse et communications'), // [FR self-authored]
   oneLine: Msg(
-    'A press desk for your organization: campaigns, releases, media contacts and coverage.',
+    'A press desk: campaigns, releases in English and French, media contacts and coverage.',
     // [FR self-authored]
-    'Un bureau de presse pour votre organisation : campagnes, communiqués, contacts médias et retombées.',
+    'Un bureau de presse : campagnes, communiqués en français et en anglais, contacts médias et '
+        'retombées.',
   ),
   access: Access.inDevelopment,
   assistant: 'Paige',
+  side: Side.organizations,
 );
 
 const ops = Product(
@@ -135,12 +154,14 @@ const ops = Product(
   path: Msg('/ops', '/fr/ops'),
   area: Msg('Business operations', 'Opérations'), // [FR self-authored]
   oneLine: Msg(
-    'The records a business runs on: relationships, work, records, finance and governance.',
+    'The records an organization runs on: contacts, work, documents, finance and governance.',
     // [FR self-authored]
-    'Les dossiers sur lesquels repose une entreprise : relations, travail, documents, finances et gouvernance.',
+    'Les dossiers sur lesquels repose une organisation : contacts, travail, documents, finances '
+        'et gouvernance.',
   ),
   access: Access.inDevelopment,
   assistant: 'Helm',
+  side: Side.organizations,
 );
 
 const sentinel = Product(
@@ -149,16 +170,49 @@ const sentinel = Product(
   path: Msg('/sentinel', '/fr/sentinel'),
   area: Msg('Security posture', 'Posture de sécurité'), // [FR self-authored]
   oneLine: Msg(
-    'Keeps the register of what your organization owns, checks it on a schedule, and reports what it finds.',
+    'A register of what your organization owns, checked on a schedule, with a report of what '
+        'the checks find.',
     // [FR self-authored]
-    'Tient le registre de ce que votre organisation possède, le vérifie selon un horaire et rapporte ce qu’il trouve.',
+    'Un registre de ce que votre organisation possède, vérifié selon un horaire, avec un '
+        'rapport de ce que les vérifications trouvent.',
   ),
   access: Access.inDevelopment,
   assistant: 'Vigil',
+  side: Side.organizations,
   mark: 'marks/sentinel.webp',
 );
 
 const products = [hr, invest, wellness, press, ops, sentinel];
+
+/// Dutiva Careers, listed beside the products: the candidate's side of HR
+/// (ADR-0026). It has no page here; its card goes straight to its app.
+const careers = Product(
+  id: 'careers',
+  name: Msg('Dutiva Careers', 'Dutiva Carrières'),
+  path: Msg.same(careersApp),
+  area: Msg('Your next job', 'Votre prochain emploi'), // [FR self-authored]
+  oneLine: Msg(
+    'Open roles from Canadian employers hiring through Dutiva. Build a profile and apply.',
+    // [FR self-authored]
+    'Des postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez un profil et '
+        'postulez.',
+  ),
+  access: Access.open,
+  assistant: '',
+  side: Side.you,
+  app: careersApp,
+);
+
+/// What each side lists, in order: what is open first.
+List<Product> listedFor(Side side) => [
+  for (final p in [...products, careers])
+    if (p.side == side) p,
+  if (side == Side.organizations) wellness,
+]..sort((a, b) => a.access.index.compareTo(b.access.index));
+
+/// "For organizations" or "For you", as the product page's eyebrow says it.
+Msg sideAndStatus(Product p) =>
+    Msg('${p.side.label.en} · ${p.access.label.en}', '${p.side.label.fr} · ${p.access.label.fr}');
 
 /// A product's name as the header and footer show it: HR's is "Dutiva",
 /// the company's name, so it carries its area (Wellness's footer wording).

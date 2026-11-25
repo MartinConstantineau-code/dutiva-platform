@@ -8,6 +8,22 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr"/>
 </url>
+<url><loc>https://dutiva.ca/for-you</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/for-you"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/pour-vous"/>
+</url>
+<url><loc>https://dutiva.ca/fr/pour-vous</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/for-you"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/pour-vous"/>
+</url>
+<url><loc>https://dutiva.ca/for-organizations</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/for-organizations"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/pour-les-organisations"/>
+</url>
+<url><loc>https://dutiva.ca/fr/pour-les-organisations</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/for-organizations"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/pour-les-organisations"/>
+</url>
 <url><loc>https://dutiva.ca/hr</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh"/>

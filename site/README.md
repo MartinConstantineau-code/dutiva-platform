@@ -10,8 +10,9 @@ the platform's Dart workspace).
 lib/site.dart          Lang, Msg (en/fr pairs), the page layout and components
 lib/products.dart      The six products, their paths, status and marks
 lib/money.dart         formatMoney, a port of the platform's (never a bare $)
-lib/pages/             One file per page: home and privacy, hr, invest, wellness,
-                       coming (Press, Ops, Sentinel: in development)
+lib/pages/             One file per page: home and privacy, sides (For you, For
+                       organizations), hr, invest, wellness, coming (Press, Ops,
+                       Sentinel: in development); parts.dart, the shared cards
 lib/hr_pages.dart      Renders HR's carried pages from content/hr/*.json
 lib/build.dart         Builds every page, the hashed assets, 404, sitemap, robots
 content/hr/            HR's pages as JSON, from tool/import_hr (never edit)
@@ -26,6 +27,8 @@ test/site_test.dart    Links, hreflang, money, emoji, size, each product's claim
 | Page | English | French |
 |---|---|---|
 | Home | `/` | `/fr` |
+| For you | `/for-you` | `/fr/pour-vous` |
+| For organizations | `/for-organizations` | `/fr/pour-les-organisations` |
 | Dutiva (HR) | `/hr` | `/fr/rh` |
 | Dutiva Invest | `/invest` | `/fr/invest` |
 | Dutiva Wellness | `/wellness` | `/fr/mieux-etre` |
@@ -58,9 +61,10 @@ dart run tool/gen_tokens.dart --check
 ## Hosting
 
 Vercel, as a static project: no build step (`public/` is committed),
-clean URLs, no trailing slash, strict headers in `vercel.json` (no
-scripts allowed at all). The site sets no cookies and loads nothing from
-another origin.
+clean URLs, no trailing slash, strict headers in `vercel.json` (one
+script allowed, the site's own theme switch). The site sets no cookies and
+loads nothing from another origin; the theme choice stays in the visitor's
+browser.
 
 One Vercel project serves this site with every app (ADR-0027); the
 hosting config in `deploy/` reads this folder's `vercel.json` headers and

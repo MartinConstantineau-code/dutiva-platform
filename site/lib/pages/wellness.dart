@@ -6,6 +6,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'parts.dart';
 
 final _app = Msg.same(wellness.app!);
 const _privacy = Msg(
@@ -32,6 +33,7 @@ const wellnessCrisis = Msg(
 
 final wellnessPage = Page(
   path: wellness.path,
+  side: Side.you,
   serifTitles: true,
   title: const Msg(
     'Dutiva Wellness — a private space to keep track of how you’re doing',
@@ -47,8 +49,8 @@ final wellnessPage = Page(
     hero(
       l: l,
       eyebrow: const Msg(
-        'Open to adults 18 and over · English and French',
-        'Ouvert aux adultes de 18 ans et plus · français et anglais', // [FR self-authored]
+        'For you · Open to adults 18 and over · English and French',
+        'Pour vous · Ouvert aux adultes de 18 ans et plus · français et anglais', // [FR self-authored]
       ),
       title: const Msg(
         'A private space to keep track of how you’re doing',
@@ -166,7 +168,7 @@ final wellnessPage = Page(
       )])}<div class="actions">${button(_app.of(l), const Msg('Sign up', 'S’inscrire').of(l), primary: true)}</div>'
       '${notice(l, wellnessDisclaimer)}'
       '<p class="links"><a href="${_privacy.of(l)}">${esc(const Msg('Privacy notice', 'Avis de confidentialité').of(l))}</a></p>',
-      tint: true,
     ),
+    moreFrom(l, wellness),
   ].join('\n'),
 );

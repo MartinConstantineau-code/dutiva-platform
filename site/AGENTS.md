@@ -13,6 +13,15 @@ Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
 its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`);
 Press, Ops and Sentinel run testing builds this site never links.
 
+## Structure
+
+The site has two sides, as a bank has personal and business: **For you**
+(`/for-you`: Wellness, Invest, Careers) and **For organizations**
+(`/for-organizations`: HR, Press, Ops, Sentinel; Wellness too, which an
+organization can offer). Each product sets its `side` in
+`lib/products.dart`; the header marks the page's side, and every product
+page ends with the other apps on its side (`lib/pages/parts.dart`).
+
 ## Rules
 
 1. **Each product's fact sheet governs its page.** HR:
@@ -33,16 +42,19 @@ Press, Ops and Sentinel run testing builds this site never links.
    never "book").
 3. **Money is never a bare `$`:** `formatMoney` (`CA$24.00`,
    `24,00 $ CA`).
-4. **No emoji. No trackers, cookies, forms, scripts or third-party
-   requests.** The CSP in `vercel.json` allows only this site's own
-   styles, images and font.
+4. **No emoji. No trackers, cookies, forms or third-party requests, and
+   one script only:** `assets/theme.js`, the light and dark switch, which
+   keeps the visitor's choice in their own browser and sends nothing. The
+   site works fully without it (the theme then follows the device). The CSP
+   in `vercel.json` allows only this site's own script, styles, images and
+   font.
 5. **Design tokens, not literals.** Colours, radii, sizes and spacing come
    from `assets/tokens.css`, generated from the platform's shared base
    (`packages/dutiva_design/tokens/dutiva.json`, ADR-0017), read
    directly. Rerun `dart run tool/gen_tokens.dart`; never edit it by hand.
    Both themes (light and dark) follow the visitor's system setting; check
    both, and phone and laptop widths.
-6. **Fast.** No JavaScript, one stylesheet, one subset font (Lora, for
+6. **Fast.** No JavaScript beyond the theme switch, one stylesheet, one subset font (Lora, for
    the titles of the calm products' pages), hashed assets cached forever.
    The tests hold the size budget.
 7. **Nothing joins one product's people with another's** (the platform's

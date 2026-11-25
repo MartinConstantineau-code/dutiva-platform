@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'hr_pages.dart';
 import 'pages/coming.dart';
+import 'pages/sides.dart';
 import 'pages/home.dart';
 import 'pages/hr.dart';
 import 'pages/invest.dart';
@@ -17,6 +18,8 @@ import 'site.dart';
 /// The site's pages, home first, then HR's carried pages (hr_pages.dart).
 List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   homePage(assets),
+  youPage,
+  organizationsPage,
   hrPage,
   investPage,
   wellnessPage,
@@ -27,10 +30,20 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   for (final p in hrPages(root: root)) p.page,
 ];
 
-/// The footer's columns beside the products: HR's resources, the company
-/// and the legal hub (HR's footer words, src/i18n/messages/landing/).
-const footerGroups = [
-  FooterGroup(Msg('Resources', 'Ressources'), [
+/// The footer's columns: each side's apps, then HR's resources, the
+/// company and the legal hub (HR's footer words, src/i18n/messages/landing/).
+List<FooterGroup> get footerGroups => [
+  for (final side in Side.values)
+    FooterGroup(side.label, [
+      for (final p in listedFor(side))
+        if (side == Side.you || !p.offeredByOrganizations) NavLink(navLabel(p), p.path),
+    ]),
+  ..._companyGroups,
+];
+
+const _companyGroups = [
+  FooterGroup(Msg('HR resources', 'Ressources RH'), [
+    // [FR self-authored]
     NavLink(Msg('Pricing', 'Tarifs'), Msg('/pricing', '/fr/tarifs')),
     NavLink(Msg('Templates', 'Modèles'), Msg('/templates', '/fr/modeles')), // [FR self-authored]
     NavLink(Msg('Guides', 'Guides'), Msg('/guides', '/fr/guides')),
@@ -46,10 +59,6 @@ const footerGroups = [
       Msg('/known-limitations', '/fr/limites-connues'),
     ),
     NavLink(Msg('Service status', 'État des services'), Msg('/status', '/fr/etat')),
-  ]),
-  FooterGroup(Chrome.company, mail: true, [
-    NavLink(Msg('About Us', 'À propos'), Msg('/about', '/fr/a-propos')),
-    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
     NavLink(
       Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada'),
       Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'),
@@ -58,7 +67,11 @@ const footerGroups = [
       Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty'),
       Msg('/vs/sixfifty', '/fr/vs/sixfifty'),
     ),
-    NavLink(Chrome.privacy, Msg('/privacy', '/fr/confidentialite')),
+  ]),
+  FooterGroup(Chrome.company, mail: true, [
+    NavLink(Msg('About Us', 'À propos'), Msg('/about', '/fr/a-propos')),
+    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
+    NavLink(Chrome.privacy, Chrome.privacyPath),
   ]),
   FooterGroup(Msg('Legal', 'Mentions légales'), [
     NavLink(
@@ -96,6 +109,7 @@ const assetSources = [
   'favicon.png',
   'apple-touch-icon.png',
   'people/martin-constantineau.jpg',
+  'theme.js',
 ];
 
 /// 64-bit FNV-1a, as 16 hex digits: enough to bust a cache, no dependency.
@@ -143,15 +157,12 @@ Map<String, List<int>> buildSite({String root = '.'}) {
   assets['site.css'] = _hashed('site.css', css);
   out[assets['site.css']!.substring(1)] = css;
 
-  final productLinks = products.map((p) => NavLink(navLabel(p), p.path)).toList();
-
   final all = pages(assets, root: root);
   for (final page in all) {
     for (final l in Lang.values) {
       final html = renderPage(
         page,
         l,
-        productLinks: productLinks,
         footer: footerGroups,
         assets: assets,
       ).replaceAllMapped(_assetRef, (m) => assets[m[1]]!);
@@ -197,6 +208,7 @@ String _notFound(Map<String, String> assets) =>
 <meta name="robots" content="noindex">
 <link rel="icon" href="${assets['favicon.png']}" type="image/png">
 <link rel="stylesheet" href="${assets['site.css']}">
+<script src="${assets['theme.js']}"></script>
 </head>
 <body>
 <main id="main">
