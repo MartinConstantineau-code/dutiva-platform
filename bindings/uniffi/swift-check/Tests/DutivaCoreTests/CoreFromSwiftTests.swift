@@ -636,7 +636,11 @@ import Testing
             let item = try core.shelfImportFinish(id: im.id)
             #expect(item.format == 2)
             let piece = try #require(try core.shelfPieces(id: item.id).first)
+            #expect(piece.length == 0)  // the whole file
             let sealed = try #require(kept[piece.file])
+            // Recompaction waits for charging, an unmetered network and idle.
+            #expect(try core.shelfRecompactDue(charging: false, unmetered: true, idleSecs: 600).isEmpty)
+            #expect(try core.shelfRecompactDue(charging: true, unmetered: true, idleSecs: 600) == [piece.file])
             #expect(item.title == "lettre")
             #expect(try core.shelfOpenPiece(id: item.id, index: 0, sealed: sealed) == words)
             #expect(try core.shelfSearch(query: "notaire").count == 1)

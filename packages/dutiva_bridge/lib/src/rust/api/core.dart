@@ -2808,6 +2808,21 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The pieces an item is made of, in order.
   Future<List<ShelfPiece>> shelfPieces({required String id});
 
+  /// A chunk's checked replacement to write over its file, or none when
+  /// recompacting it isn't worth it.
+  Future<ShelfFile?> shelfRecompactChunk({required String name, required List<int> sealed});
+
+  /// The chunks to recompact now, given the device's state: charging,
+  /// an unmetered network, and how long it has been idle.
+  Future<List<String>> shelfRecompactDue({
+    required bool charging,
+    required bool unmetered,
+    required int idleSecs,
+  });
+
+  /// Records that a recompacted chunk was written over its file.
+  Future<void> shelfRecompactKept({required String name});
+
   /// Brings an item back from Recently deleted.
   Future<void> shelfRestore({required String id});
 
@@ -21739,7 +21754,7 @@ class ShelfPiece {
   /// Where it starts in that file.
   final PlatformInt64 offset;
 
-  /// How many sealed bytes to read.
+  /// How many sealed bytes to read; 0 for the whole file.
   final int length;
 
   /// How many bytes of the item it opens to.

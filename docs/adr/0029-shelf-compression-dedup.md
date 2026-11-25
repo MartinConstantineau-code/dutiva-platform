@@ -27,6 +27,13 @@ the laptop (157 MB/s, 13,429 chunks, stored at 80.4%) and rebuilt with
 every chunk and the whole hash checked in 2.5 s.
 Step 3 is built for Linux and the browser (2026-11-24); see Gate 2,
 below. The phones are not built or measured yet.
+Step 4's recompaction is built (2026-11-25; the spec's Recompaction):
+the core decides from what the app reports (charging, an unmetered
+network, two minutes idle) and rewrites chunks at level 19 when that
+saves 2%, each checked before it replaces the file. The browser reports
+from its Battery Status and Network Information APIs (Chromium has the
+battery one); Library has no device build to report from yet. The
+dictionaries per kind are not built.
 **Date:** 2026-11-24
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `dutiva-core`'s `shelf` domain and its file format

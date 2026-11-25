@@ -28,6 +28,12 @@
 //!   there is final. Both return the files the app removes: a chunk goes
 //!   only when no manifest left lists it (every manifest is on this
 //!   device: there is no sync yet).
+//! - **Recompaction** (ADR-0029, step 4): while the device is charging,
+//!   on an unmetered network and idle, [`Core::shelf_recompact_due`] names
+//!   chunks to try; each is rewritten at zstd's high level when that saves
+//!   2% (checked before it is handed out), the app replaces the file, and
+//!   [`Core::shelf_recompact_kept`] records the new size. The app only
+//!   reports the device's state; the core decides.
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
 use std::collections::{HashMap, HashSet};
@@ -43,6 +49,11 @@ use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
 use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
+
+/// How long the device must have been idle before recompaction runs.
+pub const RECOMPACT_IDLE_SECS: u32 = 120;
+/// How many chunks [`Core::shelf_recompact_due`] names at a time.
+pub const RECOMPACT_BATCH: u32 = 8;
 
 /// The kinds an item can have.
 pub const KINDS: [&str; 6] = ["document", "book", "video", "audio", "image", "other"];
@@ -654,7 +665,8 @@ pub struct ShelfPiece {
     pub file: String,
     /// Where it starts in that file.
     pub offset: u64,
-    /// How many sealed bytes to read.
+    /// How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+    /// chunk, whose size recompaction may change).
     pub length: u32,
     /// How many bytes of the item it opens to.
     pub plain: u32,
@@ -781,6 +793,9 @@ pub(crate) struct Shelf {
     /// Streams open for playing, by item (`shelf_media.rs`).
     streams: Mutex<HashMap<String, crate::shelf_media::Plan>>,
     manifests: Mutex<HashMap<String, std::sync::Arc<Manifest>>>,
+    /// Chunks recompaction handed out, by id, with their new sealed sizes,
+    /// until the app says it kept them.
+    recompacted: Mutex<HashMap<ChunkId, u32>>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -1343,20 +1358,23 @@ impl Core {
         }
         let _ = wrapped;
         let m = self.manifest(id)?;
-        let lens: HashMap<Vec<u8>, i64> = {
+        let held: HashSet<Vec<u8>> = {
             let db = self.db();
-            let mut stmt = db.conn.prepare("SELECT id, sealed_len FROM shelf_chunks")?;
-            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
         };
         m.chunks
             .iter()
             .map(|(chunk, len)| {
-                let sealed = lens.get(&chunk[..]).ok_or_else(|| invalid("unreadable"))?;
+                if !held.contains(&chunk[..]) {
+                    return Err(invalid("unreadable"));
+                }
+                // The whole file: recompaction may have changed its size.
                 Ok(ShelfPiece {
                     file: chunk_file(chunk),
                     offset: 0,
-                    length: u32::try_from(*sealed).unwrap_or(u32::MAX),
+                    length: 0,
                     plain: *len,
                 })
             })
@@ -2048,6 +2066,103 @@ impl Core {
         lock(&self.shelf.streams).remove(id);
     }
 
+    // ── recompaction ──────────────────────────────────────────────────
+
+    /// The chunks to recompact now (at most [`RECOMPACT_BATCH`] file
+    /// names), given what the app reports of the device: charging, on an
+    /// unmetered network (Wi-Fi or a wire), and idle for `idle_secs`
+    /// seconds. Nothing unless all three hold and it has been idle
+    /// [`RECOMPACT_IDLE_SECS`]; nothing once every chunk has been tried.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_recompact_due(
+        &self,
+        charging: bool,
+        unmetered: bool,
+        idle_secs: u32,
+    ) -> Result<Vec<String>> {
+        self.shelf_product()?;
+        if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
+            return Ok(Vec::new());
+        }
+        let db = self.db();
+        let mut stmt = db
+            .conn
+            .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
+        let ids: Vec<Vec<u8>> = stmt
+            .query_map([RECOMPACT_BATCH], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(ids
+            .iter()
+            .filter_map(|id| ChunkId::try_from(&id[..]).ok())
+            .map(|id| chunk_file(&id))
+            .collect())
+    }
+
+    /// Recompacts one chunk from the sealed bytes the app read: its
+    /// replacement, rewritten at zstd's high level and checked (it opens to
+    /// the same content under the same id), for the app to write over the
+    /// file and then report with [`Core::shelf_recompact_kept`]; or `None`
+    /// when it isn't worth it (under 2%), and the chunk is not tried again.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found` for a name that isn't a chunk the
+    /// library holds; `unreadable` when the bytes don't open.
+    pub fn shelf_recompact_chunk(&self, name: &str, sealed: &[u8]) -> Result<Option<ShelfFile>> {
+        self.shelf_product()?;
+        let id = self.held_chunk(name)?;
+        let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
+            .map_err(|_| invalid("unreadable"))?;
+        let Some(bytes) = better else {
+            // As it is: noted with the size it has (an earlier rewrite the
+            // app kept but didn't report included).
+            self.db().conn.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+                params![&id[..], i64::try_from(sealed.len()).unwrap_or(i64::MAX)],
+            )?;
+            return Ok(None);
+        };
+        lock(&self.shelf.recompacted).insert(id, u32::try_from(bytes.len()).unwrap_or(u32::MAX));
+        Ok(Some(ShelfFile {
+            name: name.to_owned(),
+            bytes,
+        }))
+    }
+
+    /// Records that the app wrote a recompacted chunk over its file: its
+    /// new size counts from now on.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for a chunk not handed out by
+    /// [`Core::shelf_recompact_chunk`].
+    pub fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
+        self.shelf_product()?;
+        let id = self.held_chunk(name)?;
+        let len = lock(&self.shelf.recompacted)
+            .remove(&id)
+            .ok_or_else(|| invalid("not_found"))?;
+        self.db().conn.execute(
+            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+            params![&id[..], i64::from(len)],
+        )?;
+        Ok(())
+    }
+
+    /// The id of a chunk the library holds, from its file name.
+    fn held_chunk(&self, name: &str) -> Result<ChunkId> {
+        let id = name
+            .strip_suffix(".chunk")
+            .and_then(unhex)
+            .and_then(|b| ChunkId::try_from(&b[..]).ok())
+            .ok_or_else(|| invalid("not_found"))?;
+        if self.chunk_held(&id) {
+            Ok(id)
+        } else {
+            Err(invalid("not_found"))
+        }
+    }
+
     /// What the library holds on this device.
     ///
     /// # Errors
@@ -2136,7 +2251,12 @@ mod tests {
         let mut out = Vec::new();
         for (i, p) in core.shelf_pieces(&item.id).unwrap().iter().enumerate() {
             let at = p.offset as usize;
-            let sealed = &files[&p.file][at..at + p.length as usize];
+            let file = &files[&p.file];
+            let sealed = if p.length == 0 {
+                &file[..]
+            } else {
+                &file[at..at + p.length as usize]
+            };
             let plain = core.shelf_open_piece(&item.id, i as u32, sealed).unwrap();
             assert_eq!(plain.len(), p.plain as usize);
             out.extend(plain);
@@ -2971,5 +3091,168 @@ mod tests {
             t.stored,
         )
         .unwrap();
+    }
+
+    /// Text that zstd's high level shrinks well past its import level.
+    fn prose(n: usize) -> Vec<u8> {
+        let words = [
+            "the",
+            "river",
+            "keeps",
+            "a",
+            "library",
+            "of",
+            "stones",
+            "and",
+            "every",
+            "stone",
+            "remembers",
+            "where",
+            "the",
+            "water",
+            "turned",
+            "in",
+            "spring",
+        ];
+        let mut out = String::new();
+        let mut x = 7u32;
+        while out.len() < n {
+            x = x.wrapping_mul(1_103_515_245).wrapping_add(12345);
+            out.push_str(words[(x >> 16) as usize % words.len()]);
+            out.push(if x.is_multiple_of(13) { '\n' } else { ' ' });
+        }
+        out.into_bytes()
+    }
+
+    /// One pass as the app runs it: each chunk due read, recompacted,
+    /// written over its file, and reported. Returns how many were rewritten.
+    fn recompact_all(core: &Core, files: &mut Files) -> usize {
+        let mut rewritten = 0;
+        loop {
+            let due = core
+                .shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+                .unwrap();
+            if due.is_empty() {
+                return rewritten;
+            }
+            for name in due {
+                if let Some(f) = core.shelf_recompact_chunk(&name, &files[&name]).unwrap() {
+                    assert!(f.bytes.len() < files[&name].len());
+                    files.insert(f.name, f.bytes);
+                    core.shelf_recompact_kept(&name).unwrap();
+                    rewritten += 1;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn recompaction_waits_for_charging_an_unmetered_network_and_idle() {
+        let core = library();
+        let _ = keep(&core, "notes.txt", &prose(300_000));
+        let idle = RECOMPACT_IDLE_SECS;
+        assert_eq!(
+            core.shelf_recompact_due(false, true, idle).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            core.shelf_recompact_due(true, false, idle).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            core.shelf_recompact_due(true, true, idle - 1).unwrap(),
+            Vec::<String>::new()
+        );
+        let due = core.shelf_recompact_due(true, true, idle).unwrap();
+        assert!(!due.is_empty() && due.len() <= RECOMPACT_BATCH as usize);
+        let held = core.shelf_files().unwrap();
+        assert!(due.iter().all(|n| held.contains(n)));
+    }
+
+    #[test]
+    fn recompaction_saves_space_and_changes_nothing_read() {
+        let core = library();
+        let text = prose(400_000);
+        let (item, mut files) = keep(&core, "notes.txt", &text);
+        let before = core.shelf_usage().unwrap().stored;
+        assert!(recompact_all(&core, &mut files) > 0);
+        let after = core.shelf_usage().unwrap().stored;
+        assert!(after < before, "{after} of {before}");
+        // The stored count is what the files hold.
+        assert_eq!(after, files.values().map(|f| f.len() as u64).sum::<u64>());
+        assert_eq!(read_back(&core, &item, &files), text);
+        // Every chunk tried once: nothing more is due.
+        assert_eq!(
+            core.shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+                .unwrap(),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn a_rewrite_kept_but_not_reported_is_counted_on_the_next_pass() {
+        let core = library();
+        let text = prose(200_000);
+        let (item, mut files) = keep(&core, "notes.txt", &text);
+        let name = core
+            .shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+            .unwrap()[0]
+            .clone();
+        let f = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .unwrap();
+        // The app wrote it and closed before reporting it.
+        files.insert(f.name, f.bytes);
+        let core2 = core;
+        lock(&core2.shelf.recompacted).clear();
+        // The file reads, whatever size it now has.
+        assert_eq!(read_back(&core2, &item, &files), text);
+        recompact_all(&core2, &mut files);
+        assert_eq!(
+            core2.shelf_usage().unwrap().stored,
+            files.values().map(|f| f.len() as u64).sum::<u64>()
+        );
+    }
+
+    #[test]
+    fn noise_is_tried_once_and_left_as_it_is() {
+        let core = library();
+        let mut x = 1u64;
+        let noise: Vec<u8> = (0..300_000)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x >> 24) as u8
+            })
+            .collect();
+        let (item, mut files) = keep(&core, "noise.bin", &noise);
+        let before = files.clone();
+        assert_eq!(recompact_all(&core, &mut files), 0);
+        assert_eq!(files, before);
+        assert_eq!(read_back(&core, &item, &files), noise);
+    }
+
+    #[test]
+    fn recompaction_refuses_what_isnt_a_held_chunk() {
+        let core = library();
+        let (_, files) = keep(&core, "notes.txt", &prose(100_000));
+        let (name, bytes) = files.iter().next().unwrap();
+        assert_eq!(
+            code(core.shelf_recompact_chunk("x.chunk", bytes).unwrap_err()),
+            "not_found"
+        );
+        assert_eq!(
+            code(core.shelf_recompact_kept(name).unwrap_err()),
+            "not_found"
+        );
+        let mut changed = bytes.clone();
+        let last = changed.len() - 1;
+        changed[last] ^= 1;
+        assert_eq!(
+            code(core.shelf_recompact_chunk(name, &changed).unwrap_err()),
+            "unreadable"
+        );
     }
 }

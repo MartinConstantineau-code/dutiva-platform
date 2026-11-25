@@ -1574,11 +1574,15 @@ neither does the library key.
 | `shelf_delete_forever(id)` / `shelf_sweep()` | Final: one item from Recently deleted, or everything there 30 days. Each returns the files the app removes: a `shelf@1` item's file, and the chunks no manifest lists any more (every manifest is on this device; an import under way keeps what it has listed). A manifest that doesn't open stops the removal. The app sweeps on open. | `InvalidShelf` (`not_found`, `not_deleted`) |
 | `shelf_collections()` / `shelf_save_collection(id, name)` / `shelf_delete_collection(id)` / `shelf_set_in_collection(item, collection, member)` | Collections of any kind, by name, each with how many items it holds; a name is 1 to 80 characters and unique regardless of case; deleting a collection keeps its items. | `InvalidShelf` (`blank_name`, `too_long`, `name_taken`, `not_found`) |
 | `shelf_mp4_box(head)` / `shelf_stream_open(id, moov)` / `shelf_stream_fragment(id, index)` / `shelf_stream_close(id)` | Streaming an MP4 (`shelf_media.rs`): a top-level box's header from the bytes at its start, so the app walks the decrypted file to its index; opening a stream from the whole `moov` (the browser's MIME type with codecs, the init segment, the length and each fragment's start); a fragment's head and the item's byte ranges after it; closing. At most four streams are kept open. | `InvalidShelf` (`not_found`, `not_streamable`, `no_stream`) |
+| `shelf_recompact_due(charging, unmetered, idle_secs)` / `shelf_recompact_chunk(name, sealed)` / `shelf_recompact_kept(name)` | Recompaction ([ADR-0029](../adr/0029-shelf-compression-dedup.md), step 4): the chunks to try now (at most 8, none unless the device is charging, on an unmetered network and idle 120 s, each chunk once); a chunk's checked replacement at zstd level 19 when that saves 2% (else none, and it isn't tried again), for the app to write over the file; the app's report that it did, after which the new size counts. | `InvalidShelf` (`not_found`, `unreadable`) |
 | `shelf_usage()` | How many items and bytes this device holds, how many are in Recently deleted, and what it stores for them after `shelf@2` (`stored`, sealed, every chunk once). | `Store` |
 
 Every method but `open_library` refuses another product
-(`InvalidShelf("not_library")`). Of `shelf@2`, recompaction's schedule
-(step 4) is not built; `shelf_pack::recompact` is.
+(`InvalidShelf("not_library")`). A `shelf@2` piece is a whole chunk
+file (`ShelfPiece.length` 0), since recompaction changes a chunk's size;
+a `shelf@1` piece is a range of the item's file. Store migration 31:
+`shelf_chunks.packed`. Of `shelf@2`, the dictionaries per kind are not
+built.
 
 ## The preview book
 

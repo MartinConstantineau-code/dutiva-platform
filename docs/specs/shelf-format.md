@@ -132,6 +132,26 @@ The chunk's id doesn't change (it names the plaintext), so manifests
 don't change. The new sealed chunk replaces the old one only after it is
 uploaded and checked.
 
+Built (2026-11-25), on the device only (nothing is uploaded yet):
+
+- **When:** the app reports whether the device is charging, whether its
+  network is unmetered (Wi-Fi or a wire), and how many seconds it has
+  been idle; the core names chunks only when all three hold and the idle
+  time is at least 120 s, at most 8 at a time, each chunk once
+  (`shelf_chunks.packed`, migration 31).
+- **What:** the chunk is opened; one stored raw is first tried at level
+  1 and skipped unless that saves 2%; else it is compressed at level 19
+  and kept only when that saves 2% over what is stored. No dictionaries
+  yet.
+- **Checked:** the replacement is sealed with a fresh nonce under the
+  same id, opened again and compared with the plaintext before it is
+  handed out. The app writes it over the file whole or not at all, then
+  reports it; only then does the core count its new size. A rewrite
+  written but not reported is found on the next pass (it no longer saves
+  2%) and counted at the size the file has.
+- **Reading:** a `shelf@2` piece is the whole chunk file (its length is 0
+  in `ShelfPiece`), so a file of either size opens.
+
 ## Tests the core keeps
 
 Round trips for empty files, one-byte files, files of exactly one

@@ -236,7 +236,13 @@ pub fn open_chunk(keys: &Keys, id: &ChunkId, sealed: &[u8]) -> Result<Vec<u8>, P
 /// # Errors
 /// As [`open_chunk`]; [`PackProblem::Random`].
 pub fn recompact(keys: &Keys, id: &ChunkId, sealed: &[u8]) -> Result<Option<Vec<u8>>, PackProblem> {
+    let raw = open_inner(keys, id, sealed)?.first() == Some(&METHOD_RAW);
     let plain = open_chunk(keys, id, sealed)?;
+    // A chunk stored raw (a film's, a song's) is tried at the fastest
+    // level first: what doesn't shrink there won't at the high one.
+    if raw && !zstd::bulk::compress(&plain, 1).is_ok_and(|c| saves(c.len(), plain.len())) {
+        return Ok(None);
+    }
     let better = inner(&plain, true, RECOMPACT_LEVEL);
     let now = sealed.len() - SEAL_OVERHEAD;
     if better[0] != METHOD_ZSTD || !saves(better.len(), now) {

@@ -4565,6 +4565,23 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfPieces(id: String) throws  -> [ShelfPiece]
     
     /**
+     * A chunk's checked replacement to write over its file, or none when
+     * recompacting it isn't worth it.
+     */
+    func shelfRecompactChunk(name: String, sealed: Data) throws  -> ShelfFile?
+    
+    /**
+     * The chunks to recompact now, given the device's state: charging,
+     * an unmetered network, and how long it has been idle.
+     */
+    func shelfRecompactDue(charging: Bool, unmetered: Bool, idleSecs: UInt32) throws  -> [String]
+    
+    /**
+     * Records that a recompacted chunk was written over its file.
+     */
+    func shelfRecompactKept(name: String) throws 
+    
+    /**
      * Brings an item back from Recently deleted.
      */
     func shelfRestore(id: String) throws 
@@ -13733,6 +13750,49 @@ open func shelfPieces(id: String)throws  -> [ShelfPiece]  {
         FfiConverterString.lower(id),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * A chunk's checked replacement to write over its file, or none when
+     * recompacting it isn't worth it.
+     */
+open func shelfRecompactChunk(name: String, sealed: Data)throws  -> ShelfFile?  {
+    return try  FfiConverterOptionTypeShelfFile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_chunk(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(sealed),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The chunks to recompact now, given the device's state: charging,
+     * an unmetered network, and how long it has been idle.
+     */
+open func shelfRecompactDue(charging: Bool, unmetered: Bool, idleSecs: UInt32)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_due(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(charging),
+        FfiConverterBool.lower(unmetered),
+        FfiConverterUInt32.lower(idleSecs),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Records that a recompacted chunk was written over its file.
+     */
+open func shelfRecompactKept(name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_kept(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -54678,7 +54738,7 @@ public struct ShelfPiece: Equatable, Hashable {
      */
     public var offset: Int64
     /**
-     * How many sealed bytes to read.
+     * How many sealed bytes to read; 0 for the whole file.
      */
     public var length: UInt32
     /**
@@ -54696,7 +54756,7 @@ public struct ShelfPiece: Equatable, Hashable {
          * Where it starts in that file.
          */offset: Int64, 
         /**
-         * How many sealed bytes to read.
+         * How many sealed bytes to read; 0 for the whole file.
          */length: UInt32, 
         /**
          * How many bytes of the item it opens to.
@@ -58997,6 +59057,30 @@ fileprivate struct FfiConverterOptionTypeShelfBox: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeShelfBox.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeShelfFile: FfiConverterRustBuffer {
+    typealias SwiftType = ShelfFile?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeShelfFile.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeShelfFile.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -67967,6 +68051,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() != 13535) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_chunk() != 56824) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_due() != 10829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_kept() != 19877) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore() != 4537) {

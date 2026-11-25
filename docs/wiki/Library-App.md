@@ -43,8 +43,21 @@ It starts empty; no app ships a demo in any build.
   file system (OPFS). Reading asks the core for the item's pieces and opens
   each; an item the core kept as JPEG XL (`ShelfItem.transform`, a device
   build's JPEG or agreed PNG) is read whole and handed back by the core as
-  the original file (`original`). The browser's store is snapshotted whole every second
+  the original file (`original`). A chunk is read as its whole file
+  (recompaction may change its size). The browser's store is snapshotted whole every second
   (`dutiva_web`), so file bytes never go in it.
+- **Recompaction** (`Workspace.recompactNow`, every minute while the app
+  is open): the app reports whether the device is charging and on an
+  unmetered network (`device_state.dart`) and how long since the last
+  tap, scroll or key; the core says which chunks to try, the app reads
+  each, writes the core's checked replacement over it and reports it.
+  Any input stops the pass at the next chunk. In a browser the answers
+  come from the Battery Status API (Chromium only; elsewhere the answer
+  is no) and the Network Information API (cellular or "save data" is
+  metered; a browser that gives no type, as a laptop's Chrome, counts as
+  unmetered). Library has no device build yet, and `battery_plus` can't
+  join the workspace (its Linux part needs an older `dbus` than
+  Wellness's `wakelock_plus`), so a device answers no for now.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes
@@ -183,7 +196,7 @@ from the whole decrypted copy).
 
 ## Tests
 
-31 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+34 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
 in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
@@ -192,6 +205,8 @@ and their names; search; Recently deleted; settings; sizes and times in
 each language; the warning when the browser hasn't promised to keep
 the library; a file no item owns removed on open; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
-whole through the core. The real rules are
+whole through the core; recompaction waiting for charging, an unmetered
+network and two idle minutes, writing and reporting what the core hands
+back, and never running where the device can't tell. The real rules are
 tested in Rust (`shelf.rs`,
 `shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.

@@ -163,7 +163,21 @@ class LibraryApp extends StatelessWidget {
           if (w == null) {
             return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
           }
-          return Shell(prefs: prefs, workspace: w, web: web);
+          // Any input resets how long the app has been idle (recompaction
+          // waits for idle).
+          return Listener(
+            onPointerDown: (_) => w.touch(),
+            onPointerSignal: (_) => w.touch(),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, _) {
+                w.touch();
+                return KeyEventResult.ignored;
+              },
+              child: Shell(prefs: prefs, workspace: w, web: web),
+            ),
+          );
         },
       ),
     ),

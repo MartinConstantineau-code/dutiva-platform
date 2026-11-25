@@ -74,6 +74,13 @@ abstract interface class CorePort {
   Future<List<ShelfHit>> search(String query);
   Future<ShelfUsage> usage();
 
+  // Recompaction (ADR-0029, step 4): the core names the chunks to try given
+  // the device's state, hands back each checked replacement, and is told
+  // once the app has written it over the file.
+  Future<List<String>> recompactDue(bool charging, bool unmetered, int idleSecs);
+  Future<ShelfFile?> recompactChunk(String name, Uint8List sealed);
+  Future<void> recompactKept(String name);
+
   // Recently deleted: the names returned are files the app removes.
   Future<void> delete(String id);
   Future<void> restore(String id);
@@ -168,6 +175,17 @@ class BridgeCore implements CorePort {
 
   @override
   Future<ShelfUsage> usage() => _core.shelfUsage();
+
+  @override
+  Future<List<String>> recompactDue(bool charging, bool unmetered, int idleSecs) =>
+      _core.shelfRecompactDue(charging: charging, unmetered: unmetered, idleSecs: idleSecs);
+
+  @override
+  Future<ShelfFile?> recompactChunk(String name, Uint8List sealed) =>
+      _core.shelfRecompactChunk(name: name, sealed: sealed);
+
+  @override
+  Future<void> recompactKept(String name) => _core.shelfRecompactKept(name: name);
 
   @override
   Future<void> delete(String id) => _core.shelfDelete(id: id);

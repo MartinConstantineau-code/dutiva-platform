@@ -11,6 +11,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'device_state.dart';
 import 'files.dart';
 import 'picked.dart';
 import 'stream.dart';
@@ -38,11 +39,27 @@ class AddResult {
 Future<bool?> _deviceKept() async => null;
 
 class Workspace extends ChangeNotifier {
-  Workspace(this.core, this.files, this.out, {this.kept = _deviceKept});
+  Workspace(
+    this.core,
+    this.files,
+    this.out, {
+    this.kept = _deviceKept,
+    this.device = const UnknownDevice(),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
+    _lastInput = _clock();
+  }
 
   final CorePort core;
   final ShelfFiles files;
   final PlainOut out;
+
+  /// Whether the device is charging and on an unmetered network.
+  final DeviceState device;
+  final DateTime Function() _clock;
+  late DateTime _lastInput;
+  Timer? _recompacting;
+  bool _recompactBusy = false;
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
@@ -98,6 +115,65 @@ class Workspace extends ChangeNotifier {
     if (!item.hasThumbnail) return null;
     if (_thumbs.containsKey(item.id)) return _thumbs[item.id];
     return _thumbs[item.id] = await core.thumbnail(item.id);
+  }
+
+  // ── recompaction ──────────────────────────────────────────────────
+
+  /// The person did something: idle counts from now.
+  void touch() => _lastInput = _clock();
+
+  int get _idleSecs => _clock().difference(_lastInput).inSeconds;
+
+  /// Asks the core every minute whether to recompact, while the app is
+  /// open. Stopped by [dispose].
+  void startRecompaction({Duration every = const Duration(minutes: 1)}) {
+    _recompacting ??= Timer.periodic(every, (_) => recompactNow());
+  }
+
+  /// One pass, as long as the core names chunks and nothing interrupts:
+  /// each chunk read, recompacted by the core, its checked replacement
+  /// written over the file (whole or not at all), then reported. Input from
+  /// the person stops the pass at the next chunk. Returns how many were
+  /// rewritten.
+  Future<int> recompactNow() async {
+    if (_recompactBusy) return 0;
+    _recompactBusy = true;
+    final since = _lastInput;
+    var rewritten = 0;
+    try {
+      while (true) {
+        final due = await core.recompactDue(
+          await device.charging(),
+          await device.unmetered(),
+          _idleSecs,
+        );
+        if (due.isEmpty) break;
+        for (final name in due) {
+          if (_lastInput != since) return rewritten;
+          final better = await core.recompactChunk(name, await files.read(name, 0, 0));
+          if (better == null) continue;
+          await files.put(better.name, better.bytes);
+          await core.recompactKept(better.name);
+          rewritten++;
+        }
+      }
+    } on Object {
+      // A chunk that won't read or open is left as it is; the next pass
+      // tries again.
+    } finally {
+      _recompactBusy = false;
+      if (rewritten > 0) {
+        usage = await core.usage();
+        notifyListeners();
+      }
+    }
+    return rewritten;
+  }
+
+  @override
+  void dispose() {
+    _recompacting?.cancel();
+    super.dispose();
   }
 
   // ── adding ────────────────────────────────────────────────────────

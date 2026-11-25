@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core_port.dart';
+import 'device_state.dart';
 import 'files.dart';
 import 'web_core.dart';
 import 'workspace.dart';
@@ -68,8 +69,15 @@ Future<Workspace> _boot() async {
       libraryKey: await _deviceKey(_libraryKeyName),
     );
   }
-  final workspace = Workspace(BridgeCore(core), shelfFiles(), plainOut(), kept: storageKept);
+  final workspace = Workspace(
+    BridgeCore(core),
+    shelfFiles(),
+    plainOut(),
+    kept: storageKept,
+    device: platformDevice(),
+  );
   await workspace.load();
+  workspace.startRecompaction();
   return workspace;
 }
 

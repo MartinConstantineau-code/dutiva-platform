@@ -468,6 +468,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfEdit dco_decode_box_autoadd_shelf_edit(dynamic raw);
 
   @protected
+  ShelfFile dco_decode_box_autoadd_shelf_file(dynamic raw);
+
+  @protected
   ShelfFilter dco_decode_box_autoadd_shelf_filter(dynamic raw);
 
   @protected
@@ -2127,6 +2130,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfBox? dco_decode_opt_box_autoadd_shelf_box(dynamic raw);
 
   @protected
+  ShelfFile? dco_decode_opt_box_autoadd_shelf_file(dynamic raw);
+
+  @protected
   ShelfItem? dco_decode_opt_box_autoadd_shelf_item(dynamic raw);
 
   @protected
@@ -3002,6 +3008,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ShelfEdit sse_decode_box_autoadd_shelf_edit(SseDeserializer deserializer);
+
+  @protected
+  ShelfFile sse_decode_box_autoadd_shelf_file(SseDeserializer deserializer);
 
   @protected
   ShelfFilter sse_decode_box_autoadd_shelf_filter(SseDeserializer deserializer);
@@ -4667,6 +4676,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfBox? sse_decode_opt_box_autoadd_shelf_box(SseDeserializer deserializer);
 
   @protected
+  ShelfFile? sse_decode_opt_box_autoadd_shelf_file(SseDeserializer deserializer);
+
+  @protected
   ShelfItem? sse_decode_opt_box_autoadd_shelf_item(SseDeserializer deserializer);
 
   @protected
@@ -5581,6 +5593,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_shelf_edit(ShelfEdit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_shelf_file(ShelfFile self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_shelf_filter(ShelfFilter self, SseSerializer serializer);
@@ -7312,6 +7327,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_shelf_box(ShelfBox? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_shelf_file(ShelfFile? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_shelf_item(ShelfItem? self, SseSerializer serializer);

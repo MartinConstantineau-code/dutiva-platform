@@ -38,6 +38,7 @@ class _IoFiles implements ShelfFiles {
 
   @override
   Future<Uint8List> read(String name, int offset, int length) async {
+    if (length == 0) return (await _file(name)).readAsBytes();
     final raf = await (await _file(name)).open();
     try {
       await raf.setPosition(offset);

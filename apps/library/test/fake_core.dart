@@ -8,6 +8,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dutiva_library/core_port.dart';
+import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 
 const chunk = 16;
@@ -25,6 +26,12 @@ class FakeCore implements CorePort {
 
   /// The items read whole through the core (transformed ones).
   final originals = <String>[];
+
+  /// Recompaction: the chunks tried, and those reported kept. The core's
+  /// rule is mirrored only as far as the tests need: all three conditions,
+  /// two minutes idle, each piece tried once; a "rewrite" is the same bytes.
+  final tried = <String>{};
+  final keptAfterRecompaction = <String>[];
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -203,6 +210,22 @@ class FakeCore implements CorePort {
     for (final r in _items.values)
       for (final p in _piecesOf(r.item)) p.file,
   ];
+
+  @override
+  Future<List<String>> recompactDue(bool charging, bool unmetered, int idleSecs) async {
+    if (!(charging && unmetered && idleSecs >= 120)) return const [];
+    final names = await files();
+    return names.where((n) => !tried.contains(n)).take(8).toList();
+  }
+
+  @override
+  Future<ShelfFile?> recompactChunk(String name, Uint8List sealed) async {
+    tried.add(name);
+    return ShelfFile(name: name, bytes: sealed);
+  }
+
+  @override
+  Future<void> recompactKept(String name) async => keptAfterRecompaction.add(name);
 
   @override
   Future<Uint8List> original(String id, Uint8List stored) async {
@@ -409,4 +432,17 @@ class FakeOut implements PlainOut {
     saved.add(name);
     return true;
   }
+}
+
+/// A device that answers as told.
+class FakeDevice implements DeviceState {
+  const FakeDevice(this._charging, this._unmetered);
+  final bool _charging;
+  final bool _unmetered;
+
+  @override
+  Future<bool> charging() async => _charging;
+
+  @override
+  Future<bool> unmetered() async => _unmetered;
 }

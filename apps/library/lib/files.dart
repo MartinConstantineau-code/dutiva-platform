@@ -28,7 +28,8 @@ abstract interface class ShelfFiles {
   /// Keeps [bytes] as the file [name], replacing one there.
   Future<void> put(String name, Uint8List bytes);
 
-  /// [length] bytes of the file [name] from [offset].
+  /// [length] bytes of the file [name] from [offset]; the whole file when
+  /// [length] is 0 (a `shelf@2` chunk, whose size recompaction may change).
   Future<Uint8List> read(String name, int offset, int length);
 
   /// Removes the file [name]; nothing if it is gone.
@@ -78,6 +79,7 @@ class MemoryFiles implements ShelfFiles {
   Future<Uint8List> read(String name, int offset, int length) async {
     final f = files[name];
     if (f == null) throw StateError('no file');
+    if (length == 0) return f;
     if (offset + length > f.length) throw StateError('short file');
     return Uint8List.sublistView(f, offset, offset + length);
   }

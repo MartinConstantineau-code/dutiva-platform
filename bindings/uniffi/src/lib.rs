@@ -18515,7 +18515,7 @@ pub struct ShelfPiece {
     pub file: String,
     /// Where it starts in that file.
     pub offset: i64,
-    /// How many sealed bytes to read.
+    /// How many sealed bytes to read; 0 for the whole file.
     pub length: u32,
     /// How many bytes of the item it opens to.
     pub plain: u32,
@@ -18981,6 +18981,38 @@ impl DutivaCore {
     /// Closes a stream.
     pub fn shelf_stream_close(&self, id: String) {
         self.0.shelf_stream_close(&id);
+    }
+
+    /// The chunks to recompact now, given the device's state: charging,
+    /// an unmetered network, and how long it has been idle.
+    pub fn shelf_recompact_due(
+        &self,
+        charging: bool,
+        unmetered: bool,
+        idle_secs: u32,
+    ) -> Result<Vec<String>> {
+        Ok(self.0.shelf_recompact_due(charging, unmetered, idle_secs)?)
+    }
+
+    /// A chunk's checked replacement to write over its file, or none when
+    /// recompacting it isn't worth it.
+    pub fn shelf_recompact_chunk(
+        &self,
+        name: String,
+        sealed: Vec<u8>,
+    ) -> Result<Option<ShelfFile>> {
+        Ok(self
+            .0
+            .shelf_recompact_chunk(&name, &sealed)?
+            .map(|f| ShelfFile {
+                name: f.name,
+                bytes: f.bytes,
+            }))
+    }
+
+    /// Records that a recompacted chunk was written over its file.
+    pub fn shelf_recompact_kept(&self, name: String) -> Result<()> {
+        Ok(self.0.shelf_recompact_kept(&name)?)
     }
 
     /// What the library holds on this device.

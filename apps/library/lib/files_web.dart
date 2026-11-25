@@ -52,6 +52,7 @@ class _WebFiles implements ShelfFiles {
     final dir = await _folder();
     final handle = await dir.getFileHandle(name).toDart;
     final file = await handle.getFile().toDart;
+    if (length == 0) return (await file.arrayBuffer().toDart).toDart.asUint8List();
     if (offset + length > file.size) throw StateError('short file');
     final buffer = await file.slice(offset, offset + length).arrayBuffer().toDart;
     return buffer.toDart.asUint8List();

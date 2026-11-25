@@ -666,7 +666,11 @@ class CoreFromKotlinTest {
             val item = core.shelfImportFinish(im.id)
             assertEquals(2.toUByte(), item.format)
             val piece = core.shelfPieces(item.id).single()
+            assertEquals(0u, piece.length) // the whole file
             val sealed = kept.getValue(piece.file)
+            // Recompaction waits for charging, an unmetered network and idle.
+            assertTrue(core.shelfRecompactDue(false, true, 600u).isEmpty())
+            assertEquals(listOf(piece.file), core.shelfRecompactDue(true, true, 600u))
             assertEquals("lettre", item.title)
             assertTrue(core.shelfOpenPiece(item.id, 0u, sealed).contentEquals(words))
             assertEquals(1, core.shelfSearch("notaire").size)

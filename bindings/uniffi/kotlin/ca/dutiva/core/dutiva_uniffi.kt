@@ -2051,6 +2051,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_chunk(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_due(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_kept(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_save_collection(
@@ -3550,6 +3556,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_pieces(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_chunk(`ptr`: Long,`name`: RustBuffer.ByValue,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_due(`ptr`: Long,`charging`: Byte,`unmetered`: Byte,`idleSecs`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_kept(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_restore(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_save_collection(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -5940,6 +5952,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() and 0xFFFF) != 13535) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_chunk() and 0xFFFF) != 56824) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_due() and 0xFFFF) != 10829) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_kept() and 0xFFFF) != 19877) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore() and 0xFFFF) != 4537) {
@@ -10815,6 +10836,23 @@ public interface DutivaCoreInterface {
      * The pieces an item is made of, in order.
      */
     fun `shelfPieces`(`id`: kotlin.String): List<ShelfPiece>
+    
+    /**
+     * A chunk's checked replacement to write over its file, or none when
+     * recompacting it isn't worth it.
+     */
+    fun `shelfRecompactChunk`(`name`: kotlin.String, `sealed`: kotlin.ByteArray): ShelfFile?
+    
+    /**
+     * The chunks to recompact now, given the device's state: charging,
+     * an unmetered network, and how long it has been idle.
+     */
+    fun `shelfRecompactDue`(`charging`: kotlin.Boolean, `unmetered`: kotlin.Boolean, `idleSecs`: kotlin.UInt): List<kotlin.String>
+    
+    /**
+     * Records that a recompacted chunk was written over its file.
+     */
+    fun `shelfRecompactKept`(`name`: kotlin.String)
     
     /**
      * Brings an item back from Recently deleted.
@@ -22928,6 +22966,64 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * A chunk's checked replacement to write over its file, or none when
+     * recompacting it isn't worth it.
+     */
+    @Throws(DutivaException::class)override fun `shelfRecompactChunk`(`name`: kotlin.String, `sealed`: kotlin.ByteArray): ShelfFile? {
+            return FfiConverterOptionalTypeShelfFile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_chunk(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterByteArray.lower(`sealed`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The chunks to recompact now, given the device's state: charging,
+     * an unmetered network, and how long it has been idle.
+     */
+    @Throws(DutivaException::class)override fun `shelfRecompactDue`(`charging`: kotlin.Boolean, `unmetered`: kotlin.Boolean, `idleSecs`: kotlin.UInt): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_due(
+        it,
+        
+        FfiConverterBoolean.lower(`charging`),
+        FfiConverterBoolean.lower(`unmetered`),
+        FfiConverterUInt.lower(`idleSecs`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Records that a recompacted chunk was written over its file.
+     */
+    @Throws(DutivaException::class)override fun `shelfRecompactKept`(`name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_kept(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
     
 
     
@@ -55757,7 +55853,7 @@ data class ShelfPiece (
     var `offset`: kotlin.Long
     , 
     /**
-     * How many sealed bytes to read.
+     * How many sealed bytes to read; 0 for the whole file.
      */
     var `length`: kotlin.UInt
     , 
@@ -59828,6 +59924,38 @@ public object FfiConverterOptionalTypeShelfBox: FfiConverterRustBuffer<ShelfBox?
         } else {
             buf.put(1)
             FfiConverterTypeShelfBox.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeShelfFile: FfiConverterRustBuffer<ShelfFile?> {
+    override fun read(buf: ByteBuffer): ShelfFile? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeShelfFile.read(buf)
+    }
+
+    override fun allocationSize(value: ShelfFile?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeShelfFile.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ShelfFile?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeShelfFile.write(value, buf)
         }
     }
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
+import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
 import 'package:dutiva_library/workspace.dart';
@@ -326,6 +327,57 @@ void main() {
       expect(p.core.pngPixels, isFalse);
     });
   }
+
+  group('recompaction', () {
+    late DateTime now;
+    late FakeCore core;
+    late MemoryFiles files;
+    Workspace make(DeviceState device) =>
+        Workspace(core, files, FakeOut(), device: device, clock: () => now);
+
+    setUp(() async {
+      now = DateTime.utc(2026, 11, 24, 12);
+      core = FakeCore();
+      files = MemoryFiles();
+      await Workspace(
+        core,
+        files,
+        FakeOut(),
+      ).add([XFile.fromData(Uint8List(40), name: 'a.bin', path: 'a.bin')]);
+    });
+
+    test('waits for charging, an unmetered network and two idle minutes', () async {
+      for (final d in [const FakeDevice(false, true), const FakeDevice(true, false)]) {
+        final w = make(d);
+        now = now.add(const Duration(minutes: 5));
+        expect(await w.recompactNow(), 0);
+      }
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(seconds: 119));
+      expect(await w.recompactNow(), 0);
+      expect(core.tried, isEmpty);
+    });
+
+    test('rewrites what the core hands back and reports each kept', () async {
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(minutes: 3));
+      final pieces = await core.files();
+      expect(pieces, hasLength(greaterThan(1)));
+      expect(await w.recompactNow(), pieces.length);
+      expect(core.keptAfterRecompaction, pieces);
+      expect(files.files.keys, unorderedEquals(pieces));
+      // Input resets the idle count: nothing more until it is idle again.
+      core.tried.clear();
+      w.touch();
+      expect(await w.recompactNow(), 0);
+    });
+
+    test('a device that can\'t tell never recompacts', () async {
+      final w = make(const UnknownDevice());
+      now = now.add(const Duration(hours: 1));
+      expect(await w.recompactNow(), 0);
+    });
+  });
 
   test('a JPEG kept as JPEG XL is read whole through the core', () async {
     final core = FakeCore()..canTransform = true;
