@@ -21,4 +21,5 @@ library;
 
 export 'src/device_ai.dart';
 export 'src/device_ai_types.dart';
+export 'src/model_store.dart';
 export 'src/where_it_thinks.dart';
