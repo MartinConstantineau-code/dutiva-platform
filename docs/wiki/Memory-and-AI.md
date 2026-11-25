@@ -237,6 +237,24 @@ screen's "Still used by …" line comes from the manifest), or when the
 person removes it. Play asset packs (June's voice on Android) stay
 outside it — Google Play installs them per app.
 
+On **Android** the same rules run on Binder calls (`ModelStore.kt`,
+`ModelProvider.kt`, `GemmaFile.kt`). A holder's files live in its own
+`files/models/` — no shared volume exists — and each app registers a
+read-only `ContentProvider` (`<applicationId>.models`) behind one
+`signature`-level permission, `ca.dutiva.models.SHARED`, that every
+Dutiva app declares and carries: only an app signed with the platform
+key ever reaches a peer. A consumer finds a peer's file through
+`call("stat")`, opens it through `content://<pkg>.models/file/<sha256>`,
+hashes the descriptor once and keeps it open — the engine reads
+`/proc/self/fd/N` — and on later launches trusts its own marker while
+the holder's size and mtime stand. `call("use")`/`call("unuse")` keep
+the holder's manifest of which installed packages list the file; an
+entry whose app was uninstalled is pruned on the next read. When a peer
+refuses, is missing, or mismatches, the app downloads its own copy on
+the person's say. Files an earlier build left (`files/models/<name>`,
+`mind/<name>`) are adopted into the store through the same SHA-256
+check.
+
 **One screen:** "Where [assistant] thinks" (`WhereItThinks` in
 `dutiva_device_ai`), each product's words (`ThinksWords`: Invest's `S`,
 Wellness's `WellnessThinks` and `WellnessMind`). Under `device`: get the

@@ -2,10 +2,44 @@
     <!-- Gemma's download (Android's DownloadManager) and its progress. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- The shared model store (ADR-0030): every Dutiva app declares and
+         carries the same signature-level permission, so only an app
+         signed with the platform key reaches a peer's provider. -->
+    <permission
+        android:name="ca.dutiva.models.SHARED"
+        android:label="Read Dutiva shared model files"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="ca.dutiva.models.SHARED" />
+
+    <!-- Package visibility: an app can see (and reach) the other Dutiva
+         apps' providers. A new product adds its applicationId here and
+         in ModelStore.DUTIVA_PACKAGES. -->
+    <queries>
+        <package android:name="ca.dutiva.invest" />
+        <package android:name="ca.dutiva.wellness" />
+        <package android:name="ca.dutiva.careers" />
+        <package android:name="ca.dutiva.hr" />
+        <package android:name="ca.dutiva.press" />
+        <package android:name="ca.dutiva.ops" />
+        <package android:name="ca.dutiva.sentinel" />
+        <package android:name="ca.dutiva.library" />
+    </queries>
+
     <application>
         <!-- LiteRT-LM's GPU backend loads these when the phone has them;
              the CPU backend needs neither. -->
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
+        <!-- Each app registers the provider under its own authority
+             (<applicationId>.models); read-only, signature-gated, no URI
+             grants. -->
+        <provider
+            android:name="ca.dutiva.dutiva_device_ai.ModelProvider"
+            android:authorities="${applicationId}.models"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:readPermission="ca.dutiva.models.SHARED" />
     </application>
 </manifest>

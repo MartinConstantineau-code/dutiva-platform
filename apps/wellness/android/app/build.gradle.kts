@@ -20,9 +20,9 @@ android {
         // The store identity: permanent once published. Its own app, never
         // Invest's (ADR-0002: one account and one sandbox per product).
         applicationId = "ca.dutiva.wellness"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 8.0 and up: ML Kit's Prompt API (the on-device model,
+        // ADR-0018) needs API 26 — same floor as Invest.
+        minSdk = maxOf(flutter.minSdkVersion, 26)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

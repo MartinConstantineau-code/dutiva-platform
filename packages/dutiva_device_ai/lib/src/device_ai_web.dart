@@ -95,6 +95,18 @@ Future<GemmaState> removeGemma() async {
   return GemmaState.from((await ai.removeGemma().toDart).dartify());
 }
 
+/// The person's shared-store switch (ADR-0030). Persisted with the
+/// store frame (models.dutiva.ca) once it ships; a page refresh before
+/// that resets to on.
+var _sharing = true;
+
+Future<bool> modelsSharing() async => _sharing;
+
+Future<GemmaState> setModelsSharing(bool on) async {
+  _sharing = on;
+  return gemmaState();
+}
+
 Stream<String> _stream(_Turn Function(JSFunction onPiece) start) {
   late final StreamController<String> out;
   _Turn? turn;
