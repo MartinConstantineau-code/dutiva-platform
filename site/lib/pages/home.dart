@@ -5,42 +5,32 @@ import 'dart:convert';
 
 import '../products.dart';
 import '../site.dart';
+import 'parts.dart';
 
-String _productGrid(Lang l, Map<String, String> assets) {
-  final items = products
-      .map((p) {
-        final mark = p.mark == null
-            ? '<span class="mono" aria-hidden="true">${esc(p.name.en.split(' ').last[0])}</span>'
-            : '<img src="${assets[p.mark]}" alt="" width="48" height="48">';
-        return '''<li class="card product">
-<a href="${p.path.of(l)}">
-$mark
-<span class="product-area">${esc(p.area.of(l))}</span>
-<h3>${esc(p.name.of(l))}</h3>
-<p>${esc(p.oneLine.of(l))}</p>
-${chip(l, p.access.label, p.access.kind)}
-</a>
-</li>''';
-      })
-      .join('\n');
-  return '<ul class="cards products">\n$items\n</ul>';
-}
+/// One side's door on the home page: what it is for, its apps, the way in.
+String _door(Lang l, Side side, Msg line) =>
+    '''<li class="door">
+<h2>${esc(side.label.of(l))}</h2>
+<p class="door-line">${esc(line.of(l))}</p>
+${appRows(l, listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations))}
+<div class="actions">${button(side.path.of(l), Msg('Explore apps ${side.label.en.toLowerCase()}', 'Explorer les applications ${side.label.fr.toLowerCase()}').of(l), primary: true)}</div>
+</li>'''; // [FR self-authored]
 
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   serifTitles: true,
   title: const Msg(
-    'Dutiva — bilingual software, built in Canada',
-    'Dutiva — des logiciels bilingues conçus au Canada', // [FR self-authored]
-  ),
+    'Dutiva — Canadian apps for people and organizations, in English and French',
+    'Dutiva — des applications canadiennes pour les personnes et les organisations',
+  ), // [FR self-authored]
   description: const Msg(
-    'Dutiva Canada Inc. makes bilingual apps: HR compliance support for Canadian employers, '
-        'a portfolio check-up, a private space to keep track of how you’re doing, and tools '
-        'for press, operations and security posture.',
+    'Dutiva Canada Inc. makes bilingual apps. For organizations: HR compliance support, with a '
+        'press desk, operations records and security posture in development. For you: '
+        'wellbeing, your portfolio and open roles.',
     // [FR self-authored]
-    'Dutiva Canada Inc. conçoit des applications bilingues : soutien à la conformité RH pour '
-        'les employeurs canadiens, suivi de portefeuille, espace privé pour suivre comment '
-        'vous allez, et outils pour la presse, les opérations et la posture de sécurité.',
+    'Dutiva Canada Inc. conçoit des applications bilingues. Pour les organisations : la '
+        'conformité RH, et d’autres outils en développement. Pour vous : mieux-être, '
+        'portefeuille et emplois.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
@@ -52,40 +42,50 @@ Page homePage(Map<String, String> assets) => Page(
     'address': {'@type': 'PostalAddress', 'addressLocality': 'Ottawa', 'addressCountry': 'CA'},
   }),
   body: (l) => [
-    hero(
-      l: l,
-      eyebrow: const Msg('Dutiva Canada Inc. · Ottawa', 'Dutiva Canada Inc. · Ottawa'),
-      title: const Msg(
-        'Software for work, money and wellbeing, in English and French.',
-        // [FR self-authored]
-        'Des logiciels pour le travail, l’argent et le mieux-être, en français et en anglais.',
-      ),
-      lead: const [
-        Msg(
-          'Three apps you can use today, and three more in development. '
-              'Each one keeps its own account and its own data.',
-          // [FR self-authored]
-          'Trois applications à utiliser dès aujourd’hui, et trois autres en développement. '
-              'Chacune garde son propre compte et ses propres données.',
+    '''<section class="hero hero-home">
+<div class="wrap">
+<p class="eyebrow">${esc(const Msg('Dutiva Canada Inc. · Ottawa · English and French', 'Dutiva Canada Inc. · Ottawa · français et anglais').of(l))}</p>
+<h1>${esc(const Msg('Run your organization. Look after yourself.', 'Gérez votre organisation. Prenez soin de vous.').of(l))}</h1>
+<p class="lead">${esc(const Msg('Dutiva makes Canadian apps in English and French: some for the organizations you run, some for you. Each app keeps its own account and its own data.', 'Dutiva conçoit des applications canadiennes en français et en anglais : certaines pour les organisations que vous dirigez, d’autres pour vous. Chaque application garde son propre compte et ses propres données.').of(l))}</p>
+</div>
+</section>''', // [FR self-authored]
+    '''<section class="doors-band">
+<div class="wrap">
+<ul class="doors">
+${_door(l, Side.you, const Msg('Keep track of how you’re doing, know why you own your investments, and find your next job.', 'Suivez comment vous allez, sachez pourquoi vous détenez vos placements et trouvez votre prochain emploi.'))}
+${_door(l, Side.organizations, const Msg('Handle HR questions and documents today. A press desk, operations records and security posture are being built.', 'Réglez vos questions et documents RH dès aujourd’hui. Un bureau de presse, des dossiers opérationnels et la posture de sécurité sont en construction.'))}
+</ul>
+</div>
+</section>''', // [FR self-authored]
+    section(
+      l,
+      const Msg('Where the two sides meet', 'Là où les deux côtés se rejoignent'),
+      cards(l, const [
+        Card(
+          Msg('Hiring, from both sides', 'Le recrutement, des deux côtés'),
+          Msg(
+            'Employers hire in Dutiva’s HR workspace. Candidates browse their open roles on '
+                'Dutiva Careers.',
+            // [FR self-authored]
+            'Les employeurs recrutent dans l’espace RH de Dutiva. Les candidats parcourent '
+                'leurs postes ouverts sur Dutiva Carrières.',
+          ),
         ),
-      ],
-      actions: button(
-        '#apps',
-        const Msg('See the apps', 'Voir les applications').of(l),
-        primary: true,
-      ), // [FR self-authored]
-    ),
+        Card(
+          Msg('Wellbeing an employer can offer', 'Un mieux-être qu’un employeur peut offrir'),
+          Msg(
+            'An organization can offer its people Dutiva Wellness. It never sees their '
+                'check-ins, habits or journal entries.',
+            // [FR self-authored]
+            'Une organisation peut offrir Dutiva Mieux-être à son personnel. Elle ne voit '
+                'jamais ses bilans, ses habitudes ni ses entrées de journal.',
+          ),
+        ),
+      ]),
+    ), // [FR self-authored]
     section(
       l,
-      const Msg('The apps', 'Les applications'), // [FR self-authored]
-      '${_productGrid(l, assets)}\n'
-      '<p class="links">${esc(const Msg('Looking for work? ', 'Vous cherchez un emploi? ').of(l))}' // [FR self-authored]
-      '<a href="$careersApp" rel="noopener">${esc(const Msg('Dutiva Careers: open roles from Canadian employers', 'Dutiva Carrières : postes ouverts d’employeurs canadiens').of(l))}</a></p>', // [FR self-authored]
-      id: 'apps',
-    ),
-    section(
-      l,
-      const Msg('How every Dutiva app works', 'Comment fonctionne chaque application Dutiva'),
+      const Msg('What every Dutiva app shares', 'Ce que toutes les applications Dutiva partagent'),
       cards(l, const [
         Card(
           Msg('English and French, all the way through', 'En français et en anglais, partout'),
@@ -96,39 +96,45 @@ Page homePage(Map<String, String> assets) => Page(
           ),
         ),
         Card(
-          Msg('One account per app', 'Un compte par application'),
+          Msg('Separate on purpose', 'Séparées à dessein'),
           Msg(
             'Each app has its own sign-in and keeps its own data. One app never reads another’s.',
             // [FR self-authored]
-            'Chaque application a sa propre connexion et garde ses propres données. '
-                'Aucune ne lit celles d’une autre.',
+            'Chaque application a sa propre connexion et garde ses propres données. Aucune ne '
+                'lit celles d’une autre.',
           ),
         ),
         Card(
-          Msg('The assistant drafts. You decide.', 'L’assistant rédige. Vous décidez.'),
+          Msg('Made in Ottawa', 'Conçues à Ottawa'),
           Msg(
-            'Each app has an assistant: the Advisor, Tally, Mira, Paige, Helm and Vigil. '
-                'They draft and propose. The decisions stay yours.',
+            'Dutiva Canada Inc. builds every app for people and organizations in Canada. '
+                'Questions go to support@dutiva.ca.',
             // [FR self-authored]
-            'Chaque application a son assistant : le Conseiller, Tally, Mira, Paige, Helm et '
-                'Vigil. Ils rédigent et proposent. Les décisions vous reviennent.',
+            'Dutiva Canada Inc. conçoit chaque application pour les personnes et les '
+                'organisations au Canada. Les questions vont à support@dutiva.ca.',
           ),
         ),
       ]),
       tint: true,
-    ),
+    ), // [FR self-authored]
     section(
       l,
-      const Msg('About this site', 'À propos de ce site'), // [FR self-authored]
-      '<p>${esc(const Msg(
-        'This site sets no cookies, runs no trackers and asks you for nothing. '
-            'Each app has its own privacy notice, linked from its page.',
+      const Msg('The assistant drafts. You decide.', 'L’assistant rédige. Vous décidez.'),
+      assistants(l),
+      intro: const Msg(
+        'Each app has its own assistant. They draft and propose; the decisions stay yours.',
         // [FR self-authored]
-        'Ce site ne dépose aucun témoin, n’utilise aucun traceur et ne vous demande rien. '
-            'Chaque application a son propre avis de confidentialité, accessible depuis sa page.',
-      ).of(l))}</p>'
-      '<p><a href="${privacyPage.path.of(l)}">${esc(Chrome.privacy.of(l))}</a></p>',
+        'Chaque application a son assistant. Ils rédigent et proposent; les décisions vous '
+            'reviennent.',
+      ),
     ),
+    '''<section class="band closing">
+<div class="wrap">
+<h2>${esc(const Msg('Not sure where to start?', 'Vous ne savez pas par où commencer?').of(l))}</h2>
+<p>${esc(const Msg('Tell us what you’re trying to do, and we’ll point you to the right app.', 'Dites-nous ce que vous voulez faire, et nous vous indiquerons la bonne application.').of(l))}</p>
+<div class="actions">${button('mailto:support@dutiva.ca', const Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca').of(l), primary: true)}</div>
+</div>
+</section>''', // [FR self-authored]
   ].join('\n'),
 );
 
@@ -165,14 +171,21 @@ final privacyPage = Page(
           'No forms: the site asks you for nothing.',
           'Aucun formulaire : le site ne vous demande rien.',
         ), // [FR self-authored]
+        Msg('No cookies.', 'Aucun témoin.'), // [FR self-authored]
         Msg(
-          'No cookies and no browser storage.',
-          'Aucun témoin et aucun stockage dans le navigateur.',
-        ), // [FR self-authored]
-        Msg(
-          'No analytics, no advertising and no third-party scripts or fonts.',
+          'One setting in your browser: if you choose light or dark, that choice is kept in '
+              'your browser’s storage and never sent to us. Clearing your browser data removes it.',
           // [FR self-authored]
-          'Aucune analytique, aucune publicité, aucun script ni police de tiers.',
+          'Un seul réglage dans votre navigateur : si vous choisissez le thème clair ou sombre, '
+              'ce choix est gardé dans le stockage de votre navigateur et ne nous est jamais '
+              'envoyé. Effacer les données de votre navigateur le supprime.',
+        ),
+        Msg(
+          'No analytics, no advertising and no third-party scripts or fonts. The one script, '
+              'served from this site, only switches the theme.',
+          // [FR self-authored]
+          'Aucune analytique, aucune publicité, aucun script ni police de tiers. Le seul '
+              'script, servi par ce site, ne fait que changer le thème.',
         ),
         Msg(
           'Like any web server, our hosting provider may keep standard request logs, such as '

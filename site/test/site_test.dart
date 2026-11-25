@@ -171,13 +171,19 @@ void main() {
     }
   });
 
-  test('fast: small pages, one small stylesheet, no scripts', () {
+  test('fast: small pages, one small stylesheet, one tiny script (the theme)', () {
+    final script = RegExp(r'<script src="([^"]+)"');
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
         expect(e.value.length, lessThan(40 * 1024), reason: e.key);
-        expect(utf8.decode(e.value), isNot(contains('<script src')), reason: e.key);
+        final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
+        expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
+        for (final src in srcs) {
+          expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
+        }
       }
       if (e.key.endsWith('.css')) expect(e.value.length, lessThan(24 * 1024));
+      if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
 

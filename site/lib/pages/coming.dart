@@ -6,6 +6,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'parts.dart';
 
 const _status = Msg(
   'It is being built and is not open yet. There is no date to share.',
@@ -32,12 +33,11 @@ String _statusBlock(Lang l, Product p, Msg disclaimer) => section(
   l,
   const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
   '${lines(l, const [_status, _selfServe])}${notice(l, disclaimer)}${_contact(l, p)}',
-  tint: true,
 );
 
 String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
   l: l,
-  eyebrow: Msg('${p.name.en} · ${p.access.label.en}', '${p.name.fr} · ${p.access.label.fr}'),
+  eyebrow: sideAndStatus(p),
   title: title,
   lead: lead,
   actions: button(
@@ -58,6 +58,7 @@ const pressDisclaimer = Msg(
 
 final pressPage = Page(
   path: press.path,
+  side: Side.organizations,
   serifTitles: true,
   title: const Msg(
     'Dutiva Press — a press desk for your organization (in development)',
@@ -150,6 +151,7 @@ final pressPage = Page(
       ]),
     ),
     _statusBlock(l, press, pressDisclaimer),
+    moreFrom(l, press),
   ].join('\n'),
 );
 
@@ -166,6 +168,7 @@ const opsDisclaimer = Msg(
 
 final opsPage = Page(
   path: ops.path,
+  side: Side.organizations,
   serifTitles: true,
   title: const Msg(
     'Dutiva Ops — the records a business runs on (in development)',
@@ -249,6 +252,7 @@ final opsPage = Page(
       ]),
     ),
     _statusBlock(l, ops, opsDisclaimer),
+    moreFrom(l, ops),
   ].join('\n'),
 );
 
@@ -266,6 +270,7 @@ const sentinelDisclaimer = Msg(
 
 final sentinelPage = Page(
   path: sentinel.path,
+  side: Side.organizations,
   title: const Msg(
     'Dutiva Sentinel — a security posture tool for your organization (in development)',
     // [FR self-authored]
@@ -390,5 +395,6 @@ final sentinelPage = Page(
       ]),
     ),
     _statusBlock(l, sentinel, sentinelDisclaimer),
+    moreFrom(l, sentinel),
   ].join('\n'),
 );

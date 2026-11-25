@@ -5,6 +5,7 @@
 import '../money.dart';
 import '../products.dart';
 import '../site.dart';
+import 'parts.dart';
 
 /// HR's web app: sign in, then create or join the organization (ADR-0020),
 /// at hr.dutiva.ca/app (ADR-0027).
@@ -20,7 +21,10 @@ String careersBand(Lang l) => section(
   const Msg('Dutiva Careers', 'Dutiva Carrières'),
   '<p>${esc(const Msg('Browse open roles from Canadian employers hiring through Dutiva. Create a candidate profile and apply with optional AI-assisted resume and interview tools.', 'Parcourez les postes ouverts d’employeurs canadiens via Dutiva. Créez un profil et postulez avec des outils IA optionnels pour le CV et l’entretien.').of(l))}</p>'
   '<div class="actions">${button(careersApp, const Msg('Browse open roles', 'Parcourir les postes ouverts').of(l))}</div>', // [FR self-authored]
-  intro: const Msg('Looking for work?', 'Vous cherchez un emploi?'), // [FR self-authored]
+  intro: const Msg(
+    'The other side of hiring: where people looking for work find you.',
+    'L’autre côté du recrutement : là où les gens qui cherchent un emploi vous trouvent.',
+  ), // [FR self-authored]
   id: 'careers',
 );
 
@@ -137,6 +141,7 @@ ${lines(l, p.features)}
 
 final hrPage = Page(
   path: hr.path,
+  side: Side.organizations,
   serifTitles: true,
   title: const Msg(
     'Dutiva — HR compliance support for Canadian employers',
@@ -160,20 +165,20 @@ final hrPage = Page(
       hero(
         l: l,
         mark: null,
-        eyebrow: const Msg(
-          'Canadian · Bilingual EN/FR · Human support on demand · Compliance-oriented',
-          'Canadien · Bilingue EN/FR · Soutien humain sur demande · Axé sur la conformité',
-        ),
+        eyebrow: sideAndStatus(hr),
         title: const Msg(
-          'HR compliance support for Canadian employers.',
-          'Soutien à la conformité RH pour les employeurs canadiens.',
+          'HR answers for Canadian employers, and the documents to go with them.',
+          // [FR self-authored]
+          'Des réponses RH pour les employeurs canadiens, et les documents qui vont avec.',
         ),
         lead: [
           const Msg(
             'Ask an HR question, get grounded guidance, and leave with a document ready for '
-                'review.',
+                'review. In English and French, with a person to talk to when you need one.',
+            // [FR self-authored] (the second sentence: HR's "human support on demand")
             'Posez une question RH, obtenez des conseils ancrés dans les lois applicables et '
-                'repartez avec un document prêt à réviser.',
+                'repartez avec un document prêt à réviser. En français et en anglais, avec une '
+                'personne à qui parler au besoin.',
           ),
           Msg(from, from),
         ],
@@ -188,6 +193,40 @@ final hrPage = Page(
         ].join(),
       ),
       '<div class="wrap">${notice(l, hrDisclaimer)}</div>',
+      section(
+        l,
+        const Msg('How it works', 'Comment ça marche'), // [FR self-authored]
+        cards(numbered: true, l, const [
+          Card(
+            Msg('Ask', 'Demandez'),
+            Msg(
+              'Put your question in plain words. The Advisor names the statute, not just the '
+                  'province.',
+              // [FR self-authored]
+              'Posez votre question en mots simples. Le Conseiller nomme la loi, pas seulement '
+                  'la province.',
+            ),
+          ),
+          Card(
+            Msg('Draft', 'Rédigez'),
+            Msg(
+              'Pick a bilingual template. It fills from your records, ready for your review.',
+              // [FR self-authored]
+              'Choisissez un modèle bilingue. Il se remplit à partir de vos dossiers, prêt à '
+                  'réviser.',
+            ),
+          ),
+          Card(
+            Msg('Keep the record', 'Gardez la trace'),
+            Msg(
+              'Export it to Word or PDF, sign it in the app, and keep it with the person’s file.',
+              // [FR self-authored]
+              'Exportez-le en Word ou en PDF, signez-le dans l’application et gardez-le au '
+                  'dossier de la personne.',
+            ),
+          ),
+        ]),
+      ),
       section(
         l,
         const Msg('Who it’s for', 'Pour qui'),
@@ -210,7 +249,7 @@ final hrPage = Page(
       ),
       section(
         l,
-        const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
+        const Msg('Everything in the workspace', 'Tout ce que contient l’espace de travail'),
         cards(l, const [
           Card(
             Msg('AI Advisor', 'Conseiller IA'),
@@ -295,8 +334,8 @@ final hrPage = Page(
       section(
         l,
         const Msg(
-          'Pick a plan that fits today. Upgrade when your HR work grows.',
-          'Choisissez un forfait qui convient aujourd’hui. Évoluez quand vos RH grandissent.',
+          'Plans that grow with your HR work',
+          'Des forfaits qui suivent vos RH', // [FR self-authored]
         ),
         _plansHtml(l),
         intro: const Msg(
@@ -316,6 +355,7 @@ final hrPage = Page(
         ' · <a href="${const Msg('/help', '/fr/aide').of(l)}">${esc(const Msg('Help Centre', 'Centre d’aide').of(l))}</a>'
         ' · <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>',
       ),
+      moreFrom(l, hr),
     ].join('\n');
   },
 );
