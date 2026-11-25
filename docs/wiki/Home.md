@@ -157,6 +157,14 @@ code in this repository. Read it alongside:
   original is let go; nothing lossy; the allowance counts what is
   stored; no claim without its benchmark. Step 1 measures real
   libraries with `tool/shelf_bench.py`.
+- [ADR-0030](../adr/0030-shared-model-store.md) (accepted
+  2026-11-25): one copy of each model per device, shared by every
+  Dutiva app: a content-addressed store for pinned public model files
+  only, every file hash-checked by every app before it loads; Android
+  through a signature-permission provider, iOS and macOS through a
+  models-only App Group, desktop folders, the web through
+  `models.dutiva.ca`; on by default with an off switch. Amends
+  ADR-0018 decision 9 and ADR-0002 decision 5 for model files only.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
