@@ -17,6 +17,12 @@
 //!   flush (the last chunks), then finish.
 //!   Finishing reads the file's words for search and makes an image's
 //!   thumbnail, for files small enough to hold ([`READ_MAX`]).
+//! - **Transforms** (ADR-0029, decision 4; `shelf_transform.rs`): in a
+//!   build with libjxl's encoder (feature `shelf_jxl`), a JPEG is held
+//!   whole until flushed, then repacked as JPEG XL when that gives back
+//!   its bytes and saves space; a PNG's pixels likewise, only once the
+//!   person has agreed ([`Core::shelf_set_png_pixels`]). Such an item is
+//!   read whole through [`Core::shelf_original`].
 //! - **Deleting** moves an item to Recently deleted for [`KEEP_DELETED_DAYS`]
 //!   days; [`Core::shelf_sweep`] removes what is older, and deleting from
 //!   there is final. Both return the files the app removes: a chunk goes
@@ -35,7 +41,8 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
-use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer};
+use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer, Transform};
+use crate::shelf_transform;
 
 /// The kinds an item can have.
 pub const KINDS: [&str; 6] = ["document", "book", "video", "audio", "image", "other"];
@@ -575,6 +582,10 @@ pub struct ShelfItem {
     /// Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
     /// chunks the library stores once).
     pub format: u8,
+    /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+    /// `none`, its pieces are JPEG XL and reading it whole goes through
+    /// [`Core::shelf_original`].
+    pub transform: String,
     /// Its tags, in the order given.
     pub tags: Vec<String>,
     /// The person's notes on it.
@@ -728,6 +739,18 @@ pub struct ShelfFragment {
     pub ranges: Vec<ShelfSpan>,
 }
 
+/// Library's settings that the core keeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShelfSettings {
+    /// Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+    /// libjxl's encoder): a browser's doesn't.
+    pub can_transform: bool,
+    /// Whether the person agreed that a PNG may be kept as its pixels
+    /// (an exported PNG then shows the same image but may differ byte for
+    /// byte from the one kept). Off until they agree.
+    pub png_pixels: bool,
+}
+
 /// What the library holds on this device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShelfUsage {
@@ -778,6 +801,10 @@ struct Import {
     manifest: Option<Manifest>,
     /// The whole file, kept to read its words, when it is small enough.
     whole: Option<Vec<u8>>,
+    /// Whether the file is held whole until flushed, to be transformed.
+    transforms: bool,
+    /// How its stored stream was made, once flushed.
+    transform: Transform,
 }
 
 /// A `shelf@2` chunk's file name.
@@ -797,6 +824,9 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// The meta row that proves the library key is the one items were
 /// sealed under.
 const KEY_CHECK: &str = "shelf_key_check";
+
+/// The meta row that says the person agreed to keep PNGs as pixels.
+const PNG_PIXELS: &str = "shelf_png_pixels";
 
 fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
@@ -868,7 +898,15 @@ fn purge_at(deleted_at: &str) -> Option<String> {
 
 const COLUMNS: &str = "id, kind, mime, playable, title, file_name, size, place, format, tags, \
      notes, author, pages, thumbnail IS NOT NULL, locator, fraction, left_at, added_at, \
-     updated_at, deleted_at";
+     updated_at, deleted_at, transform";
+
+fn transform_name(code: i64) -> &'static str {
+    match code {
+        1 => "jpeg_jxl",
+        2 => "png_jxl_pixels",
+        _ => "none",
+    }
+}
 
 fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
     let tags: String = r.get(9)?;
@@ -884,6 +922,7 @@ fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
         size: u64::try_from(r.get::<_, i64>(6)?).unwrap_or(0),
         place: r.get(7)?,
         format: u8::try_from(r.get::<_, i64>(8)?).unwrap_or(1),
+        transform: transform_name(r.get(20)?).into(),
         tags: serde_json::from_str(&tags).unwrap_or_default(),
         notes: r.get(10)?,
         author: r.get(11)?,
@@ -905,6 +944,24 @@ fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
         purge_at: deleted_at.as_deref().and_then(purge_at),
         deleted_at,
     })
+}
+
+/// A JPEG or a plain PNG repacked as JPEG XL, when this build can and the
+/// result is lossless and smaller; `None` keeps the file as it is.
+#[cfg_attr(not(feature = "shelf_jxl"), allow(unused_variables))]
+fn transform(mime: &str, whole: &[u8]) -> Option<shelf_transform::Transformed> {
+    #[cfg(feature = "shelf_jxl")]
+    {
+        match mime {
+            "image/jpeg" => shelf_transform::from_jpeg(whole),
+            "image/png" => shelf_transform::from_png(whole),
+            _ => None,
+        }
+    }
+    #[cfg(not(feature = "shelf_jxl"))]
+    {
+        None
+    }
 }
 
 /// New chunks as files for the app, noted on the import with their sizes.
@@ -1021,6 +1078,10 @@ impl Core {
                 || sniffed.kind == "book"
                 || sniffed.kind == "image"
                 || sniffed.mime == "application/zip");
+        let transforms = shelf_transform::CAN_ENCODE
+            && size <= READ_MAX
+            && (sniffed.mime == "image/jpeg"
+                || (sniffed.mime == "image/png" && self.shelf_settings()?.png_pixels));
         let slices = size.div_ceil(u64::from(CHUNK));
         let import = ShelfImport {
             id: item.to_string(),
@@ -1042,7 +1103,10 @@ impl Core {
                 packer: Some(Packer::new(&keys)),
                 sealed: Vec::new(),
                 manifest: None,
-                whole: wants_whole.then(|| Vec::with_capacity(usize::try_from(size).unwrap_or(0))),
+                whole: (wants_whole || transforms)
+                    .then(|| Vec::with_capacity(usize::try_from(size).unwrap_or(0))),
+                transforms,
+                transform: Transform::None,
             },
         );
         Ok(import)
@@ -1078,9 +1142,11 @@ impl Core {
         }
         let packer = im.packer.as_mut().ok_or_else(|| invalid("out_of_order"))?;
         let mut out = Vec::new();
-        packer
-            .push(plain, &mut |c| self.chunk_held(c), &mut out)
-            .map_err(pack_problem)?;
+        if !im.transforms {
+            packer
+                .push(plain, &mut |c| self.chunk_held(c), &mut out)
+                .map_err(pack_problem)?;
+        }
         if let Some(whole) = im.whole.as_mut() {
             whole.extend_from_slice(plain);
         }
@@ -1099,11 +1165,26 @@ impl Core {
         if im.next != im.slices {
             return Err(invalid("incomplete"));
         }
-        let packer = im.packer.take().ok_or_else(|| invalid("incomplete"))?;
+        let mut packer = im.packer.take().ok_or_else(|| invalid("incomplete"))?;
         let mut out = Vec::new();
-        let manifest = packer
+        let mut transformed = None;
+        if im.transforms {
+            let whole = im.whole.as_deref().ok_or_else(|| invalid("incomplete"))?;
+            transformed = transform(im.sniffed.mime, whole);
+            let stored = transformed.as_ref().map_or(whole, |t| &t.stored[..]);
+            packer
+                .push(stored, &mut |c| self.chunk_held(c), &mut out)
+                .map_err(pack_problem)?;
+        }
+        let mut manifest = packer
             .finish(&mut |c| self.chunk_held(c), &mut out)
             .map_err(pack_problem)?;
+        if let Some(t) = transformed {
+            manifest.transform = t.transform;
+            manifest.original_len = t.original_len;
+            manifest.original_hash = t.original_hash;
+            im.transform = t.transform;
+        }
         im.manifest = Some(manifest);
         Ok(files_of(&mut im.sealed, out))
     }
@@ -1153,8 +1234,9 @@ impl Core {
         let tx = db.conn.unchecked_transaction()?;
         tx.execute(
             "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, header, \
-             wrapped_key, author, pages, thumbnail, added_at, updated_at, format, manifest) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13)",
+             wrapped_key, author, pages, thumbnail, added_at, updated_at, format, manifest, \
+             transform) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13, ?14)",
             params![
                 id,
                 sniffed.kind,
@@ -1169,6 +1251,7 @@ impl Core {
                 read.thumbnail,
                 now,
                 sealed_manifest,
+                i64::from(im.transform.code()),
             ],
         )?;
         for (chunk, len) in &im.sealed {
@@ -1306,6 +1389,47 @@ impl Core {
             .get(index as usize)
             .ok_or_else(|| invalid("not_found"))?;
         shelf_pack::open_chunk(&self.pack_keys()?, chunk, sealed).map_err(|_| invalid("unreadable"))
+    }
+
+    /// An item's file from its stored stream (its pieces opened, in order,
+    /// end to end), checked against what its manifest says it rebuilds
+    /// to: the stream itself, the original JPEG of a `jpeg_jxl` item, or a
+    /// fresh PNG of a `png_jxl_pixels` item's pixels. A `shelf@1` item's
+    /// pieces are its file.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when what was handed over
+    /// doesn't rebuild to the original.
+    pub fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
+        let (format, _, _, _) = self.shelf_row(id)?;
+        if format == 1 {
+            return Ok(stored.to_vec());
+        }
+        let m = self.manifest(id)?;
+        shelf_transform::original(&m, stored).ok_or_else(|| invalid("unreadable"))
+    }
+
+    /// Library's settings the core keeps.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_settings(&self) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        Ok(ShelfSettings {
+            can_transform: shelf_transform::CAN_ENCODE,
+            png_pixels: self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1"),
+        })
+    }
+
+    /// Records whether the person agrees that a PNG may be kept as its
+    /// pixels. Items already kept stay as they are.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        self.db().meta_set(PNG_PIXELS, agreed.then_some("1"))?;
+        self.shelf_settings()
     }
 
     /// A book's chapters in reading order, from its whole file: EPUB's
@@ -2694,5 +2818,158 @@ mod tests {
         let (small, _) = keep(&core, "small.mp4", &fake);
         let err = core.shelf_stream_open(&small.id, moov).unwrap_err();
         assert_eq!(code(err), "not_streamable");
+    }
+
+    /// The file the app hands back to someone: its pieces opened end to
+    /// end, then through the core when the item is transformed.
+    fn original_back(core: &Core, item: &ShelfItem, files: &Files) -> Vec<u8> {
+        core.shelf_original(&item.id, &read_back(core, item, files))
+            .unwrap()
+    }
+
+    const BASELINE: &[u8] = include_bytes!("fixtures/shelf_baseline.jpg");
+    const PROGRESSIVE: &[u8] = include_bytes!("fixtures/shelf_progressive.jpg");
+    const GREY: &[u8] = include_bytes!("fixtures/shelf_grey.jpg");
+    const CMYK: &[u8] = include_bytes!("fixtures/shelf_cmyk.jpg");
+    const TRUNCATED: &[u8] = include_bytes!("fixtures/shelf_truncated.jpg");
+    const ARITHMETIC: &[u8] = include_bytes!("fixtures/shelf_arithmetic.jpg");
+    const PLAIN_PNG: &[u8] = include_bytes!("fixtures/shelf_plain.png");
+    const GREY16_PNG: &[u8] = include_bytes!("fixtures/shelf_grey16.png");
+    const TEXT_PNG: &[u8] = include_bytes!("fixtures/shelf_text.png");
+
+    #[test]
+    fn png_pixels_wait_for_the_person_to_agree() {
+        let core = library();
+        let s = core.shelf_settings().unwrap();
+        assert!(!s.png_pixels);
+        assert_eq!(s.can_transform, cfg!(feature = "shelf_jxl"));
+        assert!(core.shelf_set_png_pixels(true).unwrap().png_pixels);
+        assert!(core.shelf_settings().unwrap().png_pixels);
+        assert!(!core.shelf_set_png_pixels(false).unwrap().png_pixels);
+    }
+
+    #[test]
+    fn every_odd_image_comes_back_as_it_was_kept() {
+        // Whatever this build does with them, each file comes back
+        // byte for byte (a PNG kept as pixels, once agreed, is the one
+        // exception: below).
+        let core = library();
+        for bytes in [
+            BASELINE,
+            PROGRESSIVE,
+            GREY,
+            CMYK,
+            TRUNCATED,
+            ARITHMETIC,
+            PLAIN_PNG,
+            GREY16_PNG,
+            TEXT_PNG,
+        ] {
+            let (item, files) = keep(&core, "photo", bytes);
+            assert_eq!(original_back(&core, &item, &files), bytes);
+            assert_eq!(item.size, bytes.len() as u64);
+        }
+    }
+
+    #[test]
+    fn a_jpeg_xl_item_reads_in_every_build() {
+        // A manifest that says `jpeg_jxl`, over the JPEG XL libjxl made of
+        // the baseline fixture (`shelf_baseline.jxl`): a build without the
+        // encoder, the browser's included, gives back the JPEG.
+        let jxl = include_bytes!("fixtures/shelf_baseline.jxl");
+        let keys = Keys::derive(&SecretKey::from_bytes(LIB));
+        let mut store = HashMap::new();
+        let mut m = shelf_pack::pack(
+            &keys,
+            &jxl[..],
+            |_| false,
+            |id, s| {
+                store.insert(id, s);
+                Ok(())
+            },
+        )
+        .unwrap();
+        m.transform = Transform::JpegJxl;
+        m.original_len = BASELINE.len() as u64;
+        m.original_hash = *blake3::hash(BASELINE).as_bytes();
+        let mut out = Vec::new();
+        shelf_pack::rebuild(&keys, &m, |id| Ok(store[id].clone()), &mut out).unwrap();
+        assert_eq!(out, BASELINE);
+        // The wrong original is refused.
+        m.original_hash[0] ^= 1;
+        assert!(shelf_transform::original(&m, jxl).is_none());
+    }
+
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    fn a_jpeg_is_kept_as_jpeg_xl_and_given_back_byte_for_byte() {
+        let core = library();
+        let (item, files) = keep(&core, "photo.jpg", BASELINE);
+        assert_eq!(item.transform, "jpeg_jxl");
+        let stored: usize = files.values().map(Vec::len).sum();
+        assert!(stored < BASELINE.len(), "{stored} of {}", BASELINE.len());
+        assert_eq!(original_back(&core, &item, &files), BASELINE);
+        // The pieces are JPEG XL, not the JPEG.
+        assert_ne!(read_back(&core, &item, &files), BASELINE);
+        let (jxl_item, jxl_files) = (item, files);
+        // What isn't repacked, or wouldn't come back exactly, stays as it
+        // is: progressive (not tried), greyscale (jxl-oxide gives back other
+        // bytes), CMYK (libjxl refuses), truncated, arithmetic coding.
+        for bytes in [PROGRESSIVE, GREY, CMYK, TRUNCATED, ARITHMETIC] {
+            let (item, files) = keep(&core, "photo.jpg", bytes);
+            assert_eq!(item.transform, "none");
+            assert_eq!(read_back(&core, &item, &files), bytes);
+        }
+        // A changed stream doesn't rebuild.
+        let mut stored = read_back(&core, &jxl_item, &jxl_files);
+        let last = stored.len() - 1;
+        stored[last] ^= 1;
+        assert_eq!(
+            code(core.shelf_original(&jxl_item.id, &stored).unwrap_err()),
+            "unreadable"
+        );
+    }
+
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    fn a_png_is_kept_as_its_pixels_only_once_agreed() {
+        let core = library();
+        let (item, files) = keep(&core, "chart.png", PLAIN_PNG);
+        assert_eq!(item.transform, "none");
+        assert_eq!(read_back(&core, &item, &files), PLAIN_PNG);
+
+        core.shelf_set_png_pixels(true).unwrap();
+        for bytes in [PLAIN_PNG, GREY16_PNG] {
+            let (item, files) = keep(&core, "chart.png", bytes);
+            assert_eq!(item.transform, "png_jxl_pixels");
+            let back = original_back(&core, &item, &files);
+            // The same pixels, not the same bytes.
+            assert_eq!(
+                shelf_transform::png_pixels(&back),
+                shelf_transform::png_pixels(bytes)
+            );
+        }
+        // A PNG with more than its pixels (a text chunk) stays as it is.
+        let (item, files) = keep(&core, "chart.png", TEXT_PNG);
+        assert_eq!(item.transform, "none");
+        assert_eq!(read_back(&core, &item, &files), TEXT_PNG);
+    }
+
+    /// Writes `fixtures/shelf_baseline.jxl` for the test above it reads it:
+    /// `cargo test -p dutiva-core --features shelf_jxl -- --ignored
+    /// write_jxl_fixture`, after a libjxl update.
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    #[ignore = "regenerates a fixture"]
+    fn write_jxl_fixture() {
+        let t = shelf_transform::from_jpeg(BASELINE).unwrap();
+        std::fs::write(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/src/fixtures/shelf_baseline.jxl"
+            ),
+            t.stored,
+        )
+        .unwrap();
     }
 }

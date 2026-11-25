@@ -18275,6 +18275,9 @@ pub struct ShelfItem {
     pub place: String,
     /// Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
     pub format: u8,
+    /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
+    /// `none`, read it whole through `shelf_original`.
+    pub transform: String,
     /// Its tags.
     pub tags: Vec<String>,
     /// The person's notes on it.
@@ -18400,6 +18403,24 @@ pub struct ShelfCollection {
     pub items: u32,
 }
 
+/// Library's settings that the core keeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShelfSettings {
+    /// Whether this build repacks JPEGs and PNGs as JPEG XL.
+    pub can_transform: bool,
+    /// Whether the person agreed that a PNG may be kept as its pixels.
+    pub png_pixels: bool,
+}
+
+impl From<dutiva_core::shelf::ShelfSettings> for ShelfSettings {
+    fn from(x: dutiva_core::shelf::ShelfSettings) -> Self {
+        Self {
+            can_transform: x.can_transform,
+            png_pixels: x.png_pixels,
+        }
+    }
+}
+
 /// What the library holds on this device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShelfUsage {
@@ -18487,6 +18508,7 @@ fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
         size: shelf_size(x.size),
         place: x.place,
         format: x.format,
+        transform: x.transform,
         tags: x.tags,
         notes: x.notes,
         author: x.author,
@@ -18594,6 +18616,24 @@ impl DutivaCore {
         sealed: Vec<u8>,
     ) -> Result<Vec<u8>, Failure> {
         Ok(self.0.shelf_open_piece(&id, index, &sealed)?)
+    }
+
+    /// An item's file from its pieces opened end to end: the original
+    /// JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+    /// checked.
+    pub fn shelf_original(&self, id: String, stored: Vec<u8>) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.shelf_original(&id, &stored)?)
+    }
+
+    /// Library's settings the core keeps.
+    pub fn shelf_settings(&self) -> Result<ShelfSettings, Failure> {
+        Ok(self.0.shelf_settings()?.into())
+    }
+
+    /// Records whether the person agrees that a PNG may be kept as its
+    /// pixels.
+    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings, Failure> {
+        Ok(self.0.shelf_set_png_pixels(agreed)?.into())
     }
 
     /// Every file the library keeps on this device.

@@ -87,6 +87,16 @@ abstract final class LibraryCommon {
     'Using {stored} here after compression and duplicates kept once',
     'Occupe {stored} ici après compression et doublons gardés une seule fois',
   ); // [FR self-authored]
+  // The person's agreement, once, to keep a PNG as its pixels (ADR-0029,
+  // decision 4): shown only where the device repacks images.
+  static const pngPixels = Msg(
+    'Keep PNG images as their pixels',
+    'Garder les images PNG sous forme de pixels',
+  ); // [FR self-authored]
+  static const pngPixelsBody = Msg(
+    'Takes less space. A copy you save shows the same image, but may not be the same file byte for byte.',
+    "Prend moins de place. Une copie enregistrée montre la même image, mais n'est peut-être pas le même fichier octet pour octet.",
+  ); // [FR self-authored]
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]
   static const aboutKey = Msg('Your key', 'Votre clé'); // [FR self-authored]

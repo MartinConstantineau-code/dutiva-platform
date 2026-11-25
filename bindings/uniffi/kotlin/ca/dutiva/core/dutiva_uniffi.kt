@@ -2047,6 +2047,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_piece(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore(
@@ -2058,6 +2060,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_settings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close(
     ): Int
@@ -3540,6 +3546,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_piece(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_original(`ptr`: Long,`id`: RustBuffer.ByValue,`stored`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_pieces(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_restore(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3552,6 +3560,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_png_pixels(`ptr`: Long,`agreed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_close(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_fragment(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
@@ -5924,6 +5936,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_piece() and 0xFFFF) != 48714) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original() and 0xFFFF) != 6776) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() and 0xFFFF) != 13535) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5940,6 +5955,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() and 0xFFFF) != 9031) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels() and 0xFFFF) != 45339) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_settings() and 0xFFFF) != 5836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close() and 0xFFFF) != 49072) {
@@ -10784,6 +10805,13 @@ public interface DutivaCoreInterface {
     fun `shelfOpenPiece`(`id`: kotlin.String, `index`: kotlin.UInt, `sealed`: kotlin.ByteArray): kotlin.ByteArray
     
     /**
+     * An item's file from its pieces opened end to end: the original
+     * JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+     * checked.
+     */
+    fun `shelfOriginal`(`id`: kotlin.String, `stored`: kotlin.ByteArray): kotlin.ByteArray
+    
+    /**
      * The pieces an item is made of, in order.
      */
     fun `shelfPieces`(`id`: kotlin.String): List<ShelfPiece>
@@ -10812,6 +10840,17 @@ public interface DutivaCoreInterface {
      * Keeps where an item was left off.
      */
     fun `shelfSetLeftOff`(`id`: kotlin.String, `locator`: kotlin.String, `fraction`: kotlin.Double)
+    
+    /**
+     * Records whether the person agrees that a PNG may be kept as its
+     * pixels.
+     */
+    fun `shelfSetPngPixels`(`agreed`: kotlin.Boolean): ShelfSettings
+    
+    /**
+     * Library's settings the core keeps.
+     */
+    fun `shelfSettings`(): ShelfSettings
     
     /**
      * Closes a stream.
@@ -22854,6 +22893,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * An item's file from its pieces opened end to end: the original
+     * JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+     * checked.
+     */
+    @Throws(DutivaException::class)override fun `shelfOriginal`(`id`: kotlin.String, `stored`: kotlin.ByteArray): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_original(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterByteArray.lower(`stored`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The pieces an item is made of, in order.
      */
     @Throws(DutivaException::class)override fun `shelfPieces`(`id`: kotlin.String): List<ShelfPiece> {
@@ -22960,6 +23020,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Records whether the person agrees that a PNG may be kept as its
+     * pixels.
+     */
+    @Throws(DutivaException::class)override fun `shelfSetPngPixels`(`agreed`: kotlin.Boolean): ShelfSettings {
+            return FfiConverterTypeShelfSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_png_pixels(
+        it,
+        
+        FfiConverterBoolean.lower(`agreed`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Library's settings the core keeps.
+     */
+    @Throws(DutivaException::class)override fun `shelfSettings`(): ShelfSettings {
+            return FfiConverterTypeShelfSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -55496,6 +55592,12 @@ data class ShelfItem (
     var `format`: kotlin.UByte
     , 
     /**
+     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
+     * `none`, read it whole through `shelf_original`.
+     */
+    var `transform`: kotlin.String
+    , 
+    /**
      * Its tags.
      */
     var `tags`: List<kotlin.String>
@@ -55574,6 +55676,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterLong.read(buf),
             FfiConverterString.read(buf),
             FfiConverterUByte.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -55598,6 +55701,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterLong.allocationSize(value.`size`) +
             FfiConverterString.allocationSize(value.`place`) +
             FfiConverterUByte.allocationSize(value.`format`) +
+            FfiConverterString.allocationSize(value.`transform`) +
             FfiConverterSequenceString.allocationSize(value.`tags`) +
             FfiConverterString.allocationSize(value.`notes`) +
             FfiConverterOptionalString.allocationSize(value.`author`) +
@@ -55621,6 +55725,7 @@ public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
             FfiConverterLong.write(value.`size`, buf)
             FfiConverterString.write(value.`place`, buf)
             FfiConverterUByte.write(value.`format`, buf)
+            FfiConverterString.write(value.`transform`, buf)
             FfiConverterSequenceString.write(value.`tags`, buf)
             FfiConverterString.write(value.`notes`, buf)
             FfiConverterOptionalString.write(value.`author`, buf)
@@ -55750,6 +55855,53 @@ public object FfiConverterTypeShelfPosition: FfiConverterRustBuffer<ShelfPositio
             FfiConverterString.write(value.`locator`, buf)
             FfiConverterDouble.write(value.`fraction`, buf)
             FfiConverterString.write(value.`at`, buf)
+    }
+}
+
+
+
+/**
+ * Library's settings that the core keeps.
+ */
+data class ShelfSettings (
+    /**
+     * Whether this build repacks JPEGs and PNGs as JPEG XL.
+     */
+    var `canTransform`: kotlin.Boolean
+    , 
+    /**
+     * Whether the person agreed that a PNG may be kept as its pixels.
+     */
+    var `pngPixels`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfSettings: FfiConverterRustBuffer<ShelfSettings> {
+    override fun read(buf: ByteBuffer): ShelfSettings {
+        return ShelfSettings(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfSettings) = (
+            FfiConverterBoolean.allocationSize(value.`canTransform`) +
+            FfiConverterBoolean.allocationSize(value.`pngPixels`)
+    )
+
+    override fun write(value: ShelfSettings, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`canTransform`, buf)
+            FfiConverterBoolean.write(value.`pngPixels`, buf)
     }
 }
 

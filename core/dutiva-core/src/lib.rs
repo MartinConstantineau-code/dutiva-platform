@@ -185,6 +185,8 @@ pub mod shelf_crypt;
 pub mod shelf_media;
 #[cfg(feature = "shelf")]
 pub mod shelf_pack;
+#[cfg(feature = "shelf")]
+pub mod shelf_transform;
 #[cfg(feature = "sync")]
 pub mod snapshot;
 #[cfg(feature = "voice")]

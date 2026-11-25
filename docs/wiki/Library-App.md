@@ -41,7 +41,9 @@ It starts empty; no app ships a demo in any build.
   `<item>.shelf` file. On a device they live in `library/` in the app's
   support folder; in a browser, in the same folder of the site's private
   file system (OPFS). Reading asks the core for the item's pieces and opens
-  each. The browser's store is snapshotted whole every second
+  each; an item the core kept as JPEG XL (`ShelfItem.transform`, a device
+  build's JPEG or agreed PNG) is read whole and handed back by the core as
+  the original file (`original`). The browser's store is snapshotted whole every second
   (`dutiva_web`), so file bytes never go in it.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
@@ -101,7 +103,11 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
   for good after one question), the key's notice, theme, language, and the
   sensory and access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
-  (`ShelfUsage.stored`, the core's count). In a browser that hasn't
+  (`ShelfUsage.stored`, the core's count). Where the build repacks
+  images (`ShelfSettings.canTransform`: a device's, not a browser's), a
+  switch asks once whether PNGs may be kept as their pixels, saying a
+  saved copy shows the same image but may not be the same file; it is
+  off until turned on. In a browser that hasn't
   promised to keep the site's storage (`navigator.storage.persisted()`,
   asked for on open), a warning says the browser may remove the library
   when space runs low, and to install the app and save copies.
@@ -177,13 +183,15 @@ from the whole decrypted copy).
 
 ## Tests
 
-27 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+31 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
 in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
 back; kinds; a file this device can't open; a book by chapter; collections
 and their names; search; Recently deleted; settings; sizes and times in
 each language; the warning when the browser hasn't promised to keep
-the library; a file no item owns removed on open. The real rules are
+the library; a file no item owns removed on open; the PNG switch only
+where the build repacks, in each language; a JPEG kept as JPEG XL read
+whole through the core. The real rules are
 tested in Rust (`shelf.rs`,
 `shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.

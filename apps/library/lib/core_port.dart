@@ -27,6 +27,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         ShelfItem,
         ShelfPiece,
         ShelfPosition,
+        ShelfSettings,
         ShelfSpan,
         ShelfStream,
         ShelfUsage;
@@ -46,6 +47,16 @@ abstract interface class CorePort {
   Future<Uint8List> openPiece(String id, int index, Uint8List sealed);
   Future<List<String>> files();
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes);
+
+  // A transformed item (`ShelfItem.transform` not `none`: a JPEG or PNG
+  // kept as JPEG XL) read whole: its pieces end to end, given back as the
+  // original file by the core, checked.
+  Future<Uint8List> original(String id, Uint8List stored);
+
+  // Settings the core keeps: whether this build repacks images, and the
+  // person's agreement to keep PNGs as their pixels.
+  Future<ShelfSettings> settings();
+  Future<ShelfSettings> setPngPixels(bool agreed);
 
   // Streaming an MP4 in fragments over its own index (`shelf_media.rs`):
   // the box headers to find the index, then a fragment at a time.
@@ -111,6 +122,16 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes) => _core.shelfBookChapters(bytes: bytes);
+
+  @override
+  Future<Uint8List> original(String id, Uint8List stored) =>
+      _core.shelfOriginal(id: id, stored: stored);
+
+  @override
+  Future<ShelfSettings> settings() => _core.shelfSettings();
+
+  @override
+  Future<ShelfSettings> setPngPixels(bool agreed) => _core.shelfSetPngPixels(agreed: agreed);
 
   @override
   Future<ShelfBox?> mp4Box(Uint8List head) => _core.shelfMp4Box(head: head);

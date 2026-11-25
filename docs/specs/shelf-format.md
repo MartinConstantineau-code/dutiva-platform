@@ -31,12 +31,26 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
 
 ### The pipeline on import
 
-1. **Transform** (optional, decision 4): `none`, `jpeg_jxl` (JPEG XL with
-   JPEG reconstruction; must decode to the original bytes) or
-   `png_jxl_pixels` (lossless JPEG XL; must decode to the same pixels;
-   only when the person has opted in). The transform runs first and is
-   checked before anything else happens. Step 3 of the ADR; until then
-   only `none`.
+1. **Transform** (optional, decision 4; `shelf_transform.rs`): `none`
+   (0), `jpeg_jxl` (1: JPEG XL with JPEG reconstruction; must give back
+   the original bytes) or `png_jxl_pixels` (2: lossless JPEG XL; must give
+   back the same pixels; only once the person has agreed). The transform
+   runs first, on the whole file (at most 64 MiB), and is kept only when
+   the stored JPEG XL is at least 2% smaller and decoding it with
+   `jxl-oxide` (the decoder every build reads with, the browser's
+   included) gives back the original exactly; else `none`. It is tried
+   only on:
+   - a JPEG whose frame is sequential with Huffman coding (SOF0 or SOF1):
+     `jxl-oxide` 0.12.6 stops on an internal check rebuilding a
+     progressive JPEG, and libjxl refuses arithmetic coding;
+   - a PNG holding only `IHDR`, `PLTE`, `tRNS`, `IDAT`, `sRGB` and `IEND`,
+     ending at `IEND` (a colour profile, gamma, text, physical size or an
+     animation would be lost by a fresh PNG). Its pixels: palettes
+     expanded, bit depths under 8 widened to 8, 16-bit samples
+     big-endian, channels interleaved.
+
+   Encoding needs libjxl (feature `shelf_jxl`, native builds); a build
+   without it stores every file as `none` and still reads the others.
 2. **Cut** the stored stream (the transformed bytes, else the original)
    into content-defined chunks: FastCDC 2020, minimum 16 KiB, average
    64 KiB, maximum 256 KiB. Streaming: memory stays at one maximum chunk
@@ -65,18 +79,27 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
 8. **The manifest**, one per item, sealed under `FK` with associated data
    `"shelf@2 manifest" ‖ item id`, as `nonce (24) ‖ ciphertext`; the
    plaintext is `version (2) ‖ transform (1 byte) ‖ stored length (u64)
-   ‖ original length (u64) ‖ original BLAKE3 (32) ‖ count (u32) ‖
-   count × (id (32) ‖ length (u32))`, big-endian:
+   ‖ original length (u64) ‖ original BLAKE3 (32) ‖ [layout] ‖ count
+   (u32) ‖ count × (id (32) ‖ length (u32))`, big-endian:
    - version, transform, the stored stream's length, the original
-     file's length and its BLAKE3 hash;
-   - for `png_jxl_pixels`, the image's width, height and pixel format;
+     file's length and its BLAKE3 hash; for `png_jxl_pixels` the
+     "original" is the pixel buffer, since the PNG's own bytes aren't
+     kept;
+   - `layout`, only for `png_jxl_pixels` (9 bytes): width (u32), height
+     (u32), and the pixel format, one byte: channels (1 grey, 2 grey and
+     alpha, 3 RGB, 4 RGBA) in the high four bits, bytes per sample (1 or
+     2) in the low four; the original length must be width × height ×
+     channels × bytes;
    - the chunks in order: `(id, plaintext length)`. Each chunk's offset
      in the stored stream is the sum of the lengths before it, so a
      player seeks with a binary search over the running sum.
 9. **Rebuild and compare.** On import, the original's hash is compared
    with the hash of what rebuilds from the stored chunks (after the
    inverse transform) before the original is let go. Export checks the
-   hash again.
+   hash again: a transformed item is read whole, its stored stream
+   decoded, the JPEG (or the pixels) hashed and compared, and for
+   `png_jxl_pixels` a fresh PNG written from the checked pixels
+   (`Core::shelf_original`).
 
 ### Limits
 
@@ -117,4 +140,8 @@ stream (`--ignored`, release); deduplication across two items and
 inside one; a renamed, swapped, truncated or changed chunk refused; a
 manifest from another item refused; a chunk sealed in another library
 refused; the incompressible shortcut taken on random bytes and not on
-text; seeking to every chunk boundary and one byte either side.
+text; seeking to every chunk boundary and one byte either side; the
+transforms over a corpus of odd images (`src/fixtures/shelf_*`: baseline,
+progressive, greyscale, CMYK, truncated and arithmetic-coded JPEGs; a
+plain RGBA PNG, a 16-bit grey PNG, a PNG with a text chunk), each given
+back as it was kept; a JPEG XL item read by a build without libjxl.

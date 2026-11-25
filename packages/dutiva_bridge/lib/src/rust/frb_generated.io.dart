@@ -2469,6 +2469,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfPosition dco_decode_shelf_position(dynamic raw);
 
   @protected
+  ShelfSettings dco_decode_shelf_settings(dynamic raw);
+
+  @protected
   ShelfSpan dco_decode_shelf_span(dynamic raw);
 
   @protected
@@ -5004,6 +5007,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ShelfPosition sse_decode_shelf_position(SseDeserializer deserializer);
+
+  @protected
+  ShelfSettings sse_decode_shelf_settings(SseDeserializer deserializer);
 
   @protected
   ShelfSpan sse_decode_shelf_span(SseDeserializer deserializer);
@@ -7648,6 +7654,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_shelf_position(ShelfPosition self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_settings(ShelfSettings self, SseSerializer serializer);
 
   @protected
   void sse_encode_shelf_span(ShelfSpan self, SseSerializer serializer);

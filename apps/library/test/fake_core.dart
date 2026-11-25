@@ -18,6 +18,13 @@ class _Rec {
 }
 
 class FakeCore implements CorePort {
+  /// Whether this build repacks images (a device's; a browser's doesn't),
+  /// and the person's answer about PNGs.
+  var canTransform = false;
+  var pngPixels = false;
+
+  /// The items read whole through the core (transformed ones).
+  final originals = <String>[];
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -35,6 +42,9 @@ class FakeCore implements CorePort {
       return ('book', 'application/epub+zip', true);
     }
     if (b.length > 8 && s(8).endsWith('PNG\r\n\x1a\n')) return ('image', 'image/png', true);
+    if (b.length > 3 && b[0] == 0xff && b[1] == 0xd8 && b[2] == 0xff) {
+      return ('image', 'image/jpeg', true);
+    }
     if (b.length > 8 && s(8).substring(4) == 'ftyp') return ('video', 'video/mp4', true);
     if (b.contains(0)) return ('other', 'application/octet-stream', false);
     return ('document', 'text/plain', true);
@@ -50,6 +60,7 @@ class FakeCore implements CorePort {
     size: i.size,
     place: i.place,
     format: 2,
+    transform: i.transform,
     tags: i.tags,
     notes: i.notes,
     author: i.author,
@@ -87,6 +98,7 @@ class FakeCore implements CorePort {
     size: i.size,
     place: i.place,
     format: 2,
+    transform: i.transform,
     tags: tags ?? i.tags,
     notes: notes ?? i.notes,
     author: author ?? i.author,
@@ -151,6 +163,7 @@ class FakeCore implements CorePort {
       size: size,
       place: 'device',
       format: 2,
+      transform: canTransform && mime == 'image/jpeg' ? 'jpeg_jxl' : 'none',
       tags: const [],
       notes: '',
       hasThumbnail: false,
@@ -190,6 +203,22 @@ class FakeCore implements CorePort {
     for (final r in _items.values)
       for (final p in _piecesOf(r.item)) p.file,
   ];
+
+  @override
+  Future<Uint8List> original(String id, Uint8List stored) async {
+    originals.add(id);
+    return stored;
+  }
+
+  @override
+  Future<ShelfSettings> settings() async =>
+      ShelfSettings(canTransform: canTransform, pngPixels: pngPixels);
+
+  @override
+  Future<ShelfSettings> setPngPixels(bool agreed) async {
+    pngPixels = agreed;
+    return settings();
+  }
 
   @override
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes) async => const [

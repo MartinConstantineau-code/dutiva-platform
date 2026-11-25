@@ -60,7 +60,11 @@ resume = ["careers", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # and derives the library's dedup and chunk keys, `zstd` compresses them
 # (the C library: it builds for phones and the browser alike, and only it
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
-shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd"]
+shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide"]
+# libjxl's encoder for shelf@2's JPEG XL transforms (ADR-0029, step 3): native
+# builds only, after tool/fetch_libjxl.sh; needs cmake. Without it a build
+# reads JPEG XL items (jxl-oxide) but imports JPEGs and PNGs as they are.
+shelf_jxl = ["shelf", "dep:dutiva-jxl"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
@@ -179,6 +183,11 @@ getrandom = { version = "0.4.3", optional = true }
 fastcdc = { version = "5.0.0", optional = true }
 blake3 = { version = "1.8.7", optional = true }
 zstd = { version = "0.14.5", default-features = false, optional = true }
+# Decodes shelf@2's JPEG XL items, JPEG reconstruction included, in pure
+# Rust on every target, the browser's included (MIT or Apache-2.0); single
+# threaded, no rayon.
+jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
+dutiva-jxl = { path = "../dutiva-jxl", optional = true }
 
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen

@@ -50,6 +50,7 @@ class Workspace extends ChangeNotifier {
   List<ShelfItem> items = const [];
   List<ShelfCollection> collections = const [];
   ShelfUsage? usage;
+  ShelfSettings? settings;
 
   /// What the shelf shows: a kind (or all) and how it is sorted.
   String? kind;
@@ -77,6 +78,13 @@ class Workspace extends ChangeNotifier {
     items = await core.items(ShelfFilter(kind: kind, sort: sort));
     collections = await core.collections();
     usage = await core.usage();
+    settings = await core.settings();
+    notifyListeners();
+  }
+
+  /// Records the person's answer to keeping PNGs as their pixels.
+  Future<void> setPngPixels(bool agreed) async {
+    settings = await core.setPngPixels(agreed);
     notifyListeners();
   }
 
@@ -172,9 +180,18 @@ class Workspace extends ChangeNotifier {
     return core.openPiece(item.id, i, sealed);
   }
 
-  /// An item's bytes, opened piece by piece, in order.
+  /// An item's bytes, opened piece by piece, in order. A transformed item
+  /// (a JPEG or PNG kept as JPEG XL) comes whole, given back by the core.
   Stream<Uint8List> plain(ShelfItem item) async* {
     final (pieces, _) = await _piecesOf(item);
+    if (item.transform != 'none') {
+      final stored = BytesBuilder(copy: false);
+      for (var i = 0; i < pieces.length; i++) {
+        stored.add(await _open(item, pieces, i));
+      }
+      yield await core.original(item.id, stored.takeBytes());
+      return;
+    }
     for (var i = 0; i < pieces.length; i++) {
       yield await _open(item, pieces, i);
     }

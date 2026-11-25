@@ -4553,6 +4553,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfOpenPiece(id: String, index: UInt32, sealed: Data) throws  -> Data
     
     /**
+     * An item's file from its pieces opened end to end: the original
+     * JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+     * checked.
+     */
+    func shelfOriginal(id: String, stored: Data) throws  -> Data
+    
+    /**
      * The pieces an item is made of, in order.
      */
     func shelfPieces(id: String) throws  -> [ShelfPiece]
@@ -4581,6 +4588,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps where an item was left off.
      */
     func shelfSetLeftOff(id: String, locator: String, fraction: Double) throws 
+    
+    /**
+     * Records whether the person agrees that a PNG may be kept as its
+     * pixels.
+     */
+    func shelfSetPngPixels(agreed: Bool) throws  -> ShelfSettings
+    
+    /**
+     * Library's settings the core keeps.
+     */
+    func shelfSettings() throws  -> ShelfSettings
     
     /**
      * Closes a stream.
@@ -13689,6 +13707,22 @@ open func shelfOpenPiece(id: String, index: UInt32, sealed: Data)throws  -> Data
 }
     
     /**
+     * An item's file from its pieces opened end to end: the original
+     * JPEG of a `jpeg_jxl` item, a fresh PNG of a `png_jxl_pixels` one,
+     * checked.
+     */
+open func shelfOriginal(id: String, stored: Data)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_original(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterData.lower(stored),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The pieces an item is made of, in order.
      */
 open func shelfPieces(id: String)throws  -> [ShelfPiece]  {
@@ -13766,6 +13800,32 @@ open func shelfSetLeftOff(id: String, locator: String, fraction: Double)throws  
         FfiConverterDouble.lower(fraction),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Records whether the person agrees that a PNG may be kept as its
+     * pixels.
+     */
+open func shelfSetPngPixels(agreed: Bool)throws  -> ShelfSettings  {
+    return try  FfiConverterTypeShelfSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_png_pixels(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(agreed),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Library's settings the core keeps.
+     */
+open func shelfSettings()throws  -> ShelfSettings  {
+    return try  FfiConverterTypeShelfSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -54385,6 +54445,11 @@ public struct ShelfItem: Equatable, Hashable {
      */
     public var format: UInt8
     /**
+     * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
+     * `none`, read it whole through `shelf_original`.
+     */
+    public var transform: String
+    /**
      * Its tags.
      */
     public var tags: [String]
@@ -54460,6 +54525,10 @@ public struct ShelfItem: Equatable, Hashable {
          * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
          */format: UInt8, 
         /**
+         * How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`; unless
+         * `none`, read it whole through `shelf_original`.
+         */transform: String, 
+        /**
          * Its tags.
          */tags: [String], 
         /**
@@ -54501,6 +54570,7 @@ public struct ShelfItem: Equatable, Hashable {
         self.size = size
         self.place = place
         self.format = format
+        self.transform = transform
         self.tags = tags
         self.notes = notes
         self.author = author
@@ -54539,6 +54609,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
                 size: FfiConverterInt64.read(from: &buf), 
                 place: FfiConverterString.read(from: &buf), 
                 format: FfiConverterUInt8.read(from: &buf), 
+                transform: FfiConverterString.read(from: &buf), 
                 tags: FfiConverterSequenceString.read(from: &buf), 
                 notes: FfiConverterString.read(from: &buf), 
                 author: FfiConverterOptionString.read(from: &buf), 
@@ -54563,6 +54634,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.size, into: &buf)
         FfiConverterString.write(value.place, into: &buf)
         FfiConverterUInt8.write(value.format, into: &buf)
+        FfiConverterString.write(value.transform, into: &buf)
         FfiConverterSequenceString.write(value.tags, into: &buf)
         FfiConverterString.write(value.notes, into: &buf)
         FfiConverterOptionString.write(value.author, into: &buf)
@@ -54758,6 +54830,75 @@ public func FfiConverterTypeShelfPosition_lift(_ buf: RustBuffer) throws -> Shel
 #endif
 public func FfiConverterTypeShelfPosition_lower(_ value: ShelfPosition) -> RustBuffer {
     return FfiConverterTypeShelfPosition.lower(value)
+}
+
+
+/**
+ * Library's settings that the core keeps.
+ */
+public struct ShelfSettings: Equatable, Hashable {
+    /**
+     * Whether this build repacks JPEGs and PNGs as JPEG XL.
+     */
+    public var canTransform: Bool
+    /**
+     * Whether the person agreed that a PNG may be kept as its pixels.
+     */
+    public var pngPixels: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether this build repacks JPEGs and PNGs as JPEG XL.
+         */canTransform: Bool, 
+        /**
+         * Whether the person agreed that a PNG may be kept as its pixels.
+         */pngPixels: Bool) {
+        self.canTransform = canTransform
+        self.pngPixels = pngPixels
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfSettings: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfSettings: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfSettings {
+        return
+            try ShelfSettings(
+                canTransform: FfiConverterBool.read(from: &buf), 
+                pngPixels: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfSettings, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.canTransform, into: &buf)
+        FfiConverterBool.write(value.pngPixels, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfSettings_lift(_ buf: RustBuffer) throws -> ShelfSettings {
+    return try FfiConverterTypeShelfSettings.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfSettings_lower(_ value: ShelfSettings) -> RustBuffer {
+    return FfiConverterTypeShelfSettings.lower(value)
 }
 
 
@@ -67822,6 +67963,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_piece() != 48714) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original() != 6776) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() != 13535) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67838,6 +67982,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() != 9031) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels() != 45339) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_settings() != 5836) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close() != 49072) {

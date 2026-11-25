@@ -49,7 +49,7 @@ pub const IMPORT_LEVEL: i32 = 3;
 /// The zstd level recompaction tries while charging and idle.
 pub const RECOMPACT_LEVEL: i32 = 19;
 /// Whether `stored` is at least 2% smaller than `plain` (at most 49/50).
-const fn saves(stored: usize, plain: usize) -> bool {
+pub(crate) const fn saves(stored: usize, plain: usize) -> bool {
     stored * 50 <= plain * 49
 }
 
@@ -251,22 +251,66 @@ pub fn recompact(keys: &Keys, id: &ChunkId, sealed: &[u8]) -> Result<Option<Vec<
 
 // ---------------------------------------------------------------- manifest
 
-/// How the stored stream was made from the original (decision 4).
+/// How the stored stream was made from the original (decision 4;
+/// `shelf_transform.rs`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transform {
     /// Stored as it is.
     None,
+    /// A JPEG repacked as JPEG XL that gives back its bytes.
+    JpegJxl,
+    /// A PNG's pixels as lossless JPEG XL, laid out as said.
+    PngJxlPixels(PngLayout),
+}
+
+/// A `png_jxl_pixels` item's pixels: size, channels (1 grey, 2 grey and
+/// alpha, 3 RGB, 4 RGBA) and bytes per sample (1 or 2, big-endian).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PngLayout {
+    /// Its width in pixels.
+    pub width: u32,
+    /// Its height in pixels.
+    pub height: u32,
+    /// Channels per pixel, 1 to 4.
+    pub channels: u8,
+    /// Bytes per sample, 1 or 2.
+    pub bytes: u8,
+}
+
+impl PngLayout {
+    /// How many samples it has.
+    #[must_use]
+    pub fn samples(&self) -> u64 {
+        u64::from(self.width) * u64::from(self.height) * u64::from(self.channels)
+    }
+
+    /// The pixel format byte: channels in the high four bits, bytes per
+    /// sample in the low four.
+    fn format(self) -> u8 {
+        (self.channels << 4) | self.bytes
+    }
 }
 
 impl Transform {
-    fn byte(self) -> u8 {
+    /// The transform's code, as the manifest and the store keep it: 0
+    /// none, 1 `jpeg_jxl`, 2 `png_jxl_pixels`.
+    #[must_use]
+    pub fn code(self) -> u8 {
         match self {
             Self::None => 0,
+            Self::JpegJxl => 1,
+            Self::PngJxlPixels(_) => 2,
         }
     }
 
-    fn from_byte(b: u8) -> Option<Self> {
-        (b == 0).then_some(Self::None)
+    /// Its name: `none`, `jpeg_jxl` or `png_jxl_pixels`.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::JpegJxl => "jpeg_jxl",
+            Self::PngJxlPixels(_) => "png_jxl_pixels",
+        }
     }
 }
 
@@ -287,12 +331,17 @@ pub struct Manifest {
 
 impl Manifest {
     fn to_bytes(&self) -> Vec<u8> {
-        let mut b = Vec::with_capacity(54 + 36 * self.chunks.len());
+        let mut b = Vec::with_capacity(63 + 36 * self.chunks.len());
         b.push(VERSION);
-        b.push(self.transform.byte());
+        b.push(self.transform.code());
         b.extend_from_slice(&self.stored_len.to_be_bytes());
         b.extend_from_slice(&self.original_len.to_be_bytes());
         b.extend_from_slice(&self.original_hash);
+        if let Transform::PngJxlPixels(layout) = self.transform {
+            b.extend_from_slice(&layout.width.to_be_bytes());
+            b.extend_from_slice(&layout.height.to_be_bytes());
+            b.push(layout.format());
+        }
         b.extend_from_slice(
             &u32::try_from(self.chunks.len())
                 .unwrap_or(u32::MAX)
@@ -309,17 +358,40 @@ impl Manifest {
         if *b.first()? != VERSION {
             return None;
         }
-        let transform = Transform::from_byte(*b.get(1)?)?;
         let stored_len = u64::from_be_bytes(b.get(2..10)?.try_into().ok()?);
         let original_len = u64::from_be_bytes(b.get(10..18)?.try_into().ok()?);
         let original_hash: [u8; 32] = b.get(18..50)?.try_into().ok()?;
-        let count = u32::from_be_bytes(b.get(50..54)?.try_into().ok()?) as usize;
-        if b.len() != 54 + 36 * count {
+        let (transform, head) = match *b.get(1)? {
+            0 => (Transform::None, 50),
+            1 => (Transform::JpegJxl, 50),
+            2 => {
+                let format = *b.get(58)?;
+                let layout = PngLayout {
+                    width: u32::from_be_bytes(b.get(50..54)?.try_into().ok()?),
+                    height: u32::from_be_bytes(b.get(54..58)?.try_into().ok()?),
+                    channels: format >> 4,
+                    bytes: format & 0x0f,
+                };
+                let sane = (1..=4).contains(&layout.channels)
+                    && (layout.bytes == 1 || layout.bytes == 2)
+                    && layout.width > 0
+                    && layout.height > 0
+                    && layout.samples() * u64::from(layout.bytes) == original_len;
+                if !sane {
+                    return None;
+                }
+                (Transform::PngJxlPixels(layout), 59)
+            }
+            _ => return None,
+        };
+        let count = u32::from_be_bytes(b.get(head..head + 4)?.try_into().ok()?) as usize;
+        let start = head + 4;
+        if b.len() != start + 36 * count {
             return None;
         }
         let chunks: Vec<(ChunkId, u32)> = (0..count)
             .map(|i| {
-                let at = 54 + 36 * i;
+                let at = start + 36 * i;
                 let id: ChunkId = b[at..at + 32].try_into().ok()?;
                 let len = u32::from_be_bytes(b[at + 32..at + 36].try_into().ok()?);
                 Some((id, len))
@@ -625,7 +697,8 @@ fn probe(first: &[Vec<u8>]) -> bool {
 
 /// Rebuilds an item into `out` from its chunks (`get` hands back each
 /// sealed chunk by id), checking each chunk's name and, at the end, the
-/// original's length and hash.
+/// original's length and hash. A transformed item is rebuilt whole and
+/// given back as its original (`shelf_transform::original`).
 ///
 /// # Errors
 /// [`PackProblem::Refused`] for a chunk that doesn't open; `Mismatch` when
@@ -636,6 +709,20 @@ pub fn rebuild<W: Write>(
     mut get: impl FnMut(&ChunkId) -> std::io::Result<Vec<u8>>,
     mut out: W,
 ) -> Result<(), PackProblem> {
+    if manifest.transform != Transform::None {
+        let mut stored = Vec::with_capacity(usize::try_from(manifest.stored_len).unwrap_or(0));
+        for (id, len) in &manifest.chunks {
+            let plain = open_chunk(keys, id, &get(id)?)?;
+            if plain.len() != *len as usize {
+                return Err(PackProblem::Mismatch);
+            }
+            stored.extend_from_slice(&plain);
+        }
+        let original =
+            crate::shelf_transform::original(manifest, &stored).ok_or(PackProblem::Mismatch)?;
+        out.write_all(&original)?;
+        return Ok(());
+    }
     let mut hasher = blake3::Hasher::new();
     let mut total = 0u64;
     for (id, len) in &manifest.chunks {

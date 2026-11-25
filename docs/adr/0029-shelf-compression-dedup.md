@@ -25,6 +25,8 @@ so it belongs on a charging, idle phone, as decided.
 The spec's 1 GiB stream (half text-like, half noise) packed in 6.8 s on
 the laptop (157 MB/s, 13,429 chunks, stored at 80.4%) and rebuilt with
 every chunk and the whole hash checked in 2.5 s.
+Step 3 is built for Linux and the browser (2026-11-24); see Gate 2,
+below. The phones are not built or measured yet.
 **Date:** 2026-11-24
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `dutiva-core`'s `shelf` domain and its file format
@@ -238,6 +240,51 @@ What the three runs say:
    and import times measured on a modest Android phone.
 4. **Recompaction and dictionaries.**
 5. **The billing change** (decision 8) once step 2 is in Library.
+
+## Gate 2: JPEG XL (step 3, 2026-11-24)
+
+**What is built.** libjxl 0.13.0's encoder, in `core/dutiva-jxl` (a C
+shim over its API and a cmake build of the source `tool/fetch_libjxl.sh`
+pins; the Rust crates that wrap libjxl carry GPL-3.0 code, so the founder
+chose the fetch, 2026-11-24), behind the core's `shelf_jxl` feature.
+Decoding is `jxl-oxide` 0.12.6 (pure Rust) in every build, the browser's
+included, and every transform is checked with it: a transform is kept
+only when `jxl-oxide` gives back the original exactly and the JPEG XL
+is at least 2% smaller (`shelf_transform.rs`). Two limits came from the
+measurements, not from a choice of policy:
+
+- Only sequential JPEGs (SOF0, SOF1) are tried: `jxl-oxide` stops on an
+  internal check (a panic, which aborts a release build) rebuilding a
+  progressive JPEG.
+- A PNG is tried only when it holds nothing but its pixels (no colour
+  profile, gamma, text, physical size or animation), since a fresh PNG
+  of the same pixels would drop those.
+
+**Measured** on the public set's images, release build, one thread,
+libjxl's default effort (7), on the laptop (x86-64, Linux under WSL):
+
+| Images | Files | Repacked | Before | After | Saved | Per file (average, slowest) |
+|---|---|---|---|---|---|---|
+| JPEG | 127 | 73 | 249.6 MB | 205.1 MB | 17.8% | 354 ms, 2.2 s |
+| PNG (agreed) | 30 | 7 | 21.4 MB | 21.0 MB | 1.9% | 52 ms, 0.6 s |
+
+Of the 54 JPEGs kept as they are: 20 progressive (8.3 MB), 28 that
+`jxl-oxide` couldn't rebuild and 4 it rebuilt differently, 2 libjxl
+refused. Of the 23 PNGs: every one carried gamma, a colour profile,
+physical size or text. Step 1's 21.0% for the photos counted what
+libjxl's own decoder gives back; reading with `jxl-oxide` everywhere
+costs about 3 points.
+
+**Size added:** libjxl's encoder adds 5.0 MB to Library's native library
+on Linux x86-64 (the Flutter bridge, release with LTO: 21.8 MB to
+26.8 MB; 2.1 MB more compressed with gzip). `jxl-oxide` adds 1.2 MB to
+the browser's core (15.8 MB to 17.1 MB of WebAssembly; 0.4 MB more
+compressed), and the browser imports JPEGs and PNGs as they are.
+
+**Not measured:** Android and iOS. Library has no device build yet, and
+the founder set the Android build aside for now (2026-11-24), so the
+size on arm64 and the import time on a modest phone are gate 2's open
+half. Until then, whether the phones keep JPEG XL is not decided.
 
 ## Answers from the founder (2026-11-24)
 

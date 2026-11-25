@@ -73,6 +73,18 @@ class SettingsScreen extends StatelessWidget {
                       )
                     : const SizedBox.shrink(),
               ),
+              if (workspace.settings?.canTransform ?? false)
+                SwitchListTile.adaptive(
+                  key: const ValueKey('png-pixels'),
+                  secondary: const Icon(LucideIcons.image),
+                  title: Text(context.t(LibraryCommon.pngPixels)),
+                  subtitle: Text(context.t(LibraryCommon.pngPixelsBody)),
+                  value: workspace.settings!.pngPixels,
+                  onChanged: (v) {
+                    Feel.selection();
+                    workspace.setPngPixels(v);
+                  },
+                ),
               ListTile(
                 key: const ValueKey('recently-deleted'),
                 leading: const Icon(LucideIcons.trash2),

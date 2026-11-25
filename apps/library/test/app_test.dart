@@ -33,11 +33,12 @@ Future<Pumped> pumpApp(
   bool keyRead = true,
   List<(String, List<int>)> files = const [],
   bool? kept,
+  bool canTransform = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final core = FakeCore();
+  final core = FakeCore()..canTransform = canTransform;
   final out = FakeOut();
   final mem = MemoryFiles();
   final workspace = Workspace(core, mem, out, kept: () async => kept);
@@ -297,6 +298,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('not-kept')), findsOneWidget);
     expect(find.text(LibraryCommon.notKept.en), findsOneWidget);
+  });
+
+  testWidgets('keeping PNGs as pixels waits for the person, where the device repacks', (
+    tester,
+  ) async {
+    // A browser doesn't repack images: no such setting.
+    await pumpApp(tester);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('png-pixels')), findsNothing);
+  });
+
+  for (final french in [false, true]) {
+    testWidgets('a device that repacks asks once about PNGs (${french ? 'FR' : 'EN'})', (
+      tester,
+    ) async {
+      final p = await pumpApp(tester, canTransform: true, french: french);
+      await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+      await tester.pumpAndSettle();
+      expect(find.text(w(LibraryCommon.pngPixels, french: french)), findsOneWidget);
+      expect(find.text(w(LibraryCommon.pngPixelsBody, french: french)), findsOneWidget);
+      expect(p.core.pngPixels, isFalse);
+      await tap(tester, 'png-pixels');
+      expect(p.core.pngPixels, isTrue);
+      await tap(tester, 'png-pixels');
+      expect(p.core.pngPixels, isFalse);
+    });
+  }
+
+  test('a JPEG kept as JPEG XL is read whole through the core', () async {
+    final core = FakeCore()..canTransform = true;
+    final w = Workspace(core, MemoryFiles(), FakeOut());
+    final jpeg = Uint8List.fromList([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    await w.add([XFile.fromData(jpeg, name: 'a.jpg', path: 'a.jpg')]);
+    await w.refresh();
+    final item = w.items.single;
+    expect(item.transform, 'jpeg_jxl');
+    expect(await w.whole(item), jpeg);
+    expect(core.originals, [item.id]);
   });
 
   testWidgets('a kept library shows no warning', (tester) async {

@@ -4770,6 +4770,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryCommon.storage","On this device","Sur cet appareil","",,
 "Dutiva Library","LibraryCommon.storageLine","{items} · {size}","{items} · {size}","",,
 "Dutiva Library","LibraryCommon.storedLine","Using {stored} here after compression and duplicates kept once","Occupe {stored} ici après compression et doublons gardés une seule fois","",,
+"Dutiva Library","LibraryCommon.pngPixels","Keep PNG images as their pixels","Garder les images PNG sous forme de pixels","",,
+"Dutiva Library","LibraryCommon.pngPixelsBody","Takes less space. A copy you save shows the same image, but may not be the same file byte for byte.","Prend moins de place. Une copie enregistrée montre la même image, mais n'est peut-être pas le même fichier octet pour octet.","",,
 "Dutiva Library","LibraryCommon.itemOne","{n} item","{n} élément","",,
 "Dutiva Library","LibraryCommon.itemMany","{n} items","{n} éléments","",,
 "Dutiva Library","LibraryCommon.aboutKey","Your key","Votre clé","",,
