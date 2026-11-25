@@ -11,12 +11,13 @@ guides, blog, FAQ, about, pricing, templates, known limitations,
 changelog, comparisons), built by a small Dart generator into `public/`.
 Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
 its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`).
-Press, Ops, Sentinel and Library run testing builds; since 2026-11-25 the
-site links each one as an **early preview** (the founder, amending
-ADR-0027 decision 5 for the site), only at its `/app` and always with its
-`previewNote` saying what the build keeps: Press, Ops and Sentinel's start
-empty and save nothing; Library's keeps files on the device. Their pages
-still say they are not open yet.
+Every app is new, so every app carries an **Early preview** chip beside
+how to get in (the founder, 2026-11-25). Press, Ops, Sentinel and Library
+run testing builds: the site links each one (amending ADR-0027 decision 5
+for the site), only at its `/app`, labelled **Testing build** and always
+with its `previewNote` saying what the build keeps: Press, Ops and
+Sentinel's start empty and save nothing; Library's keeps files on the
+device. Their pages still say they are not open yet.
 
 ## Structure
 

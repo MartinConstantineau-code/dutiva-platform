@@ -26,7 +26,6 @@ final youPage = Page(
   body: (l) => [
     hero(
       l: l,
-      eyebrow: Side.you.label,
       title: const Msg(
         'Apps for your wellbeing, your money, your files and your next job.',
         'Des applications pour votre mieux-être, votre argent, vos fichiers et votre prochain '
@@ -127,7 +126,6 @@ final organizationsPage = Page(
     return [
       hero(
         l: l,
-        eyebrow: Side.organizations.label,
         title: const Msg(
           'HR compliance today. Press, operations and security on the way.',
           'La conformité RH aujourd’hui. Presse, opérations et sécurité en chemin.',
@@ -165,7 +163,7 @@ final organizationsPage = Page(
 <p class="product-area">${esc(hr.area.of(l))}</p>
 <h3>${esc(navLabel(hr).of(l))}</h3>
 </div>
-${chip(l, hr.access.label, hr.access.kind)}
+${chips(l, earlyPreview, hr.access.label, hr.access.kind)}
 </div>
 <div class="feature-cols">
 <div>

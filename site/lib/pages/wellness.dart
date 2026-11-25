@@ -49,8 +49,8 @@ final wellnessPage = Page(
     hero(
       l: l,
       eyebrow: const Msg(
-        'For you · Open to adults 18 and over · English and French',
-        'Pour vous · Ouvert aux adultes de 18 ans et plus · français et anglais', // [FR self-authored]
+        'For you · Early preview · Open to adults 18 and over',
+        'Pour vous · Aperçu · Ouvert aux adultes de 18 ans et plus', // [FR self-authored]
       ),
       title: const Msg(
         'A private space to keep track of how you’re doing',

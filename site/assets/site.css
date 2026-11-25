@@ -61,8 +61,9 @@ h1 {
   font-size: clamp(var(--size-hero), 6vw, 48px);
 }
 
+/* Above a card's title (the title size), even on a phone. */
 h2 {
-  font-size: clamp(var(--size-title), 4vw, var(--size-hero-small));
+  font-size: clamp(calc(var(--size-title) * 1.2), 4vw, var(--size-hero-small));
 }
 
 h3 {
@@ -130,6 +131,7 @@ img {
   align-items: center;
   gap: 0 var(--space-xl);
   min-height: 64px;
+  padding-top: var(--space-sm);
 }
 
 .tools {
@@ -345,6 +347,11 @@ img.tile {
   padding: var(--space-xxl) 0;
 }
 
+/* The hero's buttons already end it: no second gap before the first band. */
+.hero + .band {
+  padding-top: var(--space-lg);
+}
+
 .band.tint {
   background: var(--void);
 }
@@ -557,7 +564,7 @@ img.tile {
   font-size: var(--size-title);
 }
 
-.feature-head .chip {
+.feature-head .chip-row {
   margin-left: auto;
 }
 
@@ -651,13 +658,29 @@ img.tile {
   font-size: var(--size-title);
 }
 
+/* The mark beside the area and the name: a shorter card on a phone. */
+.product-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xs);
+}
+
+.product-head img,
+.product-head .mono {
+  flex: none;
+}
+
+.product-head .product-area {
+  display: block;
+}
+
 .product .mono {
   font-size: var(--size-title);
 }
 
-.product .chip {
+.product .chip-row {
   margin-top: auto;
-  align-self: flex-start;
 }
 
 .chip {
@@ -681,8 +704,19 @@ img.tile {
   background: var(--navy-soft);
 }
 
+.chip.early {
+  color: var(--gold);
+  background: var(--gold-soft);
+}
+
 .chip.preview {
-  color: var(--warn);
+  color: var(--text2);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
 }
 
 .preview-note {

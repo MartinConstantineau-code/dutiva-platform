@@ -19,11 +19,13 @@ String appCard(Lang l, Product p) {
       : '<p class="preview-note">${esc(p.previewNote!.of(l))}</p>\n';
   return '''<li class="card product${p.notOpenYet ? ' soon' : ''}">
 <a href="${esc(p.path.of(l))}"${external ? ' rel="noopener"' : ''}>
+<div class="product-head">
 ${_mark(p)}
-<span class="product-area">${esc(p.area.of(l))}</span>
-<h3>${esc(navLabel(p).of(l))}</h3>
+<div><span class="product-area">${esc(p.area.of(l))}</span>
+<h3>${esc(navLabel(p).of(l))}</h3></div>
+</div>
 <p>${esc(p.oneLine.of(l))}</p>
-$note${chip(l, p.access.label, p.access.kind)}
+$note${chips(l, earlyPreview, p.access.label, p.access.kind)}
 </a>
 </li>''';
 }

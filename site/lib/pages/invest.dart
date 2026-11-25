@@ -38,8 +38,8 @@ final investPage = Page(
     hero(
       l: l,
       eyebrow: const Msg(
-        'For you · Invite-only · English and French',
-        'Pour vous · Sur invitation · français et anglais',
+        'For you · Early preview · Invite-only · English and French',
+        'Pour vous · Aperçu · Sur invitation · français et anglais',
       ),
       title: const Msg(
         'Know why you own it. Know when that stops being true.',

@@ -24,7 +24,7 @@ enum Access {
   Msg get label => switch (this) {
     Access.open => const Msg('Open to sign up', 'Inscription ouverte'), // [FR self-authored]
     Access.invite => const Msg('By invitation', 'Sur invitation'),
-    Access.preview => const Msg('Early preview', 'Aperçu'), // [FR self-authored]
+    Access.preview => const Msg('Testing build', 'Version d’essai'), // [FR self-authored]
     Access.inDevelopment => const Msg('In development', 'En développement'), // [FR self-authored]
   };
 
@@ -254,6 +254,8 @@ const careers = Product(
   assistant: '',
   side: Side.you,
   app: careersApp,
+  // Its app icon (apps/careers/web/icons), at 128 px, as Library's is.
+  mark: 'marks/careers.webp',
 );
 
 /// What each side lists, in order: what is open first.
@@ -263,9 +265,16 @@ List<Product> listedFor(Side side) => [
   if (side == Side.organizations) wellness,
 ]..sort((a, b) => a.access.index.compareTo(b.access.index));
 
-/// "For organizations" or "For you", as the product page's eyebrow says it.
-Msg sideAndStatus(Product p) =>
-    Msg('${p.side.label.en} · ${p.access.label.en}', '${p.side.label.fr} · ${p.access.label.fr}');
+/// Every Dutiva app is new (the founder, 2026-11-25): each carries this
+/// beside how to get in.
+const earlyPreview = Msg('Early preview', 'Aperçu'); // [FR self-authored]
+
+/// "For organizations · Early preview · Open to sign up", as a product
+/// page's eyebrow says it.
+Msg sideAndStatus(Product p) => Msg(
+  '${p.side.label.en} · ${earlyPreview.en} · ${p.access.label.en}',
+  '${p.side.label.fr} · ${earlyPreview.fr} · ${p.access.label.fr}',
+);
 
 /// A product's name as the header and footer show it: HR's is "Dutiva",
 /// the company's name, so it carries its area (Wellness's footer wording).

@@ -306,7 +306,7 @@ void main() {
       ], 'Sentinel');
     });
 
-    test('an early preview says what its testing build keeps, wherever it is listed', () {
+    test('a testing build says what it keeps, wherever it is listed', () {
       final previews = [...products, careers, library].where((p) => p.access == Access.preview);
       expect(previews.map((p) => p.id), containsAll(['press', 'ops', 'sentinel', 'library']));
       for (final p in previews) {
@@ -320,6 +320,22 @@ void main() {
           if (products.contains(p)) {
             expect(body(p, l), contains(p.previewNote!.of(l)), reason: p.id);
           }
+        }
+      }
+    });
+
+    test('every app is labelled an early preview', () {
+      for (final l in Lang.values) {
+        for (final side in Side.values) {
+          final t = mainText(fileFor(side.path.of(l)));
+          expect(
+            earlyPreview.of(l).allMatches(t).length,
+            greaterThanOrEqualTo(listedFor(side).length - (side == Side.organizations ? 1 : 0)),
+            reason: side.name,
+          );
+        }
+        for (final p in products) {
+          expect(body(p, l), contains(earlyPreview.of(l)), reason: p.id);
         }
       }
     });
