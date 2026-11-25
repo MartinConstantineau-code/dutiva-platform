@@ -5,7 +5,7 @@
 # deploy/vercel.dart writes the routing; deploy/middleware.js and
 # deploy/sw.js ship beside it.
 #
-#   tool/deploy_web.sh [--build hr,careers,press,ops,sentinel|all]
+#   tool/deploy_web.sh [--build hr,careers,press,ops,sentinel,library|all]
 #                      [--react <HR React repo>] [--no-react-build] [--no-react]
 #                      [--site <dir>] [--test-hosts] [--no-deploy] [--prod]
 #
@@ -29,11 +29,13 @@
 # and for HR, Careers and the React build HR's public Supabase address and
 # anon key in HR_SUPABASE_URL and HR_SUPABASE_ANON_KEY (the anon key is
 # public; never a service key). Press, Ops and Sentinel are built without
-# a backend: testing builds (ADR-0027, decision 5).
+# a backend: testing builds (ADR-0027, decision 5). Library has no backend
+# yet either, but its testing build runs the real core and keeps files on
+# the device (ADR-0028, decision 1), so it ships its core.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-all_apps=(hr careers press ops sentinel)
+all_apps=(hr careers press ops sentinel library)
 build=()
 react="$root/../dutiva-hr"
 react_build=1

@@ -38,8 +38,8 @@ The founder then chose to finish the web app first (2026-11-24), the
 Android measurement deferred. Build order steps 2 and 3 are built for
 the web: the core's `shelf` domain (`shelf.rs`, migration 28) and
 `apps/library` as a testing build, seen in Chrome on the real core
-([Library app](../wiki/Library-App.md)). Its limits are proposed, not
-yet confirmed: 16 GiB a file on a device, words read and thumbnails
+([Library app](../wiki/Library-App.md)). Its limits, confirmed by the
+founder the same day: 16 GiB a file on a device, words read and thumbnails
 made for files up to 64 MiB, 2 MiB of words kept per item, titles and
 authors 200 characters, 20 tags of 40, notes 4,000, collection names
 80. A video or song plays from a whole decrypted copy (a Blob in the

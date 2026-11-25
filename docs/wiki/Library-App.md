@@ -110,8 +110,12 @@ dart run tool/web_shell.dart library      # from the repo root
 what `deploy/vercel.dart` gives the other apps: `connect-src` (a picked
 file is read through its `blob:` address by `file_selector`), `media-src`
 (the player) and `frame-src` (the PDF frame). Under the other apps' policy
-every file fails to add ("That didn't work") and nothing plays. Library is
-not in `deploy/vercel.dart` or `tool/deploy_web.sh` yet.
+every file fails to add ("That didn't work") and nothing plays.
+`deploy/vercel.dart` gives Library's page all three (and HR's and
+Careers' the first), and `tool/deploy_web.sh --build library` ships it
+at `library.dutiva.ca/app` once its DNS is added; its bare host goes to
+the site's home page, since Library has no fact sheet for a page of its
+own yet. Not yet deployed.
 
 Seen in Chrome (2026-11-24, a laptop, cross-origin isolated, the deployed
 headers with those three additions): five files added (a text, an EPUB,
