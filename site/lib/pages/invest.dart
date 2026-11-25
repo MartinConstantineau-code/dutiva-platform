@@ -5,6 +5,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'parts.dart';
 
 /// Invest's own site, where its invite request still lives (ADR-0027,
 /// decision 4); its app is at [invest.app].
@@ -20,6 +21,7 @@ const investDisclaimer = Msg(
 
 final investPage = Page(
   path: invest.path,
+  side: Side.you,
   title: const Msg(
     'Dutiva Invest: know why you own it',
     'Dutiva Invest : sachez pourquoi vous le détenez',
@@ -36,8 +38,8 @@ final investPage = Page(
     hero(
       l: l,
       eyebrow: const Msg(
-        'Invite-only · English and French',
-        'Sur invitation · français et anglais',
+        'For you · Invite-only · English and French',
+        'Pour vous · Sur invitation · français et anglais',
       ),
       title: const Msg(
         'Know why you own it. Know when that stops being true.',
@@ -174,7 +176,7 @@ final investPage = Page(
       '<a href="$_site/legal/privacy">${esc(const Msg('Privacy', 'Confidentialité').of(l))}</a> · '
       '<a href="$_site/legal/terms">${esc(const Msg('Terms', 'Conditions').of(l))}</a> · '
       '<a href="$_site/legal/risk">${esc(const Msg('Risk', 'Risques').of(l))}</a></p>',
-      tint: true,
     ),
+    moreFrom(l, invest),
   ].join('\n'),
 );

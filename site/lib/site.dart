@@ -48,6 +48,7 @@ class Page {
     required this.body,
     this.serifTitles = false,
     this.jsonLd,
+    this.side,
   });
 
   /// `/hr` and `/fr/rh`; the home page is `/` and `/fr`.
@@ -62,6 +63,27 @@ class Page {
 
   /// Structured data for search engines, as a JSON string.
   final String Function(Lang)? jsonLd;
+
+  /// The side of the site the page belongs to, marked in the header.
+  final Side? side;
+}
+
+/// The site's two sides, as a bank has personal and business: the apps for
+/// people, and the apps for organizations. Wellness belongs to people, and
+/// an organization can offer it.
+enum Side {
+  you,
+  organizations;
+
+  Msg get label => switch (this) {
+    Side.you => const Msg('For you', 'Pour vous'),
+    Side.organizations => const Msg('For organizations', 'Pour les organisations'),
+  }; // [FR self-authored]
+
+  Msg get path => switch (this) {
+    Side.you => const Msg('/for-you', '/fr/pour-vous'),
+    Side.organizations => const Msg('/for-organizations', '/fr/pour-les-organisations'),
+  };
 }
 
 // ---------------------------------------------------------------- layout --
@@ -71,18 +93,30 @@ class Chrome {
   static const skip = Msg('Skip to content', 'Passer au contenu');
   static const home = Msg('Dutiva home', 'Accueil Dutiva');
   static const switchTo = Msg('Français', 'English');
+  static const darkTheme = Msg('Dark theme', 'Thème sombre'); // [FR self-authored]
+  static const help = Msg('Help', 'Aide');
+  static const helpPath = Msg('/help', '/fr/aide');
+  static const about = Msg('About', 'À propos');
+  static const aboutPath = Msg('/about', '/fr/a-propos');
   static const products = Msg('Products', 'Produits');
   static const company = Msg('Company', 'Entreprise');
   static const contact = Msg('Contact', 'Contact');
   static const privacy = Msg('Privacy on this site', 'Confidentialité de ce site');
+  static const privacyPath = Msg('/privacy', '/fr/confidentialite');
   static const primaryNav = Msg('Main', 'Principal');
   static const copyright = Msg(
     '© 2026 Dutiva Canada Inc. All rights reserved.',
     '© 2026 Dutiva Canada Inc. Tous droits réservés.',
   );
   static const built = Msg(
-    'Built in Ottawa, Canada. In English and French.',
-    'Conçu à Ottawa, au Canada. En français et en anglais.', // [FR self-authored]
+    'Canadian apps for people and organizations, in English and French. Made in Ottawa.',
+    // [FR self-authored]
+    'Des applications canadiennes pour les personnes et les organisations, en français et en '
+        'anglais. Conçues à Ottawa.',
+  );
+  static const siteNote = Msg(
+    'This site sets no cookies and runs no trackers.',
+    'Ce site ne dépose aucun témoin et n’utilise aucun traceur.', // [FR self-authored]
   );
 }
 
@@ -110,7 +144,6 @@ class FooterGroup {
 String renderPage(
   Page page,
   Lang l, {
-  required List<NavLink> productLinks,
   required List<FooterGroup> footer,
   required Map<String, String> assets,
 }) {
@@ -126,9 +159,16 @@ String renderPage(
   String alt(Lang x) =>
       '<link rel="alternate" hreflang="${x.htmlLang}" href="$origin${page.path.of(x)}">';
 
-  final nav = productLinks
-      .map((p) => '<li><a href="${p.path.of(l)}">${esc(p.label.of(l))}</a></li>')
-      .join();
+  // The header: the two sides first, as a bank shows personal and business,
+  // then help and the company. The page's own side is marked.
+  String navItem(Msg label, Msg to, bool current) =>
+      '<li><a href="${to.of(l)}"${current ? ' aria-current="page"' : ''}>${esc(label.of(l))}</a></li>';
+  final nav = [
+    for (final s in Side.values) navItem(s.label, s.path, page.side == s),
+    navItem(Chrome.help, Chrome.helpPath, path == Chrome.helpPath.of(l)),
+    navItem(Chrome.about, Chrome.aboutPath, path == Chrome.aboutPath.of(l)),
+  ].join();
+  final theme = assets['theme.js']!;
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
@@ -152,32 +192,35 @@ ${alt(Lang.fr)}
 <link rel="icon" href="${assets['favicon.png']}" type="image/png">
 <link rel="apple-touch-icon" href="${assets['apple-touch-icon.png']}">
 ${page.serifTitles ? '<link rel="preload" href="$font" as="font" type="font/woff2" crossorigin>\n' : ''}<link rel="stylesheet" href="$css">
+<script src="$theme"></script>
 ${ld == null ? '' : '<script type="application/ld+json">$ld</script>\n'}</head>
 <body${page.serifTitles ? ' class="serif"' : ''}>
 <a class="skip" href="#main">${esc(Chrome.skip.of(l))}</a>
 <header class="top">
 <div class="wrap top-row">
-<a class="brand" href="$homePath" aria-label="${esc(Chrome.home.of(l))}"><img src="${assets['marks/dutiva.webp']}" alt="" width="32" height="32"><span>Dutiva</span></a>
+<a class="brand" href="$homePath" aria-label="${esc(Chrome.home.of(l))}"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="32" height="32"><span>Dutiva</span></a>
+<nav class="nav" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
+<div class="tools">
+${themeToggle(l)}
 <a class="lang" href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.switchTo.of(l))}</a>
 </div>
-<nav class="wrap nav" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
+</div>
 </header>
 <main id="main">
 ${page.body(l)}
 </main>
 <footer class="foot">
 <div class="wrap foot-grid">
-<div>
-<p class="foot-brand"><img src="${assets['marks/dutiva.webp']}" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<div class="foot-intro">
+<p class="foot-brand"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
 <p>${esc(Chrome.built.of(l))}</p>
-</div>
-<div>
-<h2>${esc(Chrome.products.of(l))}</h2>
-<ul>$nav</ul>
 </div>
 ${footer.map((g) => _footerGroup(g, l)).join('\n')}
 </div>
-<p class="wrap copy">${esc(Chrome.copyright.of(l))}</p>
+<div class="wrap foot-base">
+<p class="copy">${esc(Chrome.copyright.of(l))}</p>
+<p class="copy">${esc(Chrome.siteNote.of(l))} <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a></p>
+</div>
 </footer>
 </body>
 </html>
@@ -194,6 +237,17 @@ String _footerGroup(FooterGroup g, Lang l) {
 }
 
 // ------------------------------------------------------------ components --
+
+/// The light and dark switch. It shows only when assets/theme.js runs;
+/// without it, the site follows the device. Pressed means dark.
+String themeToggle(Lang l) =>
+    '<button class="theme-toggle" type="button" aria-pressed="false" '
+    'aria-label="${esc(Chrome.darkTheme.of(l))}" title="${esc(Chrome.darkTheme.of(l))}">'
+    '<svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'
+    '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+    '<svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4'
+    'M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>';
 
 /// A button-styled link. [primary] fills it with the shared signal green.
 String button(String href, String label, {bool primary = false}) {
@@ -212,16 +266,23 @@ String hero({
   String actions = '',
   String? mark,
   Msg? markAlt,
+  String aside = '',
 }) {
   final img = mark == null
       ? ''
       : '<img class="hero-mark" src="$mark" alt="${esc(markAlt?.of(l) ?? '')}" width="64" height="64">';
-  return '''<section class="hero">
-<div class="wrap">
-$img${eyebrow == null ? '' : '<p class="eyebrow">${esc(eyebrow.of(l))}</p>'}
+  final text =
+      '''$img${eyebrow == null ? '' : '<p class="eyebrow">${esc(eyebrow.of(l))}</p>'}
 <h1>${esc(title.of(l))}</h1>
 ${lead.map((p) => '<p class="lead">${esc(p.of(l))}</p>').join('\n')}
-${actions.isEmpty ? '' : '<div class="actions">$actions</div>'}
+${actions.isEmpty ? '' : '<div class="actions">$actions</div>'}''';
+  // With an aside, the text and the aside sit side by side on wide windows.
+  final inner = aside.isEmpty
+      ? text
+      : '<div class="hero-grid">\n<div class="hero-text">\n$text\n</div>\n$aside\n</div>';
+  return '''<section class="hero${aside.isEmpty ? '' : ' hero-split'}">
+<div class="wrap">
+$inner
 </div>
 </section>''';
 }
