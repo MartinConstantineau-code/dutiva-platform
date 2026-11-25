@@ -2,7 +2,7 @@
 // that `tool/deploy_web.sh` deploys with the assembled output.
 //
 //   dart run deploy/vercel.dart --site <dir> --out <file>
-//       [--apps hr,careers,press,ops,sentinel] [--react <HR React repo>]
+//       [--apps hr,careers,press,ops,sentinel,library] [--react <HR React repo>]
 //       [--test-hosts]
 //
 // What each host gets:
@@ -42,6 +42,9 @@ const apps = {
   'press': 'https://dutiva.ca/press',
   'ops': 'https://dutiva.ca/ops',
   'sentinel': 'https://dutiva.ca/sentinel',
+  // No page on the site yet: Library has no fact sheet to govern one
+  // (ADR-0028), so its bare host goes to the home page.
+  'library': 'https://dutiva.ca',
 };
 
 /// The hosts proxied whole to their old projects (middleware.js).
@@ -136,13 +139,20 @@ Map<String, String> appHeaders(String app, {required bool page}) {
   final supabase = (app == 'hr' || app == 'careers')
       ? ' https://$hrSupabase wss://$hrSupabase'
       : '';
+  // A file the person picks is read through its `blob:` address
+  // (file_selector in the browser): HR's attachments, Careers' résumé,
+  // Library's files. Library also plays and shows decrypted copies from
+  // `blob:` addresses (ADR-0028, decision 6). A `blob:` address is made
+  // by the page itself, so neither opens anything to another site.
+  final readsFiles = const {'hr', 'careers', 'library'}.contains(app) ? ' blob:' : '';
+  final plays = app == 'library' ? "media-src 'self' blob:; frame-src blob:; " : '';
   return {
     'Content-Security-Policy':
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "font-src 'self' data:; img-src 'self' data: blob:; "
-        "connect-src 'self'$supabase $modelHosts; upgrade-insecure-requests",
+        "font-src 'self' data:; img-src 'self' data: blob:; $plays"
+        "connect-src 'self'$readsFiles$supabase $modelHosts; upgrade-insecure-requests",
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin',

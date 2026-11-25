@@ -1,0 +1,51 @@
+name: dutiva_library
+description: "Dutiva Library: a private, encrypted vault for a person's own files (ADR-0028), phone first, at parity in the browser."
+publish_to: 'none'
+version: 0.1.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_ui: ^1.1.7
+  # Sensory and access settings, every app's (ADR-0017, decision 4).
+  dutiva_access:
+    path: ../../packages/dutiva_access
+  dutiva_bridge:
+    path: ../../packages/dutiva_bridge
+  dutiva_design:
+    path: ../../packages/dutiva_design
+  dutiva_l10n:
+    path: ../../packages/dutiva_l10n
+  # The browser's copy of the store and its keys (ADR-0008): window lock,
+  # OPFS bytes, WebCrypto-wrapped keys, shared with the other apps.
+  dutiva_web:
+    path: ../../packages/dutiva_web
+  # Picking files to keep, and saving a decrypted copy on a device.
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  # The store's and the library's keys live in the platform's secure store.
+  flutter_secure_storage: ^11.2.0
+  lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
+  # Where the store and the sealed files live on a device.
+  path_provider: ^2.1.6
+  # Language, theme and access, kept between visits.
+  shared_preferences: ^2.5.6
+  # Plays video and audio (ADR-0028, decision 6): the platform's own
+  # player, from a decrypted copy (a Blob in a browser).
+  video_player: ^2.11.1
+  # The browser's private file system for the sealed files, Blobs for
+  # decrypted copies, and the PDF viewer's frame.
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

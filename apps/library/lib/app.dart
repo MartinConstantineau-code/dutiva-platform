@@ -1,0 +1,221 @@
+// Dutiva Library (ADR-0028): a private vault for a person's own files, on
+// the shared look (ADR-0017) with its own mark, in both languages and both
+// themes. Until its project exists every build is a testing build: no
+// sign-in, items kept on this device only, and a notice that says so on
+// every screen. It starts empty; no app ships a demo in any build.
+
+import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/library.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core_port.dart';
+import 'shell.dart';
+import 'ui.dart';
+import 'workspace.dart';
+
+/// The prefix of every choice kept on this device.
+const prefsApp = 'library';
+const themeKey = 'library.theme';
+const languageKey = 'library.language';
+const keyNoticeKey = 'library.key_notice';
+
+/// Keeps one choice; `null` removes it.
+typedef PrefWriter = Future<void> Function(String key, String? value);
+
+Future<void> _keepNothing(String key, String? value) async {}
+
+/// The person's choices for this device: language, theme, access, and
+/// whether they have read what the key means. Kept in the platform's
+/// plain preferences: nothing personal, and they apply before the vault
+/// opens.
+class Prefs extends ChangeNotifier {
+  Prefs({
+    this.locale,
+    this.themeMode = ThemeMode.system,
+    this.access = const AccessSettings(),
+    this.keyNoticeRead = false,
+    this.write = _keepNothing,
+  });
+
+  /// From kept values; anything unknown follows the system.
+  factory Prefs.fromStored({
+    String? theme,
+    String? language,
+    String? keyNotice,
+    AccessSettings access = const AccessSettings(),
+    required PrefWriter write,
+  }) => Prefs(
+    access: access,
+    themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
+    locale: switch (language) {
+      'fr' => supportedLocales.last,
+      'en' => supportedLocales.first,
+      _ => null,
+    },
+    keyNoticeRead: keyNotice == 'read',
+    write: write,
+  );
+
+  final PrefWriter write;
+
+  /// Null follows the system.
+  Locale? locale;
+  ThemeMode themeMode;
+  AccessSettings access;
+
+  /// The key's notice was read and agreed to (ADR-0028, decision 3): it
+  /// comes before the first file is added.
+  bool keyNoticeRead;
+
+  Future<void> setAccess(AccessSetting setting, bool on) async {
+    access = access.with_(setting, on);
+    notifyListeners();
+    await write(setting.key(prefsApp), on ? 'on' : null);
+  }
+
+  Future<void> setLocale(Locale? value) async {
+    locale = value;
+    notifyListeners();
+    await write(languageKey, value?.languageCode);
+  }
+
+  Future<void> setThemeMode(ThemeMode value) async {
+    themeMode = value;
+    notifyListeners();
+    await write(themeKey, value == ThemeMode.system ? null : value.name);
+  }
+
+  Future<void> readKeyNotice() async {
+    keyNoticeRead = true;
+    notifyListeners();
+    await write(keyNoticeKey, 'read');
+  }
+}
+
+class LibraryApp extends StatelessWidget {
+  const LibraryApp({super.key, required this.boot, required this.prefs, this.web = false});
+
+  /// The shelf, once the core is open.
+  final Future<Workspace> boot;
+  final Prefs prefs;
+
+  /// In a browser: the key's notice adds the browser's limits.
+  final bool web;
+
+  ThemeData _theme(Brightness b) {
+    final base = accessTheme(
+      dutivaTheme(b == Brightness.dark ? DutivaTokens.dark : DutivaTokens.light, b),
+      prefs.access,
+    );
+    if (!prefs.access.lowStimulation) return base;
+    return base.copyWith(
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: prefs,
+    builder: (context, _) => MaterialApp(
+      onGenerateTitle: (c) => c.t(LibraryCommon.appName),
+      debugShowCheckedModeBanner: false,
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
+      themeMode: prefs.themeMode,
+      locale: prefs.locale,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localeResolutionCallback: (locale, supported) =>
+          locale?.languageCode == 'fr' ? supported.last : supported.first,
+      builder: (context, child) => MediaQuery(
+        data: applyAccess(MediaQuery.of(context), prefs.access),
+        child: AccessScope(
+          settings: prefs.access,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemBarsFor(Theme.of(context).brightness),
+            child: TestingNotice(child: child!),
+          ),
+        ),
+      ),
+      home: FutureBuilder<Workspace>(
+        future: boot,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return switch (snap.error) {
+              VaultOpenElsewhere() => const _Message(
+                LibraryCommon.openElsewhere,
+                action: LibraryCommon.useHere,
+                onAction: _useHere,
+              ),
+              Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => const _Message(
+                LibraryCommon.wrongKey,
+              ),
+              _ => const _Message(LibraryCommon.storeError),
+            };
+          }
+          final w = snap.data;
+          if (w == null) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+          }
+          // Any input resets how long the app has been idle (recompaction
+          // waits for idle).
+          return Listener(
+            onPointerDown: (_) => w.touch(),
+            onPointerSignal: (_) => w.touch(),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: (_, _) {
+                w.touch();
+                return KeyEventResult.ignored;
+              },
+              child: Shell(prefs: prefs, workspace: w, web: web),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+void _useHere() => takeOverVault('library');
+
+class _Message extends StatelessWidget {
+  const _Message(this.text, {this.action, this.onAction});
+  final Msg text;
+  final Msg? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const LibraryMark(size: 48),
+              const SizedBox(height: Space.lg),
+              Quiet(context.t(text), center: true),
+              if (action case final a?) ...[
+                const SizedBox(height: Space.lg),
+                FilledButton(
+                  key: const ValueKey('use-here'),
+                  onPressed: onAction,
+                  child: Text(context.t(a)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

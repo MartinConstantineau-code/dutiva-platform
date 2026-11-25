@@ -29,7 +29,7 @@ const PROXIED = {
   'wellness.dutiva.ca': 'https://dutiva-wellness.vercel.app',
 }
 
-const PRIVATE = /^\/_(?:hr|careers|press|ops|sentinel|web)(?:\/|$)/
+const PRIVATE = /^\/_(?:hr|careers|press|ops|sentinel|library|web)(?:\/|$)/
 
 /** Folders with no index of their own: the file folders (any path in them
     without a file name) and the tools' parent. */

@@ -5,7 +5,10 @@
 //! neither needs the other.
 
 // A résumé reads PDF and Word only; the spreadsheet reader is HR's.
-#![cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+#![cfg_attr(
+    not(any(feature = "hr_workspace", feature = "shelf")),
+    allow(dead_code)
+)]
 
 use miniz_oxide::inflate::decompress_to_vec_with_limit;
 
@@ -241,6 +244,11 @@ pub(crate) fn xlsx(bytes: &[u8]) -> Option<String> {
 
 /// A PDF's text, page by page; a page that cannot be read is left out.
 pub(crate) fn pdf(bytes: &[u8]) -> Option<String> {
+    pdf_with_pages(bytes).map(|(text, _)| text)
+}
+
+/// [`pdf`], with how many pages the document has.
+pub(crate) fn pdf_with_pages(bytes: &[u8]) -> Option<(String, usize)> {
     let doc = lopdf::Document::load_mem(bytes).ok()?;
     let pages: Vec<u32> = doc.get_pages().keys().copied().collect();
     let text: Vec<String> = doc
@@ -248,5 +256,5 @@ pub(crate) fn pdf(bytes: &[u8]) -> Option<String> {
         .into_iter()
         .filter_map(std::result::Result::ok)
         .collect();
-    Some(text.join(""))
+    Some((text.join(""), pages.len()))
 }

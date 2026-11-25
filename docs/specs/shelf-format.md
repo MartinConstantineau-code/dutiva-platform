@@ -2,7 +2,8 @@
 
 Library's on-disk and on-server formats: `shelf@1` (ADR-0028, decision 2,
 built in `core/dutiva-core/src/shelf_crypt.rs`) and `shelf@2` (ADR-0029,
-accepted 2026-11-24, not built). This page is what the core implements;
+accepted 2026-11-24; built in `shelf_pack.rs`, every new item written in
+it). This page is what the core implements;
 when it and the code disagree, fix one of them in the same change.
 
 ## Keys
@@ -30,12 +31,29 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
 
 ### The pipeline on import
 
-1. **Transform** (optional, decision 4): `none`, `jpeg_jxl` (JPEG XL with
-   JPEG reconstruction; must decode to the original bytes) or
-   `png_jxl_pixels` (lossless JPEG XL; must decode to the same pixels;
-   only when the person has opted in). The transform runs first and is
-   checked before anything else happens. Step 3 of the ADR; until then
-   only `none`.
+1. **Transform** (optional, decision 4; `shelf_transform.rs`): `none`
+   (0), `jpeg_jxl` (1: JPEG XL with JPEG reconstruction; must give back
+   the original bytes) or `png_jxl_pixels` (2: lossless JPEG XL; must give
+   back the same pixels; only once the person has agreed). The transform
+   runs first, on the whole file (at most 64 MiB), and is kept only when
+   the stored JPEG XL is at least 2% smaller and decoding it with
+   `jxl-oxide` (the decoder every build reads with, the browser's
+   included) gives back the original exactly; else `none`. It is tried
+   only on:
+   - a JPEG whose frame is sequential with Huffman coding (SOF0 or SOF1):
+     `jxl-oxide` 0.12.6 stops on an internal check rebuilding a
+     progressive JPEG, and libjxl refuses arithmetic coding;
+   - a PNG holding only `IHDR`, `PLTE`, `tRNS`, `IDAT`, `sRGB`, `pHYs`,
+     `gAMA` at sRGB's own value (45455, that is 1/2.2) and `IEND`, ending
+     at `IEND`. A fresh PNG drops `pHYs` (its DPI) and that `gAMA`, as the
+     founder allowed (2026-11-25): the image shows the same. A colour
+     profile, another gamma, chromaticities, text or an animation would be
+     lost, so such a PNG is kept as it is. Its pixels: palettes
+     expanded, bit depths under 8 widened to 8, 16-bit samples
+     big-endian, channels interleaved.
+
+   Encoding needs libjxl (feature `shelf_jxl`, native builds); a build
+   without it stores every file as `none` and still reads the others.
 2. **Cut** the stored stream (the transformed bytes, else the original)
    into content-defined chunks: FastCDC 2020, minimum 16 KiB, average
    64 KiB, maximum 256 KiB. Streaming: memory stays at one maximum chunk
@@ -45,7 +63,8 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
    libraries.
 4. **Skip** a chunk the library already holds (the caller answers
    `has(id)`); it is referenced, not sealed again.
-5. **Compress** a new chunk with zstd (a fast level on import). Keep the
+5. **Compress** a new chunk with zstd (level 3 on import; the C
+   library, chosen on measurements, ADR-0029's status). Keep the
    result only if it is at least 2% smaller; else store it raw. If the
    item's first 256 KiB don't compress by 2%, the rest of the item is
    stored raw without trying (films, music, archives): the phone's time
@@ -61,17 +80,29 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
    plaintext and compare. A chunk whose content doesn't match its name
    is refused.
 8. **The manifest**, one per item, sealed under `FK` with associated data
-   `"shelf@2 manifest" ‖ item id`:
+   `"shelf@2 manifest" ‖ item id`, as `nonce (24) ‖ ciphertext`; the
+   plaintext is `version (2) ‖ transform (1 byte) ‖ stored length (u64)
+   ‖ original length (u64) ‖ original BLAKE3 (32) ‖ [layout] ‖ count
+   (u32) ‖ count × (id (32) ‖ length (u32))`, big-endian:
    - version, transform, the stored stream's length, the original
-     file's length and its BLAKE3 hash;
-   - for `png_jxl_pixels`, the image's width, height and pixel format;
+     file's length and its BLAKE3 hash; for `png_jxl_pixels` the
+     "original" is the pixel buffer, since the PNG's own bytes aren't
+     kept;
+   - `layout`, only for `png_jxl_pixels` (9 bytes): width (u32), height
+     (u32), and the pixel format, one byte: channels (1 grey, 2 grey and
+     alpha, 3 RGB, 4 RGBA) in the high four bits, bytes per sample (1 or
+     2) in the low four; the original length must be width × height ×
+     channels × bytes;
    - the chunks in order: `(id, plaintext length)`. Each chunk's offset
      in the stored stream is the sum of the lengths before it, so a
      player seeks with a binary search over the running sum.
 9. **Rebuild and compare.** On import, the original's hash is compared
    with the hash of what rebuilds from the stored chunks (after the
    inverse transform) before the original is let go. Export checks the
-   hash again.
+   hash again: a transformed item is read whole, its stored stream
+   decoded, the JPEG (or the pixels) hashed and compared, and for
+   `png_jxl_pixels` a fresh PNG written from the checked pixels
+   (`Core::shelf_original`).
 
 ### Limits
 
@@ -104,6 +135,26 @@ The chunk's id doesn't change (it names the plaintext), so manifests
 don't change. The new sealed chunk replaces the old one only after it is
 uploaded and checked.
 
+Built (2026-11-25), on the device only (nothing is uploaded yet):
+
+- **When:** the app reports whether the device is charging, whether its
+  network is unmetered (Wi-Fi or a wire), and how many seconds it has
+  been idle; the core names chunks only when all three hold and the idle
+  time is at least 120 s, at most 8 at a time, each chunk once
+  (`shelf_chunks.packed`, migration 31).
+- **What:** the chunk is opened; one stored raw is first tried at level
+  1 and skipped unless that saves 2%; else it is compressed at level 19
+  and kept only when that saves 2% over what is stored. No dictionaries
+  yet.
+- **Checked:** the replacement is sealed with a fresh nonce under the
+  same id, opened again and compared with the plaintext before it is
+  handed out. The app writes it over the file whole or not at all, then
+  reports it; only then does the core count its new size. A rewrite
+  written but not reported is found on the next pass (it no longer saves
+  2%) and counted at the size the file has.
+- **Reading:** a `shelf@2` piece is the whole chunk file (its length is 0
+  in `ShelfPiece`), so a file of either size opens.
+
 ## Tests the core keeps
 
 Round trips for empty files, one-byte files, files of exactly one
@@ -112,4 +163,8 @@ stream (`--ignored`, release); deduplication across two items and
 inside one; a renamed, swapped, truncated or changed chunk refused; a
 manifest from another item refused; a chunk sealed in another library
 refused; the incompressible shortcut taken on random bytes and not on
-text; seeking to every chunk boundary and one byte either side.
+text; seeking to every chunk boundary and one byte either side; the
+transforms over a corpus of odd images (`src/fixtures/shelf_*`: baseline,
+progressive, greyscale, CMYK, truncated and arithmetic-coded JPEGs; a
+plain RGBA PNG, a 16-bit grey PNG, a PNG with a text chunk), each given
+back as it was kept; a JPEG XL item read by a build without libjxl.

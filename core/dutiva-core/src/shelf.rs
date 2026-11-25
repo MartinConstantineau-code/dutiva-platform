@@ -1,0 +1,3268 @@
+//! Dutiva Library's shelf (ADR-0028): a person's own files, kept
+//! encrypted. The rules live here; the app only moves sealed bytes.
+//!
+//! - **The keys stay here.** The library key arrives on
+//!   [`Core::open_library`] and is never written; each item's file key is
+//!   kept wrapped under it, bound to the item. The app gets sealed chunks
+//!   to keep and hands them back to be opened.
+//! - **Where the bytes are:** new items are `shelf@2` (`shelf_pack.rs`):
+//!   content-defined chunks the library stores once, each a file the app
+//!   keeps (`<id>.chunk`), listed in the item's sealed manifest. Items
+//!   kept as `shelf@1` (`shelf_crypt.rs`, one file `<item>.shelf`) are
+//!   still read. [`Core::shelf_pieces`] says which files make an item, in
+//!   order; the app reads each and the core opens it.
+//! - **Importing:** begin with the file's first bytes (the kind is judged
+//!   from them, never from the name), hand over every 1 MiB slice in order
+//!   (each returns the chunks new to the library, for the app to keep),
+//!   flush (the last chunks), then finish.
+//!   Finishing reads the file's words for search and makes an image's
+//!   thumbnail, for files small enough to hold ([`READ_MAX`]).
+//! - **Transforms** (ADR-0029, decision 4; `shelf_transform.rs`): in a
+//!   build with libjxl's encoder (feature `shelf_jxl`), a JPEG is held
+//!   whole until flushed, then repacked as JPEG XL when that gives back
+//!   its bytes and saves space; a PNG's pixels likewise, only once the
+//!   person has agreed ([`Core::shelf_set_png_pixels`]). Such an item is
+//!   read whole through [`Core::shelf_original`].
+//! - **Deleting** moves an item to Recently deleted for [`KEEP_DELETED_DAYS`]
+//!   days; [`Core::shelf_sweep`] removes what is older, and deleting from
+//!   there is final. Both return the files the app removes: a chunk goes
+//!   only when no manifest left lists it (every manifest is on this
+//!   device: there is no sync yet).
+//! - **Recompaction** (ADR-0029, step 4): while the device is charging,
+//!   on an unmetered network and idle, [`Core::shelf_recompact_due`] names
+//!   chunks to try; each is rewritten at zstd's high level when that saves
+//!   2% (checked before it is handed out), the app replaces the file, and
+//!   [`Core::shelf_recompact_kept`] records the new size. The app only
+//!   reports the device's state; the core decides.
+//! - **Search** runs on the device: an FTS5 index in the encrypted store.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, MutexGuard};
+
+use rusqlite::{OptionalExtension, params};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
+use uuid::Uuid;
+
+use crate::api::{Core, now_rfc3339};
+use crate::error::{CoreError, Result};
+use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer, Transform};
+use crate::shelf_transform;
+
+/// How long the device must have been idle before recompaction runs.
+pub const RECOMPACT_IDLE_SECS: u32 = 120;
+/// How many chunks [`Core::shelf_recompact_due`] names at a time.
+pub const RECOMPACT_BATCH: u32 = 8;
+
+/// The kinds an item can have.
+pub const KINDS: [&str; 6] = ["document", "book", "video", "audio", "image", "other"];
+/// The largest file kept on this device (16 GiB).
+pub const MAX_SIZE: u64 = 16 << 30;
+/// The largest file whose words are read and whose thumbnail is made at
+/// import (64 MiB); a larger one is kept and found by its title.
+pub const READ_MAX: u64 = 64 << 20;
+/// The most bytes of a file's words kept for search (2 MiB).
+pub const TEXT_MAX: usize = 2 << 20;
+/// How many of a file's first bytes judge its kind.
+pub const SNIFF_LEN: usize = 64 * 1024;
+/// A title's, an author's and a file name's longest, in characters.
+pub const MAX_TITLE: usize = 200;
+/// The most tags an item has, and a tag's longest.
+pub const MAX_TAGS: usize = 20;
+/// A tag's longest, in characters.
+pub const MAX_TAG: usize = 40;
+/// A note's longest, in characters.
+pub const MAX_NOTES: usize = 4000;
+/// A collection's name's longest, in characters.
+pub const MAX_COLLECTION: usize = 80;
+/// A place an item was left off, its longest.
+pub const MAX_LOCATOR: usize = 200;
+/// How long a deleted item stays in Recently deleted.
+pub const KEEP_DELETED_DAYS: i64 = 30;
+/// A thumbnail's longest side, in pixels.
+pub const THUMB_SIDE: u32 = 320;
+
+fn invalid(code: &str) -> CoreError {
+    CoreError::InvalidShelf(code.into())
+}
+
+// ---------------------------------------------------------------- kinds
+
+/// What a file's first bytes say it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Sniffed {
+    /// One of [`KINDS`].
+    pub kind: &'static str,
+    /// Its media type.
+    pub mime: &'static str,
+    /// Whether this app opens it: MP4 and `WebM` video; MP3, AAC, Opus and
+    /// FLAC audio; PDF, EPUB, JPEG, PNG, GIF, WebP and text.
+    pub playable: bool,
+}
+
+const fn s(kind: &'static str, mime: &'static str, playable: bool) -> Sniffed {
+    Sniffed {
+        kind,
+        mime,
+        playable,
+    }
+}
+
+const OTHER: Sniffed = s("other", "application/octet-stream", false);
+const DOCX: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const XLSX: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const PPTX: &str = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+fn find(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
+/// A file's kind, judged from its first bytes ([`SNIFF_LEN`] is plenty),
+/// never from its name.
+#[must_use]
+pub fn sniff(b: &[u8]) -> Sniffed {
+    if b.starts_with(b"%PDF-") {
+        return s("document", "application/pdf", true);
+    }
+    if b.starts_with(b"PK\x03\x04") {
+        return sniff_zip(b);
+    }
+    if b.len() >= 12 && &b[4..8] == b"ftyp" {
+        return match &b[8..12] {
+            b"M4A " | b"M4B " | b"M4P " => s("audio", "audio/mp4", true),
+            b"qt  " => s("video", "video/quicktime", false),
+            b"heic" | b"heix" | b"heim" | b"heis" | b"hevc" | b"mif1" | b"msf1" => {
+                s("image", "image/heic", false)
+            }
+            b"avif" | b"avis" => s("image", "image/avif", false),
+            b"3gp4" | b"3gp5" | b"3gp6" | b"3g2a" => s("video", "video/3gpp", false),
+            b"crx " => s("image", "image/x-canon-cr3", false),
+            _ => s("video", "video/mp4", true),
+        };
+    }
+    if b.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
+        return if find(&b[..b.len().min(64)], b"webm") {
+            s("video", "video/webm", true)
+        } else {
+            s("video", "video/x-matroska", false)
+        };
+    }
+    if b.starts_with(b"OggS") {
+        let head = &b[..b.len().min(128)];
+        return if find(head, b"OpusHead") {
+            s("audio", "audio/ogg", true)
+        } else if find(head, b"theora") {
+            s("video", "video/ogg", false)
+        } else {
+            s("audio", "audio/ogg", false)
+        };
+    }
+    if b.starts_with(b"fLaC") {
+        return s("audio", "audio/flac", true);
+    }
+    if b.starts_with(b"ID3") {
+        return s("audio", "audio/mpeg", true);
+    }
+    if b.len() >= 2 && b[0] == 0xFF {
+        // ADTS (AAC) has layer bits 00; an MPEG audio frame (MP3) does not.
+        if b[1] & 0xF6 == 0xF0 {
+            return s("audio", "audio/aac", true);
+        }
+        if b[1] & 0xE0 == 0xE0 && b[1] & 0x06 != 0 && b[1] != 0xFF {
+            return s("audio", "audio/mpeg", true);
+        }
+    }
+    if b.len() >= 12 && b.starts_with(b"RIFF") {
+        return match &b[8..12] {
+            b"WAVE" => s("audio", "audio/wav", false),
+            b"WEBP" => s("image", "image/webp", true),
+            b"AVI " => s("video", "video/x-msvideo", false),
+            _ => OTHER,
+        };
+    }
+    if b.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        return s("image", "image/jpeg", true);
+    }
+    if b.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]) {
+        return s("image", "image/png", true);
+    }
+    if b.starts_with(b"GIF87a") || b.starts_with(b"GIF89a") {
+        return s("image", "image/gif", true);
+    }
+    if b.starts_with(b"II*\0") || b.starts_with(b"MM\0*") {
+        return s("image", "image/tiff", false);
+    }
+    if b.len() >= 68 && &b[60..68] == b"BOOKMOBI" {
+        return s("book", "application/x-mobipocket-ebook", false);
+    }
+    if b.starts_with(b"{\\rtf") {
+        return s("document", "application/rtf", false);
+    }
+    if b.starts_with(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]) {
+        return s("document", "application/x-ole-storage", false);
+    }
+    if is_text(b) {
+        let t = b.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(b);
+        if t.starts_with(b"WEBVTT") {
+            return s("document", "text/vtt", true);
+        }
+        if is_srt(t) {
+            return s("document", "application/x-subrip", true);
+        }
+        return s("document", "text/plain", true);
+    }
+    OTHER
+}
+
+/// A zip's kind from its first entries: an EPUB names itself first; an
+/// office file's parts show in its first entries' names.
+fn sniff_zip(b: &[u8]) -> Sniffed {
+    let mut at = 0usize;
+    let mut first = true;
+    while b.get(at..at + 4) == Some(b"PK\x03\x04") {
+        let Some(h) = b.get(at..at + 30) else { break };
+        let flags = u16::from_le_bytes([h[6], h[7]]);
+        let size = u32::from_le_bytes([h[18], h[19], h[20], h[21]]) as usize;
+        let name_len = usize::from(u16::from_le_bytes([h[26], h[27]]));
+        let extra = usize::from(u16::from_le_bytes([h[28], h[29]]));
+        let Some(name) = b.get(at + 30..at + 30 + name_len) else {
+            break;
+        };
+        let data = at + 30 + name_len + extra;
+        if first && name == b"mimetype" {
+            let kind = b.get(data..data + size).unwrap_or(&[]);
+            return match kind {
+                b"application/epub+zip" => s("book", "application/epub+zip", true),
+                b"application/vnd.oasis.opendocument.text" => {
+                    s("document", "application/vnd.oasis.opendocument.text", false)
+                }
+                b"application/vnd.oasis.opendocument.spreadsheet" => s(
+                    "document",
+                    "application/vnd.oasis.opendocument.spreadsheet",
+                    false,
+                ),
+                _ => s("other", "application/zip", false),
+            };
+        }
+        first = false;
+        if name.starts_with(b"word/") {
+            return s("document", DOCX, false);
+        }
+        if name.starts_with(b"xl/") {
+            return s("document", XLSX, false);
+        }
+        if name.starts_with(b"ppt/") {
+            return s("document", PPTX, false);
+        }
+        // A size written after the data: the next header can't be found.
+        if flags & 0x08 != 0 {
+            break;
+        }
+        at = data + size;
+    }
+    s("other", "application/zip", false)
+}
+
+/// A zip's kind from the whole file, when its first entries didn't say.
+fn refine_zip(bytes: &[u8]) -> Option<Sniffed> {
+    let has = |part: &str| crate::doc_text::unzip(bytes, part).is_some();
+    if has("word/document.xml") {
+        Some(s("document", DOCX, false))
+    } else if has("xl/workbook.xml") {
+        Some(s("document", XLSX, false))
+    } else if has("ppt/presentation.xml") {
+        Some(s("document", PPTX, false))
+    } else {
+        None
+    }
+}
+
+/// Text: no NUL, and UTF-8 throughout (a character cut at the end of the
+/// sample is fine).
+fn is_text(b: &[u8]) -> bool {
+    if b.is_empty() || b.contains(&0) {
+        return false;
+    }
+    match std::str::from_utf8(b) {
+        Ok(t) => !t
+            .chars()
+            .any(|c| c.is_control() && !matches!(c, '\n' | '\r' | '\t' | '\x0C')),
+        Err(e) => e.error_len().is_none() && e.valid_up_to() + 4 > b.len(),
+    }
+}
+
+/// A `SubRip` file: a cue number, then `00:00:01,000 --> 00:00:04,000`.
+fn is_srt(t: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(&t[..t.len().min(256)]);
+    let mut lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
+    let number = lines
+        .next()
+        .is_some_and(|l| l.chars().all(|c| c.is_ascii_digit()));
+    let timing = lines
+        .next()
+        .is_some_and(|l| l.contains("-->") && l.as_bytes().get(2) == Some(&b':'));
+    number && timing
+}
+
+// ---------------------------------------------------------------- words
+
+/// A book's chapter, as the reader shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfChapter {
+    /// Its heading, or empty.
+    pub title: String,
+    /// Its paragraphs, separated by blank lines.
+    pub text: String,
+}
+
+/// What an EPUB says about itself, and its chapters in reading order.
+struct Epub {
+    title: Option<String>,
+    author: Option<String>,
+    chapters: Vec<ShelfChapter>,
+}
+
+fn epub(bytes: &[u8]) -> Option<Epub> {
+    use crate::doc_text::{Ev, attr, events, unescape, unzip};
+    let container = String::from_utf8(unzip(bytes, "META-INF/container.xml")?).ok()?;
+    let opf_path = events(&container).into_iter().find_map(|e| match e {
+        Ev::Open(name, attrs, _) if name.ends_with("rootfile") => {
+            attr(attrs, "full-path").map(str::to_owned)
+        }
+        _ => None,
+    })?;
+    let opf = String::from_utf8(unzip(bytes, &opf_path)?).ok()?;
+    let base = opf_path.rsplit_once('/').map_or("", |(dir, _)| dir);
+    let mut manifest = HashMap::new();
+    let mut spine = Vec::new();
+    let (mut title, mut author) = (None, None);
+    let mut inside: Option<&str> = None;
+    for e in events(&opf) {
+        match e {
+            Ev::Open(name, attrs, _) if name.ends_with("item") => {
+                if let (Some(id), Some(href)) = (attr(attrs, "id"), attr(attrs, "href")) {
+                    manifest.insert(id.to_owned(), href.to_owned());
+                }
+            }
+            Ev::Open(name, attrs, _) if name.ends_with("itemref") => {
+                if let Some(id) = attr(attrs, "idref") {
+                    spine.push(id.to_owned());
+                }
+            }
+            Ev::Open(name, _, false) if name == "dc:title" || name == "dc:creator" => {
+                inside = Some(name);
+            }
+            Ev::Text(t) => {
+                let t = unescape(t).trim().to_owned();
+                match inside.take() {
+                    Some("dc:title") if title.is_none() && !t.is_empty() => title = Some(t),
+                    Some("dc:creator") if author.is_none() && !t.is_empty() => author = Some(t),
+                    _ => {}
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut chapters = Vec::new();
+    for id in spine {
+        let Some(href) = manifest.get(&id) else {
+            continue;
+        };
+        let path = if base.is_empty() {
+            href.clone()
+        } else {
+            format!("{base}/{href}")
+        };
+        let Some(raw) = unzip(bytes, &url_decode(&path)) else {
+            continue;
+        };
+        let chapter = xhtml_text(&String::from_utf8_lossy(&raw));
+        if !chapter.text.trim().is_empty() {
+            chapters.push(chapter);
+        }
+    }
+    Some(Epub {
+        title,
+        author,
+        chapters,
+    })
+}
+
+fn url_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%'
+            && let Some(v) = s
+                .get(i + 1..i + 3)
+                .and_then(|h| u8::from_str_radix(h, 16).ok())
+        {
+            out.push(v);
+            i += 3;
+            continue;
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// A chapter's words: block elements become paragraphs; the first heading
+/// is its title; scripts and styles are left out.
+fn xhtml_text(xml: &str) -> ShelfChapter {
+    use crate::doc_text::{Ev, events, unescape};
+    const BLOCKS: [&str; 14] = [
+        "p",
+        "div",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "li",
+        "br",
+        "tr",
+        "blockquote",
+        "section",
+        "pre",
+    ];
+    let mut paras: Vec<String> = Vec::new();
+    let mut line = String::new();
+    let mut title = String::new();
+    let mut heading = false;
+    let mut skip = 0u32;
+    let mut in_body = !xml.contains("<body");
+    let local = |n: &str| n.rsplit(':').next().unwrap_or(n).to_ascii_lowercase();
+    let flush = |line: &mut String, paras: &mut Vec<String>| {
+        let t = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !t.is_empty() {
+            paras.push(t);
+        }
+        line.clear();
+    };
+    for e in events(xml) {
+        match e {
+            Ev::Open(name, _, closed) => {
+                let n = local(name);
+                if n == "body" {
+                    in_body = true;
+                } else if (n == "script" || n == "style" || n == "head") && !closed {
+                    skip += 1;
+                } else if BLOCKS.contains(&n.as_str()) {
+                    flush(&mut line, &mut paras);
+                    if n.starts_with('h') && n.len() == 2 && title.is_empty() && !closed {
+                        heading = true;
+                    }
+                }
+            }
+            Ev::Close(name) => {
+                let n = local(name);
+                if n == "script" || n == "style" || n == "head" {
+                    skip = skip.saturating_sub(1);
+                } else if BLOCKS.contains(&n.as_str()) {
+                    if heading && n.starts_with('h') {
+                        title = line.split_whitespace().collect::<Vec<_>>().join(" ");
+                        heading = false;
+                    }
+                    flush(&mut line, &mut paras);
+                }
+            }
+            Ev::Text(t) if in_body && skip == 0 => {
+                line.push_str(&unescape(t));
+                line.push(' ');
+            }
+            Ev::Text(_) => {}
+        }
+    }
+    flush(&mut line, &mut paras);
+    ShelfChapter {
+        title,
+        text: paras.join("\n\n"),
+    }
+}
+
+/// A subtitle file's words, without cue numbers and timings.
+fn subtitle_text(t: &str) -> String {
+    t.lines()
+        .map(str::trim)
+        .filter(|l| {
+            !l.is_empty()
+                && !l.contains("-->")
+                && !l.starts_with("WEBVTT")
+                && !l.chars().all(|c| c.is_ascii_digit())
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// What finishing an import reads from a whole file.
+#[derive(Default)]
+struct Read {
+    words: String,
+    title: Option<String>,
+    author: Option<String>,
+    pages: Option<u32>,
+    thumbnail: Option<Vec<u8>>,
+}
+
+fn read_file(kind: Sniffed, bytes: &[u8]) -> Read {
+    let mut r = Read::default();
+    match kind.mime {
+        "application/pdf" => {
+            if let Some((words, pages)) = crate::doc_text::pdf_with_pages(bytes) {
+                r.words = words;
+                r.pages = u32::try_from(pages).ok();
+            }
+        }
+        DOCX => r.words = crate::doc_text::docx(bytes).unwrap_or_default(),
+        XLSX => r.words = crate::doc_text::xlsx(bytes).unwrap_or_default(),
+        "application/epub+zip" => {
+            if let Some(book) = epub(bytes) {
+                r.words = book
+                    .chapters
+                    .iter()
+                    .map(|c| c.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n\n");
+                r.title = book.title;
+                r.author = book.author;
+            }
+        }
+        "text/plain" => r.words = crate::doc_text::plain(bytes),
+        "text/vtt" | "application/x-subrip" => {
+            r.words = subtitle_text(&crate::doc_text::plain(bytes));
+        }
+        "image/jpeg" | "image/png" | "image/webp" => r.thumbnail = thumbnail(bytes),
+        _ => {}
+    }
+    r.words = cut(r.words.trim(), TEXT_MAX).to_owned();
+    r
+}
+
+/// At most `max` bytes of `s`, on a character's edge.
+fn cut(s: &str, max: usize) -> &str {
+    if s.len() <= max {
+        return s;
+    }
+    let mut end = max;
+    while !s.is_char_boundary(end) {
+        end -= 1;
+    }
+    &s[..end]
+}
+
+/// An image's thumbnail: a JPEG at most [`THUMB_SIDE`] on its longest
+/// side, with no metadata.
+fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
+    let img = image::load_from_memory(bytes).ok()?;
+    let img = if img.width().max(img.height()) > THUMB_SIDE {
+        img.thumbnail(THUMB_SIDE, THUMB_SIDE)
+    } else {
+        img
+    };
+    let mut out = Vec::new();
+    let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 80);
+    img.to_rgb8().write_with_encoder(encoder).ok()?;
+    Some(out)
+}
+
+// ---------------------------------------------------------------- views
+
+/// One item, as the app shows it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShelfItem {
+    /// Its id (a UUID).
+    pub id: String,
+    /// One of [`KINDS`].
+    pub kind: String,
+    /// Its media type, judged from its bytes.
+    pub mime: String,
+    /// Whether this app opens it.
+    pub playable: bool,
+    /// What the person calls it.
+    pub title: String,
+    /// The name of the file it came from.
+    pub file_name: String,
+    /// The file's size in bytes.
+    pub size: u64,
+    /// Where it is kept: `device` (this build keeps nothing else).
+    pub place: String,
+    /// Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+    /// chunks the library stores once).
+    pub format: u8,
+    /// How it is stored: `none`, `jpeg_jxl` or `png_jxl_pixels`. Unless
+    /// `none`, its pieces are JPEG XL and reading it whole goes through
+    /// [`Core::shelf_original`].
+    pub transform: String,
+    /// Its tags, in the order given.
+    pub tags: Vec<String>,
+    /// The person's notes on it.
+    pub notes: String,
+    /// A book's author, or whoever made it.
+    pub author: Option<String>,
+    /// A document's pages, when read at import.
+    pub pages: Option<u32>,
+    /// Where it was left off, if it was opened.
+    pub left_off: Option<ShelfPosition>,
+    /// Whether it has a thumbnail ([`Core::shelf_thumbnail`]).
+    pub has_thumbnail: bool,
+    /// The ids of the collections it is in.
+    pub collections: Vec<String>,
+    /// When it was kept (RFC 3339).
+    pub added_at: String,
+    /// When its fields last changed.
+    pub updated_at: String,
+    /// When it went to Recently deleted.
+    pub deleted_at: Option<String>,
+    /// When Recently deleted removes it for good.
+    pub purge_at: Option<String>,
+}
+
+/// Where an item was left off: a place the viewer understands (a page, a
+/// time in milliseconds, a chapter and paragraph), and how far through.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShelfPosition {
+    /// Where, as the viewer that left it understands it.
+    pub locator: String,
+    /// 0 to 1.
+    pub fraction: f64,
+    /// When it was left there.
+    pub at: String,
+}
+
+/// An import under way: what to call with each chunk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfImport {
+    /// The new item's id.
+    pub id: String,
+    /// One of [`KINDS`].
+    pub kind: String,
+    /// Its media type, judged from its bytes.
+    pub mime: String,
+    /// How many slices to hand over, in order.
+    pub slices: u32,
+    /// Every slice's size but the last's.
+    pub slice_size: u32,
+}
+
+/// A file the app keeps for the library: its name and its sealed bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFile {
+    /// `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
+    pub name: String,
+    /// Its sealed bytes.
+    pub bytes: Vec<u8>,
+}
+
+/// One piece of an item, in order: which file to read, where, and how
+/// much it opens to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfPiece {
+    /// The file it is in.
+    pub file: String,
+    /// Where it starts in that file.
+    pub offset: u64,
+    /// How many sealed bytes to read; 0 for the whole file (a `shelf@2`
+    /// chunk, whose size recompaction may change).
+    pub length: u32,
+    /// How many bytes of the item it opens to.
+    pub plain: u32,
+}
+
+/// Where a sealed chunk sits in its item's file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShelfSpan {
+    /// Its first byte in the item's file.
+    pub offset: u64,
+    /// Its length, sealed.
+    pub length: u32,
+}
+
+/// What to show and how to sort.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ShelfFilter {
+    /// One of [`KINDS`], or every kind.
+    pub kind: Option<String>,
+    /// A collection's id, or every item.
+    pub collection: Option<String>,
+    /// `added` (newest first, the default), `title`, or `opened` (left
+    /// off most recently first, unopened last).
+    pub sort: Option<String>,
+}
+
+/// An edit to an item's own fields.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfEdit {
+    /// What the person calls it.
+    pub title: String,
+    /// Its tags, in the order given.
+    pub tags: Vec<String>,
+    /// The person's notes on it.
+    pub notes: String,
+    /// A book's author, or whoever made it.
+    pub author: Option<String>,
+}
+
+/// A search result: the item and the words around what matched.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShelfHit {
+    /// The item.
+    pub item: ShelfItem,
+    /// The words around what matched.
+    pub snippet: String,
+}
+
+/// A collection, with how many items (not deleted) it holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfCollection {
+    /// Its id (a UUID).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// How many items it holds.
+    pub items: u32,
+}
+
+/// A top-level box of an MP4 file, as its header says.
+pub use crate::shelf_media::Mp4Box as ShelfBox;
+
+/// A stream opened for playing: what Media Source Extensions take.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfStream {
+    /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+    pub mime: String,
+    /// The init segment, appended first.
+    pub init: Vec<u8>,
+    /// How long it plays, in milliseconds.
+    pub duration_ms: u64,
+    /// Each fragment's start, in milliseconds.
+    pub starts_ms: Vec<u64>,
+}
+
+/// One fragment: `head`, then the original file's `ranges`, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFragment {
+    /// The fragment's `moof` and its `mdat` header.
+    pub head: Vec<u8>,
+    /// Where its samples are in the item's (decrypted) file.
+    pub ranges: Vec<ShelfSpan>,
+}
+
+/// Library's settings that the core keeps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShelfSettings {
+    /// Whether this build repacks JPEGs and PNGs as JPEG XL (it has
+    /// libjxl's encoder): a browser's doesn't.
+    pub can_transform: bool,
+    /// Whether the person agreed that a PNG may be kept as its pixels
+    /// (an exported PNG then shows the same image but may differ byte for
+    /// byte from the one kept). Off until they agree.
+    pub png_pixels: bool,
+}
+
+/// What the library holds on this device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShelfUsage {
+    /// How many items it holds.
+    pub items: u32,
+    /// The files' sizes, Recently deleted left out.
+    pub bytes: u64,
+    /// How many items are in Recently deleted.
+    pub deleted_items: u32,
+    /// Their files' sizes.
+    pub deleted_bytes: u64,
+    /// What the device stores for the whole library after `shelf@2`
+    /// (compression and chunks kept once), sealed, Recently deleted
+    /// included.
+    pub stored: u64,
+}
+
+// ---------------------------------------------------------------- state
+
+/// The shelf's part of the core: the library key while the core is open,
+/// the keys `shelf@2` derives from it, the imports under way, the open
+/// streams, and the manifests read so far.
+#[derive(Default)]
+pub(crate) struct Shelf {
+    key: Mutex<Option<SecretKey>>,
+    pack: Mutex<Option<Keys>>,
+    imports: Mutex<HashMap<String, Import>>,
+    /// Streams open for playing, by item (`shelf_media.rs`).
+    streams: Mutex<HashMap<String, crate::shelf_media::Plan>>,
+    manifests: Mutex<HashMap<String, std::sync::Arc<Manifest>>>,
+    /// Chunks recompaction handed out, by id, with their new sealed sizes,
+    /// until the app says it kept them.
+    recompacted: Mutex<HashMap<ChunkId, u32>>,
+}
+
+/// An item's format, `shelf@1` header, wrapped file key and sealed
+/// manifest, as stored.
+type Row = (u8, Vec<u8>, Vec<u8>, Option<Vec<u8>>);
+
+struct Import {
+    item: Uuid,
+    file_key: SecretKey,
+    file_name: String,
+    sniffed: Sniffed,
+    size: u64,
+    next: u64,
+    slices: u64,
+    packer: Option<Packer>,
+    /// The chunks this import sealed, and their sealed sizes.
+    sealed: Vec<(ChunkId, u32)>,
+    manifest: Option<Manifest>,
+    /// The whole file, kept to read its words, when it is small enough.
+    whole: Option<Vec<u8>>,
+    /// Whether the file is held whole until flushed, to be transformed.
+    transforms: bool,
+    /// How its stored stream was made, once flushed.
+    transform: Transform,
+}
+
+/// A `shelf@2` chunk's file name.
+fn chunk_file(id: &ChunkId) -> String {
+    format!("{}.chunk", hex(id))
+}
+
+/// A `shelf@1` item's file name.
+fn item_file(id: &str) -> String {
+    format!("{id}.shelf")
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// The meta row that proves the library key is the one items were
+/// sealed under.
+const KEY_CHECK: &str = "shelf_key_check";
+
+/// The meta row that says the person agreed to keep PNGs as pixels.
+const PNG_PIXELS: &str = "shelf_png_pixels";
+
+fn parse_id(id: &str) -> Result<Uuid> {
+    Uuid::parse_str(id).map_err(|_| invalid("not_found"))
+}
+
+fn hex(b: &[u8]) -> String {
+    use std::fmt::Write;
+    b.iter()
+        .fold(String::with_capacity(b.len() * 2), |mut out, x| {
+            let _ = write!(out, "{x:02x}");
+            out
+        })
+}
+
+fn unhex(s: &str) -> Option<Vec<u8>> {
+    (0..s.len())
+        .step_by(2)
+        .map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()))
+        .collect()
+}
+
+fn chars(s: &str) -> usize {
+    s.chars().count()
+}
+
+/// The name of a file without its folder, or `file`.
+fn base_name(name: &str) -> String {
+    let n = name.rsplit(['/', '\\']).next().unwrap_or("").trim();
+    let n: String = n
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(MAX_TITLE)
+        .collect();
+    if n.is_empty() { "file".into() } else { n }
+}
+
+/// A title from a file name: its extension dropped.
+fn title_of(file_name: &str) -> String {
+    match file_name.rsplit_once('.') {
+        Some((stem, ext)) if !stem.trim().is_empty() && ext.len() <= 5 => stem.trim().to_owned(),
+        _ => file_name.to_owned(),
+    }
+}
+
+fn clean_tags(tags: Vec<String>) -> Result<Vec<String>> {
+    let mut out: Vec<String> = Vec::new();
+    for t in tags {
+        let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        if t.is_empty() || out.iter().any(|o| o.to_lowercase() == t.to_lowercase()) {
+            continue;
+        }
+        if chars(&t) > MAX_TAG {
+            return Err(invalid("too_long"));
+        }
+        out.push(t);
+    }
+    if out.len() > MAX_TAGS {
+        return Err(invalid("too_many_tags"));
+    }
+    Ok(out)
+}
+
+fn purge_at(deleted_at: &str) -> Option<String> {
+    let at = OffsetDateTime::parse(deleted_at, &Rfc3339).ok()?;
+    (at + time::Duration::days(KEEP_DELETED_DAYS))
+        .format(&Rfc3339)
+        .ok()
+}
+
+const COLUMNS: &str = "id, kind, mime, playable, title, file_name, size, place, format, tags, \
+     notes, author, pages, thumbnail IS NOT NULL, locator, fraction, left_at, added_at, \
+     updated_at, deleted_at, transform";
+
+fn transform_name(code: i64) -> &'static str {
+    match code {
+        1 => "jpeg_jxl",
+        2 => "png_jxl_pixels",
+        _ => "none",
+    }
+}
+
+fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
+    let tags: String = r.get(9)?;
+    let locator: Option<String> = r.get(14)?;
+    let deleted_at: Option<String> = r.get(19)?;
+    Ok(ShelfItem {
+        id: r.get(0)?,
+        kind: r.get(1)?,
+        mime: r.get(2)?,
+        playable: r.get::<_, i64>(3)? != 0,
+        title: r.get(4)?,
+        file_name: r.get(5)?,
+        size: u64::try_from(r.get::<_, i64>(6)?).unwrap_or(0),
+        place: r.get(7)?,
+        format: u8::try_from(r.get::<_, i64>(8)?).unwrap_or(1),
+        transform: transform_name(r.get(20)?).into(),
+        tags: serde_json::from_str(&tags).unwrap_or_default(),
+        notes: r.get(10)?,
+        author: r.get(11)?,
+        pages: r
+            .get::<_, Option<i64>>(12)?
+            .and_then(|p| u32::try_from(p).ok()),
+        has_thumbnail: r.get(13)?,
+        left_off: match locator {
+            Some(locator) => Some(ShelfPosition {
+                locator,
+                fraction: r.get::<_, Option<f64>>(15)?.unwrap_or(0.0),
+                at: r.get::<_, Option<String>>(16)?.unwrap_or_default(),
+            }),
+            None => None,
+        },
+        collections: Vec::new(),
+        added_at: r.get(17)?,
+        updated_at: r.get(18)?,
+        purge_at: deleted_at.as_deref().and_then(purge_at),
+        deleted_at,
+    })
+}
+
+/// A JPEG or a plain PNG repacked as JPEG XL, when this build can and the
+/// result is lossless and smaller; `None` keeps the file as it is.
+#[cfg_attr(not(feature = "shelf_jxl"), allow(unused_variables))]
+fn transform(mime: &str, whole: &[u8]) -> Option<shelf_transform::Transformed> {
+    #[cfg(feature = "shelf_jxl")]
+    {
+        match mime {
+            "image/jpeg" => shelf_transform::from_jpeg(whole),
+            "image/png" => shelf_transform::from_png(whole),
+            _ => None,
+        }
+    }
+    #[cfg(not(feature = "shelf_jxl"))]
+    {
+        None
+    }
+}
+
+/// New chunks as files for the app, noted on the import with their sizes.
+fn files_of(sealed: &mut Vec<(ChunkId, u32)>, out: Vec<shelf_pack::NewChunk>) -> Vec<ShelfFile> {
+    out.into_iter()
+        .map(|(id, bytes)| {
+            sealed.push((id, u32::try_from(bytes.len()).unwrap_or(u32::MAX)));
+            ShelfFile {
+                name: chunk_file(&id),
+                bytes,
+            }
+        })
+        .collect()
+}
+
+#[allow(clippy::needless_pass_by_value)] // used as `map_err(pack_problem)`
+fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
+    match p {
+        shelf_pack::PackProblem::TooLarge => invalid("too_large"),
+        shelf_pack::PackProblem::Random => CoreError::Store("random".into()),
+        _ => invalid("unreadable"),
+    }
+}
+
+// ---------------------------------------------------------------- the core
+
+impl Core {
+    /// Opens Dutiva Library (ADR-0028) with no project yet: a testing
+    /// build, every item kept on this device. `key` opens the store as
+    /// every app's does; `library_key` opens the items and is never
+    /// written anywhere. A database file and keys of its own.
+    ///
+    /// # Errors
+    /// As [`Core::open`]; `InvalidShelf("wrong_key")` when the library key
+    /// is not the one this library's items were sealed under.
+    pub fn open_library(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+    ) -> Result<Self> {
+        let store = crate::store::Store::open(db_path, key)?;
+        Self::library_with(store, library_key)
+    }
+
+    pub(crate) fn library_with(store: crate::store::Store, library_key: &[u8; 32]) -> Result<Self> {
+        let core = Self::with_store(store, Box::new(crate::offline::Offline("library")));
+        let key = SecretKey::from_bytes(*library_key);
+        {
+            let db = core.db();
+            let check_id = Uuid::nil();
+            if let Some(check) = db.meta_get(KEY_CHECK)? {
+                let wrapped = unhex(&check).ok_or_else(|| invalid("wrong_key"))?;
+                shelf_crypt::unwrap_file_key(&key, &check_id, &wrapped)
+                    .map_err(|_| invalid("wrong_key"))?;
+            } else {
+                let probe = SecretKey::from_bytes([0; 32]);
+                let wrapped = shelf_crypt::wrap_file_key(&key, &check_id, &probe)
+                    .map_err(|_| CoreError::Store("random".into()))?;
+                db.meta_set(KEY_CHECK, Some(&hex(&wrapped)))?;
+            }
+        }
+        *lock(&core.shelf.pack) = Some(Keys::derive(&key));
+        *lock(&core.shelf.key) = Some(key);
+        Ok(core)
+    }
+
+    fn shelf_product(&self) -> Result<()> {
+        if self.remote.domain() == "library" {
+            Ok(())
+        } else {
+            Err(invalid("not_library"))
+        }
+    }
+
+    fn library_key(&self) -> Result<SecretKey> {
+        lock(&self.shelf.key)
+            .clone()
+            .ok_or_else(|| invalid("not_library"))
+    }
+
+    // ── importing ─────────────────────────────────────────────────────
+
+    fn pack_keys(&self) -> Result<Keys> {
+        lock(&self.shelf.pack)
+            .clone()
+            .ok_or_else(|| invalid("not_library"))
+    }
+
+    /// Begins keeping a file: its name, its size and its first bytes (at
+    /// least [`SNIFF_LEN`], or the whole file if shorter), from which its
+    /// kind is judged. The file then comes in slices of `slice_size`.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `empty_file`, `too_large`, `not_library`.
+    pub fn shelf_import_begin(
+        &self,
+        file_name: &str,
+        size: u64,
+        head: &[u8],
+    ) -> Result<ShelfImport> {
+        self.shelf_product()?;
+        let keys = self.pack_keys()?;
+        if size == 0 {
+            return Err(invalid("empty_file"));
+        }
+        if size > MAX_SIZE {
+            return Err(invalid("too_large"));
+        }
+        let file_key = SecretKey::generate().map_err(|_| CoreError::Store("random".into()))?;
+        let sniffed = sniff(&head[..head.len().min(SNIFF_LEN)]);
+        let item = Uuid::new_v4();
+        let wants_whole = size <= READ_MAX
+            && (sniffed.kind == "document"
+                || sniffed.kind == "book"
+                || sniffed.kind == "image"
+                || sniffed.mime == "application/zip");
+        let transforms = shelf_transform::CAN_ENCODE
+            && size <= READ_MAX
+            && (sniffed.mime == "image/jpeg"
+                || (sniffed.mime == "image/png" && self.shelf_settings()?.png_pixels));
+        let slices = size.div_ceil(u64::from(CHUNK));
+        let import = ShelfImport {
+            id: item.to_string(),
+            kind: sniffed.kind.into(),
+            mime: sniffed.mime.into(),
+            slices: u32::try_from(slices).map_err(|_| invalid("too_large"))?,
+            slice_size: CHUNK,
+        };
+        lock(&self.shelf.imports).insert(
+            import.id.clone(),
+            Import {
+                item,
+                file_key,
+                file_name: base_name(file_name),
+                sniffed,
+                size,
+                next: 0,
+                slices,
+                packer: Some(Packer::new(&keys)),
+                sealed: Vec::new(),
+                manifest: None,
+                whole: (wants_whole || transforms)
+                    .then(|| Vec::with_capacity(usize::try_from(size).unwrap_or(0))),
+                transforms,
+                transform: Transform::None,
+            },
+        );
+        Ok(import)
+    }
+
+    /// Whether the library already holds a chunk.
+    fn chunk_held(&self, id: &ChunkId) -> bool {
+        self.db()
+            .conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM shelf_chunks WHERE id = ?1)",
+                [&id[..]],
+                |r| r.get(0),
+            )
+            .unwrap_or(false)
+    }
+
+    /// Takes slice `index` of an import (every slice, in order). Returns
+    /// the chunks new to the library: the app keeps each before finishing.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a slice of
+    /// the wrong length, or past the format's limit).
+    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<ShelfFile>> {
+        let mut imports = lock(&self.shelf.imports);
+        let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
+        if u64::from(index) != im.next || im.next >= im.slices {
+            return Err(invalid("out_of_order"));
+        }
+        let want = (im.size - im.next * u64::from(CHUNK)).min(u64::from(CHUNK));
+        if plain.len() as u64 != want {
+            return Err(invalid("too_large"));
+        }
+        let packer = im.packer.as_mut().ok_or_else(|| invalid("out_of_order"))?;
+        let mut out = Vec::new();
+        if !im.transforms {
+            packer
+                .push(plain, &mut |c| self.chunk_held(c), &mut out)
+                .map_err(pack_problem)?;
+        }
+        if let Some(whole) = im.whole.as_mut() {
+            whole.extend_from_slice(plain);
+        }
+        im.next += 1;
+        Ok(files_of(&mut im.sealed, out))
+    }
+
+    /// Seals what is left once every slice is in: the last chunks new to
+    /// the library, for the app to keep; then [`Core::shelf_import_finish`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`.
+    pub fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
+        let mut imports = lock(&self.shelf.imports);
+        let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
+        if im.next != im.slices {
+            return Err(invalid("incomplete"));
+        }
+        let mut packer = im.packer.take().ok_or_else(|| invalid("incomplete"))?;
+        let mut out = Vec::new();
+        let mut transformed = None;
+        if im.transforms {
+            let whole = im.whole.as_deref().ok_or_else(|| invalid("incomplete"))?;
+            transformed = transform(im.sniffed.mime, whole);
+            let stored = transformed.as_ref().map_or(whole, |t| &t.stored[..]);
+            packer
+                .push(stored, &mut |c| self.chunk_held(c), &mut out)
+                .map_err(pack_problem)?;
+        }
+        let mut manifest = packer
+            .finish(&mut |c| self.chunk_held(c), &mut out)
+            .map_err(pack_problem)?;
+        if let Some(t) = transformed {
+            manifest.transform = t.transform;
+            manifest.original_len = t.original_len;
+            manifest.original_hash = t.original_hash;
+            im.transform = t.transform;
+        }
+        im.manifest = Some(manifest);
+        Ok(files_of(&mut im.sealed, out))
+    }
+
+    /// Finishes an import once it is flushed and its chunks are kept:
+    /// reads its words and makes its thumbnail where it can, seals its
+    /// manifest, and keeps it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`; a store failure.
+    pub fn shelf_import_finish(&self, id: &str) -> Result<ShelfItem> {
+        let im = {
+            let mut imports = lock(&self.shelf.imports);
+            let im = imports.get(id).ok_or_else(|| invalid("no_import"))?;
+            if im.manifest.is_none() {
+                return Err(invalid("incomplete"));
+            }
+            imports.remove(id).ok_or_else(|| invalid("no_import"))?
+        };
+        let manifest = im.manifest.ok_or_else(|| invalid("incomplete"))?;
+        let mut sniffed = im.sniffed;
+        let read = match im.whole.as_deref() {
+            Some(bytes) => {
+                if sniffed.mime == "application/zip"
+                    && let Some(better) = refine_zip(bytes)
+                {
+                    sniffed = better;
+                }
+                read_file(sniffed, bytes)
+            }
+            None => Read::default(),
+        };
+        let wrapped = shelf_crypt::wrap_file_key(&self.library_key()?, &im.item, &im.file_key)
+            .map_err(|_| CoreError::Store("random".into()))?;
+        let sealed_manifest = manifest
+            .seal(&im.file_key, &im.item)
+            .map_err(pack_problem)?;
+        let now = now_rfc3339();
+        let title = read.title.map_or_else(
+            || title_of(&im.file_name),
+            |t| t.chars().take(MAX_TITLE).collect::<String>(),
+        );
+        let author = read
+            .author
+            .map(|a| a.chars().take(MAX_TITLE).collect::<String>());
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, header, \
+             wrapped_key, author, pages, thumbnail, added_at, updated_at, format, manifest, \
+             transform) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13, ?14)",
+            params![
+                id,
+                sniffed.kind,
+                sniffed.mime,
+                i64::from(sniffed.playable),
+                title,
+                im.file_name,
+                i64::try_from(im.size).unwrap_or(i64::MAX),
+                wrapped.to_vec(),
+                author,
+                read.pages.map(i64::from),
+                read.thumbnail,
+                now,
+                sealed_manifest,
+                i64::from(im.transform.code()),
+            ],
+        )?;
+        for (chunk, len) in &im.sealed {
+            tx.execute(
+                "INSERT OR IGNORE INTO shelf_chunks (id, sealed_len) VALUES (?1, ?2)",
+                params![&chunk[..], i64::from(*len)],
+            )?;
+        }
+        tx.execute(
+            "INSERT INTO shelf_text (item_id, title, meta, body) VALUES (?1, ?2, ?3, ?4)",
+            params![id, title, author.clone().unwrap_or_default(), read.words],
+        )?;
+        tx.commit()?;
+        drop(db);
+        self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
+    }
+
+    /// Drops an import under way; the app removes what it wrote (the
+    /// files no item owns, at the latest when it next opens).
+    pub fn shelf_import_cancel(&self, id: &str) {
+        lock(&self.shelf.imports).remove(id);
+    }
+
+    // ── reading ───────────────────────────────────────────────────────
+
+    /// An item's format, `shelf@1` header, wrapped file key and sealed
+    /// manifest.
+    fn shelf_row(&self, id: &str) -> Result<Row> {
+        self.shelf_product()?;
+        let row = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT format, header, wrapped_key, manifest FROM shelf_items WHERE id = ?1",
+                [id],
+                |r| {
+                    Ok((
+                        u8::try_from(r.get::<_, i64>(0)?).unwrap_or(1),
+                        r.get(1)?,
+                        r.get(2)?,
+                        r.get(3)?,
+                    ))
+                },
+            )
+            .optional()?;
+        row.ok_or_else(|| invalid("not_found"))
+    }
+
+    fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
+        shelf_crypt::unwrap_file_key(&self.library_key()?, &parse_id(id)?, wrapped)
+            .map_err(|_| invalid("unreadable"))
+    }
+
+    /// A `shelf@2` item's manifest, opened once and kept while the core is.
+    fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
+        if let Some(m) = lock(&self.shelf.manifests).get(id) {
+            return Ok(m.clone());
+        }
+        let (_, _, wrapped, sealed) = self.shelf_row(id)?;
+        let sealed = sealed.ok_or_else(|| invalid("unreadable"))?;
+        let m = Manifest::open(&sealed, &self.file_key(id, &wrapped)?, &parse_id(id)?)
+            .map_err(|_| invalid("unreadable"))?;
+        let m = std::sync::Arc::new(m);
+        lock(&self.shelf.manifests).insert(id.to_owned(), m.clone());
+        Ok(m)
+    }
+
+    /// The pieces an item is made of, in order: which file the app reads,
+    /// where, and how many bytes each opens to.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when its manifest or a
+    /// chunk it lists is missing.
+    pub fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
+        let (format, header, wrapped, _) = self.shelf_row(id)?;
+        if format == 1 {
+            let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
+            return (0..header.chunk_count())
+                .map(|i| {
+                    let len = header.chunk_len(i).ok_or_else(|| invalid("unreadable"))?;
+                    Ok(ShelfPiece {
+                        file: item_file(id),
+                        offset: i * (u64::from(CHUNK) + TAG as u64),
+                        length: u32::try_from(len + TAG).unwrap_or(u32::MAX),
+                        plain: u32::try_from(len).unwrap_or(u32::MAX),
+                    })
+                })
+                .collect();
+        }
+        let _ = wrapped;
+        let m = self.manifest(id)?;
+        let held: HashSet<Vec<u8>> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        m.chunks
+            .iter()
+            .map(|(chunk, len)| {
+                if !held.contains(&chunk[..]) {
+                    return Err(invalid("unreadable"));
+                }
+                // The whole file: recompaction may have changed its size.
+                Ok(ShelfPiece {
+                    file: chunk_file(chunk),
+                    offset: 0,
+                    length: 0,
+                    plain: *len,
+                })
+            })
+            .collect()
+    }
+
+    /// Opens piece `index` of an item from the sealed bytes the app read.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't open
+    /// (changed, moved, another item's or another library's, or a chunk
+    /// whose content isn't its name).
+    pub fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
+        let (format, header, wrapped, _) = self.shelf_row(id)?;
+        if format == 1 {
+            let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
+            let file_key = self.file_key(id, &wrapped)?;
+            return shelf_crypt::open_chunk(
+                &file_key,
+                &header,
+                &parse_id(id)?,
+                u64::from(index),
+                sealed,
+            )
+            .map_err(|_| invalid("unreadable"));
+        }
+        let m = self.manifest(id)?;
+        let (chunk, _) = m
+            .chunks
+            .get(index as usize)
+            .ok_or_else(|| invalid("not_found"))?;
+        shelf_pack::open_chunk(&self.pack_keys()?, chunk, sealed).map_err(|_| invalid("unreadable"))
+    }
+
+    /// An item's file from its stored stream (its pieces opened, in order,
+    /// end to end), checked against what its manifest says it rebuilds
+    /// to: the stream itself, the original JPEG of a `jpeg_jxl` item, or a
+    /// fresh PNG of a `png_jxl_pixels` item's pixels. A `shelf@1` item's
+    /// pieces are its file.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when what was handed over
+    /// doesn't rebuild to the original.
+    pub fn shelf_original(&self, id: &str, stored: &[u8]) -> Result<Vec<u8>> {
+        let (format, _, _, _) = self.shelf_row(id)?;
+        if format == 1 {
+            return Ok(stored.to_vec());
+        }
+        let m = self.manifest(id)?;
+        shelf_transform::original(&m, stored).ok_or_else(|| invalid("unreadable"))
+    }
+
+    /// Library's settings the core keeps.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_settings(&self) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        Ok(ShelfSettings {
+            can_transform: shelf_transform::CAN_ENCODE,
+            png_pixels: self.db().meta_get(PNG_PIXELS)?.as_deref() == Some("1"),
+        })
+    }
+
+    /// Records whether the person agrees that a PNG may be kept as its
+    /// pixels. Items already kept stay as they are.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_set_png_pixels(&self, agreed: bool) -> Result<ShelfSettings> {
+        self.shelf_product()?;
+        self.db().meta_set(PNG_PIXELS, agreed.then_some("1"))?;
+        self.shelf_settings()
+    }
+
+    /// A book's chapters in reading order, from its whole file: EPUB's
+    /// spine, each chapter's heading and paragraphs.
+    ///
+    /// # Errors
+    /// `InvalidShelf("unreadable")` for a file that is not an EPUB.
+    pub fn shelf_book_chapters(&self, bytes: &[u8]) -> Result<Vec<ShelfChapter>> {
+        self.shelf_product()?;
+        epub(bytes)
+            .map(|b| b.chapters)
+            .filter(|c| !c.is_empty())
+            .ok_or_else(|| invalid("unreadable"))
+    }
+
+    // ── items ─────────────────────────────────────────────────────────
+
+    /// One item, deleted or not.
+    ///
+    /// # Errors
+    /// A store failure; `not_library`.
+    pub fn shelf_item(&self, id: &str) -> Result<Option<ShelfItem>> {
+        self.shelf_product()?;
+        let db = self.db();
+        let item = db
+            .conn
+            .query_row(
+                &format!("SELECT {COLUMNS} FROM shelf_items WHERE id = ?1"),
+                [id],
+                item_of,
+            )
+            .optional()?;
+        let Some(mut item) = item else {
+            return Ok(None);
+        };
+        let mut stmt = db
+            .conn
+            .prepare("SELECT collection_id FROM shelf_members WHERE item_id = ?1 ORDER BY 1")?;
+        item.collections = stmt
+            .query_map([id], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(Some(item))
+    }
+
+    /// The items on the shelf (Recently deleted left out).
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_kind`, `bad_sort`.
+    pub fn shelf_items(&self, filter: &ShelfFilter) -> Result<Vec<ShelfItem>> {
+        self.shelf_product()?;
+        if let Some(kind) = &filter.kind
+            && !KINDS.contains(&kind.as_str())
+        {
+            return Err(invalid("bad_kind"));
+        }
+        let order = match filter.sort.as_deref() {
+            None | Some("added") => "added_at DESC, title",
+            Some("title") => "title COLLATE NOCASE, added_at DESC",
+            Some("opened") => "left_at IS NULL, left_at DESC, added_at DESC",
+            Some(_) => return Err(invalid("bad_sort")),
+        };
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(&format!(
+                "SELECT id FROM shelf_items WHERE deleted_at IS NULL \
+                 AND (?1 IS NULL OR kind = ?1) \
+                 AND (?2 IS NULL OR id IN (SELECT item_id FROM shelf_members WHERE collection_id = ?2)) \
+                 ORDER BY {order}"
+            ))?;
+            stmt.query_map(params![filter.kind, filter.collection], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        ids.iter()
+            .filter_map(|id| self.shelf_item(id).transpose())
+            .collect()
+    }
+
+    /// An item's thumbnail (a JPEG), if it has one.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_thumbnail(&self, id: &str) -> Result<Option<Vec<u8>>> {
+        self.shelf_product()?;
+        Ok(self
+            .db()
+            .conn
+            .query_row(
+                "SELECT thumbnail FROM shelf_items WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?
+            .flatten())
+    }
+
+    /// Changes an item's title, tags, notes and author.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `blank_title`, `too_long`,
+    /// `too_many_tags`.
+    pub fn shelf_update(&self, id: &str, edit: ShelfEdit) -> Result<ShelfItem> {
+        self.shelf_product()?;
+        let title = edit.title.split_whitespace().collect::<Vec<_>>().join(" ");
+        if title.is_empty() {
+            return Err(invalid("blank_title"));
+        }
+        let author = edit
+            .author
+            .map(|a| a.split_whitespace().collect::<Vec<_>>().join(" "))
+            .filter(|a| !a.is_empty());
+        let notes = edit.notes.trim().to_owned();
+        if chars(&title) > MAX_TITLE
+            || author.as_deref().is_some_and(|a| chars(a) > MAX_TITLE)
+            || chars(&notes) > MAX_NOTES
+        {
+            return Err(invalid("too_long"));
+        }
+        let tags = clean_tags(edit.tags)?;
+        let tags_json = serde_json::to_string(&tags).unwrap_or_else(|_| "[]".into());
+        let meta = [
+            tags.join(" "),
+            notes.clone(),
+            author.clone().unwrap_or_default(),
+        ]
+        .join("\n");
+        {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            let n = tx.execute(
+                "UPDATE shelf_items SET title = ?2, tags = ?3, notes = ?4, author = ?5, \
+                 updated_at = ?6 WHERE id = ?1",
+                params![id, title, tags_json, notes, author, now_rfc3339()],
+            )?;
+            if n == 0 {
+                return Err(invalid("not_found"));
+            }
+            tx.execute(
+                "UPDATE shelf_text SET title = ?2, meta = ?3 WHERE item_id = ?1",
+                params![id, title, meta],
+            )?;
+            tx.commit()?;
+        }
+        self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
+    }
+
+    /// Keeps where an item was left off.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `too_long`.
+    pub fn shelf_set_left_off(&self, id: &str, locator: &str, fraction: f64) -> Result<()> {
+        self.shelf_product()?;
+        if chars(locator) > MAX_LOCATOR {
+            return Err(invalid("too_long"));
+        }
+        let fraction = if fraction.is_finite() {
+            fraction.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let n = self.db().conn.execute(
+            "UPDATE shelf_items SET locator = ?2, fraction = ?3, left_at = ?4 WHERE id = ?1",
+            params![id, locator, fraction, now_rfc3339()],
+        )?;
+        if n == 0 {
+            return Err(invalid("not_found"));
+        }
+        Ok(())
+    }
+
+    // ── deleting ──────────────────────────────────────────────────────
+
+    /// Moves an item to Recently deleted for [`KEEP_DELETED_DAYS`] days.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete(&self, id: &str) -> Result<()> {
+        self.shelf_product()?;
+        let n = self.db().conn.execute(
+            "UPDATE shelf_items SET deleted_at = ?2 WHERE id = ?1 AND deleted_at IS NULL",
+            params![id, now_rfc3339()],
+        )?;
+        if n == 0 {
+            return Err(invalid("not_found"));
+        }
+        Ok(())
+    }
+
+    /// Brings an item back from Recently deleted, into its collections.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_restore(&self, id: &str) -> Result<()> {
+        self.shelf_product()?;
+        self.deleted_only(id)?;
+        self.db().conn.execute(
+            "UPDATE shelf_items SET deleted_at = NULL WHERE id = ?1",
+            [id],
+        )?;
+        Ok(())
+    }
+
+    fn deleted_only(&self, id: &str) -> Result<()> {
+        let deleted: Option<Option<String>> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT deleted_at FROM shelf_items WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match deleted {
+            None => Err(invalid("not_found")),
+            Some(None) => Err(invalid("not_deleted")),
+            Some(Some(_)) => Ok(()),
+        }
+    }
+
+    /// What is in Recently deleted, most recently deleted first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_deleted(&self) -> Result<Vec<ShelfItem>> {
+        self.shelf_product()?;
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(
+                "SELECT id FROM shelf_items WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC",
+            )?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        ids.iter()
+            .filter_map(|id| self.shelf_item(id).transpose())
+            .collect()
+    }
+
+    /// Deletes an item from Recently deleted for good. Returns the files
+    /// the app removes: its own file (`shelf@1`), and the chunks no other
+    /// manifest lists.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `not_deleted`.
+    pub fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
+        self.shelf_product()?;
+        self.deleted_only(id)?;
+        self.remove_items(&[id.to_owned()])
+    }
+
+    /// Removes what has been in Recently deleted for [`KEEP_DELETED_DAYS`]
+    /// days. Returns the files the app removes, as
+    /// [`Core::shelf_delete_forever`] does. Run on open.
+    ///
+    /// # Errors
+    /// A store failure; `unreadable` when a manifest doesn't open (then
+    /// nothing is removed).
+    pub fn shelf_sweep(&self) -> Result<Vec<String>> {
+        self.shelf_product()?;
+        let now = OffsetDateTime::now_utc();
+        let gone: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id, deleted_at FROM shelf_items WHERE deleted_at IS NOT NULL")?;
+            stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+                .filter_map(std::result::Result::ok)
+                .filter(|(_, at)| {
+                    OffsetDateTime::parse(at, &Rfc3339)
+                        .is_ok_and(|at| now - at >= time::Duration::days(KEEP_DELETED_DAYS))
+                })
+                .map(|(id, _)| id)
+                .collect()
+        };
+        self.remove_items(&gone)
+    }
+
+    /// Every file the library keeps on this device. A file the app holds
+    /// that isn't here is left from an import that didn't finish.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_files(&self) -> Result<Vec<String>> {
+        self.shelf_product()?;
+        let db = self.db();
+        let mut files: Vec<String> = {
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE format = 1")?;
+            stmt.query_map([], |r| r.get::<_, String>(0))?
+                .map(|id| id.map(|id| item_file(&id)))
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+        for id in stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))? {
+            let id = id?;
+            if let Ok(id) = <ChunkId>::try_from(id.as_slice()) {
+                files.push(chunk_file(&id));
+            }
+        }
+        Ok(files)
+    }
+
+    fn remove_items(&self, ids: &[String]) -> Result<Vec<String>> {
+        let mut files = Vec::new();
+        {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            for id in ids {
+                let format: Option<i64> = tx
+                    .query_row("SELECT format FROM shelf_items WHERE id = ?1", [id], |r| {
+                        r.get(0)
+                    })
+                    .optional()?;
+                if format == Some(1) {
+                    files.push(item_file(id));
+                }
+                tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
+                tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
+            }
+            tx.commit()?;
+        }
+        {
+            let mut manifests = lock(&self.shelf.manifests);
+            for id in ids {
+                manifests.remove(id);
+            }
+        }
+        files.extend(self.unlisted_chunks()?);
+        Ok(files)
+    }
+
+    /// Removes the chunks no manifest lists (every manifest is on this
+    /// device; an import under way counts too) and returns their files.
+    /// A manifest that doesn't open stops it: nothing is removed.
+    fn unlisted_chunks(&self) -> Result<Vec<String>> {
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE format = 2")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut listed: HashSet<ChunkId> = HashSet::new();
+        for id in ids {
+            listed.extend(self.manifest(&id)?.chunks.iter().map(|c| c.0));
+        }
+        for im in lock(&self.shelf.imports).values() {
+            listed.extend(im.sealed.iter().map(|c| c.0));
+            if let Some(p) = &im.packer {
+                listed.extend(p.listed().iter().map(|c| c.0));
+            }
+            if let Some(m) = &im.manifest {
+                listed.extend(m.chunks.iter().map(|c| c.0));
+            }
+        }
+        let db = self.db();
+        let held: Vec<Vec<u8>> = {
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let tx = db.conn.unchecked_transaction()?;
+        let mut gone = Vec::new();
+        for id in held {
+            let Ok(chunk) = <ChunkId>::try_from(id.as_slice()) else {
+                continue;
+            };
+            if !listed.contains(&chunk) {
+                tx.execute("DELETE FROM shelf_chunks WHERE id = ?1", [&id])?;
+                gone.push(chunk_file(&chunk));
+            }
+        }
+        tx.commit()?;
+        Ok(gone)
+    }
+
+    // ── search ────────────────────────────────────────────────────────
+
+    /// Items whose title, tags, notes, author or words match every word
+    /// of `query` (each as a prefix), best first. Recently deleted is left
+    /// out.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_search(&self, query: &str) -> Result<Vec<ShelfHit>> {
+        self.shelf_product()?;
+        let terms: Vec<String> = query
+            .split_whitespace()
+            .map(|w| {
+                w.chars()
+                    .filter(|c| c.is_alphanumeric())
+                    .collect::<String>()
+            })
+            .filter(|w| !w.is_empty())
+            .take(12)
+            .map(|w| format!("\"{w}\"*"))
+            .collect();
+        if terms.is_empty() {
+            return Ok(Vec::new());
+        }
+        let found: Vec<(String, String)> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(
+                "SELECT t.item_id, snippet(shelf_text, -1, '', '', '…', 16) \
+                 FROM shelf_text t JOIN shelf_items i ON i.id = t.item_id \
+                 WHERE shelf_text MATCH ?1 AND i.deleted_at IS NULL \
+                 ORDER BY bm25(shelf_text, 10.0, 4.0, 1.0) LIMIT 100",
+            )?;
+            stmt.query_map([terms.join(" ")], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut hits = Vec::new();
+        for (id, snippet) in found {
+            if let Some(item) = self.shelf_item(&id)? {
+                hits.push(ShelfHit {
+                    item,
+                    snippet: snippet.split_whitespace().collect::<Vec<_>>().join(" "),
+                });
+            }
+        }
+        Ok(hits)
+    }
+
+    // ── collections ───────────────────────────────────────────────────
+
+    /// Every collection, by name.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_collections(&self) -> Result<Vec<ShelfCollection>> {
+        self.shelf_product()?;
+        let db = self.db();
+        let mut stmt = db.conn.prepare(
+            "SELECT c.id, c.name, \
+             (SELECT count(*) FROM shelf_members m JOIN shelf_items i ON i.id = m.item_id \
+              WHERE m.collection_id = c.id AND i.deleted_at IS NULL) \
+             FROM shelf_collections c ORDER BY c.name COLLATE NOCASE",
+        )?;
+        let out = stmt
+            .query_map([], |r| {
+                Ok(ShelfCollection {
+                    id: r.get(0)?,
+                    name: r.get(1)?,
+                    items: u32::try_from(r.get::<_, i64>(2)?).unwrap_or(0),
+                })
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(out)
+    }
+
+    /// Makes a collection (no `id`) or renames one.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `blank_name`, `too_long`, `name_taken`, `not_found`.
+    pub fn shelf_save_collection(&self, id: Option<&str>, name: &str) -> Result<ShelfCollection> {
+        self.shelf_product()?;
+        let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+        if name.is_empty() {
+            return Err(invalid("blank_name"));
+        }
+        if chars(&name) > MAX_COLLECTION {
+            return Err(invalid("too_long"));
+        }
+        let taken: bool = self.db().conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_collections \
+             WHERE lower(name) = lower(?1) AND id IS NOT ?2)",
+            params![name, id],
+            |r| r.get(0),
+        )?;
+        if taken {
+            return Err(invalid("name_taken"));
+        }
+        let id = if let Some(id) = id {
+            let n = self.db().conn.execute(
+                "UPDATE shelf_collections SET name = ?2 WHERE id = ?1",
+                params![id, name],
+            )?;
+            if n == 0 {
+                return Err(invalid("not_found"));
+            }
+            id.to_owned()
+        } else {
+            let id = Uuid::new_v4().to_string();
+            self.db().conn.execute(
+                "INSERT INTO shelf_collections (id, name, created_at) VALUES (?1, ?2, ?3)",
+                params![id, name, now_rfc3339()],
+            )?;
+            id
+        };
+        self.shelf_collections()?
+            .into_iter()
+            .find(|c| c.id == id)
+            .ok_or_else(|| invalid("not_found"))
+    }
+
+    /// Deletes a collection; its items stay on the shelf.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")`.
+    pub fn shelf_delete_collection(&self, id: &str) -> Result<()> {
+        self.shelf_product()?;
+        let n = self
+            .db()
+            .conn
+            .execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
+        if n == 0 {
+            return Err(invalid("not_found"));
+        }
+        Ok(())
+    }
+
+    /// Puts an item in a collection, or takes it out.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for either.
+    pub fn shelf_set_in_collection(
+        &self,
+        item: &str,
+        collection: &str,
+        member: bool,
+    ) -> Result<()> {
+        self.shelf_product()?;
+        let db = self.db();
+        let both: bool = db.conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_items WHERE id = ?1) \
+             AND EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?2)",
+            params![item, collection],
+            |r| r.get(0),
+        )?;
+        if !both {
+            return Err(invalid("not_found"));
+        }
+        if member {
+            db.conn.execute(
+                "INSERT OR IGNORE INTO shelf_members (collection_id, item_id) VALUES (?1, ?2)",
+                params![collection, item],
+            )?;
+        } else {
+            db.conn.execute(
+                "DELETE FROM shelf_members WHERE collection_id = ?1 AND item_id = ?2",
+                params![collection, item],
+            )?;
+        }
+        Ok(())
+    }
+
+    // ── streaming ─────────────────────────────────────────────────────
+
+    /// A top-level MP4 box's header, from the item's bytes at its start
+    /// (16 are enough): how the app walks to the file's index.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`.
+    pub fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
+        self.shelf_product()?;
+        Ok(crate::shelf_media::box_at(head))
+    }
+
+    /// Opens an MP4 video or song for streaming from its index (the whole
+    /// `moov` box, read from the item): the init segment, and where
+    /// each fragment starts. The file itself is never changed.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `not_streamable` for anything but
+    /// an MP4 whose tracks this names (H.264 video; AAC, Opus or FLAC
+    /// audio) and whose samples are inside the file. The app then plays
+    /// the whole decrypted copy.
+    pub fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
+        let item = self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))?;
+        if item.mime != "video/mp4" && item.mime != "audio/mp4" {
+            return Err(invalid("not_streamable"));
+        }
+        let plan = crate::shelf_media::plan(moov).ok_or_else(|| invalid("not_streamable"))?;
+        if plan.end_offset() > item.size {
+            return Err(invalid("not_streamable"));
+        }
+        let stream = ShelfStream {
+            mime: plan.mime.clone(),
+            init: plan.init.clone(),
+            duration_ms: plan.duration_ms,
+            starts_ms: plan.segments.iter().map(|s| s.0).collect(),
+        };
+        let mut streams = lock(&self.shelf.streams);
+        // One film plays at a time; a few kept is plenty.
+        if streams.len() >= 4 {
+            streams.clear();
+        }
+        streams.insert(id.to_owned(), plan);
+        Ok(stream)
+    }
+
+    /// Fragment `index` of an open stream.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_stream` (not opened, or closed); `not_found`
+    /// past the last fragment.
+    pub fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
+        let streams = lock(&self.shelf.streams);
+        let plan = streams.get(id).ok_or_else(|| invalid("no_stream"))?;
+        let f = plan
+            .fragment(index as usize)
+            .ok_or_else(|| invalid("not_found"))?;
+        Ok(ShelfFragment {
+            head: f.head,
+            ranges: f
+                .ranges
+                .into_iter()
+                .map(|(offset, length)| ShelfSpan { offset, length })
+                .collect(),
+        })
+    }
+
+    /// Closes a stream.
+    pub fn shelf_stream_close(&self, id: &str) {
+        lock(&self.shelf.streams).remove(id);
+    }
+
+    // ── recompaction ──────────────────────────────────────────────────
+
+    /// The chunks to recompact now (at most [`RECOMPACT_BATCH`] file
+    /// names), given what the app reports of the device: charging, on an
+    /// unmetered network (Wi-Fi or a wire), and idle for `idle_secs`
+    /// seconds. Nothing unless all three hold and it has been idle
+    /// [`RECOMPACT_IDLE_SECS`]; nothing once every chunk has been tried.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`; a store failure.
+    pub fn shelf_recompact_due(
+        &self,
+        charging: bool,
+        unmetered: bool,
+        idle_secs: u32,
+    ) -> Result<Vec<String>> {
+        self.shelf_product()?;
+        if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
+            return Ok(Vec::new());
+        }
+        let db = self.db();
+        let mut stmt = db
+            .conn
+            .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
+        let ids: Vec<Vec<u8>> = stmt
+            .query_map([RECOMPACT_BATCH], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(ids
+            .iter()
+            .filter_map(|id| ChunkId::try_from(&id[..]).ok())
+            .map(|id| chunk_file(&id))
+            .collect())
+    }
+
+    /// Recompacts one chunk from the sealed bytes the app read: its
+    /// replacement, rewritten at zstd's high level and checked (it opens to
+    /// the same content under the same id), for the app to write over the
+    /// file and then report with [`Core::shelf_recompact_kept`]; or `None`
+    /// when it isn't worth it (under 2%), and the chunk is not tried again.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found` for a name that isn't a chunk the
+    /// library holds; `unreadable` when the bytes don't open.
+    pub fn shelf_recompact_chunk(&self, name: &str, sealed: &[u8]) -> Result<Option<ShelfFile>> {
+        self.shelf_product()?;
+        let id = self.held_chunk(name)?;
+        let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
+            .map_err(|_| invalid("unreadable"))?;
+        let Some(bytes) = better else {
+            // As it is: noted with the size it has (an earlier rewrite the
+            // app kept but didn't report included).
+            self.db().conn.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+                params![&id[..], i64::try_from(sealed.len()).unwrap_or(i64::MAX)],
+            )?;
+            return Ok(None);
+        };
+        lock(&self.shelf.recompacted).insert(id, u32::try_from(bytes.len()).unwrap_or(u32::MAX));
+        Ok(Some(ShelfFile {
+            name: name.to_owned(),
+            bytes,
+        }))
+    }
+
+    /// Records that the app wrote a recompacted chunk over its file: its
+    /// new size counts from now on.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_found")` for a chunk not handed out by
+    /// [`Core::shelf_recompact_chunk`].
+    pub fn shelf_recompact_kept(&self, name: &str) -> Result<()> {
+        self.shelf_product()?;
+        let id = self.held_chunk(name)?;
+        let len = lock(&self.shelf.recompacted)
+            .remove(&id)
+            .ok_or_else(|| invalid("not_found"))?;
+        self.db().conn.execute(
+            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+            params![&id[..], i64::from(len)],
+        )?;
+        Ok(())
+    }
+
+    /// The id of a chunk the library holds, from its file name.
+    fn held_chunk(&self, name: &str) -> Result<ChunkId> {
+        let id = name
+            .strip_suffix(".chunk")
+            .and_then(unhex)
+            .and_then(|b| ChunkId::try_from(&b[..]).ok())
+            .ok_or_else(|| invalid("not_found"))?;
+        if self.chunk_held(&id) {
+            Ok(id)
+        } else {
+            Err(invalid("not_found"))
+        }
+    }
+
+    /// What the library holds on this device.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_usage(&self) -> Result<ShelfUsage> {
+        self.shelf_product()?;
+        let (items, bytes, deleted_items, deleted_bytes) = self.db().conn.query_row(
+            "SELECT \
+             count(*) FILTER (WHERE deleted_at IS NULL), \
+             coalesce(sum(size) FILTER (WHERE deleted_at IS NULL), 0), \
+             count(*) FILTER (WHERE deleted_at IS NOT NULL), \
+             coalesce(sum(size) FILTER (WHERE deleted_at IS NOT NULL), 0) \
+             FROM shelf_items",
+            [],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, i64>(1)?,
+                    r.get::<_, i64>(2)?,
+                    r.get::<_, i64>(3)?,
+                ))
+            },
+        )?;
+        // What is stored: every chunk once, and each shelf@1 item's file.
+        let stored: i64 = self.db().conn.query_row(
+            "SELECT coalesce((SELECT sum(sealed_len) FROM shelf_chunks), 0) + \
+             coalesce((SELECT sum(size + 16 * ((size + 1048575) / 1048576)) FROM shelf_items \
+             WHERE format = 1), 0)",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(ShelfUsage {
+            items: u32::try_from(items).unwrap_or(0),
+            bytes: u64::try_from(bytes).unwrap_or(0),
+            deleted_items: u32::try_from(deleted_items).unwrap_or(0),
+            deleted_bytes: u64::try_from(deleted_bytes).unwrap_or(0),
+            stored: u64::try_from(stored).unwrap_or(0),
+        })
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::cast_possible_truncation)]
+mod tests {
+    use super::*;
+    use crate::store::Store;
+
+    const LIB: [u8; 32] = [9; 32];
+
+    fn library() -> Core {
+        Core::library_with(Store::open_in_memory(&[1; 32]).unwrap(), &LIB).unwrap()
+    }
+
+    /// The files the app keeps, by name.
+    type Files = HashMap<String, Vec<u8>>;
+
+    /// Keeps `bytes` as the app would: begin, every slice in order (each
+    /// new chunk kept), flush, finish. Returns the item and what the app
+    /// keeps for it.
+    fn keep(core: &Core, name: &str, bytes: &[u8]) -> (ShelfItem, Files) {
+        let mut files = Files::new();
+        let item = keep_into(core, name, bytes, &mut files);
+        (item, files)
+    }
+
+    fn keep_into(core: &Core, name: &str, bytes: &[u8], files: &mut Files) -> ShelfItem {
+        let im = core
+            .shelf_import_begin(
+                name,
+                bytes.len() as u64,
+                &bytes[..bytes.len().min(SNIFF_LEN)],
+            )
+            .unwrap();
+        for (i, slice) in bytes.chunks(CHUNK as usize).enumerate() {
+            for f in core.shelf_import_chunk(&im.id, i as u32, slice).unwrap() {
+                files.insert(f.name, f.bytes);
+            }
+        }
+        for f in core.shelf_import_flush(&im.id).unwrap() {
+            files.insert(f.name, f.bytes);
+        }
+        core.shelf_import_finish(&im.id).unwrap()
+    }
+
+    fn read_back(core: &Core, item: &ShelfItem, files: &Files) -> Vec<u8> {
+        let mut out = Vec::new();
+        for (i, p) in core.shelf_pieces(&item.id).unwrap().iter().enumerate() {
+            let at = p.offset as usize;
+            let file = &files[&p.file];
+            let sealed = if p.length == 0 {
+                &file[..]
+            } else {
+                &file[at..at + p.length as usize]
+            };
+            let plain = core.shelf_open_piece(&item.id, i as u32, sealed).unwrap();
+            assert_eq!(plain.len(), p.plain as usize);
+            out.extend(plain);
+        }
+        out
+    }
+
+    fn code(e: CoreError) -> String {
+        match e {
+            CoreError::InvalidShelf(c) => c,
+            other => panic!("not a shelf refusal: {other:?}"),
+        }
+    }
+
+    /// A zip with stored entries, in the order given.
+    fn zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut central = Vec::new();
+        for (name, data) in entries {
+            let at = out.len() as u32;
+            let mut h = vec![
+                0x50, 0x4B, 0x03, 0x04, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ];
+            h.extend((data.len() as u32).to_le_bytes());
+            h.extend((data.len() as u32).to_le_bytes());
+            h.extend((name.len() as u16).to_le_bytes());
+            h.extend(0u16.to_le_bytes());
+            out.extend(h);
+            out.extend(name.as_bytes());
+            out.extend(*data);
+            let mut c = vec![
+                0x50, 0x4B, 0x01, 0x02, 20, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            ];
+            c.extend((data.len() as u32).to_le_bytes());
+            c.extend((data.len() as u32).to_le_bytes());
+            c.extend((name.len() as u16).to_le_bytes());
+            c.extend([0u8; 12]);
+            c.extend(at.to_le_bytes());
+            c.extend(name.as_bytes());
+            central.extend(c);
+        }
+        let start = out.len() as u32;
+        let size = central.len() as u32;
+        out.extend(central);
+        out.extend([0x50, 0x4B, 0x05, 0x06, 0, 0, 0, 0]);
+        out.extend((entries.len() as u16).to_le_bytes());
+        out.extend((entries.len() as u16).to_le_bytes());
+        out.extend(size.to_le_bytes());
+        out.extend(start.to_le_bytes());
+        out.extend(0u16.to_le_bytes());
+        out
+    }
+
+    fn book() -> Vec<u8> {
+        zip(&[
+            ("mimetype", b"application/epub+zip"),
+            (
+                "META-INF/container.xml",
+                br#"<?xml version="1.0"?><container><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>"#,
+            ),
+            (
+                "OEBPS/content.opf",
+                br#"<package><metadata><dc:title>The Quiet Harbour</dc:title><dc:creator>Anne Tremblay</dc:creator></metadata><manifest><item id="c1" href="one.xhtml" media-type="application/xhtml+xml"/><item id="c2" href="two%20b.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/><itemref idref="c2"/></spine></package>"#,
+            ),
+            (
+                "OEBPS/one.xhtml",
+                b"<html><head><title>x</title><style>p{}</style></head><body><h1>Arrival</h1><p>The ferry came in at dawn &amp; the gulls rose.</p></body></html>",
+            ),
+            (
+                "OEBPS/two b.xhtml",
+                b"<html><body><h2>Lighthouse</h2><p>A keeper named Odile.</p><p>Fog.</p></body></html>",
+            ),
+        ])
+    }
+
+    #[test]
+    fn kinds_come_from_the_bytes() {
+        let mp4 = b"\0\0\0\x18ftypisom\0\0\0\0isomavc1";
+        let m4a = b"\0\0\0\x18ftypM4A \0\0\0\0";
+        let cases: Vec<(&[u8], &str, &str, bool)> = vec![
+            (b"%PDF-1.7\n", "document", "application/pdf", true),
+            (mp4, "video", "video/mp4", true),
+            (m4a, "audio", "audio/mp4", true),
+            (
+                b"\x1A\x45\xDF\xA3\x9F\x42\x86\x81\x01\x42\x82\x84webm",
+                "video",
+                "video/webm",
+                true,
+            ),
+            (
+                b"\x1A\x45\xDF\xA3\x9F\x42\x86\x81\x01\x42\x82\x88matroska",
+                "video",
+                "video/x-matroska",
+                false,
+            ),
+            (b"ID3\x04\0\0\0\0\0\0", "audio", "audio/mpeg", true),
+            (&[0xFF, 0xFB, 0x90, 0x64], "audio", "audio/mpeg", true),
+            (&[0xFF, 0xF1, 0x50, 0x80], "audio", "audio/aac", true),
+            (
+                b"OggS\0\x02\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\x01\x13OpusHead",
+                "audio",
+                "audio/ogg",
+                true,
+            ),
+            (b"fLaC\0\0\0\x22", "audio", "audio/flac", true),
+            (b"RIFF\0\0\0\0WAVEfmt ", "audio", "audio/wav", false),
+            (b"RIFF\0\0\0\0WEBPVP8 ", "image", "image/webp", true),
+            (&[0xFF, 0xD8, 0xFF, 0xE0], "image", "image/jpeg", true),
+            (b"\x89PNG\r\n\x1a\n\0\0", "image", "image/png", true),
+            (b"GIF89a\x01\0", "image", "image/gif", true),
+            (
+                b"WEBVTT\n\n00:00.000 --> 00:01.000\nHi",
+                "document",
+                "text/vtt",
+                true,
+            ),
+            (
+                b"1\n00:00:01,000 --> 00:00:02,000\nHello\n",
+                "document",
+                "application/x-subrip",
+                true,
+            ),
+            (
+                "Une note, en fran\u{e7}ais.\n".as_bytes(),
+                "document",
+                "text/plain",
+                true,
+            ),
+            (
+                &[0x00, 0x01, 0x02, 0x03, 0xFE],
+                "other",
+                "application/octet-stream",
+                false,
+            ),
+        ];
+        for (bytes, kind, mime, playable) in cases {
+            let got = sniff(bytes);
+            assert_eq!(
+                (got.kind, got.mime, got.playable),
+                (kind, mime, playable),
+                "{mime}"
+            );
+        }
+        assert_eq!(sniff(&book()).mime, "application/epub+zip");
+        let docx = zip(&[
+            ("[Content_Types].xml", b"<Types/>"),
+            ("word/document.xml", b"<w:document/>"),
+        ]);
+        assert_eq!(sniff(&docx).mime, DOCX);
+    }
+
+    #[test]
+    fn the_name_never_decides() {
+        let core = library();
+        let (item, _) = keep(&core, "holiday.mp4", b"just some words, not a film\n");
+        assert_eq!(
+            (item.kind.as_str(), item.mime.as_str()),
+            ("document", "text/plain")
+        );
+        assert_eq!(item.title, "holiday");
+    }
+
+    #[test]
+    fn a_kept_file_comes_back_whole() {
+        let core = library();
+        let bytes: Vec<u8> = (0..(2 * CHUNK as usize + 12_345))
+            .map(|i| (i % 251) as u8)
+            .collect();
+        let (item, file) = keep(&core, "C:\\scans\\data.bin", &bytes);
+        assert_eq!(item.format, 2);
+        assert_eq!(item.size, bytes.len() as u64);
+        assert_eq!(item.file_name, "data.bin");
+        assert_eq!(item.place, "device");
+        assert_eq!(read_back(&core, &item, &file), bytes);
+    }
+
+    #[test]
+    fn another_items_chunk_does_not_open() {
+        let core = library();
+        let (a, files_a) = keep(&core, "a.txt", b"first file");
+        let (b, _) = keep(&core, "b.txt", b"other file");
+        let piece = &core.shelf_pieces(&a.id).unwrap()[0];
+        let sealed = &files_a[&piece.file];
+        assert_eq!(
+            code(core.shelf_open_piece(&b.id, 0, sealed).unwrap_err()),
+            "unreadable"
+        );
+        let mut changed = sealed.clone();
+        changed[30] ^= 1;
+        assert_eq!(
+            code(core.shelf_open_piece(&a.id, 0, &changed).unwrap_err()),
+            "unreadable"
+        );
+        assert_eq!(
+            code(core.shelf_open_piece(&a.id, 9, sealed).unwrap_err()),
+            "not_found"
+        );
+    }
+
+    #[test]
+    fn a_library_keeps_a_chunk_once_and_lets_it_go_last() {
+        let core = library();
+        let film: Vec<u8> = (0..(3 << 20))
+            .map(|i: u32| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        let mut files = Files::new();
+        let a = keep_into(&core, "film.bin", &film, &mut files);
+        let after_one = files.len();
+        let stored_one = core.shelf_usage().unwrap().stored;
+        // The same film again: nothing new to keep, nothing more stored.
+        let im = core
+            .shelf_import_begin("copy.bin", film.len() as u64, &film[..SNIFF_LEN])
+            .unwrap();
+        let mut new = 0;
+        for (i, slice) in film.chunks(CHUNK as usize).enumerate() {
+            new += core
+                .shelf_import_chunk(&im.id, i as u32, slice)
+                .unwrap()
+                .len();
+        }
+        new += core.shelf_import_flush(&im.id).unwrap().len();
+        let b = core.shelf_import_finish(&im.id).unwrap();
+        assert_eq!(new, 0);
+        let usage = core.shelf_usage().unwrap();
+        assert_eq!(usage.stored, stored_one);
+        assert_eq!(usage.bytes, 2 * film.len() as u64, "both count as files");
+        assert_eq!(read_back(&core, &b, &files), film);
+        assert_eq!(core.shelf_files().unwrap().len(), after_one);
+        // Deleting one lets nothing go; deleting both lets every chunk go.
+        core.shelf_delete(&a.id).unwrap();
+        assert_eq!(
+            core.shelf_delete_forever(&a.id).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(read_back(&core, &b, &files), film);
+        core.shelf_delete(&b.id).unwrap();
+        let mut gone = core.shelf_delete_forever(&b.id).unwrap();
+        gone.sort();
+        let mut kept: Vec<String> = files.keys().cloned().collect();
+        kept.sort();
+        assert_eq!(gone, kept);
+        assert_eq!(core.shelf_usage().unwrap().stored, 0);
+        assert_eq!(core.shelf_files().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_shelf1_item_is_still_read_and_let_go() {
+        let core = library();
+        // A shelf@1 item, as the first testing builds kept it.
+        let bytes = b"kept by an earlier build".to_vec();
+        let id = Uuid::new_v4();
+        let header = Header::new(bytes.len() as u64).unwrap();
+        let file_key = SecretKey::generate().unwrap();
+        let sealed = shelf_crypt::seal_chunk(&file_key, &header, &id, 0, &bytes).unwrap();
+        let wrapped =
+            shelf_crypt::wrap_file_key(&SecretKey::from_bytes(LIB), &id, &file_key).unwrap();
+        core.db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, \
+                 header, wrapped_key, added_at, updated_at) VALUES (?1, 'document', \
+                 'text/plain', 1, 'old', 'old.txt', ?2, ?3, ?4, 'x', 'x')",
+                params![
+                    id.to_string(),
+                    i64::try_from(bytes.len()).unwrap(),
+                    header.to_bytes().to_vec(),
+                    wrapped.to_vec()
+                ],
+            )
+            .unwrap();
+        let item = core.shelf_item(&id.to_string()).unwrap().unwrap();
+        assert_eq!(item.format, 1);
+        let files: Files = [(format!("{id}.shelf"), sealed)].into();
+        assert_eq!(read_back(&core, &item, &files), bytes);
+        assert_eq!(core.shelf_files().unwrap(), vec![format!("{id}.shelf")]);
+        assert_eq!(core.shelf_usage().unwrap().stored, bytes.len() as u64 + 16);
+        core.shelf_delete(&item.id).unwrap();
+        assert_eq!(
+            core.shelf_delete_forever(&item.id).unwrap(),
+            vec![format!("{id}.shelf")]
+        );
+    }
+
+    #[test]
+    fn an_import_under_way_keeps_its_chunks_from_a_sweep() {
+        let core = library();
+        let data = vec![3u8; 600 << 10];
+        let mut files = Files::new();
+        let a = keep_into(&core, "a.bin", &data, &mut files);
+        // A second import of the same bytes is under way, relying on a's
+        // chunks, when a is deleted for good.
+        let im = core
+            .shelf_import_begin("b.bin", data.len() as u64, &data[..SNIFF_LEN])
+            .unwrap();
+        assert_eq!(core.shelf_import_chunk(&im.id, 0, &data).unwrap().len(), 0);
+        core.shelf_delete(&a.id).unwrap();
+        let gone = core.shelf_delete_forever(&a.id).unwrap();
+        // What b had already cut stays; its last, uncut chunk may go, and
+        // is sealed again when b flushes.
+        assert!(gone.len() <= 1, "{gone:?}");
+        for g in &gone {
+            files.remove(g);
+        }
+        for f in core.shelf_import_flush(&im.id).unwrap() {
+            files.insert(f.name, f.bytes);
+        }
+        let b = core.shelf_import_finish(&im.id).unwrap();
+        assert_eq!(read_back(&core, &b, &files), data);
+    }
+
+    #[test]
+    fn imports_go_in_order_and_whole() {
+        let core = library();
+        let bytes = vec![7u8; CHUNK as usize + 10];
+        let im = core
+            .shelf_import_begin("x", bytes.len() as u64, &bytes[..16])
+            .unwrap();
+        assert_eq!((im.slices, im.slice_size), (2, CHUNK));
+        let err = core
+            .shelf_import_chunk(&im.id, 1, &bytes[CHUNK as usize..])
+            .unwrap_err();
+        assert_eq!(code(err), "out_of_order");
+        let err = core
+            .shelf_import_chunk(&im.id, 0, &bytes[..10])
+            .unwrap_err();
+        assert_eq!(code(err), "too_large", "a slice of the wrong length");
+        core.shelf_import_chunk(&im.id, 0, &bytes[..CHUNK as usize])
+            .unwrap();
+        assert_eq!(
+            code(core.shelf_import_flush(&im.id).unwrap_err()),
+            "incomplete"
+        );
+        assert_eq!(
+            code(core.shelf_import_finish(&im.id).unwrap_err()),
+            "incomplete"
+        );
+        core.shelf_import_chunk(&im.id, 1, &bytes[CHUNK as usize..])
+            .unwrap();
+        assert_eq!(
+            code(core.shelf_import_finish(&im.id).unwrap_err()),
+            "incomplete",
+            "not flushed"
+        );
+        core.shelf_import_cancel(&im.id);
+        assert_eq!(
+            code(core.shelf_import_finish(&im.id).unwrap_err()),
+            "no_import"
+        );
+        assert_eq!(
+            code(core.shelf_import_begin("e", 0, &[]).unwrap_err()),
+            "empty_file"
+        );
+        let err = core
+            .shelf_import_begin("big", MAX_SIZE + 1, &[0])
+            .unwrap_err();
+        assert_eq!(code(err), "too_large");
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn only_its_own_library_key_opens_it() {
+        let path = std::env::temp_dir().join(format!("dutiva-shelf-{}.db", Uuid::new_v4()));
+        {
+            let core = Core::open_library(&path, &[1; 32], &LIB).unwrap();
+            keep(&core, "a.txt", b"hello");
+        }
+        let err = Core::open_library(&path, &[1; 32], &[8; 32]).err().unwrap();
+        assert_eq!(code(err), "wrong_key");
+        let core = Core::open_library(&path, &[1; 32], &LIB).unwrap();
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 1);
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn another_product_is_refused() {
+        let core = Core::with_store(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            Box::new(crate::offline::Offline("invest")),
+        );
+        let err = core.shelf_items(&ShelfFilter::default()).unwrap_err();
+        assert_eq!(code(err), "not_library");
+    }
+
+    #[test]
+    fn search_finds_words_inside_files() {
+        let core = library();
+        let words = "Le notaire a confirm\u{e9} la succession.";
+        let (letter, _) = keep(&core, "letter.txt", words.as_bytes());
+        keep(&core, "list.txt", b"eggs, flour, butter");
+        let hits = core.shelf_search("notaire confirme").unwrap();
+        assert_eq!(hits.len(), 1, "diacritics are folded, prefixes match");
+        assert_eq!(hits[0].item.id, letter.id);
+        assert!(hits[0].snippet.contains("notaire"));
+        assert_eq!(core.shelf_search("  \"*) ").unwrap().len(), 0);
+        core.shelf_update(
+            &letter.id,
+            ShelfEdit {
+                title: "Estate letter".into(),
+                tags: vec!["family".into()],
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(core.shelf_search("famil").unwrap().len(), 1);
+        assert_eq!(core.shelf_search("estate").unwrap().len(), 1);
+        assert_eq!(
+            core.shelf_search("notaire").unwrap().len(),
+            1,
+            "the file's words stay"
+        );
+        core.shelf_delete(&letter.id).unwrap();
+        assert_eq!(core.shelf_search("notaire").unwrap().len(), 0);
+    }
+
+    #[test]
+    fn an_epub_is_a_book_with_its_chapters() {
+        let core = library();
+        let bytes = book();
+        let (item, file) = keep(&core, "harbour.epub", &bytes);
+        assert_eq!(item.kind, "book");
+        assert!(item.playable);
+        assert_eq!(item.title, "The Quiet Harbour");
+        assert_eq!(item.author.as_deref(), Some("Anne Tremblay"));
+        let chapters = core
+            .shelf_book_chapters(&read_back(&core, &item, &file))
+            .unwrap();
+        assert_eq!(chapters.len(), 2);
+        assert_eq!(chapters[0].title, "Arrival");
+        assert!(chapters[0].text.contains("dawn & the gulls"));
+        assert!(!chapters[0].text.contains("p{}"));
+        assert_eq!(
+            chapters[1].text,
+            "Lighthouse\n\nA keeper named Odile.\n\nFog."
+        );
+        assert_eq!(core.shelf_search("odile").unwrap().len(), 1);
+        let err = core.shelf_book_chapters(b"not a book").unwrap_err();
+        assert_eq!(code(err), "unreadable");
+    }
+
+    #[test]
+    fn an_image_gets_a_small_thumbnail() {
+        let core = library();
+        let img = image::RgbImage::from_pixel(800, 600, image::Rgb([200, 40, 40]));
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgb8(img)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        let (item, _) = keep(&core, "red.png", &png);
+        assert_eq!(item.kind, "image");
+        assert!(item.has_thumbnail);
+        let thumb = core.shelf_thumbnail(&item.id).unwrap().unwrap();
+        let t = image::load_from_memory(&thumb).unwrap();
+        assert_eq!((t.width(), t.height()), (320, 240));
+    }
+
+    #[test]
+    fn recently_deleted_keeps_thirty_days() {
+        let core = library();
+        let (a, _) = keep(&core, "a.txt", b"a");
+        let (b, _) = keep(&core, "b.txt", b"b");
+        assert_eq!(code(core.shelf_restore(&a.id).unwrap_err()), "not_deleted");
+        assert_eq!(
+            code(core.shelf_delete_forever(&a.id).unwrap_err()),
+            "not_deleted"
+        );
+        core.shelf_delete(&a.id).unwrap();
+        core.shelf_delete(&b.id).unwrap();
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 0);
+        let deleted = core.shelf_deleted().unwrap();
+        assert_eq!(deleted.len(), 2);
+        let at = OffsetDateTime::parse(deleted[0].deleted_at.as_ref().unwrap(), &Rfc3339).unwrap();
+        let purge = OffsetDateTime::parse(deleted[0].purge_at.as_ref().unwrap(), &Rfc3339).unwrap();
+        assert_eq!(purge - at, time::Duration::days(30));
+        core.shelf_restore(&a.id).unwrap();
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 1);
+        // b has waited its 30 days.
+        let long_ago = (OffsetDateTime::now_utc() - time::Duration::days(31))
+            .format(&Rfc3339)
+            .unwrap();
+        core.db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET deleted_at = ?2 WHERE id = ?1",
+                params![b.id, long_ago],
+            )
+            .unwrap();
+        assert_eq!(core.shelf_sweep().unwrap().len(), 1, "b's one chunk");
+        assert!(core.shelf_item(&b.id).unwrap().is_none());
+        assert_eq!(core.shelf_sweep().unwrap().len(), 0);
+        core.shelf_delete(&a.id).unwrap();
+        assert_eq!(
+            core.shelf_delete_forever(&a.id).unwrap().len(),
+            1,
+            "its one chunk"
+        );
+        let empty = core.shelf_usage().unwrap();
+        assert_eq!(
+            (
+                empty.items,
+                empty.bytes,
+                empty.deleted_items,
+                empty.deleted_bytes,
+                empty.stored
+            ),
+            (0, 0, 0, 0, 0)
+        );
+    }
+
+    #[test]
+    fn collections_hold_items_of_any_kind() {
+        let core = library();
+        let (a, _) = keep(&core, "a.txt", b"a");
+        let (b, _) = keep(&core, "b.png", b"\x89PNG\r\n\x1a\nnot really");
+        let trip = core.shelf_save_collection(None, "  Trip   2026 ").unwrap();
+        assert_eq!(trip.name, "Trip 2026");
+        let err = core.shelf_save_collection(None, "trip 2026").unwrap_err();
+        assert_eq!(code(err), "name_taken");
+        assert_eq!(
+            code(core.shelf_save_collection(None, " ").unwrap_err()),
+            "blank_name"
+        );
+        let long = "x".repeat(MAX_COLLECTION + 1);
+        assert_eq!(
+            code(core.shelf_save_collection(None, &long).unwrap_err()),
+            "too_long"
+        );
+        core.shelf_set_in_collection(&a.id, &trip.id, true).unwrap();
+        core.shelf_set_in_collection(&b.id, &trip.id, true).unwrap();
+        core.shelf_set_in_collection(&b.id, &trip.id, true).unwrap();
+        let filter = ShelfFilter {
+            collection: Some(trip.id.clone()),
+            ..ShelfFilter::default()
+        };
+        assert_eq!(core.shelf_items(&filter).unwrap().len(), 2);
+        assert_eq!(
+            core.shelf_item(&a.id).unwrap().unwrap().collections,
+            vec![trip.id.clone()]
+        );
+        core.shelf_delete(&b.id).unwrap();
+        assert_eq!(core.shelf_collections().unwrap()[0].items, 1);
+        core.shelf_restore(&b.id).unwrap();
+        assert_eq!(
+            core.shelf_collections().unwrap()[0].items,
+            2,
+            "back in its collection"
+        );
+        let renamed = core.shelf_save_collection(Some(&trip.id), "Trip").unwrap();
+        assert_eq!(renamed.id, trip.id);
+        core.shelf_delete_collection(&trip.id).unwrap();
+        assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 2);
+        let err = core
+            .shelf_set_in_collection(&a.id, &trip.id, true)
+            .unwrap_err();
+        assert_eq!(code(err), "not_found");
+    }
+
+    #[test]
+    fn edits_and_filters_keep_their_rules() {
+        let core = library();
+        let (a, _) = keep(&core, "a.txt", b"a");
+        let edit = |title: &str, tags: Vec<&str>| ShelfEdit {
+            title: title.into(),
+            tags: tags.into_iter().map(String::from).collect(),
+            notes: String::new(),
+            author: Some("  ".into()),
+        };
+        let err = core.shelf_update(&a.id, edit("  ", vec![])).unwrap_err();
+        assert_eq!(code(err), "blank_title");
+        let many: Vec<String> = (0..=MAX_TAGS).map(|i| format!("t{i}")).collect();
+        let many: Vec<&str> = many.iter().map(String::as_str).collect();
+        let err = core.shelf_update(&a.id, edit("T", many)).unwrap_err();
+        assert_eq!(code(err), "too_many_tags");
+        let long_tag = "y".repeat(MAX_TAG + 1);
+        let err = core
+            .shelf_update(&a.id, edit("T", vec![&long_tag]))
+            .unwrap_err();
+        assert_eq!(code(err), "too_long");
+        let done = core
+            .shelf_update(&a.id, edit("Taxes", vec!["2025", " tax ", "TAX", ""]))
+            .unwrap();
+        assert_eq!(done.tags, vec!["2025", "tax"]);
+        assert_eq!(done.author, None);
+        let err = core.shelf_update("nope", edit("T", vec![])).unwrap_err();
+        assert_eq!(code(err), "not_found");
+        let bad = ShelfFilter {
+            kind: Some("films".into()),
+            ..ShelfFilter::default()
+        };
+        assert_eq!(code(core.shelf_items(&bad).unwrap_err()), "bad_kind");
+        let bad = ShelfFilter {
+            sort: Some("size".into()),
+            ..ShelfFilter::default()
+        };
+        assert_eq!(code(core.shelf_items(&bad).unwrap_err()), "bad_sort");
+        let docs = ShelfFilter {
+            kind: Some("document".into()),
+            ..ShelfFilter::default()
+        };
+        assert_eq!(core.shelf_items(&docs).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn where_it_was_left_off_is_kept() {
+        let core = library();
+        let (a, _) = keep(&core, "a.txt", b"a");
+        let (b, _) = keep(&core, "b.txt", b"b");
+        core.shelf_set_left_off(&a.id, "page:12", 1.7).unwrap();
+        let left = core.shelf_item(&a.id).unwrap().unwrap().left_off.unwrap();
+        assert_eq!((left.locator.as_str(), left.fraction), ("page:12", 1.0));
+        core.shelf_set_left_off(&b.id, "ms:9000", f64::NAN).unwrap();
+        let left = core.shelf_item(&b.id).unwrap().unwrap().left_off.unwrap();
+        assert!(left.fraction.abs() < f64::EPSILON);
+        let long = "z".repeat(MAX_LOCATOR + 1);
+        let err = core.shelf_set_left_off(&a.id, &long, 0.5).unwrap_err();
+        assert_eq!(code(err), "too_long");
+        let err = core.shelf_set_left_off("nope", "p", 0.5).unwrap_err();
+        assert_eq!(code(err), "not_found");
+    }
+
+    #[test]
+    fn usage_counts_what_is_kept() {
+        let core = library();
+        keep(&core, "a.txt", &[b'a'; 1000]);
+        let (b, _) = keep(&core, "b.txt", &[b'b'; 500]);
+        core.shelf_delete(&b.id).unwrap();
+        let usage = core.shelf_usage().unwrap();
+        assert_eq!(
+            (
+                usage.items,
+                usage.bytes,
+                usage.deleted_items,
+                usage.deleted_bytes
+            ),
+            (1, 1000, 1, 500)
+        );
+        // One chunk each, compressed: far less stored than kept.
+        assert!(usage.stored > 0 && usage.stored < 200, "{}", usage.stored);
+    }
+
+    #[test]
+    fn a_kept_film_streams_from_its_own_index() {
+        let core = library();
+        let clip: &[u8] = include_bytes!("fixtures/shelf_clip.mp4");
+        let (film, sealed) = keep(&core, "clip.mp4", clip);
+        assert_eq!(film.mime, "video/mp4");
+        // The app walks the top-level boxes of the decrypted file to the index.
+        let plain = read_back(&core, &film, &sealed);
+        let mut at = 0usize;
+        let moov = loop {
+            let b = core.shelf_mp4_box(&plain[at..at + 16]).unwrap().unwrap();
+            if b.kind == "moov" {
+                break &plain[at..at + b.size as usize];
+            }
+            at += b.size as usize;
+        };
+        let stream = core.shelf_stream_open(&film.id, moov).unwrap();
+        assert!(stream.mime.starts_with("video/mp4; codecs=\"avc1."));
+        assert_eq!(stream.starts_ms.len(), 2);
+        let f = core.shelf_stream_fragment(&film.id, 1).unwrap();
+        assert!(
+            f.ranges
+                .iter()
+                .all(|r| r.offset + u64::from(r.length) <= film.size)
+        );
+        let err = core.shelf_stream_fragment(&film.id, 2).unwrap_err();
+        assert_eq!(code(err), "not_found");
+        core.shelf_stream_close(&film.id);
+        let err = core.shelf_stream_fragment(&film.id, 0).unwrap_err();
+        assert_eq!(code(err), "no_stream");
+        // Not an MP4, or an index that isn't this file's: the whole copy plays.
+        let (text, _) = keep(&core, "a.txt", b"words");
+        let err = core.shelf_stream_open(&text.id, moov).unwrap_err();
+        assert_eq!(code(err), "not_streamable");
+        let short = &clip[..2000];
+        let mut fake = short.to_vec();
+        fake[4..8].copy_from_slice(b"ftyp");
+        let (small, _) = keep(&core, "small.mp4", &fake);
+        let err = core.shelf_stream_open(&small.id, moov).unwrap_err();
+        assert_eq!(code(err), "not_streamable");
+    }
+
+    /// The file the app hands back to someone: its pieces opened end to
+    /// end, then through the core when the item is transformed.
+    fn original_back(core: &Core, item: &ShelfItem, files: &Files) -> Vec<u8> {
+        core.shelf_original(&item.id, &read_back(core, item, files))
+            .unwrap()
+    }
+
+    const BASELINE: &[u8] = include_bytes!("fixtures/shelf_baseline.jpg");
+    const PROGRESSIVE: &[u8] = include_bytes!("fixtures/shelf_progressive.jpg");
+    const GREY: &[u8] = include_bytes!("fixtures/shelf_grey.jpg");
+    const CMYK: &[u8] = include_bytes!("fixtures/shelf_cmyk.jpg");
+    const TRUNCATED: &[u8] = include_bytes!("fixtures/shelf_truncated.jpg");
+    const ARITHMETIC: &[u8] = include_bytes!("fixtures/shelf_arithmetic.jpg");
+    const PLAIN_PNG: &[u8] = include_bytes!("fixtures/shelf_plain.png");
+    const GREY16_PNG: &[u8] = include_bytes!("fixtures/shelf_grey16.png");
+    const TEXT_PNG: &[u8] = include_bytes!("fixtures/shelf_text.png");
+    const DPI_GAMMA_PNG: &[u8] = include_bytes!("fixtures/shelf_dpi_gamma.png");
+    const OTHER_GAMMA_PNG: &[u8] = include_bytes!("fixtures/shelf_other_gamma.png");
+
+    #[test]
+    fn png_pixels_wait_for_the_person_to_agree() {
+        let core = library();
+        let s = core.shelf_settings().unwrap();
+        assert!(!s.png_pixels);
+        assert_eq!(s.can_transform, cfg!(feature = "shelf_jxl"));
+        assert!(core.shelf_set_png_pixels(true).unwrap().png_pixels);
+        assert!(core.shelf_settings().unwrap().png_pixels);
+        assert!(!core.shelf_set_png_pixels(false).unwrap().png_pixels);
+    }
+
+    #[test]
+    fn every_odd_image_comes_back_as_it_was_kept() {
+        // Whatever this build does with them, each file comes back
+        // byte for byte (a PNG kept as pixels, once agreed, is the one
+        // exception: below).
+        let core = library();
+        for bytes in [
+            BASELINE,
+            PROGRESSIVE,
+            GREY,
+            CMYK,
+            TRUNCATED,
+            ARITHMETIC,
+            PLAIN_PNG,
+            GREY16_PNG,
+            TEXT_PNG,
+            DPI_GAMMA_PNG,
+            OTHER_GAMMA_PNG,
+        ] {
+            let (item, files) = keep(&core, "photo", bytes);
+            assert_eq!(original_back(&core, &item, &files), bytes);
+            assert_eq!(item.size, bytes.len() as u64);
+        }
+    }
+
+    #[test]
+    fn a_jpeg_xl_item_reads_in_every_build() {
+        // A manifest that says `jpeg_jxl`, over the JPEG XL libjxl made of
+        // the baseline fixture (`shelf_baseline.jxl`): a build without the
+        // encoder, the browser's included, gives back the JPEG.
+        let jxl = include_bytes!("fixtures/shelf_baseline.jxl");
+        let keys = Keys::derive(&SecretKey::from_bytes(LIB));
+        let mut store = HashMap::new();
+        let mut m = shelf_pack::pack(
+            &keys,
+            &jxl[..],
+            |_| false,
+            |id, s| {
+                store.insert(id, s);
+                Ok(())
+            },
+        )
+        .unwrap();
+        m.transform = Transform::JpegJxl;
+        m.original_len = BASELINE.len() as u64;
+        m.original_hash = *blake3::hash(BASELINE).as_bytes();
+        let mut out = Vec::new();
+        shelf_pack::rebuild(&keys, &m, |id| Ok(store[id].clone()), &mut out).unwrap();
+        assert_eq!(out, BASELINE);
+        // The wrong original is refused.
+        m.original_hash[0] ^= 1;
+        assert!(shelf_transform::original(&m, jxl).is_none());
+    }
+
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    fn a_jpeg_is_kept_as_jpeg_xl_and_given_back_byte_for_byte() {
+        let core = library();
+        let (item, files) = keep(&core, "photo.jpg", BASELINE);
+        assert_eq!(item.transform, "jpeg_jxl");
+        let stored: usize = files.values().map(Vec::len).sum();
+        assert!(stored < BASELINE.len(), "{stored} of {}", BASELINE.len());
+        assert_eq!(original_back(&core, &item, &files), BASELINE);
+        // The pieces are JPEG XL, not the JPEG.
+        assert_ne!(read_back(&core, &item, &files), BASELINE);
+        let (jxl_item, jxl_files) = (item, files);
+        // What isn't repacked, or wouldn't come back exactly, stays as it
+        // is: progressive (not tried), greyscale (jxl-oxide gives back other
+        // bytes), CMYK (libjxl refuses), truncated, arithmetic coding.
+        for bytes in [PROGRESSIVE, GREY, CMYK, TRUNCATED, ARITHMETIC] {
+            let (item, files) = keep(&core, "photo.jpg", bytes);
+            assert_eq!(item.transform, "none");
+            assert_eq!(read_back(&core, &item, &files), bytes);
+        }
+        // A changed stream doesn't rebuild.
+        let mut stored = read_back(&core, &jxl_item, &jxl_files);
+        let last = stored.len() - 1;
+        stored[last] ^= 1;
+        assert_eq!(
+            code(core.shelf_original(&jxl_item.id, &stored).unwrap_err()),
+            "unreadable"
+        );
+    }
+
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    fn a_png_is_kept_as_its_pixels_only_once_agreed() {
+        let core = library();
+        // One library's files: items with the same pixels share chunks.
+        let mut files = Files::new();
+        let item = keep_into(&core, "chart.png", PLAIN_PNG, &mut files);
+        assert_eq!(item.transform, "none");
+        assert_eq!(read_back(&core, &item, &files), PLAIN_PNG);
+
+        core.shelf_set_png_pixels(true).unwrap();
+        // A PNG with its DPI and sRGB's own gamma: those two are dropped.
+        for bytes in [PLAIN_PNG, GREY16_PNG, DPI_GAMMA_PNG] {
+            let item = keep_into(&core, "chart.png", bytes, &mut files);
+            assert_eq!(item.transform, "png_jxl_pixels");
+            let back = original_back(&core, &item, &files);
+            // The same pixels, not the same bytes.
+            assert_eq!(
+                shelf_transform::png_pixels(&back),
+                shelf_transform::png_pixels(bytes)
+            );
+        }
+        // A PNG with more than its pixels (a text chunk, another gamma)
+        // stays as it is.
+        for bytes in [TEXT_PNG, OTHER_GAMMA_PNG] {
+            let item = keep_into(&core, "chart.png", bytes, &mut files);
+            assert_eq!(item.transform, "none");
+            assert_eq!(read_back(&core, &item, &files), bytes);
+        }
+    }
+
+    /// Writes `fixtures/shelf_baseline.jxl` for the test above it reads it:
+    /// `cargo test -p dutiva-core --features shelf_jxl -- --ignored
+    /// write_jxl_fixture`, after a libjxl update.
+    #[cfg(feature = "shelf_jxl")]
+    #[test]
+    #[ignore = "regenerates a fixture"]
+    fn write_jxl_fixture() {
+        let t = shelf_transform::from_jpeg(BASELINE).unwrap();
+        std::fs::write(
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/src/fixtures/shelf_baseline.jxl"
+            ),
+            t.stored,
+        )
+        .unwrap();
+    }
+
+    /// Text that zstd's high level shrinks well past its import level.
+    fn prose(n: usize) -> Vec<u8> {
+        let words = [
+            "the",
+            "river",
+            "keeps",
+            "a",
+            "library",
+            "of",
+            "stones",
+            "and",
+            "every",
+            "stone",
+            "remembers",
+            "where",
+            "the",
+            "water",
+            "turned",
+            "in",
+            "spring",
+        ];
+        let mut out = String::new();
+        let mut x = 7u32;
+        while out.len() < n {
+            x = x.wrapping_mul(1_103_515_245).wrapping_add(12345);
+            out.push_str(words[(x >> 16) as usize % words.len()]);
+            out.push(if x.is_multiple_of(13) { '\n' } else { ' ' });
+        }
+        out.into_bytes()
+    }
+
+    /// One pass as the app runs it: each chunk due read, recompacted,
+    /// written over its file, and reported. Returns how many were rewritten.
+    fn recompact_all(core: &Core, files: &mut Files) -> usize {
+        let mut rewritten = 0;
+        loop {
+            let due = core
+                .shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+                .unwrap();
+            if due.is_empty() {
+                return rewritten;
+            }
+            for name in due {
+                if let Some(f) = core.shelf_recompact_chunk(&name, &files[&name]).unwrap() {
+                    assert!(f.bytes.len() < files[&name].len());
+                    files.insert(f.name, f.bytes);
+                    core.shelf_recompact_kept(&name).unwrap();
+                    rewritten += 1;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn recompaction_waits_for_charging_an_unmetered_network_and_idle() {
+        let core = library();
+        let _ = keep(&core, "notes.txt", &prose(300_000));
+        let idle = RECOMPACT_IDLE_SECS;
+        assert_eq!(
+            core.shelf_recompact_due(false, true, idle).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            core.shelf_recompact_due(true, false, idle).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            core.shelf_recompact_due(true, true, idle - 1).unwrap(),
+            Vec::<String>::new()
+        );
+        let due = core.shelf_recompact_due(true, true, idle).unwrap();
+        assert!(!due.is_empty() && due.len() <= RECOMPACT_BATCH as usize);
+        let held = core.shelf_files().unwrap();
+        assert!(due.iter().all(|n| held.contains(n)));
+    }
+
+    #[test]
+    fn recompaction_saves_space_and_changes_nothing_read() {
+        let core = library();
+        let text = prose(400_000);
+        let (item, mut files) = keep(&core, "notes.txt", &text);
+        let before = core.shelf_usage().unwrap().stored;
+        assert!(recompact_all(&core, &mut files) > 0);
+        let after = core.shelf_usage().unwrap().stored;
+        assert!(after < before, "{after} of {before}");
+        // The stored count is what the files hold.
+        assert_eq!(after, files.values().map(|f| f.len() as u64).sum::<u64>());
+        assert_eq!(read_back(&core, &item, &files), text);
+        // Every chunk tried once: nothing more is due.
+        assert_eq!(
+            core.shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+                .unwrap(),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn a_rewrite_kept_but_not_reported_is_counted_on_the_next_pass() {
+        let core = library();
+        let text = prose(200_000);
+        let (item, mut files) = keep(&core, "notes.txt", &text);
+        let name = core
+            .shelf_recompact_due(true, true, RECOMPACT_IDLE_SECS)
+            .unwrap()[0]
+            .clone();
+        let f = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .unwrap();
+        // The app wrote it and closed before reporting it.
+        files.insert(f.name, f.bytes);
+        let core2 = core;
+        lock(&core2.shelf.recompacted).clear();
+        // The file reads, whatever size it now has.
+        assert_eq!(read_back(&core2, &item, &files), text);
+        recompact_all(&core2, &mut files);
+        assert_eq!(
+            core2.shelf_usage().unwrap().stored,
+            files.values().map(|f| f.len() as u64).sum::<u64>()
+        );
+    }
+
+    #[test]
+    fn noise_is_tried_once_and_left_as_it_is() {
+        let core = library();
+        let mut x = 1u64;
+        let noise: Vec<u8> = (0..300_000)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x >> 24) as u8
+            })
+            .collect();
+        let (item, mut files) = keep(&core, "noise.bin", &noise);
+        let before = files.clone();
+        assert_eq!(recompact_all(&core, &mut files), 0);
+        assert_eq!(files, before);
+        assert_eq!(read_back(&core, &item, &files), noise);
+    }
+
+    #[test]
+    fn recompaction_refuses_what_isnt_a_held_chunk() {
+        let core = library();
+        let (_, files) = keep(&core, "notes.txt", &prose(100_000));
+        let (name, bytes) = files.iter().next().unwrap();
+        assert_eq!(
+            code(core.shelf_recompact_chunk("x.chunk", bytes).unwrap_err()),
+            "not_found"
+        );
+        assert_eq!(
+            code(core.shelf_recompact_kept(name).unwrap_err()),
+            "not_found"
+        );
+        let mut changed = bytes.clone();
+        let last = changed.len() - 1;
+        changed[last] ^= 1;
+        assert_eq!(
+            code(core.shelf_recompact_chunk(name, &changed).unwrap_err()),
+            "unreadable"
+        );
+    }
+}

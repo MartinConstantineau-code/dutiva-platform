@@ -1,0 +1,23 @@
+[package]
+name = "dutiva-jxl"
+description = "libjxl's encoder, built from a pinned source, behind two safe calls: a JPEG to JPEG XL with reconstruction, and pixels to lossless JPEG XL."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+links = "dutiva_jxl"
+
+[lib]
+path = "src/lib.rs"
+
+[build-dependencies]
+# cmake drives libjxl's own build (libjxl, highway, brotli, skcms); cc
+# compiles the small C shim over its encoder API. libjxl's source is
+# fetched by tool/fetch_libjxl.sh (ADR-0029: the Rust crates that wrap it
+# carry GPL-3.0 code).
+cc = "1.11"
+cmake = "0.1.58"
+
+[lints]
+workspace = true

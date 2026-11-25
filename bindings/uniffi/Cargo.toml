@@ -18,12 +18,17 @@ crate-type = ["cdylib", "staticlib", "lib"]
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
 # The ending-tuning method: Wellness debug only, never a release build.
 voice-tuning = ["local-voice", "dutiva-speech/voice-tuning"]
+# Library on a device: libjxl's encoder for shelf@2's JPEG XL transforms
+# (ADR-0029, step 3). Off by default: it needs tool/fetch_libjxl.sh and
+# cmake, and the browser's build can't take it (it reads JPEG XL items
+# without it).
+shelf_jxl = ["dutiva-core/shelf_jxl"]
 
 [dependencies]
 # The watch slice: store, sync and the memory record, without on-device AI.
 # memory: both binding surfaces expose the same API (AGENTS.md).
 # preview: the seeded offline book for SwiftUI / Compose previews.
-dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "preview", "careers", "resume"] }
+dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "preview", "careers", "resume", "shelf"] }
 # The on-device voice engines; only `local-voice` builds pulls it in.
 dutiva-speech = { path = "../../core/dutiva-speech", optional = true }
 uniffi = "0.32.2"

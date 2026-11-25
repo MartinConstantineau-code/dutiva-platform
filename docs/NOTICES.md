@@ -33,3 +33,20 @@ restrictions: the weights ship unencrypted in app-private storage.
 
 `xn`'s `kai` feature is not enabled: it pulls in Apache-2.0-only
 KleidiAI code. If it is ever enabled, add KleidiAI here.
+
+## Library's storage engine
+
+`shelf@2` (ADR-0029, decision 10): the engine is Dutiva's; these
+libraries under it ship in Library's builds.
+
+| Piece | Licence | Used for |
+|---|---|---|
+| `zstd` 0.14 (with `zstd-safe`, `zstd-sys` and the zstd C library) | MIT; BSD-3-Clause (the C library, BSD and BSD-2-Clause parts) | Compressing chunks |
+| `blake3` 1.8 | CC0-1.0 OR Apache-2.0 | Chunk ids and the derived keys |
+| `fastcdc` 5.0 | MIT | Content-defined chunks |
+| `chacha20poly1305` 0.11 | Apache-2.0 OR MIT | Sealing chunks and manifests |
+| `jxl-oxide` 0.12 (and its `jxl-*` crates) | MIT OR Apache-2.0 | Reading JPEG XL items, JPEG reconstruction included, in every build |
+| libjxl 0.13.0 (`tool/fetch_libjxl.sh`, built by `core/dutiva-jxl`) | BSD-3-Clause | Encoding JPEG XL on a device (feature `shelf_jxl`) |
+| highway (libjxl's pinned submodule) | Apache-2.0 OR BSD-3-Clause | libjxl's SIMD |
+| brotli (libjxl's pinned submodule) | MIT | libjxl's box compression |
+| skcms (libjxl's pinned submodule) | BSD-3-Clause | libjxl's colour management |

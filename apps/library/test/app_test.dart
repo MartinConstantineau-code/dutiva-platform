@@ -1,0 +1,420 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/library.dart';
+import 'package:dutiva_library/app.dart';
+import 'package:dutiva_library/device_state.dart';
+import 'package:dutiva_library/files.dart';
+import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
+import 'package:dutiva_library/workspace.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_core.dart';
+
+const phone = Size(390, 844);
+const laptop = Size(1280, 800);
+
+class Pumped {
+  Pumped(this.core, this.workspace, this.prefs, this.out, this.files);
+  final FakeCore core;
+  final Workspace workspace;
+  final Prefs prefs;
+  final FakeOut out;
+  final MemoryFiles files;
+}
+
+Future<Pumped> pumpApp(
+  WidgetTester tester, {
+  Size size = phone,
+  bool french = false,
+  ThemeMode theme = ThemeMode.light,
+  bool keyRead = true,
+  List<(String, List<int>)> files = const [],
+  bool? kept,
+  bool canTransform = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final core = FakeCore()..canTransform = canTransform;
+  final out = FakeOut();
+  final mem = MemoryFiles();
+  final workspace = Workspace(core, mem, out, kept: () async => kept);
+  await workspace.load();
+  if (files.isNotEmpty) {
+    await workspace.add([
+      for (final (name, bytes) in files)
+        XFile.fromData(Uint8List.fromList(bytes), name: name, path: name),
+    ]);
+  }
+  final prefs = Prefs(
+    locale: french ? supportedLocales.last : supportedLocales.first,
+    themeMode: theme,
+    keyNoticeRead: keyRead,
+  );
+  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs));
+  await tester.pumpAndSettle();
+  return Pumped(core, workspace, prefs, out, mem);
+}
+
+String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
+
+/// Taps what [f] finds, scrolled into view first (a lazy list builds
+/// only what it shows).
+Future<void> tapFound(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).last);
+  }
+  await tester.ensureVisible(f.first);
+  await tester.pumpAndSettle();
+  await tester.tap(f.first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tap(WidgetTester tester, String key) => tapFound(tester, find.byKey(ValueKey(key)));
+
+List<int> text(String s) => utf8.encode(s);
+
+/// Back, as the app bar's button does, in either language.
+Future<void> back(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton).last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final size in [phone, laptop]) {
+    for (final french in [false, true]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
+
+        testWidgets('every place opens: $name', (tester) async {
+          await pumpApp(tester, size: size, french: french, theme: theme, keyRead: false);
+          // The testing build says so on every screen; the key's notice
+          // comes before the first file; the shelf starts empty.
+          expect(find.byKey(const ValueKey('testing-notice')), findsOneWidget);
+          expect(find.text(w(LibraryCommon.testingNotice, french: french)), findsOneWidget);
+          expect(find.byKey(const ValueKey('key-notice')), findsOneWidget);
+          expect(find.text(w(LibraryShelf.emptyTitle, french: french)), findsOneWidget);
+          // A bar on a phone, a rail on a laptop.
+          expect(find.byType(NavigationBar), size == phone ? findsOneWidget : findsNothing);
+          expect(find.byType(NavigationRail), size == phone ? findsNothing : findsOneWidget);
+          for (final place in [
+            LibraryCommon.collections,
+            LibraryCommon.search,
+            LibraryCommon.settings,
+            LibraryCommon.library,
+          ]) {
+            await tester.tap(find.text(w(place, french: french)).last);
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+          }
+          expect(find.text(w(LibraryShelf.noCollectionsTitle, french: french)), findsNothing);
+        });
+
+        testWidgets('a file is kept, opened, edited and deleted: $name', (tester) async {
+          final p = await pumpApp(
+            tester,
+            size: size,
+            french: french,
+            theme: theme,
+            files: [('letter.txt', text('The notary confirmed the estate.'))],
+          );
+          expect(find.text('letter'), findsOneWidget);
+          // Sealed files are kept by the app, by the names the core gives.
+          expect(p.files.files.keys, ['item-1-0.piece', 'item-1-1.piece']);
+          await tap(tester, 'item-item-1');
+          final kept = find.text(w(LibraryShelf.keptDevice, french: french));
+          await tester.scrollUntilVisible(kept, 200, scrollable: find.byType(Scrollable).last);
+          expect(kept, findsOneWidget);
+          expect(find.text(formatBytes(32, french: french)), findsOneWidget);
+          await tap(tester, 'open');
+          expect(find.byKey(const ValueKey('text-view')), findsOneWidget);
+          expect(find.text('The notary confirmed the estate.'), findsOneWidget);
+          await back(tester);
+          await tester.pumpAndSettle();
+          // Editing: the core's rule in words, then saved.
+          await tap(tester, 'edit');
+          await tester.enterText(find.byKey(const ValueKey('edit-title')), '  ');
+          await tap(tester, 'edit-save');
+          expect(find.text(w(LibraryRules.codes['blank_title']!, french: french)), findsOneWidget);
+          await tester.enterText(find.byKey(const ValueKey('edit-title')), 'Estate letter');
+          await tester.enterText(find.byKey(const ValueKey('edit-tags')), 'family, 2026');
+          await tap(tester, 'edit-save');
+          expect(find.text('Estate letter'), findsWidgets);
+          expect(find.text('family, 2026'), findsOneWidget);
+          await tap(tester, 'save-copy');
+          expect(p.out.saved, ['letter.txt']);
+          // The snackbar goes before the button under it is pressed.
+          await tester.pump(const Duration(seconds: 5));
+          await tester.pumpAndSettle();
+          // Deleting goes to Recently deleted, with a way back.
+          await tap(tester, 'delete');
+          expect(find.text(w(LibraryShelf.deleted, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryShelf.emptyTitle, french: french)), findsOneWidget);
+          await tester.tap(find.text(w(LibraryShelf.undo, french: french)));
+          await tester.pumpAndSettle();
+          expect(find.text('Estate letter'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('the key notice is agreed to once', (tester) async {
+    final p = await pumpApp(tester, keyRead: false);
+    await tap(tester, 'key-agree');
+    expect(p.prefs.keyNoticeRead, isTrue);
+    expect(find.byKey(const ValueKey('key-notice')), findsNothing);
+  });
+
+  testWidgets('kinds filter the shelf, and a file this device cannot open says so', (tester) async {
+    await pumpApp(
+      tester,
+      files: [
+        ('notes.txt', text('a note')),
+        ('blob.bin', [0, 1, 2, 3, 0, 9]),
+      ],
+    );
+    expect(find.text('notes'), findsOneWidget);
+    expect(find.text('blob'), findsOneWidget);
+    await tap(tester, 'kind-other');
+    expect(find.text('notes'), findsNothing);
+    await tap(tester, 'item-item-2');
+    expect(find.byKey(const ValueKey('cant-open')), findsOneWidget);
+    expect(find.byKey(const ValueKey('open')), findsNothing);
+    expect(find.byKey(const ValueKey('save-copy')), findsOneWidget);
+    await back(tester);
+    await tester.pumpAndSettle();
+    await tap(tester, 'kind-video');
+    expect(find.text(LibraryShelf.emptyKind.en), findsOneWidget);
+  });
+
+  testWidgets('a book reads by chapter and keeps where it was left off', (tester) async {
+    final epub = latin1.encode('PK\x03\x04${'\x00' * 26}mimetypeapplication/epub+zip and more');
+    final p = await pumpApp(tester, size: laptop, files: [('harbour.epub', epub)]);
+    await tap(tester, 'item-item-1');
+    await tap(tester, 'open');
+    expect(find.text('Arrival'), findsOneWidget);
+    expect(find.text('Chapter 1 of 2'), findsOneWidget);
+    await tap(tester, 'chapter-next');
+    expect(find.text('A keeper named Odile.'), findsOneWidget);
+    expect(p.core.leftOffs['item-1'], ('chapter:1', 1.0));
+  });
+
+  testWidgets('collections hold items, and their names follow the rules', (tester) async {
+    await pumpApp(tester, files: [('trip.txt', text('ferry tickets'))]);
+    await tester.tap(find.text(LibraryCommon.collections.en).last);
+    await tester.pumpAndSettle();
+    expect(find.text(LibraryShelf.noCollectionsTitle.en), findsOneWidget);
+    await tap(tester, 'new-collection');
+    await tester.enterText(find.byKey(const ValueKey('collection-name')), 'Trip');
+    await tap(tester, 'collection-save');
+    expect(find.text('Trip'), findsOneWidget);
+    await tap(tester, 'new-collection');
+    await tester.enterText(find.byKey(const ValueKey('collection-name')), 'trip');
+    await tap(tester, 'collection-save');
+    expect(find.text(LibraryRules.codes['name_taken']!.en), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.cancel.en));
+    await tester.pumpAndSettle();
+    // Put the item in it from its details.
+    await tester.tap(find.text(LibraryCommon.library.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'item-item-1');
+    await tap(tester, 'in-collection-2');
+    await back(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(LibraryCommon.collections.en).last);
+    await tester.pumpAndSettle();
+    expect(find.text('1 item'), findsOneWidget);
+    await tap(tester, 'collection-collection-2');
+    expect(find.byKey(const ValueKey('item-item-1')), findsOneWidget);
+  });
+
+  testWidgets('search finds words inside files', (tester) async {
+    await pumpApp(
+      tester,
+      french: true,
+      files: [
+        ('lettre.txt', text('Le notaire a confirmé la succession.')),
+        ('liste.txt', text('oeufs, farine')),
+      ],
+    );
+    await tester.tap(find.text(LibraryCommon.search.fr).last);
+    await tester.pumpAndSettle();
+    expect(find.text(LibraryShelf.searchLocal.fr), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('search-field')), 'notaire');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('row-item-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('row-item-2')), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('search-field')), 'rien');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text(LibraryShelf.noMatches.fr), findsOneWidget);
+  });
+
+  testWidgets('recently deleted restores, and deletes for good once asked', (tester) async {
+    final p = await pumpApp(
+      tester,
+      size: laptop,
+      files: [('a.txt', text('first')), ('b.txt', text('second'))],
+    );
+    await p.workspace.delete((await p.core.item('item-1'))!);
+    await p.workspace.delete((await p.core.item('item-2'))!);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'recently-deleted');
+    expect(find.text(LibraryShelf.deletedIntro.en), findsOneWidget);
+    await tap(tester, 'restore-item-1');
+    expect(find.byKey(const ValueKey('row-item-1')), findsNothing);
+    await tap(tester, 'forever-item-2');
+    await tap(tester, 'confirm-yes');
+    expect(find.text(LibraryShelf.nothingDeleted.en), findsOneWidget);
+    // Its sealed files are gone with it; the restored one's stay.
+    expect(p.files.files.keys, ['item-1-0.piece']);
+  });
+
+  testWidgets('settings show what the device holds, and change theme and language', (tester) async {
+    final p = await pumpApp(tester, files: [('a.txt', text('hello'))]);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.text('1 item · 5 B'), findsOneWidget);
+    await tapFound(tester, find.text('Français'));
+    expect(p.prefs.locale?.languageCode, 'fr');
+    final usage = find.text('1 élément · 5 o');
+    await tester.scrollUntilVisible(usage, -200, scrollable: find.byType(Scrollable).last);
+    expect(usage, findsOneWidget);
+    await tapFound(tester, find.text(LibraryCommon.themeDark.fr));
+    expect(p.prefs.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('a browser that may clear the library says so in settings', (tester) async {
+    await pumpApp(tester, kept: false);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('not-kept')), findsOneWidget);
+    expect(find.text(LibraryCommon.notKept.en), findsOneWidget);
+  });
+
+  testWidgets('keeping PNGs as pixels waits for the person, where the device repacks', (
+    tester,
+  ) async {
+    // A browser doesn't repack images: no such setting.
+    await pumpApp(tester);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('png-pixels')), findsNothing);
+  });
+
+  for (final french in [false, true]) {
+    testWidgets('a device that repacks asks once about PNGs (${french ? 'FR' : 'EN'})', (
+      tester,
+    ) async {
+      final p = await pumpApp(tester, canTransform: true, french: french);
+      await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+      await tester.pumpAndSettle();
+      expect(find.text(w(LibraryCommon.pngPixels, french: french)), findsOneWidget);
+      expect(find.text(w(LibraryCommon.pngPixelsBody, french: french)), findsOneWidget);
+      expect(p.core.pngPixels, isFalse);
+      await tap(tester, 'png-pixels');
+      expect(p.core.pngPixels, isTrue);
+      await tap(tester, 'png-pixels');
+      expect(p.core.pngPixels, isFalse);
+    });
+  }
+
+  group('recompaction', () {
+    late DateTime now;
+    late FakeCore core;
+    late MemoryFiles files;
+    Workspace make(DeviceState device) =>
+        Workspace(core, files, FakeOut(), device: device, clock: () => now);
+
+    setUp(() async {
+      now = DateTime.utc(2026, 11, 24, 12);
+      core = FakeCore();
+      files = MemoryFiles();
+      await Workspace(
+        core,
+        files,
+        FakeOut(),
+      ).add([XFile.fromData(Uint8List(40), name: 'a.bin', path: 'a.bin')]);
+    });
+
+    test('waits for charging, an unmetered network and two idle minutes', () async {
+      for (final d in [const FakeDevice(false, true), const FakeDevice(true, false)]) {
+        final w = make(d);
+        now = now.add(const Duration(minutes: 5));
+        expect(await w.recompactNow(), 0);
+      }
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(seconds: 119));
+      expect(await w.recompactNow(), 0);
+      expect(core.tried, isEmpty);
+    });
+
+    test('rewrites what the core hands back and reports each kept', () async {
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(minutes: 3));
+      final pieces = await core.files();
+      expect(pieces, hasLength(greaterThan(1)));
+      expect(await w.recompactNow(), pieces.length);
+      expect(core.keptAfterRecompaction, pieces);
+      expect(files.files.keys, unorderedEquals(pieces));
+      // Input resets the idle count: nothing more until it is idle again.
+      core.tried.clear();
+      w.touch();
+      expect(await w.recompactNow(), 0);
+    });
+
+    test('a device that can\'t tell never recompacts', () async {
+      final w = make(const UnknownDevice());
+      now = now.add(const Duration(hours: 1));
+      expect(await w.recompactNow(), 0);
+    });
+  });
+
+  test('a JPEG kept as JPEG XL is read whole through the core', () async {
+    final core = FakeCore()..canTransform = true;
+    final w = Workspace(core, MemoryFiles(), FakeOut());
+    final jpeg = Uint8List.fromList([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    await w.add([XFile.fromData(jpeg, name: 'a.jpg', path: 'a.jpg')]);
+    await w.refresh();
+    final item = w.items.single;
+    expect(item.transform, 'jpeg_jxl');
+    expect(await w.whole(item), jpeg);
+    expect(core.originals, [item.id]);
+  });
+
+  testWidgets('a kept library shows no warning', (tester) async {
+    await pumpApp(tester, kept: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('not-kept')), findsNothing);
+  });
+
+  test('a file no item owns is removed on open, and a kept one stays', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('kept')), name: 'a.txt', path: 'a.txt')]);
+    // An import the app was closed in the middle of.
+    await files.put('half-written.chunk', Uint8List(10));
+    await Workspace(core, files, FakeOut()).load();
+    expect(files.files.keys, ['item-1-0.piece']);
+  });
+
+  test('sizes and times read the person\'s way', () {
+    expect(formatBytes(999, french: false), '999 B');
+    expect(formatBytes(12400000000, french: false), '12.4 GB');
+    expect(formatBytes(12400000000, french: true), '12,4 Go');
+    expect(formatBytes(183210477, french: true), '183 Mo');
+    expect(formatClock(const Duration(seconds: 245)), '4:05');
+    expect(formatClock(const Duration(hours: 1, minutes: 2, seconds: 9)), '1:02:09');
+  });
+}

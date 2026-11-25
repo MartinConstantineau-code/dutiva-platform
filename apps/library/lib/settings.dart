@@ -1,0 +1,186 @@
+// Settings: what the device holds, Recently deleted, what the key means,
+// and the person's own choices (theme, language, access).
+
+import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/library.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app.dart';
+import 'deleted.dart';
+import 'ui.dart';
+import 'workspace.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.workspace, required this.prefs, this.web = false});
+  final Workspace workspace;
+  final Prefs prefs;
+  final bool web;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([workspace, prefs]),
+    builder: (context, _) {
+      final u = workspace.usage;
+      final fr = context.isFrench;
+      final text = Theme.of(context).textTheme;
+      Widget heading(Msg m) => Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.sm),
+        child: Semantics(header: true, child: Text(context.t(m), style: text.titleMedium)),
+      );
+      final items = u?.items ?? 0;
+      return LibraryPage(
+        title: context.t(LibraryCommon.settings),
+        slivers: [
+          SliverList.list(
+            children: [
+              heading(LibraryCommon.storage),
+              ListTile(
+                key: const ValueKey('usage'),
+                leading: const Icon(LucideIcons.hardDrive),
+                title: Text(
+                  context.tf(LibraryCommon.storageLine, {
+                    'items': context.tf(
+                      plural(items, LibraryCommon.itemOne, LibraryCommon.itemMany),
+                      {'n': '$items'},
+                    ),
+                    'size': formatBytes(u?.bytes.toInt() ?? 0, french: fr),
+                  }),
+                ),
+                subtitle: Text(
+                  [
+                    context.t(LibraryShelf.keptDevice),
+                    if (u != null && u.items > 0)
+                      context.tf(LibraryCommon.storedLine, {
+                        'stored': formatBytes(u.stored.toInt(), french: fr),
+                      }),
+                  ].join('\n'),
+                ),
+              ),
+              FutureBuilder<bool?>(
+                future: workspace.kept(),
+                builder: (context, snap) => snap.data == false
+                    ? ListTile(
+                        key: const ValueKey('not-kept'),
+                        leading: Icon(
+                          LucideIcons.triangleAlert,
+                          color: DutivaTokens.of(context).status('partial'),
+                        ),
+                        title: Text(context.t(LibraryCommon.notKept)),
+                        subtitle: Text(context.t(LibraryCommon.notKeptBody)),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              if (workspace.settings?.canTransform ?? false)
+                SwitchListTile.adaptive(
+                  key: const ValueKey('png-pixels'),
+                  secondary: const Icon(LucideIcons.image),
+                  title: Text(context.t(LibraryCommon.pngPixels)),
+                  subtitle: Text(context.t(LibraryCommon.pngPixelsBody)),
+                  value: workspace.settings!.pngPixels,
+                  onChanged: (v) {
+                    Feel.selection();
+                    workspace.setPngPixels(v);
+                  },
+                ),
+              ListTile(
+                key: const ValueKey('recently-deleted'),
+                leading: const Icon(LucideIcons.trash2),
+                title: Text(context.t(LibraryShelf.recentlyDeleted)),
+                subtitle: (u?.deletedItems ?? 0) == 0
+                    ? null
+                    : Text(
+                        context.tf(
+                          plural(u!.deletedItems, LibraryCommon.itemOne, LibraryCommon.itemMany),
+                          {'n': '${u.deletedItems}'},
+                        ),
+                      ),
+                trailing: const Icon(LucideIcons.chevronRight),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => DeletedScreen(workspace: workspace)),
+                ),
+              ),
+              heading(LibraryCommon.aboutKey),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.t(LibraryCommon.keyBody)),
+                    if (web) ...[
+                      const SizedBox(height: Space.sm),
+                      Quiet(context.t(LibraryCommon.keyWeb)),
+                    ],
+                  ],
+                ),
+              ),
+              heading(LibraryCommon.appearance),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: SegmentedButton<ThemeMode>(
+                  key: const ValueKey('theme'),
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text(context.t(LibraryCommon.themeSystem)),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text(context.t(LibraryCommon.themeLight)),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text(context.t(LibraryCommon.themeDark)),
+                    ),
+                  ],
+                  selected: {prefs.themeMode},
+                  onSelectionChanged: (s) {
+                    Feel.selection();
+                    prefs.setThemeMode(s.first);
+                  },
+                ),
+              ),
+              heading(LibraryCommon.language),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: SegmentedButton<String>(
+                  key: const ValueKey('language'),
+                  segments: [
+                    ButtonSegment(value: '', label: Text(context.t(LibraryCommon.languageSystem))),
+                    const ButtonSegment(value: 'en', label: Text('English')),
+                    const ButtonSegment(value: 'fr', label: Text('Français')),
+                  ],
+                  selected: {prefs.locale?.languageCode ?? ''},
+                  onSelectionChanged: (s) {
+                    Feel.selection();
+                    prefs.setLocale(switch (s.first) {
+                      'fr' => supportedLocales.last,
+                      'en' => supportedLocales.first,
+                      _ => null,
+                    });
+                  },
+                ),
+              ),
+              heading(AccessText.title),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: AccessPanel(
+                  settings: prefs.access,
+                  hints: const {
+                    AccessSetting.lowStimulation: LibraryCommon.lowStimulationHint,
+                    AccessSetting.reduceMotion: LibraryCommon.reduceMotionHint,
+                    AccessSetting.largerText: AccessText.largerTextHint,
+                    AccessSetting.readingType: AccessText.readingTypeHint,
+                  },
+                  onChanged: prefs.setAccess,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}

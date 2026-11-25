@@ -29,6 +29,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidOps => WellnessCommon.loadFailed,
   FailureKind.invalidSentinel => WellnessCommon.loadFailed,
   FailureKind.invalidCareers => WellnessCommon.loadFailed,
+  FailureKind.invalidShelf => WellnessCommon.loadFailed,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

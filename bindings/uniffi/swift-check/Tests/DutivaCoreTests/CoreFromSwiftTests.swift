@@ -618,4 +618,40 @@ import Testing
             }
         }
     }
+
+    @Test func aFileKeptInLibraryComesBackWholeAndOnlyWithItsKey() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-library-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = dir.appendingPathComponent("library.db").path
+        let words = Data("Le notaire a confirmé la succession.".utf8)
+        do {
+            let core = try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
+            let im = try core.shelfImportBegin(fileName: "lettre.txt", size: Int64(words.count), head: words)
+            #expect(im.kind == "document")
+            var kept: [String: Data] = [:]
+            for f in try core.shelfImportChunk(id: im.id, index: 0, plain: words) + core.shelfImportFlush(id: im.id) {
+                kept[f.name] = f.bytes
+            }
+            let item = try core.shelfImportFinish(id: im.id)
+            #expect(item.format == 2)
+            let piece = try #require(try core.shelfPieces(id: item.id).first)
+            #expect(piece.length == 0)  // the whole file
+            let sealed = try #require(kept[piece.file])
+            // Recompaction waits for charging, an unmetered network and idle.
+            #expect(try core.shelfRecompactDue(charging: false, unmetered: true, idleSecs: 600).isEmpty)
+            #expect(try core.shelfRecompactDue(charging: true, unmetered: true, idleSecs: 600) == [piece.file])
+            #expect(item.title == "lettre")
+            #expect(try core.shelfOpenPiece(id: item.id, index: 0, sealed: sealed) == words)
+            #expect(try core.shelfSearch(query: "notaire").count == 1)
+            let ftyp = try core.shelfMp4Box(head: Data([0, 0, 0, 24]) + Data("ftypisom".utf8))
+            #expect(ftyp?.kind == "ftyp" && ftyp?.size == 24)
+            #expect(throws: DutivaError.InvalidShelf(code: "not_streamable")) {
+                try core.shelfStreamOpen(id: item.id, moov: Data(count: 8))
+            }
+        }
+        #expect(throws: DutivaError.InvalidShelf(code: "wrong_key")) {
+            try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))
+        }
+    }
 }

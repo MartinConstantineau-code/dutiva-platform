@@ -58,7 +58,7 @@ pub mod charter_draft;
 pub mod checkups;
 #[cfg(feature = "community")]
 pub mod community;
-#[cfg(any(feature = "hr_workspace", feature = "resume"))]
+#[cfg(any(feature = "hr_workspace", feature = "resume", feature = "shelf"))]
 mod doc_text;
 #[cfg(feature = "hr")]
 pub mod hr;
@@ -129,6 +129,8 @@ pub(crate) mod model_api;
 pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
+#[cfg(any(feature = "preview", feature = "shelf"))]
+mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;
 #[cfg(feature = "ops_workspace")]
@@ -176,7 +178,15 @@ mod sentinel_tests;
 #[cfg(feature = "sentinel_workspace")]
 pub mod sentinel_vigil;
 #[cfg(feature = "shelf")]
+pub mod shelf;
+#[cfg(feature = "shelf")]
 pub mod shelf_crypt;
+#[cfg(feature = "shelf")]
+pub mod shelf_media;
+#[cfg(feature = "shelf")]
+pub mod shelf_pack;
+#[cfg(feature = "shelf")]
+pub mod shelf_transform;
 #[cfg(feature = "sync")]
 pub mod snapshot;
 #[cfg(feature = "voice")]

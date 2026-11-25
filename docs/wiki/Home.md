@@ -144,8 +144,11 @@ code in this repository. Read it alongside:
   server holds ciphertext only; search, thumbnails and playback on the
   device, no transcoding; synced or this-device-only items; no sharing
   or public links in v1; files in Backblaze B2 Canada East, accounts in
-  Supabase Canada; 5 GB synced free. Not built: a playback spike comes
-  first.
+  Supabase Canada; 5 GB synced free. Built: `shelf@1`, the core's
+  `shelf` domain and `apps/library` as a testing build (every item on
+  this device), seen in Chrome. Not built: the project, sync, a second
+  device, the recovery code; encrypted playback measured in Chrome, not
+  yet on a phone.
 - [ADR-0029](../adr/0029-shelf-compression-dedup.md) (accepted
   2026-11-24): `shelf@2`, compress then encrypt: content-defined chunks
   with a sealed manifest, deduplication inside one library only (keyed
@@ -184,6 +187,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Press app](Press-App.md) | The Press Flutter app (ADR-0022): the five destinations, the newsroom's own act, pitches sent from the person's mail, the fake it is built over |
 | [Ops app](Ops-App.md) | The Ops Flutter app (ADR-0023): the five destinations, reach from the membership, the one record form, drafts and invitations handed to the person's mail, the fake it is built over |
 | [Sentinel app](Sentinel-App.md) | The Sentinel Flutter app (ADR-0024): the five destinations, proving ownership, probe policies an admin widens, triage that never resolves, the fake it is built over |
+| [Library app](Library-App.md) | The Library Flutter app (ADR-0028): a testing build that keeps every file on this device, encrypted by the core; the shelf, collections, search, viewers and players, Recently deleted, where the sealed bytes live on a device and in a browser, the fake it is built over |
 | [Careers app](Careers-App.md) | The Careers Flutter app (ADR-0026): the candidate's board, applications, Claire and profile, the résumé read on the device, the agent set up here and run on the server, the fake it is built over |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |

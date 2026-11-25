@@ -368,10 +368,11 @@ mod tests {
         let (key, header, item, _, chunks) = sealed_file(0);
         assert_eq!(chunks.len(), 1);
         assert_eq!(chunks[0].len(), TAG);
-        assert!(
+        assert_eq!(
             open_chunk(&key, &header, &item, 0, &chunks[0])
                 .unwrap()
-                .is_empty()
+                .len(),
+            0
         );
     }
 

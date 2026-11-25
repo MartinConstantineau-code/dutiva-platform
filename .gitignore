@@ -51,3 +51,6 @@ Thumbs.db
 # The LiteRT-LM runtime the retired tool/fetch_web_genai.sh downloaded for
 # Invest's web build (removed in eae7265; nothing loads it now).
 /apps/invest/web/genai/
+
+# libjxl source for the shelf_jxl feature (tool/fetch_libjxl.sh)
+/third_party/libjxl/

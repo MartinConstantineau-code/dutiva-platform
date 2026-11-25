@@ -88,6 +88,14 @@ pub enum CoreError {
     /// `not_careers` (another product).
     #[error("invalid_careers: {0}")]
     InvalidCareers(String),
+    /// A Library change its rules refuse (`shelf.rs`, ADR-0028):
+    /// `too_large`, `empty_file`, `no_import`, `out_of_order`,
+    /// `incomplete`, `not_found`, `unreadable`, `wrong_key`, `blank_title`,
+    /// `too_long`, `too_many_tags`, `bad_kind`, `bad_sort`, `blank_name`,
+    /// `name_taken`, `not_deleted`, `not_streamable`, `no_stream`, or
+    /// `not_library` (another product).
+    #[error("invalid_shelf: {0}")]
+    InvalidShelf(String),
     /// A Press change its rules refuse (`press.rs`, ADR-0022): `blank_name`,
     /// `blank_title`, `blank_subject`, `too_long`, `bad_channel`,
     /// `bad_status`, `bad_kind`, `bad_market`, `bad_language`,

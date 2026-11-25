@@ -45,6 +45,9 @@ pub struct Core {
     /// Files attached to the next HR Advisor message (`hr_attach`).
     #[cfg(feature = "hr_workspace")]
     pub(crate) hr_tray: crate::hr_attach::Tray,
+    /// Library's key and its imports under way (`shelf`).
+    #[cfg(feature = "shelf")]
+    pub(crate) shelf: crate::shelf::Shelf,
 }
 
 /// Clears [`Core::sending`] however the send ends, early returns included.
@@ -75,6 +78,8 @@ impl Core {
             sending: Mutex::new(None),
             #[cfg(feature = "hr_workspace")]
             hr_tray: crate::hr_attach::Tray::default(),
+            #[cfg(feature = "shelf")]
+            shelf: crate::shelf::Shelf::default(),
         }
     }
 

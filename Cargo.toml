@@ -4,6 +4,20 @@ members = [
   "core/dutiva-core",
   "core/dutiva-speech",
   "core/dutiva-sqlcipher",
+  "core/dutiva-jxl",
+  "packages/dutiva_bridge/rust",
+  "bindings/june-web",
+  "bindings/uniffi",
+  "bindings/uniffi/bindgen",
+]
+
+# Everything but `dutiva-jxl`, which needs libjxl's fetched source and cmake
+# (tool/fetch_libjxl.sh): plain `cargo build`/`test`/`clippy` leave it out;
+# `-p dutiva-jxl` or the core's `shelf_jxl` feature build it.
+default-members = [
+  "core/dutiva-core",
+  "core/dutiva-speech",
+  "core/dutiva-sqlcipher",
   "packages/dutiva_bridge/rust",
   "bindings/june-web",
   "bindings/uniffi",

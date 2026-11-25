@@ -652,4 +652,38 @@ class CoreFromKotlinTest {
         val e = assertFailsWith<DutivaException.LocalVoice> { LocalVoice.load(assets) }
         assertEquals("missing_asset", e.code)
     }
+
+    @Test
+    fun `a file kept in Library comes back whole, and only with its key (ADR-0028)`() {
+        val dir = Files.createTempDirectory("dutiva-library").toFile()
+        val db = File(dir, "library.db").path
+        val words = "Le notaire a confirmé la succession.".toByteArray()
+        DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
+            val im = core.shelfImportBegin("lettre.txt", words.size.toLong(), words)
+            assertEquals("document", im.kind)
+            val kept = (core.shelfImportChunk(im.id, 0u, words) + core.shelfImportFlush(im.id))
+                .associate { it.name to it.bytes }
+            val item = core.shelfImportFinish(im.id)
+            assertEquals(2.toUByte(), item.format)
+            val piece = core.shelfPieces(item.id).single()
+            assertEquals(0u, piece.length) // the whole file
+            val sealed = kept.getValue(piece.file)
+            // Recompaction waits for charging, an unmetered network and idle.
+            assertTrue(core.shelfRecompactDue(false, true, 600u).isEmpty())
+            assertEquals(listOf(piece.file), core.shelfRecompactDue(true, true, 600u))
+            assertEquals("lettre", item.title)
+            assertTrue(core.shelfOpenPiece(item.id, 0u, sealed).contentEquals(words))
+            assertEquals(1, core.shelfSearch("notaire").size)
+            val ftyp = core.shelfMp4Box(byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray())
+            assertEquals("ftyp", ftyp?.kind)
+            assertEquals(24L, ftyp?.size)
+            val e2 = assertFailsWith<DutivaException.InvalidShelf> { core.shelfStreamOpen(item.id, ByteArray(8)) }
+            assertEquals("not_streamable", e2.code)
+        }
+        val e = assertFailsWith<DutivaException.InvalidShelf> {
+            DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 8 })
+        }
+        assertEquals("wrong_key", e.code)
+        dir.deleteRecursively()
+    }
 }

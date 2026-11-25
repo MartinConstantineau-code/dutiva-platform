@@ -1,0 +1,92 @@
+// Where an item's sealed bytes are kept, and how a decrypted copy reaches
+// a player or the person (ADR-0028, decisions 2 and 13).
+//
+// - The core seals and opens; the app only keeps the files it is handed,
+//   by the names the core gives: a `shelf@2` chunk the library stores once
+//   (`<id>.chunk`), or an older item's one file (`<item>.shelf`). On a
+//   device they are files in the app's own folder; in a browser, files in
+//   the site's private file system (OPFS). None holds a key or a readable
+//   byte.
+// - A video, a song or a PDF is opened from a decrypted copy the player
+//   can read: in a browser a Blob the page holds (the browser keeps large
+//   ones on disk) behind a `blob:` address, revoked on close; on a device
+//   a file in the app's cache, removed on close. No server runs anywhere
+//   (ADR-0018, amendment 1).
+// - "Save a copy" decrypts to where the person chooses: the browser's
+//   download, or a save dialog on a device.
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'files_stub.dart'
+    if (dart.library.io) 'files_io.dart'
+    if (dart.library.js_interop) 'files_web.dart'
+    as platform;
+
+/// The sealed files, by name.
+abstract interface class ShelfFiles {
+  /// Keeps [bytes] as the file [name], replacing one there.
+  Future<void> put(String name, Uint8List bytes);
+
+  /// [length] bytes of the file [name] from [offset]; the whole file when
+  /// [length] is 0 (a `shelf@2` chunk, whose size recompaction may change).
+  Future<Uint8List> read(String name, int offset, int length);
+
+  /// Removes the file [name]; nothing if it is gone.
+  Future<void> delete(String name);
+
+  /// Every file kept.
+  Future<List<String>> names();
+}
+
+/// A decrypted copy a player or viewer opens, and how to drop it.
+class PlainSource {
+  const PlainSource(this.uri, this._dispose);
+  final Uri uri;
+  final Future<void> Function() _dispose;
+
+  Future<void> dispose() => _dispose();
+}
+
+/// Decrypted copies out of the app.
+abstract interface class PlainOut {
+  /// A copy a player can open, made from [chunks] in order.
+  Future<PlainSource> source(Stream<Uint8List> chunks, String mime, String name);
+
+  /// Saves a copy where the person chooses; false when they cancel.
+  Future<bool> saveCopy(Stream<Uint8List> chunks, String mime, String name);
+}
+
+/// This platform's sealed files.
+ShelfFiles shelfFiles() => platform.shelfFiles();
+
+/// This platform's way out for decrypted copies.
+PlainOut plainOut() => platform.plainOut();
+
+/// Whether the browser has promised to keep this site's storage (`null`
+/// on a device, where the app's own folder is kept). A browser that
+/// hasn't may clear it when the device runs short of space.
+Future<bool?> storageKept() => platform.storageKept();
+
+/// Files in memory: the tests', where no platform storage runs.
+class MemoryFiles implements ShelfFiles {
+  final files = <String, Uint8List>{};
+
+  @override
+  Future<void> put(String name, Uint8List bytes) async => files[name] = bytes;
+
+  @override
+  Future<Uint8List> read(String name, int offset, int length) async {
+    final f = files[name];
+    if (f == null) throw StateError('no file');
+    if (length == 0) return f;
+    if (offset + length > f.length) throw StateError('short file');
+    return Uint8List.sublistView(f, offset, offset + length);
+  }
+
+  @override
+  Future<void> delete(String name) async => files.remove(name);
+
+  @override
+  Future<List<String>> names() async => files.keys.toList();
+}

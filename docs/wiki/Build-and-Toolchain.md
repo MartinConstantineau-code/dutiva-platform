@@ -29,6 +29,17 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
+- **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
+  feature (and the bindings' `shelf_jxl`, which turn it on) builds
+  libjxl's encoder in `core/dutiva-jxl`. Run `tool/fetch_libjxl.sh` once
+  (git: libjxl v0.13.0 pinned by commit, with highway, brotli and skcms,
+  about 150 MB in the git-ignored `third_party/libjxl`; the Rust crates
+  that wrap libjxl carry GPL-3.0 code, so the platform builds it itself),
+  and have cmake and a C++ compiler. `dutiva-jxl` is outside the
+  workspace's `default-members`: plain `cargo build`, `test` and
+  `clippy` leave it out; `-p dutiva-jxl` or `--features shelf_jxl` build
+  it (libjxl always optimized). The browser's build never takes it: it
+  reads JPEG XL items with `jxl-oxide` and keeps JPEGs as they are.
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
   wasm32-unknown-unknown --features preview -- -D warnings`) needs
@@ -53,12 +64,14 @@ table, not this page, when a version moves.
   interactive there (contact, status, the jurisdiction tool, the public
   job board, `/sign`, the demo, `/workspace/auth/confirm`), and each
   Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
-  `press.`, `ops.`, `sentinel.dutiva.ca`; `invest.` and `wellness.` are
+  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca` once
+  its DNS is added; `invest.` and `wellness.` are
   proxied to their old projects for now). `tool/deploy_web.sh [--build
   hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
   (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
   project's public address and anon key; Press, Ops and Sentinel with no
-  backend, as testing builds), assembles everything in `build/deploy`
+  backend, as testing builds; Library with no backend but its core, a
+  testing build that keeps files on the device), assembles everything in `build/deploy`
   (each app under a private prefix such as `/_hr/`) and deploys; without
   `--prod` it is a preview, and `--test-hosts` makes a preview's host
   rules answer an `x-dutiva-host` header. `deploy/vercel.dart` writes the
@@ -66,7 +79,9 @@ table, not this page, when a version moves.
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
   security policy that allows the Wasm build's code evaluation, a
   permissions policy that allows the core's synchronous requests and the
-  lock's passkey, noindex and an uncached page.
+  lock's passkey, noindex and an uncached page. HR, Careers and Library
+  may also read `blob:` addresses (a picked file is read through one);
+  Library may play media and frame a PDF from them (ADR-0028).
   `deploy/middleware.js` proxies the invest and wellness hosts, sends
   www to the apex and hides the private prefixes; `deploy/sw.js`
   retires the old service workers at `/sw.js`, `/app/sw.js` and

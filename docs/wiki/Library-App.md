@@ -1,0 +1,212 @@
+# Library app
+
+Back to [Home](Home.md). Dutiva Library's Flutter app (`apps/library`,
+package `dutiva_library`; Bibliothèque Dutiva in French), a private vault
+for a person's own documents, books, films, music and photos
+([ADR-0028](../adr/0028-library-native-app.md)). Phone first, a rail on
+wide windows, and the same app installed from the browser
+([ADR-0008](../adr/0008-web-apps.md)), meant for `library.dutiva.ca/app`
+([ADR-0027](../adr/0027-one-project-app-subdomains.md)) once its project
+exists.
+
+## A testing build that keeps real files
+
+Library has no Supabase project yet, so every build is a testing build
+(ADR-0028, decision 1): no sign-in, a standing notice on every screen
+(`TestingNotice`), and every item kept on this device only. Unlike Press,
+Ops and Sentinel's testing builds (ADR-0027, decision 5), it runs the
+real core and keeps what is added: a vault that forgot its files on
+reload would test nothing. `Core::open_library` opens it with an
+always-offline backend ([Core](Core.md#library)).
+
+It starts empty; no app ships a demo in any build.
+
+## The keys, and where the bytes are
+
+- **Two keys of its own**, made once per install: the store's (it opens
+  `library.db`, as every app's store key does) and the library's (it
+  opens the items). On a device both live in the platform's secure store
+  (`dutiva.library.db_key.v1`, `dutiva.library.items_key.v1`); in a
+  browser both are 32 random bytes wrapped by a non-extractable WebCrypto
+  key (`dutiva_web`'s `openWebVault` for the store, `webVaultKey('library-items')`
+  for the library's). The core holds the library key in memory and never
+  writes it; a different key is refused (`wrong_key`) before anything is
+  read.
+- **The core seals and opens; the app keeps files by name** (`files.dart`).
+  A new item is `shelf@2`: each 1 MiB slice of the picked file goes to the
+  core, which hands back the chunks new to the library (`<id>.chunk`); the
+  app writes each (whole or not at all: a `.part` file renamed on a device,
+  a closed writable stream in a browser) before finishing. A chunk two
+  items share is one file. An item kept by an earlier build is one
+  `<item>.shelf` file. On a device they live in `library/` in the app's
+  support folder; in a browser, in the same folder of the site's private
+  file system (OPFS). Reading asks the core for the item's pieces and opens
+  each; an item the core kept as JPEG XL (`ShelfItem.transform`, a device
+  build's JPEG or agreed PNG) is read whole and handed back by the core as
+  the original file (`original`). A chunk is read as its whole file
+  (recompaction may change its size). The browser's store is snapshotted whole every second
+  (`dutiva_web`), so file bytes never go in it.
+- **Recompaction** (`Workspace.recompactNow`, every minute while the app
+  is open): the app reports whether the device is charging and on an
+  unmetered network (`device_state.dart`) and how long since the last
+  tap, scroll or key; the core says which chunks to try, the app reads
+  each, writes the core's checked replacement over it and reports it.
+  Any input stops the pass at the next chunk. In a browser the answers
+  come from the Battery Status API (Chromium only; elsewhere the answer
+  is no) and the Network Information API (cellular or "save data" is
+  metered; a browser that gives no type, as a laptop's Chrome, counts as
+  unmetered). Library has no device build yet, and `battery_plus` can't
+  join the workspace (its Linux part needs an older `dbus` than
+  Wellness's `wakelock_plus`), so a device answers no for now.
+- **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
+  copy the platform's player can read, dropped on close: in a browser a
+  Blob behind a `blob:` address (each chunk its own part, so the bytes
+  leave the app's memory as they come; Chrome keeps large Blobs on disk),
+  on a device a file in the app's cache. "Save a copy" decrypts to the
+  browser's download or a save dialog. No server runs on the device
+  (ADR-0018, amendment 1).
+
+## Places
+
+Four places (`shell.dart`): **Library** (the shelf), **Collections**,
+**Search** and **Settings**. A bottom bar on phones (the Cupertino tab bar
+on Apple platforms), a navigation rail at 840 px and wider; each place
+keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
+
+- **The shelf** (`shelf_screen.dart`): kind chips (All, Documents, Books,
+  Videos, Audio, Images, Other), a sort menu (newest first, by title,
+  recently opened), a grid that fits the window (two across on a phone),
+  each card with its thumbnail or its kind's icon and a bar for how far
+  through it is. Before anything is added, the key's notice says what
+  end-to-end encryption costs (decision 3): Dutiva can't open the files or
+  reset the key, and losing this device or its key loses them; in a
+  browser, its storage limits and clearing the site's data. Read once
+  (`library.key_notice`), it moves to Settings. **Add files** picks any
+  number; each is encrypted chunk by chunk with its progress shown, and a
+  file that fails leaves nothing behind, and a file no item owns (an
+  import the app was closed during) is removed when the app opens. In a
+  browser the picked file's Blob is read once and sliced (`picked.dart`):
+  `cross_file`'s `openRead` fetches the whole file again for every range.
+- **An item** (`item_screen.dart`): Open (or "This device can't open this
+  file" and why), Save a copy, its details (author, type, file, size,
+  pages, added, kept on this device only, where it was left off, tags,
+  notes), its collections as chips, Edit (title, author, tags, notes; the
+  core's refusals in words), and Delete, to Recently deleted with Undo.
+- **Viewers and players** (`viewer.dart`): pictures (zoom), text and
+  subtitles, books chapter by chapter from the core's EPUB reading (where
+  it was left off kept as `chapter:N`), PDFs in the browser's own viewer
+  in a frame, video and audio on `video_player` with play, pause, ten
+  seconds back and forward and a scrubber, resuming where it was left off
+  (`ms:N`, kept on pause and close). In a browser an MP4 the core can
+  stream plays as a stream (`stream.dart`): the app walks the decrypted
+  file's top-level boxes to its index (a few chunks opened, wherever the
+  index is), the core plans fragments over it (`shelf_media.rs`), and
+  Media Source Extensions take them as the player needs them, 30 seconds
+  ahead, letting go of what is a minute behind; a seek outside what is
+  buffered starts again from the fragment it lands in. Anything else
+  (WebM, HEVC, a browser without Media Source) plays from the whole
+  decrypted copy.
+- **Collections** (`collections.dart`): make, rename, delete (its items
+  stay); an item joins from its own screen.
+- **Search** (`search.dart`): as you type, over titles, tags, notes,
+  authors and the words inside files, with the words around each match.
+  It says that search runs on this device.
+- **Settings** (`settings.dart`): what the device holds ("5 items ·
+  6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
+  for good after one question), the key's notice, theme, language, and the
+  sensory and access settings every app has. Under what the device holds
+  it says what that takes after compression and duplicates kept once
+  (`ShelfUsage.stored`, the core's count). Where the build repacks
+  images (`ShelfSettings.canTransform`: a device's, not a browser's), a
+  switch asks once whether PNGs may be kept as their pixels, saying a
+  saved copy shows the same image but may not be the same file; it is
+  off until turned on. In a browser that hasn't
+  promised to keep the site's storage (`navigator.storage.persisted()`,
+  asked for on open), a warning says the browser may remove the library
+  when space runs low, and to install the app and save copies.
+
+Words are `package:dutiva_l10n/library.dart` (`LibraryCommon`,
+`LibraryShelf`, `LibraryRules`), all French marked `[FR self-authored]`
+and on the French review list. Sizes read the person's way
+(`formatBytes`: `12.4 GB`, `12,4 Go`).
+
+## The web app
+
+`apps/library/web` is Careers' shell with Library's names: the manifest
+(`Dutiva Library`, standalone, the page's colours), the vault store, the
+install offer, the passkey lock and the offline shell (`sw.js`, caches
+`dutiva-library-*`; a share POST is answered with the app and read by
+nothing). Icons from `tool/brand_icons.py library`: two upright books and
+one leaning on a shelf, in the page's cream on the shared navy.
+`tool/check_pwa.dart` checks it.
+
+```bash
+tool/build_web_core.sh library            # in WSL (15.2 MB after wasm-opt)
+cd apps/library && flutter build web --wasm --no-web-resources-cdn
+dart run tool/web_shell.dart library      # from the repo root
+```
+
+**Its page needs `blob:` in three places of the security policy**, beyond
+what `deploy/vercel.dart` gives the other apps: `connect-src` (a picked
+file is read through its `blob:` address by `file_selector`), `media-src`
+(the player) and `frame-src` (the PDF frame). Under the other apps' policy
+every file fails to add ("That didn't work") and nothing plays.
+`deploy/vercel.dart` gives Library's page all three (and HR's and
+Careers' the first), and `tool/deploy_web.sh --build library` ships it
+at `library.dutiva.ca/app` once its DNS is added; its bare host goes to
+the site's home page, since Library has no fact sheet for a page of its
+own yet. Not yet deployed.
+
+Seen in Chrome (2026-11-24, a laptop, cross-origin isolated, the deployed
+headers with those three additions): five files added (a text, an EPUB,
+a PDF, a PNG, a six-second 1080p MP4); the kinds right, the EPUB's own
+title and author, the PDF's page count and the PNG's thumbnail made by the
+core in WebAssembly; the book read by chapter, the video played and
+scrubbed, the PDF in Chrome's viewer, the text; search in English and
+French (accents folded) for words inside the text, the book and the PDF;
+delete, Undo, Recently deleted and restore; French throughout; and after
+a reload everything still there and opening, where each was left off
+kept. What the browser kept was checked byte by byte: each item's file
+is its size plus 16 bytes a chunk with none of its words or magic bytes
+in the clear, and the store has no SQLite header and no titles. The
+phone layout in the light theme seen in the desktop app's browser pane.
+Chrome's PDF viewer shows its own "Summarize"; that is Chrome's, not the
+app's.
+
+Streaming, seen in Chrome the same day: a 3-minute 1080p film at
+8 Mbit/s (183 MB), one copy with its index at the start and one at the
+end. Kept (encrypted, sealed, in OPFS) in 6.9 s, 26 MB/s, against about
+2.5 minutes before the picked file was read once. From the tap on Open
+to a playing frame: 2.9 s with the index at the end. Seeks into what
+was not buffered were ready in 180 to 312 ms, into what was in 31 ms;
+what was a minute behind was let go.
+
+**A browser may clear the library.** While testing, Chrome cleared the
+site's whole storage (the store and every sealed file) when the disk
+ran short of space: the site's storage was not persistent. The key's
+notice and Settings now say so; installing the app is what makes Chrome
+keep it.
+
+Not yet seen: an Android or iOS build (the emulator image here restarts
+its framework, ADR-0028's status), the system share sheet (Android's
+intent filter, iOS's share extension, and the web's share target are
+not built), the offline shell in control, installing, Safari, Firefox,
+a film over a few hundred megabytes, and WebM or HEVC films (they play
+from the whole decrypted copy).
+
+## Tests
+
+34 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
+every place at phone and laptop sizes, in English and French, light and
+dark; a file kept, opened, edited, saved as a copy, deleted and brought
+back; kinds; a file this device can't open; a book by chapter; collections
+and their names; search; Recently deleted; settings; sizes and times in
+each language; the warning when the browser hasn't promised to keep
+the library; a file no item owns removed on open; the PNG switch only
+where the build repacks, in each language; a JPEG kept as JPEG XL read
+whole through the core; recompaction waiting for charging, an unmetered
+network and two idle minutes, writing and reporting what the core hands
+back, and never running where the device can't tell. The real rules are
+tested in Rust (`shelf.rs`,
+`shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.
