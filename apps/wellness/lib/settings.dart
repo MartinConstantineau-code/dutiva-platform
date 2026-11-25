@@ -35,6 +35,16 @@ const readingTypeKey = 'wellness.reading_type';
 const hideCountsKey = 'wellness.hide_counts';
 const focusModeKey = 'wellness.focus_mode';
 
+/// A sign-in code sent and not yet entered: `<ms since epoch>|<email>`.
+/// Chrome on a phone may reload the tab while the member reads their mail;
+/// this brings them back to the code instead of the start. Kept on this
+/// device only, cleared once used or abandoned, and ignored past
+/// [pendingCodeLife].
+const pendingCodeKey = 'wellness.pending_code';
+
+/// How long a sent code is worth coming back to.
+const pendingCodeLife = Duration(minutes: 30);
+
 /// The member's own server (ADR-0012): its address and public key. Kept
 /// with the preferences, not in the vault: the app needs them to know
 /// which vault to open.
@@ -58,6 +68,7 @@ class Prefs extends ChangeNotifier {
     this.hideCounts = false,
     this.focusMode = false,
     this.ownServer,
+    this.pendingCode,
     required this.write,
   });
 
@@ -77,8 +88,10 @@ class Prefs extends ChangeNotifier {
     bool focusMode = false,
     String? serverUrl,
     String? serverKey,
+    String? pendingCode,
     required PrefWriter write,
   }) => Prefs(
+    pendingCode: pendingCode,
     lock: lock,
     background: background,
     letter: letter,
@@ -173,6 +186,27 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
     await write(serverUrlKey, server?.url);
     await write(serverKeyKey, server?.key);
+  }
+
+  /// The kept [pendingCodeKey] value, as stored.
+  String? pendingCode;
+
+  /// The email a code was sent to, if that was within [pendingCodeLife].
+  String? get pendingCodeEmail {
+    final kept = pendingCode;
+    final bar = kept?.indexOf('|') ?? -1;
+    if (kept == null || bar < 1) return null;
+    final at = int.tryParse(kept.substring(0, bar));
+    if (at == null) return null;
+    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at));
+    if (age.isNegative || age > pendingCodeLife) return null;
+    return kept.substring(bar + 1);
+  }
+
+  /// Keeps (or, with null, forgets) the email a code was just sent to.
+  Future<void> setPendingCode(String? email) async {
+    pendingCode = email == null ? null : '${DateTime.now().millisecondsSinceEpoch}|$email';
+    await write(pendingCodeKey, pendingCode);
   }
 
   Future<void> setLowStimulation(bool on) async {
