@@ -66,6 +66,21 @@ class _ItemScreenState extends State<ItemScreen> {
     }
   }
 
+  Future<void> _movePlace(ShelfItem item) async {
+    setState(() => _saving = true);
+    try {
+      await widget.workspace.setPlace(item, item.place == 'own' ? 'device' : 'own');
+      if (mounted) {
+        Feel.commit();
+        say(context, context.t(LibraryShelf.movedPlace));
+      }
+    } on Object catch (e) {
+      if (mounted) say(context, context.t(failureWords(e)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _delete(ShelfItem item) async {
     final w = widget.workspace;
     try {
@@ -175,6 +190,19 @@ class _ItemScreenState extends State<ItemScreen> {
               : const Icon(LucideIcons.download),
           label: Text(context.t(LibraryShelf.saveCopy)),
         ),
+        // Moving between `device` and `own` (ADR-0028, decision 14),
+        // offered only once an own server is set up.
+        if (widget.workspace.own != null) ...[
+          const SizedBox(height: Space.sm),
+          OutlinedButton.icon(
+            key: const ValueKey('move-place'),
+            onPressed: _saving ? null : () => _movePlace(item),
+            icon: Icon(item.place == 'own' ? LucideIcons.hardDrive : LucideIcons.server),
+            label: Text(
+              context.t(item.place == 'own' ? LibraryShelf.moveToDevice : LibraryShelf.moveToOwn),
+            ),
+          ),
+        ],
         const SizedBox(height: Space.xl),
         Text(context.t(LibraryShelf.details), style: text.titleMedium),
         const SizedBox(height: Space.sm),
@@ -184,7 +212,10 @@ class _ItemScreenState extends State<ItemScreen> {
         fact(LibraryShelf.size, formatBytes(item.size.toInt(), french: fr)),
         if (item.pages case final p?) fact(LibraryShelf.pages, '$p'),
         fact(LibraryShelf.added, formatWhen(item.addedAt, french: fr)),
-        fact(LibraryShelf.kept, context.t(LibraryShelf.keptDevice)),
+        fact(
+          LibraryShelf.kept,
+          context.t(item.place == 'own' ? LibraryShelf.keptOwn : LibraryShelf.keptDevice),
+        ),
         if (item.leftOff case final l? when l.fraction > 0)
           fact(
             LibraryShelf.leftOff,

@@ -1,7 +1,9 @@
--- DRAFT, NOT APPLIED. Spec: docs/specs/memory-record.md (dutiva-platform).
--- Target: the Invest Supabase project, as a migration in dutiva-canada/invest
--- (supabase/migrations). Review, then run against a branch or a local reset
--- first (spec section 10). Nothing here has been executed.
+-- APPLIED (2026-11-25) as supabase/migrations/0030_invest_memory_vault.sql in
+-- dutiva-canada/invest, on branch backend/invest-memory-vault. Spec:
+-- docs/specs/memory-record.md (dutiva-platform). The migration text there is
+-- the source of truth now; this file is the review copy it was ported from.
+-- One deliberate difference: the migration's "trusted caller" check names the
+-- two PostgREST client roles it refuses rather than the one it trusts.
 --
 -- 1. invest_memory_items, its invariants, RLS and grants
 -- 2. confirm / set_consent / changes / housekeeping functions, the context view

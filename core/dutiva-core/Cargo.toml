@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "careers", "resume", "shelf"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "hr", "hr_workspace", "press_workspace", "ops_workspace", "sentinel_workspace", "careers", "resume", "shelf", "shelf_own"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -61,6 +61,11 @@ resume = ["careers", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # (the C library: it builds for phones and the browser alike, and only it
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
 shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide"]
+# The `own` place (ADR-0028, decision 14): an S3-compatible client in pure
+# Rust over the core's HTTP layer (SigV4 in `sha2`, HMAC hand-rolled rather
+# than an `hmac` crate for four calls a request), sealed item records and
+# tombs so a second device syncs through the person's own server.
+shelf_own = ["shelf", "dep:sha2"]
 # libjxl's encoder for shelf@2's JPEG XL transforms (ADR-0029, step 3): native
 # builds only, after tool/fetch_libjxl.sh; needs cmake. Without it a build
 # reads JPEG XL items (jxl-oxide) but imports JPEGs and PNGs as they are.

@@ -75,6 +75,23 @@ abstract final class LibraryShelf {
     'On this device only, encrypted',
     'Sur cet appareil seulement, chiffré',
   ); // [FR self-authored]
+  // The `own` place (ADR-0028, decision 14): the person's own server.
+  static const keptOwn = Msg(
+    'On your own server, encrypted',
+    'Sur votre propre serveur, chiffré',
+  ); // [FR self-authored]
+  static const moveToOwn = Msg(
+    'Keep on your server',
+    'Garder sur votre serveur',
+  ); // [FR self-authored]
+  static const moveToDevice = Msg(
+    'Keep on this device only',
+    'Garder sur cet appareil seulement',
+  ); // [FR self-authored]
+  static const movedPlace = Msg(
+    'Moved — it will sync on its own.',
+    'Déplacé — la synchronisation se fera d’elle-même.',
+  ); // [FR self-authored]
   static const leftOff = Msg('Left off', 'Rendu à'); // [FR self-authored]
   static const percentThrough = Msg('{n} % through', '{n} % parcouru'); // [FR self-authored]
   static const saveCopy = Msg('Save a copy', 'Enregistrer une copie'); // [FR self-authored]

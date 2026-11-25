@@ -69,6 +69,10 @@ class Workspace extends ChangeNotifier {
   ShelfUsage? usage;
   ShelfSettings? settings;
 
+  /// The person's own storage, when it's set up (`own` items sync
+  /// through it; ADR-0028, decision 14).
+  OwnSite? own;
+
   /// What the shelf shows: a kind (or all) and how it is sorted.
   String? kind;
   String sort = 'added';
@@ -88,6 +92,7 @@ class Workspace extends ChangeNotifier {
     for (final name in await files.names()) {
       if (!known.contains(name)) await files.delete(name);
     }
+    await _ownQuiet();
     await refresh();
   }
 
@@ -96,6 +101,7 @@ class Workspace extends ChangeNotifier {
     collections = await core.collections();
     usage = await core.usage();
     settings = await core.settings();
+    own = await core.ownSite();
     notifyListeners();
   }
 
@@ -220,6 +226,9 @@ class Workspace extends ChangeNotifier {
       }
       await keep(await core.importFlush(im.id));
       await core.importFinish(im.id);
+      // An `own` import queues its chunks for the server; the quiet pass
+      // sends what it can now.
+      await _ownQuiet();
     } on Object {
       await core.importCancel(im.id);
       // Only chunks new to the library were handed out: none is shared.
@@ -252,6 +261,16 @@ class Workspace extends ChangeNotifier {
 
   Future<Uint8List> _open(ShelfItem item, List<ShelfPiece> pieces, int i) async {
     final p = pieces[i];
+    if (item.place == 'own') {
+      try {
+        final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+        return await core.openPiece(item.id, i, sealed);
+      } on Object {
+        // The piece isn't on this device (it came from another through
+        // the person's server): the core fetches and opens it.
+        return core.fetch(item.id, i);
+      }
+    }
     final sealed = await files.read(p.file, p.offset.toInt(), p.length);
     return core.openPiece(item.id, i, sealed);
   }
@@ -397,11 +416,13 @@ class Workspace extends ChangeNotifier {
 
   Future<void> delete(ShelfItem item) async {
     await core.delete(item.id);
+    await _ownQuiet();
     await refresh();
   }
 
   Future<void> restore(String id) async {
     await core.restore(id);
+    await _ownQuiet();
     await refresh();
   }
 
@@ -411,6 +432,7 @@ class Workspace extends ChangeNotifier {
     }
     _pieces.remove(id);
     _thumbs.remove(id);
+    await _ownQuiet();
     await refresh();
   }
 
@@ -428,5 +450,69 @@ class Workspace extends ChangeNotifier {
   Future<void> setInCollection(ShelfItem item, String collection, bool member) async {
     await core.setInCollection(item.id, collection, member);
     await refresh();
+  }
+
+  // ── the `own` place (ADR-0028, decision 14) ───────────────────────
+
+  /// One pass over the person's own storage: the sealed chunk files the
+  /// server lacks (read from the copies this device keeps), then the
+  /// records both ways. The core signs; the app only carries bytes it
+  /// can't read. Failures travel in the returned error for the caller.
+  Future<OwnSync> ownSync() async {
+    for (final name in await core.ownUploads()) {
+      await core.ownPut(name, await files.read(name, 0, 0));
+    }
+    final s = await core.ownSync();
+    await refresh();
+    return s;
+  }
+
+  /// [ownSync] where a failure only means the next pass tries again —
+  /// opening the app, adding a file, moving an item. The settings
+  /// screen's own button surfaces the error instead.
+  Future<void> _ownQuiet() async {
+    if (await core.ownSite() == null) return;
+    try {
+      await ownSync();
+    } on Object {
+      // Can't reach it right now: tombs, uploads and pulls keep.
+    }
+  }
+
+  /// Where an item is kept: `device` or `own`. Moving to `own` queues
+  /// its chunks for the server; taking it back tells the server to
+  /// forget it — both on the next pass.
+  Future<ShelfItem> setPlace(ShelfItem item, String place) async {
+    final done = await core.setPlace(item.id, place);
+    await _ownQuiet();
+    await refresh();
+    return done;
+  }
+
+  /// Saves (or replaces) the person's own storage.
+  Future<void> ownSave(
+    String url,
+    String bucket,
+    String prefix,
+    String region,
+    String keyId,
+    String secret,
+    bool byDefault,
+  ) async {
+    own = await core.ownSet(url, bucket, prefix, region, keyId, secret, byDefault);
+    notifyListeners();
+    await _ownQuiet();
+  }
+
+  /// "Test the connection": the core's own check, its plain refusal
+  /// (`wrong_key`, `no_bucket`, `Offline`) reaching the caller.
+  Future<void> ownCheck() => core.ownTest();
+
+  /// Forgets the person's own storage (the secret included). Items
+  /// stay where they are; nothing is removed from the server.
+  Future<void> ownForget() async {
+    await core.ownClear();
+    own = null;
+    notifyListeners();
   }
 }

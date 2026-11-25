@@ -65,6 +65,21 @@ It starts empty; no app ships a demo in any build.
   on a device a file in the app's cache. "Save a copy" decrypts to the
   browser's download or a save dialog. No server runs on the device
   (ADR-0018, amendment 1).
+- **A place of your own** (ADR-0028, decision 14; `own.dart`, the core's
+  `shelf_own` feature): an item can be kept on an S3-compatible server
+  the person runs — MinIO, Garage, a NAS — beside "this device". Settings
+  gains "Your own storage": the server's address, bucket, a prefix, the
+  region and the key pair, a Test that tries it (the core refuses a
+  public-looking address with `not_private`), "Sync now", "new items go
+  there by default", and Forget (what the server holds stays; the site
+  is dropped). On an item's screen the kept line says which place it is
+  in and a button moves it: to the server (its chunks upload sealed, its
+  record after) or back to this device. Sync runs after each import and
+  quietly on a timer; sealed records merge last-writer-wins on
+  `updated_at`, tombs carry forgets. A piece the device doesn't hold is
+  fetched sealed and opened by the core (`shelf_fetch`) when the item
+  opens. The words for the server's refusals are `LibraryRules.rejected`
+  (a bad address, a wrong key, no such bucket, no room, slow down).
 
 ## Places
 
@@ -89,9 +104,11 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
   `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
-  pages, added, kept on this device only, where it was left off, tags,
-  notes), its collections as chips, Edit (title, author, tags, notes; the
-  core's refusals in words), and Delete, to Recently deleted with Undo.
+  pages, added, where it is kept — this device or your own storage —
+  where it was left off, tags, notes), its collections as chips, Edit
+  (title, author, tags, notes; the core's refusals in words), a move
+  between places where one is set up, and Delete, to Recently deleted
+  with Undo.
 - **Viewers and players** (`viewer.dart`): pictures (zoom), text and
   subtitles, books chapter by chapter from the core's EPUB reading (where
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
@@ -113,7 +130,8 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
   It says that search runs on this device.
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
-  for good after one question), the key's notice, theme, language, and the
+  for good after one question), Your own storage (the setup and manage
+  screen above), the key's notice, theme, language, and the
   sensory and access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
   (`ShelfUsage.stored`, the core's count). Where the build repacks
@@ -197,7 +215,7 @@ from the whole decrypted copy).
 
 ## Tests
 
-34 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+39 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
 in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
@@ -208,6 +226,11 @@ the library; a file no item owns removed on open; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
-back, and never running where the device can't tell. The real rules are
-tested in Rust (`shelf.rs`,
-`shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.
+back, and never running where the device can't tell; your own storage:
+set up, tested, forgotten, in French too, an item moved to the server
+and back (a remote-only piece read back through the core), new items
+going there by default, and the server's refusals in words. The real
+rules are tested in Rust (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs`
+— nine tests over an in-memory `S3` fake simulating two devices, plus a
+live SigV4 round-trip against a real server, `shelf_s3.rs`'s ignored
+`live_round_trip`) and from Kotlin and Swift through UniFFI.

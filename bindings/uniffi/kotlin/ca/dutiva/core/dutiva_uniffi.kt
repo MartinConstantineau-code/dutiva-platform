@@ -2027,6 +2027,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_fetch(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_files(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_begin(
@@ -2049,6 +2051,20 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_clear(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_put(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_set(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_sync(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_test(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_uploads(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_recompact_chunk(
@@ -2066,6 +2082,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_place(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels(
     ): Int
@@ -3532,6 +3550,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_deleted(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_fetch(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_files(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_begin(`ptr`: Long,`fileName`: RustBuffer.ByValue,`size`: Long,`head`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3554,6 +3574,20 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_original(`ptr`: Long,`id`: RustBuffer.ByValue,`stored`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_clear(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_put(`ptr`: Long,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_set(`ptr`: Long,`url`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,`prefix`: RustBuffer.ByValue,`region`: RustBuffer.ByValue,`keyId`: RustBuffer.ByValue,`secret`: RustBuffer.ByValue,`byDefault`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_test(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_pieces(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_recompact_chunk(`ptr`: Long,`name`: RustBuffer.ByValue,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3572,6 +3606,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_place(`ptr`: Long,`id`: RustBuffer.ByValue,`place`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_png_pixels(`ptr`: Long,`agreed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -5918,6 +5954,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted() and 0xFFFF) != 17268) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_fetch() and 0xFFFF) != 26891) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_files() and 0xFFFF) != 26765) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5951,6 +5990,27 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original() and 0xFFFF) != 6776) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own() and 0xFFFF) != 14051) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_clear() and 0xFFFF) != 63914) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_put() and 0xFFFF) != 21540) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_set() and 0xFFFF) != 17152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_sync() and 0xFFFF) != 59006) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_test() and 0xFFFF) != 27473) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_uploads() and 0xFFFF) != 64933) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() and 0xFFFF) != 13535) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5976,6 +6036,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() and 0xFFFF) != 9031) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_place() and 0xFFFF) != 35899) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels() and 0xFFFF) != 45339) {
@@ -10775,6 +10838,13 @@ public interface DutivaCoreInterface {
     fun `shelfDeleted`(): List<ShelfItem>
     
     /**
+     * Reads one piece of an `own` item: the sealed bytes fetched from
+     * the person's server, opened to the plaintext.
+     * `invalid_shelf` (`not_found`, `not_own`).
+     */
+    fun `shelfFetch`(`id`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray
+    
+    /**
      * Every file the library keeps on this device.
      */
     fun `shelfFiles`(): List<kotlin.String>
@@ -10833,6 +10903,53 @@ public interface DutivaCoreInterface {
     fun `shelfOriginal`(`id`: kotlin.String, `stored`: kotlin.ByteArray): kotlin.ByteArray
     
     /**
+     * The person's own storage, if set up.
+     */
+    fun `shelfOwn`(): OwnSite?
+    
+    /**
+     * Forgets the person's own storage (the secret included). Items
+     * stay where they are; nothing is removed from the server.
+     */
+    fun `shelfOwnClear`()
+    
+    /**
+     * Sends one chunk file to the person's server (the bytes the app
+     * read from its own copy). `rejected` (`not_set`, `bad_name`).
+     */
+    fun `shelfOwnPut`(`name`: kotlin.String, `bytes`: kotlin.ByteArray)
+    
+    /**
+     * Sets up (or replaces) the person's own storage: the endpoint —
+     * `https`, or `http` at a private address only — the bucket, a key
+     * prefix, the signing region (`""` for `us-east-1`), the access key
+     * pair and whether new items go there by default. `rejected`
+     * (`bad_address`, `not_private`, `empty_key`).
+     */
+    fun `shelfOwnSet`(`url`: kotlin.String, `bucket`: kotlin.String, `prefix`: kotlin.String, `region`: kotlin.String, `keyId`: kotlin.String, `secret`: kotlin.String, `byDefault`: kotlin.Boolean): OwnSite
+    
+    /**
+     * Pushes what changed here, pulls what changed on the person's
+     * server, and applies forgets. `rejected` (`not_set`), `offline`
+     * when it can't be reached.
+     */
+    fun `shelfOwnSync`(): OwnSync
+    
+    /**
+     * "Test the connection": lists the bucket's first key. `rejected`
+     * (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
+     * reached.
+     */
+    fun `shelfOwnTest`()
+    
+    /**
+     * The chunk files whose sealed bytes the app should hand to
+     * `shelf_own_put`: every chunk an `own` item's manifest names that
+     * the server isn't known to hold yet.
+     */
+    fun `shelfOwnUploads`(): List<kotlin.String>
+    
+    /**
      * The pieces an item is made of, in order.
      */
     fun `shelfPieces`(`id`: kotlin.String): List<ShelfPiece>
@@ -10878,6 +10995,13 @@ public interface DutivaCoreInterface {
      * Keeps where an item was left off.
      */
     fun `shelfSetLeftOff`(`id`: kotlin.String, `locator`: kotlin.String, `fraction`: kotlin.Double)
+    
+    /**
+     * Where an item is kept: `device` (this device only) or `own` (its
+     * sealed pieces and record sync to the person's own server).
+     * `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
+     */
+    fun `shelfSetPlace`(`id`: kotlin.String, `place`: kotlin.String): ShelfItem
     
     /**
      * Records whether the person agrees that a PNG may be kept as its
@@ -22747,6 +22871,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Reads one piece of an `own` item: the sealed bytes fetched from
+     * the person's server, opened to the plaintext.
+     * `invalid_shelf` (`not_found`, `not_own`).
+     */
+    @Throws(DutivaException::class)override fun `shelfFetch`(`id`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_fetch(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Every file the library keeps on this device.
      */
     @Throws(DutivaException::class)override fun `shelfFiles`(): List<kotlin.String> {
@@ -22952,6 +23097,143 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The person's own storage, if set up.
+     */
+    @Throws(DutivaException::class)override fun `shelfOwn`(): OwnSite? {
+            return FfiConverterOptionalTypeOwnSite.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Forgets the person's own storage (the secret included). Items
+     * stay where they are; nothing is removed from the server.
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnClear`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_clear(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sends one chunk file to the person's server (the bytes the app
+     * read from its own copy). `rejected` (`not_set`, `bad_name`).
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnPut`(`name`: kotlin.String, `bytes`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_put(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sets up (or replaces) the person's own storage: the endpoint —
+     * `https`, or `http` at a private address only — the bucket, a key
+     * prefix, the signing region (`""` for `us-east-1`), the access key
+     * pair and whether new items go there by default. `rejected`
+     * (`bad_address`, `not_private`, `empty_key`).
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnSet`(`url`: kotlin.String, `bucket`: kotlin.String, `prefix`: kotlin.String, `region`: kotlin.String, `keyId`: kotlin.String, `secret`: kotlin.String, `byDefault`: kotlin.Boolean): OwnSite {
+            return FfiConverterTypeOwnSite.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_set(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`bucket`),
+        FfiConverterString.lower(`prefix`),
+        FfiConverterString.lower(`region`),
+        FfiConverterString.lower(`keyId`),
+        FfiConverterString.lower(`secret`),
+        FfiConverterBoolean.lower(`byDefault`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Pushes what changed here, pulls what changed on the person's
+     * server, and applies forgets. `rejected` (`not_set`), `offline`
+     * when it can't be reached.
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnSync`(): OwnSync {
+            return FfiConverterTypeOwnSync.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_sync(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * "Test the connection": lists the bucket's first key. `rejected`
+     * (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
+     * reached.
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnTest`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_test(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The chunk files whose sealed bytes the app should hand to
+     * `shelf_own_put`: every chunk an `own` item's manifest names that
+     * the server isn't known to hold yet.
+     */
+    @Throws(DutivaException::class)override fun `shelfOwnUploads`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_uploads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The pieces an item is made of, in order.
      */
     @Throws(DutivaException::class)override fun `shelfPieces`(`id`: kotlin.String): List<ShelfPiece> {
@@ -23116,6 +23398,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Where an item is kept: `device` (this device only) or `own` (its
+     * sealed pieces and record sync to the person's own server).
+     * `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
+     */
+    @Throws(DutivaException::class)override fun `shelfSetPlace`(`id`: kotlin.String, `place`: kotlin.String): ShelfItem {
+            return FfiConverterTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_place(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`place`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -47451,6 +47754,94 @@ public object FfiConverterTypeOwnRule: FfiConverterRustBuffer<OwnRule> {
 
 
 /**
+ * The person's own storage, as the settings screen shows it: everything
+ * but the secret, which `has_key` reports.
+ */
+data class OwnSite (
+    /**
+     * The endpoint as typed (`https://…`, or `http://` a private address).
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The bucket.
+     */
+    var `bucket`: kotlin.String
+    , 
+    /**
+     * The key prefix the person chose, or the default.
+     */
+    var `prefix`: kotlin.String
+    , 
+    /**
+     * The signing region (`us-east-1` for `MinIO` and Garage).
+     */
+    var `region`: kotlin.String
+    , 
+    /**
+     * The access key id (the secret half is never read back).
+     */
+    var `keyId`: kotlin.String
+    , 
+    /**
+     * A secret is kept.
+     */
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * New items go to `own` by default.
+     */
+    var `byDefault`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnSite: FfiConverterRustBuffer<OwnSite> {
+    override fun read(buf: ByteBuffer): OwnSite {
+        return OwnSite(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnSite) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`bucket`) +
+            FfiConverterString.allocationSize(value.`prefix`) +
+            FfiConverterString.allocationSize(value.`region`) +
+            FfiConverterString.allocationSize(value.`keyId`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`byDefault`)
+    )
+
+    override fun write(value: OwnSite, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`bucket`, buf)
+            FfiConverterString.write(value.`prefix`, buf)
+            FfiConverterString.write(value.`region`, buf)
+            FfiConverterString.write(value.`keyId`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`byDefault`, buf)
+    }
+}
+
+
+
+/**
  * One sentence in the member's own voice: its lip track (JSON, version 1)
  * and its WAV.
  */
@@ -47487,6 +47878,61 @@ public object FfiConverterTypeOwnSpeechPart: FfiConverterRustBuffer<OwnSpeechPar
     override fun write(value: OwnSpeechPart, buf: ByteBuffer) {
             FfiConverterString.write(value.`track`, buf)
             FfiConverterByteArray.write(value.`wav`, buf)
+    }
+}
+
+
+
+/**
+ * What `shelf_own_sync` did.
+ */
+data class OwnSync (
+    /**
+     * Item or collection records written to the server.
+     */
+    var `pushed`: kotlin.UInt
+    , 
+    /**
+     * Records pulled and applied.
+     */
+    var `pulled`: kotlin.UInt
+    , 
+    /**
+     * Remote objects removed (forgets and swept chunks).
+     */
+    var `removed`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnSync: FfiConverterRustBuffer<OwnSync> {
+    override fun read(buf: ByteBuffer): OwnSync {
+        return OwnSync(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnSync) = (
+            FfiConverterUInt.allocationSize(value.`pushed`) +
+            FfiConverterUInt.allocationSize(value.`pulled`) +
+            FfiConverterUInt.allocationSize(value.`removed`)
+    )
+
+    override fun write(value: OwnSync, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`pushed`, buf)
+            FfiConverterUInt.write(value.`pulled`, buf)
+            FfiConverterUInt.write(value.`removed`, buf)
     }
 }
 
@@ -59668,6 +60114,38 @@ public object FfiConverterOptionalTypeOwnModel: FfiConverterRustBuffer<OwnModel?
         } else {
             buf.put(1)
             FfiConverterTypeOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeOwnSite: FfiConverterRustBuffer<OwnSite?> {
+    override fun read(buf: ByteBuffer): OwnSite? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeOwnSite.read(buf)
+    }
+
+    override fun allocationSize(value: OwnSite?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeOwnSite.allocationSize(value)
+        }
+    }
+
+    override fun write(value: OwnSite?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeOwnSite.write(value, buf)
         }
     }
 }

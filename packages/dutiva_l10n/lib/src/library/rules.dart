@@ -68,5 +68,70 @@ abstract final class LibraryRules {
       'That item isn’t in Recently deleted.',
       'Cet élément n’est pas dans Supprimés récemment.',
     ), // [FR self-authored]
+    // The `own` place (ADR-0028, decision 14).
+    'bad_place': Msg(
+      'That isn’t a place an item can be kept.',
+      'Ce n’est pas un endroit où un élément peut être gardé.',
+    ), // [FR self-authored]
+    'not_own': Msg(
+      'That piece isn’t kept on your own server.',
+      'Ce morceau n’est pas gardé sur votre propre serveur.',
+    ), // [FR self-authored]
+    'bad_name': Msg(
+      'That isn’t a name your server keeps.',
+      'Ce n’est pas un nom que votre serveur garde.',
+    ), // [FR self-authored]
+    'not_library': Msg(
+      'This isn’t a Dutiva library.',
+      'Ce n’est pas une bibliothèque Dutiva.',
+    ), // [FR self-authored]
+    'not_supported': Msg(
+      'This item’s older format can’t be kept on your own server.',
+      'L’ancien format de cet élément ne peut pas être gardé sur votre serveur.',
+    ), // [FR self-authored]
   };
+
+  /// The person's own server's refusals (`Rejected`, `shelf_s3.rs`) in
+  /// words: what it answered, plainly.
+  static const rejected = <String, Msg>{
+    'bad_address': Msg(
+      'That isn’t a server address — it needs https:// or http://.',
+      'Ce n’est pas une adresse de serveur — il faut https:// ou http://.',
+    ), // [FR self-authored]
+    'not_private': Msg(
+      'http:// only reaches a server on your own network. Use https:// anywhere else.',
+      'http:// n’atteint qu’un serveur de votre propre réseau. Ailleurs, utilisez https://.',
+    ), // [FR self-authored]
+    'empty_key': Msg(
+      'The key needs both its access name and its secret.',
+      'La clé exige son nom d’accès et son secret.',
+    ), // [FR self-authored]
+    'not_set': Msg(
+      'Set up your own storage first.',
+      'Configurez d’abord votre propre stockage.',
+    ), // [FR self-authored]
+    'no_bucket': Msg(
+      'The server answered, but it has no bucket by that name.',
+      'Le serveur a répondu, mais il n’a pas de compartiment de ce nom.',
+    ), // [FR self-authored]
+    'wrong_key': Msg(
+      'The server refused the key — check the access key and its secret.',
+      'Le serveur a refusé la clé — vérifiez la clé d’accès et son secret.',
+    ), // [FR self-authored]
+    'not_found': Msg(
+      'The server no longer has that piece.',
+      'Le serveur n’a plus ce morceau.',
+    ), // [FR self-authored]
+    'rate_limited': Msg(
+      'The server asked to slow down — try again in a moment.',
+      'Le serveur a demandé de ralentir — réessayez dans un moment.',
+    ), // [FR self-authored]
+    'no_space': Msg('The server is full.', 'Le serveur est plein.'), // [FR self-authored]
+  };
+
+  /// A refusal with a status the app doesn't name (`remote_<status>`).
+  static const rejectedRemote = Msg(
+    'The server refused that request.',
+    'Le serveur a refusé cette demande.',
+  ); // [FR self-authored]
 }

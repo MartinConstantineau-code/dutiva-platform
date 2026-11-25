@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'deleted.dart';
+import 'own.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -85,6 +86,20 @@ class SettingsScreen extends StatelessWidget {
                     workspace.setPngPixels(v);
                   },
                 ),
+              // The `own` place: a server the person runs (ADR-0028,
+              // decision 14). Set up, tested, synced or forgotten here.
+              ListTile(
+                key: const ValueKey('own-storage'),
+                leading: const Icon(LucideIcons.server),
+                title: Text(context.t(LibraryCommon.ownStorage)),
+                subtitle: Text(workspace.own?.url ?? context.t(LibraryCommon.ownStorageHint)),
+                trailing: const Icon(LucideIcons.chevronRight),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => OwnScreen(workspace: workspace, web: web),
+                  ),
+                ),
+              ),
               ListTile(
                 key: const ValueKey('recently-deleted'),
                 leading: const Icon(LucideIcons.trash2),

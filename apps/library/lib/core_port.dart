@@ -14,6 +14,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         DutivaCore,
         Failure,
         FailureKind,
+        OwnSite,
+        OwnSync,
         RustLib,
         ShelfBox,
         ShelfChapter,
@@ -93,6 +95,28 @@ abstract interface class CorePort {
   Future<ShelfCollection> saveCollection(String? id, String name);
   Future<void> deleteCollection(String id);
   Future<void> setInCollection(String item, String collection, bool member);
+
+  // The `own` place (ADR-0028, decision 14): the person's own S3-compatible
+  // server. The core checks the address (`http` only at a private one),
+  // keeps the secret in the vault and syncs sealed records; the app only
+  // moves the chunk files it names, and asks for a piece it doesn't hold.
+  Future<OwnSite?> ownSite();
+  Future<OwnSite> ownSet(
+    String url,
+    String bucket,
+    String prefix,
+    String region,
+    String keyId,
+    String secret,
+    bool byDefault,
+  );
+  Future<void> ownTest();
+  Future<void> ownClear();
+  Future<List<String>> ownUploads();
+  Future<void> ownPut(String name, Uint8List bytes);
+  Future<Uint8List> fetch(String id, int index);
+  Future<OwnSync> ownSync();
+  Future<ShelfItem> setPlace(String id, String place);
 }
 
 /// The real core.
@@ -215,4 +239,47 @@ class BridgeCore implements CorePort {
   @override
   Future<void> setInCollection(String item, String collection, bool member) =>
       _core.shelfSetInCollection(item: item, collection: collection, member: member);
+
+  @override
+  Future<OwnSite?> ownSite() => _core.shelfOwn();
+
+  @override
+  Future<OwnSite> ownSet(
+    String url,
+    String bucket,
+    String prefix,
+    String region,
+    String keyId,
+    String secret,
+    bool byDefault,
+  ) => _core.shelfOwnSet(
+    url: url,
+    bucket: bucket,
+    prefix: prefix,
+    region: region,
+    keyId: keyId,
+    secret: secret,
+    byDefault: byDefault,
+  );
+
+  @override
+  Future<void> ownTest() => _core.shelfOwnTest();
+
+  @override
+  Future<void> ownClear() => _core.shelfOwnClear();
+
+  @override
+  Future<List<String>> ownUploads() => _core.shelfOwnUploads();
+
+  @override
+  Future<void> ownPut(String name, Uint8List bytes) => _core.shelfOwnPut(name: name, bytes: bytes);
+
+  @override
+  Future<Uint8List> fetch(String id, int index) => _core.shelfFetch(id: id, index: index);
+
+  @override
+  Future<OwnSync> ownSync() => _core.shelfOwnSync();
+
+  @override
+  Future<ShelfItem> setPlace(String id, String place) => _core.shelfSetPlace(id: id, place: place);
 }

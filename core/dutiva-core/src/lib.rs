@@ -183,8 +183,12 @@ pub mod shelf;
 pub mod shelf_crypt;
 #[cfg(feature = "shelf")]
 pub mod shelf_media;
+#[cfg(feature = "shelf_own")]
+pub mod shelf_own;
 #[cfg(feature = "shelf")]
 pub mod shelf_pack;
+#[cfg(feature = "shelf_own")]
+pub(crate) mod shelf_s3;
 #[cfg(feature = "shelf")]
 pub mod shelf_transform;
 #[cfg(feature = "sync")]

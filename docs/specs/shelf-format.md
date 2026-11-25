@@ -155,6 +155,35 @@ Built (2026-11-25), on the device only (nothing is uploaded yet):
 - **Reading:** a `shelf@2` piece is the whole chunk file (its length is 0
   in `ShelfPiece`), so a file of either size opens.
 
+## The `own` place (ADR-0028, decision 14)
+
+An item can be kept on an S3-compatible server the person runs
+(`shelf_own.rs`, feature `shelf_own`, a minimal path-style SigV4 client
+in `shelf_s3.rs` — no SDK). Everything that lands there is already
+sealed; the server is transport, not a party. Layout under
+`{person prefix}libraries/<library>/`, where `<library>` is BLAKE3 of
+the library key (any device holding the key computes it; it names
+nothing readable):
+
+- `chunks/<chunk id>.chunk` — a `shelf@2` sealed chunk, the file name
+  the device already uses;
+- `items/<item>/rec-<stamp>` — the item's sealed record: every column
+  `shelf_items` and `shelf_text` hold, its sealed manifest, its chunk
+  list and its collections; `<stamp>` is the row's `updated_at`;
+- `items/<item>/tomb-<stamp>` — a forget, stamped strictly later than
+  the record it replaces; kept 30 days, then swept;
+- `colls/<collection>/rec-<stamp>` and `…/tomb-<stamp>` — the same for
+  a collection.
+
+Merge is last writer wins on `updated_at`, mirrored per device in
+`shelf_own_items` / `shelf_own_tombs` (migration 32): a device pushes a
+record newer than what it mirrored, pulls a key newer than its row, and
+a tomb wins a tie with a record. A device away past the tomb sweep that
+still holds a forgotten item re-uploads it — "kept on that device"
+means it. Remote chunks no manifest of the library references are swept
+only after every record is mirrored. `shelf@1` and `synced` items are
+refused `own` (`not_supported`).
+
 ## Tests the core keeps
 
 Round trips for empty files, one-byte files, files of exactly one

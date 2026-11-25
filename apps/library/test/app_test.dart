@@ -409,6 +409,160 @@ void main() {
     expect(files.files.keys, ['item-1-0.piece']);
   });
 
+  group('your own storage (ADR-0028, decision 14)', () {
+    /// The pushed screen's own list: its `Scaffold`'s outermost
+    /// `Scrollable` — each `TextField` has an inner one too, unmounted
+    /// when it scrolls out, so `.last` isn't stable.
+    Finder screenList() =>
+        find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first;
+
+    /// Scrolls the pushed screen's list until [key] shows — below the
+    /// fold most often, above once the list was scrolled down.
+    Future<void> scrollTo(WidgetTester tester, String key) async {
+      final f = find.byKey(ValueKey(key));
+      if (f.evaluate().isEmpty) {
+        for (final delta in [200.0, -400.0, 200.0]) {
+          try {
+            await tester.scrollUntilVisible(f, delta, scrollable: screenList(), maxScrolls: 12);
+          } on StateError {
+            // It wasn't that way.
+          }
+          if (f.evaluate().isNotEmpty) break;
+        }
+      }
+      await tester.ensureVisible(f.first);
+      await tester.pumpAndSettle();
+    }
+
+    /// A field on the own screen, filled, scrolled into view first.
+    Future<void> fill(WidgetTester tester, String key, String value) async {
+      await scrollTo(tester, key);
+      await tester.enterText(find.byKey(ValueKey(key)), value);
+      await tester.pumpAndSettle();
+    }
+
+    /// A button on the own screen, pressed, scrolled into view first.
+    Future<void> press(WidgetTester tester, String key) async {
+      await scrollTo(tester, key);
+      await tester.tap(find.byKey(ValueKey(key)).first);
+      await tester.pumpAndSettle();
+    }
+
+    /// [text] is found once, scrolling the screen's list if it isn't
+    /// built yet.
+    Future<void> see(WidgetTester tester, String text) async {
+      var f = find.text(text);
+      if (f.evaluate().isEmpty) {
+        for (final delta in [200.0, -400.0, 200.0]) {
+          try {
+            await tester.scrollUntilVisible(f, delta, scrollable: screenList(), maxScrolls: 12);
+          } on StateError {
+            // It wasn't that way.
+          }
+          if (find.text(text).evaluate().isNotEmpty) break;
+        }
+        f = find.text(text);
+      }
+      expect(f, findsOneWidget);
+    }
+
+    testWidgets('is set up, tested and forgotten from settings', (tester) async {
+      final p = await pumpApp(tester, files: [('a.txt', text('hello'))]);
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'own-storage');
+      await see(tester, LibraryCommon.ownIntro.en);
+      // A refused address is worded plainly.
+      await fill(tester, 'own-url', 'ftp://example.com');
+      await press(tester, 'own-save');
+      await see(tester, LibraryRules.rejected['bad_address']!.en);
+      // http:// only reaches a server on the person's own network.
+      await fill(tester, 'own-url', 'http://203.0.113.9:9000');
+      await fill(tester, 'own-bucket', 'shelf');
+      await fill(tester, 'own-key-id', 'AKID');
+      await fill(tester, 'own-secret', 'secret');
+      await press(tester, 'own-save');
+      await see(tester, LibraryRules.rejected['not_private']!.en);
+      // A good setup saves and tests.
+      await fill(tester, 'own-url', 'http://192.168.1.20:9000');
+      await press(tester, 'own-test');
+      await see(tester, LibraryCommon.ownTestOk.en);
+      expect(p.workspace.own?.url, 'http://192.168.1.20:9000');
+      // The item added before the server existed stays on the device.
+      expect(p.workspace.items.single.place, 'device');
+      // Syncing sends nothing yet, and says so.
+      await press(tester, 'own-sync-now');
+      await see(tester, '0 sent · 0 received · 0 removed');
+      // Forgetting asks once, then the screen closes back to settings.
+      await press(tester, 'own-forget');
+      await tap(tester, 'confirm-yes');
+      expect(p.workspace.own, isNull);
+      expect(find.text(LibraryCommon.ownStorageHint.en), findsOneWidget);
+    });
+
+    testWidgets('the same screen reads in French', (tester) async {
+      final p = await pumpApp(tester, french: true);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      await tester.tap(find.text(LibraryCommon.settings.fr).last);
+      await tester.pumpAndSettle();
+      expect(find.text(LibraryCommon.ownStorage.fr), findsWidgets);
+      await tap(tester, 'own-storage');
+      expect(find.text(LibraryCommon.ownIntroWeb.fr), findsNothing);
+      await see(tester, LibraryCommon.ownIntro.fr);
+      // The kept key isn't read back; the field only offers to change it.
+      await scrollTo(tester, 'own-secret');
+      expect(find.text(LibraryCommon.ownSecretKept.fr), findsOneWidget);
+      await scrollTo(tester, 'own-test');
+      expect(find.text(LibraryCommon.ownTest.fr), findsOneWidget);
+      await scrollTo(tester, 'own-forget');
+      expect(find.text(LibraryCommon.ownForget.fr), findsOneWidget);
+    });
+
+    testWidgets('an item moves to your server and back', (tester) async {
+      final p = await pumpApp(tester, files: [('a.txt', text('hello'))]);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', false);
+      await tester.pumpAndSettle();
+      await tap(tester, 'item-item-1');
+      expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+      // No move until a server is set up — but it is, so it offers.
+      await tap(tester, 'move-place');
+      expect(find.text(LibraryShelf.keptOwn.en), findsOneWidget);
+      // Its sealed pieces went to the server on the sync the move ran.
+      expect(p.core.sent.keys, ['item-1-0.piece']);
+      // A piece the device no longer holds comes back from the server.
+      p.files.files.remove('item-1-0.piece');
+      await tap(tester, 'open');
+      expect(find.text('hello'), findsOneWidget);
+      await back(tester);
+      // And back to this device only.
+      await tap(tester, 'move-place');
+      expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+    });
+
+    testWidgets('new files go to your server once it asks for that', (tester) async {
+      final p = await pumpApp(tester);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', true);
+      await p.workspace.add([
+        XFile.fromData(Uint8List.fromList(text('sent later')), name: 'b.txt', path: 'b.txt'),
+      ]);
+      await tester.pumpAndSettle();
+      expect(p.workspace.items.single.place, 'own');
+      // The quiet pass after adding sent its piece.
+      expect(p.core.sent.keys, contains('item-1-0.piece'));
+    });
+
+    testWidgets('a server refusal on sync is worded plainly', (tester) async {
+      final p = await pumpApp(tester);
+      await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', false);
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'own-storage');
+      p.core.rejected = 'no_space';
+      await press(tester, 'own-sync-now');
+      await see(tester, LibraryRules.rejected['no_space']!.en);
+    });
+  });
+
   test('sizes and times read the person\'s way', () {
     expect(formatBytes(999, french: false), '999 B');
     expect(formatBytes(12400000000, french: false), '12.4 GB');

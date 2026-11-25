@@ -60,6 +60,7 @@ const INVEST_EXPORT_PLAN: &[&str] = &[
     "invest_decisions",
     "invest_scan_items",
     "invest_memories",
+    "invest_memory_items",
     "invest_book_snapshots",
     "invest_cash_events",
     "invest_recurring_contributions",
