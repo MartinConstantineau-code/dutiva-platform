@@ -177,6 +177,19 @@ class FakeCore implements CorePort {
     ShelfChapter(title: 'Lighthouse', text: 'Lighthouse\n\nA keeper named Odile.'),
   ];
 
+  // Streaming is the core's; the fake has none, so the whole copy plays.
+  @override
+  Future<ShelfBox?> mp4Box(Uint8List head) async => null;
+
+  @override
+  Future<ShelfStream> streamOpen(String id, Uint8List moov) async => _refuse('not_streamable');
+
+  @override
+  Future<ShelfFragment> streamFragment(String id, int index) async => _refuse('no_stream');
+
+  @override
+  Future<void> streamClose(String id) async {}
+
   List<ShelfItem> get _live => [
     for (final r in _items.values)
       if (r.item.deletedAt == null) _withCollections(r.item),

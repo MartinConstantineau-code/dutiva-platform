@@ -674,6 +674,31 @@ pub struct ShelfCollection {
     pub items: u32,
 }
 
+/// A top-level box of an MP4 file, as its header says.
+pub use crate::shelf_media::Mp4Box as ShelfBox;
+
+/// A stream opened for playing: what Media Source Extensions take.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfStream {
+    /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+    pub mime: String,
+    /// The init segment, appended first.
+    pub init: Vec<u8>,
+    /// How long it plays, in milliseconds.
+    pub duration_ms: u64,
+    /// Each fragment's start, in milliseconds.
+    pub starts_ms: Vec<u64>,
+}
+
+/// One fragment: `head`, then the original file's `ranges`, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFragment {
+    /// The fragment's `moof` and its `mdat` header.
+    pub head: Vec<u8>,
+    /// Where its samples are in the item's (decrypted) file.
+    pub ranges: Vec<ShelfSpan>,
+}
+
 /// What the library holds on this device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShelfUsage {
@@ -695,6 +720,8 @@ pub struct ShelfUsage {
 pub(crate) struct Shelf {
     key: Mutex<Option<SecretKey>>,
     imports: Mutex<HashMap<String, Import>>,
+    /// Streams open for playing, by item (`shelf_media.rs`).
+    streams: Mutex<HashMap<String, crate::shelf_media::Plan>>,
 }
 
 struct Import {
@@ -1534,6 +1561,77 @@ impl Core {
         Ok(())
     }
 
+    // ── streaming ─────────────────────────────────────────────────────
+
+    /// A top-level MP4 box's header, from the item's bytes at its start
+    /// (16 are enough): how the app walks to the file's index.
+    ///
+    /// # Errors
+    /// `InvalidShelf("not_library")`.
+    pub fn shelf_mp4_box(&self, head: &[u8]) -> Result<Option<ShelfBox>> {
+        self.shelf_product()?;
+        Ok(crate::shelf_media::box_at(head))
+    }
+
+    /// Opens an MP4 video or song for streaming from its index (the whole
+    /// `moov` box, read from the item): the init segment, and where
+    /// each fragment starts. The file itself is never changed.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `not_streamable` for anything but
+    /// an MP4 whose tracks this names (H.264 video; AAC, Opus or FLAC
+    /// audio) and whose samples are inside the file. The app then plays
+    /// the whole decrypted copy.
+    pub fn shelf_stream_open(&self, id: &str, moov: &[u8]) -> Result<ShelfStream> {
+        let item = self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))?;
+        if item.mime != "video/mp4" && item.mime != "audio/mp4" {
+            return Err(invalid("not_streamable"));
+        }
+        let plan = crate::shelf_media::plan(moov).ok_or_else(|| invalid("not_streamable"))?;
+        if plan.end_offset() > item.size {
+            return Err(invalid("not_streamable"));
+        }
+        let stream = ShelfStream {
+            mime: plan.mime.clone(),
+            init: plan.init.clone(),
+            duration_ms: plan.duration_ms,
+            starts_ms: plan.segments.iter().map(|s| s.0).collect(),
+        };
+        let mut streams = lock(&self.shelf.streams);
+        // One film plays at a time; a few kept is plenty.
+        if streams.len() >= 4 {
+            streams.clear();
+        }
+        streams.insert(id.to_owned(), plan);
+        Ok(stream)
+    }
+
+    /// Fragment `index` of an open stream.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_stream` (not opened, or closed); `not_found`
+    /// past the last fragment.
+    pub fn shelf_stream_fragment(&self, id: &str, index: u32) -> Result<ShelfFragment> {
+        let streams = lock(&self.shelf.streams);
+        let plan = streams.get(id).ok_or_else(|| invalid("no_stream"))?;
+        let f = plan
+            .fragment(index as usize)
+            .ok_or_else(|| invalid("not_found"))?;
+        Ok(ShelfFragment {
+            head: f.head,
+            ranges: f
+                .ranges
+                .into_iter()
+                .map(|(offset, length)| ShelfSpan { offset, length })
+                .collect(),
+        })
+    }
+
+    /// Closes a stream.
+    pub fn shelf_stream_close(&self, id: &str) {
+        lock(&self.shelf.streams).remove(id);
+    }
+
     /// What the library holds on this device.
     ///
     /// # Errors
@@ -2095,5 +2193,47 @@ mod tests {
             deleted_bytes: 500,
         };
         assert_eq!(core.shelf_usage().unwrap(), want);
+    }
+
+    #[test]
+    fn a_kept_film_streams_from_its_own_index() {
+        let core = library();
+        let clip: &[u8] = include_bytes!("fixtures/shelf_clip.mp4");
+        let (film, sealed) = keep(&core, "clip.mp4", clip);
+        assert_eq!(film.mime, "video/mp4");
+        // The app walks the top-level boxes of the decrypted file to the index.
+        let plain = read_back(&core, &film, &sealed);
+        let mut at = 0usize;
+        let moov = loop {
+            let b = core.shelf_mp4_box(&plain[at..at + 16]).unwrap().unwrap();
+            if b.kind == "moov" {
+                break &plain[at..at + b.size as usize];
+            }
+            at += b.size as usize;
+        };
+        let stream = core.shelf_stream_open(&film.id, moov).unwrap();
+        assert!(stream.mime.starts_with("video/mp4; codecs=\"avc1."));
+        assert_eq!(stream.starts_ms.len(), 2);
+        let f = core.shelf_stream_fragment(&film.id, 1).unwrap();
+        assert!(
+            f.ranges
+                .iter()
+                .all(|r| r.offset + u64::from(r.length) <= film.size)
+        );
+        let err = core.shelf_stream_fragment(&film.id, 2).unwrap_err();
+        assert_eq!(code(err), "not_found");
+        core.shelf_stream_close(&film.id);
+        let err = core.shelf_stream_fragment(&film.id, 0).unwrap_err();
+        assert_eq!(code(err), "no_stream");
+        // Not an MP4, or an index that isn't this file's: the whole copy plays.
+        let (text, _) = keep(&core, "a.txt", b"words");
+        let err = core.shelf_stream_open(&text.id, moov).unwrap_err();
+        assert_eq!(code(err), "not_streamable");
+        let short = &clip[..2000];
+        let mut fake = short.to_vec();
+        fake[4..8].copy_from_slice(b"ftyp");
+        let (small, _) = keep(&core, "small.mp4", &fake);
+        let err = core.shelf_stream_open(&small.id, moov).unwrap_err();
+        assert_eq!(code(err), "not_streamable");
     }
 }

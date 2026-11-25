@@ -4537,6 +4537,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfItems(filter: ShelfFilter) throws  -> [ShelfItem]
     
     /**
+     * A top-level MP4 box's header, from the bytes at its start.
+     */
+    func shelfMp4Box(head: Data) throws  -> ShelfBox?
+    
+    /**
      * Opens chunk `index` of an item from its sealed bytes.
      */
     func shelfOpenChunk(id: String, index: UInt32, sealed: Data) throws  -> Data
@@ -4565,6 +4570,21 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps where an item was left off.
      */
     func shelfSetLeftOff(id: String, locator: String, fraction: Double) throws 
+    
+    /**
+     * Closes a stream.
+     */
+    func shelfStreamClose(id: String) 
+    
+    /**
+     * Fragment `index` of an open stream.
+     */
+    func shelfStreamFragment(id: String, index: UInt32) throws  -> ShelfFragment
+    
+    /**
+     * Opens an MP4 for streaming from its index (the whole `moov` box).
+     */
+    func shelfStreamOpen(id: String, moov: Data) throws  -> ShelfStream
     
     /**
      * Removes what has waited out Recently deleted; the app removes their files.
@@ -13618,6 +13638,19 @@ open func shelfItems(filter: ShelfFilter)throws  -> [ShelfItem]  {
 }
     
     /**
+     * A top-level MP4 box's header, from the bytes at its start.
+     */
+open func shelfMp4Box(head: Data)throws  -> ShelfBox?  {
+    return try  FfiConverterOptionTypeShelfBox.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_mp4_box(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(head),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Opens chunk `index` of an item from its sealed bytes.
      */
 open func shelfOpenChunk(id: String, index: UInt32, sealed: Data)throws  -> Data  {
@@ -13697,6 +13730,46 @@ open func shelfSetLeftOff(id: String, locator: String, fraction: Double)throws  
         FfiConverterDouble.lower(fraction),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Closes a stream.
+     */
+open func shelfStreamClose(id: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_close(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Fragment `index` of an open stream.
+     */
+open func shelfStreamFragment(id: String, index: UInt32)throws  -> ShelfFragment  {
+    return try  FfiConverterTypeShelfFragment_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_fragment(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Opens an MP4 for streaming from its index (the whole `moov` box).
+     */
+open func shelfStreamOpen(id: String, moov: Data)throws  -> ShelfStream  {
+    return try  FfiConverterTypeShelfStream_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_open(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterData.lower(moov),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -53535,6 +53608,85 @@ public func FfiConverterTypeSentinelWatchSummary_lower(_ value: SentinelWatchSum
 
 
 /**
+ * A top-level MP4 box's header.
+ */
+public struct ShelfBox: Equatable, Hashable {
+    /**
+     * Its four-letter type.
+     */
+    public var kind: String
+    /**
+     * Its header's length: 8, or 16 with a 64-bit size.
+     */
+    public var header: UInt32
+    /**
+     * Its whole size; 0 runs to the end of the file.
+     */
+    public var size: Int64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its four-letter type.
+         */kind: String, 
+        /**
+         * Its header's length: 8, or 16 with a 64-bit size.
+         */header: UInt32, 
+        /**
+         * Its whole size; 0 runs to the end of the file.
+         */size: Int64) {
+        self.kind = kind
+        self.header = header
+        self.size = size
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfBox: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfBox: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfBox {
+        return
+            try ShelfBox(
+                kind: FfiConverterString.read(from: &buf), 
+                header: FfiConverterUInt32.read(from: &buf), 
+                size: FfiConverterInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfBox, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterUInt32.write(value.header, into: &buf)
+        FfiConverterInt64.write(value.size, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfBox_lift(_ buf: RustBuffer) throws -> ShelfBox {
+    return try FfiConverterTypeShelfBox.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfBox_lower(_ value: ShelfBox) -> RustBuffer {
+    return FfiConverterTypeShelfBox.lower(value)
+}
+
+
+/**
  * A book's chapter.
  */
 public struct ShelfChapter: Equatable, Hashable {
@@ -53847,6 +53999,75 @@ public func FfiConverterTypeShelfFilter_lift(_ buf: RustBuffer) throws -> ShelfF
 #endif
 public func FfiConverterTypeShelfFilter_lower(_ value: ShelfFilter) -> RustBuffer {
     return FfiConverterTypeShelfFilter.lower(value)
+}
+
+
+/**
+ * One fragment: `head`, then the item's `ranges`, in order.
+ */
+public struct ShelfFragment: Equatable, Hashable {
+    /**
+     * The fragment's `moof` and its `mdat` header.
+     */
+    public var head: Data
+    /**
+     * Where its samples are in the item's decrypted file.
+     */
+    public var ranges: [ShelfSpan]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The fragment's `moof` and its `mdat` header.
+         */head: Data, 
+        /**
+         * Where its samples are in the item's decrypted file.
+         */ranges: [ShelfSpan]) {
+        self.head = head
+        self.ranges = ranges
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfFragment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfFragment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfFragment {
+        return
+            try ShelfFragment(
+                head: FfiConverterData.read(from: &buf), 
+                ranges: FfiConverterSequenceTypeShelfSpan.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfFragment, into buf: inout [UInt8]) {
+        FfiConverterData.write(value.head, into: &buf)
+        FfiConverterSequenceTypeShelfSpan.write(value.ranges, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfFragment_lift(_ buf: RustBuffer) throws -> ShelfFragment {
+    return try FfiConverterTypeShelfFragment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfFragment_lower(_ value: ShelfFragment) -> RustBuffer {
+    return FfiConverterTypeShelfFragment.lower(value)
 }
 
 
@@ -54422,6 +54643,95 @@ public func FfiConverterTypeShelfSpan_lift(_ buf: RustBuffer) throws -> ShelfSpa
 #endif
 public func FfiConverterTypeShelfSpan_lower(_ value: ShelfSpan) -> RustBuffer {
     return FfiConverterTypeShelfSpan.lower(value)
+}
+
+
+/**
+ * A stream opened for playing.
+ */
+public struct ShelfStream: Equatable, Hashable {
+    /**
+     * `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+     */
+    public var mime: String
+    /**
+     * The init segment, appended first.
+     */
+    public var `init`: Data
+    /**
+     * How long it plays, in milliseconds.
+     */
+    public var durationMs: UInt32
+    /**
+     * Each fragment's start, in milliseconds.
+     */
+    public var startsMs: [UInt32]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+         */mime: String, 
+        /**
+         * The init segment, appended first.
+         */`init`: Data, 
+        /**
+         * How long it plays, in milliseconds.
+         */durationMs: UInt32, 
+        /**
+         * Each fragment's start, in milliseconds.
+         */startsMs: [UInt32]) {
+        self.mime = mime
+        self.`init` = `init`
+        self.durationMs = durationMs
+        self.startsMs = startsMs
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfStream: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfStream: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfStream {
+        return
+            try ShelfStream(
+                mime: FfiConverterString.read(from: &buf), 
+                init: FfiConverterData.read(from: &buf), 
+                durationMs: FfiConverterUInt32.read(from: &buf), 
+                startsMs: FfiConverterSequenceUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfStream, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.mime, into: &buf)
+        FfiConverterData.write(value.`init`, into: &buf)
+        FfiConverterUInt32.write(value.durationMs, into: &buf)
+        FfiConverterSequenceUInt32.write(value.startsMs, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfStream_lift(_ buf: RustBuffer) throws -> ShelfStream {
+    return try FfiConverterTypeShelfStream.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfStream_lower(_ value: ShelfStream) -> RustBuffer {
+    return FfiConverterTypeShelfStream.lower(value)
 }
 
 
@@ -58328,6 +58638,30 @@ fileprivate struct FfiConverterOptionTypeSentinelPostureMark: FfiConverterRustBu
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeSentinelPostureMark.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeShelfBox: FfiConverterRustBuffer {
+    typealias SwiftType = ShelfBox?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeShelfBox.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeShelfBox.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -64457,6 +64791,31 @@ fileprivate struct FfiConverterSequenceTypeShelfItem: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeShelfSpan: FfiConverterRustBuffer {
+    typealias SwiftType = [ShelfSpan]
+
+    public static func write(_ value: [ShelfSpan], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeShelfSpan.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ShelfSpan] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ShelfSpan]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeShelfSpan.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeStressLeg: FfiConverterRustBuffer {
     typealias SwiftType = [StressLeg]
 
@@ -67210,6 +67569,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items() != 7630) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_mp4_box() != 64245) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk() != 19494) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67226,6 +67588,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() != 9031) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close() != 49072) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_fragment() != 4756) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_open() != 12425) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep() != 17158) {

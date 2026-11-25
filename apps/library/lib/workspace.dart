@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'files.dart';
+import 'picked.dart';
+import 'stream.dart';
 
 /// How many of a file's first bytes the core judges its kind from (the
 /// core's `SNIFF_LEN`).
@@ -33,12 +35,17 @@ class AddResult {
   final List<(String, Object)> failed;
 }
 
+Future<bool?> _deviceKept() async => null;
+
 class Workspace extends ChangeNotifier {
-  Workspace(this.core, this.files, this.out);
+  Workspace(this.core, this.files, this.out, {this.kept = _deviceKept});
 
   final CorePort core;
   final ShelfFiles files;
   final PlainOut out;
+
+  /// Whether the platform keeps the library (`storageKept`).
+  final Future<bool?> Function() kept;
 
   List<ShelfItem> items = const [];
   List<ShelfCollection> collections = const [];
@@ -53,10 +60,18 @@ class Workspace extends ChangeNotifier {
 
   final _thumbs = <String, Uint8List?>{};
 
-  /// Removes what waited out Recently deleted, then reads the shelf.
+  /// Removes what waited out Recently deleted, and any file no item owns
+  /// (an import the app was closed in the middle of), then reads the shelf.
   Future<void> load() async {
     for (final id in await core.sweep()) {
       await files.delete(id);
+    }
+    final known = {
+      for (final i in await core.items(const ShelfFilter())) i.id,
+      for (final i in await core.deleted()) i.id,
+    };
+    for (final id in await files.ids()) {
+      if (!known.contains(id)) await files.delete(id);
     }
     await refresh();
   }
@@ -103,7 +118,8 @@ class Workspace extends ChangeNotifier {
 
   Future<void> _addOne(XFile f) async {
     final size = await f.length();
-    final head = await _range(f, 0, min(size, sniffLen));
+    final reader = await pickedReader(f);
+    final head = await reader.read(0, min(size, sniffLen));
     final im = await core.importBegin(f.name, size, head);
     adding.value = Adding(f.name, 0, im.chunks);
     FileSink? sink;
@@ -111,7 +127,7 @@ class Workspace extends ChangeNotifier {
       sink = await files.create(im.id);
       for (var i = 0; i < im.chunks; i++) {
         final start = i * im.chunkSize;
-        final plain = await _range(f, start, min(size, start + im.chunkSize));
+        final plain = await reader.read(start, min(size, start + im.chunkSize));
         await sink.add(await core.importChunk(im.id, i, plain));
         adding.value = Adding(f.name, i + 1, im.chunks);
       }
@@ -128,14 +144,6 @@ class Workspace extends ChangeNotifier {
       await files.delete(im.id);
       rethrow;
     }
-  }
-
-  static Future<Uint8List> _range(XFile f, int start, int end) async {
-    final b = BytesBuilder(copy: false);
-    await for (final part in f.openRead(start, end)) {
-      b.add(part);
-    }
-    return b.takeBytes();
   }
 
   // ── reading ───────────────────────────────────────────────────────
@@ -157,6 +165,91 @@ class Workspace extends ChangeNotifier {
       b.add(c);
     }
     return b.takeBytes();
+  }
+
+  // ── streaming ─────────────────────────────────────────────────────
+
+  /// The last few chunks opened, newest last: a fragment's ranges fall in
+  /// the same chunk or the next one.
+  final _opened = <(String, int), Uint8List>{};
+
+  Future<Uint8List> _chunk(ShelfItem item, int index) async {
+    final key = (item.id, index);
+    final kept = _opened.remove(key);
+    if (kept != null) return _opened[key] = kept;
+    final span = await core.chunkSpan(item.id, index);
+    final sealed = await files.read(item.id, span.offset.toInt(), span.length);
+    final plain = await core.openChunk(item.id, index, sealed);
+    _opened[key] = plain;
+    while (_opened.length > 6) {
+      _opened.remove(_opened.keys.first);
+    }
+    return plain;
+  }
+
+  /// [length] bytes of an item's decrypted file from [offset].
+  Future<Uint8List> range(ShelfItem item, int offset, int length) async {
+    const size = 1 << 20;
+    final out = BytesBuilder(copy: false);
+    var at = offset;
+    final end = offset + length;
+    while (at < end) {
+      final c = await _chunk(item, at ~/ size);
+      final from = at % size;
+      final to = min(c.length, from + (end - at));
+      if (to <= from) break;
+      out.add(Uint8List.sublistView(c, from, to));
+      at += to - from;
+    }
+    return out.takeBytes();
+  }
+
+  /// A stream for a film or song, where this browser takes one: the
+  /// file's index found by walking its top-level boxes (a few chunks
+  /// opened, wherever the index is), then fragments as they are needed.
+  /// `null` when it can't stream: the whole copy plays instead.
+  Future<Streamer?> stream(ShelfItem item) async {
+    if (item.mime != 'video/mp4' && item.mime != 'audio/mp4') return null;
+    final size = item.size.toInt();
+    Uint8List? moov;
+    var at = 0;
+    for (var n = 0; n < 64 && at + 8 <= size; n++) {
+      final b = await core.mp4Box(await range(item, at, min(16, size - at)));
+      if (b == null) break;
+      final whole = b.size.toInt() == 0 ? size - at : b.size.toInt();
+      if (b.kind == 'moov') {
+        // An index past 64 MiB is not a file to stream.
+        if (whole > 64 << 20) break;
+        moov = await range(item, at, whole);
+        break;
+      }
+      at += whole;
+    }
+    if (moov == null) return null;
+    final ShelfStream s;
+    try {
+      s = await core.streamOpen(item.id, moov);
+    } on Failure {
+      return null;
+    }
+    final streamer = openStream(
+      StreamPlan(
+        mime: s.mime,
+        init: s.init,
+        durationMs: s.durationMs,
+        startsMs: s.startsMs,
+        fragment: (n) async {
+          final f = await core.streamFragment(item.id, n);
+          final out = BytesBuilder(copy: false)..add(f.head);
+          for (final r in f.ranges) {
+            out.add(await range(item, r.offset.toInt(), r.length));
+          }
+          return out.takeBytes();
+        },
+      ),
+    );
+    if (streamer == null) await core.streamClose(item.id);
+    return streamer;
   }
 
   /// A decrypted copy a player opens; dispose it on close.

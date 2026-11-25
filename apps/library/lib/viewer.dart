@@ -23,6 +23,7 @@ import 'package:video_player/video_player.dart';
 import 'core_port.dart';
 import 'files.dart';
 import 'pdf_frame.dart';
+import 'stream.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -356,6 +357,7 @@ class _Player extends StatefulWidget {
 
 class _PlayerState extends State<_Player> {
   PlainSource? _source;
+  Streamer? _stream;
   VideoPlayerController? _player;
   bool _failed = false;
 
@@ -367,13 +369,23 @@ class _PlayerState extends State<_Player> {
 
   Future<void> _open() async {
     try {
-      final source = await widget.workspace.source(widget.item);
+      // A stream where the browser takes one; else the whole copy.
+      final stream = await widget.workspace.stream(widget.item);
+      final Uri uri;
+      if (stream != null) {
+        _stream = stream;
+        uri = stream.uri;
+      } else {
+        final source = await widget.workspace.source(widget.item);
+        _source = source;
+        uri = source.uri;
+      }
       if (!mounted) {
-        await source.dispose();
+        await _close();
         return;
       }
-      _source = source;
-      final player = VideoPlayerController.networkUrl(source.uri);
+      final player = VideoPlayerController.networkUrl(uri);
+      stream?.watch(() => player.value.position);
       await player.initialize();
       final left = widget.item.leftOff?.locator ?? '';
       final ms = left.startsWith('ms:') ? int.tryParse(left.substring(3)) : null;
@@ -424,8 +436,16 @@ class _PlayerState extends State<_Player> {
       p.removeListener(_tick);
       unawaited(p.dispose());
     }
-    unawaited(_source?.dispose());
+    unawaited(_close());
     super.dispose();
+  }
+
+  Future<void> _close() async {
+    await _source?.dispose();
+    if (_stream case final s?) {
+      await s.dispose();
+      await widget.workspace.core.streamClose(widget.item.id);
+    }
   }
 
   @override

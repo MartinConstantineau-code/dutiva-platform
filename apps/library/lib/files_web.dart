@@ -14,6 +14,18 @@ ShelfFiles shelfFiles() => _WebFiles();
 
 PlainOut plainOut() => _WebPlainOut();
 
+/// Asks for persistence (granted to an installed app, or one the
+/// person uses often), and says whether the browser has it.
+Future<bool?> storageKept() async {
+  final storage = web.window.navigator.storage;
+  try {
+    if ((await storage.persisted().toDart).toDart) return true;
+    return (await storage.persist().toDart).toDart;
+  } on Object {
+    return false;
+  }
+}
+
 class _WebFiles implements ShelfFiles {
   Future<web.FileSystemDirectoryHandle>? _dir;
 
@@ -53,6 +65,20 @@ class _WebFiles implements ShelfFiles {
     } on Object {
       // Already gone.
     }
+  }
+
+  @override
+  Future<List<String>> ids() async {
+    final dir = await _folder();
+    final names = <String>[];
+    final keys = _Names(dir).keys();
+    while (true) {
+      final next = await keys.next().toDart;
+      if (next.done) break;
+      final name = (next.value! as JSString).toDart;
+      if (name.endsWith('.shelf')) names.add(name.substring(0, name.length - 6));
+    }
+    return names;
   }
 }
 
@@ -99,4 +125,18 @@ class _WebPlainOut implements PlainOut {
     Timer(const Duration(minutes: 1), () => web.URL.revokeObjectURL(url));
     return true;
   }
+}
+
+/// The directory's names, an async iterator `package:web` doesn't declare.
+extension type _Names(web.FileSystemDirectoryHandle _) implements JSObject {
+  external _Iterator keys();
+}
+
+extension type _Iterator(JSObject _) implements JSObject {
+  external JSPromise<_Step> next();
+}
+
+extension type _Step(JSObject _) implements JSObject {
+  external bool get done;
+  external JSAny? get value;
 }

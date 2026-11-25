@@ -4,6 +4,25 @@
 done the same day: the founder's files and a public set measured
 (Measurements); with PNG to JPEG XL counted the public set saves 10.7%,
 over the 10% bar, so JPEG XL stays.
+Step 2's format is built (2026-11-24): `shelf_pack.rs`, to the spec,
+not yet used by the `shelf` domain (step 2's second half). The zstd
+encoder was chosen on the public set (183 files, 428 MB; the Internet
+Archive refused every audio file, so audio is missing), through
+the spec's pipeline: the C library (`zstd` 0.14.5) at level 3 saved
+8.5% at 1,007 MB/s on a laptop, ruzstd 0.9.1 (pure Rust) 8.4% at
+34 MB/s, most of either from deduplication (the photos held 30 MB of
+repeats). In WebAssembly (Node, the same machine) on text-like 64 KiB
+chunks: zstd level 3 at 299 MB/s to 24.0% of the size, ruzstd at
+72 MB/s to 41.3%. The C library builds and runs for
+`wasm32-unknown-unknown` with no imports (about 0.5 MB), and only it
+has the high levels step 4 needs: ruzstd 0.9 implements one level.
+Step 4's worth is uneven: level 19 over level 3 saved 0.2 MB of
+392 MB on the public set (media already compressed) but takes text
+from 24.0% to 19.6%, at 13 MB/s natively and 2 MB/s in WebAssembly,
+so it belongs on a charging, idle phone, as decided.
+The spec's 1 GiB stream (half text-like, half noise) packed in 6.8 s on
+the laptop (157 MB/s, 13,429 chunks, stored at 80.4%) and rebuilt with
+every chunk and the whole hash checked in 2.5 s.
 **Date:** 2026-11-24
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `dutiva-core`'s `shelf` domain and its file format

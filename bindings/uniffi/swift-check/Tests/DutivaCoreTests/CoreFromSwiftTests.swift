@@ -635,6 +635,11 @@ import Testing
             #expect(item.title == "lettre")
             #expect(try core.shelfOpenChunk(id: item.id, index: 0, sealed: sealed) == words)
             #expect(try core.shelfSearch(query: "notaire").count == 1)
+            let ftyp = try core.shelfMp4Box(head: Data([0, 0, 0, 24]) + Data("ftypisom".utf8))
+            #expect(ftyp?.kind == "ftyp" && ftyp?.size == 24)
+            #expect(throws: DutivaError.InvalidShelf(code: "not_streamable")) {
+                try core.shelfStreamOpen(id: item.id, moov: Data(count: 8))
+            }
         }
         #expect(throws: DutivaError.InvalidShelf(code: "wrong_key")) {
             try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))

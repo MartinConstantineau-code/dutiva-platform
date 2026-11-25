@@ -2,7 +2,8 @@
 
 Library's on-disk and on-server formats: `shelf@1` (ADR-0028, decision 2,
 built in `core/dutiva-core/src/shelf_crypt.rs`) and `shelf@2` (ADR-0029,
-accepted 2026-11-24, not built). This page is what the core implements;
+accepted 2026-11-24; the format built in `shelf_pack.rs`, not yet used
+by the `shelf` domain). This page is what the core implements;
 when it and the code disagree, fix one of them in the same change.
 
 ## Keys
@@ -45,7 +46,8 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
    libraries.
 4. **Skip** a chunk the library already holds (the caller answers
    `has(id)`); it is referenced, not sealed again.
-5. **Compress** a new chunk with zstd (a fast level on import). Keep the
+5. **Compress** a new chunk with zstd (level 3 on import; the C
+   library, chosen on measurements, ADR-0029's status). Keep the
    result only if it is at least 2% smaller; else store it raw. If the
    item's first 256 KiB don't compress by 2%, the rest of the item is
    stored raw without trying (films, music, archives): the phone's time
@@ -61,7 +63,10 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
    plaintext and compare. A chunk whose content doesn't match its name
    is refused.
 8. **The manifest**, one per item, sealed under `FK` with associated data
-   `"shelf@2 manifest" ‖ item id`:
+   `"shelf@2 manifest" ‖ item id`, as `nonce (24) ‖ ciphertext`; the
+   plaintext is `version (2) ‖ transform (1 byte) ‖ stored length (u64)
+   ‖ original length (u64) ‖ original BLAKE3 (32) ‖ count (u32) ‖
+   count × (id (32) ‖ length (u32))`, big-endian:
    - version, transform, the stored stream's length, the original
      file's length and its BLAKE3 hash;
    - for `png_jxl_pixels`, the image's width, height and pixel format;

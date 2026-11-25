@@ -68,7 +68,7 @@ Future<Workspace> _boot() async {
       libraryKey: await _deviceKey(_libraryKeyName),
     );
   }
-  final workspace = Workspace(BridgeCore(core), shelfFiles(), plainOut());
+  final workspace = Workspace(BridgeCore(core), shelfFiles(), plainOut(), kept: storageKept);
   await workspace.load();
   return workspace;
 }

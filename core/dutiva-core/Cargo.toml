@@ -55,8 +55,12 @@ resume = ["careers", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # sealed in 1 MiB XChaCha20-Poly1305 chunks under its own key), and the
 # shelf domain: items, collections, search, Recently deleted. `image`
 # makes a picture's thumbnail; `lopdf` and `miniz_oxide` read a PDF's,
-# an office file's and an EPUB's words for search, at import.
-shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide"]
+# an office file's and an EPUB's words for search, at import. `shelf@2`
+# (ADR-0029): `fastcdc` cuts content-defined chunks, `blake3` names them
+# and derives the library's dedup and chunk keys, `zstd` compresses them
+# (the C library: it builds for phones and the browser alike, and only it
+# has the high levels recompaction uses; ruzstd 0.9 has one level).
+shelf = ["sync", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
@@ -172,6 +176,9 @@ unicode-normalization = { version = "0.1.24", optional = true }
 iana-time-zone = { version = "0.1.65", optional = true }
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"], optional = true }
 getrandom = { version = "0.4.3", optional = true }
+fastcdc = { version = "5.0.0", optional = true }
+blake3 = { version = "1.8.7", optional = true }
+zstd = { version = "0.14.5", default-features = false, optional = true }
 
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen
@@ -198,6 +205,8 @@ web-sys = { version = "0.3.105", features = ["XmlHttpRequest", "XmlHttpRequestRe
 # lopdf's randomness from the page, as uuid's.
 lopdf = { version = "0.47.0", default-features = false, features = ["wasm_js"], optional = true }
 getrandom = { version = "0.4.3", features = ["wasm_js"], optional = true }
+# In the browser, BLAKE3 in plain Rust (no SIMD intrinsics or assembly).
+blake3 = { version = "1.8.7", features = ["pure"], optional = true }
 
 [[example]]
 # Emits the recall set's expected signals for tool/gen_crisis.dart.

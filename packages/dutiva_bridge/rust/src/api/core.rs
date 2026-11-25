@@ -18402,8 +18402,46 @@ pub struct ShelfChapter {
     pub text: String,
 }
 
+/// A top-level MP4 box's header.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfBox {
+    /// Its four-letter type.
+    pub kind: String,
+    /// Its header's length: 8, or 16 with a 64-bit size.
+    pub header: u32,
+    /// Its whole size; 0 runs to the end of the file.
+    pub size: i64,
+}
+
+/// A stream opened for playing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfStream {
+    /// `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+    pub mime: String,
+    /// The init segment, appended first.
+    pub init: Vec<u8>,
+    /// How long it plays, in milliseconds.
+    pub duration_ms: u32,
+    /// Each fragment's start, in milliseconds.
+    pub starts_ms: Vec<u32>,
+}
+
+/// One fragment: `head`, then the item's `ranges`, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFragment {
+    /// The fragment's `moof` and its `mdat` header.
+    pub head: Vec<u8>,
+    /// Where its samples are in the item's decrypted file.
+    pub ranges: Vec<ShelfSpan>,
+}
+
 fn shelf_size(n: u64) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
+}
+
+/// Milliseconds: 49 days fit, far past any film.
+fn shelf_ms(n: u64) -> u32 {
+    u32::try_from(n).unwrap_or(u32::MAX)
 }
 
 fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
@@ -18656,6 +18694,47 @@ impl DutivaCore {
         member: bool,
     ) -> Result<(), Failure> {
         Ok(self.0.shelf_set_in_collection(&item, &collection, member)?)
+    }
+
+    /// A top-level MP4 box's header, from the bytes at its start.
+    pub fn shelf_mp4_box(&self, head: Vec<u8>) -> Result<Option<ShelfBox>, Failure> {
+        Ok(self.0.shelf_mp4_box(&head)?.map(|b| ShelfBox {
+            kind: b.kind,
+            header: b.header,
+            size: shelf_size(b.size),
+        }))
+    }
+
+    /// Opens an MP4 for streaming from its index (the whole `moov` box).
+    pub fn shelf_stream_open(&self, id: String, moov: Vec<u8>) -> Result<ShelfStream, Failure> {
+        let s = self.0.shelf_stream_open(&id, &moov)?;
+        Ok(ShelfStream {
+            mime: s.mime,
+            init: s.init,
+            duration_ms: shelf_ms(s.duration_ms),
+            starts_ms: s.starts_ms.into_iter().map(shelf_ms).collect(),
+        })
+    }
+
+    /// Fragment `index` of an open stream.
+    pub fn shelf_stream_fragment(&self, id: String, index: u32) -> Result<ShelfFragment, Failure> {
+        let f = self.0.shelf_stream_fragment(&id, index)?;
+        Ok(ShelfFragment {
+            head: f.head,
+            ranges: f
+                .ranges
+                .into_iter()
+                .map(|r| ShelfSpan {
+                    offset: shelf_size(r.offset),
+                    length: r.length,
+                })
+                .collect(),
+        })
+    }
+
+    /// Closes a stream.
+    pub fn shelf_stream_close(&self, id: String) {
+        self.0.shelf_stream_close(&id);
     }
 
     /// What the library holds on this device.

@@ -13,6 +13,9 @@ ShelfFiles shelfFiles() => _IoFiles();
 
 PlainOut plainOut() => _IoPlainOut();
 
+/// The app's own folder is kept.
+Future<bool?> storageKept() async => null;
+
 class _IoFiles implements ShelfFiles {
   Directory? _dir;
 
@@ -42,6 +45,16 @@ class _IoFiles implements ShelfFiles {
   Future<void> delete(String id) async {
     final f = await _file(id);
     if (await f.exists()) await f.delete();
+  }
+
+  @override
+  Future<List<String>> ids() async {
+    final dir = (await _file('x')).parent;
+    return [
+      await for (final e in dir.list())
+        if (e is File && e.path.endsWith('.shelf'))
+          e.uri.pathSegments.last.replaceAll('.shelf', ''),
+    ];
   }
 }
 

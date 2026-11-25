@@ -54,8 +54,19 @@ abstract final class LibraryCommon {
   );
   static const keyWeb = Msg(
     // [FR self-authored]
-    'In a browser, what you keep is limited by the space the browser gives this site, and clearing the site’s data removes it.',
-    'Dans un navigateur, ce que vous gardez est limité par l’espace que le navigateur accorde à ce site, et effacer les données du site le supprime.',
+    'In a browser, what you keep is limited by the space the browser gives this site. Clearing the site’s data removes it, and unless the app is installed, the browser may remove it on its own when the device runs short of space.',
+    'Dans un navigateur, ce que vous gardez est limité par l’espace que le navigateur accorde à ce site. Effacer les données du site le supprime et, si l’application n’est pas installée, le navigateur peut le supprimer de lui-même quand l’appareil manque d’espace.',
+  );
+  // Settings, in a browser that hasn't promised to keep the library.
+  static const notKept = Msg(
+    // [FR self-authored]
+    'This browser may remove your library when space runs low',
+    'Ce navigateur peut supprimer votre bibliothèque quand l’espace manque',
+  );
+  static const notKeptBody = Msg(
+    // [FR self-authored]
+    'Install the app from the browser’s menu so the browser keeps it, and save a copy of anything you can’t lose.',
+    'Installez l’application depuis le menu du navigateur pour qu’il la garde, et enregistrez une copie de ce que vous ne pouvez pas perdre.',
   );
   static const keyAgree = Msg('I understand', 'Je comprends'); // [FR self-authored]
 

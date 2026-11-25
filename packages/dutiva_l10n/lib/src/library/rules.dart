@@ -54,6 +54,16 @@ abstract final class LibraryRules {
       'A collection already has that name.',
       'Une collection porte déjà ce nom.',
     ), // [FR self-authored]
+    'not_streamable': Msg(
+      // [FR self-authored]
+      'This file can’t play as a stream here; it opens whole instead.',
+      'Ce fichier ne peut pas être lu en continu ici; il s’ouvre en entier.',
+    ),
+    'no_stream': Msg(
+      // [FR self-authored]
+      'This file stopped playing. Open it again.',
+      'La lecture de ce fichier s’est arrêtée. Ouvrez-le de nouveau.',
+    ),
     'not_deleted': Msg(
       'That item isn’t in Recently deleted.',
       'Cet élément n’est pas dans Supprimés récemment.',

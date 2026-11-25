@@ -15,15 +15,18 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         Failure,
         FailureKind,
         RustLib,
+        ShelfBox,
         ShelfChapter,
         ShelfCollection,
         ShelfEdit,
         ShelfFilter,
+        ShelfFragment,
         ShelfHit,
         ShelfImport,
         ShelfItem,
         ShelfPosition,
         ShelfSpan,
+        ShelfStream,
         ShelfUsage;
 
 abstract interface class CorePort {
@@ -38,6 +41,13 @@ abstract interface class CorePort {
   Future<ShelfSpan> chunkSpan(String id, int index);
   Future<Uint8List> openChunk(String id, int index, Uint8List sealed);
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes);
+
+  // Streaming an MP4 in fragments over its own index (`shelf_media.rs`):
+  // the box headers to find the index, then a fragment at a time.
+  Future<ShelfBox?> mp4Box(Uint8List head);
+  Future<ShelfStream> streamOpen(String id, Uint8List moov);
+  Future<ShelfFragment> streamFragment(String id, int index);
+  Future<void> streamClose(String id);
 
   // The shelf.
   Future<List<ShelfItem>> items(ShelfFilter filter);
@@ -90,6 +100,20 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes) => _core.shelfBookChapters(bytes: bytes);
+
+  @override
+  Future<ShelfBox?> mp4Box(Uint8List head) => _core.shelfMp4Box(head: head);
+
+  @override
+  Future<ShelfStream> streamOpen(String id, Uint8List moov) =>
+      _core.shelfStreamOpen(id: id, moov: moov);
+
+  @override
+  Future<ShelfFragment> streamFragment(String id, int index) =>
+      _core.shelfStreamFragment(id: id, index: index);
+
+  @override
+  Future<void> streamClose(String id) => _core.shelfStreamClose(id: id);
 
   @override
   Future<List<ShelfItem>> items(ShelfFilter filter) => _core.shelfItems(filter: filter);

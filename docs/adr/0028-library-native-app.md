@@ -42,8 +42,13 @@ the web: the core's `shelf` domain (`shelf.rs`, migration 28) and
 founder the same day: 16 GiB a file on a device, words read and thumbnails
 made for files up to 64 MiB, 2 MiB of words kept per item, titles and
 authors 200 characters, 20 tags of 40, notes 4,000, collection names
-80. A video or song plays from a whole decrypted copy (a Blob in the
-browser) until fragmented MP4 is settled. The app pages' security
+80. Fragmented MP4 is settled without changing the file: the core
+plans fragments over the file's own index and the app streams them
+(`shelf_media.rs`); a 183 MB film with its index at the end played
+2.9 s after the tap, seeks ready in 180 to 312 ms. A browser that
+hasn't made the site's storage persistent can clear the library when
+the disk runs short (seen in Chrome): the app says so and asks people
+to install it. The app pages' security
 policy needs `blob:` in `connect-src`, `media-src` and `frame-src` for
 this app.
 **Date:** 2026-11-24

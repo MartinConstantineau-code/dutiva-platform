@@ -92,7 +92,8 @@ pub enum CoreError {
     /// `too_large`, `empty_file`, `no_import`, `out_of_order`,
     /// `incomplete`, `not_found`, `unreadable`, `wrong_key`, `blank_title`,
     /// `too_long`, `too_many_tags`, `bad_kind`, `bad_sort`, `blank_name`,
-    /// `name_taken`, `not_deleted`, or `not_library` (another product).
+    /// `name_taken`, `not_deleted`, `not_streamable`, `no_stream`, or
+    /// `not_library` (another product).
     #[error("invalid_shelf: {0}")]
     InvalidShelf(String),
     /// A Press change its rules refuse (`press.rs`, ADR-0022): `blank_name`,

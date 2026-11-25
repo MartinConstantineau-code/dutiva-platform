@@ -51,6 +51,20 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 subtitle: Text(context.t(LibraryShelf.keptDevice)),
               ),
+              FutureBuilder<bool?>(
+                future: workspace.kept(),
+                builder: (context, snap) => snap.data == false
+                    ? ListTile(
+                        key: const ValueKey('not-kept'),
+                        leading: Icon(
+                          LucideIcons.triangleAlert,
+                          color: DutivaTokens.of(context).status('partial'),
+                        ),
+                        title: Text(context.t(LibraryCommon.notKept)),
+                        subtitle: Text(context.t(LibraryCommon.notKeptBody)),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               ListTile(
                 key: const ValueKey('recently-deleted'),
                 leading: const Icon(LucideIcons.trash2),

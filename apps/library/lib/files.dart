@@ -31,6 +31,9 @@ abstract interface class ShelfFiles {
 
   /// Removes item [id]'s file; nothing if it is gone.
   Future<void> delete(String id);
+
+  /// The ids of every item file kept.
+  Future<List<String>> ids();
 }
 
 /// A file being written, sealed chunk after sealed chunk.
@@ -63,6 +66,11 @@ ShelfFiles shelfFiles() => platform.shelfFiles();
 /// This platform's way out for decrypted copies.
 PlainOut plainOut() => platform.plainOut();
 
+/// Whether the browser has promised to keep this site's storage (`null`
+/// on a device, where the app's own folder is kept). A browser that
+/// hasn't may clear it when the device runs short of space.
+Future<bool?> storageKept() => platform.storageKept();
+
 /// Files in memory: the tests', where no platform storage runs.
 class MemoryFiles implements ShelfFiles {
   final files = <String, BytesBuilder>{};
@@ -81,6 +89,9 @@ class MemoryFiles implements ShelfFiles {
 
   @override
   Future<void> delete(String id) async => files.remove(id);
+
+  @override
+  Future<List<String>> ids() async => files.keys.toList();
 }
 
 class _MemorySink implements FileSink {

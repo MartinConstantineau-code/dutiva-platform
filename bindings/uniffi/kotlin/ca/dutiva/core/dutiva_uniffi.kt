@@ -2041,6 +2041,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_mp4_box(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore(
@@ -2052,6 +2054,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_fragment(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_open(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep(
     ): Int
@@ -3522,6 +3530,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_items(`ptr`: Long,`filter`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_mp4_box(`ptr`: Long,`head`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_chunk(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_restore(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3534,6 +3544,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_close(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_fragment(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_open(`ptr`: Long,`id`: RustBuffer.ByValue,`moov`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_sweep(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_thumbnail(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -5891,6 +5907,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items() and 0xFFFF) != 7630) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_mp4_box() and 0xFFFF) != 64245) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk() and 0xFFFF) != 19494) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5907,6 +5926,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() and 0xFFFF) != 9031) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_close() and 0xFFFF) != 49072) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_fragment() and 0xFFFF) != 4756) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_stream_open() and 0xFFFF) != 12425) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep() and 0xFFFF) != 17158) {
@@ -10726,6 +10754,11 @@ public interface DutivaCoreInterface {
     fun `shelfItems`(`filter`: ShelfFilter): List<ShelfItem>
     
     /**
+     * A top-level MP4 box's header, from the bytes at its start.
+     */
+    fun `shelfMp4Box`(`head`: kotlin.ByteArray): ShelfBox?
+    
+    /**
      * Opens chunk `index` of an item from its sealed bytes.
      */
     fun `shelfOpenChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `sealed`: kotlin.ByteArray): kotlin.ByteArray
@@ -10754,6 +10787,21 @@ public interface DutivaCoreInterface {
      * Keeps where an item was left off.
      */
     fun `shelfSetLeftOff`(`id`: kotlin.String, `locator`: kotlin.String, `fraction`: kotlin.Double)
+    
+    /**
+     * Closes a stream.
+     */
+    fun `shelfStreamClose`(`id`: kotlin.String)
+    
+    /**
+     * Fragment `index` of an open stream.
+     */
+    fun `shelfStreamFragment`(`id`: kotlin.String, `index`: kotlin.UInt): ShelfFragment
+    
+    /**
+     * Opens an MP4 for streaming from its index (the whole `moov` box).
+     */
+    fun `shelfStreamOpen`(`id`: kotlin.String, `moov`: kotlin.ByteArray): ShelfStream
     
     /**
      * Removes what has waited out Recently deleted; the app removes their files.
@@ -22726,6 +22774,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A top-level MP4 box's header, from the bytes at its start.
+     */
+    @Throws(DutivaException::class)override fun `shelfMp4Box`(`head`: kotlin.ByteArray): ShelfBox? {
+            return FfiConverterOptionalTypeShelfBox.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_mp4_box(
+        it,
+        
+        FfiConverterByteArray.lower(`head`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Opens chunk `index` of an item from its sealed bytes.
      */
     @Throws(DutivaException::class)override fun `shelfOpenChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `sealed`: kotlin.ByteArray): kotlin.ByteArray {
@@ -22834,6 +22900,60 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Closes a stream.
+     */override fun `shelfStreamClose`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_close(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Fragment `index` of an open stream.
+     */
+    @Throws(DutivaException::class)override fun `shelfStreamFragment`(`id`: kotlin.String, `index`: kotlin.UInt): ShelfFragment {
+            return FfiConverterTypeShelfFragment.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_fragment(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Opens an MP4 for streaming from its index (the whole `moov` box).
+     */
+    @Throws(DutivaException::class)override fun `shelfStreamOpen`(`id`: kotlin.String, `moov`: kotlin.ByteArray): ShelfStream {
+            return FfiConverterTypeShelfStream.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_stream_open(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterByteArray.lower(`moov`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -54780,6 +54900,61 @@ public object FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer<Senti
 
 
 /**
+ * A top-level MP4 box's header.
+ */
+data class ShelfBox (
+    /**
+     * Its four-letter type.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its header's length: 8, or 16 with a 64-bit size.
+     */
+    var `header`: kotlin.UInt
+    , 
+    /**
+     * Its whole size; 0 runs to the end of the file.
+     */
+    var `size`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfBox: FfiConverterRustBuffer<ShelfBox> {
+    override fun read(buf: ByteBuffer): ShelfBox {
+        return ShelfBox(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfBox) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterUInt.allocationSize(value.`header`) +
+            FfiConverterLong.allocationSize(value.`size`)
+    )
+
+    override fun write(value: ShelfBox, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterUInt.write(value.`header`, buf)
+            FfiConverterLong.write(value.`size`, buf)
+    }
+}
+
+
+
+/**
  * A book's chapter.
  */
 data class ShelfChapter (
@@ -54994,6 +55169,53 @@ public object FfiConverterTypeShelfFilter: FfiConverterRustBuffer<ShelfFilter> {
             FfiConverterOptionalString.write(value.`kind`, buf)
             FfiConverterOptionalString.write(value.`collection`, buf)
             FfiConverterOptionalString.write(value.`sort`, buf)
+    }
+}
+
+
+
+/**
+ * One fragment: `head`, then the item's `ranges`, in order.
+ */
+data class ShelfFragment (
+    /**
+     * The fragment's `moof` and its `mdat` header.
+     */
+    var `head`: kotlin.ByteArray
+    , 
+    /**
+     * Where its samples are in the item's decrypted file.
+     */
+    var `ranges`: List<ShelfSpan>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfFragment: FfiConverterRustBuffer<ShelfFragment> {
+    override fun read(buf: ByteBuffer): ShelfFragment {
+        return ShelfFragment(
+            FfiConverterByteArray.read(buf),
+            FfiConverterSequenceTypeShelfSpan.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfFragment) = (
+            FfiConverterByteArray.allocationSize(value.`head`) +
+            FfiConverterSequenceTypeShelfSpan.allocationSize(value.`ranges`)
+    )
+
+    override fun write(value: ShelfFragment, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`head`, buf)
+            FfiConverterSequenceTypeShelfSpan.write(value.`ranges`, buf)
     }
 }
 
@@ -55413,6 +55635,69 @@ public object FfiConverterTypeShelfSpan: FfiConverterRustBuffer<ShelfSpan> {
     override fun write(value: ShelfSpan, buf: ByteBuffer) {
             FfiConverterLong.write(value.`offset`, buf)
             FfiConverterUInt.write(value.`length`, buf)
+    }
+}
+
+
+
+/**
+ * A stream opened for playing.
+ */
+data class ShelfStream (
+    /**
+     * `video/mp4; codecs="…"` or `audio/mp4; codecs="…"`.
+     */
+    var `mime`: kotlin.String
+    , 
+    /**
+     * The init segment, appended first.
+     */
+    var `init`: kotlin.ByteArray
+    , 
+    /**
+     * How long it plays, in milliseconds.
+     */
+    var `durationMs`: kotlin.UInt
+    , 
+    /**
+     * Each fragment's start, in milliseconds.
+     */
+    var `startsMs`: List<kotlin.UInt>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfStream: FfiConverterRustBuffer<ShelfStream> {
+    override fun read(buf: ByteBuffer): ShelfStream {
+        return ShelfStream(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfStream) = (
+            FfiConverterString.allocationSize(value.`mime`) +
+            FfiConverterByteArray.allocationSize(value.`init`) +
+            FfiConverterUInt.allocationSize(value.`durationMs`) +
+            FfiConverterSequenceUInt.allocationSize(value.`startsMs`)
+    )
+
+    override fun write(value: ShelfStream, buf: ByteBuffer) {
+            FfiConverterString.write(value.`mime`, buf)
+            FfiConverterByteArray.write(value.`init`, buf)
+            FfiConverterUInt.write(value.`durationMs`, buf)
+            FfiConverterSequenceUInt.write(value.`startsMs`, buf)
     }
 }
 
@@ -59189,6 +59474,38 @@ public object FfiConverterOptionalTypeSentinelPostureMark: FfiConverterRustBuffe
         } else {
             buf.put(1)
             FfiConverterTypeSentinelPostureMark.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeShelfBox: FfiConverterRustBuffer<ShelfBox?> {
+    override fun read(buf: ByteBuffer): ShelfBox? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeShelfBox.read(buf)
+    }
+
+    override fun allocationSize(value: ShelfBox?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeShelfBox.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ShelfBox?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeShelfBox.write(value, buf)
         }
     }
 }
@@ -66065,6 +66382,34 @@ public object FfiConverterSequenceTypeShelfItem: FfiConverterRustBuffer<List<She
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeShelfItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeShelfSpan: FfiConverterRustBuffer<List<ShelfSpan>> {
+    override fun read(buf: ByteBuffer): List<ShelfSpan> {
+        val len = buf.getInt()
+        return List<ShelfSpan>(len) {
+            FfiConverterTypeShelfSpan.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ShelfSpan>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeShelfSpan.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ShelfSpan>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeShelfSpan.write(it, buf)
         }
     }
 }

@@ -63,7 +63,10 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
   browser, its storage limits and clearing the site's data. Read once
   (`library.key_notice`), it moves to Settings. **Add files** picks any
   number; each is encrypted chunk by chunk with its progress shown, and a
-  file that fails leaves nothing behind.
+  file that fails leaves nothing behind, and a file no item owns (an
+  import the app was closed during) is removed when the app opens. In a
+  browser the picked file's Blob is read once and sliced (`picked.dart`):
+  `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
   pages, added, kept on this device only, where it was left off, tags,
@@ -74,7 +77,15 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
   in a frame, video and audio on `video_player` with play, pause, ten
   seconds back and forward and a scrubber, resuming where it was left off
-  (`ms:N`, kept on pause and close).
+  (`ms:N`, kept on pause and close). In a browser an MP4 the core can
+  stream plays as a stream (`stream.dart`): the app walks the decrypted
+  file's top-level boxes to its index (a few chunks opened, wherever the
+  index is), the core plans fragments over it (`shelf_media.rs`), and
+  Media Source Extensions take them as the player needs them, 30 seconds
+  ahead, letting go of what is a minute behind; a seek outside what is
+  buffered starts again from the fragment it lands in. Anything else
+  (WebM, HEVC, a browser without Media Source) plays from the whole
+  decrypted copy.
 - **Collections** (`collections.dart`): make, rename, delete (its items
   stay); an item joins from its own screen.
 - **Search** (`search.dart`): as you type, over titles, tags, notes,
@@ -83,7 +94,10 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), the key's notice, theme, language, and the
-  sensory and access settings every app has.
+  sensory and access settings every app has. In a browser that hasn't
+  promised to keep the site's storage (`navigator.storage.persisted()`,
+  asked for on open), a warning says the browser may remove the library
+  when space runs low, and to install the app and save copies.
 
 Words are `package:dutiva_l10n/library.dart` (`LibraryCommon`,
 `LibraryShelf`, `LibraryRules`), all French marked `[FR self-authored]`
@@ -133,21 +147,36 @@ phone layout in the light theme seen in the desktop app's browser pane.
 Chrome's PDF viewer shows its own "Summarize"; that is Chrome's, not the
 app's.
 
+Streaming, seen in Chrome the same day: a 3-minute 1080p film at
+8 Mbit/s (183 MB), one copy with its index at the start and one at the
+end. Kept (encrypted, sealed, in OPFS) in 6.9 s, 26 MB/s, against about
+2.5 minutes before the picked file was read once. From the tap on Open
+to a playing frame: 2.9 s with the index at the end. Seeks into what
+was not buffered were ready in 180 to 312 ms, into what was in 31 ms;
+what was a minute behind was let go.
+
+**A browser may clear the library.** While testing, Chrome cleared the
+site's whole storage (the store and every sealed file) when the disk
+ran short of space: the site's storage was not persistent. The key's
+notice and Settings now say so; installing the app is what makes Chrome
+keep it.
+
 Not yet seen: an Android or iOS build (the emulator image here restarts
 its framework, ADR-0028's status), the system share sheet (Android's
 intent filter, iOS's share extension, and the web's share target are
 not built), the offline shell in control, installing, Safari, Firefox,
-and a large film (playback holds the whole decrypted copy as a Blob
-before it starts; streaming through Media Source Extensions needs
-fragmented MP4, an open question in ADR-0028).
+a film over a few hundred megabytes, and WebM or HEVC films (they play
+from the whole decrypted copy).
 
 ## Tests
 
-24 widget tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+27 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
 in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
 back; kinds; a file this device can't open; a book by chapter; collections
 and their names; search; Recently deleted; settings; sizes and times in
-each language. The real rules are tested in Rust (`shelf.rs`,
+each language; the warning when the browser hasn't promised to keep
+the library; a file no item owns removed on open. The real rules are
+tested in Rust (`shelf.rs`,
 `shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.

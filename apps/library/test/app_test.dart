@@ -32,6 +32,7 @@ Future<Pumped> pumpApp(
   ThemeMode theme = ThemeMode.light,
   bool keyRead = true,
   List<(String, List<int>)> files = const [],
+  bool? kept,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -39,7 +40,7 @@ Future<Pumped> pumpApp(
   final core = FakeCore();
   final out = FakeOut();
   final mem = MemoryFiles();
-  final workspace = Workspace(core, mem, out);
+  final workspace = Workspace(core, mem, out, kept: () async => kept);
   await workspace.load();
   if (files.isNotEmpty) {
     await workspace.add([
@@ -288,6 +289,32 @@ void main() {
     expect(usage, findsOneWidget);
     await tapFound(tester, find.text(LibraryCommon.themeDark.fr));
     expect(p.prefs.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('a browser that may clear the library says so in settings', (tester) async {
+    await pumpApp(tester, kept: false);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('not-kept')), findsOneWidget);
+    expect(find.text(LibraryCommon.notKept.en), findsOneWidget);
+  });
+
+  testWidgets('a kept library shows no warning', (tester) async {
+    await pumpApp(tester, kept: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('not-kept')), findsNothing);
+  });
+
+  test('a file no item owns is removed on open, and a kept one stays', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('kept')), name: 'a.txt', path: 'a.txt')]);
+    // An import the app was closed in the middle of.
+    await (await files.create('half-written')).add(Uint8List(10));
+    await Workspace(core, files, FakeOut()).load();
+    expect(files.files.keys, ['item-1']);
   });
 
   test('sizes and times read the person\'s way', () {

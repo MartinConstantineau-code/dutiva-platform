@@ -667,6 +667,11 @@ class CoreFromKotlinTest {
             assertEquals("lettre", item.title)
             assertTrue(core.shelfOpenChunk(item.id, 0u, sealed).contentEquals(words))
             assertEquals(1, core.shelfSearch("notaire").size)
+            val ftyp = core.shelfMp4Box(byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray())
+            assertEquals("ftyp", ftyp?.kind)
+            assertEquals(24L, ftyp?.size)
+            val e2 = assertFailsWith<DutivaException.InvalidShelf> { core.shelfStreamOpen(item.id, ByteArray(8)) }
+            assertEquals("not_streamable", e2.code)
         }
         val e = assertFailsWith<DutivaException.InvalidShelf> {
             DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 8 })
