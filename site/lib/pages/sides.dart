@@ -13,23 +13,24 @@ final youPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva for you — your wellbeing, your portfolio and your next job',
-    'Dutiva pour vous — votre mieux-être, votre portefeuille et votre prochain emploi',
+    'Dutiva for you — your wellbeing, your portfolio, your files and your next job',
+    'Dutiva pour vous — mieux-être, portefeuille, fichiers et prochain emploi',
   ), // [FR self-authored]
   description: const Msg(
-    'Canadian apps for people, in English and French: Dutiva Wellness for check-ins, habits '
-        'and a journal, Dutiva Invest for your portfolio, and Dutiva Careers for open roles.',
+    'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Invest for your '
+        'portfolio, Dutiva Careers for open roles, and Dutiva Library for your own files.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes, en français et en anglais : Dutiva '
-        'Mieux-être, Dutiva Invest pour votre portefeuille et Dutiva Carrières.',
+    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Invest, '
+        'Dutiva Carrières et Bibliothèque Dutiva pour vos propres fichiers.',
   ),
   body: (l) => [
     hero(
       l: l,
       eyebrow: Side.you.label,
       title: const Msg(
-        'Apps for your wellbeing, your money and your next job.',
-        'Des applications pour votre mieux-être, votre argent et votre prochain emploi.',
+        'Apps for your wellbeing, your money, your files and your next job.',
+        'Des applications pour votre mieux-être, votre argent, vos fichiers et votre prochain '
+            'emploi.',
       ), // [FR self-authored]
       lead: const [
         Msg(
@@ -201,12 +202,13 @@ ${notice(l, hrDisclaimer)}
         const Msg('In development', 'En développement'), // [FR self-authored]
         appGrid(l, [press, ops, sentinel]),
         intro: const Msg(
-          'These aren’t open yet, and there are no dates to share. When they open, any '
-              'organization will be able to sign up and set up without talking to anyone.',
+          'These aren’t open yet, and there are no dates to share. You can try each one’s early '
+              'testing build now; when they open, any organization will be able to sign up and '
+              'set up without talking to anyone.',
           // [FR self-authored]
-          'Elles ne sont pas encore ouvertes, et aucune date n’est fixée. À leur ouverture, '
-              'toute organisation pourra s’inscrire et se configurer sans parler à qui que ce '
-              'soit.',
+          'Elles ne sont pas encore ouvertes, et aucune date n’est fixée. Vous pouvez essayer '
+              'la version d’essai de chacune dès maintenant; à leur ouverture, toute '
+              'organisation pourra s’inscrire et se configurer sans parler à qui que ce soit.',
         ),
         tint: true,
       ),

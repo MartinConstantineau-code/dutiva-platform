@@ -792,6 +792,15 @@ img.tile {
   background: var(--navy-soft);
 }
 
+.chip.preview {
+  color: var(--warn);
+}
+
+.preview-note {
+  font-size: var(--size-body-small) !important;
+  color: var(--text3) !important;
+}
+
 .chip.dev {
   color: var(--text2);
 }

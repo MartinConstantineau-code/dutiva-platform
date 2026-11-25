@@ -10,15 +10,22 @@ Dutiva product, and HR's public pages (legal hub and policies, help,
 guides, blog, FAQ, about, pricing, templates, known limitations,
 changelog, comparisons), built by a small Dart generator into `public/`.
 Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
-its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`);
-Press, Ops and Sentinel run testing builds this site never links.
+its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`).
+Press, Ops, Sentinel and Library run testing builds; since 2026-11-25 the
+site links each one as an **early preview** (the founder, amending
+ADR-0027 decision 5 for the site), only at its `/app` and always with its
+`previewNote` saying what the build keeps: Press, Ops and Sentinel's start
+empty and save nothing; Library's keeps files on the device. Their pages
+still say they are not open yet.
 
 ## Structure
 
 The site has two sides, as a bank has personal and business: **For you**
-(`/for-you`: Wellness, Invest, Careers) and **For organizations**
+(`/for-you`: Wellness, Invest, Careers, Library) and **For organizations**
 (`/for-organizations`: HR, Press, Ops, Sentinel; Wellness too, which an
-organization can offer). Each product sets its `side` in
+organization can offer). Careers and Library have no page here (Library
+has no fact sheet yet): their cards go straight to their apps. Each
+product sets its `side` in
 `lib/products.dart`; the header marks the page's side, and every product
 page ends with the other apps on its side (`lib/pages/parts.dart`).
 

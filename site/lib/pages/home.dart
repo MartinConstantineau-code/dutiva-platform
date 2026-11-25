@@ -52,8 +52,8 @@ Page homePage(Map<String, String> assets) => Page(
     '''<section class="doors-band">
 <div class="wrap">
 <ul class="doors">
-${_door(l, Side.you, const Msg('Keep track of how you’re doing, know why you own your investments, and find your next job.', 'Suivez comment vous allez, sachez pourquoi vous détenez vos placements et trouvez votre prochain emploi.'))}
-${_door(l, Side.organizations, const Msg('Handle HR questions and documents today. A press desk, operations records and security posture are being built.', 'Réglez vos questions et documents RH dès aujourd’hui. Un bureau de presse, des dossiers opérationnels et la posture de sécurité sont en construction.'))}
+${_door(l, Side.you, const Msg('Keep track of how you’re doing, know why you own your investments, keep your own files, and find your next job.', 'Suivez comment vous allez, sachez pourquoi vous détenez vos placements, gardez vos propres fichiers et trouvez votre prochain emploi.'))}
+${_door(l, Side.organizations, const Msg('Handle HR questions and documents today. A press desk, operations records and security posture are being built, and you can try each one early.', 'Réglez vos questions et documents RH dès aujourd’hui. Un bureau de presse, des dossiers opérationnels et la posture de sécurité sont en construction, et vous pouvez déjà les essayer.'))}
 </ul>
 </div>
 </section>''', // [FR self-authored]

@@ -106,6 +106,7 @@ const assetSources = [
   'marks/invest.webp',
   'marks/wellness.webp',
   'marks/sentinel.webp',
+  'marks/library.webp',
   'favicon.png',
   'apple-touch-icon.png',
   'people/martin-constantineau.jpg',

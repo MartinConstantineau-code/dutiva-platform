@@ -13,12 +13,18 @@ enum Access {
   /// People are let in by invitation.
   invite,
 
+  /// Not open yet, but an early testing build can be tried (the founder,
+  /// 2026-11-25, amending ADR-0027 decision 5 for the site): its card says
+  /// what the build keeps.
+  preview,
+
   /// Being built; not open yet.
   inDevelopment;
 
   Msg get label => switch (this) {
     Access.open => const Msg('Open to sign up', 'Inscription ouverte'), // [FR self-authored]
     Access.invite => const Msg('By invitation', 'Sur invitation'),
+    Access.preview => const Msg('Early preview', 'Aperçu'), // [FR self-authored]
     Access.inDevelopment => const Msg('In development', 'En développement'), // [FR self-authored]
   };
 
@@ -26,6 +32,7 @@ enum Access {
   String get kind => switch (this) {
     Access.open => 'open',
     Access.invite => 'invite',
+    Access.preview => 'preview',
     Access.inDevelopment => 'dev',
   };
 }
@@ -43,7 +50,11 @@ class Product {
     this.mark,
     this.app,
     this.offeredByOrganizations = false,
+    this.previewNote,
   });
+
+  /// Not open yet: in development or an early preview.
+  bool get notOpenYet => access == Access.preview || access == Access.inDevelopment;
 
   final String id;
   final Msg name;
@@ -64,14 +75,15 @@ class Product {
   /// (Wellness): listed for organizations too.
   final bool offeredByOrganizations;
 
+  /// For an early preview: what its testing build keeps, in a line.
+  final Msg? previewNote;
+
   /// The mark's source asset (assets/...); null shows the product's
   /// initial on the shared green until its mark is drawn.
   final String? mark;
 
   /// The product's own app, on its own subdomain at /app (ADR-0027,
-  /// decision 3). Null for a product not open yet: Press, Ops and Sentinel
-  /// run testing builds at press., ops. and sentinel.dutiva.ca/app, which
-  /// this site never links (ADR-0027, decision 5; ADR-0025, decision 5).
+  /// decision 3). For an early preview, its testing build there.
   final String? app;
 }
 
@@ -143,8 +155,10 @@ const press = Product(
     'Un bureau de presse : campagnes, communiqués en français et en anglais, contacts médias et '
         'retombées.',
   ),
-  access: Access.inDevelopment,
+  access: Access.preview,
   assistant: 'Paige',
+  app: 'https://press.dutiva.ca/app',
+  previewNote: _emptyBuild,
   side: Side.organizations,
 );
 
@@ -159,8 +173,10 @@ const ops = Product(
     'Les dossiers sur lesquels repose une organisation : contacts, travail, documents, finances '
         'et gouvernance.',
   ),
-  access: Access.inDevelopment,
+  access: Access.preview,
   assistant: 'Helm',
+  app: 'https://ops.dutiva.ca/app',
+  previewNote: _emptyBuild,
   side: Side.organizations,
 );
 
@@ -176,13 +192,50 @@ const sentinel = Product(
     'Un registre de ce que votre organisation possède, vérifié selon un horaire, avec un '
         'rapport de ce que les vérifications trouvent.',
   ),
-  access: Access.inDevelopment,
+  access: Access.preview,
   assistant: 'Vigil',
+  app: 'https://sentinel.dutiva.ca/app',
+  previewNote: _emptyBuild,
   side: Side.organizations,
   mark: 'marks/sentinel.webp',
 );
 
+/// What Press, Ops and Sentinel's testing builds keep (ADR-0027, decision 5).
+const _emptyBuild = Msg(
+  'Early testing build: it starts empty, and nothing you enter is saved or sent.',
+  // [FR self-authored]
+  'Version d’essai : elle démarre vide, et rien de ce que vous saisissez n’est enregistré '
+      'ni envoyé.',
+);
+
 const products = [hr, invest, wellness, press, ops, sentinel];
+
+/// Dutiva Library (ADR-0028): a private vault for a person's own files. Its
+/// testing build keeps real files on the device; it has no fact sheet yet,
+/// so no page here: its card goes straight to the app.
+const library = Product(
+  id: 'library',
+  name: Msg('Dutiva Library', 'Bibliothèque Dutiva'),
+  path: Msg.same('https://library.dutiva.ca/app'),
+  area: Msg('Your files', 'Vos fichiers'), // [FR self-authored]
+  oneLine: Msg(
+    'A private vault for your own documents, books, films, music and photos, encrypted on '
+        'your device.',
+    // [FR self-authored]
+    'Un coffre privé pour vos propres documents, livres, films, musique et photos, chiffrés '
+        'sur votre appareil.',
+  ),
+  access: Access.preview,
+  assistant: '',
+  side: Side.you,
+  mark: 'marks/library.webp',
+  app: 'https://library.dutiva.ca/app',
+  previewNote: Msg(
+    'Early testing build: no sign-in yet, and your files stay on this device.',
+    // [FR self-authored]
+    'Version d’essai : pas encore de connexion, et vos fichiers restent sur cet appareil.',
+  ),
+);
 
 /// Dutiva Careers, listed beside the products: the candidate's side of HR
 /// (ADR-0026). It has no page here; its card goes straight to its app.
@@ -205,7 +258,7 @@ const careers = Product(
 
 /// What each side lists, in order: what is open first.
 List<Product> listedFor(Side side) => [
-  for (final p in [...products, careers])
+  for (final p in [...products, careers, library])
     if (p.side == side) p,
   if (side == Side.organizations) wellness,
 ]..sort((a, b) => a.access.index.compareTo(b.access.index));

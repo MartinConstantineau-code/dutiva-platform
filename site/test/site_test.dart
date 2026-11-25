@@ -59,9 +59,12 @@ Iterable<String> hrefs(String file) =>
 /// Where an outside link may point: each open product's own app at /app
 /// (ADR-0027), Invest's invite request and legal pages, Wellness's privacy
 /// notice, the public addresses, and the company profiles HR's About page
-/// links. Never a testing build (press., ops., sentinel.dutiva.ca).
+/// links. An early preview's testing build (press., ops., sentinel.,
+/// library.dutiva.ca) only at /app, where it says what it keeps (the founder,
+/// 2026-11-25, amending ADR-0027 decision 5 for the site).
 final allowedExternal = [
   RegExp(r'^https://(hr|careers|invest|wellness)\.dutiva\.ca/app$'),
+  RegExp(r'^https://(press|ops|sentinel|library)\.dutiva\.ca/app$'),
   RegExp(r'^https://invest\.dutiva\.ca/(legal/(privacy|terms|risk))?$'),
   RegExp(r'^https://wellness\.dutiva\.ca/(fr/)?(privacy|confidentialite)$'),
   RegExp(r'^mailto:(support|legal)@dutiva\.ca(\?subject=[^&]+)?$'),
@@ -303,6 +306,24 @@ void main() {
       ], 'Sentinel');
     });
 
+    test('an early preview says what its testing build keeps, wherever it is listed', () {
+      final previews = [...products, careers, library].where((p) => p.access == Access.preview);
+      expect(previews.map((p) => p.id), containsAll(['press', 'ops', 'sentinel', 'library']));
+      for (final p in previews) {
+        expect(p.previewNote, isNotNull, reason: p.id);
+        for (final l in Lang.values) {
+          expect(
+            mainText(fileFor(p.side.path.of(l))),
+            contains(p.previewNote!.of(l)),
+            reason: p.id,
+          );
+          if (products.contains(p)) {
+            expect(body(p, l), contains(p.previewNote!.of(l)), reason: p.id);
+          }
+        }
+      }
+    });
+
     test('products in development make no availability or price claim', () {
       for (final p in [press, ops, sentinel]) {
         final en = body(p, Lang.en);
@@ -391,11 +412,15 @@ void main() {
       expect(links, contains('/contact?topic=sales'));
     });
 
-    test('no old app address, no testing build, no invite-only HR', () {
+    test('no old app address, a testing build only at /app, no invite-only HR', () {
       for (final file in html.keys) {
         for (final href in hrefs(file)) {
           expect(href, isNot(matches(r'^https://dutiva\.ca/(app|careers/portal)')), reason: file);
-          expect(href, isNot(matches(r'^https://(press|ops|sentinel)\.dutiva\.ca')), reason: file);
+          expect(
+            href,
+            isNot(matches(r'^https://(press|ops|sentinel|library)\.dutiva\.ca(?!/app$)')),
+            reason: file,
+          );
         }
       }
       for (final p in carried) {

@@ -14,13 +14,16 @@ String _mark(Product p, {int size = 48}) => p.mark == null
 /// One app's card, linking to its page (or, for Careers, its app).
 String appCard(Lang l, Product p) {
   final external = p.path.of(l).startsWith('http');
-  return '''<li class="card product${p.access == Access.inDevelopment ? ' soon' : ''}">
+  final note = p.previewNote == null
+      ? ''
+      : '<p class="preview-note">${esc(p.previewNote!.of(l))}</p>\n';
+  return '''<li class="card product${p.notOpenYet ? ' soon' : ''}">
 <a href="${esc(p.path.of(l))}"${external ? ' rel="noopener"' : ''}>
 ${_mark(p)}
 <span class="product-area">${esc(p.area.of(l))}</span>
 <h3>${esc(navLabel(p).of(l))}</h3>
 <p>${esc(p.oneLine.of(l))}</p>
-${chip(l, p.access.label, p.access.kind)}
+$note${chip(l, p.access.label, p.access.kind)}
 </a>
 </li>''';
 }
@@ -83,7 +86,7 @@ String assistants(Lang l) {
   final items = products
       .map((p) {
         final name = p.id == 'hr' ? const Msg('The Advisor', 'Le Conseiller').of(l) : p.assistant;
-        return '<li class="card assistant${p.access == Access.inDevelopment ? ' soon' : ''}">'
+        return '<li class="card assistant${p.notOpenYet ? ' soon' : ''}">'
             '<p class="who"><strong>${esc(name)}</strong> '
             '<span>${esc(const Msg('in', 'dans').of(l))} ${esc(navLabel(p).of(l))}</span></p>'
             '<p>${esc(assistantLines[p.id]!.of(l))}</p></li>';
