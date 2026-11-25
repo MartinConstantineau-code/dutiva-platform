@@ -365,6 +365,74 @@ void main() {
       expect(find.text(HrCommon.homeEmpty.en), findsOneWidget);
     });
 
+    testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
+      tester,
+    ) async {
+      // Seen in Chrome on Android (2026-11-25, in Careers): the code field
+      // had the keyboard up when the person left to read their mail; on
+      // return the browser still reported a keyboard almost the screen's
+      // height, and the page under the bar collapsed to nothing.
+      await pumpApp(tester, core: FakeCore());
+      await type(tester, 'email', 'owner@maple.ca');
+      await press(tester, 'send-code');
+      tester.view.viewInsets = FakeViewPadding(bottom: tester.view.physicalSize.height - 40);
+      await tester.pumpAndSettle();
+      final code = find.byKey(const ValueKey('code'));
+      expect(code.hitTestable(), findsOneWidget);
+      final box = tester.getRect(code);
+      expect(box.height, greaterThan(0));
+      expect(box.top, greaterThanOrEqualTo(0));
+      expect(box.bottom, lessThanOrEqualTo(phone.height));
+    });
+
+    testWidgets('a tab the browser reloaded comes back to the code, for a while', (tester) async {
+      final kept = <String, String?>{};
+      Future<void> write(String k, String? v) async => kept[k] = v;
+      await pumpApp(
+        tester,
+        core: FakeCore(),
+        prefs: Prefs(write: write),
+      );
+      await type(tester, 'email', 'owner@maple.ca');
+      await press(tester, 'send-code');
+      expect(kept[pendingCodeKey], endsWith('|owner@maple.ca'));
+
+      // The browser dropped the tab and loaded the app again.
+      final core = await pumpApp(
+        tester,
+        core: FakeCore(),
+        prefs: Prefs.fromStored(pendingCode: kept[pendingCodeKey], write: write),
+      );
+      expect(find.byKey(const ValueKey('code')), findsOneWidget);
+      expect(find.textContaining('owner@maple.ca'), findsOneWidget);
+      await type(tester, 'code', '123456');
+      await press(tester, 'verify');
+      expect(core.signedIn, 'owner@maple.ca');
+      expect(kept[pendingCodeKey], isNull);
+    });
+
+    testWidgets('a code sent long ago, or another email, starts over', (tester) async {
+      final kept = <String, String?>{};
+      Future<void> write(String k, String? v) async => kept[k] = v;
+      final old = DateTime.now().subtract(pendingCodeLife + const Duration(minutes: 1));
+      await pumpApp(
+        tester,
+        core: FakeCore(),
+        prefs: Prefs.fromStored(
+          pendingCode: '${old.millisecondsSinceEpoch}|owner@maple.ca',
+          write: write,
+        ),
+      );
+      expect(find.byKey(const ValueKey('email')), findsOneWidget);
+
+      await type(tester, 'email', 'owner@maple.ca');
+      await press(tester, 'send-code');
+      await tester.tap(find.text(en(HrAccess.otherEmail)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('email')), findsOneWidget);
+      expect(kept[pendingCodeKey], isNull);
+    });
+
     testWidgets('a wrong code says so, in French', (tester) async {
       await pumpApp(tester, core: FakeCore(), french: true, theme: ThemeMode.dark);
       await type(tester, 'email', 'owner@maple.ca');

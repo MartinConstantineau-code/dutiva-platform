@@ -24,6 +24,16 @@ const themeKey = 'hr.theme';
 const languageKey = 'hr.language';
 const lockKey = 'hr.lock';
 
+/// A sign-in code sent and not yet entered: `<ms since epoch>|<email>`.
+/// Chrome on a phone may reload the tab while the person reads their mail;
+/// this brings them back to the code instead of the start. Kept on this
+/// device only, cleared once used or abandoned, and ignored past
+/// [pendingCodeLife].
+const pendingCodeKey = 'hr.pending_code';
+
+/// How long a sent code is worth coming back to.
+const pendingCodeLife = Duration(minutes: 30);
+
 /// Keeps one choice; `null` removes it.
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -40,17 +50,20 @@ class Prefs extends ChangeNotifier {
     this.lock = false,
     this.access = const AccessSettings(),
     this.write = _keepNothing,
+    this.pendingCode,
   });
 
   /// From kept values; anything unknown follows the system.
   factory Prefs.fromStored({
     String? theme,
     String? language,
+    String? pendingCode,
     bool lock = false,
     AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
     access: access,
+    pendingCode: pendingCode,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     locale: switch (language) {
       'fr' => supportedLocales.last,
@@ -73,6 +86,27 @@ class Prefs extends ChangeNotifier {
 
   /// The sensory and access settings, every app's (ADR-0017).
   AccessSettings access;
+
+  /// The kept [pendingCodeKey] value, as stored.
+  String? pendingCode;
+
+  /// The email a code was sent to, if that was within [pendingCodeLife].
+  String? get pendingCodeEmail {
+    final kept = pendingCode;
+    final bar = kept?.indexOf('|') ?? -1;
+    if (kept == null || bar < 1) return null;
+    final at = int.tryParse(kept.substring(0, bar));
+    if (at == null) return null;
+    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at));
+    if (age.isNegative || age > pendingCodeLife) return null;
+    return kept.substring(bar + 1);
+  }
+
+  /// Keeps (or, with null, forgets) the email a code was just sent to.
+  Future<void> setPendingCode(String? email) async {
+    pendingCode = email == null ? null : '${DateTime.now().millisecondsSinceEpoch}|$email';
+    await write(pendingCodeKey, pendingCode);
+  }
 
   Future<void> setAccess(AccessSetting setting, bool on) async {
     access = access.with_(setting, on);
@@ -177,7 +211,7 @@ class HrApp extends StatelessWidget {
               Stage.opening => const Scaffold(
                 body: Center(child: CircularProgressIndicator.adaptive()),
               ),
-              Stage.signedOut => SignInScreen(workspace: w),
+              Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
               Stage.needsOrganization => OrganizationDoor(workspace: w),
               Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w),
             },

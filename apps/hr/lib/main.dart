@@ -40,11 +40,13 @@ Future<void> main() async {
   String? theme;
   String? language;
   String? lock;
+  String? pendingCode;
   final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
+    pendingCode = await store.getString(pendingCodeKey);
     for (final s in AccessSetting.values) {
       kept[s.key(prefsApp)] = await store.getString(s.key(prefsApp));
     }
@@ -55,6 +57,7 @@ Future<void> main() async {
     theme: theme,
     // A signing link is read in its own language.
     language: link == null ? language : (link.french ? 'fr' : 'en'),
+    pendingCode: pendingCode,
     lock: lock == 'on',
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
