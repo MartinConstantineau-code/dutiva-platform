@@ -34,5 +34,6 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidOps => investGenericError,
   FailureKind.invalidSentinel => investGenericError,
   FailureKind.invalidCareers => investGenericError,
+  FailureKind.invalidShelf => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };

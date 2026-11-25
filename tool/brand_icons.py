@@ -10,6 +10,7 @@ are for Android before 8.0 and for iOS, which takes no vectors for its icon.
     python tool/brand_icons.py wellness
     python tool/brand_icons.py invest
     python tool/brand_icons.py sentinel   # the lantern; web icons only, so far
+    python tool/brand_icons.py library    # the shelf; web icons only, so far
 
 Writes into the app's `android/app/src/main/res/mipmap-*`,
 `ios/Runner/Assets.xcassets/{AppIcon.appiconset,LaunchImage.imageset}` and,
@@ -80,6 +81,24 @@ MARKS = {
             ((10.2, 13.5), (10.2, 12.5), (10.7, 11.5), (12, 10.2)),
         ],
     },
+    # Library's shelf (ADR-0028): two upright books and one leaning, on a
+    # shelf, in the page's cream on the shared navy (the in-app mark,
+    # `LibraryMark`, is the same navy and cream), on a 24-unit grid.
+    'library': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x13, 0x29, 0x4E),
+        'ink': (0xFD, 0xF8, 0xEC),
+        # Each book a polygon on the grid; the third leans on the second.
+        'books': [
+            [(5.5, 6.5), (8.5, 6.5), (8.5, 17.5), (5.5, 17.5)],
+            [(9.75, 5), (12.75, 5), (12.75, 17.5), (9.75, 17.5)],
+            [(14.2, 7.4), (16.95, 6.4), (19.6, 16.6), (16.85, 17.6)],
+        ],
+        # The shelf: x, y, width, height.
+        'shelf': (4.5, 18.6, 15, 1.4),
+    },
 }
 
 
@@ -117,6 +136,14 @@ def draw(name, size, *, rounded, mark_scale=1.0):
         for x, y, w, h in m['bars']:
             (x0, y0), (x1, y1) = at((x, y)), at((x + w, y + h))
             d.rounded_rectangle([x0, y0, x1, y1], radius=k, fill=m['bar'] + (255,))
+        return img.resize((size, size), Image.LANCZOS)
+
+    if 'books' in m:
+        for book in m['books']:
+            d.polygon([at(p) for p in book], fill=m['ink'] + (255,))
+        x, y, w, h = m['shelf']
+        (x0, y0), (x1, y1) = at((x, y)), at((x + w, y + h))
+        d.rounded_rectangle([x0, y0, x1, y1], radius=h * k / 2, fill=m['ink'] + (255,))
         return img.resize((size, size), Image.LANCZOS)
 
     if 'body' in m:

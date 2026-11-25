@@ -652,4 +652,26 @@ class CoreFromKotlinTest {
         val e = assertFailsWith<DutivaException.LocalVoice> { LocalVoice.load(assets) }
         assertEquals("missing_asset", e.code)
     }
+
+    @Test
+    fun `a file kept in Library comes back whole, and only with its key (ADR-0028)`() {
+        val dir = Files.createTempDirectory("dutiva-library").toFile()
+        val db = File(dir, "library.db").path
+        val words = "Le notaire a confirmé la succession.".toByteArray()
+        DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
+            val im = core.shelfImportBegin("lettre.txt", words.size.toLong(), words)
+            assertEquals("document", im.kind)
+            val sealed = core.shelfImportChunk(im.id, 0u, words)
+            assertEquals(words.size + 16, sealed.size)
+            val item = core.shelfImportFinish(im.id)
+            assertEquals("lettre", item.title)
+            assertTrue(core.shelfOpenChunk(item.id, 0u, sealed).contentEquals(words))
+            assertEquals(1, core.shelfSearch("notaire").size)
+        }
+        val e = assertFailsWith<DutivaException.InvalidShelf> {
+            DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 8 })
+        }
+        assertEquals("wrong_key", e.code)
+        dir.deleteRecursively()
+    }
 }

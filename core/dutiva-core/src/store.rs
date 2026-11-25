@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 27;
+const SCHEMA_VERSION: i64 = 28;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -114,6 +114,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0026_sentinel.sql"),
     // 27 — a candidate's own records and the job board (careers.rs)
     include_str!("migrations/0027_careers.sql"),
+    // 28 — Library's items, collections and search (shelf.rs)
+    include_str!("migrations/0028_shelf.sql"),
 ];
 
 /// An open, unlocked database.

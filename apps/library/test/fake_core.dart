@@ -1,0 +1,349 @@
+// An in-memory stand-in for the core, for widget tests only: enough of
+// the shelf's behaviour to drive every screen. Sealing is the identity
+// here; the real sealing, the kinds and every rule are the core's, tested
+// in Rust (`shelf.rs`, `shelf_crypt.rs`).
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dutiva_library/core_port.dart';
+import 'package:dutiva_library/files.dart';
+
+const chunk = 16;
+
+class _Rec {
+  _Rec(this.item);
+  ShelfItem item;
+}
+
+class FakeCore implements CorePort {
+  final _items = <String, _Rec>{};
+  final _imports = <String, (String, String, String, int, BytesBuilder)>{};
+  final _collections = <String, String>{};
+  final _members = <String, Set<String>>{};
+  final leftOffs = <String, (String, double)>{};
+  var _n = 0;
+  var _now = DateTime.utc(2026, 11, 24, 12);
+
+  String _stamp() => (_now = _now.add(const Duration(minutes: 1))).toIso8601String();
+
+  static (String, String, bool) _sniff(Uint8List b) {
+    String s(int n) => latin1.decode(b.sublist(0, b.length < n ? b.length : n));
+    if (s(5) == '%PDF-') return ('document', 'application/pdf', true);
+    if (s(4) == 'PK\x03\x04' && s(60).contains('application/epub+zip')) {
+      return ('book', 'application/epub+zip', true);
+    }
+    if (b.length > 8 && s(8).endsWith('PNG\r\n\x1a\n')) return ('image', 'image/png', true);
+    if (b.length > 8 && s(8).substring(4) == 'ftyp') return ('video', 'video/mp4', true);
+    if (b.contains(0)) return ('other', 'application/octet-stream', false);
+    return ('document', 'text/plain', true);
+  }
+
+  ShelfItem _withCollections(ShelfItem i) => ShelfItem(
+    id: i.id,
+    kind: i.kind,
+    mime: i.mime,
+    playable: i.playable,
+    title: i.title,
+    fileName: i.fileName,
+    size: i.size,
+    place: i.place,
+    chunks: i.chunks,
+    tags: i.tags,
+    notes: i.notes,
+    author: i.author,
+    pages: i.pages,
+    leftOff: switch (leftOffs[i.id]) {
+      (final l, final f) => ShelfPosition(locator: l, fraction: f, at: i.updatedAt),
+      null => null,
+    },
+    hasThumbnail: false,
+    collections: [
+      for (final e in _members.entries)
+        if (e.value.contains(i.id)) e.key,
+    ],
+    addedAt: i.addedAt,
+    updatedAt: i.updatedAt,
+    deletedAt: i.deletedAt,
+    purgeAt: i.purgeAt,
+  );
+
+  ShelfItem _copy(
+    ShelfItem i, {
+    String? title,
+    List<String>? tags,
+    String? notes,
+    String? author,
+    String? deletedAt,
+    bool clearDeleted = false,
+  }) => ShelfItem(
+    id: i.id,
+    kind: i.kind,
+    mime: i.mime,
+    playable: i.playable,
+    title: title ?? i.title,
+    fileName: i.fileName,
+    size: i.size,
+    place: i.place,
+    chunks: i.chunks,
+    tags: tags ?? i.tags,
+    notes: notes ?? i.notes,
+    author: author ?? i.author,
+    pages: i.pages,
+    hasThumbnail: false,
+    collections: const [],
+    addedAt: i.addedAt,
+    updatedAt: _stamp(),
+    deletedAt: clearDeleted ? null : deletedAt ?? i.deletedAt,
+    purgeAt: clearDeleted
+        ? null
+        : (deletedAt ?? i.deletedAt) == null
+        ? null
+        : DateTime.parse(deletedAt ?? i.deletedAt!).add(const Duration(days: 30)).toIso8601String(),
+  );
+
+  Never _refuse(String code) => throw Failure(kind: FailureKind.invalidShelf, code: code);
+
+  @override
+  Future<ShelfImport> importBegin(String fileName, int size, Uint8List head) async {
+    if (size == 0) _refuse('empty_file');
+    final (kind, mime, _) = _sniff(head);
+    final id = 'item-${++_n}';
+    _imports[id] = (fileName, kind, mime, size, BytesBuilder());
+    return ShelfImport(
+      id: id,
+      kind: kind,
+      mime: mime,
+      chunks: (size + chunk - 1) ~/ chunk,
+      chunkSize: chunk,
+      sealedSize: size,
+    );
+  }
+
+  @override
+  Future<Uint8List> importChunk(String id, int index, Uint8List plain) async {
+    final im = _imports[id] ?? _refuse('no_import');
+    im.$5.add(plain);
+    return plain;
+  }
+
+  @override
+  Future<ShelfItem> importFinish(String id) async {
+    final (name, kind, mime, size, bytes) = _imports.remove(id) ?? _refuse('no_import');
+    final playable = _sniff(bytes.toBytes()).$3;
+    final dot = name.lastIndexOf('.');
+    final at = _stamp();
+    final item = ShelfItem(
+      id: id,
+      kind: kind,
+      mime: mime,
+      playable: playable,
+      title: dot > 0 ? name.substring(0, dot) : name,
+      fileName: name,
+      size: size,
+      place: 'device',
+      chunks: (size + chunk - 1) ~/ chunk,
+      tags: const [],
+      notes: '',
+      hasThumbnail: false,
+      collections: const [],
+      addedAt: at,
+      updatedAt: at,
+    );
+    _items[id] = _Rec(item);
+    _words[id] = utf8.decode(bytes.toBytes(), allowMalformed: true);
+    return _withCollections(item);
+  }
+
+  final _words = <String, String>{};
+
+  @override
+  Future<void> importCancel(String id) async => _imports.remove(id);
+
+  @override
+  Future<ShelfSpan> chunkSpan(String id, int index) async {
+    final i = _items[id]?.item ?? _refuse('not_found');
+    final start = index * chunk;
+    final end = (start + chunk).clamp(0, i.size.toInt());
+    return ShelfSpan(offset: start, length: end - start);
+  }
+
+  @override
+  Future<Uint8List> openChunk(String id, int index, Uint8List sealed) async => sealed;
+
+  @override
+  Future<List<ShelfChapter>> bookChapters(Uint8List bytes) async => const [
+    ShelfChapter(title: 'Arrival', text: 'Arrival\n\nThe ferry came in at dawn.'),
+    ShelfChapter(title: 'Lighthouse', text: 'Lighthouse\n\nA keeper named Odile.'),
+  ];
+
+  List<ShelfItem> get _live => [
+    for (final r in _items.values)
+      if (r.item.deletedAt == null) _withCollections(r.item),
+  ];
+
+  @override
+  Future<List<ShelfItem>> items(ShelfFilter filter) async {
+    final all = _live
+        .where((i) => filter.kind == null || i.kind == filter.kind)
+        .where(
+          (i) =>
+              filter.collection == null || (_members[filter.collection]?.contains(i.id) ?? false),
+        );
+    final list = all.toList();
+    switch (filter.sort) {
+      case 'title':
+        list.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+      default:
+        list.sort((a, b) => b.addedAt.compareTo(a.addedAt));
+    }
+    return list;
+  }
+
+  @override
+  Future<ShelfItem?> item(String id) async =>
+      _items[id] == null ? null : _withCollections(_items[id]!.item);
+
+  @override
+  Future<Uint8List?> thumbnail(String id) async => null;
+
+  @override
+  Future<ShelfItem> update(String id, ShelfEdit edit) async {
+    final r = _items[id] ?? _refuse('not_found');
+    final title = edit.title.trim();
+    if (title.isEmpty) _refuse('blank_title');
+    if (edit.tags.length > 20) _refuse('too_many_tags');
+    r.item = _copy(
+      r.item,
+      title: title,
+      tags: edit.tags,
+      notes: edit.notes.trim(),
+      author: (edit.author ?? '').trim().isEmpty ? null : edit.author!.trim(),
+    );
+    return _withCollections(r.item);
+  }
+
+  @override
+  Future<void> setLeftOff(String id, String locator, double fraction) async {
+    if (_items[id] == null) _refuse('not_found');
+    leftOffs[id] = (locator, fraction.clamp(0, 1).toDouble());
+  }
+
+  @override
+  Future<List<ShelfHit>> search(String query) async {
+    final words = query.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    return [
+      for (final i in _live)
+        if (words.every(
+          (w) =>
+              i.title.toLowerCase().contains(w) ||
+              (_words[i.id] ?? '').toLowerCase().contains(w) ||
+              i.tags.any((t) => t.toLowerCase().contains(w)),
+        ))
+          ShelfHit(item: i, snippet: _words[i.id] ?? ''),
+    ];
+  }
+
+  @override
+  Future<ShelfUsage> usage() async {
+    final live = _items.values.where((r) => r.item.deletedAt == null);
+    final gone = _items.values.where((r) => r.item.deletedAt != null);
+    int sum(Iterable<_Rec> rs) => rs.fold(0, (a, r) => a + r.item.size.toInt());
+    return ShelfUsage(
+      items: live.length,
+      bytes: sum(live),
+      deletedItems: gone.length,
+      deletedBytes: sum(gone),
+    );
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final r = _items[id] ?? _refuse('not_found');
+    r.item = _copy(r.item, deletedAt: _stamp());
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    final r = _items[id] ?? _refuse('not_found');
+    if (r.item.deletedAt == null) _refuse('not_deleted');
+    r.item = _copy(r.item, clearDeleted: true);
+  }
+
+  @override
+  Future<List<ShelfItem>> deleted() async => [
+    for (final r in _items.values)
+      if (r.item.deletedAt != null) _withCollections(r.item),
+  ];
+
+  @override
+  Future<String> deleteForever(String id) async {
+    final r = _items[id] ?? _refuse('not_found');
+    if (r.item.deletedAt == null) _refuse('not_deleted');
+    _items.remove(id);
+    for (final m in _members.values) {
+      m.remove(id);
+    }
+    return id;
+  }
+
+  @override
+  Future<List<String>> sweep() async => const [];
+
+  @override
+  Future<List<ShelfCollection>> collections() async {
+    final live = _live.map((i) => i.id).toSet();
+    final list = [
+      for (final e in _collections.entries)
+        ShelfCollection(
+          id: e.key,
+          name: e.value,
+          items: (_members[e.key] ?? {}).where(live.contains).length,
+        ),
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return list;
+  }
+
+  @override
+  Future<ShelfCollection> saveCollection(String? id, String name) async {
+    final n = name.trim();
+    if (n.isEmpty) _refuse('blank_name');
+    if (_collections.entries.any((e) => e.key != id && e.value.toLowerCase() == n.toLowerCase())) {
+      _refuse('name_taken');
+    }
+    final key = id ?? 'collection-${++_n}';
+    _collections[key] = n;
+    return (await collections()).firstWhere((c) => c.id == key);
+  }
+
+  @override
+  Future<void> deleteCollection(String id) async {
+    if (_collections.remove(id) == null) _refuse('not_found');
+    _members.remove(id);
+  }
+
+  @override
+  Future<void> setInCollection(String item, String collection, bool member) async {
+    if (_items[item] == null || _collections[collection] == null) _refuse('not_found');
+    final m = _members.putIfAbsent(collection, () => {});
+    member ? m.add(item) : m.remove(item);
+  }
+}
+
+/// Decrypted copies, for tests: remembered, never written anywhere.
+class FakeOut implements PlainOut {
+  final saved = <String>[];
+
+  @override
+  Future<PlainSource> source(Stream<Uint8List> chunks, String mime, String name) async {
+    await chunks.drain<void>();
+    return PlainSource(Uri.parse('blob:test/$name'), () async {});
+  }
+
+  @override
+  Future<bool> saveCopy(Stream<Uint8List> chunks, String mime, String name) async {
+    await chunks.drain<void>();
+    saved.add(name);
+    return true;
+  }
+}

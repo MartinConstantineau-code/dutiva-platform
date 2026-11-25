@@ -995,6 +995,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_device_token(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_charter_draft(
@@ -1777,6 +1779,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint(
@@ -2011,6 +2015,52 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_book_chapters(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_chunk_span(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_collections(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_collection(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_forever(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_begin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_cancel(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_chunk(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_finish(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_save_collection(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_search(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_thumbnail(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_update(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_usage(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_charter(
@@ -2175,6 +2225,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_library(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press(
@@ -2239,6 +2291,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_careers(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_hr(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_library(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
@@ -2422,6 +2476,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_draft_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_drop_device_token(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_charter_draft(`ptr`: Long,`op`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3204,6 +3260,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_device_token(`ptr`: Long,`platform`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,`p256dh`: RustBuffer.ByValue,`auth`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3438,6 +3496,52 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shared_with_mira_count(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_book_chapters(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_chunk_span(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_collections(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete_collection(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete_forever(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_deleted(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_begin(`ptr`: Long,`fileName`: RustBuffer.ByValue,`size`: Long,`head`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_cancel(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_chunk(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,`plain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_finish(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_items(`ptr`: Long,`filter`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_chunk(`ptr`: Long,`id`: RustBuffer.ByValue,`index`: Int,`sealed`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_restore(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_save_collection(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_search(`ptr`: Long,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_in_collection(`ptr`: Long,`item`: RustBuffer.ByValue,`collection`: RustBuffer.ByValue,`member`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_left_off(`ptr`: Long,`id`: RustBuffer.ByValue,`locator`: RustBuffer.ByValue,`fraction`: Double,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_sweep(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_thumbnail(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_update(`ptr`: Long,`id`: RustBuffer.ByValue,`edit`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_usage(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_show_amounts_today(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_charter(`ptr`: Long,`draftId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4216,6 +4320,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade() and 0xFFFF) != 38489) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_device_token() and 0xFFFF) != 23221) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() and 0xFFFF) != 5338) {
@@ -5391,6 +5498,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token() and 0xFFFF) != 29755) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5742,6 +5852,75 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() and 0xFFFF) != 46020) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_book_chapters() and 0xFFFF) != 44847) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_chunk_span() and 0xFFFF) != 45960) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_collections() and 0xFFFF) != 58221) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete() and 0xFFFF) != 13757) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_collection() and 0xFFFF) != 49359) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_forever() and 0xFFFF) != 29225) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted() and 0xFFFF) != 17268) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_begin() and 0xFFFF) != 60295) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_cancel() and 0xFFFF) != 58590) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_chunk() and 0xFFFF) != 7161) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_finish() and 0xFFFF) != 24897) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_item() and 0xFFFF) != 16596) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_items() and 0xFFFF) != 7630) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk() and 0xFFFF) != 19494) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore() and 0xFFFF) != 4537) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_save_collection() and 0xFFFF) != 50480) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_search() and 0xFFFF) != 26559) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_in_collection() and 0xFFFF) != 30848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() and 0xFFFF) != 9031) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_sweep() and 0xFFFF) != 17158) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_thumbnail() and 0xFFFF) != 30477) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_update() and 0xFFFF) != 478) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_usage() and 0xFFFF) != 56526) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today() and 0xFFFF) != 61943) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5986,6 +6165,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_hr() and 0xFFFF) != 16377) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_library() and 0xFFFF) != 4746) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops() and 0xFFFF) != 24954) {
@@ -7487,6 +7669,14 @@ public interface DutivaCoreInterface {
      * the online errors.
      */
     fun `draftTrade`(`trade`: NewTrade): kotlin.String
+    
+    /**
+     * Forgets a native device's push address.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `dropDeviceToken`(`token`: kotlin.String)
     
     /**
      * Forgets a push endpoint on the server.
@@ -9760,6 +9950,16 @@ public interface DutivaCoreInterface {
     fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?, `miraReads`: kotlin.Boolean): Checkin
     
     /**
+     * Keeps a native device's push address (`apns` or `fcm`), saved
+     * again whenever the OS rotates the token.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an unknown platform or a
+     * token outside the server's bound; the online errors.
+     */
+    fun `saveDeviceToken`(`platform`: kotlin.String, `token`: kotlin.String)
+    
+    /**
      * Keeps a version of the guide as it is now.
      *
      * # Errors
@@ -10459,6 +10659,121 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `sharedWithMiraCount`(): kotlin.UInt
+    
+    /**
+     * A book's chapters, from its whole file.
+     */
+    fun `shelfBookChapters`(`bytes`: kotlin.ByteArray): List<ShelfChapter>
+    
+    /**
+     * Where chunk `index` of an item sits in its file.
+     */
+    fun `shelfChunkSpan`(`id`: kotlin.String, `index`: kotlin.UInt): ShelfSpan
+    
+    /**
+     * Every collection, by name.
+     */
+    fun `shelfCollections`(): List<ShelfCollection>
+    
+    /**
+     * Moves an item to Recently deleted.
+     */
+    fun `shelfDelete`(`id`: kotlin.String)
+    
+    /**
+     * Deletes a collection; its items stay.
+     */
+    fun `shelfDeleteCollection`(`id`: kotlin.String)
+    
+    /**
+     * Deletes an item for good; the app removes its file.
+     */
+    fun `shelfDeleteForever`(`id`: kotlin.String): kotlin.String
+    
+    /**
+     * What is in Recently deleted.
+     */
+    fun `shelfDeleted`(): List<ShelfItem>
+    
+    /**
+     * Begins keeping a file from its name, size and first bytes.
+     */
+    fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.Long, `head`: kotlin.ByteArray): ShelfImport
+    
+    /**
+     * Drops an import under way.
+     */
+    fun `shelfImportCancel`(`id`: kotlin.String)
+    
+    /**
+     * Seals chunk `index` of an import; the app appends it to the file.
+     */
+    fun `shelfImportChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `plain`: kotlin.ByteArray): kotlin.ByteArray
+    
+    /**
+     * Finishes an import once every chunk is sealed.
+     */
+    fun `shelfImportFinish`(`id`: kotlin.String): ShelfItem
+    
+    /**
+     * One item, deleted or not.
+     */
+    fun `shelfItem`(`id`: kotlin.String): ShelfItem?
+    
+    /**
+     * The items on the shelf.
+     */
+    fun `shelfItems`(`filter`: ShelfFilter): List<ShelfItem>
+    
+    /**
+     * Opens chunk `index` of an item from its sealed bytes.
+     */
+    fun `shelfOpenChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `sealed`: kotlin.ByteArray): kotlin.ByteArray
+    
+    /**
+     * Brings an item back from Recently deleted.
+     */
+    fun `shelfRestore`(`id`: kotlin.String)
+    
+    /**
+     * Makes a collection (no `id`) or renames one.
+     */
+    fun `shelfSaveCollection`(`id`: kotlin.String?, `name`: kotlin.String): ShelfCollection
+    
+    /**
+     * Items matching every word of `query`, best first.
+     */
+    fun `shelfSearch`(`query`: kotlin.String): List<ShelfHit>
+    
+    /**
+     * Puts an item in a collection, or takes it out.
+     */
+    fun `shelfSetInCollection`(`item`: kotlin.String, `collection`: kotlin.String, `member`: kotlin.Boolean)
+    
+    /**
+     * Keeps where an item was left off.
+     */
+    fun `shelfSetLeftOff`(`id`: kotlin.String, `locator`: kotlin.String, `fraction`: kotlin.Double)
+    
+    /**
+     * Removes what has waited out Recently deleted; the app removes their files.
+     */
+    fun `shelfSweep`(): List<kotlin.String>
+    
+    /**
+     * An item's thumbnail (a JPEG), if it has one.
+     */
+    fun `shelfThumbnail`(`id`: kotlin.String): kotlin.ByteArray?
+    
+    /**
+     * Changes an item's title, tags, notes and author.
+     */
+    fun `shelfUpdate`(`id`: kotlin.String, `edit`: ShelfEdit): ShelfItem
+    
+    /**
+     * What the library holds on this device.
+     */
+    fun `shelfUsage`(): ShelfUsage
     
     /**
      * "Show amounts anyway", for this day only.
@@ -12574,6 +12889,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Forgets a native device's push address.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `dropDeviceToken`(`token`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_drop_device_token(
+        it,
+        
+        FfiConverterString.lower(`token`),_status)
+}
+    }
+    
     
 
     
@@ -19934,6 +20269,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Keeps a native device's push address (`apns` or `fcm`), saved
+     * again whenever the OS rotates the token.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an unknown platform or a
+     * token outside the server's bound; the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveDeviceToken`(`platform`: kotlin.String, `token`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_device_token(
+        it,
+        
+        FfiConverterString.lower(`platform`),
+        FfiConverterString.lower(`token`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Keeps a version of the guide as it is now.
      *
      * # Errors
@@ -22135,6 +22493,422 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A book's chapters, from its whole file.
+     */
+    @Throws(DutivaException::class)override fun `shelfBookChapters`(`bytes`: kotlin.ByteArray): List<ShelfChapter> {
+            return FfiConverterSequenceTypeShelfChapter.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_book_chapters(
+        it,
+        
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Where chunk `index` of an item sits in its file.
+     */
+    @Throws(DutivaException::class)override fun `shelfChunkSpan`(`id`: kotlin.String, `index`: kotlin.UInt): ShelfSpan {
+            return FfiConverterTypeShelfSpan.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_chunk_span(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Every collection, by name.
+     */
+    @Throws(DutivaException::class)override fun `shelfCollections`(): List<ShelfCollection> {
+            return FfiConverterSequenceTypeShelfCollection.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_collections(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Moves an item to Recently deleted.
+     */
+    @Throws(DutivaException::class)override fun `shelfDelete`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes a collection; its items stay.
+     */
+    @Throws(DutivaException::class)override fun `shelfDeleteCollection`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete_collection(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes an item for good; the app removes its file.
+     */
+    @Throws(DutivaException::class)override fun `shelfDeleteForever`(`id`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete_forever(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What is in Recently deleted.
+     */
+    @Throws(DutivaException::class)override fun `shelfDeleted`(): List<ShelfItem> {
+            return FfiConverterSequenceTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_deleted(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Begins keeping a file from its name, size and first bytes.
+     */
+    @Throws(DutivaException::class)override fun `shelfImportBegin`(`fileName`: kotlin.String, `size`: kotlin.Long, `head`: kotlin.ByteArray): ShelfImport {
+            return FfiConverterTypeShelfImport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_begin(
+        it,
+        
+        FfiConverterString.lower(`fileName`),
+        FfiConverterLong.lower(`size`),
+        FfiConverterByteArray.lower(`head`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Drops an import under way.
+     */override fun `shelfImportCancel`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_cancel(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Seals chunk `index` of an import; the app appends it to the file.
+     */
+    @Throws(DutivaException::class)override fun `shelfImportChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `plain`: kotlin.ByteArray): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_chunk(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`index`),
+        FfiConverterByteArray.lower(`plain`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Finishes an import once every chunk is sealed.
+     */
+    @Throws(DutivaException::class)override fun `shelfImportFinish`(`id`: kotlin.String): ShelfItem {
+            return FfiConverterTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_finish(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One item, deleted or not.
+     */
+    @Throws(DutivaException::class)override fun `shelfItem`(`id`: kotlin.String): ShelfItem? {
+            return FfiConverterOptionalTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_item(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The items on the shelf.
+     */
+    @Throws(DutivaException::class)override fun `shelfItems`(`filter`: ShelfFilter): List<ShelfItem> {
+            return FfiConverterSequenceTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_items(
+        it,
+        
+        FfiConverterTypeShelfFilter.lower(`filter`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Opens chunk `index` of an item from its sealed bytes.
+     */
+    @Throws(DutivaException::class)override fun `shelfOpenChunk`(`id`: kotlin.String, `index`: kotlin.UInt, `sealed`: kotlin.ByteArray): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_chunk(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`index`),
+        FfiConverterByteArray.lower(`sealed`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Brings an item back from Recently deleted.
+     */
+    @Throws(DutivaException::class)override fun `shelfRestore`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_restore(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Makes a collection (no `id`) or renames one.
+     */
+    @Throws(DutivaException::class)override fun `shelfSaveCollection`(`id`: kotlin.String?, `name`: kotlin.String): ShelfCollection {
+            return FfiConverterTypeShelfCollection.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_save_collection(
+        it,
+        
+        FfiConverterOptionalString.lower(`id`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Items matching every word of `query`, best first.
+     */
+    @Throws(DutivaException::class)override fun `shelfSearch`(`query`: kotlin.String): List<ShelfHit> {
+            return FfiConverterSequenceTypeShelfHit.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_search(
+        it,
+        
+        FfiConverterString.lower(`query`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Puts an item in a collection, or takes it out.
+     */
+    @Throws(DutivaException::class)override fun `shelfSetInCollection`(`item`: kotlin.String, `collection`: kotlin.String, `member`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_in_collection(
+        it,
+        
+        FfiConverterString.lower(`item`),
+        FfiConverterString.lower(`collection`),
+        FfiConverterBoolean.lower(`member`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps where an item was left off.
+     */
+    @Throws(DutivaException::class)override fun `shelfSetLeftOff`(`id`: kotlin.String, `locator`: kotlin.String, `fraction`: kotlin.Double)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_left_off(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`locator`),
+        FfiConverterDouble.lower(`fraction`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes what has waited out Recently deleted; the app removes their files.
+     */
+    @Throws(DutivaException::class)override fun `shelfSweep`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_sweep(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * An item's thumbnail (a JPEG), if it has one.
+     */
+    @Throws(DutivaException::class)override fun `shelfThumbnail`(`id`: kotlin.String): kotlin.ByteArray? {
+            return FfiConverterOptionalByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_thumbnail(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Changes an item's title, tags, notes and author.
+     */
+    @Throws(DutivaException::class)override fun `shelfUpdate`(`id`: kotlin.String, `edit`: ShelfEdit): ShelfItem {
+            return FfiConverterTypeShelfItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_update(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterTypeShelfEdit.lower(`edit`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What the library holds on this device.
+     */
+    @Throws(DutivaException::class)override fun `shelfUsage`(): ShelfUsage {
+            return FfiConverterTypeShelfUsage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_usage(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * "Show amounts anyway", for this day only.
      *
      * # Errors
@@ -23017,6 +23791,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterByteArray.lower(`key`),
         FfiConverterString.lower(`supabaseUrl`),
         FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Dutiva Library's core (ADR-0028) with no project yet: a testing
+     * build, every item kept on this device. `key` opens the store;
+     * `library_key` opens the items and is never written.
+     */
+    @Throws(DutivaException::class) fun `openLibrary`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `libraryKey`: kotlin.ByteArray): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_library(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterByteArray.lower(`libraryKey`),_status)
 }
     )
     }
@@ -53986,6 +54780,708 @@ public object FfiConverterTypeSentinelWatchSummary: FfiConverterRustBuffer<Senti
 
 
 /**
+ * A book's chapter.
+ */
+data class ShelfChapter (
+    /**
+     * Its heading, or empty.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its paragraphs, separated by blank lines.
+     */
+    var `text`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfChapter: FfiConverterRustBuffer<ShelfChapter> {
+    override fun read(buf: ByteBuffer): ShelfChapter {
+        return ShelfChapter(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfChapter) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`text`)
+    )
+
+    override fun write(value: ShelfChapter, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
+ * A collection.
+ */
+data class ShelfCollection (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * How many items it holds.
+     */
+    var `items`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfCollection: FfiConverterRustBuffer<ShelfCollection> {
+    override fun read(buf: ByteBuffer): ShelfCollection {
+        return ShelfCollection(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfCollection) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`items`)
+    )
+
+    override fun write(value: ShelfCollection, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterUInt.write(value.`items`, buf)
+    }
+}
+
+
+
+/**
+ * An edit to an item's own fields.
+ */
+data class ShelfEdit (
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * Its tags.
+     */
+    var `tags`: List<kotlin.String>
+    , 
+    /**
+     * The person's notes.
+     */
+    var `notes`: kotlin.String
+    , 
+    /**
+     * Its author.
+     */
+    var `author`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfEdit: FfiConverterRustBuffer<ShelfEdit> {
+    override fun read(buf: ByteBuffer): ShelfEdit {
+        return ShelfEdit(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfEdit) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`) +
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterOptionalString.allocationSize(value.`author`)
+    )
+
+    override fun write(value: ShelfEdit, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+            FfiConverterString.write(value.`notes`, buf)
+            FfiConverterOptionalString.write(value.`author`, buf)
+    }
+}
+
+
+
+/**
+ * What to show and how to sort.
+ */
+data class ShelfFilter (
+    /**
+     * A kind, or every kind.
+     */
+    var `kind`: kotlin.String?
+    , 
+    /**
+     * A collection's id, or every item.
+     */
+    var `collection`: kotlin.String?
+    , 
+    /**
+     * `added` (the default), `title` or `opened`.
+     */
+    var `sort`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfFilter: FfiConverterRustBuffer<ShelfFilter> {
+    override fun read(buf: ByteBuffer): ShelfFilter {
+        return ShelfFilter(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfFilter) = (
+            FfiConverterOptionalString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`collection`) +
+            FfiConverterOptionalString.allocationSize(value.`sort`)
+    )
+
+    override fun write(value: ShelfFilter, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`collection`, buf)
+            FfiConverterOptionalString.write(value.`sort`, buf)
+    }
+}
+
+
+
+/**
+ * A search result.
+ */
+data class ShelfHit (
+    /**
+     * The item.
+     */
+    var `item`: ShelfItem
+    , 
+    /**
+     * The words around what matched.
+     */
+    var `snippet`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfHit: FfiConverterRustBuffer<ShelfHit> {
+    override fun read(buf: ByteBuffer): ShelfHit {
+        return ShelfHit(
+            FfiConverterTypeShelfItem.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfHit) = (
+            FfiConverterTypeShelfItem.allocationSize(value.`item`) +
+            FfiConverterString.allocationSize(value.`snippet`)
+    )
+
+    override fun write(value: ShelfHit, buf: ByteBuffer) {
+            FfiConverterTypeShelfItem.write(value.`item`, buf)
+            FfiConverterString.write(value.`snippet`, buf)
+    }
+}
+
+
+
+/**
+ * An import under way.
+ */
+data class ShelfImport (
+    /**
+     * The new item's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its kind.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its media type.
+     */
+    var `mime`: kotlin.String
+    , 
+    /**
+     * How many chunks to seal, in order.
+     */
+    var `chunks`: kotlin.UInt
+    , 
+    /**
+     * Every chunk's size but the last's, before sealing.
+     */
+    var `chunkSize`: kotlin.UInt
+    , 
+    /**
+     * The sealed file's length.
+     */
+    var `sealedSize`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfImport: FfiConverterRustBuffer<ShelfImport> {
+    override fun read(buf: ByteBuffer): ShelfImport {
+        return ShelfImport(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfImport) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`mime`) +
+            FfiConverterUInt.allocationSize(value.`chunks`) +
+            FfiConverterUInt.allocationSize(value.`chunkSize`) +
+            FfiConverterLong.allocationSize(value.`sealedSize`)
+    )
+
+    override fun write(value: ShelfImport, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`mime`, buf)
+            FfiConverterUInt.write(value.`chunks`, buf)
+            FfiConverterUInt.write(value.`chunkSize`, buf)
+            FfiConverterLong.write(value.`sealedSize`, buf)
+    }
+}
+
+
+
+/**
+ * One of Library's items.
+ */
+data class ShelfItem (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `document`, `book`, `video`, `audio`, `image` or `other`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its media type, judged from its bytes.
+     */
+    var `mime`: kotlin.String
+    , 
+    /**
+     * Whether this app opens it.
+     */
+    var `playable`: kotlin.Boolean
+    , 
+    /**
+     * What the person calls it.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The name of the file it came from.
+     */
+    var `fileName`: kotlin.String
+    , 
+    /**
+     * The file's size in bytes.
+     */
+    var `size`: kotlin.Long
+    , 
+    /**
+     * Where it is kept: `device`.
+     */
+    var `place`: kotlin.String
+    , 
+    /**
+     * How many sealed chunks its file has.
+     */
+    var `chunks`: kotlin.UInt
+    , 
+    /**
+     * Its tags.
+     */
+    var `tags`: List<kotlin.String>
+    , 
+    /**
+     * The person's notes on it.
+     */
+    var `notes`: kotlin.String
+    , 
+    /**
+     * A book's author, or whoever made it.
+     */
+    var `author`: kotlin.String?
+    , 
+    /**
+     * A document's pages, when read at import.
+     */
+    var `pages`: kotlin.UInt?
+    , 
+    /**
+     * Where it was left off, if it was opened.
+     */
+    var `leftOff`: ShelfPosition?
+    , 
+    /**
+     * Whether it has a thumbnail.
+     */
+    var `hasThumbnail`: kotlin.Boolean
+    , 
+    /**
+     * The ids of the collections it is in.
+     */
+    var `collections`: List<kotlin.String>
+    , 
+    /**
+     * When it was kept (RFC 3339).
+     */
+    var `addedAt`: kotlin.String
+    , 
+    /**
+     * When its fields last changed.
+     */
+    var `updatedAt`: kotlin.String
+    , 
+    /**
+     * When it went to Recently deleted.
+     */
+    var `deletedAt`: kotlin.String?
+    , 
+    /**
+     * When Recently deleted removes it for good.
+     */
+    var `purgeAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfItem: FfiConverterRustBuffer<ShelfItem> {
+    override fun read(buf: ByteBuffer): ShelfItem {
+        return ShelfItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalTypeShelfPosition.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`mime`) +
+            FfiConverterBoolean.allocationSize(value.`playable`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`fileName`) +
+            FfiConverterLong.allocationSize(value.`size`) +
+            FfiConverterString.allocationSize(value.`place`) +
+            FfiConverterUInt.allocationSize(value.`chunks`) +
+            FfiConverterSequenceString.allocationSize(value.`tags`) +
+            FfiConverterString.allocationSize(value.`notes`) +
+            FfiConverterOptionalString.allocationSize(value.`author`) +
+            FfiConverterOptionalUInt.allocationSize(value.`pages`) +
+            FfiConverterOptionalTypeShelfPosition.allocationSize(value.`leftOff`) +
+            FfiConverterBoolean.allocationSize(value.`hasThumbnail`) +
+            FfiConverterSequenceString.allocationSize(value.`collections`) +
+            FfiConverterString.allocationSize(value.`addedAt`) +
+            FfiConverterString.allocationSize(value.`updatedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`deletedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`purgeAt`)
+    )
+
+    override fun write(value: ShelfItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`mime`, buf)
+            FfiConverterBoolean.write(value.`playable`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`fileName`, buf)
+            FfiConverterLong.write(value.`size`, buf)
+            FfiConverterString.write(value.`place`, buf)
+            FfiConverterUInt.write(value.`chunks`, buf)
+            FfiConverterSequenceString.write(value.`tags`, buf)
+            FfiConverterString.write(value.`notes`, buf)
+            FfiConverterOptionalString.write(value.`author`, buf)
+            FfiConverterOptionalUInt.write(value.`pages`, buf)
+            FfiConverterOptionalTypeShelfPosition.write(value.`leftOff`, buf)
+            FfiConverterBoolean.write(value.`hasThumbnail`, buf)
+            FfiConverterSequenceString.write(value.`collections`, buf)
+            FfiConverterString.write(value.`addedAt`, buf)
+            FfiConverterString.write(value.`updatedAt`, buf)
+            FfiConverterOptionalString.write(value.`deletedAt`, buf)
+            FfiConverterOptionalString.write(value.`purgeAt`, buf)
+    }
+}
+
+
+
+/**
+ * Where an item was left off.
+ */
+data class ShelfPosition (
+    /**
+     * Where, as the viewer that left it understands it.
+     */
+    var `locator`: kotlin.String
+    , 
+    /**
+     * How far through, 0 to 1.
+     */
+    var `fraction`: kotlin.Double
+    , 
+    /**
+     * When it was left there.
+     */
+    var `at`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfPosition: FfiConverterRustBuffer<ShelfPosition> {
+    override fun read(buf: ByteBuffer): ShelfPosition {
+        return ShelfPosition(
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfPosition) = (
+            FfiConverterString.allocationSize(value.`locator`) +
+            FfiConverterDouble.allocationSize(value.`fraction`) +
+            FfiConverterString.allocationSize(value.`at`)
+    )
+
+    override fun write(value: ShelfPosition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`locator`, buf)
+            FfiConverterDouble.write(value.`fraction`, buf)
+            FfiConverterString.write(value.`at`, buf)
+    }
+}
+
+
+
+/**
+ * Where a sealed chunk sits in its item's file.
+ */
+data class ShelfSpan (
+    /**
+     * Its first byte.
+     */
+    var `offset`: kotlin.Long
+    , 
+    /**
+     * Its length, sealed.
+     */
+    var `length`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfSpan: FfiConverterRustBuffer<ShelfSpan> {
+    override fun read(buf: ByteBuffer): ShelfSpan {
+        return ShelfSpan(
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfSpan) = (
+            FfiConverterLong.allocationSize(value.`offset`) +
+            FfiConverterUInt.allocationSize(value.`length`)
+    )
+
+    override fun write(value: ShelfSpan, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`offset`, buf)
+            FfiConverterUInt.write(value.`length`, buf)
+    }
+}
+
+
+
+/**
+ * What the library holds on this device.
+ */
+data class ShelfUsage (
+    /**
+     * Items kept.
+     */
+    var `items`: kotlin.UInt
+    , 
+    /**
+     * Their files' sizes.
+     */
+    var `bytes`: kotlin.Long
+    , 
+    /**
+     * Items in Recently deleted.
+     */
+    var `deletedItems`: kotlin.UInt
+    , 
+    /**
+     * Their files' sizes.
+     */
+    var `deletedBytes`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeShelfUsage: FfiConverterRustBuffer<ShelfUsage> {
+    override fun read(buf: ByteBuffer): ShelfUsage {
+        return ShelfUsage(
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShelfUsage) = (
+            FfiConverterUInt.allocationSize(value.`items`) +
+            FfiConverterLong.allocationSize(value.`bytes`) +
+            FfiConverterUInt.allocationSize(value.`deletedItems`) +
+            FfiConverterLong.allocationSize(value.`deletedBytes`)
+    )
+
+    override fun write(value: ShelfUsage, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`items`, buf)
+            FfiConverterLong.write(value.`bytes`, buf)
+            FfiConverterUInt.write(value.`deletedItems`, buf)
+            FfiConverterLong.write(value.`deletedBytes`, buf)
+    }
+}
+
+
+
+/**
  * What the app reports when a call starts, for the call's language
  * (a voice is an id such as `june@1`; empty means none).
  */
@@ -55754,6 +57250,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A Library change its rules refuse; `code` names the rule.
+     */
+    class InvalidShelf(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * A Press change its rules refuse; `code` names the rule.
      */
     class InvalidPress(
@@ -55901,28 +57408,31 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             15 -> DutivaException.InvalidCareers(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.InvalidPress(
+            16 -> DutivaException.InvalidShelf(
                 FfiConverterString.read(buf),
                 )
-            17 -> DutivaException.InvalidSentinel(
+            17 -> DutivaException.InvalidPress(
                 FfiConverterString.read(buf),
                 )
-            18 -> DutivaException.InvalidOps(
+            18 -> DutivaException.InvalidSentinel(
                 FfiConverterString.read(buf),
                 )
-            19 -> DutivaException.StoreLocked()
-            20 -> DutivaException.SignedOut()
-            21 -> DutivaException.Offline()
-            22 -> DutivaException.Rejected(
+            19 -> DutivaException.InvalidOps(
                 FfiConverterString.read(buf),
                 )
-            23 -> DutivaException.Server(
+            20 -> DutivaException.StoreLocked()
+            21 -> DutivaException.SignedOut()
+            22 -> DutivaException.Offline()
+            23 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            24 -> DutivaException.Store(
+            24 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            25 -> DutivaException.LocalVoice(
+            25 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            26 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -55991,6 +57501,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.InvalidCareers -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
+            is DutivaException.InvalidShelf -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
@@ -56111,50 +57626,55 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidPress -> {
+            is DutivaException.InvalidShelf -> {
                 buf.putInt(16)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidSentinel -> {
+            is DutivaException.InvalidPress -> {
                 buf.putInt(17)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.InvalidOps -> {
+            is DutivaException.InvalidSentinel -> {
                 buf.putInt(18)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidOps -> {
                 buf.putInt(19)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(20)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(21)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(22)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(20)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(21)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(22)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(23)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(24)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.LocalVoice -> {
+            is DutivaException.Store -> {
                 buf.putInt(25)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(26)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -56581,6 +58101,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteArray?> {
+    override fun read(buf: ByteBuffer): kotlin.ByteArray? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterByteArray.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.ByteArray?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterByteArray.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.ByteArray?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterByteArray.write(value, buf)
         }
     }
 }
@@ -57637,6 +59189,70 @@ public object FfiConverterOptionalTypeSentinelPostureMark: FfiConverterRustBuffe
         } else {
             buf.put(1)
             FfiConverterTypeSentinelPostureMark.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeShelfItem: FfiConverterRustBuffer<ShelfItem?> {
+    override fun read(buf: ByteBuffer): ShelfItem? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeShelfItem.read(buf)
+    }
+
+    override fun allocationSize(value: ShelfItem?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeShelfItem.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ShelfItem?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeShelfItem.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeShelfPosition: FfiConverterRustBuffer<ShelfPosition?> {
+    override fun read(buf: ByteBuffer): ShelfPosition? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeShelfPosition.read(buf)
+    }
+
+    override fun allocationSize(value: ShelfPosition?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeShelfPosition.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ShelfPosition?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeShelfPosition.write(value, buf)
         }
     }
 }
@@ -64337,6 +65953,118 @@ public object FfiConverterSequenceTypeSentinelWatchItem: FfiConverterRustBuffer<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeSentinelWatchItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeShelfChapter: FfiConverterRustBuffer<List<ShelfChapter>> {
+    override fun read(buf: ByteBuffer): List<ShelfChapter> {
+        val len = buf.getInt()
+        return List<ShelfChapter>(len) {
+            FfiConverterTypeShelfChapter.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ShelfChapter>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeShelfChapter.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ShelfChapter>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeShelfChapter.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeShelfCollection: FfiConverterRustBuffer<List<ShelfCollection>> {
+    override fun read(buf: ByteBuffer): List<ShelfCollection> {
+        val len = buf.getInt()
+        return List<ShelfCollection>(len) {
+            FfiConverterTypeShelfCollection.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ShelfCollection>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeShelfCollection.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ShelfCollection>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeShelfCollection.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeShelfHit: FfiConverterRustBuffer<List<ShelfHit>> {
+    override fun read(buf: ByteBuffer): List<ShelfHit> {
+        val len = buf.getInt()
+        return List<ShelfHit>(len) {
+            FfiConverterTypeShelfHit.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ShelfHit>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeShelfHit.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ShelfHit>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeShelfHit.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeShelfItem: FfiConverterRustBuffer<List<ShelfItem>> {
+    override fun read(buf: ByteBuffer): List<ShelfItem> {
+        val len = buf.getInt()
+        return List<ShelfItem>(len) {
+            FfiConverterTypeShelfItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ShelfItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeShelfItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ShelfItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeShelfItem.write(it, buf)
         }
     }
 }

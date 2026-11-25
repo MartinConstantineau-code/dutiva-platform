@@ -94,6 +94,9 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/careers/claire.dart',
   'packages/dutiva_l10n/lib/src/careers/agent.dart',
   'packages/dutiva_l10n/lib/src/careers/rules.dart',
+  'packages/dutiva_l10n/lib/src/library/common.dart',
+  'packages/dutiva_l10n/lib/src/library/shelf.dart',
+  'packages/dutiva_l10n/lib/src/library/rules.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -366,6 +369,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Dutiva Sentinel'
         : i.source.contains('/careers/')
         ? 'Dutiva Careers'
+        : i.source.contains('/library/')
+        ? 'Dutiva Library'
         : 'Dutiva Invest';
     (groups[group] ??= []).add(i);
   }

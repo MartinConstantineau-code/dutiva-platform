@@ -618,4 +618,26 @@ import Testing
             }
         }
     }
+
+    @Test func aFileKeptInLibraryComesBackWholeAndOnlyWithItsKey() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-library-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let db = dir.appendingPathComponent("library.db").path
+        let words = Data("Le notaire a confirmé la succession.".utf8)
+        do {
+            let core = try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
+            let im = try core.shelfImportBegin(fileName: "lettre.txt", size: Int64(words.count), head: words)
+            #expect(im.kind == "document")
+            let sealed = try core.shelfImportChunk(id: im.id, index: 0, plain: words)
+            #expect(sealed.count == words.count + 16)
+            let item = try core.shelfImportFinish(id: im.id)
+            #expect(item.title == "lettre")
+            #expect(try core.shelfOpenChunk(id: item.id, index: 0, sealed: sealed) == words)
+            #expect(try core.shelfSearch(query: "notaire").count == 1)
+        }
+        #expect(throws: DutivaError.InvalidShelf(code: "wrong_key")) {
+            try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))
+        }
+    }
 }

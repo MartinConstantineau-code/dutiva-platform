@@ -1,0 +1,19 @@
+// The real core in the browser (ADR-0008): the encrypted store kept
+// between visits through the shared `dutiva_web` (its window lock, its
+// bytes in the site's private files, its key wrapped by WebCrypto), and
+// the library's own key kept the same way under a name of its own.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_web/web_vault.dart';
+
+export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+
+/// Opens Library's core in the browser.
+Future<DutivaCore> openWebCore() async {
+  final libraryKey = await webVaultKey('library-items');
+  return openWebVault(
+    name: 'library',
+    dbPath: '/library.db',
+    open: (dbPath, key) => DutivaCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey),
+  );
+}

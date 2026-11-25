@@ -7,67 +7,11 @@
 //! binding tests use it to call the real core with no server.
 
 use crate::api::Core;
-use crate::error::{CoreError, Result};
-use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
-use crate::remote::{Remote, Session};
+use crate::error::Result;
+use crate::ledger::{ServerAccount, ServerCashEvent};
+use crate::offline::Offline;
+
 use crate::store::Store;
-
-/// A backend with no network, for one product: every call is
-/// [`CoreError::Offline`].
-struct Offline(&'static str);
-
-impl Remote for Offline {
-    fn domain(&self) -> &'static str {
-        self.0
-    }
-    fn request_code(&self, _: &str) -> Result<()> {
-        Err(CoreError::Offline)
-    }
-    fn verify_code(&self, _: &str, _: &str) -> Result<Session> {
-        Err(CoreError::Offline)
-    }
-    fn get_user(&self, _: &str) -> Result<crate::remote::AuthUser> {
-        Err(CoreError::Offline)
-    }
-    fn refresh(&self, _: &str) -> Result<Session> {
-        Err(CoreError::Offline)
-    }
-    fn record_cash(&self, _: &str, _: &PendingCash) -> Result<()> {
-        Err(CoreError::Offline)
-    }
-    fn fetch_accounts(&self, _: &str) -> Result<Vec<ServerAccount>> {
-        Err(CoreError::Offline)
-    }
-    fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
-        Err(CoreError::Offline)
-    }
-    #[cfg(feature = "portfolio")]
-    fn fetch_portfolio(&self, _: &str, _: u32) -> Result<crate::portfolio::ServerPortfolio> {
-        Err(CoreError::Offline)
-    }
-    #[cfg(feature = "memory")]
-    fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
-        Err(CoreError::Offline)
-    }
-    #[cfg(feature = "memory")]
-    fn fetch_memory_changes(
-        &self,
-        _: &str,
-        _: Option<&str>,
-        _: Option<&str>,
-        _: u32,
-    ) -> Result<Vec<crate::memory::ServerMemory>> {
-        Err(CoreError::Offline)
-    }
-    #[cfg(feature = "checkin")]
-    fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
-        Err(CoreError::Offline)
-    }
-    #[cfg(feature = "checkin")]
-    fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
-        Err(CoreError::Offline)
-    }
-}
 
 impl Core {
     /// The preview book: two CAD accounts (RRSP 250.00, TFSA 1 000.00) with
@@ -601,6 +545,7 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
 mod tests {
     use super::*;
     use crate::CashKind;
+    use crate::CoreError;
 
     #[test]
     fn the_preview_book_runs_every_local_rule_and_stays_offline() {

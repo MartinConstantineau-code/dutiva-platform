@@ -1,0 +1,149 @@
+# Library app
+
+Back to [Home](Home.md). Dutiva Library's Flutter app (`apps/library`,
+package `dutiva_library`; Bibliothèque Dutiva in French), a private vault
+for a person's own documents, books, films, music and photos
+([ADR-0028](../adr/0028-library-native-app.md)). Phone first, a rail on
+wide windows, and the same app installed from the browser
+([ADR-0008](../adr/0008-web-apps.md)), meant for `library.dutiva.ca/app`
+([ADR-0027](../adr/0027-one-project-app-subdomains.md)) once its project
+exists.
+
+## A testing build that keeps real files
+
+Library has no Supabase project yet, so every build is a testing build
+(ADR-0028, decision 1): no sign-in, a standing notice on every screen
+(`TestingNotice`), and every item kept on this device only. Unlike Press,
+Ops and Sentinel's testing builds (ADR-0027, decision 5), it runs the
+real core and keeps what is added: a vault that forgot its files on
+reload would test nothing. `Core::open_library` opens it with an
+always-offline backend ([Core](Core.md#library)).
+
+It starts empty; no app ships a demo in any build.
+
+## The keys, and where the bytes are
+
+- **Two keys of its own**, made once per install: the store's (it opens
+  `library.db`, as every app's store key does) and the library's (it
+  opens the items). On a device both live in the platform's secure store
+  (`dutiva.library.db_key.v1`, `dutiva.library.items_key.v1`); in a
+  browser both are 32 random bytes wrapped by a non-extractable WebCrypto
+  key (`dutiva_web`'s `openWebVault` for the store, `webVaultKey('library-items')`
+  for the library's). The core holds the library key in memory and never
+  writes it; a different key is refused (`wrong_key`) before anything is
+  read.
+- **The core seals and opens; the app moves sealed bytes** (`files.dart`).
+  One file per item, its `shelf@1` chunks one after another (chunk `i` at
+  `i × (1 MiB + 16)`): on a device `library/<id>.shelf` in the app's
+  support folder; in a browser the same name in the site's private file
+  system (OPFS). The browser's store is snapshotted whole every second
+  (`dutiva_web`), so file bytes never go in it.
+- **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
+  copy the platform's player can read, dropped on close: in a browser a
+  Blob behind a `blob:` address (each chunk its own part, so the bytes
+  leave the app's memory as they come; Chrome keeps large Blobs on disk),
+  on a device a file in the app's cache. "Save a copy" decrypts to the
+  browser's download or a save dialog. No server runs on the device
+  (ADR-0018, amendment 1).
+
+## Places
+
+Four places (`shell.dart`): **Library** (the shelf), **Collections**,
+**Search** and **Settings**. A bottom bar on phones (the Cupertino tab bar
+on Apple platforms), a navigation rail at 840 px and wider; each place
+keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
+
+- **The shelf** (`shelf_screen.dart`): kind chips (All, Documents, Books,
+  Videos, Audio, Images, Other), a sort menu (newest first, by title,
+  recently opened), a grid that fits the window (two across on a phone),
+  each card with its thumbnail or its kind's icon and a bar for how far
+  through it is. Before anything is added, the key's notice says what
+  end-to-end encryption costs (decision 3): Dutiva can't open the files or
+  reset the key, and losing this device or its key loses them; in a
+  browser, its storage limits and clearing the site's data. Read once
+  (`library.key_notice`), it moves to Settings. **Add files** picks any
+  number; each is encrypted chunk by chunk with its progress shown, and a
+  file that fails leaves nothing behind.
+- **An item** (`item_screen.dart`): Open (or "This device can't open this
+  file" and why), Save a copy, its details (author, type, file, size,
+  pages, added, kept on this device only, where it was left off, tags,
+  notes), its collections as chips, Edit (title, author, tags, notes; the
+  core's refusals in words), and Delete, to Recently deleted with Undo.
+- **Viewers and players** (`viewer.dart`): pictures (zoom), text and
+  subtitles, books chapter by chapter from the core's EPUB reading (where
+  it was left off kept as `chapter:N`), PDFs in the browser's own viewer
+  in a frame, video and audio on `video_player` with play, pause, ten
+  seconds back and forward and a scrubber, resuming where it was left off
+  (`ms:N`, kept on pause and close).
+- **Collections** (`collections.dart`): make, rename, delete (its items
+  stay); an item joins from its own screen.
+- **Search** (`search.dart`): as you type, over titles, tags, notes,
+  authors and the words inside files, with the words around each match.
+  It says that search runs on this device.
+- **Settings** (`settings.dart`): what the device holds ("5 items ·
+  6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
+  for good after one question), the key's notice, theme, language, and the
+  sensory and access settings every app has.
+
+Words are `package:dutiva_l10n/library.dart` (`LibraryCommon`,
+`LibraryShelf`, `LibraryRules`), all French marked `[FR self-authored]`
+and on the French review list. Sizes read the person's way
+(`formatBytes`: `12.4 GB`, `12,4 Go`).
+
+## The web app
+
+`apps/library/web` is Careers' shell with Library's names: the manifest
+(`Dutiva Library`, standalone, the page's colours), the vault store, the
+install offer, the passkey lock and the offline shell (`sw.js`, caches
+`dutiva-library-*`; a share POST is answered with the app and read by
+nothing). Icons from `tool/brand_icons.py library`: two upright books and
+one leaning on a shelf, in the page's cream on the shared navy.
+`tool/check_pwa.dart` checks it.
+
+```bash
+tool/build_web_core.sh library            # in WSL (15.2 MB after wasm-opt)
+cd apps/library && flutter build web --wasm --no-web-resources-cdn
+dart run tool/web_shell.dart library      # from the repo root
+```
+
+**Its page needs `blob:` in three places of the security policy**, beyond
+what `deploy/vercel.dart` gives the other apps: `connect-src` (a picked
+file is read through its `blob:` address by `file_selector`), `media-src`
+(the player) and `frame-src` (the PDF frame). Under the other apps' policy
+every file fails to add ("That didn't work") and nothing plays. Library is
+not in `deploy/vercel.dart` or `tool/deploy_web.sh` yet.
+
+Seen in Chrome (2026-11-24, a laptop, cross-origin isolated, the deployed
+headers with those three additions): five files added (a text, an EPUB,
+a PDF, a PNG, a six-second 1080p MP4); the kinds right, the EPUB's own
+title and author, the PDF's page count and the PNG's thumbnail made by the
+core in WebAssembly; the book read by chapter, the video played and
+scrubbed, the PDF in Chrome's viewer, the text; search in English and
+French (accents folded) for words inside the text, the book and the PDF;
+delete, Undo, Recently deleted and restore; French throughout; and after
+a reload everything still there and opening, where each was left off
+kept. What the browser kept was checked byte by byte: each item's file
+is its size plus 16 bytes a chunk with none of its words or magic bytes
+in the clear, and the store has no SQLite header and no titles. The
+phone layout in the light theme seen in the desktop app's browser pane.
+Chrome's PDF viewer shows its own "Summarize"; that is Chrome's, not the
+app's.
+
+Not yet seen: an Android or iOS build (the emulator image here restarts
+its framework, ADR-0028's status), the system share sheet (Android's
+intent filter, iOS's share extension, and the web's share target are
+not built), the offline shell in control, installing, Safari, Firefox,
+and a large film (playback holds the whole decrypted copy as a Blob
+before it starts; streaming through Media Source Extensions needs
+fragmented MP4, an open question in ADR-0028).
+
+## Tests
+
+24 widget tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
+every place at phone and laptop sizes, in English and French, light and
+dark; a file kept, opened, edited, saved as a copy, deleted and brought
+back; kinds; a file this device can't open; a book by chapter; collections
+and their names; search; Recently deleted; settings; sizes and times in
+each language. The real rules are tested in Rust (`shelf.rs`,
+`shelf_crypt.rs`) and from Kotlin and Swift through UniFFI.

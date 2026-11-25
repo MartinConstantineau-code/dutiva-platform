@@ -97,6 +97,12 @@ Future<DutivaCore> openWebVault({
 /// reloads and takes the vault named [name] from the other window.
 void takeOverVault(String name) => _vault(name).takeOver();
 
+/// A second key of the app's own, kept as the vault's is (32 random bytes,
+/// wrapped by a non-extractable WebCrypto key) under its own [name]:
+/// Library's key for its items (ADR-0028, decision 2), apart from its
+/// store's. Made on first use; the same bytes every visit after.
+Future<Uint8List> webVaultKey(String name) async => (await _vault(name).key().toDart).toDart;
+
 /// Saves the vault's bytes whenever they change.
 class _Keeper {
   _Keeper(this.core, this.store);

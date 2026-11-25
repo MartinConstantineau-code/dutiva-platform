@@ -1,5 +1,7 @@
 // A device never opens the web's vault: see web_vault_web.dart.
 
+import 'dart:typed_data';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 import 'web_vault_common.dart';
@@ -14,3 +16,7 @@ Future<DutivaCore> openWebVault({
 
 /// Only the web build has another window to take the vault from.
 void takeOverVault(String name) {}
+
+/// Only the web build keeps keys in the browser.
+Future<Uint8List> webVaultKey(String name) =>
+    throw UnsupportedError('webVaultKey runs only in the browser');

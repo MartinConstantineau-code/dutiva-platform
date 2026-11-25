@@ -462,6 +462,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SentinelWatchItem dco_decode_box_autoadd_sentinel_watch_item(dynamic raw);
 
   @protected
+  ShelfEdit dco_decode_box_autoadd_shelf_edit(dynamic raw);
+
+  @protected
+  ShelfFilter dco_decode_box_autoadd_shelf_filter(dynamic raw);
+
+  @protected
+  ShelfItem dco_decode_box_autoadd_shelf_item(dynamic raw);
+
+  @protected
+  ShelfPosition dco_decode_box_autoadd_shelf_position(dynamic raw);
+
+  @protected
   SpeakFacts dco_decode_box_autoadd_speak_facts(dynamic raw);
 
   @protected
@@ -1689,6 +1701,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelWatchItem> dco_decode_list_sentinel_watch_item(dynamic raw);
 
   @protected
+  List<ShelfChapter> dco_decode_list_shelf_chapter(dynamic raw);
+
+  @protected
+  List<ShelfCollection> dco_decode_list_shelf_collection(dynamic raw);
+
+  @protected
+  List<ShelfHit> dco_decode_list_shelf_hit(dynamic raw);
+
+  @protected
+  List<ShelfItem> dco_decode_list_shelf_item(dynamic raw);
+
+  @protected
   List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
 
   @protected
@@ -2088,6 +2112,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SentinelPostureMark? dco_decode_opt_box_autoadd_sentinel_posture_mark(dynamic raw);
 
   @protected
+  ShelfItem? dco_decode_opt_box_autoadd_shelf_item(dynamic raw);
+
+  @protected
+  ShelfPosition? dco_decode_opt_box_autoadd_shelf_position(dynamic raw);
+
+  @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
@@ -2098,6 +2128,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ValueChange? dco_decode_opt_box_autoadd_value_change(dynamic raw);
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
   OvernightItem dco_decode_overnight_item(dynamic raw);
@@ -2383,6 +2416,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelWatchSummary dco_decode_sentinel_watch_summary(dynamic raw);
+
+  @protected
+  ShelfChapter dco_decode_shelf_chapter(dynamic raw);
+
+  @protected
+  ShelfCollection dco_decode_shelf_collection(dynamic raw);
+
+  @protected
+  ShelfEdit dco_decode_shelf_edit(dynamic raw);
+
+  @protected
+  ShelfFilter dco_decode_shelf_filter(dynamic raw);
+
+  @protected
+  ShelfHit dco_decode_shelf_hit(dynamic raw);
+
+  @protected
+  ShelfImport dco_decode_shelf_import(dynamic raw);
+
+  @protected
+  ShelfItem dco_decode_shelf_item(dynamic raw);
+
+  @protected
+  ShelfPosition dco_decode_shelf_position(dynamic raw);
+
+  @protected
+  ShelfSpan dco_decode_shelf_span(dynamic raw);
+
+  @protected
+  ShelfUsage dco_decode_shelf_usage(dynamic raw);
 
   @protected
   SpeakFacts dco_decode_speak_facts(dynamic raw);
@@ -2900,6 +2963,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelWatchItem sse_decode_box_autoadd_sentinel_watch_item(SseDeserializer deserializer);
+
+  @protected
+  ShelfEdit sse_decode_box_autoadd_shelf_edit(SseDeserializer deserializer);
+
+  @protected
+  ShelfFilter sse_decode_box_autoadd_shelf_filter(SseDeserializer deserializer);
+
+  @protected
+  ShelfItem sse_decode_box_autoadd_shelf_item(SseDeserializer deserializer);
+
+  @protected
+  ShelfPosition sse_decode_box_autoadd_shelf_position(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_box_autoadd_speak_facts(SseDeserializer deserializer);
@@ -4131,6 +4206,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SentinelWatchItem> sse_decode_list_sentinel_watch_item(SseDeserializer deserializer);
 
   @protected
+  List<ShelfChapter> sse_decode_list_shelf_chapter(SseDeserializer deserializer);
+
+  @protected
+  List<ShelfCollection> sse_decode_list_shelf_collection(SseDeserializer deserializer);
+
+  @protected
+  List<ShelfHit> sse_decode_list_shelf_hit(SseDeserializer deserializer);
+
+  @protected
+  List<ShelfItem> sse_decode_list_shelf_item(SseDeserializer deserializer);
+
+  @protected
   List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
 
   @protected
@@ -4532,6 +4619,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ShelfItem? sse_decode_opt_box_autoadd_shelf_item(SseDeserializer deserializer);
+
+  @protected
+  ShelfPosition? sse_decode_opt_box_autoadd_shelf_position(SseDeserializer deserializer);
+
+  @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -4542,6 +4635,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ValueChange? sse_decode_opt_box_autoadd_value_change(SseDeserializer deserializer);
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   OvernightItem sse_decode_overnight_item(SseDeserializer deserializer);
@@ -4827,6 +4923,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SentinelWatchSummary sse_decode_sentinel_watch_summary(SseDeserializer deserializer);
+
+  @protected
+  ShelfChapter sse_decode_shelf_chapter(SseDeserializer deserializer);
+
+  @protected
+  ShelfCollection sse_decode_shelf_collection(SseDeserializer deserializer);
+
+  @protected
+  ShelfEdit sse_decode_shelf_edit(SseDeserializer deserializer);
+
+  @protected
+  ShelfFilter sse_decode_shelf_filter(SseDeserializer deserializer);
+
+  @protected
+  ShelfHit sse_decode_shelf_hit(SseDeserializer deserializer);
+
+  @protected
+  ShelfImport sse_decode_shelf_import(SseDeserializer deserializer);
+
+  @protected
+  ShelfItem sse_decode_shelf_item(SseDeserializer deserializer);
+
+  @protected
+  ShelfPosition sse_decode_shelf_position(SseDeserializer deserializer);
+
+  @protected
+  ShelfSpan sse_decode_shelf_span(SseDeserializer deserializer);
+
+  @protected
+  ShelfUsage sse_decode_shelf_usage(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
@@ -5383,6 +5509,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_sentinel_watch_item(SentinelWatchItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_shelf_edit(ShelfEdit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_shelf_filter(ShelfFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_shelf_item(ShelfItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_shelf_position(ShelfPosition self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_speak_facts(SpeakFacts self, SseSerializer serializer);
@@ -6666,6 +6804,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_sentinel_watch_item(List<SentinelWatchItem> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_shelf_chapter(List<ShelfChapter> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_shelf_collection(List<ShelfCollection> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_shelf_hit(List<ShelfHit> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_shelf_item(List<ShelfItem> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
 
   @protected
@@ -7083,6 +7233,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_shelf_item(ShelfItem? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_shelf_position(ShelfPosition? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
@@ -7093,6 +7249,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_value_change(ValueChange? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(Uint8List? self, SseSerializer serializer);
 
   @protected
   void sse_encode_overnight_item(OvernightItem self, SseSerializer serializer);
@@ -7378,6 +7537,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sentinel_watch_summary(SentinelWatchSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_chapter(ShelfChapter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_collection(ShelfCollection self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_edit(ShelfEdit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_filter(ShelfFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_hit(ShelfHit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_import(ShelfImport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_item(ShelfItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_position(ShelfPosition self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_span(ShelfSpan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_usage(ShelfUsage self, SseSerializer serializer);
 
   @protected
   void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);
