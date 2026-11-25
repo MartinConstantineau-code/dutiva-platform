@@ -157,7 +157,7 @@ code in this repository. Read it alongside:
   original is let go; nothing lossy; the allowance counts what is
   stored; no claim without its benchmark. Step 1 measures real
   libraries with `tool/shelf_bench.py`.
-- [ADR-0030](../adr/0030-shared-model-store.md) (proposed
+- [ADR-0030](../adr/0030-shared-model-store.md) (accepted
   2026-11-25): one copy of each model per device, shared by every
   Dutiva app: a content-addressed store for pinned public model files
   only, every file hash-checked by every app before it loads; Android

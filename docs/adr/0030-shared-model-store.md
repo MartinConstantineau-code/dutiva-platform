@@ -1,6 +1,8 @@
 # ADR-0030: One copy of each model on a device, shared by every Dutiva app
 
-**Status:** Proposed (2026-11-25), for the founder's acceptance
+**Status:** Accepted (2026-11-25), with both open questions answered as
+proposed (at the end). Not built: `docs/devin/platform-shared-models.md`
+builds it.
 **Date:** 2026-11-25
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `packages/dutiva_device_ai` (and the web ear and voice
@@ -127,9 +129,8 @@ pinned by revision and SHA-256, downloaded on the person's say),
 6. The screens (decisions 5 and 6) in every app with an assistant, and
    the privacy notices' line.
 
-## Open questions for the founder
+## Answers from the founder (2026-11-25)
 
-1. **On by default?** Proposed yes, with the switch in decision 5.
-2. **Speech models too?** Proposed yes: the browser's ear models
-   (Moonshine, Whisper) and any downloaded voice go through the same
-   store.
+1. **On by default:** yes, with the switch in decision 5.
+2. **Speech models too:** yes. The browser's ear models (Moonshine,
+   Whisper) and any downloaded voice go through the same store.

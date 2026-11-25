@@ -1,6 +1,6 @@
 # Devin: one copy of each model per device (ADR-0030)
 
-Paste after `shared-rules.md`. Run only once ADR-0030 is accepted.
+Paste after `shared-rules.md`. ADR-0030 is accepted (2026-11-25).
 
 ---
 
