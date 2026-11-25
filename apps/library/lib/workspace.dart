@@ -60,18 +60,15 @@ class Workspace extends ChangeNotifier {
 
   final _thumbs = <String, Uint8List?>{};
 
-  /// Removes what waited out Recently deleted, and any file no item owns
+  /// Removes what waited out Recently deleted, and any file no item needs
   /// (an import the app was closed in the middle of), then reads the shelf.
   Future<void> load() async {
-    for (final id in await core.sweep()) {
-      await files.delete(id);
+    for (final name in await core.sweep()) {
+      await files.delete(name);
     }
-    final known = {
-      for (final i in await core.items(const ShelfFilter())) i.id,
-      for (final i in await core.deleted()) i.id,
-    };
-    for (final id in await files.ids()) {
-      if (!known.contains(id)) await files.delete(id);
+    final known = (await core.files()).toSet();
+    for (final name in await files.names()) {
+      if (!known.contains(name)) await files.delete(name);
     }
     await refresh();
   }
@@ -97,9 +94,9 @@ class Workspace extends ChangeNotifier {
 
   // ── adding ────────────────────────────────────────────────────────
 
-  /// Keeps each file: its kind judged from its first bytes, every chunk
-  /// sealed in order and appended to its file, then finished. A file that
-  /// fails leaves nothing behind.
+  /// Keeps each file: its kind judged from its first bytes, every slice
+  /// handed over in order and the chunks new to the library kept, then
+  /// flushed and finished. A file that fails leaves nothing behind.
   Future<AddResult> add(List<XFile> picked) async {
     var added = 0;
     final failed = <(String, Object)>[];
@@ -121,39 +118,65 @@ class Workspace extends ChangeNotifier {
     final reader = await pickedReader(f);
     final head = await reader.read(0, min(size, sniffLen));
     final im = await core.importBegin(f.name, size, head);
-    adding.value = Adding(f.name, 0, im.chunks);
-    FileSink? sink;
-    try {
-      sink = await files.create(im.id);
-      for (var i = 0; i < im.chunks; i++) {
-        final start = i * im.chunkSize;
-        final plain = await reader.read(start, min(size, start + im.chunkSize));
-        await sink.add(await core.importChunk(im.id, i, plain));
-        adding.value = Adding(f.name, i + 1, im.chunks);
+    adding.value = Adding(f.name, 0, im.slices);
+    final written = <String>[];
+    Future<void> keep(List<ShelfFile> fresh) async {
+      for (final file in fresh) {
+        await files.put(file.name, file.bytes);
+        written.add(file.name);
       }
-      await sink.close();
-      sink = null;
+    }
+
+    try {
+      for (var i = 0; i < im.slices; i++) {
+        final start = i * im.sliceSize;
+        final plain = await reader.read(start, min(size, start + im.sliceSize));
+        await keep(await core.importChunk(im.id, i, plain));
+        adding.value = Adding(f.name, i + 1, im.slices);
+      }
+      await keep(await core.importFlush(im.id));
       await core.importFinish(im.id);
     } on Object {
       await core.importCancel(im.id);
-      try {
-        await sink?.close();
-      } on Object {
-        // Removed below either way.
+      // Only chunks new to the library were handed out: none is shared.
+      for (final name in written) {
+        await files.delete(name);
       }
-      await files.delete(im.id);
       rethrow;
     }
   }
 
   // ── reading ───────────────────────────────────────────────────────
 
-  /// An item's bytes, opened chunk by chunk, in order.
+  /// What an item is made of, kept while it is open: each piece and where
+  /// it starts in the item.
+  final _pieces = <String, (List<ShelfPiece>, List<int>)>{};
+
+  Future<(List<ShelfPiece>, List<int>)> _piecesOf(ShelfItem item) async {
+    final kept = _pieces[item.id];
+    if (kept != null) return kept;
+    final pieces = await core.pieces(item.id);
+    final starts = <int>[];
+    var at = 0;
+    for (final p in pieces) {
+      starts.add(at);
+      at += p.plain;
+    }
+    if (_pieces.length > 8) _pieces.clear();
+    return _pieces[item.id] = (pieces, starts);
+  }
+
+  Future<Uint8List> _open(ShelfItem item, List<ShelfPiece> pieces, int i) async {
+    final p = pieces[i];
+    final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+    return core.openPiece(item.id, i, sealed);
+  }
+
+  /// An item's bytes, opened piece by piece, in order.
   Stream<Uint8List> plain(ShelfItem item) async* {
-    for (var i = 0; i < item.chunks; i++) {
-      final span = await core.chunkSpan(item.id, i);
-      final sealed = await files.read(item.id, span.offset.toInt(), span.length);
-      yield await core.openChunk(item.id, i, sealed);
+    final (pieces, _) = await _piecesOf(item);
+    for (var i = 0; i < pieces.length; i++) {
+      yield await _open(item, pieces, i);
     }
   }
 
@@ -169,19 +192,17 @@ class Workspace extends ChangeNotifier {
 
   // ── streaming ─────────────────────────────────────────────────────
 
-  /// The last few chunks opened, newest last: a fragment's ranges fall in
-  /// the same chunk or the next one.
+  /// The last pieces opened, newest last: a fragment's ranges fall in the
+  /// same pieces or the next ones.
   final _opened = <(String, int), Uint8List>{};
 
-  Future<Uint8List> _chunk(ShelfItem item, int index) async {
-    final key = (item.id, index);
+  Future<Uint8List> _piece(ShelfItem item, List<ShelfPiece> pieces, int i) async {
+    final key = (item.id, i);
     final kept = _opened.remove(key);
     if (kept != null) return _opened[key] = kept;
-    final span = await core.chunkSpan(item.id, index);
-    final sealed = await files.read(item.id, span.offset.toInt(), span.length);
-    final plain = await core.openChunk(item.id, index, sealed);
+    final plain = await _open(item, pieces, i);
     _opened[key] = plain;
-    while (_opened.length > 6) {
+    while (_opened.length > 48) {
       _opened.remove(_opened.keys.first);
     }
     return plain;
@@ -189,13 +210,24 @@ class Workspace extends ChangeNotifier {
 
   /// [length] bytes of an item's decrypted file from [offset].
   Future<Uint8List> range(ShelfItem item, int offset, int length) async {
-    const size = 1 << 20;
+    final (pieces, starts) = await _piecesOf(item);
     final out = BytesBuilder(copy: false);
     var at = offset;
     final end = offset + length;
-    while (at < end) {
-      final c = await _chunk(item, at ~/ size);
-      final from = at % size;
+    // The piece holding [at]: the last that starts at or before it.
+    var lo = 0;
+    var hi = starts.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) ~/ 2;
+      if (starts[mid] <= at) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    for (var i = lo; i < pieces.length && at < end; i++) {
+      final c = await _piece(item, pieces, i);
+      final from = at - starts[i];
       final to = min(c.length, from + (end - at));
       if (to <= from) break;
       out.add(Uint8List.sublistView(c, from, to));
@@ -281,7 +313,10 @@ class Workspace extends ChangeNotifier {
   }
 
   Future<void> deleteForever(String id) async {
-    await files.delete(await core.deleteForever(id));
+    for (final name in await core.deleteForever(id)) {
+      await files.delete(name);
+    }
+    _pieces.remove(id);
     _thumbs.remove(id);
     await refresh();
   }

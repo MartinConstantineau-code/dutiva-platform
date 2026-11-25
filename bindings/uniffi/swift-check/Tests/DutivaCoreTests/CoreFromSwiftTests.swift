@@ -629,11 +629,16 @@ import Testing
             let core = try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
             let im = try core.shelfImportBegin(fileName: "lettre.txt", size: Int64(words.count), head: words)
             #expect(im.kind == "document")
-            let sealed = try core.shelfImportChunk(id: im.id, index: 0, plain: words)
-            #expect(sealed.count == words.count + 16)
+            var kept: [String: Data] = [:]
+            for f in try core.shelfImportChunk(id: im.id, index: 0, plain: words) + core.shelfImportFlush(id: im.id) {
+                kept[f.name] = f.bytes
+            }
             let item = try core.shelfImportFinish(id: im.id)
+            #expect(item.format == 2)
+            let piece = try #require(try core.shelfPieces(id: item.id).first)
+            let sealed = try #require(kept[piece.file])
             #expect(item.title == "lettre")
-            #expect(try core.shelfOpenChunk(id: item.id, index: 0, sealed: sealed) == words)
+            #expect(try core.shelfOpenPiece(id: item.id, index: 0, sealed: sealed) == words)
             #expect(try core.shelfSearch(query: "notaire").count == 1)
             let ftyp = try core.shelfMp4Box(head: Data([0, 0, 0, 24]) + Data("ftypisom".utf8))
             #expect(ftyp?.kind == "ftyp" && ftyp?.size == 24)

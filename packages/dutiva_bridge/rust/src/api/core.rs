@@ -18273,8 +18273,8 @@ pub struct ShelfItem {
     pub size: i64,
     /// Where it is kept: `device`.
     pub place: String,
-    /// How many sealed chunks its file has.
-    pub chunks: u32,
+    /// Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+    pub format: u8,
     /// Its tags.
     pub tags: Vec<String>,
     /// The person's notes on it.
@@ -18319,12 +18319,32 @@ pub struct ShelfImport {
     pub kind: String,
     /// Its media type.
     pub mime: String,
-    /// How many chunks to seal, in order.
-    pub chunks: u32,
-    /// Every chunk's size but the last's, before sealing.
-    pub chunk_size: u32,
-    /// The sealed file's length.
-    pub sealed_size: i64,
+    /// How many slices to hand over, in order.
+    pub slices: u32,
+    /// Every slice's size but the last's.
+    pub slice_size: u32,
+}
+
+/// A file the app keeps for the library: its name and sealed bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFile {
+    /// `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
+    pub name: String,
+    /// Its sealed bytes.
+    pub bytes: Vec<u8>,
+}
+
+/// One piece of an item, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfPiece {
+    /// The file it is in.
+    pub file: String,
+    /// Where it starts in that file.
+    pub offset: i64,
+    /// How many sealed bytes to read.
+    pub length: u32,
+    /// How many bytes of the item it opens to.
+    pub plain: u32,
 }
 
 /// Where a sealed chunk sits in its item's file.
@@ -18391,6 +18411,8 @@ pub struct ShelfUsage {
     pub deleted_items: u32,
     /// Their files' sizes.
     pub deleted_bytes: i64,
+    /// What the device stores for the library after `shelf@2`, sealed.
+    pub stored: i64,
 }
 
 /// A book's chapter.
@@ -18435,6 +18457,16 @@ pub struct ShelfFragment {
     pub ranges: Vec<ShelfSpan>,
 }
 
+fn shelf_files_out(files: Vec<dutiva_core::shelf::ShelfFile>) -> Vec<ShelfFile> {
+    files
+        .into_iter()
+        .map(|f| ShelfFile {
+            name: f.name,
+            bytes: f.bytes,
+        })
+        .collect()
+}
+
 fn shelf_size(n: u64) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
@@ -18454,7 +18486,7 @@ fn shelf_item_out(x: dutiva_core::shelf::ShelfItem) -> ShelfItem {
         file_name: x.file_name,
         size: shelf_size(x.size),
         place: x.place,
-        chunks: x.chunks,
+        format: x.format,
         tags: x.tags,
         notes: x.notes,
         author: x.author,
@@ -18506,23 +18538,30 @@ impl DutivaCore {
             id: x.id,
             kind: x.kind,
             mime: x.mime,
-            chunks: x.chunks,
-            chunk_size: x.chunk_size,
-            sealed_size: shelf_size(x.sealed_size),
+            slices: x.slices,
+            slice_size: x.slice_size,
         })
     }
 
-    /// Seals chunk `index` of an import; the app appends it to the file.
+    /// Takes slice `index` of an import; returns the chunks new to the
+    /// library, for the app to keep.
     pub fn shelf_import_chunk(
         &self,
         id: String,
         index: u32,
         plain: Vec<u8>,
-    ) -> Result<Vec<u8>, Failure> {
-        Ok(self.0.shelf_import_chunk(&id, index, &plain)?)
+    ) -> Result<Vec<ShelfFile>, Failure> {
+        Ok(shelf_files_out(
+            self.0.shelf_import_chunk(&id, index, &plain)?,
+        ))
     }
 
-    /// Finishes an import once every chunk is sealed.
+    /// Seals what is left once every slice is in: the last new chunks.
+    pub fn shelf_import_flush(&self, id: String) -> Result<Vec<ShelfFile>, Failure> {
+        Ok(shelf_files_out(self.0.shelf_import_flush(&id)?))
+    }
+
+    /// Finishes an import once it is flushed and its chunks are kept.
     pub fn shelf_import_finish(&self, id: String) -> Result<ShelfItem, Failure> {
         Ok(shelf_item_out(self.0.shelf_import_finish(&id)?))
     }
@@ -18532,23 +18571,34 @@ impl DutivaCore {
         self.0.shelf_import_cancel(&id);
     }
 
-    /// Where chunk `index` of an item sits in its file.
-    pub fn shelf_chunk_span(&self, id: String, index: u32) -> Result<ShelfSpan, Failure> {
-        let x = self.0.shelf_chunk_span(&id, index)?;
-        Ok(ShelfSpan {
-            offset: shelf_size(x.offset),
-            length: x.length,
-        })
+    /// The pieces an item is made of, in order.
+    pub fn shelf_pieces(&self, id: String) -> Result<Vec<ShelfPiece>, Failure> {
+        Ok(self
+            .0
+            .shelf_pieces(&id)?
+            .into_iter()
+            .map(|p| ShelfPiece {
+                file: p.file,
+                offset: shelf_size(p.offset),
+                length: p.length,
+                plain: p.plain,
+            })
+            .collect())
     }
 
-    /// Opens chunk `index` of an item from its sealed bytes.
-    pub fn shelf_open_chunk(
+    /// Opens piece `index` of an item from its sealed bytes.
+    pub fn shelf_open_piece(
         &self,
         id: String,
         index: u32,
         sealed: Vec<u8>,
     ) -> Result<Vec<u8>, Failure> {
-        Ok(self.0.shelf_open_chunk(&id, index, &sealed)?)
+        Ok(self.0.shelf_open_piece(&id, index, &sealed)?)
+    }
+
+    /// Every file the library keeps on this device.
+    pub fn shelf_files(&self) -> Result<Vec<String>, Failure> {
+        Ok(self.0.shelf_files()?)
     }
 
     /// A book's chapters, from its whole file.
@@ -18630,8 +18680,8 @@ impl DutivaCore {
             .collect())
     }
 
-    /// Deletes an item for good; the app removes its file.
-    pub fn shelf_delete_forever(&self, id: String) -> Result<String, Failure> {
+    /// Deletes an item for good; the app removes the files returned.
+    pub fn shelf_delete_forever(&self, id: String) -> Result<Vec<String>, Failure> {
         Ok(self.0.shelf_delete_forever(&id)?)
     }
 
@@ -18745,6 +18795,7 @@ impl DutivaCore {
             bytes: shelf_size(u.bytes),
             deleted_items: u.deleted_items,
             deleted_bytes: shelf_size(u.deleted_bytes),
+            stored: shelf_size(u.stored),
         })
     }
 }

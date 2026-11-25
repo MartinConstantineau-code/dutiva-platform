@@ -1,10 +1,12 @@
 // Where an item's sealed bytes are kept, and how a decrypted copy reaches
 // a player or the person (ADR-0028, decisions 2 and 13).
 //
-// - The core seals and opens; the app only keeps what it is handed: one
-//   file per item, its `shelf@1` chunks one after another. On a device it
-//   is a file in the app's own folder; in a browser, a file in the site's
-//   private file system (OPFS). Neither holds a key or a readable byte.
+// - The core seals and opens; the app only keeps the files it is handed,
+//   by the names the core gives: a `shelf@2` chunk the library stores once
+//   (`<id>.chunk`), or an older item's one file (`<item>.shelf`). On a
+//   device they are files in the app's own folder; in a browser, files in
+//   the site's private file system (OPFS). None holds a key or a readable
+//   byte.
 // - A video, a song or a PDF is opened from a decrypted copy the player
 //   can read: in a browser a Blob the page holds (the browser keeps large
 //   ones on disk) behind a `blob:` address, revoked on close; on a device
@@ -21,25 +23,19 @@ import 'files_stub.dart'
     if (dart.library.js_interop) 'files_web.dart'
     as platform;
 
-/// The sealed files, one per item.
+/// The sealed files, by name.
 abstract interface class ShelfFiles {
-  /// A new, empty file for item [id].
-  Future<FileSink> create(String id);
+  /// Keeps [bytes] as the file [name], replacing one there.
+  Future<void> put(String name, Uint8List bytes);
 
-  /// [length] bytes of item [id]'s file from [offset].
-  Future<Uint8List> read(String id, int offset, int length);
+  /// [length] bytes of the file [name] from [offset].
+  Future<Uint8List> read(String name, int offset, int length);
 
-  /// Removes item [id]'s file; nothing if it is gone.
-  Future<void> delete(String id);
+  /// Removes the file [name]; nothing if it is gone.
+  Future<void> delete(String name);
 
-  /// The ids of every item file kept.
-  Future<List<String>> ids();
-}
-
-/// A file being written, sealed chunk after sealed chunk.
-abstract interface class FileSink {
-  Future<void> add(Uint8List sealed);
-  Future<void> close();
+  /// Every file kept.
+  Future<List<String>> names();
 }
 
 /// A decrypted copy a player or viewer opens, and how to drop it.
@@ -73,34 +69,22 @@ Future<bool?> storageKept() => platform.storageKept();
 
 /// Files in memory: the tests', where no platform storage runs.
 class MemoryFiles implements ShelfFiles {
-  final files = <String, BytesBuilder>{};
+  final files = <String, Uint8List>{};
 
   @override
-  Future<FileSink> create(String id) async => _MemorySink(files[id] = BytesBuilder());
+  Future<void> put(String name, Uint8List bytes) async => files[name] = bytes;
 
   @override
-  Future<Uint8List> read(String id, int offset, int length) async {
-    final f = files[id];
+  Future<Uint8List> read(String name, int offset, int length) async {
+    final f = files[name];
     if (f == null) throw StateError('no file');
-    final all = f.toBytes();
-    if (offset + length > all.length) throw StateError('short file');
-    return Uint8List.sublistView(all, offset, offset + length);
+    if (offset + length > f.length) throw StateError('short file');
+    return Uint8List.sublistView(f, offset, offset + length);
   }
 
   @override
-  Future<void> delete(String id) async => files.remove(id);
+  Future<void> delete(String name) async => files.remove(name);
 
   @override
-  Future<List<String>> ids() async => files.keys.toList();
-}
-
-class _MemorySink implements FileSink {
-  _MemorySink(this._b);
-  final BytesBuilder _b;
-
-  @override
-  Future<void> add(Uint8List sealed) async => _b.add(sealed);
-
-  @override
-  Future<void> close() async {}
+  Future<List<String>> names() async => files.keys.toList();
 }

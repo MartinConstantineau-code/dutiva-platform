@@ -122,8 +122,8 @@ void main() {
             files: [('letter.txt', text('The notary confirmed the estate.'))],
           );
           expect(find.text('letter'), findsOneWidget);
-          // Sealed chunks are kept by the app, one file per item.
-          expect(p.files.files.keys, ['item-1']);
+          // Sealed files are kept by the app, by the names the core gives.
+          expect(p.files.files.keys, ['item-1-0.piece', 'item-1-1.piece']);
           await tap(tester, 'item-item-1');
           final kept = find.text(w(LibraryShelf.keptDevice, french: french));
           await tester.scrollUntilVisible(kept, 200, scrollable: find.byType(Scrollable).last);
@@ -273,8 +273,8 @@ void main() {
     await tap(tester, 'forever-item-2');
     await tap(tester, 'confirm-yes');
     expect(find.text(LibraryShelf.nothingDeleted.en), findsOneWidget);
-    // Its sealed file is gone with it; the restored one's stays.
-    expect(p.files.files.keys, ['item-1']);
+    // Its sealed files are gone with it; the restored one's stay.
+    expect(p.files.files.keys, ['item-1-0.piece']);
   });
 
   testWidgets('settings show what the device holds, and change theme and language', (tester) async {
@@ -312,9 +312,9 @@ void main() {
     final w = Workspace(core, files, FakeOut());
     await w.add([XFile.fromData(Uint8List.fromList(text('kept')), name: 'a.txt', path: 'a.txt')]);
     // An import the app was closed in the middle of.
-    await (await files.create('half-written')).add(Uint8List(10));
+    await files.put('half-written.chunk', Uint8List(10));
     await Workspace(core, files, FakeOut()).load();
-    expect(files.files.keys, ['item-1']);
+    expect(files.files.keys, ['item-1-0.piece']);
   });
 
   test('sizes and times read the person\'s way', () {

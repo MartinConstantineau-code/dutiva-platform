@@ -4769,6 +4769,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryCommon.languageSystem","Match this device","Comme cet appareil","",,
 "Dutiva Library","LibraryCommon.storage","On this device","Sur cet appareil","",,
 "Dutiva Library","LibraryCommon.storageLine","{items} · {size}","{items} · {size}","",,
+"Dutiva Library","LibraryCommon.storedLine","Using {stored} here after compression and duplicates kept once","Occupe {stored} ici après compression et doublons gardés une seule fois","",,
 "Dutiva Library","LibraryCommon.itemOne","{n} item","{n} élément","",,
 "Dutiva Library","LibraryCommon.itemMany","{n} items","{n} éléments","",,
 "Dutiva Library","LibraryCommon.aboutKey","Your key","Votre clé","",,

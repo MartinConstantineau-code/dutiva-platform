@@ -89,6 +89,7 @@ impl From<std::io::Error> for PackProblem {
 }
 
 /// The two keys `shelf@2` derives from a library key.
+#[derive(Clone)]
 pub struct Keys {
     dedup: [u8; 32],
     chunk: [u8; 32],
@@ -413,6 +414,175 @@ impl Manifest {
 
 // ---------------------------------------------------------------- packing
 
+/// An item being packed as its bytes arrive ([`Packer::push`], then
+/// [`Packer::finish`]): the import path, where the app hands over the
+/// file a slice at a time. A content-defined cut depends only on the bytes
+/// from the chunk's start, so cutting a buffer and keeping its last,
+/// unfinished chunk gives the same chunks as cutting the whole stream.
+pub struct Packer {
+    keys: Keys,
+    hasher: blake3::Hasher,
+    sealed_here: HashSet<ChunkId>,
+    chunks: Vec<(ChunkId, u32)>,
+    total: u64,
+    /// Bytes not cut yet.
+    buf: Vec<u8>,
+    /// The first chunks, waiting until it is known whether the item
+    /// compresses at all.
+    pending: Vec<Vec<u8>>,
+    pending_len: usize,
+    compressible: Option<bool>,
+}
+
+/// A chunk sealed for the first time: what the library keeps under `id`.
+pub type NewChunk = (ChunkId, Vec<u8>);
+
+impl Packer {
+    /// A packer for one item of this library.
+    #[must_use]
+    pub fn new(keys: &Keys) -> Self {
+        Self {
+            keys: keys.clone(),
+            hasher: blake3::Hasher::new(),
+            sealed_here: HashSet::new(),
+            chunks: Vec::new(),
+            total: 0,
+            buf: Vec::new(),
+            pending: Vec::new(),
+            pending_len: 0,
+            compressible: None,
+        }
+    }
+
+    /// Takes the next bytes of the item; chunks sealed for the first time
+    /// (neither `has` in the library nor already in this item) go to `out`.
+    ///
+    /// # Errors
+    /// `TooLarge` past [`MAX_ITEM`]; `Random`.
+    pub fn push(
+        &mut self,
+        data: &[u8],
+        has: &mut dyn FnMut(&ChunkId) -> bool,
+        out: &mut Vec<NewChunk>,
+    ) -> Result<(), PackProblem> {
+        self.total += data.len() as u64;
+        if self.total > MAX_ITEM {
+            return Err(PackProblem::TooLarge);
+        }
+        self.hasher.update(data);
+        self.buf.extend_from_slice(data);
+        if self.buf.len() >= 2 * MAX_CHUNK as usize {
+            self.cut(false, has, out)?;
+        }
+        Ok(())
+    }
+
+    /// The chunks listed so far, in order.
+    #[must_use]
+    pub fn listed(&self) -> &[(ChunkId, u32)] {
+        &self.chunks
+    }
+
+    /// Takes the last bytes and returns the item's manifest.
+    ///
+    /// # Errors
+    /// As [`Packer::push`].
+    pub fn finish(
+        mut self,
+        has: &mut dyn FnMut(&ChunkId) -> bool,
+        out: &mut Vec<NewChunk>,
+    ) -> Result<Manifest, PackProblem> {
+        self.cut(true, has, out)?;
+        if !self.pending.is_empty() {
+            let decided = probe(&self.pending);
+            for p in std::mem::take(&mut self.pending) {
+                self.put(&p, decided, has, out)?;
+            }
+        }
+        Ok(Manifest {
+            transform: Transform::None,
+            stored_len: self.total,
+            original_len: self.total,
+            original_hash: *self.hasher.finalize().as_bytes(),
+            chunks: self.chunks,
+        })
+    }
+
+    /// Cuts what is buffered; unless this is the end, the last chunk waits
+    /// for more bytes.
+    fn cut(
+        &mut self,
+        end: bool,
+        has: &mut dyn FnMut(&ChunkId) -> bool,
+        out: &mut Vec<NewChunk>,
+    ) -> Result<(), PackProblem> {
+        let cuts: Vec<(usize, usize)> = fastcdc::v2020::FastCDC::new(
+            &self.buf,
+            MIN_CHUNK as usize,
+            AVG_CHUNK as usize,
+            MAX_CHUNK as usize,
+        )
+        .map(|c| (c.offset, c.length))
+        .collect();
+        let take = if end {
+            cuts.len()
+        } else {
+            cuts.len().saturating_sub(1)
+        };
+        let mut used = 0usize;
+        for &(offset, length) in &cuts[..take] {
+            let chunk = self.buf[offset..offset + length].to_vec();
+            used = offset + length;
+            self.take(chunk, has, out)?;
+        }
+        self.buf.drain(..used);
+        Ok(())
+    }
+
+    fn take(
+        &mut self,
+        chunk: Vec<u8>,
+        has: &mut dyn FnMut(&ChunkId) -> bool,
+        out: &mut Vec<NewChunk>,
+    ) -> Result<(), PackProblem> {
+        if let Some(try_compress) = self.compressible {
+            return self.put(&chunk, try_compress, has, out);
+        }
+        self.pending_len += chunk.len();
+        self.pending.push(chunk);
+        if self.pending_len >= PROBE {
+            let decided = probe(&self.pending);
+            self.compressible = Some(decided);
+            for p in std::mem::take(&mut self.pending) {
+                self.put(&p, decided, has, out)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn put(
+        &mut self,
+        plain: &[u8],
+        try_compress: bool,
+        has: &mut dyn FnMut(&ChunkId) -> bool,
+        out: &mut Vec<NewChunk>,
+    ) -> Result<(), PackProblem> {
+        let id = self.keys.id(plain);
+        if !self.sealed_here.contains(&id) && !has(&id) {
+            out.push((
+                id,
+                seal(&self.keys, &id, &inner(plain, try_compress, IMPORT_LEVEL))?,
+            ));
+            self.sealed_here.insert(id);
+        }
+        self.chunks.push((
+            id,
+            u32::try_from(plain.len()).map_err(|_| PackProblem::TooLarge)?,
+        ));
+        Ok(())
+    }
+}
+
 /// Packs an item as `shelf@2` from a stream: cuts, names, skips what the
 /// library holds (`has`, and what this item already sealed), compresses
 /// where it pays, seals, and hands each new chunk to `sink`. Returns the
@@ -422,78 +592,28 @@ impl Manifest {
 /// [`PackProblem::Io`] from the source or the sink; `TooLarge`; `Random`.
 pub fn pack<R: Read>(
     keys: &Keys,
-    source: R,
+    mut source: R,
     mut has: impl FnMut(&ChunkId) -> bool,
     mut sink: impl FnMut(ChunkId, Vec<u8>) -> std::io::Result<()>,
 ) -> Result<Manifest, PackProblem> {
-    let mut hasher = blake3::Hasher::new();
-    let mut sealed_here: HashSet<ChunkId> = HashSet::new();
-    let mut chunks = Vec::new();
-    let mut total = 0u64;
-    // The first PROBE bytes wait until it is known whether the item
-    // compresses at all.
-    let mut pending: Vec<Vec<u8>> = Vec::new();
-    let mut pending_len = 0usize;
-    let mut compressible: Option<bool> = None;
-    let mut put = |plain: &[u8],
-                   try_compress: bool,
-                   chunks: &mut Vec<(ChunkId, u32)>|
-     -> Result<(), PackProblem> {
-        let id = keys.id(plain);
-        if !sealed_here.contains(&id) && !has(&id) {
-            let s = seal(keys, &id, &inner(plain, try_compress, IMPORT_LEVEL))?;
+    let mut packer = Packer::new(keys);
+    let mut block = vec![0u8; 1 << 20];
+    let mut out = Vec::new();
+    loop {
+        let n = source.read(&mut block)?;
+        if n == 0 {
+            break;
+        }
+        packer.push(&block[..n], &mut has, &mut out)?;
+        for (id, s) in out.drain(..) {
             sink(id, s)?;
-            sealed_here.insert(id);
-        }
-        chunks.push((
-            id,
-            u32::try_from(plain.len()).map_err(|_| PackProblem::TooLarge)?,
-        ));
-        Ok(())
-    };
-    let cdc = fastcdc::v2020::StreamCDC::new(
-        source,
-        MIN_CHUNK as usize,
-        AVG_CHUNK as usize,
-        MAX_CHUNK as usize,
-    );
-    for c in cdc {
-        let c = c.map_err(|e| match e {
-            fastcdc::v2020::Error::IoError(io) => PackProblem::Io(io),
-            _ => PackProblem::Io(std::io::Error::other("chunking")),
-        })?;
-        total += c.data.len() as u64;
-        if total > MAX_ITEM {
-            return Err(PackProblem::TooLarge);
-        }
-        hasher.update(&c.data);
-        if let Some(try_compress) = compressible {
-            put(&c.data, try_compress, &mut chunks)?;
-            continue;
-        }
-        pending_len += c.data.len();
-        pending.push(c.data);
-        if pending_len >= PROBE {
-            let decided = probe(&pending);
-            compressible = Some(decided);
-            for p in pending.drain(..) {
-                put(&p, decided, &mut chunks)?;
-            }
         }
     }
-    if !pending.is_empty() {
-        let decided = probe(&pending);
-        for p in pending.drain(..) {
-            put(&p, decided, &mut chunks)?;
-        }
+    let manifest = packer.finish(&mut has, &mut out)?;
+    for (id, s) in out {
+        sink(id, s)?;
     }
-    Ok(Manifest {
-        transform: Transform::None,
-        stored_len: total,
-        original_len: total,
-        original_hash: *hasher.finalize().as_bytes(),
-        chunks,
-    })
+    Ok(manifest)
 }
 
 /// Whether an item's first bytes compress by 2% at the import level.
@@ -623,6 +743,22 @@ mod tests {
             assert_eq!(m.original_len, data.len() as u64);
             assert!(m.chunks.iter().all(|c| c.1 <= MAX_CHUNK));
             assert_eq!(s.rebuild(&k, &m).unwrap(), data, "{} bytes", data.len());
+        }
+    }
+
+    #[test]
+    fn slices_of_any_size_cut_the_same_chunks() {
+        let k = keys(1);
+        let data = [text(700 << 10), noise(900 << 10, 23)].concat();
+        let whole = Store::default().pack(&k, &data);
+        for slice in [1usize << 20, 100_003, 7_777, 300 << 10] {
+            let mut p = Packer::new(&k);
+            let mut out = Vec::new();
+            for part in data.chunks(slice) {
+                p.push(part, &mut |_| false, &mut out).unwrap();
+            }
+            let m = p.finish(&mut |_| false, &mut out).unwrap();
+            assert_eq!(m, whole, "slices of {slice}");
         }
     }
 

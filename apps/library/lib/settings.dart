@@ -49,7 +49,15 @@ class SettingsScreen extends StatelessWidget {
                     'size': formatBytes(u?.bytes.toInt() ?? 0, french: fr),
                   }),
                 ),
-                subtitle: Text(context.t(LibraryShelf.keptDevice)),
+                subtitle: Text(
+                  [
+                    context.t(LibraryShelf.keptDevice),
+                    if (u != null && u.items > 0)
+                      context.tf(LibraryCommon.storedLine, {
+                        'stored': formatBytes(u.stored.toInt(), french: fr),
+                      }),
+                  ].join('\n'),
+                ),
               ),
               FutureBuilder<bool?>(
                 future: workspace.kept(),

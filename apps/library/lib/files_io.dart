@@ -19,18 +19,26 @@ Future<bool?> storageKept() async => null;
 class _IoFiles implements ShelfFiles {
   Directory? _dir;
 
-  Future<File> _file(String id) async {
+  Future<Directory> _folder() async {
     final dir = _dir ??= Directory('${(await getApplicationSupportDirectory()).path}/library');
     await dir.create(recursive: true);
-    return File('${dir.path}/$id.shelf');
+    return dir;
+  }
+
+  Future<File> _file(String name) async => File('${(await _folder()).path}/$name');
+
+  @override
+  Future<void> put(String name, Uint8List bytes) async {
+    // Written beside, then renamed: a file is whole or not there.
+    final f = await _file(name);
+    final part = File('${f.path}.part');
+    await part.writeAsBytes(bytes, flush: true);
+    await part.rename(f.path);
   }
 
   @override
-  Future<FileSink> create(String id) async => _IoSink((await _file(id)).openWrite());
-
-  @override
-  Future<Uint8List> read(String id, int offset, int length) async {
-    final raf = await (await _file(id)).open();
+  Future<Uint8List> read(String name, int offset, int length) async {
+    final raf = await (await _file(name)).open();
     try {
       await raf.setPosition(offset);
       final bytes = await raf.read(length);
@@ -42,34 +50,16 @@ class _IoFiles implements ShelfFiles {
   }
 
   @override
-  Future<void> delete(String id) async {
-    final f = await _file(id);
+  Future<void> delete(String name) async {
+    final f = await _file(name);
     if (await f.exists()) await f.delete();
   }
 
   @override
-  Future<List<String>> ids() async {
-    final dir = (await _file('x')).parent;
-    return [
-      await for (final e in dir.list())
-        if (e is File && e.path.endsWith('.shelf'))
-          e.uri.pathSegments.last.replaceAll('.shelf', ''),
-    ];
-  }
-}
-
-class _IoSink implements FileSink {
-  _IoSink(this._sink);
-  final IOSink _sink;
-
-  @override
-  Future<void> add(Uint8List sealed) async => _sink.add(sealed);
-
-  @override
-  Future<void> close() async {
-    await _sink.flush();
-    await _sink.close();
-  }
+  Future<List<String>> names() async => [
+    await for (final e in (await _folder()).list())
+      if (e is File && !e.path.endsWith('.part')) e.uri.pathSegments.last,
+  ];
 }
 
 class _IoPlainOut implements PlainOut {

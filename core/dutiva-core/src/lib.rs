@@ -129,7 +129,7 @@ pub(crate) mod model_api;
 pub mod news;
 #[cfg(feature = "community")]
 pub mod notes;
-#[cfg(feature = "sync")]
+#[cfg(any(feature = "preview", feature = "shelf"))]
 mod offline;
 #[cfg(feature = "ops_workspace")]
 pub mod ops;

@@ -82,6 +82,11 @@ abstract final class LibraryCommon {
   ); // [FR self-authored]
   static const storage = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
   static const storageLine = Msg('{items} · {size}', '{items} · {size}'); // [FR self-authored]
+  // What shelf@2 stores for the library, as the core counts it.
+  static const storedLine = Msg(
+    'Using {stored} here after compression and duplicates kept once',
+    'Occupe {stored} ici après compression et doublons gardés une seule fois',
+  ); // [FR self-authored]
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]
   static const aboutKey = Msg('Your key', 'Votre clé'); // [FR self-authored]

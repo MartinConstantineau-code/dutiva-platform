@@ -2,8 +2,8 @@
 
 Library's on-disk and on-server formats: `shelf@1` (ADR-0028, decision 2,
 built in `core/dutiva-core/src/shelf_crypt.rs`) and `shelf@2` (ADR-0029,
-accepted 2026-11-24; the format built in `shelf_pack.rs`, not yet used
-by the `shelf` domain). This page is what the core implements;
+accepted 2026-11-24; built in `shelf_pack.rs`, every new item written in
+it). This page is what the core implements;
 when it and the code disagree, fix one of them in the same change.
 
 ## Keys

@@ -4,8 +4,10 @@
 done the same day: the founder's files and a public set measured
 (Measurements); with PNG to JPEG XL counted the public set saves 10.7%,
 over the 10% bar, so JPEG XL stays.
-Step 2's format is built (2026-11-24): `shelf_pack.rs`, to the spec,
-not yet used by the `shelf` domain (step 2's second half). The zstd
+Step 2 is built (2026-11-24): the format, `shelf_pack.rs`, to the spec,
+and the `shelf` domain writing every new item as `shelf@2` (chunks kept
+once per library, `shelf@1` items still read, the core's count of what
+is stored); the app keeps chunks as files by name. The zstd
 encoder was chosen on the public set (183 files, 428 MB; the Internet
 Archive refused every audio file, so audio is missing), through
 the spec's pipeline: the C library (`zstd` 0.14.5) at level 3 saved

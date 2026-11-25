@@ -19,27 +19,32 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         ShelfChapter,
         ShelfCollection,
         ShelfEdit,
+        ShelfFile,
         ShelfFilter,
         ShelfFragment,
         ShelfHit,
         ShelfImport,
         ShelfItem,
+        ShelfPiece,
         ShelfPosition,
         ShelfSpan,
         ShelfStream,
         ShelfUsage;
 
 abstract interface class CorePort {
-  // Adding a file: its first bytes judge its kind; every chunk is sealed
-  // in order; the app appends what comes back to the item's file.
+  // Adding a file: its first bytes judge its kind; every 1 MiB slice goes
+  // in order and comes back as the chunks new to the library (`shelf@2`),
+  // which the app keeps; then flush (the last chunks) and finish.
   Future<ShelfImport> importBegin(String fileName, int size, Uint8List head);
-  Future<Uint8List> importChunk(String id, int index, Uint8List plain);
+  Future<List<ShelfFile>> importChunk(String id, int index, Uint8List plain);
+  Future<List<ShelfFile>> importFlush(String id);
   Future<ShelfItem> importFinish(String id);
   Future<void> importCancel(String id);
 
-  // Reading an item back, chunk by chunk.
-  Future<ShelfSpan> chunkSpan(String id, int index);
-  Future<Uint8List> openChunk(String id, int index, Uint8List sealed);
+  // Reading an item back, piece by piece; and every file the library keeps.
+  Future<List<ShelfPiece>> pieces(String id);
+  Future<Uint8List> openPiece(String id, int index, Uint8List sealed);
+  Future<List<String>> files();
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes);
 
   // Streaming an MP4 in fragments over its own index (`shelf_media.rs`):
@@ -58,11 +63,11 @@ abstract interface class CorePort {
   Future<List<ShelfHit>> search(String query);
   Future<ShelfUsage> usage();
 
-  // Recently deleted: the ids returned are files the app removes.
+  // Recently deleted: the names returned are files the app removes.
   Future<void> delete(String id);
   Future<void> restore(String id);
   Future<List<ShelfItem>> deleted();
-  Future<String> deleteForever(String id);
+  Future<List<String>> deleteForever(String id);
   Future<List<String>> sweep();
 
   // Collections.
@@ -82,8 +87,11 @@ class BridgeCore implements CorePort {
       _core.shelfImportBegin(fileName: fileName, size: PlatformInt64Util.from(size), head: head);
 
   @override
-  Future<Uint8List> importChunk(String id, int index, Uint8List plain) =>
+  Future<List<ShelfFile>> importChunk(String id, int index, Uint8List plain) =>
       _core.shelfImportChunk(id: id, index: index, plain: plain);
+
+  @override
+  Future<List<ShelfFile>> importFlush(String id) => _core.shelfImportFlush(id: id);
 
   @override
   Future<ShelfItem> importFinish(String id) => _core.shelfImportFinish(id: id);
@@ -92,11 +100,14 @@ class BridgeCore implements CorePort {
   Future<void> importCancel(String id) => _core.shelfImportCancel(id: id);
 
   @override
-  Future<ShelfSpan> chunkSpan(String id, int index) => _core.shelfChunkSpan(id: id, index: index);
+  Future<List<ShelfPiece>> pieces(String id) => _core.shelfPieces(id: id);
 
   @override
-  Future<Uint8List> openChunk(String id, int index, Uint8List sealed) =>
-      _core.shelfOpenChunk(id: id, index: index, sealed: sealed);
+  Future<Uint8List> openPiece(String id, int index, Uint8List sealed) =>
+      _core.shelfOpenPiece(id: id, index: index, sealed: sealed);
+
+  @override
+  Future<List<String>> files() => _core.shelfFiles();
 
   @override
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes) => _core.shelfBookChapters(bytes: bytes);
@@ -147,7 +158,7 @@ class BridgeCore implements CorePort {
   Future<List<ShelfItem>> deleted() => _core.shelfDeleted();
 
   @override
-  Future<String> deleteForever(String id) => _core.shelfDeleteForever(id: id);
+  Future<List<String>> deleteForever(String id) => _core.shelfDeleteForever(id: id);
 
   @override
   Future<List<String>> sweep() => _core.shelfSweep();

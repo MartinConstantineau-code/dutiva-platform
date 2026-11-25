@@ -4477,11 +4477,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfBookChapters(bytes: Data) throws  -> [ShelfChapter]
     
     /**
-     * Where chunk `index` of an item sits in its file.
-     */
-    func shelfChunkSpan(id: String, index: UInt32) throws  -> ShelfSpan
-    
-    /**
      * Every collection, by name.
      */
     func shelfCollections() throws  -> [ShelfCollection]
@@ -4497,14 +4492,19 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfDeleteCollection(id: String) throws 
     
     /**
-     * Deletes an item for good; the app removes its file.
+     * Deletes an item for good; the app removes the files returned.
      */
-    func shelfDeleteForever(id: String) throws  -> String
+    func shelfDeleteForever(id: String) throws  -> [String]
     
     /**
      * What is in Recently deleted.
      */
     func shelfDeleted() throws  -> [ShelfItem]
+    
+    /**
+     * Every file the library keeps on this device.
+     */
+    func shelfFiles() throws  -> [String]
     
     /**
      * Begins keeping a file from its name, size and first bytes.
@@ -4517,14 +4517,20 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfImportCancel(id: String) 
     
     /**
-     * Seals chunk `index` of an import; the app appends it to the file.
+     * Takes slice `index` of an import; returns the chunks new to the
+     * library, for the app to keep.
      */
-    func shelfImportChunk(id: String, index: UInt32, plain: Data) throws  -> Data
+    func shelfImportChunk(id: String, index: UInt32, plain: Data) throws  -> [ShelfFile]
     
     /**
-     * Finishes an import once every chunk is sealed.
+     * Finishes an import once it is flushed and its chunks are kept.
      */
     func shelfImportFinish(id: String) throws  -> ShelfItem
+    
+    /**
+     * Seals what is left once every slice is in: the last new chunks.
+     */
+    func shelfImportFlush(id: String) throws  -> [ShelfFile]
     
     /**
      * One item, deleted or not.
@@ -4542,9 +4548,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfMp4Box(head: Data) throws  -> ShelfBox?
     
     /**
-     * Opens chunk `index` of an item from its sealed bytes.
+     * Opens piece `index` of an item from its sealed bytes.
      */
-    func shelfOpenChunk(id: String, index: UInt32, sealed: Data) throws  -> Data
+    func shelfOpenPiece(id: String, index: UInt32, sealed: Data) throws  -> Data
+    
+    /**
+     * The pieces an item is made of, in order.
+     */
+    func shelfPieces(id: String) throws  -> [ShelfPiece]
     
     /**
      * Brings an item back from Recently deleted.
@@ -13482,20 +13493,6 @@ open func shelfBookChapters(bytes: Data)throws  -> [ShelfChapter]  {
 }
     
     /**
-     * Where chunk `index` of an item sits in its file.
-     */
-open func shelfChunkSpan(id: String, index: UInt32)throws  -> ShelfSpan  {
-    return try  FfiConverterTypeShelfSpan_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_chunk_span(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterUInt32.lower(index),uniffiCallStatus
-    )
-})
-}
-    
-    /**
      * Every collection, by name.
      */
 open func shelfCollections()throws  -> [ShelfCollection]  {
@@ -13532,10 +13529,10 @@ open func shelfDeleteCollection(id: String)throws   {try rustCallWithError(FfiCo
 }
     
     /**
-     * Deletes an item for good; the app removes its file.
+     * Deletes an item for good; the app removes the files returned.
      */
-open func shelfDeleteForever(id: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func shelfDeleteForever(id: String)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_delete_forever(
             self.uniffiCloneHandle(),
@@ -13551,6 +13548,18 @@ open func shelfDeleted()throws  -> [ShelfItem]  {
     return try  FfiConverterSequenceTypeShelfItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_deleted(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Every file the library keeps on this device.
+     */
+open func shelfFiles()throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_files(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -13584,10 +13593,11 @@ open func shelfImportCancel(id: String)  {try! rustCall() {
 }
     
     /**
-     * Seals chunk `index` of an import; the app appends it to the file.
+     * Takes slice `index` of an import; returns the chunks new to the
+     * library, for the app to keep.
      */
-open func shelfImportChunk(id: String, index: UInt32, plain: Data)throws  -> Data  {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func shelfImportChunk(id: String, index: UInt32, plain: Data)throws  -> [ShelfFile]  {
+    return try  FfiConverterSequenceTypeShelfFile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_chunk(
             self.uniffiCloneHandle(),
@@ -13599,12 +13609,25 @@ open func shelfImportChunk(id: String, index: UInt32, plain: Data)throws  -> Dat
 }
     
     /**
-     * Finishes an import once every chunk is sealed.
+     * Finishes an import once it is flushed and its chunks are kept.
      */
 open func shelfImportFinish(id: String)throws  -> ShelfItem  {
     return try  FfiConverterTypeShelfItem_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_finish(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Seals what is left once every slice is in: the last new chunks.
+     */
+open func shelfImportFlush(id: String)throws  -> [ShelfFile]  {
+    return try  FfiConverterSequenceTypeShelfFile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_import_flush(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
     )
@@ -13651,16 +13674,29 @@ open func shelfMp4Box(head: Data)throws  -> ShelfBox?  {
 }
     
     /**
-     * Opens chunk `index` of an item from its sealed bytes.
+     * Opens piece `index` of an item from its sealed bytes.
      */
-open func shelfOpenChunk(id: String, index: UInt32, sealed: Data)throws  -> Data  {
+open func shelfOpenPiece(id: String, index: UInt32, sealed: Data)throws  -> Data  {
     return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_chunk(
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_open_piece(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
         FfiConverterUInt32.lower(index),
         FfiConverterData.lower(sealed),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The pieces an item is made of, in order.
+     */
+open func shelfPieces(id: String)throws  -> [ShelfPiece]  {
+    return try  FfiConverterSequenceTypeShelfPiece.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_pieces(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 })
 }
@@ -53924,6 +53960,75 @@ public func FfiConverterTypeShelfEdit_lower(_ value: ShelfEdit) -> RustBuffer {
 
 
 /**
+ * A file the app keeps for the library: its name and sealed bytes.
+ */
+public struct ShelfFile: Equatable, Hashable {
+    /**
+     * `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
+     */
+    public var name: String
+    /**
+     * Its sealed bytes.
+     */
+    public var bytes: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
+         */name: String, 
+        /**
+         * Its sealed bytes.
+         */bytes: Data) {
+        self.name = name
+        self.bytes = bytes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfFile {
+        return
+            try ShelfFile(
+                name: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterData.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfFile_lift(_ buf: RustBuffer) throws -> ShelfFile {
+    return try FfiConverterTypeShelfFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfFile_lower(_ value: ShelfFile) -> RustBuffer {
+    return FfiConverterTypeShelfFile.lower(value)
+}
+
+
+/**
  * What to show and how to sort.
  */
 public struct ShelfFilter: Equatable, Hashable {
@@ -54157,17 +54262,13 @@ public struct ShelfImport: Equatable, Hashable {
      */
     public var mime: String
     /**
-     * How many chunks to seal, in order.
+     * How many slices to hand over, in order.
      */
-    public var chunks: UInt32
+    public var slices: UInt32
     /**
-     * Every chunk's size but the last's, before sealing.
+     * Every slice's size but the last's.
      */
-    public var chunkSize: UInt32
-    /**
-     * The sealed file's length.
-     */
-    public var sealedSize: Int64
+    public var sliceSize: UInt32
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -54182,20 +54283,16 @@ public struct ShelfImport: Equatable, Hashable {
          * Its media type.
          */mime: String, 
         /**
-         * How many chunks to seal, in order.
-         */chunks: UInt32, 
+         * How many slices to hand over, in order.
+         */slices: UInt32, 
         /**
-         * Every chunk's size but the last's, before sealing.
-         */chunkSize: UInt32, 
-        /**
-         * The sealed file's length.
-         */sealedSize: Int64) {
+         * Every slice's size but the last's.
+         */sliceSize: UInt32) {
         self.id = id
         self.kind = kind
         self.mime = mime
-        self.chunks = chunks
-        self.chunkSize = chunkSize
-        self.sealedSize = sealedSize
+        self.slices = slices
+        self.sliceSize = sliceSize
     }
 
     
@@ -54217,9 +54314,8 @@ public struct FfiConverterTypeShelfImport: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 kind: FfiConverterString.read(from: &buf), 
                 mime: FfiConverterString.read(from: &buf), 
-                chunks: FfiConverterUInt32.read(from: &buf), 
-                chunkSize: FfiConverterUInt32.read(from: &buf), 
-                sealedSize: FfiConverterInt64.read(from: &buf)
+                slices: FfiConverterUInt32.read(from: &buf), 
+                sliceSize: FfiConverterUInt32.read(from: &buf)
         )
     }
 
@@ -54227,9 +54323,8 @@ public struct FfiConverterTypeShelfImport: FfiConverterRustBuffer {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.kind, into: &buf)
         FfiConverterString.write(value.mime, into: &buf)
-        FfiConverterUInt32.write(value.chunks, into: &buf)
-        FfiConverterUInt32.write(value.chunkSize, into: &buf)
-        FfiConverterInt64.write(value.sealedSize, into: &buf)
+        FfiConverterUInt32.write(value.slices, into: &buf)
+        FfiConverterUInt32.write(value.sliceSize, into: &buf)
     }
 }
 
@@ -54286,9 +54381,9 @@ public struct ShelfItem: Equatable, Hashable {
      */
     public var place: String
     /**
-     * How many sealed chunks its file has.
+     * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
      */
-    public var chunks: UInt32
+    public var format: UInt8
     /**
      * Its tags.
      */
@@ -54362,8 +54457,8 @@ public struct ShelfItem: Equatable, Hashable {
          * Where it is kept: `device`.
          */place: String, 
         /**
-         * How many sealed chunks its file has.
-         */chunks: UInt32, 
+         * Its format: 1 (`shelf@1`) or 2 (`shelf@2`).
+         */format: UInt8, 
         /**
          * Its tags.
          */tags: [String], 
@@ -54405,7 +54500,7 @@ public struct ShelfItem: Equatable, Hashable {
         self.fileName = fileName
         self.size = size
         self.place = place
-        self.chunks = chunks
+        self.format = format
         self.tags = tags
         self.notes = notes
         self.author = author
@@ -54443,7 +54538,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
                 fileName: FfiConverterString.read(from: &buf), 
                 size: FfiConverterInt64.read(from: &buf), 
                 place: FfiConverterString.read(from: &buf), 
-                chunks: FfiConverterUInt32.read(from: &buf), 
+                format: FfiConverterUInt8.read(from: &buf), 
                 tags: FfiConverterSequenceString.read(from: &buf), 
                 notes: FfiConverterString.read(from: &buf), 
                 author: FfiConverterOptionString.read(from: &buf), 
@@ -54467,7 +54562,7 @@ public struct FfiConverterTypeShelfItem: FfiConverterRustBuffer {
         FfiConverterString.write(value.fileName, into: &buf)
         FfiConverterInt64.write(value.size, into: &buf)
         FfiConverterString.write(value.place, into: &buf)
-        FfiConverterUInt32.write(value.chunks, into: &buf)
+        FfiConverterUInt8.write(value.format, into: &buf)
         FfiConverterSequenceString.write(value.tags, into: &buf)
         FfiConverterString.write(value.notes, into: &buf)
         FfiConverterOptionString.write(value.author, into: &buf)
@@ -54495,6 +54590,95 @@ public func FfiConverterTypeShelfItem_lift(_ buf: RustBuffer) throws -> ShelfIte
 #endif
 public func FfiConverterTypeShelfItem_lower(_ value: ShelfItem) -> RustBuffer {
     return FfiConverterTypeShelfItem.lower(value)
+}
+
+
+/**
+ * One piece of an item, in order.
+ */
+public struct ShelfPiece: Equatable, Hashable {
+    /**
+     * The file it is in.
+     */
+    public var file: String
+    /**
+     * Where it starts in that file.
+     */
+    public var offset: Int64
+    /**
+     * How many sealed bytes to read.
+     */
+    public var length: UInt32
+    /**
+     * How many bytes of the item it opens to.
+     */
+    public var plain: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The file it is in.
+         */file: String, 
+        /**
+         * Where it starts in that file.
+         */offset: Int64, 
+        /**
+         * How many sealed bytes to read.
+         */length: UInt32, 
+        /**
+         * How many bytes of the item it opens to.
+         */plain: UInt32) {
+        self.file = file
+        self.offset = offset
+        self.length = length
+        self.plain = plain
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ShelfPiece: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeShelfPiece: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ShelfPiece {
+        return
+            try ShelfPiece(
+                file: FfiConverterString.read(from: &buf), 
+                offset: FfiConverterInt64.read(from: &buf), 
+                length: FfiConverterUInt32.read(from: &buf), 
+                plain: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ShelfPiece, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.file, into: &buf)
+        FfiConverterInt64.write(value.offset, into: &buf)
+        FfiConverterUInt32.write(value.length, into: &buf)
+        FfiConverterUInt32.write(value.plain, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfPiece_lift(_ buf: RustBuffer) throws -> ShelfPiece {
+    return try FfiConverterTypeShelfPiece.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeShelfPiece_lower(_ value: ShelfPiece) -> RustBuffer {
+    return FfiConverterTypeShelfPiece.lower(value)
 }
 
 
@@ -54755,6 +54939,10 @@ public struct ShelfUsage: Equatable, Hashable {
      * Their files' sizes.
      */
     public var deletedBytes: Int64
+    /**
+     * What the device stores for the library after `shelf@2`, sealed.
+     */
+    public var stored: Int64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -54770,11 +54958,15 @@ public struct ShelfUsage: Equatable, Hashable {
          */deletedItems: UInt32, 
         /**
          * Their files' sizes.
-         */deletedBytes: Int64) {
+         */deletedBytes: Int64, 
+        /**
+         * What the device stores for the library after `shelf@2`, sealed.
+         */stored: Int64) {
         self.items = items
         self.bytes = bytes
         self.deletedItems = deletedItems
         self.deletedBytes = deletedBytes
+        self.stored = stored
     }
 
     
@@ -54796,7 +54988,8 @@ public struct FfiConverterTypeShelfUsage: FfiConverterRustBuffer {
                 items: FfiConverterUInt32.read(from: &buf), 
                 bytes: FfiConverterInt64.read(from: &buf), 
                 deletedItems: FfiConverterUInt32.read(from: &buf), 
-                deletedBytes: FfiConverterInt64.read(from: &buf)
+                deletedBytes: FfiConverterInt64.read(from: &buf), 
+                stored: FfiConverterInt64.read(from: &buf)
         )
     }
 
@@ -54805,6 +54998,7 @@ public struct FfiConverterTypeShelfUsage: FfiConverterRustBuffer {
         FfiConverterInt64.write(value.bytes, into: &buf)
         FfiConverterUInt32.write(value.deletedItems, into: &buf)
         FfiConverterInt64.write(value.deletedBytes, into: &buf)
+        FfiConverterInt64.write(value.stored, into: &buf)
     }
 }
 
@@ -64741,6 +64935,31 @@ fileprivate struct FfiConverterSequenceTypeShelfCollection: FfiConverterRustBuff
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeShelfFile: FfiConverterRustBuffer {
+    typealias SwiftType = [ShelfFile]
+
+    public static func write(_ value: [ShelfFile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeShelfFile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ShelfFile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ShelfFile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeShelfFile.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeShelfHit: FfiConverterRustBuffer {
     typealias SwiftType = [ShelfHit]
 
@@ -64783,6 +65002,31 @@ fileprivate struct FfiConverterSequenceTypeShelfItem: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeShelfItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeShelfPiece: FfiConverterRustBuffer {
+    typealias SwiftType = [ShelfPiece]
+
+    public static func write(_ value: [ShelfPiece], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeShelfPiece.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ShelfPiece] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ShelfPiece]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeShelfPiece.read(from: &buf))
         }
         return seq
     }
@@ -67533,9 +67777,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_book_chapters() != 44847) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_chunk_span() != 45960) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_collections() != 58221) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67545,10 +67786,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_collection() != 49359) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_forever() != 29225) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_delete_forever() != 19872) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted() != 17268) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_files() != 26765) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_begin() != 60295) {
@@ -67557,10 +67801,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_cancel() != 58590) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_chunk() != 7161) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_chunk() != 24564) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_finish() != 24897) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_finish() != 37740) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_import_flush() != 33182) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_item() != 16596) {
@@ -67572,7 +67819,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_mp4_box() != 64245) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_chunk() != 19494) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_open_piece() != 48714) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() != 13535) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_restore() != 4537) {

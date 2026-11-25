@@ -661,11 +661,14 @@ class CoreFromKotlinTest {
         DutivaCore.openLibrary(db, ByteArray(32) { 1 }, ByteArray(32) { 9 }).use { core ->
             val im = core.shelfImportBegin("lettre.txt", words.size.toLong(), words)
             assertEquals("document", im.kind)
-            val sealed = core.shelfImportChunk(im.id, 0u, words)
-            assertEquals(words.size + 16, sealed.size)
+            val kept = (core.shelfImportChunk(im.id, 0u, words) + core.shelfImportFlush(im.id))
+                .associate { it.name to it.bytes }
             val item = core.shelfImportFinish(im.id)
+            assertEquals(2.toUByte(), item.format)
+            val piece = core.shelfPieces(item.id).single()
+            val sealed = kept.getValue(piece.file)
             assertEquals("lettre", item.title)
-            assertTrue(core.shelfOpenChunk(item.id, 0u, sealed).contentEquals(words))
+            assertTrue(core.shelfOpenPiece(item.id, 0u, sealed).contentEquals(words))
             assertEquals(1, core.shelfSearch("notaire").size)
             val ftyp = core.shelfMp4Box(byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray())
             assertEquals("ftyp", ftyp?.kind)

@@ -4,6 +4,7 @@
 // in Rust (`shelf.rs`, `shelf_crypt.rs`).
 
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dutiva_library/core_port.dart';
@@ -48,7 +49,7 @@ class FakeCore implements CorePort {
     fileName: i.fileName,
     size: i.size,
     place: i.place,
-    chunks: i.chunks,
+    format: 2,
     tags: i.tags,
     notes: i.notes,
     author: i.author,
@@ -85,7 +86,7 @@ class FakeCore implements CorePort {
     fileName: i.fileName,
     size: i.size,
     place: i.place,
-    chunks: i.chunks,
+    format: 2,
     tags: tags ?? i.tags,
     notes: notes ?? i.notes,
     author: author ?? i.author,
@@ -114,17 +115,24 @@ class FakeCore implements CorePort {
       id: id,
       kind: kind,
       mime: mime,
-      chunks: (size + chunk - 1) ~/ chunk,
-      chunkSize: chunk,
-      sealedSize: size,
+      slices: (size + chunk - 1) ~/ chunk,
+      sliceSize: chunk,
     );
   }
 
+  static String pieceName(String id, int index) => '$id-$index.piece';
+
   @override
-  Future<Uint8List> importChunk(String id, int index, Uint8List plain) async {
+  Future<List<ShelfFile>> importChunk(String id, int index, Uint8List plain) async {
     final im = _imports[id] ?? _refuse('no_import');
     im.$5.add(plain);
-    return plain;
+    return [ShelfFile(name: pieceName(id, index), bytes: plain)];
+  }
+
+  @override
+  Future<List<ShelfFile>> importFlush(String id) async {
+    if (_imports[id] == null) _refuse('no_import');
+    return const [];
   }
 
   @override
@@ -142,7 +150,7 @@ class FakeCore implements CorePort {
       fileName: name,
       size: size,
       place: 'device',
-      chunks: (size + chunk - 1) ~/ chunk,
+      format: 2,
       tags: const [],
       notes: '',
       hasThumbnail: false,
@@ -160,16 +168,28 @@ class FakeCore implements CorePort {
   @override
   Future<void> importCancel(String id) async => _imports.remove(id);
 
-  @override
-  Future<ShelfSpan> chunkSpan(String id, int index) async {
-    final i = _items[id]?.item ?? _refuse('not_found');
-    final start = index * chunk;
-    final end = (start + chunk).clamp(0, i.size.toInt());
-    return ShelfSpan(offset: start, length: end - start);
-  }
+  List<ShelfPiece> _piecesOf(ShelfItem i) => [
+    for (var n = 0; n * chunk < i.size.toInt(); n++)
+      ShelfPiece(
+        file: pieceName(i.id, n),
+        offset: 0,
+        length: min(chunk, i.size.toInt() - n * chunk),
+        plain: min(chunk, i.size.toInt() - n * chunk),
+      ),
+  ];
 
   @override
-  Future<Uint8List> openChunk(String id, int index, Uint8List sealed) async => sealed;
+  Future<List<ShelfPiece>> pieces(String id) async =>
+      _piecesOf(_items[id]?.item ?? _refuse('not_found'));
+
+  @override
+  Future<Uint8List> openPiece(String id, int index, Uint8List sealed) async => sealed;
+
+  @override
+  Future<List<String>> files() async => [
+    for (final r in _items.values)
+      for (final p in _piecesOf(r.item)) p.file,
+  ];
 
   @override
   Future<List<ShelfChapter>> bookChapters(Uint8List bytes) async => const [
@@ -267,6 +287,7 @@ class FakeCore implements CorePort {
       bytes: sum(live),
       deletedItems: gone.length,
       deletedBytes: sum(gone),
+      stored: sum(live) + sum(gone),
     );
   }
 
@@ -290,14 +311,14 @@ class FakeCore implements CorePort {
   ];
 
   @override
-  Future<String> deleteForever(String id) async {
+  Future<List<String>> deleteForever(String id) async {
     final r = _items[id] ?? _refuse('not_found');
     if (r.item.deletedAt == null) _refuse('not_deleted');
     _items.remove(id);
     for (final m in _members.values) {
       m.remove(id);
     }
-    return id;
+    return [for (final p in _piecesOf(r.item)) p.file];
   }
 
   @override

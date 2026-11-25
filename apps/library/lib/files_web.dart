@@ -36,21 +36,21 @@ class _WebFiles implements ShelfFiles {
         .toDart;
   }();
 
-  String _name(String id) => '$id.shelf';
-
   @override
-  Future<FileSink> create(String id) async {
+  Future<void> put(String name, Uint8List bytes) async {
     final dir = await _folder();
-    final handle = await dir
-        .getFileHandle(_name(id), web.FileSystemGetFileOptions(create: true))
-        .toDart;
-    return _WebSink(await handle.createWritable().toDart);
+    final handle = await dir.getFileHandle(name, web.FileSystemGetFileOptions(create: true)).toDart;
+    // A writable stream writes to a copy kept apart until it is closed: a
+    // file is whole or as it was.
+    final w = await handle.createWritable().toDart;
+    await w.write(bytes.toJS).toDart;
+    await w.close().toDart;
   }
 
   @override
-  Future<Uint8List> read(String id, int offset, int length) async {
+  Future<Uint8List> read(String name, int offset, int length) async {
     final dir = await _folder();
-    final handle = await dir.getFileHandle(_name(id)).toDart;
+    final handle = await dir.getFileHandle(name).toDart;
     final file = await handle.getFile().toDart;
     if (offset + length > file.size) throw StateError('short file');
     final buffer = await file.slice(offset, offset + length).arrayBuffer().toDart;
@@ -58,42 +58,26 @@ class _WebFiles implements ShelfFiles {
   }
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(String name) async {
     try {
       final dir = await _folder();
-      await dir.removeEntry(_name(id)).toDart;
+      await dir.removeEntry(name).toDart;
     } on Object {
       // Already gone.
     }
   }
 
   @override
-  Future<List<String>> ids() async {
+  Future<List<String>> names() async {
     final dir = await _folder();
     final names = <String>[];
     final keys = _Names(dir).keys();
     while (true) {
       final next = await keys.next().toDart;
       if (next.done) break;
-      final name = (next.value! as JSString).toDart;
-      if (name.endsWith('.shelf')) names.add(name.substring(0, name.length - 6));
+      names.add((next.value! as JSString).toDart);
     }
     return names;
-  }
-}
-
-class _WebSink implements FileSink {
-  _WebSink(this._w);
-  final web.FileSystemWritableFileStream _w;
-
-  @override
-  Future<void> add(Uint8List sealed) async {
-    await _w.write(sealed.toJS).toDart;
-  }
-
-  @override
-  Future<void> close() async {
-    await _w.close().toDart;
   }
 }
 

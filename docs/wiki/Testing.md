@@ -8,7 +8,7 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 609 Rust tests with `--all-features` (2026-11-24) | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 628 Rust tests with `--all-features` (2026-11-24) | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | `dutiva-speech` | 8 Rust tests | The engine's text, ending and track without the model; `DUTIVA_POCKET_ASSETS=<dir> cargo test -p dutiva-speech --features local-voice -- --ignored` runs the real model and June's voice state through the whole contract |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 38 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
@@ -20,7 +20,7 @@ languages that use them.
 | `dutiva_mira` | 188 tests (`packages/dutiva_mira/test`) | The rig against goldens recorded from the prototype's `rig.js` (`test/goldens`), the generated art, the painter, and the figure at phone and laptop sizes, both rooms, under reduced motion, small boxes and a keyboard |
 | `dutiva_l10n` | 30 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/carry_test.dart`, `test/format_test.dart`) | Both ported catalogues (Wellness's check-in, Mira, field guide, practices and community included), Invest's native ledger strings, and the formatters |
 | Kotlin bindings | 28 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM, a file kept in Library (sealed, opened, found, and refused under another library key), the crisis rule (self, others and benign cases, the thread window, `think_source`), the speaking plan, the safety mark on a call, the pack's recipe check, exact speech (the fixture stream, a WAV made on the device, refusals) and exact lip lines of one and two sentences included |
-| Swift bindings | 28 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux; the same Library file, crisis rule, speaking plan, safety mark, recipe check, exact speech and exact lip lines as Kotlin (written against the generated API; not yet run, no Swift toolchain on the machine that wrote them) |
+| Swift bindings | 28 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux; the same Library file, crisis rule, speaking plan, safety mark, recipe check, exact speech and exact lip lines as Kotlin (run on Linux under WSL, 2026-11-24) |
 | Swift tokens | 6 Swift Testing tests (`swift-check`, `DesignTokenTests`) | Both products' generated Swift tokens against their JSON |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |

@@ -5,20 +5,26 @@
 //!   [`Core::open_library`] and is never written; each item's file key is
 //!   kept wrapped under it, bound to the item. The app gets sealed chunks
 //!   to keep and hands them back to be opened.
-//! - **Where the bytes are:** sealed `shelf@1` chunks (`shelf_crypt`), in
-//!   one file per item that the app keeps (a file on a device, the site's
-//!   private files in a browser). Chunk `i` sits at
-//!   `i × (CHUNK + TAG)`; [`Core::shelf_chunk_span`] says where.
+//! - **Where the bytes are:** new items are `shelf@2` (`shelf_pack.rs`):
+//!   content-defined chunks the library stores once, each a file the app
+//!   keeps (`<id>.chunk`), listed in the item's sealed manifest. Items
+//!   kept as `shelf@1` (`shelf_crypt.rs`, one file `<item>.shelf`) are
+//!   still read. [`Core::shelf_pieces`] says which files make an item, in
+//!   order; the app reads each and the core opens it.
 //! - **Importing:** begin with the file's first bytes (the kind is judged
-//!   from them, never from the name), seal every chunk in order, finish.
+//!   from them, never from the name), hand over every 1 MiB slice in order
+//!   (each returns the chunks new to the library, for the app to keep),
+//!   flush (the last chunks), then finish.
 //!   Finishing reads the file's words for search and makes an image's
 //!   thumbnail, for files small enough to hold ([`READ_MAX`]).
 //! - **Deleting** moves an item to Recently deleted for [`KEEP_DELETED_DAYS`]
 //!   days; [`Core::shelf_sweep`] removes what is older, and deleting from
-//!   there is final. Both return the ids whose files the app removes.
+//!   there is final. Both return the files the app removes: a chunk goes
+//!   only when no manifest left lists it (every manifest is on this
+//!   device: there is no sync yet).
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
 
 use rusqlite::{OptionalExtension, params};
@@ -29,6 +35,7 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer};
 
 /// The kinds an item can have.
 pub const KINDS: [&str; 6] = ["document", "book", "video", "audio", "image", "other"];
@@ -565,8 +572,9 @@ pub struct ShelfItem {
     pub size: u64,
     /// Where it is kept: `device` (this build keeps nothing else).
     pub place: String,
-    /// How many sealed chunks its file has.
-    pub chunks: u32,
+    /// Its format: 1 (`shelf@1`, one sealed file) or 2 (`shelf@2`,
+    /// chunks the library stores once).
+    pub format: u8,
     /// Its tags, in the order given.
     pub tags: Vec<String>,
     /// The person's notes on it.
@@ -612,12 +620,33 @@ pub struct ShelfImport {
     pub kind: String,
     /// Its media type, judged from its bytes.
     pub mime: String,
-    /// How many chunks to seal, in order.
-    pub chunks: u32,
-    /// Every chunk's size but the last's, before sealing.
-    pub chunk_size: u32,
-    /// The sealed file's length.
-    pub sealed_size: u64,
+    /// How many slices to hand over, in order.
+    pub slices: u32,
+    /// Every slice's size but the last's.
+    pub slice_size: u32,
+}
+
+/// A file the app keeps for the library: its name and its sealed bytes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfFile {
+    /// `<chunk id>.chunk`, or `<item>.shelf` for a `shelf@1` item.
+    pub name: String,
+    /// Its sealed bytes.
+    pub bytes: Vec<u8>,
+}
+
+/// One piece of an item, in order: which file to read, where, and how
+/// much it opens to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShelfPiece {
+    /// The file it is in.
+    pub file: String,
+    /// Where it starts in that file.
+    pub offset: u64,
+    /// How many sealed bytes to read.
+    pub length: u32,
+    /// How many bytes of the item it opens to.
+    pub plain: u32,
 }
 
 /// Where a sealed chunk sits in its item's file.
@@ -710,29 +739,55 @@ pub struct ShelfUsage {
     pub deleted_items: u32,
     /// Their files' sizes.
     pub deleted_bytes: u64,
+    /// What the device stores for the whole library after `shelf@2`
+    /// (compression and chunks kept once), sealed, Recently deleted
+    /// included.
+    pub stored: u64,
 }
 
 // ---------------------------------------------------------------- state
 
 /// The shelf's part of the core: the library key while the core is open,
-/// and the imports under way.
+/// the keys `shelf@2` derives from it, the imports under way, the open
+/// streams, and the manifests read so far.
 #[derive(Default)]
 pub(crate) struct Shelf {
     key: Mutex<Option<SecretKey>>,
+    pack: Mutex<Option<Keys>>,
     imports: Mutex<HashMap<String, Import>>,
     /// Streams open for playing, by item (`shelf_media.rs`).
     streams: Mutex<HashMap<String, crate::shelf_media::Plan>>,
+    manifests: Mutex<HashMap<String, std::sync::Arc<Manifest>>>,
 }
+
+/// An item's format, `shelf@1` header, wrapped file key and sealed
+/// manifest, as stored.
+type Row = (u8, Vec<u8>, Vec<u8>, Option<Vec<u8>>);
 
 struct Import {
     item: Uuid,
-    header: Header,
     file_key: SecretKey,
     file_name: String,
     sniffed: Sniffed,
+    size: u64,
     next: u64,
+    slices: u64,
+    packer: Option<Packer>,
+    /// The chunks this import sealed, and their sealed sizes.
+    sealed: Vec<(ChunkId, u32)>,
+    manifest: Option<Manifest>,
     /// The whole file, kept to read its words, when it is small enough.
     whole: Option<Vec<u8>>,
+}
+
+/// A `shelf@2` chunk's file name.
+fn chunk_file(id: &ChunkId) -> String {
+    format!("{}.chunk", hex(id))
+}
+
+/// A `shelf@1` item's file name.
+fn item_file(id: &str) -> String {
+    format!("{id}.shelf")
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -811,14 +866,11 @@ fn purge_at(deleted_at: &str) -> Option<String> {
         .ok()
 }
 
-const COLUMNS: &str = "id, kind, mime, playable, title, file_name, size, place, header, tags, \
+const COLUMNS: &str = "id, kind, mime, playable, title, file_name, size, place, format, tags, \
      notes, author, pages, thumbnail IS NOT NULL, locator, fraction, left_at, added_at, \
      updated_at, deleted_at";
 
 fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
-    let header: Vec<u8> = r.get(8)?;
-    let chunks = Header::from_bytes(&header)
-        .map_or(0, |h| u32::try_from(h.chunk_count()).unwrap_or(u32::MAX));
     let tags: String = r.get(9)?;
     let locator: Option<String> = r.get(14)?;
     let deleted_at: Option<String> = r.get(19)?;
@@ -831,7 +883,7 @@ fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
         file_name: r.get(5)?,
         size: u64::try_from(r.get::<_, i64>(6)?).unwrap_or(0),
         place: r.get(7)?,
-        chunks,
+        format: u8::try_from(r.get::<_, i64>(8)?).unwrap_or(1),
         tags: serde_json::from_str(&tags).unwrap_or_default(),
         notes: r.get(10)?,
         author: r.get(11)?,
@@ -853,6 +905,28 @@ fn item_of(r: &rusqlite::Row<'_>) -> rusqlite::Result<ShelfItem> {
         purge_at: deleted_at.as_deref().and_then(purge_at),
         deleted_at,
     })
+}
+
+/// New chunks as files for the app, noted on the import with their sizes.
+fn files_of(sealed: &mut Vec<(ChunkId, u32)>, out: Vec<shelf_pack::NewChunk>) -> Vec<ShelfFile> {
+    out.into_iter()
+        .map(|(id, bytes)| {
+            sealed.push((id, u32::try_from(bytes.len()).unwrap_or(u32::MAX)));
+            ShelfFile {
+                name: chunk_file(&id),
+                bytes,
+            }
+        })
+        .collect()
+}
+
+#[allow(clippy::needless_pass_by_value)] // used as `map_err(pack_problem)`
+fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
+    match p {
+        shelf_pack::PackProblem::TooLarge => invalid("too_large"),
+        shelf_pack::PackProblem::Random => CoreError::Store("random".into()),
+        _ => invalid("unreadable"),
+    }
 }
 
 // ---------------------------------------------------------------- the core
@@ -892,6 +966,7 @@ impl Core {
                 db.meta_set(KEY_CHECK, Some(&hex(&wrapped)))?;
             }
         }
+        *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(core)
     }
@@ -912,9 +987,15 @@ impl Core {
 
     // ── importing ─────────────────────────────────────────────────────
 
+    fn pack_keys(&self) -> Result<Keys> {
+        lock(&self.shelf.pack)
+            .clone()
+            .ok_or_else(|| invalid("not_library"))
+    }
+
     /// Begins keeping a file: its name, its size and its first bytes (at
     /// least [`SNIFF_LEN`], or the whole file if shorter), from which its
-    /// kind is judged.
+    /// kind is judged. The file then comes in slices of `slice_size`.
     ///
     /// # Errors
     /// `InvalidShelf`: `empty_file`, `too_large`, `not_library`.
@@ -925,14 +1006,13 @@ impl Core {
         head: &[u8],
     ) -> Result<ShelfImport> {
         self.shelf_product()?;
-        self.library_key()?;
+        let keys = self.pack_keys()?;
         if size == 0 {
             return Err(invalid("empty_file"));
         }
         if size > MAX_SIZE {
             return Err(invalid("too_large"));
         }
-        let header = Header::new(size).map_err(|_| invalid("too_large"))?;
         let file_key = SecretKey::generate().map_err(|_| CoreError::Store("random".into()))?;
         let sniffed = sniff(&head[..head.len().min(SNIFF_LEN)]);
         let item = Uuid::new_v4();
@@ -941,52 +1021,96 @@ impl Core {
                 || sniffed.kind == "book"
                 || sniffed.kind == "image"
                 || sniffed.mime == "application/zip");
+        let slices = size.div_ceil(u64::from(CHUNK));
         let import = ShelfImport {
             id: item.to_string(),
             kind: sniffed.kind.into(),
             mime: sniffed.mime.into(),
-            chunks: u32::try_from(header.chunk_count()).map_err(|_| invalid("too_large"))?,
-            chunk_size: CHUNK,
-            sealed_size: size + header.chunk_count() * TAG as u64,
+            slices: u32::try_from(slices).map_err(|_| invalid("too_large"))?,
+            slice_size: CHUNK,
         };
         lock(&self.shelf.imports).insert(
             import.id.clone(),
             Import {
                 item,
-                header,
                 file_key,
                 file_name: base_name(file_name),
                 sniffed,
+                size,
                 next: 0,
+                slices,
+                packer: Some(Packer::new(&keys)),
+                sealed: Vec::new(),
+                manifest: None,
                 whole: wants_whole.then(|| Vec::with_capacity(usize::try_from(size).unwrap_or(0))),
             },
         );
         Ok(import)
     }
 
-    /// Seals chunk `index` of an import (every chunk, in order); the app
-    /// appends what comes back to the item's file.
+    /// Whether the library already holds a chunk.
+    fn chunk_held(&self, id: &ChunkId) -> bool {
+        self.db()
+            .conn
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM shelf_chunks WHERE id = ?1)",
+                [&id[..]],
+                |r| r.get(0),
+            )
+            .unwrap_or(false)
+    }
+
+    /// Takes slice `index` of an import (every slice, in order). Returns
+    /// the chunks new to the library: the app keeps each before finishing.
     ///
     /// # Errors
-    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a chunk
-    /// of the wrong length).
-    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<u8>> {
+    /// `InvalidShelf`: `no_import`, `out_of_order`, `too_large` (a slice of
+    /// the wrong length, or past the format's limit).
+    pub fn shelf_import_chunk(&self, id: &str, index: u32, plain: &[u8]) -> Result<Vec<ShelfFile>> {
         let mut imports = lock(&self.shelf.imports);
         let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
-        if u64::from(index) != im.next {
+        if u64::from(index) != im.next || im.next >= im.slices {
             return Err(invalid("out_of_order"));
         }
-        let sealed = shelf_crypt::seal_chunk(&im.file_key, &im.header, &im.item, im.next, plain)
-            .map_err(|_| invalid("too_large"))?;
+        let want = (im.size - im.next * u64::from(CHUNK)).min(u64::from(CHUNK));
+        if plain.len() as u64 != want {
+            return Err(invalid("too_large"));
+        }
+        let packer = im.packer.as_mut().ok_or_else(|| invalid("out_of_order"))?;
+        let mut out = Vec::new();
+        packer
+            .push(plain, &mut |c| self.chunk_held(c), &mut out)
+            .map_err(pack_problem)?;
         if let Some(whole) = im.whole.as_mut() {
             whole.extend_from_slice(plain);
         }
         im.next += 1;
-        Ok(sealed)
+        Ok(files_of(&mut im.sealed, out))
     }
 
-    /// Finishes an import once every chunk is sealed: reads its words and
-    /// makes its thumbnail where it can, and keeps it.
+    /// Seals what is left once every slice is in: the last chunks new to
+    /// the library, for the app to keep; then [`Core::shelf_import_finish`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `no_import`, `incomplete`.
+    pub fn shelf_import_flush(&self, id: &str) -> Result<Vec<ShelfFile>> {
+        let mut imports = lock(&self.shelf.imports);
+        let im = imports.get_mut(id).ok_or_else(|| invalid("no_import"))?;
+        if im.next != im.slices {
+            return Err(invalid("incomplete"));
+        }
+        let packer = im.packer.take().ok_or_else(|| invalid("incomplete"))?;
+        let mut out = Vec::new();
+        let manifest = packer
+            .finish(&mut |c| self.chunk_held(c), &mut out)
+            .map_err(pack_problem)?;
+        im.manifest = Some(manifest);
+        Ok(files_of(&mut im.sealed, out))
+    }
+
+    /// Finishes an import once it is flushed and its chunks are kept:
+    /// reads its words and makes its thumbnail where it can, seals its
+    /// manifest, and keeps it.
     ///
     /// # Errors
     /// `InvalidShelf`: `no_import`, `incomplete`; a store failure.
@@ -994,11 +1118,12 @@ impl Core {
         let im = {
             let mut imports = lock(&self.shelf.imports);
             let im = imports.get(id).ok_or_else(|| invalid("no_import"))?;
-            if im.next != im.header.chunk_count() {
+            if im.manifest.is_none() {
                 return Err(invalid("incomplete"));
             }
             imports.remove(id).ok_or_else(|| invalid("no_import"))?
         };
+        let manifest = im.manifest.ok_or_else(|| invalid("incomplete"))?;
         let mut sniffed = im.sniffed;
         let read = match im.whole.as_deref() {
             Some(bytes) => {
@@ -1013,6 +1138,9 @@ impl Core {
         };
         let wrapped = shelf_crypt::wrap_file_key(&self.library_key()?, &im.item, &im.file_key)
             .map_err(|_| CoreError::Store("random".into()))?;
+        let sealed_manifest = manifest
+            .seal(&im.file_key, &im.item)
+            .map_err(pack_problem)?;
         let now = now_rfc3339();
         let title = read.title.map_or_else(
             || title_of(&im.file_name),
@@ -1025,8 +1153,8 @@ impl Core {
         let tx = db.conn.unchecked_transaction()?;
         tx.execute(
             "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, header, \
-             wrapped_key, author, pages, thumbnail, added_at, updated_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?13)",
+             wrapped_key, author, pages, thumbnail, added_at, updated_at, format, manifest) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13)",
             params![
                 id,
                 sniffed.kind,
@@ -1034,15 +1162,21 @@ impl Core {
                 i64::from(sniffed.playable),
                 title,
                 im.file_name,
-                i64::try_from(im.header.total_len).unwrap_or(i64::MAX),
-                im.header.to_bytes().to_vec(),
+                i64::try_from(im.size).unwrap_or(i64::MAX),
                 wrapped.to_vec(),
                 author,
                 read.pages.map(i64::from),
                 read.thumbnail,
                 now,
+                sealed_manifest,
             ],
         )?;
+        for (chunk, len) in &im.sealed {
+            tx.execute(
+                "INSERT OR IGNORE INTO shelf_chunks (id, sealed_len) VALUES (?1, ?2)",
+                params![&chunk[..], i64::from(*len)],
+            )?;
+        }
         tx.execute(
             "INSERT INTO shelf_text (item_id, title, meta, body) VALUES (?1, ?2, ?3, ?4)",
             params![id, title, author.clone().unwrap_or_default(), read.words],
@@ -1052,59 +1186,126 @@ impl Core {
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
 
-    /// Drops an import under way; the app removes what it wrote.
+    /// Drops an import under way; the app removes what it wrote (the
+    /// files no item owns, at the latest when it next opens).
     pub fn shelf_import_cancel(&self, id: &str) {
         lock(&self.shelf.imports).remove(id);
     }
 
     // ── reading ───────────────────────────────────────────────────────
 
-    /// Where chunk `index` of an item sits in its file.
-    ///
-    /// # Errors
-    /// `InvalidShelf`: `not_found`.
-    pub fn shelf_chunk_span(&self, id: &str, index: u32) -> Result<ShelfSpan> {
-        let header = self.shelf_header(id)?.0;
-        let len = header
-            .chunk_len(u64::from(index))
-            .ok_or_else(|| invalid("not_found"))?;
-        Ok(ShelfSpan {
-            offset: u64::from(index) * (u64::from(CHUNK) + TAG as u64),
-            length: u32::try_from(len + TAG).unwrap_or(u32::MAX),
-        })
-    }
-
-    fn shelf_header(&self, id: &str) -> Result<(Header, Vec<u8>)> {
+    /// An item's format, `shelf@1` header, wrapped file key and sealed
+    /// manifest.
+    fn shelf_row(&self, id: &str) -> Result<Row> {
         self.shelf_product()?;
-        let row: Option<(Vec<u8>, Vec<u8>)> = self
+        let row = self
             .db()
             .conn
             .query_row(
-                "SELECT header, wrapped_key FROM shelf_items WHERE id = ?1",
+                "SELECT format, header, wrapped_key, manifest FROM shelf_items WHERE id = ?1",
                 [id],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| {
+                    Ok((
+                        u8::try_from(r.get::<_, i64>(0)?).unwrap_or(1),
+                        r.get(1)?,
+                        r.get(2)?,
+                        r.get(3)?,
+                    ))
+                },
             )
             .optional()?;
-        let (header, wrapped) = row.ok_or_else(|| invalid("not_found"))?;
-        Ok((
-            Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?,
-            wrapped,
-        ))
+        row.ok_or_else(|| invalid("not_found"))
     }
 
-    /// Opens chunk `index` of an item from the sealed bytes the app read
-    /// at [`Core::shelf_chunk_span`].
+    fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
+        shelf_crypt::unwrap_file_key(&self.library_key()?, &parse_id(id)?, wrapped)
+            .map_err(|_| invalid("unreadable"))
+    }
+
+    /// A `shelf@2` item's manifest, opened once and kept while the core is.
+    fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
+        if let Some(m) = lock(&self.shelf.manifests).get(id) {
+            return Ok(m.clone());
+        }
+        let (_, _, wrapped, sealed) = self.shelf_row(id)?;
+        let sealed = sealed.ok_or_else(|| invalid("unreadable"))?;
+        let m = Manifest::open(&sealed, &self.file_key(id, &wrapped)?, &parse_id(id)?)
+            .map_err(|_| invalid("unreadable"))?;
+        let m = std::sync::Arc::new(m);
+        lock(&self.shelf.manifests).insert(id.to_owned(), m.clone());
+        Ok(m)
+    }
+
+    /// The pieces an item is made of, in order: which file the app reads,
+    /// where, and how many bytes each opens to.
     ///
     /// # Errors
-    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't
-    /// open (changed, moved, or another item's).
-    pub fn shelf_open_chunk(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
-        let (header, wrapped) = self.shelf_header(id)?;
-        let item = parse_id(id)?;
-        let file_key = shelf_crypt::unwrap_file_key(&self.library_key()?, &item, &wrapped)
-            .map_err(|_| invalid("unreadable"))?;
-        shelf_crypt::open_chunk(&file_key, &header, &item, u64::from(index), sealed)
-            .map_err(|_| invalid("unreadable"))
+    /// `InvalidShelf`: `not_found`; `unreadable` when its manifest or a
+    /// chunk it lists is missing.
+    pub fn shelf_pieces(&self, id: &str) -> Result<Vec<ShelfPiece>> {
+        let (format, header, wrapped, _) = self.shelf_row(id)?;
+        if format == 1 {
+            let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
+            return (0..header.chunk_count())
+                .map(|i| {
+                    let len = header.chunk_len(i).ok_or_else(|| invalid("unreadable"))?;
+                    Ok(ShelfPiece {
+                        file: item_file(id),
+                        offset: i * (u64::from(CHUNK) + TAG as u64),
+                        length: u32::try_from(len + TAG).unwrap_or(u32::MAX),
+                        plain: u32::try_from(len).unwrap_or(u32::MAX),
+                    })
+                })
+                .collect();
+        }
+        let _ = wrapped;
+        let m = self.manifest(id)?;
+        let lens: HashMap<Vec<u8>, i64> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare("SELECT id, sealed_len FROM shelf_chunks")?;
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        m.chunks
+            .iter()
+            .map(|(chunk, len)| {
+                let sealed = lens.get(&chunk[..]).ok_or_else(|| invalid("unreadable"))?;
+                Ok(ShelfPiece {
+                    file: chunk_file(chunk),
+                    offset: 0,
+                    length: u32::try_from(*sealed).unwrap_or(u32::MAX),
+                    plain: *len,
+                })
+            })
+            .collect()
+    }
+
+    /// Opens piece `index` of an item from the sealed bytes the app read.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`; `unreadable` when the bytes don't open
+    /// (changed, moved, another item's or another library's, or a chunk
+    /// whose content isn't its name).
+    pub fn shelf_open_piece(&self, id: &str, index: u32, sealed: &[u8]) -> Result<Vec<u8>> {
+        let (format, header, wrapped, _) = self.shelf_row(id)?;
+        if format == 1 {
+            let header = Header::from_bytes(&header).map_err(|_| invalid("unreadable"))?;
+            let file_key = self.file_key(id, &wrapped)?;
+            return shelf_crypt::open_chunk(
+                &file_key,
+                &header,
+                &parse_id(id)?,
+                u64::from(index),
+                sealed,
+            )
+            .map_err(|_| invalid("unreadable"));
+        }
+        let m = self.manifest(id)?;
+        let (chunk, _) = m
+            .chunks
+            .get(index as usize)
+            .ok_or_else(|| invalid("not_found"))?;
+        shelf_pack::open_chunk(&self.pack_keys()?, chunk, sealed).map_err(|_| invalid("unreadable"))
     }
 
     /// A book's chapters in reading order, from its whole file: EPUB's
@@ -1342,23 +1543,25 @@ impl Core {
             .collect()
     }
 
-    /// Deletes an item from Recently deleted for good. Returns its id: the
-    /// app removes its file.
+    /// Deletes an item from Recently deleted for good. Returns the files
+    /// the app removes: its own file (`shelf@1`), and the chunks no other
+    /// manifest lists.
     ///
     /// # Errors
     /// `InvalidShelf`: `not_found`, `not_deleted`.
-    pub fn shelf_delete_forever(&self, id: &str) -> Result<String> {
+    pub fn shelf_delete_forever(&self, id: &str) -> Result<Vec<String>> {
         self.shelf_product()?;
         self.deleted_only(id)?;
-        self.remove_items(&[id.to_owned()])?;
-        Ok(id.to_owned())
+        self.remove_items(&[id.to_owned()])
     }
 
     /// Removes what has been in Recently deleted for [`KEEP_DELETED_DAYS`]
-    /// days. Returns their ids: the app removes their files. Run on open.
+    /// days. Returns the files the app removes, as
+    /// [`Core::shelf_delete_forever`] does. Run on open.
     ///
     /// # Errors
-    /// A store failure.
+    /// A store failure; `unreadable` when a manifest doesn't open (then
+    /// nothing is removed).
     pub fn shelf_sweep(&self) -> Result<Vec<String>> {
         self.shelf_product()?;
         let now = OffsetDateTime::now_utc();
@@ -1376,19 +1579,108 @@ impl Core {
                 .map(|(id, _)| id)
                 .collect()
         };
-        self.remove_items(&gone)?;
-        Ok(gone)
+        self.remove_items(&gone)
     }
 
-    fn remove_items(&self, ids: &[String]) -> Result<()> {
+    /// Every file the library keeps on this device. A file the app holds
+    /// that isn't here is left from an import that didn't finish.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn shelf_files(&self) -> Result<Vec<String>> {
+        self.shelf_product()?;
         let db = self.db();
-        let tx = db.conn.unchecked_transaction()?;
+        let mut files: Vec<String> = {
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE format = 1")?;
+            stmt.query_map([], |r| r.get::<_, String>(0))?
+                .map(|id| id.map(|id| item_file(&id)))
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+        for id in stmt.query_map([], |r| r.get::<_, Vec<u8>>(0))? {
+            let id = id?;
+            if let Ok(id) = <ChunkId>::try_from(id.as_slice()) {
+                files.push(chunk_file(&id));
+            }
+        }
+        Ok(files)
+    }
+
+    fn remove_items(&self, ids: &[String]) -> Result<Vec<String>> {
+        let mut files = Vec::new();
+        {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            for id in ids {
+                let format: Option<i64> = tx
+                    .query_row("SELECT format FROM shelf_items WHERE id = ?1", [id], |r| {
+                        r.get(0)
+                    })
+                    .optional()?;
+                if format == Some(1) {
+                    files.push(item_file(id));
+                }
+                tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
+                tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
+            }
+            tx.commit()?;
+        }
+        {
+            let mut manifests = lock(&self.shelf.manifests);
+            for id in ids {
+                manifests.remove(id);
+            }
+        }
+        files.extend(self.unlisted_chunks()?);
+        Ok(files)
+    }
+
+    /// Removes the chunks no manifest lists (every manifest is on this
+    /// device; an import under way counts too) and returns their files.
+    /// A manifest that doesn't open stops it: nothing is removed.
+    fn unlisted_chunks(&self) -> Result<Vec<String>> {
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE format = 2")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut listed: HashSet<ChunkId> = HashSet::new();
         for id in ids {
-            tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
-            tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
+            listed.extend(self.manifest(&id)?.chunks.iter().map(|c| c.0));
+        }
+        for im in lock(&self.shelf.imports).values() {
+            listed.extend(im.sealed.iter().map(|c| c.0));
+            if let Some(p) = &im.packer {
+                listed.extend(p.listed().iter().map(|c| c.0));
+            }
+            if let Some(m) = &im.manifest {
+                listed.extend(m.chunks.iter().map(|c| c.0));
+            }
+        }
+        let db = self.db();
+        let held: Vec<Vec<u8>> = {
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let tx = db.conn.unchecked_transaction()?;
+        let mut gone = Vec::new();
+        for id in held {
+            let Ok(chunk) = <ChunkId>::try_from(id.as_slice()) else {
+                continue;
+            };
+            if !listed.contains(&chunk) {
+                tx.execute("DELETE FROM shelf_chunks WHERE id = ?1", [&id])?;
+                gone.push(chunk_file(&chunk));
+            }
         }
         tx.commit()?;
-        Ok(())
+        Ok(gone)
     }
 
     // ── search ────────────────────────────────────────────────────────
@@ -1655,11 +1947,20 @@ impl Core {
                 ))
             },
         )?;
+        // What is stored: every chunk once, and each shelf@1 item's file.
+        let stored: i64 = self.db().conn.query_row(
+            "SELECT coalesce((SELECT sum(sealed_len) FROM shelf_chunks), 0) + \
+             coalesce((SELECT sum(size + 16 * ((size + 1048575) / 1048576)) FROM shelf_items \
+             WHERE format = 1), 0)",
+            [],
+            |r| r.get(0),
+        )?;
         Ok(ShelfUsage {
             items: u32::try_from(items).unwrap_or(0),
             bytes: u64::try_from(bytes).unwrap_or(0),
             deleted_items: u32::try_from(deleted_items).unwrap_or(0),
             deleted_bytes: u64::try_from(deleted_bytes).unwrap_or(0),
+            stored: u64::try_from(stored).unwrap_or(0),
         })
     }
 }
@@ -1676,9 +1977,19 @@ mod tests {
         Core::library_with(Store::open_in_memory(&[1; 32]).unwrap(), &LIB).unwrap()
     }
 
-    /// Keeps `bytes` as the app would: begin, seal every chunk in order,
-    /// finish. Returns the item and its sealed file.
-    fn keep(core: &Core, name: &str, bytes: &[u8]) -> (ShelfItem, Vec<u8>) {
+    /// The files the app keeps, by name.
+    type Files = HashMap<String, Vec<u8>>;
+
+    /// Keeps `bytes` as the app would: begin, every slice in order (each
+    /// new chunk kept), flush, finish. Returns the item and what the app
+    /// keeps for it.
+    fn keep(core: &Core, name: &str, bytes: &[u8]) -> (ShelfItem, Files) {
+        let mut files = Files::new();
+        let item = keep_into(core, name, bytes, &mut files);
+        (item, files)
+    }
+
+    fn keep_into(core: &Core, name: &str, bytes: &[u8], files: &mut Files) -> ShelfItem {
         let im = core
             .shelf_import_begin(
                 name,
@@ -1686,21 +1997,25 @@ mod tests {
                 &bytes[..bytes.len().min(SNIFF_LEN)],
             )
             .unwrap();
-        let mut file = Vec::new();
-        for (i, chunk) in bytes.chunks(CHUNK as usize).enumerate() {
-            file.extend(core.shelf_import_chunk(&im.id, i as u32, chunk).unwrap());
+        for (i, slice) in bytes.chunks(CHUNK as usize).enumerate() {
+            for f in core.shelf_import_chunk(&im.id, i as u32, slice).unwrap() {
+                files.insert(f.name, f.bytes);
+            }
         }
-        assert_eq!(file.len() as u64, im.sealed_size);
-        (core.shelf_import_finish(&im.id).unwrap(), file)
+        for f in core.shelf_import_flush(&im.id).unwrap() {
+            files.insert(f.name, f.bytes);
+        }
+        core.shelf_import_finish(&im.id).unwrap()
     }
 
-    fn read_back(core: &Core, item: &ShelfItem, file: &[u8]) -> Vec<u8> {
+    fn read_back(core: &Core, item: &ShelfItem, files: &Files) -> Vec<u8> {
         let mut out = Vec::new();
-        for i in 0..item.chunks {
-            let span = core.shelf_chunk_span(&item.id, i).unwrap();
-            let at = span.offset as usize;
-            let sealed = &file[at..at + span.length as usize];
-            out.extend(core.shelf_open_chunk(&item.id, i, sealed).unwrap());
+        for (i, p) in core.shelf_pieces(&item.id).unwrap().iter().enumerate() {
+            let at = p.offset as usize;
+            let sealed = &files[&p.file][at..at + p.length as usize];
+            let plain = core.shelf_open_piece(&item.id, i as u32, sealed).unwrap();
+            assert_eq!(plain.len(), p.plain as usize);
+            out.extend(plain);
         }
         out
     }
@@ -1867,7 +2182,7 @@ mod tests {
             .map(|i| (i % 251) as u8)
             .collect();
         let (item, file) = keep(&core, "C:\\scans\\data.bin", &bytes);
-        assert_eq!(item.chunks, 3);
+        assert_eq!(item.format, 2);
         assert_eq!(item.size, bytes.len() as u64);
         assert_eq!(item.file_name, "data.bin");
         assert_eq!(item.place, "device");
@@ -1877,19 +2192,135 @@ mod tests {
     #[test]
     fn another_items_chunk_does_not_open() {
         let core = library();
-        let (a, file_a) = keep(&core, "a.txt", b"first file");
+        let (a, files_a) = keep(&core, "a.txt", b"first file");
         let (b, _) = keep(&core, "b.txt", b"other file");
-        let sealed = &file_a[..core.shelf_chunk_span(&a.id, 0).unwrap().length as usize];
+        let piece = &core.shelf_pieces(&a.id).unwrap()[0];
+        let sealed = &files_a[&piece.file];
         assert_eq!(
-            code(core.shelf_open_chunk(&b.id, 0, sealed).unwrap_err()),
+            code(core.shelf_open_piece(&b.id, 0, sealed).unwrap_err()),
             "unreadable"
         );
-        let mut changed = sealed.to_vec();
-        changed[3] ^= 1;
+        let mut changed = sealed.clone();
+        changed[30] ^= 1;
         assert_eq!(
-            code(core.shelf_open_chunk(&a.id, 0, &changed).unwrap_err()),
+            code(core.shelf_open_piece(&a.id, 0, &changed).unwrap_err()),
             "unreadable"
         );
+        assert_eq!(
+            code(core.shelf_open_piece(&a.id, 9, sealed).unwrap_err()),
+            "not_found"
+        );
+    }
+
+    #[test]
+    fn a_library_keeps_a_chunk_once_and_lets_it_go_last() {
+        let core = library();
+        let film: Vec<u8> = (0..(3 << 20))
+            .map(|i: u32| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        let mut files = Files::new();
+        let a = keep_into(&core, "film.bin", &film, &mut files);
+        let after_one = files.len();
+        let stored_one = core.shelf_usage().unwrap().stored;
+        // The same film again: nothing new to keep, nothing more stored.
+        let im = core
+            .shelf_import_begin("copy.bin", film.len() as u64, &film[..SNIFF_LEN])
+            .unwrap();
+        let mut new = 0;
+        for (i, slice) in film.chunks(CHUNK as usize).enumerate() {
+            new += core
+                .shelf_import_chunk(&im.id, i as u32, slice)
+                .unwrap()
+                .len();
+        }
+        new += core.shelf_import_flush(&im.id).unwrap().len();
+        let b = core.shelf_import_finish(&im.id).unwrap();
+        assert_eq!(new, 0);
+        let usage = core.shelf_usage().unwrap();
+        assert_eq!(usage.stored, stored_one);
+        assert_eq!(usage.bytes, 2 * film.len() as u64, "both count as files");
+        assert_eq!(read_back(&core, &b, &files), film);
+        assert_eq!(core.shelf_files().unwrap().len(), after_one);
+        // Deleting one lets nothing go; deleting both lets every chunk go.
+        core.shelf_delete(&a.id).unwrap();
+        assert_eq!(
+            core.shelf_delete_forever(&a.id).unwrap(),
+            Vec::<String>::new()
+        );
+        assert_eq!(read_back(&core, &b, &files), film);
+        core.shelf_delete(&b.id).unwrap();
+        let mut gone = core.shelf_delete_forever(&b.id).unwrap();
+        gone.sort();
+        let mut kept: Vec<String> = files.keys().cloned().collect();
+        kept.sort();
+        assert_eq!(gone, kept);
+        assert_eq!(core.shelf_usage().unwrap().stored, 0);
+        assert_eq!(core.shelf_files().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_shelf1_item_is_still_read_and_let_go() {
+        let core = library();
+        // A shelf@1 item, as the first testing builds kept it.
+        let bytes = b"kept by an earlier build".to_vec();
+        let id = Uuid::new_v4();
+        let header = Header::new(bytes.len() as u64).unwrap();
+        let file_key = SecretKey::generate().unwrap();
+        let sealed = shelf_crypt::seal_chunk(&file_key, &header, &id, 0, &bytes).unwrap();
+        let wrapped =
+            shelf_crypt::wrap_file_key(&SecretKey::from_bytes(LIB), &id, &file_key).unwrap();
+        core.db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, \
+                 header, wrapped_key, added_at, updated_at) VALUES (?1, 'document', \
+                 'text/plain', 1, 'old', 'old.txt', ?2, ?3, ?4, 'x', 'x')",
+                params![
+                    id.to_string(),
+                    i64::try_from(bytes.len()).unwrap(),
+                    header.to_bytes().to_vec(),
+                    wrapped.to_vec()
+                ],
+            )
+            .unwrap();
+        let item = core.shelf_item(&id.to_string()).unwrap().unwrap();
+        assert_eq!(item.format, 1);
+        let files: Files = [(format!("{id}.shelf"), sealed)].into();
+        assert_eq!(read_back(&core, &item, &files), bytes);
+        assert_eq!(core.shelf_files().unwrap(), vec![format!("{id}.shelf")]);
+        assert_eq!(core.shelf_usage().unwrap().stored, bytes.len() as u64 + 16);
+        core.shelf_delete(&item.id).unwrap();
+        assert_eq!(
+            core.shelf_delete_forever(&item.id).unwrap(),
+            vec![format!("{id}.shelf")]
+        );
+    }
+
+    #[test]
+    fn an_import_under_way_keeps_its_chunks_from_a_sweep() {
+        let core = library();
+        let data = vec![3u8; 600 << 10];
+        let mut files = Files::new();
+        let a = keep_into(&core, "a.bin", &data, &mut files);
+        // A second import of the same bytes is under way, relying on a's
+        // chunks, when a is deleted for good.
+        let im = core
+            .shelf_import_begin("b.bin", data.len() as u64, &data[..SNIFF_LEN])
+            .unwrap();
+        assert_eq!(core.shelf_import_chunk(&im.id, 0, &data).unwrap().len(), 0);
+        core.shelf_delete(&a.id).unwrap();
+        let gone = core.shelf_delete_forever(&a.id).unwrap();
+        // What b had already cut stays; its last, uncut chunk may go, and
+        // is sealed again when b flushes.
+        assert!(gone.len() <= 1, "{gone:?}");
+        for g in &gone {
+            files.remove(g);
+        }
+        for f in core.shelf_import_flush(&im.id).unwrap() {
+            files.insert(f.name, f.bytes);
+        }
+        let b = core.shelf_import_finish(&im.id).unwrap();
+        assert_eq!(read_back(&core, &b, &files), data);
     }
 
     #[test]
@@ -1899,16 +2330,31 @@ mod tests {
         let im = core
             .shelf_import_begin("x", bytes.len() as u64, &bytes[..16])
             .unwrap();
-        assert_eq!(im.chunks, 2);
+        assert_eq!((im.slices, im.slice_size), (2, CHUNK));
         let err = core
             .shelf_import_chunk(&im.id, 1, &bytes[CHUNK as usize..])
             .unwrap_err();
         assert_eq!(code(err), "out_of_order");
+        let err = core
+            .shelf_import_chunk(&im.id, 0, &bytes[..10])
+            .unwrap_err();
+        assert_eq!(code(err), "too_large", "a slice of the wrong length");
         core.shelf_import_chunk(&im.id, 0, &bytes[..CHUNK as usize])
             .unwrap();
         assert_eq!(
+            code(core.shelf_import_flush(&im.id).unwrap_err()),
+            "incomplete"
+        );
+        assert_eq!(
             code(core.shelf_import_finish(&im.id).unwrap_err()),
             "incomplete"
+        );
+        core.shelf_import_chunk(&im.id, 1, &bytes[CHUNK as usize..])
+            .unwrap();
+        assert_eq!(
+            code(core.shelf_import_finish(&im.id).unwrap_err()),
+            "incomplete",
+            "not flushed"
         );
         core.shelf_import_cancel(&im.id);
         assert_eq!(
@@ -2055,18 +2501,26 @@ mod tests {
                 params![b.id, long_ago],
             )
             .unwrap();
-        assert_eq!(core.shelf_sweep().unwrap(), vec![b.id.clone()]);
+        assert_eq!(core.shelf_sweep().unwrap().len(), 1, "b's one chunk");
         assert!(core.shelf_item(&b.id).unwrap().is_none());
         assert_eq!(core.shelf_sweep().unwrap().len(), 0);
         core.shelf_delete(&a.id).unwrap();
-        assert_eq!(core.shelf_delete_forever(&a.id).unwrap(), a.id);
-        let empty = ShelfUsage {
-            items: 0,
-            bytes: 0,
-            deleted_items: 0,
-            deleted_bytes: 0,
-        };
-        assert_eq!(core.shelf_usage().unwrap(), empty);
+        assert_eq!(
+            core.shelf_delete_forever(&a.id).unwrap().len(),
+            1,
+            "its one chunk"
+        );
+        let empty = core.shelf_usage().unwrap();
+        assert_eq!(
+            (
+                empty.items,
+                empty.bytes,
+                empty.deleted_items,
+                empty.deleted_bytes,
+                empty.stored
+            ),
+            (0, 0, 0, 0, 0)
+        );
     }
 
     #[test]
@@ -2186,13 +2640,18 @@ mod tests {
         keep(&core, "a.txt", &[b'a'; 1000]);
         let (b, _) = keep(&core, "b.txt", &[b'b'; 500]);
         core.shelf_delete(&b.id).unwrap();
-        let want = ShelfUsage {
-            items: 1,
-            bytes: 1000,
-            deleted_items: 1,
-            deleted_bytes: 500,
-        };
-        assert_eq!(core.shelf_usage().unwrap(), want);
+        let usage = core.shelf_usage().unwrap();
+        assert_eq!(
+            (
+                usage.items,
+                usage.bytes,
+                usage.deleted_items,
+                usage.deleted_bytes
+            ),
+            (1, 1000, 1, 500)
+        );
+        // One chunk each, compressed: far less stored than kept.
+        assert!(usage.stored > 0 && usage.stored < 200, "{}", usage.stored);
     }
 
     #[test]

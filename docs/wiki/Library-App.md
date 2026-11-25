@@ -32,11 +32,16 @@ It starts empty; no app ships a demo in any build.
   for the library's). The core holds the library key in memory and never
   writes it; a different key is refused (`wrong_key`) before anything is
   read.
-- **The core seals and opens; the app moves sealed bytes** (`files.dart`).
-  One file per item, its `shelf@1` chunks one after another (chunk `i` at
-  `i × (1 MiB + 16)`): on a device `library/<id>.shelf` in the app's
-  support folder; in a browser the same name in the site's private file
-  system (OPFS). The browser's store is snapshotted whole every second
+- **The core seals and opens; the app keeps files by name** (`files.dart`).
+  A new item is `shelf@2`: each 1 MiB slice of the picked file goes to the
+  core, which hands back the chunks new to the library (`<id>.chunk`); the
+  app writes each (whole or not at all: a `.part` file renamed on a device,
+  a closed writable stream in a browser) before finishing. A chunk two
+  items share is one file. An item kept by an earlier build is one
+  `<item>.shelf` file. On a device they live in `library/` in the app's
+  support folder; in a browser, in the same folder of the site's private
+  file system (OPFS). Reading asks the core for the item's pieces and opens
+  each. The browser's store is snapshotted whole every second
   (`dutiva_web`), so file bytes never go in it.
 - **Decrypted copies** (`PlainOut`): a video, a song or a PDF opens from a
   copy the platform's player can read, dropped on close: in a browser a
@@ -94,7 +99,9 @@ keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), the key's notice, theme, language, and the
-  sensory and access settings every app has. In a browser that hasn't
+  sensory and access settings every app has. Under what the device holds
+  it says what that takes after compression and duplicates kept once
+  (`ShelfUsage.stored`, the core's count). In a browser that hasn't
   promised to keep the site's storage (`navigator.storage.persisted()`,
   asked for on open), a warning says the browser may remove the library
   when space runs low, and to install the app and save copies.

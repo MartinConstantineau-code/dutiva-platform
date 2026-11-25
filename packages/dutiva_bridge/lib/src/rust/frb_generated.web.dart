@@ -1712,10 +1712,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ShelfCollection> dco_decode_list_shelf_collection(dynamic raw);
 
   @protected
+  List<ShelfFile> dco_decode_list_shelf_file(dynamic raw);
+
+  @protected
   List<ShelfHit> dco_decode_list_shelf_hit(dynamic raw);
 
   @protected
   List<ShelfItem> dco_decode_list_shelf_item(dynamic raw);
+
+  @protected
+  List<ShelfPiece> dco_decode_list_shelf_piece(dynamic raw);
 
   @protected
   List<ShelfSpan> dco_decode_list_shelf_span(dynamic raw);
@@ -2441,6 +2447,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfEdit dco_decode_shelf_edit(dynamic raw);
 
   @protected
+  ShelfFile dco_decode_shelf_file(dynamic raw);
+
+  @protected
   ShelfFilter dco_decode_shelf_filter(dynamic raw);
 
   @protected
@@ -2454,6 +2463,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ShelfItem dco_decode_shelf_item(dynamic raw);
+
+  @protected
+  ShelfPiece dco_decode_shelf_piece(dynamic raw);
 
   @protected
   ShelfPosition dco_decode_shelf_position(dynamic raw);
@@ -4235,10 +4247,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ShelfCollection> sse_decode_list_shelf_collection(SseDeserializer deserializer);
 
   @protected
+  List<ShelfFile> sse_decode_list_shelf_file(SseDeserializer deserializer);
+
+  @protected
   List<ShelfHit> sse_decode_list_shelf_hit(SseDeserializer deserializer);
 
   @protected
   List<ShelfItem> sse_decode_list_shelf_item(SseDeserializer deserializer);
+
+  @protected
+  List<ShelfPiece> sse_decode_list_shelf_piece(SseDeserializer deserializer);
 
   @protected
   List<ShelfSpan> sse_decode_list_shelf_span(SseDeserializer deserializer);
@@ -4966,6 +4984,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ShelfEdit sse_decode_shelf_edit(SseDeserializer deserializer);
 
   @protected
+  ShelfFile sse_decode_shelf_file(SseDeserializer deserializer);
+
+  @protected
   ShelfFilter sse_decode_shelf_filter(SseDeserializer deserializer);
 
   @protected
@@ -4979,6 +5000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ShelfItem sse_decode_shelf_item(SseDeserializer deserializer);
+
+  @protected
+  ShelfPiece sse_decode_shelf_piece(SseDeserializer deserializer);
 
   @protected
   ShelfPosition sse_decode_shelf_position(SseDeserializer deserializer);
@@ -6851,10 +6875,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_shelf_collection(List<ShelfCollection> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_shelf_file(List<ShelfFile> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_shelf_hit(List<ShelfHit> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_shelf_item(List<ShelfItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_shelf_piece(List<ShelfPiece> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_shelf_span(List<ShelfSpan> self, SseSerializer serializer);
@@ -7598,6 +7628,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_shelf_edit(ShelfEdit self, SseSerializer serializer);
 
   @protected
+  void sse_encode_shelf_file(ShelfFile self, SseSerializer serializer);
+
+  @protected
   void sse_encode_shelf_filter(ShelfFilter self, SseSerializer serializer);
 
   @protected
@@ -7611,6 +7644,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_shelf_item(ShelfItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_shelf_piece(ShelfPiece self, SseSerializer serializer);
 
   @protected
   void sse_encode_shelf_position(ShelfPosition self, SseSerializer serializer);
