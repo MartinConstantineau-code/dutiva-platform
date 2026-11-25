@@ -38,6 +38,7 @@ and the wiki win, and the prompt is fixed.
 | [app-sentinel.md](app-sentinel.md) | dutiva-platform | Sentinel, built over its fake |
 | [app-library.md](app-library.md) | dutiva-platform | Library, steps 1 to 3 of ADR-0028 |
 | [app-library-shelf2.md](app-library-shelf2.md) | dutiva-platform | Library's `shelf@2`: compression, deduplication, JPEG XL (ADR-0029); after the spike |
+| [platform-shared-models.md](platform-shared-models.md) | dutiva-platform | One copy of each model per device, shared by every app (ADR-0030); once accepted |
 | [supabase-conventions.md](supabase-conventions.md) | any backend | How every product's Supabase backend is built; paste with each backend prompt |
 | [backend-invest.md](backend-invest.md) | invest | `invest-bot`, `invest-ai`, the tables the core reads |
 | [backend-wellness.md](backend-wellness.md) | wellness | `mira-chat`, the portal functions, the vault |
