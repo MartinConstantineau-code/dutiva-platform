@@ -36,10 +36,12 @@ Future<void> main() async {
   final store = SharedPreferencesAsync();
   String? theme;
   String? language;
+  String? pendingCode;
   final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
+    pendingCode = await store.getString(pendingCodeKey);
     for (final s in AccessSetting.values) {
       kept[s.key(prefsApp)] = await store.getString(s.key(prefsApp));
     }
@@ -49,6 +51,7 @@ Future<void> main() async {
   final prefs = Prefs.fromStored(
     theme: theme,
     language: language,
+    pendingCode: pendingCode,
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
