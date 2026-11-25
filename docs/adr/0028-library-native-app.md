@@ -51,6 +51,18 @@ the disk runs short (seen in Chrome): the app says so and asks people
 to install it. The app pages' security
 policy needs `blob:` in `connect-src`, `media-src` and `frame-src` for
 this app.
+Decision 14 is built (2026-11-25): the `own` place in the core —
+`shelf_own.rs` behind a minimal S3 client (`shelf_s3.rs`, feature
+`shelf_own`, store migration 32) — and in the app (`apps/library`'s
+own-storage screen, a place move on an item, `shelf_fetch` for a piece
+the device doesn't hold). Item and collection records sync
+last-writer-wins on sealed `rec-`/`tomb-` keys; sealed chunks upload
+by name under `chunks/`. `synced` and `shelf@1` items are refused for
+`own` (`not_supported`): the former has no backend, the latter no
+remote upload path. Verified by 9 core tests over an in-memory `S3`
+fake simulating two devices; a live SigV4 round-trip against a real
+S3 server (`rclone serve s3`) checked the signing — the ignored test
+`shelf_s3::tests::live_round_trip`, run with `DUTIVA_OWN_E2E` set.
 **Date:** 2026-11-24
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** a new app, `apps/library`; `dutiva-core`'s new domain

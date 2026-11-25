@@ -18607,6 +18607,51 @@ pub struct ShelfUsage {
     pub stored: i64,
 }
 
+/// The person's own storage, as the settings screen shows it: everything
+/// but the secret, which `has_key` reports.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OwnSite {
+    /// The endpoint as typed (`https://…`, or `http://` a private address).
+    pub url: String,
+    /// The bucket.
+    pub bucket: String,
+    /// The key prefix the person chose, or the default.
+    pub prefix: String,
+    /// The signing region (`us-east-1` for `MinIO` and Garage).
+    pub region: String,
+    /// The access key id (the secret half is never read back).
+    pub key_id: String,
+    /// A secret is kept.
+    pub has_key: bool,
+    /// New items go to `own` by default.
+    pub by_default: bool,
+}
+
+impl From<dutiva_core::shelf_own::OwnSite> for OwnSite {
+    fn from(x: dutiva_core::shelf_own::OwnSite) -> Self {
+        Self {
+            url: x.url,
+            bucket: x.bucket,
+            prefix: x.prefix,
+            region: x.region,
+            key_id: x.key_id,
+            has_key: x.has_key,
+            by_default: x.by_default,
+        }
+    }
+}
+
+/// What `shelf_own_sync` did.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, uniffi::Record)]
+pub struct OwnSync {
+    /// Item or collection records written to the server.
+    pub pushed: u32,
+    /// Records pulled and applied.
+    pub pulled: u32,
+    /// Remote objects removed (forgets and swept chunks).
+    pub removed: u32,
+}
+
 /// A book's chapter.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ShelfChapter {
@@ -19024,6 +19069,87 @@ impl DutivaCore {
             deleted_items: u.deleted_items,
             deleted_bytes: shelf_size(u.deleted_bytes),
             stored: shelf_size(u.stored),
+        })
+    }
+
+    /// Where an item is kept: `device` (this device only) or `own` (its
+    /// sealed pieces and record sync to the person's own server).
+    /// `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
+    pub fn shelf_set_place(&self, id: String, place: String) -> Result<ShelfItem> {
+        Ok(shelf_item_out(self.0.shelf_set_place(&id, &place)?))
+    }
+
+    /// The person's own storage, if set up.
+    pub fn shelf_own(&self) -> Result<Option<OwnSite>> {
+        Ok(self.0.shelf_own()?.map(OwnSite::from))
+    }
+
+    /// Sets up (or replaces) the person's own storage: the endpoint —
+    /// `https`, or `http` at a private address only — the bucket, a key
+    /// prefix, the signing region (`""` for `us-east-1`), the access key
+    /// pair and whether new items go there by default. `rejected`
+    /// (`bad_address`, `not_private`, `empty_key`).
+    #[allow(clippy::too_many_arguments)] // a site's fields, set as one
+    pub fn shelf_own_set(
+        &self,
+        url: String,
+        bucket: String,
+        prefix: String,
+        region: String,
+        key_id: String,
+        secret: String,
+        by_default: bool,
+    ) -> Result<OwnSite> {
+        Ok(self
+            .0
+            .shelf_own_set(
+                &url, &bucket, &prefix, &region, &key_id, &secret, by_default,
+            )?
+            .into())
+    }
+
+    /// "Test the connection": lists the bucket's first key. `rejected`
+    /// (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
+    /// reached.
+    pub fn shelf_own_test(&self) -> Result<()> {
+        Ok(self.0.shelf_own_test()?)
+    }
+
+    /// Forgets the person's own storage (the secret included). Items
+    /// stay where they are; nothing is removed from the server.
+    pub fn shelf_own_clear(&self) -> Result<()> {
+        Ok(self.0.shelf_own_clear()?)
+    }
+
+    /// The chunk files whose sealed bytes the app should hand to
+    /// `shelf_own_put`: every chunk an `own` item's manifest names that
+    /// the server isn't known to hold yet.
+    pub fn shelf_own_uploads(&self) -> Result<Vec<String>> {
+        Ok(self.0.shelf_own_uploads()?)
+    }
+
+    /// Sends one chunk file to the person's server (the bytes the app
+    /// read from its own copy). `rejected` (`not_set`, `bad_name`).
+    pub fn shelf_own_put(&self, name: String, bytes: Vec<u8>) -> Result<()> {
+        Ok(self.0.shelf_own_put(&name, &bytes)?)
+    }
+
+    /// Reads one piece of an `own` item: the sealed bytes fetched from
+    /// the person's server, opened to the plaintext.
+    /// `invalid_shelf` (`not_found`, `not_own`).
+    pub fn shelf_fetch(&self, id: String, index: u32) -> Result<Vec<u8>> {
+        Ok(self.0.shelf_fetch(&id, index)?)
+    }
+
+    /// Pushes what changed here, pulls what changed on the person's
+    /// server, and applies forgets. `rejected` (`not_set`), `offline`
+    /// when it can't be reached.
+    pub fn shelf_own_sync(&self) -> Result<OwnSync> {
+        let s = self.0.shelf_own_sync()?;
+        Ok(OwnSync {
+            pushed: s.pushed,
+            pulled: s.pulled,
+            removed: s.removed,
         })
     }
 }

@@ -378,6 +378,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
 
   @protected
+  OwnSite dco_decode_box_autoadd_own_site(dynamic raw);
+
+  @protected
   OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
 
   @protected
@@ -2106,6 +2109,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
 
   @protected
+  OwnSite? dco_decode_opt_box_autoadd_own_site(dynamic raw);
+
+  @protected
   OwnVoice? dco_decode_opt_box_autoadd_own_voice(dynamic raw);
 
   @protected
@@ -2163,7 +2169,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnRule dco_decode_own_rule(dynamic raw);
 
   @protected
+  OwnSite dco_decode_own_site(dynamic raw);
+
+  @protected
   OwnSpeechPart dco_decode_own_speech_part(dynamic raw);
+
+  @protected
+  OwnSync dco_decode_own_sync(dynamic raw);
 
   @protected
   OwnVoice dco_decode_own_voice(dynamic raw);
@@ -2918,6 +2930,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OwnModel sse_decode_box_autoadd_own_model(SseDeserializer deserializer);
+
+  @protected
+  OwnSite sse_decode_box_autoadd_own_site(SseDeserializer deserializer);
 
   @protected
   OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
@@ -4650,6 +4665,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
 
   @protected
+  OwnSite? sse_decode_opt_box_autoadd_own_site(SseDeserializer deserializer);
+
+  @protected
   OwnVoice? sse_decode_opt_box_autoadd_own_voice(SseDeserializer deserializer);
 
   @protected
@@ -4709,7 +4727,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnRule sse_decode_own_rule(SseDeserializer deserializer);
 
   @protected
+  OwnSite sse_decode_own_site(SseDeserializer deserializer);
+
+  @protected
   OwnSpeechPart sse_decode_own_speech_part(SseDeserializer deserializer);
+
+  @protected
+  OwnSync sse_decode_own_sync(SseDeserializer deserializer);
 
   @protected
   OwnVoice sse_decode_own_voice(SseDeserializer deserializer);
@@ -5494,6 +5518,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_own_model(OwnModel self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_own_site(OwnSite self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
@@ -7293,6 +7320,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_own_site(OwnSite? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_own_voice(OwnVoice? self, SseSerializer serializer);
 
   @protected
@@ -7362,7 +7392,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_own_rule(OwnRule self, SseSerializer serializer);
 
   @protected
+  void sse_encode_own_site(OwnSite self, SseSerializer serializer);
+
+  @protected
   void sse_encode_own_speech_part(OwnSpeechPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_own_sync(OwnSync self, SseSerializer serializer);
 
   @protected
   void sse_encode_own_voice(OwnVoice self, SseSerializer serializer);

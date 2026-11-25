@@ -93,6 +93,7 @@ class FakeCore implements CorePort {
     List<String>? tags,
     String? notes,
     String? author,
+    String? place,
     String? deletedAt,
     bool clearDeleted = false,
   }) => ShelfItem(
@@ -103,7 +104,7 @@ class FakeCore implements CorePort {
     title: title ?? i.title,
     fileName: i.fileName,
     size: i.size,
-    place: i.place,
+    place: place ?? i.place,
     format: 2,
     transform: i.transform,
     tags: tags ?? i.tags,
@@ -168,7 +169,7 @@ class FakeCore implements CorePort {
       title: dot > 0 ? name.substring(0, dot) : name,
       fileName: name,
       size: size,
-      place: 'device',
+      place: site?.byDefault ?? false ? 'own' : 'device',
       format: 2,
       transform: canTransform && mime == 'image/jpeg' ? 'jpeg_jxl' : 'none',
       tags: const [],
@@ -413,6 +414,114 @@ class FakeCore implements CorePort {
     if (_items[item] == null || _collections[collection] == null) _refuse('not_found');
     final m = _members.putIfAbsent(collection, () => {});
     member ? m.add(item) : m.remove(item);
+  }
+
+  // The `own` place, mirrored: a saved site, and the sealed chunk bytes
+  // the app sent standing in for the server (`shelf_own.rs`'s rules —
+  // address checks, records and tombs — are the core's; the fake only
+  // holds bytes so the screens run). `rejected` injects a refusal.
+  OwnSite? site;
+  String? rejected;
+  final sent = <String, Uint8List>{};
+
+  Never _reject(String code) => throw Failure(kind: FailureKind.rejected, code: code);
+
+  /// The core's rule, loosely: https anywhere, http only at a private
+  /// address (`shelf_s3.rs`'s `private_host`).
+  static bool _privateHost(String host) =>
+      host == 'localhost' ||
+      host == '127.0.0.1' ||
+      host == '::1' ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      RegExp(r'^172\.(1[6-9]|2[0-9]|3[01])\.').hasMatch(host);
+
+  Uri _checkAddress(String url, String keyId, String secret) {
+    if (rejected case final c?) _reject(c);
+    final u = Uri.tryParse(url);
+    if (u == null || !(u.isScheme('https') || u.isScheme('http')) || u.host.isEmpty) {
+      _reject('bad_address');
+    }
+    if (u.isScheme('http') && !_privateHost(u.host)) _reject('not_private');
+    if (keyId.isEmpty || secret.isEmpty) _reject('empty_key');
+    return u;
+  }
+
+  @override
+  Future<OwnSite?> ownSite() async => site;
+
+  @override
+  Future<OwnSite> ownSet(
+    String url,
+    String bucket,
+    String prefix,
+    String region,
+    String keyId,
+    String secret,
+    bool byDefault,
+  ) async {
+    _checkAddress(url, keyId, secret);
+    return site = OwnSite(
+      url: url,
+      bucket: bucket,
+      prefix: prefix,
+      region: region,
+      keyId: keyId,
+      hasKey: true,
+      byDefault: byDefault,
+    );
+  }
+
+  @override
+  Future<void> ownTest() async {
+    if (rejected case final c?) _reject(c);
+    if (site == null) _reject('not_set');
+  }
+
+  @override
+  Future<void> ownClear() async {
+    site = null;
+    sent.clear();
+  }
+
+  /// The sealed pieces `own` items need on the server that aren't there.
+  List<String> get _pending => [
+    for (final r in _items.values)
+      if (r.item.deletedAt == null && r.item.place == 'own')
+        for (final p in _piecesOf(r.item))
+          if (!sent.containsKey(p.file)) p.file,
+  ];
+
+  @override
+  Future<List<String>> ownUploads() async => _pending;
+
+  @override
+  Future<void> ownPut(String name, Uint8List bytes) async {
+    if (rejected case final c?) _reject(c);
+    sent[name] = bytes;
+  }
+
+  @override
+  Future<Uint8List> fetch(String id, int index) async {
+    if (site == null) _reject('not_set');
+    final b = sent[pieceName(id, index)];
+    if (b == null) _reject('not_found');
+    return b;
+  }
+
+  @override
+  Future<OwnSync> ownSync() async {
+    if (rejected case final c?) _reject(c);
+    if (site == null) _reject('not_set');
+    return OwnSync(pushed: sent.length, pulled: 0, removed: 0);
+  }
+
+  @override
+  Future<ShelfItem> setPlace(String id, String place) async {
+    final r = _items[id] ?? _refuse('not_found');
+    if (place == 'own' && site == null) _reject('not_set');
+    r.item = _copy(r.item, place: place);
+    return _withCollections(r.item);
   }
 }
 

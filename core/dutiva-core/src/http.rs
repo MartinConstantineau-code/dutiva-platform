@@ -18,6 +18,21 @@ pub(crate) enum Method {
     Post,
     Patch,
     Delete,
+    #[cfg(feature = "shelf_own")]
+    Put,
+}
+
+impl Method {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::Get => "GET",
+            Self::Post => "POST",
+            Self::Patch => "PATCH",
+            Self::Delete => "DELETE",
+            #[cfg(feature = "shelf_own")]
+            Self::Put => "PUT",
+        }
+    }
 }
 
 /// One request: everything the server needs, nothing else.
@@ -141,12 +156,7 @@ impl Client {
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         let _ = self.timeout;
         let mut builder = ureq::http::Request::builder()
-            .method(match req.method {
-                Method::Get => "GET",
-                Method::Post => "POST",
-                Method::Patch => "PATCH",
-                Method::Delete => "DELETE",
-            })
+            .method(req.method.as_str())
             .uri(&req.url);
         for (name, value) in &req.headers {
             builder = builder.header(*name, value);
@@ -182,12 +192,7 @@ impl Client {
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         use wasm_bindgen::JsCast;
         let xhr = web_sys::XmlHttpRequest::new().map_err(|_| ())?;
-        let method = match req.method {
-            Method::Get => "GET",
-            Method::Post => "POST",
-            Method::Patch => "PATCH",
-            Method::Delete => "DELETE",
-        };
+        let method = req.method.as_str();
         xhr.open_with_async(method, &req.url, false)
             .map_err(|_| ())?;
         xhr.set_response_type(web_sys::XmlHttpRequestResponseType::Arraybuffer);

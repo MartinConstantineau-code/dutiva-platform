@@ -100,6 +100,74 @@ abstract final class LibraryCommon {
   static const itemOne = Msg('{n} item', '{n} élément'); // [FR self-authored]
   static const itemMany = Msg('{n} items', '{n} éléments'); // [FR self-authored]
   static const aboutKey = Msg('Your key', 'Votre clé'); // [FR self-authored]
+
+  // Your own storage (ADR-0028, decision 14): a storage server the
+  // person runs — MinIO, Garage, a NAS's S3 service, or a rented bucket.
+  // Everything is sealed on this device first, nothing needs a Dutiva
+  // account, and Dutiva can't recover what only their server holds.
+  static const ownStorage = Msg('Your own storage', 'Votre propre stockage'); // [FR self-authored]
+  static const ownStorageHint = Msg(
+    'Keep files on a server you run, encrypted as they are here',
+    'Gardez des fichiers sur un serveur qui vous appartient, chiffrés comme ici',
+  ); // [FR self-authored]
+  static const ownIntro = Msg(
+    'Keep files on a storage server you run — MinIO, Garage, a NAS or a bucket you rent. Everything is encrypted on this device first, so the server only ever holds sealed copies, and nothing needs a Dutiva account. Dutiva can’t recover what only your server holds.',
+    'Gardez des fichiers sur un serveur de stockage qui vous appartient — MinIO, Garage, un NAS ou un compartiment loué. Tout est chiffré sur cet appareil d’abord, donc le serveur ne détient jamais que des copies scellées, et rien n’exige de compte Dutiva. Dutiva ne peut pas récupérer ce que seul votre serveur détient.',
+  ); // [FR self-authored]
+  static const ownIntroWeb = Msg(
+    'Keep files on a storage server you run — MinIO, Garage, a NAS or a bucket you rent. Everything is encrypted on this device first, so the server only ever holds sealed copies, and nothing needs a Dutiva account. A browser needs https://, and the server must allow this site (CORS). Dutiva can’t recover what only your server holds.',
+    'Gardez des fichiers sur un serveur de stockage qui vous appartient — MinIO, Garage, un NAS ou un compartiment loué. Tout est chiffré sur cet appareil d’abord, donc le serveur ne détient jamais que des copies scellées, et rien n’exige de compte Dutiva. Un navigateur exige https:// et le serveur doit autoriser ce site (CORS). Dutiva ne peut pas récupérer ce que seul votre serveur détient.',
+  ); // [FR self-authored]
+  static const ownUrl = Msg('Server address', 'Adresse du serveur'); // [FR self-authored]
+  static const ownUrlHint = Msg(
+    'https://… or http:// on your own network',
+    'https://… ou http:// sur votre propre réseau',
+  ); // [FR self-authored]
+  static const ownBucket = Msg('Bucket', 'Compartiment'); // [FR self-authored]
+  static const ownPrefix = Msg('Folder', 'Dossier'); // [FR self-authored]
+  static const ownPrefixHint = Msg(
+    'Optional — a folder inside the bucket',
+    'Facultatif — un dossier dans le compartiment',
+  ); // [FR self-authored]
+  static const ownRegion = Msg('Region', 'Région'); // [FR self-authored]
+  static const ownRegionHint = Msg(
+    'Optional — us-east-1 works for MinIO and Garage',
+    'Facultatif — us-east-1 convient à MinIO et Garage',
+  ); // [FR self-authored]
+  static const ownKeyId = Msg('Access key', 'Clé d’accès'); // [FR self-authored]
+  static const ownSecret = Msg('Secret key', 'Clé secrète'); // [FR self-authored]
+  static const ownSecretKept = Msg(
+    'A key is already kept — enter a new one only to change it',
+    'Une clé est déjà gardée — saisissez-en une nouvelle seulement pour la changer',
+  ); // [FR self-authored]
+  static const ownByDefault = Msg(
+    'Keep new files on your server',
+    'Garder les nouveaux fichiers sur votre serveur',
+  ); // [FR self-authored]
+  static const ownByDefaultBody = Msg(
+    'Each item can still be moved back from its details.',
+    'Chaque élément peut toujours être ramené depuis ses détails.',
+  ); // [FR self-authored]
+  static const ownTest = Msg('Test the connection', 'Tester la connexion'); // [FR self-authored]
+  static const ownTestOk = Msg(
+    'Connected — your server answered.',
+    'Connexion réussie — votre serveur a répondu.',
+  ); // [FR self-authored]
+  static const ownSync = Msg('Sync', 'Synchronisation'); // [FR self-authored]
+  static const ownSyncBody = Msg(
+    'Changes move when the app opens and after each change, on their own.',
+    'Les changements se déplacent à l’ouverture de l’app et après chaque changement, d’eux-mêmes.',
+  ); // [FR self-authored]
+  static const ownSyncNow = Msg('Sync now', 'Synchroniser maintenant'); // [FR self-authored]
+  static const ownSyncDone = Msg(
+    '{sent} sent · {got} received · {removed} removed',
+    '{sent} envoyés · {got} reçus · {removed} supprimés',
+  ); // [FR self-authored]
+  static const ownForget = Msg('Forget this server', 'Oublier ce serveur'); // [FR self-authored]
+  static const ownForgetBody = Msg(
+    'The app forgets the address and the key. Sealed copies on the server stay; nothing new is sent. Items already here stay.',
+    'L’app oublie l’adresse et la clé. Les copies scellées sur le serveur restent; rien de nouveau n’est envoyé. Les éléments déjà ici restent.',
+  ); // [FR self-authored]
   static const lowStimulationHint = Msg(
     // [FR self-authored]
     'Fewer colours and no motion or splashes.',
@@ -113,6 +181,11 @@ abstract final class LibraryCommon {
   static const failed = Msg(
     'That didn’t work. Try again.',
     'Ça n’a pas fonctionné. Réessayez.',
+  ); // [FR self-authored]
+  // No connection — the product's server or the person's own (`Offline`).
+  static const offline = Msg(
+    'No connection right now; it will try again on its own.',
+    'Pas de connexion pour l’instant; une nouvelle tentative se fera d’elle-même.',
   ); // [FR self-authored]
   static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
   static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]

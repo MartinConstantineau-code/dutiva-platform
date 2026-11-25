@@ -47,8 +47,11 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
-use crate::shelf_pack::{self, ChunkId, Keys, Manifest, Packer, Transform};
+use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
+
+/// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
+pub(crate) use crate::shelf_pack::ChunkId;
 
 /// How long the device must have been idle before recompaction runs.
 pub const RECOMPACT_IDLE_SECS: u32 = 120;
@@ -792,10 +795,13 @@ pub(crate) struct Shelf {
     imports: Mutex<HashMap<String, Import>>,
     /// Streams open for playing, by item (`shelf_media.rs`).
     streams: Mutex<HashMap<String, crate::shelf_media::Plan>>,
-    manifests: Mutex<HashMap<String, std::sync::Arc<Manifest>>>,
+    pub(crate) manifests: Mutex<HashMap<String, std::sync::Arc<Manifest>>>,
     /// Chunks recompaction handed out, by id, with their new sealed sizes,
     /// until the app says it kept them.
     recompacted: Mutex<HashMap<ChunkId, u32>>,
+    /// The `own` place's storage client, built once (`shelf_own.rs`).
+    #[cfg(feature = "shelf_own")]
+    pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -823,7 +829,7 @@ struct Import {
 }
 
 /// A `shelf@2` chunk's file name.
-fn chunk_file(id: &ChunkId) -> String {
+pub(crate) fn chunk_file(id: &ChunkId) -> String {
     format!("{}.chunk", hex(id))
 }
 
@@ -832,7 +838,7 @@ fn item_file(id: &str) -> String {
     format!("{id}.shelf")
 }
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
@@ -847,7 +853,7 @@ fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
 }
 
-fn hex(b: &[u8]) -> String {
+pub(crate) fn hex(b: &[u8]) -> String {
     use std::fmt::Write;
     b.iter()
         .fold(String::with_capacity(b.len() * 2), |mut out, x| {
@@ -856,7 +862,7 @@ fn hex(b: &[u8]) -> String {
         })
 }
 
-fn unhex(s: &str) -> Option<Vec<u8>> {
+pub(crate) fn unhex(s: &str) -> Option<Vec<u8>> {
     (0..s.len())
         .step_by(2)
         .map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()))
@@ -902,6 +908,24 @@ fn clean_tags(tags: Vec<String>) -> Result<Vec<String>> {
         return Err(invalid("too_many_tags"));
     }
     Ok(out)
+}
+
+/// The next `updated_at` for a row: now, or a second past its own time
+/// when two writes land in the same second — `own` syncs on it, so the
+/// domain's last-writer-wins needs it strictly increasing.
+pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> String {
+    let now = OffsetDateTime::now_utc();
+    let prev: Option<String> = conn
+        .query_row(
+            &format!("SELECT updated_at FROM {table} WHERE id = ?1"),
+            [id],
+            |r| r.get(0),
+        )
+        .ok();
+    let at = prev
+        .and_then(|p| OffsetDateTime::parse(&p, &Rfc3339).ok())
+        .map_or(now, |p| std::cmp::max(now, p + time::Duration::seconds(1)));
+    at.format(&Rfc3339).unwrap_or_default()
 }
 
 fn purge_at(deleted_at: &str) -> Option<String> {
@@ -1043,7 +1067,7 @@ impl Core {
         Ok(core)
     }
 
-    fn shelf_product(&self) -> Result<()> {
+    pub(crate) fn shelf_product(&self) -> Result<()> {
         if self.remote.domain() == "library" {
             Ok(())
         } else {
@@ -1051,7 +1075,7 @@ impl Core {
         }
     }
 
-    fn library_key(&self) -> Result<SecretKey> {
+    pub(crate) fn library_key(&self) -> Result<SecretKey> {
         lock(&self.shelf.key)
             .clone()
             .ok_or_else(|| invalid("not_library"))
@@ -1059,7 +1083,7 @@ impl Core {
 
     // ── importing ─────────────────────────────────────────────────────
 
-    fn pack_keys(&self) -> Result<Keys> {
+    pub(crate) fn pack_keys(&self) -> Result<Keys> {
         lock(&self.shelf.pack)
             .clone()
             .ok_or_else(|| invalid("not_library"))
@@ -1238,6 +1262,14 @@ impl Core {
             .seal(&im.file_key, &im.item)
             .map_err(pack_problem)?;
         let now = now_rfc3339();
+        #[cfg(feature = "shelf_own")]
+        let place = if self.own_default_place() {
+            "own"
+        } else {
+            "device"
+        };
+        #[cfg(not(feature = "shelf_own"))]
+        let place = "device";
         let title = read.title.map_or_else(
             || title_of(&im.file_name),
             |t| t.chars().take(MAX_TITLE).collect::<String>(),
@@ -1250,8 +1282,8 @@ impl Core {
         tx.execute(
             "INSERT INTO shelf_items (id, kind, mime, playable, title, file_name, size, header, \
              wrapped_key, author, pages, thumbnail, added_at, updated_at, format, manifest, \
-             transform) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13, ?14)",
+             transform, place) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, x'', ?8, ?9, ?10, ?11, ?12, ?12, 2, ?13, ?14, ?15)",
             params![
                 id,
                 sniffed.kind,
@@ -1267,6 +1299,7 @@ impl Core {
                 now,
                 sealed_manifest,
                 i64::from(im.transform.code()),
+                place,
             ],
         )?;
         for (chunk, len) in &im.sealed {
@@ -1321,7 +1354,7 @@ impl Core {
     }
 
     /// A `shelf@2` item's manifest, opened once and kept while the core is.
-    fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
+    pub(crate) fn manifest(&self, id: &str) -> Result<std::sync::Arc<Manifest>> {
         if let Some(m) = lock(&self.shelf.manifests).get(id) {
             return Ok(m.clone());
         }
@@ -1573,13 +1606,14 @@ impl Core {
             author.clone().unwrap_or_default(),
         ]
         .join("\n");
+        let at = next_at(&self.db().conn, "shelf_items", id);
         {
             let db = self.db();
             let tx = db.conn.unchecked_transaction()?;
             let n = tx.execute(
                 "UPDATE shelf_items SET title = ?2, tags = ?3, notes = ?4, author = ?5, \
                  updated_at = ?6 WHERE id = ?1",
-                params![id, title, tags_json, notes, author, now_rfc3339()],
+                params![id, title, tags_json, notes, author, at],
             )?;
             if n == 0 {
                 return Err(invalid("not_found"));
@@ -1607,14 +1641,65 @@ impl Core {
         } else {
             0.0
         };
+        let at = next_at(&self.db().conn, "shelf_items", id);
         let n = self.db().conn.execute(
-            "UPDATE shelf_items SET locator = ?2, fraction = ?3, left_at = ?4 WHERE id = ?1",
-            params![id, locator, fraction, now_rfc3339()],
+            "UPDATE shelf_items SET locator = ?2, fraction = ?3, left_at = ?4, \
+             updated_at = ?4 WHERE id = ?1",
+            params![id, locator, fraction, at],
         )?;
         if n == 0 {
             return Err(invalid("not_found"));
         }
         Ok(())
+    }
+
+    /// Where an item is kept: `device` or `own` (`synced` needs Library's
+    /// server, which isn't built; ADR-0028, decisions 7 and 14). Moving
+    /// an item to `own` queues its upload; taking it back tells the
+    /// server to forget it.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
+    /// or a `shelf@1` item, whose one file has no remote upload path).
+    /// `Rejected("not_set")` when `own` isn't set up.
+    #[cfg(feature = "shelf_own")]
+    pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
+        self.shelf_product()?;
+        match place {
+            "device" | "own" => {}
+            "synced" => return Err(invalid("not_supported")),
+            _ => return Err(invalid("bad_place")),
+        }
+        if place == "own" {
+            self.shelf_own()?
+                .ok_or_else(|| CoreError::Rejected("not_set".into()))?;
+            // Only `shelf@2` items: a `shelf@1` item's one sealed file
+            // has no remote upload path (`shelf@2` chunks have).
+            let format: Option<i64> = self
+                .db()
+                .conn
+                .query_row("SELECT format FROM shelf_items WHERE id = ?1", [id], |r| {
+                    r.get(0)
+                })
+                .optional()?;
+            if format.is_some_and(|f| f != 2) {
+                return Err(invalid("not_supported"));
+            }
+        }
+        let at = next_at(&self.db().conn, "shelf_items", id);
+        let n = self.db().conn.execute(
+            "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
+            params![id, place, at],
+        )?;
+        if n == 0 {
+            return Err(invalid("not_found"));
+        }
+        if place == "device" {
+            // The forget is queued; the record and tomb rules are
+            // shelf_own.rs's.
+            self.own_forget(id)?;
+        }
+        self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
 
     // ── deleting ──────────────────────────────────────────────────────
@@ -1625,9 +1710,11 @@ impl Core {
     /// `InvalidShelf("not_found")`.
     pub fn shelf_delete(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
+        let at = next_at(&self.db().conn, "shelf_items", id);
         let n = self.db().conn.execute(
-            "UPDATE shelf_items SET deleted_at = ?2 WHERE id = ?1 AND deleted_at IS NULL",
-            params![id, now_rfc3339()],
+            "UPDATE shelf_items SET deleted_at = ?2, updated_at = ?2 \
+             WHERE id = ?1 AND deleted_at IS NULL",
+            params![id, at],
         )?;
         if n == 0 {
             return Err(invalid("not_found"));
@@ -1642,9 +1729,10 @@ impl Core {
     pub fn shelf_restore(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         self.deleted_only(id)?;
+        let at = next_at(&self.db().conn, "shelf_items", id);
         self.db().conn.execute(
-            "UPDATE shelf_items SET deleted_at = NULL WHERE id = ?1",
-            [id],
+            "UPDATE shelf_items SET deleted_at = NULL, updated_at = ?2 WHERE id = ?1",
+            params![id, at],
         )?;
         Ok(())
     }
@@ -1764,6 +1852,16 @@ impl Core {
                 if format == Some(1) {
                     files.push(item_file(id));
                 }
+                // An `own` item leaving is a forget the server hears next.
+                // The tomb's stamp must pass the record's: `updated_at`
+                // may already sit a second ahead of now (next_at).
+                #[cfg(feature = "shelf_own")]
+                tx.execute(
+                    "INSERT OR REPLACE INTO shelf_own_tombs (id, at) \
+                     SELECT ?1, ?2 WHERE EXISTS \
+                     (SELECT 1 FROM shelf_items WHERE id = ?1 AND place = 'own')",
+                    params![id, next_at(&tx, "shelf_items", id)],
+                )?;
                 tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
                 tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
             }
@@ -1805,20 +1903,24 @@ impl Core {
             }
         }
         let db = self.db();
-        let held: Vec<Vec<u8>> = {
-            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
-            stmt.query_map([], |r| r.get(0))?
+        let held: Vec<(Vec<u8>, i64)> = {
+            let mut stmt = db.conn.prepare("SELECT id, remote FROM shelf_chunks")?;
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
                 .collect::<rusqlite::Result<_>>()?
         };
         let tx = db.conn.unchecked_transaction()?;
         let mut gone = Vec::new();
-        for id in held {
+        for (id, remote) in held {
             let Ok(chunk) = <ChunkId>::try_from(id.as_slice()) else {
                 continue;
             };
             if !listed.contains(&chunk) {
                 tx.execute("DELETE FROM shelf_chunks WHERE id = ?1", [&id])?;
-                gone.push(chunk_file(&chunk));
+                // A remote-held chunk has no local file: `own`'s sweep
+                // removes its object.
+                if remote == 0 {
+                    gone.push(chunk_file(&chunk));
+                }
             }
         }
         tx.commit()?;
@@ -1922,9 +2024,10 @@ impl Core {
             return Err(invalid("name_taken"));
         }
         let id = if let Some(id) = id {
+            let at = next_at(&self.db().conn, "shelf_collections", id);
             let n = self.db().conn.execute(
-                "UPDATE shelf_collections SET name = ?2 WHERE id = ?1",
-                params![id, name],
+                "UPDATE shelf_collections SET name = ?2, updated_at = ?3 WHERE id = ?1",
+                params![id, name, at],
             )?;
             if n == 0 {
                 return Err(invalid("not_found"));
@@ -1932,9 +2035,11 @@ impl Core {
             id.to_owned()
         } else {
             let id = Uuid::new_v4().to_string();
+            let now = now_rfc3339();
             self.db().conn.execute(
-                "INSERT INTO shelf_collections (id, name, created_at) VALUES (?1, ?2, ?3)",
-                params![id, name, now_rfc3339()],
+                "INSERT INTO shelf_collections (id, name, created_at, updated_at) \
+                 VALUES (?1, ?2, ?3, ?3)",
+                params![id, name, now],
             )?;
             id
         };
@@ -1950,6 +2055,8 @@ impl Core {
     /// `InvalidShelf("not_found")`.
     pub fn shelf_delete_collection(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        self.own_forget(&format!("coll:{id}"))?;
         let n = self
             .db()
             .conn
@@ -1992,6 +2099,11 @@ impl Core {
                 params![collection, item],
             )?;
         }
+        // The item's collections are part of its record: it is news.
+        db.conn.execute(
+            "UPDATE shelf_items SET updated_at = ?2 WHERE id = ?1",
+            params![item, next_at(&db.conn, "shelf_items", item)],
+        )?;
         Ok(())
     }
 

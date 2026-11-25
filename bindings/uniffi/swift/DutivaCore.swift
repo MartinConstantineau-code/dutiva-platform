@@ -4502,6 +4502,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfDeleted() throws  -> [ShelfItem]
     
     /**
+     * Reads one piece of an `own` item: the sealed bytes fetched from
+     * the person's server, opened to the plaintext.
+     * `invalid_shelf` (`not_found`, `not_own`).
+     */
+    func shelfFetch(id: String, index: UInt32) throws  -> Data
+    
+    /**
      * Every file the library keeps on this device.
      */
     func shelfFiles() throws  -> [String]
@@ -4560,6 +4567,53 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shelfOriginal(id: String, stored: Data) throws  -> Data
     
     /**
+     * The person's own storage, if set up.
+     */
+    func shelfOwn() throws  -> OwnSite?
+    
+    /**
+     * Forgets the person's own storage (the secret included). Items
+     * stay where they are; nothing is removed from the server.
+     */
+    func shelfOwnClear() throws 
+    
+    /**
+     * Sends one chunk file to the person's server (the bytes the app
+     * read from its own copy). `rejected` (`not_set`, `bad_name`).
+     */
+    func shelfOwnPut(name: String, bytes: Data) throws 
+    
+    /**
+     * Sets up (or replaces) the person's own storage: the endpoint —
+     * `https`, or `http` at a private address only — the bucket, a key
+     * prefix, the signing region (`""` for `us-east-1`), the access key
+     * pair and whether new items go there by default. `rejected`
+     * (`bad_address`, `not_private`, `empty_key`).
+     */
+    func shelfOwnSet(url: String, bucket: String, prefix: String, region: String, keyId: String, secret: String, byDefault: Bool) throws  -> OwnSite
+    
+    /**
+     * Pushes what changed here, pulls what changed on the person's
+     * server, and applies forgets. `rejected` (`not_set`), `offline`
+     * when it can't be reached.
+     */
+    func shelfOwnSync() throws  -> OwnSync
+    
+    /**
+     * "Test the connection": lists the bucket's first key. `rejected`
+     * (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
+     * reached.
+     */
+    func shelfOwnTest() throws 
+    
+    /**
+     * The chunk files whose sealed bytes the app should hand to
+     * `shelf_own_put`: every chunk an `own` item's manifest names that
+     * the server isn't known to hold yet.
+     */
+    func shelfOwnUploads() throws  -> [String]
+    
+    /**
      * The pieces an item is made of, in order.
      */
     func shelfPieces(id: String) throws  -> [ShelfPiece]
@@ -4605,6 +4659,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps where an item was left off.
      */
     func shelfSetLeftOff(id: String, locator: String, fraction: Double) throws 
+    
+    /**
+     * Where an item is kept: `device` (this device only) or `own` (its
+     * sealed pieces and record sync to the person's own server).
+     * `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
+     */
+    func shelfSetPlace(id: String, place: String) throws  -> ShelfItem
     
     /**
      * Records whether the person agrees that a PNG may be kept as its
@@ -13589,6 +13650,22 @@ open func shelfDeleted()throws  -> [ShelfItem]  {
 }
     
     /**
+     * Reads one piece of an `own` item: the sealed bytes fetched from
+     * the person's server, opened to the plaintext.
+     * `invalid_shelf` (`not_found`, `not_own`).
+     */
+open func shelfFetch(id: String, index: UInt32)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_fetch(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Every file the library keeps on this device.
      */
 open func shelfFiles()throws  -> [String]  {
@@ -13740,6 +13817,108 @@ open func shelfOriginal(id: String, stored: Data)throws  -> Data  {
 }
     
     /**
+     * The person's own storage, if set up.
+     */
+open func shelfOwn()throws  -> OwnSite?  {
+    return try  FfiConverterOptionTypeOwnSite.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Forgets the person's own storage (the secret included). Items
+     * stay where they are; nothing is removed from the server.
+     */
+open func shelfOwnClear()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_clear(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sends one chunk file to the person's server (the bytes the app
+     * read from its own copy). `rejected` (`not_set`, `bad_name`).
+     */
+open func shelfOwnPut(name: String, bytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_put(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sets up (or replaces) the person's own storage: the endpoint —
+     * `https`, or `http` at a private address only — the bucket, a key
+     * prefix, the signing region (`""` for `us-east-1`), the access key
+     * pair and whether new items go there by default. `rejected`
+     * (`bad_address`, `not_private`, `empty_key`).
+     */
+open func shelfOwnSet(url: String, bucket: String, prefix: String, region: String, keyId: String, secret: String, byDefault: Bool)throws  -> OwnSite  {
+    return try  FfiConverterTypeOwnSite_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_set(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(bucket),
+        FfiConverterString.lower(prefix),
+        FfiConverterString.lower(region),
+        FfiConverterString.lower(keyId),
+        FfiConverterString.lower(secret),
+        FfiConverterBool.lower(byDefault),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Pushes what changed here, pulls what changed on the person's
+     * server, and applies forgets. `rejected` (`not_set`), `offline`
+     * when it can't be reached.
+     */
+open func shelfOwnSync()throws  -> OwnSync  {
+    return try  FfiConverterTypeOwnSync_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_sync(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * "Test the connection": lists the bucket's first key. `rejected`
+     * (`not_set`, `wrong_key`, `no_bucket`), `offline` when it can't be
+     * reached.
+     */
+open func shelfOwnTest()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_test(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The chunk files whose sealed bytes the app should hand to
+     * `shelf_own_put`: every chunk an `own` item's manifest names that
+     * the server isn't known to hold yet.
+     */
+open func shelfOwnUploads()throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_own_uploads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The pieces an item is made of, in order.
      */
 open func shelfPieces(id: String)throws  -> [ShelfPiece]  {
@@ -13860,6 +14039,22 @@ open func shelfSetLeftOff(id: String, locator: String, fraction: Double)throws  
         FfiConverterDouble.lower(fraction),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Where an item is kept: `device` (this device only) or `own` (its
+     * sealed pieces and record sync to the person's own server).
+     * `rejected` (`bad_place`, `not_set`); `invalid_shelf` (`not_found`).
+     */
+open func shelfSetPlace(id: String, place: String)throws  -> ShelfItem  {
+    return try  FfiConverterTypeShelfItem_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shelf_set_place(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(place),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -43511,6 +43706,126 @@ public func FfiConverterTypeOwnRule_lower(_ value: OwnRule) -> RustBuffer {
 
 
 /**
+ * The person's own storage, as the settings screen shows it: everything
+ * but the secret, which `has_key` reports.
+ */
+public struct OwnSite: Equatable, Hashable {
+    /**
+     * The endpoint as typed (`https://…`, or `http://` a private address).
+     */
+    public var url: String
+    /**
+     * The bucket.
+     */
+    public var bucket: String
+    /**
+     * The key prefix the person chose, or the default.
+     */
+    public var prefix: String
+    /**
+     * The signing region (`us-east-1` for `MinIO` and Garage).
+     */
+    public var region: String
+    /**
+     * The access key id (the secret half is never read back).
+     */
+    public var keyId: String
+    /**
+     * A secret is kept.
+     */
+    public var hasKey: Bool
+    /**
+     * New items go to `own` by default.
+     */
+    public var byDefault: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The endpoint as typed (`https://…`, or `http://` a private address).
+         */url: String, 
+        /**
+         * The bucket.
+         */bucket: String, 
+        /**
+         * The key prefix the person chose, or the default.
+         */prefix: String, 
+        /**
+         * The signing region (`us-east-1` for `MinIO` and Garage).
+         */region: String, 
+        /**
+         * The access key id (the secret half is never read back).
+         */keyId: String, 
+        /**
+         * A secret is kept.
+         */hasKey: Bool, 
+        /**
+         * New items go to `own` by default.
+         */byDefault: Bool) {
+        self.url = url
+        self.bucket = bucket
+        self.prefix = prefix
+        self.region = region
+        self.keyId = keyId
+        self.hasKey = hasKey
+        self.byDefault = byDefault
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnSite: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnSite: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnSite {
+        return
+            try OwnSite(
+                url: FfiConverterString.read(from: &buf), 
+                bucket: FfiConverterString.read(from: &buf), 
+                prefix: FfiConverterString.read(from: &buf), 
+                region: FfiConverterString.read(from: &buf), 
+                keyId: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                byDefault: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnSite, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.bucket, into: &buf)
+        FfiConverterString.write(value.prefix, into: &buf)
+        FfiConverterString.write(value.region, into: &buf)
+        FfiConverterString.write(value.keyId, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.byDefault, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSite_lift(_ buf: RustBuffer) throws -> OwnSite {
+    return try FfiConverterTypeOwnSite.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSite_lower(_ value: OwnSite) -> RustBuffer {
+    return FfiConverterTypeOwnSite.lower(value)
+}
+
+
+/**
  * One sentence in the member's own voice: its lip track (JSON, version 1)
  * and its WAV.
  */
@@ -43565,6 +43880,85 @@ public func FfiConverterTypeOwnSpeechPart_lift(_ buf: RustBuffer) throws -> OwnS
 #endif
 public func FfiConverterTypeOwnSpeechPart_lower(_ value: OwnSpeechPart) -> RustBuffer {
     return FfiConverterTypeOwnSpeechPart.lower(value)
+}
+
+
+/**
+ * What `shelf_own_sync` did.
+ */
+public struct OwnSync: Equatable, Hashable {
+    /**
+     * Item or collection records written to the server.
+     */
+    public var pushed: UInt32
+    /**
+     * Records pulled and applied.
+     */
+    public var pulled: UInt32
+    /**
+     * Remote objects removed (forgets and swept chunks).
+     */
+    public var removed: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Item or collection records written to the server.
+         */pushed: UInt32, 
+        /**
+         * Records pulled and applied.
+         */pulled: UInt32, 
+        /**
+         * Remote objects removed (forgets and swept chunks).
+         */removed: UInt32) {
+        self.pushed = pushed
+        self.pulled = pulled
+        self.removed = removed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnSync: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnSync: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnSync {
+        return
+            try OwnSync(
+                pushed: FfiConverterUInt32.read(from: &buf), 
+                pulled: FfiConverterUInt32.read(from: &buf), 
+                removed: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnSync, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.pushed, into: &buf)
+        FfiConverterUInt32.write(value.pulled, into: &buf)
+        FfiConverterUInt32.write(value.removed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSync_lift(_ buf: RustBuffer) throws -> OwnSync {
+    return try FfiConverterTypeOwnSync.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSync_lower(_ value: OwnSync) -> RustBuffer {
+    return FfiConverterTypeOwnSync.lower(value)
 }
 
 
@@ -58873,6 +59267,30 @@ fileprivate struct FfiConverterOptionTypeOwnModel: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeOwnSite: FfiConverterRustBuffer {
+    typealias SwiftType = OwnSite?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeOwnSite.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeOwnSite.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeOwnVoice: FfiConverterRustBuffer {
     typealias SwiftType = OwnVoice?
 
@@ -68017,6 +68435,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_deleted() != 17268) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_fetch() != 26891) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_files() != 26765) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68050,6 +68471,27 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_original() != 6776) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own() != 14051) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_clear() != 63914) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_put() != 21540) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_set() != 17152) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_sync() != 59006) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_test() != 27473) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_own_uploads() != 64933) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_pieces() != 13535) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68075,6 +68517,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_left_off() != 9031) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_place() != 35899) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shelf_set_png_pixels() != 45339) {

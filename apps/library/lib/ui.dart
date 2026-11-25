@@ -27,9 +27,15 @@ abstract final class Feel {
 const column = 960.0;
 
 /// The words for a failure: the core's rule by its code, else plainly.
+/// A refusal from the person's own server (`Rejected`, `shelf_s3.rs`)
+/// has its own words; `remote_<status>` is the refusal without a name.
 Msg failureWords(Object e) => switch (e) {
   Failure(kind: FailureKind.invalidShelf, :final code) =>
     LibraryRules.codes[code] ?? LibraryCommon.failed,
+  Failure(kind: FailureKind.rejected, :final code) =>
+    LibraryRules.rejected[code] ??
+        (code.startsWith('remote_') ? LibraryRules.rejectedRemote : LibraryCommon.failed),
+  Failure(kind: FailureKind.offline) => LibraryCommon.offline,
   _ => LibraryCommon.failed,
 };
 
