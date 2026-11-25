@@ -3,6 +3,8 @@
 // Drawn as Wellness draws its sign-in (the founder's direction, 2026-11-24):
 // a bar with the mark and the switches, then one soft card on the page.
 
+import 'dart:async';
+
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -36,8 +38,27 @@ class _SignInScreenState extends State<SignInScreen> {
   Msg? _error;
   bool _busy = false;
 
+  /// Leaving for the mail app: the keyboard goes down first, so the browser
+  /// has no keyboard height to hand back stale on return.
+  late final AppLifecycleListener _life = AppLifecycleListener(
+    onHide: () => FocusManager.instance.primaryFocus?.unfocus(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+    // A code sent before the browser reloaded the tab: back to entering it.
+    final pending = widget.prefs?.pendingCodeEmail;
+    if (pending != null) {
+      _sentTo = pending;
+      _email.text = pending;
+    }
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();
@@ -62,6 +83,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.workspace.core.requestCode(email);
+      unawaited(widget.prefs?.setPendingCode(email));
       setState(() => _sentTo = email);
     } on Failure catch (f) {
       setState(() => _error = _failure(f));
@@ -78,6 +100,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.workspace.core.verifyCode(email, _code.text.trim());
+      unawaited(widget.prefs?.setPendingCode(null));
       Feel.commit();
       await widget.workspace.signedIn(email);
     } on Failure catch (f) {
@@ -202,6 +225,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     onPressed: _busy
                         ? null
                         : () => setState(() {
+                            unawaited(widget.prefs?.setPendingCode(null));
                             _sentTo = null;
                             _code.clear();
                             _error = null;
@@ -216,7 +240,14 @@ class _SignInScreenState extends State<SignInScreen> {
         ),
       ),
     );
+    // The keyboard's room, at most half the screen: a mobile browser can
+    // report a keyboard nearly the screen's height after the person comes
+    // back from another app (Chrome on Android, 2026-11-25). The page never
+    // shrinks for it, so the card can't collapse to nothing under the bar.
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom.clamp(0.0, screen / 2);
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
           children: [
@@ -225,7 +256,7 @@ class _SignInScreenState extends State<SignInScreen> {
               child: Center(
                 child: SingleChildScrollView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxl * 2),
+                  padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxl * 2 + keyboard),
                   child: card,
                 ),
               ),

@@ -34,8 +34,21 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _busy = false;
   Msg? _error;
 
+  /// Leaving for the mail app: the keyboard goes down first, so the browser
+  /// has no keyboard height to hand back stale on return.
+  late final AppLifecycleListener _life = AppLifecycleListener(
+    onHide: () => FocusManager.instance.primaryFocus?.unfocus(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();
@@ -77,8 +90,15 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
+    // The keyboard's room, at most half the screen: a mobile browser can
+    // report a keyboard nearly the screen's height after the person comes
+    // back from another app (Chrome on Android, 2026-11-25). The page never
+    // shrinks for it, so the card can't collapse to nothing under the bar.
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom.clamp(0.0, screen / 2);
     return Scaffold(
       backgroundColor: t.bg,
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
           children: [
@@ -86,11 +106,11 @@ class _SignInScreenState extends State<SignInScreen> {
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: EdgeInsets.fromLTRB(
                     WellnessSpace.lg,
                     0,
                     WellnessSpace.lg,
-                    WellnessSpace.xxl * 2,
+                    WellnessSpace.xxl * 2 + keyboard,
                   ),
                   child: _card(context, t),
                 ),

@@ -22,6 +22,16 @@ const prefsApp = 'careers';
 const themeKey = 'careers.theme';
 const languageKey = 'careers.language';
 
+/// A sign-in code sent and not yet entered: `<ms since epoch>|<email>`.
+/// Chrome on a phone may reload the tab while the person reads their mail;
+/// this brings them back to the code instead of the start. Kept on this
+/// device only, cleared once used or abandoned, and ignored past
+/// [pendingCodeLife].
+const pendingCodeKey = 'careers.pending_code';
+
+/// How long a sent code is worth coming back to.
+const pendingCodeLife = Duration(minutes: 30);
+
 /// Keeps one choice; `null` removes it.
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -36,16 +46,19 @@ class Prefs extends ChangeNotifier {
     this.themeMode = ThemeMode.system,
     this.access = const AccessSettings(),
     this.write = _keepNothing,
+    this.pendingCode,
   });
 
   /// From kept values; anything unknown follows the system.
   factory Prefs.fromStored({
     String? theme,
     String? language,
+    String? pendingCode,
     AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
     access: access,
+    pendingCode: pendingCode,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     locale: switch (language) {
       'fr' => supportedLocales.last,
@@ -74,6 +87,27 @@ class Prefs extends ChangeNotifier {
     locale = value;
     notifyListeners();
     await write(languageKey, value?.languageCode);
+  }
+
+  /// The kept [pendingCodeKey] value, as stored.
+  String? pendingCode;
+
+  /// The email a code was sent to, if that was within [pendingCodeLife].
+  String? get pendingCodeEmail {
+    final kept = pendingCode;
+    final bar = kept?.indexOf('|') ?? -1;
+    if (kept == null || bar < 1) return null;
+    final at = int.tryParse(kept.substring(0, bar));
+    if (at == null) return null;
+    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at));
+    if (age.isNegative || age > pendingCodeLife) return null;
+    return kept.substring(bar + 1);
+  }
+
+  /// Keeps (or, with null, forgets) the email a code was just sent to.
+  Future<void> setPendingCode(String? email) async {
+    pendingCode = email == null ? null : '${DateTime.now().millisecondsSinceEpoch}|$email';
+    await write(pendingCodeKey, pendingCode);
   }
 
   Future<void> setThemeMode(ThemeMode value) async {

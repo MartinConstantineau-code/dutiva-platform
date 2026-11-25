@@ -131,6 +131,29 @@ Future<void> openRooms(WidgetTester tester) async {
 
 void main() {
   group('sign-in', () {
+    testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
+      tester,
+    ) async {
+      // Seen in Chrome on Android (2026-11-25, in Careers, which shares this
+      // layout): on return the browser still reported a keyboard almost the
+      // screen's height, and the page under the bar collapsed to nothing.
+      final core = FakeCore()..email = null;
+      await pumpApp(tester, core: core);
+      await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.text(WellnessCommon.sendCode.en));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding(bottom: tester.view.physicalSize.height - 40);
+      await tester.pumpAndSettle();
+      final field = find.byType(TextField);
+      expect(field.hitTestable(), findsOneWidget);
+      final box = tester.getRect(field);
+      expect(box.height, greaterThan(0));
+      expect(
+        box.bottom,
+        lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio),
+      );
+    });
+
     testWidgets('invite-only, in the web’s words, with problems in clay', (tester) async {
       final core = FakeCore()..email = null;
       await pumpApp(tester, core: core);
