@@ -327,3 +327,7 @@ String notice(Lang l, Msg text, {String? role}) =>
 
 /// A small status label beside a product: open, by invitation, in development.
 String chip(Lang l, Msg text, String kind) => '<span class="chip $kind">${esc(text.of(l))}</span>';
+
+/// Two labels side by side: every app is an early preview, then how to get in.
+String chips(Lang l, Msg early, Msg access, String kind) =>
+    '<span class="chip-row">${chip(l, early, 'early')}${chip(l, access, kind)}</span>';

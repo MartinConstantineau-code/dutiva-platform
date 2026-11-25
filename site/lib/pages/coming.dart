@@ -32,7 +32,16 @@ String _contact(Lang l, Product p) {
 String _statusBlock(Lang l, Product p, Msg disclaimer) => section(
   l,
   const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
-  '${lines(l, const [_status, _selfServe])}${notice(l, disclaimer)}${_contact(l, p)}',
+  '${lines(l, [_status, p.previewNote!, _selfServe])}'
+  '<div class="actions">${_tryButton(l, p, primary: false)}</div>'
+  '${notice(l, disclaimer)}${_contact(l, p)}',
+);
+
+/// The way into the product's early testing build (the founder, 2026-11-25).
+String _tryButton(Lang l, Product p, {bool primary = true}) => button(
+  p.app!,
+  const Msg('Try the testing build', 'Essayer la version d’essai').of(l), // [FR self-authored]
+  primary: primary,
 );
 
 String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
@@ -40,10 +49,12 @@ String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
   eyebrow: sideAndStatus(p),
   title: title,
   lead: lead,
-  actions: button(
-    'mailto:support@dutiva.ca?subject=${Uri.encodeComponent(p.name.of(l))}',
-    const Msg('Write to us', 'Nous écrire').of(l), // [FR self-authored]
-  ),
+  actions:
+      _tryButton(l, p) +
+      button(
+        'mailto:support@dutiva.ca?subject=${Uri.encodeComponent(p.name.of(l))}',
+        const Msg('Write to us', 'Nous écrire').of(l), // [FR self-authored]
+      ),
 );
 
 // ------------------------------------------------------------------ Press --

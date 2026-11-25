@@ -64,6 +64,12 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
    and carries none of it. The site does not link to a testing build;
    those products' pages stay "not open yet".
 
+   **Amended 2026-11-25 (the founder):** the site now links each testing
+   build as an **early preview**, at its `/app` only, always with a line
+   saying what the build keeps (Press, Ops and Sentinel: empty, nothing
+   saved or sent; Dutiva Library, ADR-0028: files kept on the device).
+   Those products' pages still say they are not open yet.
+
 ## Consequences
 
 - One place to deploy, one config to read; the cost is the whole upload
