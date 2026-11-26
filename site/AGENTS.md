@@ -31,6 +31,13 @@ product sets its `side` in
 `lib/products.dart`; the header marks the page's side, and every product
 page ends with the other apps on its side (`lib/pages/parts.dart`).
 
+The footer is the company's: every app, the company's pages and where each
+app's policies live. What belongs to one app sits in that app's **band**
+above the footer, on its pages (`lib/pages/bands.dart`; a page names its app
+in `Page.app`). The header's **Help** (`/support`) is help with every app;
+HR's own Help Centre keeps `/help`. A link that belongs to one app goes in
+its band, never in the footer.
+
 ## Rules
 
 1. **Each product's fact sheet governs its page.** HR:

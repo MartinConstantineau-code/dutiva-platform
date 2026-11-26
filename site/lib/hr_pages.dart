@@ -70,6 +70,7 @@ HrPage _page(Map<String, dynamic> raw) {
       title: Msg(_siteTitle(title.en), _siteTitle(title.fr)),
       description: _msg(raw['description']),
       serifTitles: true,
+      app: 'hr',
       body: (l) {
         final html = blocks[l]!.map((b) => _block(b, l)).join('\n');
         // A page with a breadcrumb needs no second way back above its title.

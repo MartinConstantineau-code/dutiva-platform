@@ -6,10 +6,9 @@
 import '../products.dart';
 import '../site.dart';
 
-String _mark(Product p, {int size = 48}) => p.mark == null
-    ? '<span class="mono" aria-hidden="true">${esc(p.name.en.split(' ').last[0])}</span>'
-    : '<img${p.id == 'hr' ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" '
-          'width="$size" height="$size">';
+String _mark(Product p, {int size = 48}) =>
+    '<img${p.id == 'hr' ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" '
+    'width="$size" height="$size">';
 
 /// One app's card, linking to its page (or, for Careers, its app).
 String appCard(Lang l, Product p) {

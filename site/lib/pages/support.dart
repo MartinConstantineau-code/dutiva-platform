@@ -9,10 +9,11 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'bands.dart' show helpCards;
 import 'hr.dart' show hrApp, hrDisclaimer;
 import 'parts.dart';
 
-const _helpPath = Msg('/help', '/fr/aide');
+const _helpPath = Chrome.helpPath;
 
 String _mail(String address) => '<a href="mailto:$address">$address</a>';
 
@@ -42,11 +43,11 @@ final contactPage = Page(
       title: const Msg('Contact Dutiva support', 'Joindre le soutien de Dutiva'),
       lead: const [
         Msg(
-          'Write to us — no account needed. We reply in writing. Check the Help Centre first; '
+          'Write to us — no account needed. We reply in writing. Check your app’s help first; '
               'most questions are answered there.',
           // [FR self-authored] (HR's contact intro, without the form)
-          'Écrivez-nous — aucun compte requis. Nous répondons par écrit. Consultez d’abord le '
-              'Centre d’aide : la plupart des questions y trouvent réponse.',
+          'Écrivez-nous — aucun compte requis. Nous répondons par écrit. Consultez d’abord l’aide '
+              'de votre application : la plupart des questions y trouvent réponse.',
         ),
       ],
       actions: [
@@ -55,7 +56,10 @@ final contactPage = Page(
           const Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca').of(l),
           primary: true,
         ),
-        button(_helpPath.of(l), const Msg('Help Centre', 'Centre d’aide').of(l)),
+        button(
+          _helpPath.of(l),
+          const Msg('Help with each app', 'Aide pour chaque application').of(l),
+        ), // [FR self-authored]
       ].join(),
     ),
     '<div class="wrap">${notice(l, const Msg('Please don’t send confidential workplace records, medical information or investigation evidence by email. If we need more, we’ll tell you how to send it securely.', 'N’envoyez pas de dossiers de travail confidentiels, de renseignements médicaux ni d’éléments d’enquête par courriel. S’il nous faut plus, nous vous dirons comment les transmettre de façon sécurisée.'))}</div>', // [FR self-authored]
@@ -101,6 +105,52 @@ final contactPage = Page(
   ].join('\n'),
 );
 
+// ------------------------------------------------------------------ help --
+
+/// Help with every app, the header's "Help": each app's own help, and
+/// where to write when it isn't enough. HR's Help Centre stays at /help.
+final helpHubPage = Page(
+  path: Chrome.helpPath,
+  serifTitles: true,
+  title: const Msg(
+    'Help with every Dutiva app | Dutiva',
+    'Aide pour chaque application Dutiva | Dutiva',
+  ), // [FR self-authored]
+  description: const Msg(
+    'Where to get help with each Dutiva app — HR compliance, Wellness, Invest, Careers, Library, '
+        'Press, Ops and Sentinel — and how to reach a person when you need one.',
+    'Où trouver de l’aide pour chaque application Dutiva — Conformité RH, Mieux-être, Invest, '
+        'Carrières, Bibliothèque, Presse, Ops et Sentinel — et comment joindre une personne.',
+  ), // [FR self-authored]
+  body: (l) => [
+    hero(
+      l: l,
+      eyebrow: const Msg('Help', 'Aide'),
+      title: const Msg('Help with every Dutiva app', 'De l’aide pour chaque application Dutiva'),
+      lead: const [
+        Msg(
+          'Each app has its own help and its own account. Find yours below; if it doesn’t answer '
+              'your question, write to us.',
+          'Chaque application a sa propre aide et son propre compte. Trouvez la vôtre ci-dessous; '
+              'si elle ne répond pas à votre question, écrivez-nous.',
+        ),
+      ],
+      actions: [
+        button(
+          'mailto:support@dutiva.ca',
+          const Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca').of(l),
+          primary: true,
+        ),
+        button(
+          const Msg('/contact', '/fr/contact').of(l),
+          const Msg('Other ways to reach us', 'Autres façons de nous joindre').of(l),
+        ),
+      ].join(),
+    ),
+    section(l, const Msg('Find your app', 'Trouvez votre application'), helpCards(l)),
+  ].join('\n'),
+); // [FR self-authored] (the page's words)
+
 // ---------------------------------------------------------------- status --
 
 /// The team's own report, by hand: this page checks nothing itself. Update
@@ -117,6 +167,7 @@ const _services = [
 const _operational = Msg('Operational', 'Opérationnel');
 
 final statusPage = Page(
+  app: 'hr',
   path: const Msg('/status', '/fr/etat'),
   serifTitles: true,
   title: const Msg('Service status | Dutiva', 'État des services | Dutiva'),
@@ -273,6 +324,7 @@ String _result(Lang l, _Result r) {
 }
 
 final jurisdictionPage = Page(
+  app: 'hr',
   path: const Msg('/tools/jurisdiction-check', '/fr/outils/verification-juridiction'),
   side: Side.organizations,
   serifTitles: true,
@@ -343,6 +395,7 @@ ${_again(l)}
 // --------------------------------------------------------------- careers --
 
 final careersPage = Page(
+  app: 'careers',
   path: careers.path,
   side: Side.you,
   serifTitles: true,

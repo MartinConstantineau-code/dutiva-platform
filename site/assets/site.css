@@ -55,9 +55,6 @@ h3 {
 
 h1 {
   letter-spacing: -0.015em;
-}
-
-h1 {
   font-size: clamp(var(--size-hero), 6vw, 48px);
 }
 
@@ -117,9 +114,6 @@ img {
 .top {
   border-bottom: 1px solid var(--line);
   background: var(--floor);
-}
-
-.top {
   position: sticky;
   top: 0;
   z-index: 5;
@@ -225,9 +219,6 @@ img {
   color: var(--text2);
   font-size: var(--size-body);
   text-decoration: none;
-}
-
-.nav a {
   position: relative;
 }
 
@@ -520,15 +511,10 @@ img.tile {
   font-size: var(--size-body);
 }
 
-.app-rows img,
-.app-rows .mono {
+.app-rows img {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-}
-
-.app-rows .mono {
-  font-size: var(--size-body);
 }
 
 .assistants .card {
@@ -630,35 +616,19 @@ img.tile {
   opacity: 1;
 }
 
-/* In development: quieter cards, an outlined initial instead of a filled one. */
+/* Not open yet: quieter cards. */
 .product.soon {
   background: transparent;
-}
-
-.product.soon .mono {
-  background: transparent;
-  border: 1.5px dashed var(--line-strong);
-  color: var(--text2);
 }
 
 .product.soon img {
   opacity: 0.85;
 }
 
-.product img,
-.mono {
+.product img {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-control);
-}
-
-.mono {
-  display: inline-grid;
-  place-items: center;
-  background: var(--signal);
-  color: var(--on-fill);
-  font-weight: 700;
-  font-size: var(--size-title);
 }
 
 .product-area {
@@ -682,17 +652,12 @@ img.tile {
   margin-bottom: var(--space-xs);
 }
 
-.product-head img,
-.product-head .mono {
+.product-head img {
   flex: none;
 }
 
 .product-head .product-area {
   display: block;
-}
-
-.product .mono {
-  font-size: var(--size-title);
 }
 
 .product .chip-row {
@@ -1235,6 +1200,61 @@ img.tile {
   border-top: 1px solid var(--line);
 }
 
+/* An app's band, above the footer on its pages (pages/bands.dart) */
+
+.app-band {
+  background: var(--raised);
+  border-top: 1px solid var(--line);
+  padding: var(--space-xl) 0;
+}
+
+.app-band-head {
+  margin: 0 0 var(--space-md);
+}
+
+.app-band-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--layout-target);
+  color: var(--text1);
+  font-weight: 700;
+  font-size: var(--size-body-large);
+  text-decoration: none;
+}
+
+.app-band-head img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.app-band-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.app-band-links a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--text2);
+}
+
+.app-band-links a:not(.btn):hover {
+  color: var(--text1);
+}
+
+.app-band .fine {
+  margin: var(--space-md) 0 0;
+  color: var(--text2);
+}
+
 /* Footer */
 
 .foot {
@@ -1292,6 +1312,10 @@ img.tile {
   text-decoration: underline;
 }
 
+.foot-mail {
+  margin-bottom: 0;
+}
+
 .foot-brand {
   display: flex;
   align-items: center;
@@ -1306,6 +1330,53 @@ img.tile {
 }
 
 @media (max-width: 599px) {
+  /* The footer on a phone: one group under another, its links side by
+     side, so it reads in a screen or two instead of a long single list. */
+  .foot {
+    padding-top: var(--space-xl);
+  }
+
+  .foot-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .foot-intro {
+    padding-bottom: var(--space-md);
+  }
+
+  .foot-grid > div:not(.foot-intro) {
+    padding: var(--space-md) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .foot h2 {
+    margin-bottom: var(--space-xs);
+    color: var(--text3);
+    font-size: var(--size-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .foot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-lg);
+  }
+
+  .foot li a {
+    min-height: 36px;
+  }
+
+  .foot-base {
+    flex-direction: column;
+  }
+
+  .foot-base .copy {
+    margin-top: var(--space-md);
+  }
+
   .nav ul {
     gap: 0 var(--space-md);
   }
@@ -1329,7 +1400,10 @@ img.tile {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .facts,
+  .facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .foot-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1338,6 +1412,10 @@ img.tile {
 @media (min-width: 840px) {
   .hero {
     padding: 72px 0 var(--space-xxl);
+  }
+
+  .foot-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   /* Two or four cards read as rows of two, never three and one alone. */
@@ -1382,8 +1460,21 @@ img.tile {
     grid-template-columns: repeat(4, 1fr);
   }
 
+}
+
+@media (min-width: 1024px) {
+  /* The company on the left, then its four columns. */
   .foot-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  }
+
+  .foot-grid > :first-child {
+    grid-column: auto;
+    padding-right: var(--space-xl);
+  }
+
+  .foot {
+    font-size: var(--size-data);
   }
 }
 

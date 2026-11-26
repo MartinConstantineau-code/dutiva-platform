@@ -32,6 +32,7 @@ const wellnessCrisis = Msg(
 );
 
 final wellnessPage = Page(
+  app: 'wellness',
   path: wellness.path,
   side: Side.you,
   serifTitles: true,
