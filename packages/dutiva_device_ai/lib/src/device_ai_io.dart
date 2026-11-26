@@ -8,9 +8,18 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import 'device_ai_types.dart';
+import 'model_store.dart';
 
 const _channel = MethodChannel('dutiva_device_ai');
 const _generate = EventChannel('dutiva_device_ai/generate');
+
+/// This app's shared store on a desktop build (ADR-0030); null on
+/// Android (its plugin holds the store) and iOS (none until the App
+/// Group). A desktop has no model plugin yet: the store is what a
+/// desktop model's download will check first, and it keeps the
+/// sharing flag meanwhile.
+ModelStore? _store;
+ModelStore get _models => _store ??= modelStore();
 
 String? _mirror;
 final _updates = StreamController<GemmaState>.broadcast();
@@ -92,12 +101,19 @@ Future<GemmaState> removeGemma() async => GemmaState.from(await _call<Object>('r
 
 /// The person's shared-store switch (ADR-0030), on by default.
 Future<bool> modelsSharing() async =>
-    (await _call<Map>('modelsSharing'))?['sharing'] as bool? ?? true;
+    (await _call<Map>('modelsSharing'))?['sharing'] as bool? ?? _models.sharing;
 
 /// Turns the shared store on or off for this app: off, it neither
 /// offers its files nor reads a peer's.
-Future<GemmaState> setModelsSharing(bool on) async =>
-    GemmaState.from(await _call<Object>('setModelsSharing', {'on': on}));
+Future<GemmaState> setModelsSharing(bool on) async {
+  final s = await _call<Object>('setModelsSharing', {'on': on});
+  if (s == null) {
+    // A platform without the plugin (a desktop): the flag is its store's.
+    _models.sharing = on;
+    return GemmaState.from({'state': 'unsupported', 'sharing': on});
+  }
+  return GemmaState.from(s);
+}
 
 Stream<String> _turn(Map<String, Object?> args) =>
     _generate.receiveBroadcastStream(args).map((e) => e as String);
