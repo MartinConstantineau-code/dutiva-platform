@@ -60,7 +60,8 @@ abstract interface class ThinksPort {
 
 /// The product's words for the screen, each an EN and FR pair. `{name}`
 /// is the platform model's or Gemma's name; `{size}` Gemma's size;
-/// `{done}` and `{total}` a download's progress.
+/// `{apps}` the other Dutiva apps listing it; `{done}` and `{total}` a
+/// download's progress.
 class ThinksWords {
   const ThinksWords({
     required this.title,
@@ -93,6 +94,10 @@ class ThinksWords {
     required this.gemmaNoRoom,
     required this.gemmaToken,
     required this.gemmaTokenHint,
+    required this.shareModels,
+    required this.shareModelsHint,
+    required this.gemmaShared,
+    required this.gemmaKept,
     required this.ownTitle,
     required this.ownIntro,
     required this.ownFind,
@@ -146,6 +151,18 @@ class ThinksWords {
   final Msg gemmaNoRoom;
   final Msg gemmaToken;
   final Msg gemmaTokenHint;
+
+  /// The shared-store switch (ADR-0030) and its one-line explanation.
+  final Msg shareModels;
+  final Msg shareModelsHint;
+
+  /// `{name}` (`{size}`) is here and `{apps}` (other Dutiva apps) list it
+  /// too — the model is shown once, shared.
+  final Msg gemmaShared;
+
+  /// After removal: `{apps}` still list the file, so it stays on the
+  /// device for them.
+  final Msg gemmaKept;
   final Msg ownTitle;
 
   /// Whose model it is, that the product's server doesn't check it, and
@@ -216,6 +233,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
   GemmaState _gemma = GemmaState.unsupported;
   bool _deviceReady = false;
   bool _wifiOnly = true;
+  bool _sharing = true;
   bool _ownOpen = false;
   bool _deviceOpen = false;
   bool _busy = false;
@@ -272,11 +290,13 @@ class _WhereItThinksState extends State<WhereItThinks> {
     final status = await d.status();
     final gemma = status.gemma ? await d.gemmaState() : GemmaState.unsupported;
     final ready = await d.ready();
+    final sharing = status.offers ? await d.modelsSharing() : true;
     if (!mounted) return;
     setState(() {
       _device = status;
       _gemma = gemma;
       _deviceReady = ready;
+      _sharing = sharing;
     });
     if (useIfReady && ready && _brain != 'device' && _deviceOpen) await _choose('device');
   }
@@ -355,7 +375,15 @@ class _WhereItThinksState extends State<WhereItThinks> {
     if (ok != true) return;
     await _run(() async {
       final s = await port.device.removeGemma();
-      if (mounted) setState(() => _gemma = s);
+      if (mounted) {
+        setState(() {
+          _gemma = s;
+          if (s.keptBy.isNotEmpty) {
+            _note = w.gemmaKept;
+            _noteArgs = {'apps': _appNames(s.keptBy)};
+          }
+        });
+      }
       await _refreshDevice();
       if (!_deviceReady && _brain == 'device') {
         await port.choose('dutiva');
@@ -364,6 +392,22 @@ class _WhereItThinksState extends State<WhereItThinks> {
       HapticFeedback.mediumImpact();
     });
   }
+
+  /// The shared-store switch (ADR-0030): this app stops offering and
+  /// reading its peers' model files.
+  Future<void> _setSharing(bool on) => _run(() async {
+    final s = await port.device.setModelsSharing(on);
+    if (mounted) {
+      setState(() {
+        _sharing = s.sharing;
+        _gemma = s;
+      });
+    }
+    HapticFeedback.selectionClick();
+  });
+
+  /// Other Dutiva apps listing the file, by name for the screen.
+  String _appNames(List<String> apps) => apps.map(GemmaState.productName).join(', ');
 
   String? get _typedKey => _key.text.trim().isEmpty ? null : _key.text.trim();
 
@@ -494,6 +538,15 @@ class _WhereItThinksState extends State<WhereItThinks> {
                 ),
                 const SizedBox(height: Space.md),
                 Text(context.t(w.keptHere), style: quiet),
+                if (offers)
+                  SwitchListTile.adaptive(
+                    key: const ValueKey('device-share-models'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _sharing,
+                    onChanged: _busy ? null : _setSharing,
+                    title: Text(context.t(w.shareModels)),
+                    subtitle: Text(context.t(w.shareModelsHint), style: quiet),
+                  ),
                 if ((_deviceOpen || _brain == 'device') && offers)
                   ..._deviceSection(context, quiet),
                 if (_ownOpen || _own != null) ..._ownSection(context, quiet),
@@ -543,7 +596,13 @@ class _WhereItThinksState extends State<WhereItThinks> {
         if (_device.builtIn != 'unavailable') const SizedBox(height: Space.lg),
         if (g.ready) ...[
           Text(
-            context.tf(w.gemmaReady, {'name': gemma}),
+            g.apps.isEmpty
+                ? context.tf(w.gemmaReady, {'name': gemma})
+                : context.tf(w.gemmaShared, {
+                    'name': gemma,
+                    'size': _gb(port.device.gemmaBytes),
+                    'apps': _appNames(g.apps),
+                  }),
             key: const ValueKey('device-gemma-ready'),
           ),
           Align(

@@ -399,6 +399,31 @@ void main() {
       });
     }
 
+    testWidgets('one shared copy: the switch and "also used by" (EN, phone)', (tester) async {
+      final core = FakeCore();
+      final device = FakeDeviceAi()
+        ..gemma = const GemmaState(state: 'ready', apps: ['ca.dutiva.invest']);
+      await pumpApp(tester, core: core, device: device);
+      await openMindScreen(tester);
+      await openThinks(tester);
+      // On by default, with its one-line explanation.
+      await revealIn(tester, find.byKey(const ValueKey('device-share-models')));
+      expect(find.text(WellnessThinks.shareModels.en), findsOneWidget);
+      expect(find.text(WellnessThinks.shareModelsHint.en), findsOneWidget);
+      await tapIn(tester, find.byKey(const ValueKey('device-share-models')));
+      expect(device.sharing, isFalse);
+      // The model shows once, with the other app it serves.
+      await tapIn(tester, find.byKey(const ValueKey('brain-device')));
+      await revealIn(
+        tester,
+        find.text('Gemma 4 E2B (2.0 GB) is on this device, also used by Invest.'),
+      );
+      expect(
+        find.text('Gemma 4 E2B (2.0 GB) is on this device, also used by Invest.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a device model that fails gives the words back', (tester) async {
       final core = FakeCore()..brain = 'device';
       final device = FakeDeviceAi(builtIn: 'available')..fail = true;
