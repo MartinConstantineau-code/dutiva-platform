@@ -53,7 +53,11 @@ its band, never in the footer.
    adds one.
    **Prices** live in `lib/pricing.dart` (ADR-0033) with a switch per app,
    `pricesLive`: an app's prices show only once it is switched on, and the
-   tests hold that no other app's price appears anywhere. Review the whole
+   tests hold that no other app's price appears anywhere. Since 2026-11-26
+   every app and the bundles are on, each plan and bundle marked **Early
+   preview** and none buyable yet (no plan card has a button), on the plans
+   page and HR's pricing only; a product page that is not open yet still
+   states no price. Review the whole
    menu with `dart run tool/build.dart --preview` (writes `build/preview/`,
    never `public/`). Switch an app on only with its fact sheet stating its
    prices.

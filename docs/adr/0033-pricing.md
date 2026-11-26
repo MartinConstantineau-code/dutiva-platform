@@ -1,9 +1,9 @@
 # ADR-0033: Pricing — one shape for every app, prices shown one app at a time
 
 **Status:** Accepted for HR (2026-11-26, the founder): open Free, yearly
-billing, Scale and Partner. Proposed for every other app and for the
-bundles: their prices are written down and built into the site, switched
-off, until each is decided.
+billing, Scale and Partner. Amended the same day (decision 4): every app's
+plans and the bundles are shown as an early preview, and none is on sale
+yet, HR's included.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva product's plans and prices, the site's
@@ -72,6 +72,15 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    database is the link ADR-0002 forbids. The pass service deletes the
    codes once redeemed or after 90 days. `bundlesLive` stays off until
    the service exists.
+
+   **Amended 2026-11-26 (the founder):** every app's prices and the
+   bundles are switched on, as an early preview, and none can be bought
+   or switched to yet, HR's included: each plan and bundle says **Early
+   preview**, every app's plans carry a line saying they aren't on sale,
+   and no plan card has a button (HR's say "Not available yet"). Prices
+   appear only on `/plans`, HR's `/pricing` and its page; a product page
+   that is not open yet states none. Using an app is unchanged: HR's
+   workspace still opens on its free plan.
 
 ## Consequences
 
