@@ -1,8 +1,32 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The upload key for release builds: never committed (key.properties and
+// *.jks are ignored). Read from android/key.properties (storeFile,
+// storePassword, keyAlias, keyPassword; storeFile absolute, or relative to
+// android/app), or from the DUTIVA_UPLOAD_* environment variables on a
+// build machine. Without one, a release build is signed with the debug key
+// so `flutter run --release` still works, and says so: Play refuses it.
+val upload = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) FileInputStream(file).use { load(it) }
+    for ((env, key) in listOf(
+        "DUTIVA_UPLOAD_STORE_FILE" to "storeFile",
+        "DUTIVA_UPLOAD_STORE_PASSWORD" to "storePassword",
+        "DUTIVA_UPLOAD_KEY_ALIAS" to "keyAlias",
+        "DUTIVA_UPLOAD_KEY_PASSWORD" to "keyPassword",
+    )) {
+        System.getenv(env)?.let { setProperty(key, it) }
+    }
+}
+val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !upload.getProperty(it).isNullOrBlank() }
 
 android {
     namespace = "ca.dutiva.dutiva_wellness"
@@ -43,11 +67,28 @@ android {
         assetPacks += listOf(":june_model", ":june_voice")
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("release") {
+                storeFile = file(upload.getProperty("storeFile"))
+                storePassword = upload.getProperty("storePassword")
+                keyAlias = upload.getProperty("keyAlias")
+                keyPassword = upload.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasUploadKey) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn(
+                    "No upload key (android/key.properties or DUTIVA_UPLOAD_*): " +
+                        "this release build is signed with the debug key and Play will refuse it.",
+                )
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

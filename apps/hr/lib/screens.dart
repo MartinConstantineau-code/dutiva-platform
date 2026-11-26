@@ -490,7 +490,7 @@ class _LockSwitchState extends State<LockSwitch> {
               subtitle: Text(context.t(HrCommon.lockHint)),
               value: widget.prefs.lock,
               onChanged: (on) async {
-                if (on && !await hrUnlock(context.t(HrCommon.unlockReason))) return;
+                if (on && !await hrEnroll(context.t(HrCommon.unlockReason))) return;
                 Feel.selection();
                 await widget.prefs.setLock(on);
               },

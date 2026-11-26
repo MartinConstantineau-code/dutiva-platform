@@ -5,6 +5,8 @@
   { "source": "/fr/bien-etre", "destination": "/fr/mieux-etre", "permanent": true },
   { "source": "/public-relations", "destination": "/press", "permanent": true },
   { "source": "/fr/relations-publiques", "destination": "/fr/presse", "permanent": true },
+  { "source": "/pr", "destination": "https://press.dutiva.ca/app", "permanent": true },
+  { "source": "/fr/pr", "destination": "https://press.dutiva.ca/app", "permanent": true },
   { "source": "/employer", "destination": "https://hr.dutiva.ca/app", "permanent": true },
   { "source": "/fr/employeur", "destination": "https://hr.dutiva.ca/app", "permanent": true },
   { "source": "/app", "destination": "https://hr.dutiva.ca/app", "permanent": true },

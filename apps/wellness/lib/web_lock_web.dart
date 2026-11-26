@@ -8,6 +8,7 @@ external _Lock? get _lock;
 
 extension type _Lock(JSObject _) implements JSObject {
   external JSPromise<JSBoolean> supported();
+  external JSPromise<JSBoolean> enroll();
   external JSPromise<JSBoolean> unlock();
 }
 
@@ -19,6 +20,14 @@ Future<bool> browserUnlock() async {
   final lock = _lock;
   if (lock == null) return false;
   return (await lock.unlock().toDart).toDart;
+}
+
+/// Turns the lock on: makes this site's passkey once the device confirms
+/// it is the member. Unlocking never makes one.
+Future<bool> browserEnroll() async {
+  final lock = _lock;
+  if (lock == null) return false;
+  return (await lock.enroll().toDart).toDart;
 }
 
 /// This browser can verify the member with the device itself.

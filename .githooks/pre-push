@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs the quick gates before every push (tool/gates.sh --quick): the
+# Rust workspace's fmt, clippy and tests, the generated-file checks and
+# the docs. Turn it on once per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# On Windows (Git Bash) the gates run in WSL, since the Rust tests do not
+# link on a Windows host (README, Machine setup). Skip the hook for one
+# push with `git push --no-verify`.
+set -euo pipefail
+top="$(git rev-parse --show-toplevel)"
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*)
+    win="$(cygpath -w "$top")"
+    exec wsl.exe -e bash -lc "cd \"\$(wslpath -a '$win')\" && tool/gates.sh --quick"
+    ;;
+  *)
+    exec "$top/tool/gates.sh" --quick
+    ;;
+esac

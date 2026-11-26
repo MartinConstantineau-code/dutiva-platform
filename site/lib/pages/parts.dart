@@ -46,9 +46,9 @@ String appRows(Lang l, Iterable<Product> items) {
   return '<ul class="app-rows">\n$rows\n</ul>';
 }
 
-/// The end of every product page: the other apps on the same side.
+/// The end of every product page: every other app on the same side.
 String moreFrom(Lang l, Product self) {
-  final others = listedFor(self.side).where((p) => p.id != self.id).take(3);
+  final others = listedFor(self.side).where((p) => p.id != self.id);
   final title = Msg(
     'More from Dutiva ${self.side.label.en.toLowerCase()}',
     'Plus de Dutiva ${self.side.label.fr.toLowerCase()}', // [FR self-authored]

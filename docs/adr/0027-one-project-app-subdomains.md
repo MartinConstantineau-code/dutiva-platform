@@ -70,6 +70,18 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
    saved or sent; Dutiva Library, ADR-0028: files kept on the device).
    Those products' pages still say they are not open yet.
 
+   **Amended 2026-11-26 (the founder):** contact, service status, the
+   jurisdiction tool and the job board's front page leave the React
+   build: the site builds them in its own design (`site/lib/pages/
+   support.dart`) with no form, cookie banner or third-party script.
+   Contact lists addresses (support, privacy, security, accessibility,
+   sales); status is what the team reports, dated; the tool's two
+   questions are answered by following links; `/careers` is Dutiva
+   Careers' page, linking its app. The React build keeps its shell
+   routes only (signing, the demo, the job board's postings, the
+   workspace confirmation). `/pr` and `/fr/pr`, the old Press sign-in,
+   redirect to `press.dutiva.ca/app`.
+
 ## Consequences
 
 - One place to deploy, one config to read; the cost is the whole upload

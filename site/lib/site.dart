@@ -103,6 +103,8 @@ class Chrome {
   static const contact = Msg('Contact', 'Contact');
   static const privacy = Msg('Privacy on this site', 'Confidentialité de ce site');
   static const privacyPath = Msg('/privacy', '/fr/confidentialite');
+  static const security = Msg('Security and trust', 'Sécurité et confiance'); // [FR self-authored]
+  static const securityPath = Msg('/security', '/fr/securite');
   static const primaryNav = Msg('Main', 'Principal');
   static const copyright = Msg(
     '© 2026 Dutiva Canada Inc. All rights reserved.',

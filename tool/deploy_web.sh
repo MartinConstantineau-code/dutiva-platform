@@ -92,7 +92,7 @@ for app in "${build[@]}"; do
   (cd "$root" && dart run tool/web_shell.dart "$app" "${shell[@]}")
 done
 
-# 2. HR's React build, for the routes it keeps on dutiva.ca.
+# 2. HR's React build, for the shell routes it keeps on dutiva.ca.
 if [[ -n "$react" ]]; then
   [[ -f "$react/vercel.json" && -f "$react/package.json" ]] || {
     echo "deploy_web: $react is not HR's React repo" >&2; exit 1; }
@@ -102,7 +102,7 @@ if [[ -n "$react" ]]; then
       npm run build)
     rm -rf "$react/dist-ssr" # the prerender's own input; never served
   fi
-  [[ -f "$react/dist/contact/index.html" ]] || { echo "deploy_web: no React build in $react/dist" >&2; exit 1; }
+  [[ -f "$react/dist/index.html" ]] || { echo "deploy_web: no React build in $react/dist" >&2; exit 1; }
 fi
 
 # 3. The output: build/deploy (ignored by Git), linked to the project.
@@ -119,11 +119,10 @@ if [[ -n "$react" ]]; then
   for f in bootstrap-auth.js bootstrap-theme.js favicon.ico site.webmanifest; do
     [[ -f "$d/$f" ]] && cp "$d/$f" "$pub/"
   done
-  for page in contact fr/contact status fr/etat tools/jurisdiction-check \
-    fr/outils/verification-juridiction careers fr/carrieres; do
-    mkdir -p "$pub/$page"
-    cp "$d/$page/index.html" "$pub/$page/"
-  done
+  # Its prerendered pages (contact, status, the jurisdiction tool, the job
+  # board) are not copied: the site builds its own (ADR-0027, Amended
+  # 2026-11-26). Only its shell stays, for /sign, the demo, the job board's
+  # postings and the workspace confirmation.
   mkdir -p "$pub/_web"
   cp "$d/index.html" "$pub/_web/index.html" # the shell for the routes with no page
 fi

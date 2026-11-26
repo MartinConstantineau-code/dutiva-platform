@@ -157,6 +157,7 @@ const press = Product(
   ),
   access: Access.preview,
   assistant: 'Paige',
+  mark: 'marks/press.webp',
   app: 'https://press.dutiva.ca/app',
   previewNote: _emptyBuild,
   side: Side.organizations,
@@ -175,6 +176,7 @@ const ops = Product(
   ),
   access: Access.preview,
   assistant: 'Helm',
+  mark: 'marks/ops.webp',
   app: 'https://ops.dutiva.ca/app',
   previewNote: _emptyBuild,
   side: Side.organizations,
@@ -238,11 +240,12 @@ const library = Product(
 );
 
 /// Dutiva Careers, listed beside the products: the candidate's side of HR
-/// (ADR-0026). It has no page here; its card goes straight to its app.
+/// (ADR-0026). Its page (pages/support.dart) took over the address HR's
+/// React job board had (ADR-0027, Amended 2026-11-26).
 const careers = Product(
   id: 'careers',
   name: Msg('Dutiva Careers', 'Dutiva Carrières'),
-  path: Msg.same(careersApp),
+  path: Msg('/careers', '/fr/carrieres'),
   area: Msg('Your next job', 'Votre prochain emploi'), // [FR self-authored]
   oneLine: Msg(
     'Open roles from Canadian employers hiring through Dutiva. Build a profile and apply.',
@@ -254,7 +257,8 @@ const careers = Product(
   assistant: '',
   side: Side.you,
   app: careersApp,
-  // Its app icon (apps/careers/web/icons), at 128 px, as Library's is.
+  // Its mark, the briefcase on the signal green the app draws
+  // (tool/brand_icons.py careers), at 128 px, as Library's is.
   mark: 'marks/careers.webp',
 );
 

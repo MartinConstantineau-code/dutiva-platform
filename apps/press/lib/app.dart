@@ -3,8 +3,12 @@
 // or at its desk (ADR-0022). A desk starts empty on purpose; no app ships a
 // demo in any build (ADR-0019, decision 5).
 
+import 'package:dutiva_design/door_bar.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/services.dart';
@@ -100,7 +104,8 @@ class PressApp extends StatelessWidget {
 
   ThemeData _theme(Brightness b) {
     final base = accessTheme(
-      dutivaTheme(b == Brightness.dark ? DutivaTokens.dark : DutivaTokens.light, b),
+      // Lora titles, as HR's (ADR-0017, point 3).
+      hrTheme(b),
       prefs.access,
     );
     if (!prefs.access.lowStimulation) return base;
@@ -108,6 +113,31 @@ class PressApp extends StatelessWidget {
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       shadowColor: Colors.transparent,
+    );
+  }
+
+  /// The doors' bar (sign-in, naming the organization): this app's mark
+  /// and name, the light-or-dark and language switches, and on the web the
+  /// way back to its page on dutiva.ca, as every Dutiva app draws it.
+  Widget _doorBar(BuildContext context) {
+    final fr = context.isFrench;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DoorBar(
+      mark: DoorMark.press,
+      name: context.t(PressCommon.appName),
+      languageLabel: context.t(DoorText.languageSwitch),
+      languageTooltip: context.t(DoorText.languageSwitchLabel),
+      onLanguage: () => prefs.setLocale(fr ? supportedLocales.first : supportedLocales.last),
+      themeTooltip: context.t(DoorText.switchTheme),
+      themeIcon: Icon(dark ? LucideIcons.sun : LucideIcons.moon, size: 15),
+      onTheme: () => prefs.setThemeMode(dark ? ThemeMode.light : ThemeMode.dark),
+      siteTooltip: kIsWeb ? context.t(DoorText.backToSite) : null,
+      onSite: kIsWeb
+          ? () => launchUrl(
+              Uri.parse(fr ? 'https://dutiva.ca/fr/presse' : 'https://dutiva.ca/press'),
+              webOnlyWindowName: '_self',
+            )
+          : null,
     );
   }
 
@@ -125,13 +155,16 @@ class PressApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      builder: (context, child) => MediaQuery(
-        data: applyAccess(MediaQuery.of(context), prefs.access),
-        child: AccessScope(
-          settings: prefs.access,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: systemBarsFor(Theme.of(context).brightness),
-            child: testing ? TestingNotice(child: child!) : child!,
+      builder: (context, child) => DoorBarScope(
+        bar: _doorBar,
+        child: MediaQuery(
+          data: applyAccess(MediaQuery.of(context), prefs.access),
+          child: AccessScope(
+            settings: prefs.access,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsFor(Theme.of(context).brightness),
+              child: testing ? TestingNotice(child: child!) : child!,
+            ),
           ),
         ),
       ),

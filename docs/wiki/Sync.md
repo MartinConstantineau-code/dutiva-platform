@@ -139,6 +139,17 @@ endpoint list):
   `not_a_member`, `last_owner`, `ai_usage_limit` or `too_soon` arrive as
   `Rejected(code)`. Only a body with no code falls back: a 403 is
   `forbidden`, a 429 `rate_limited`.
+- **401 and 403 are not the same.** A 401 means the session is gone:
+  the core renews it once and retries, and signs the member out only if
+  the renewal fails. A 403 is read from its body (`forbidden` and
+  `session_dead` in `supabase.rs`): Auth's dead-session codes (`bad_jwt`,
+  `session_not_found`, `session_expired`) and PostgREST's JWT errors
+  (`PGRST300`-`PGRST303`) count as signed out, as does any 403 from
+  `/auth/`; anything else is this call refused (a row policy, a role the
+  member lacks), so it is `Rejected` with the body's code or `forbidden`.
+  A refused cash entry is marked rejected and the queue moves on to the
+  next; it never holds the entries behind it or tells a signed-in member
+  they are signed out.
 - **Retryable refusals.** `ledger_write_failed` and `rate_limited` from
   the edge function count as `Server`, so the entry waits instead of
   being marked rejected.

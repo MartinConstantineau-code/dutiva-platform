@@ -11,7 +11,7 @@
    "fr": "Tarifs — forfaits pour les employeurs canadiens | Dutiva"
   },
   "description": {
-   "en": "Public CAD plans for Canadian employers — Free waitlist, Starter, Growth, and Professional. Monthly billing, no setup fees, cancel anytime.",
+   "en": "Public CAD plans for Canadian employers — Free, Starter, Growth, and Professional. Monthly billing, no setup fees, cancel anytime.",
    "fr": "Forfaits publics en CAD pour employeurs canadiens — liste d’attente, Starter, Growth et Professional. Facturation mensuelle, annulation en tout temps."
   },
   "body": {
@@ -1173,7 +1173,7 @@
         },
         {
          "title": "Can I use one subscription for multiple clients?",
-         "body": "Each Dutiva account is for one organization. HR consultants managing multiple clients should contact us about consultant pricing and multi-account options."
+         "body": "Each Dutiva account is for one organization. HR consultants managing several clients can use the Partner plan: up to 10 client organizations on one invoice."
         },
         {
          "title": "Are extra Advisor replies part of a paid plan?",
@@ -2353,7 +2353,7 @@
         },
         {
          "title": "Puis-je utiliser un abonnement pour plusieurs clients ?",
-         "body": "Chaque compte Dutiva est destiné à une organisation. Les conseillers RH qui gèrent plusieurs clients devraient nous contacter pour les tarifs conseillers et les options multi-comptes."
+         "body": "Chaque compte Dutiva est destiné à une organisation. Les conseillers RH qui gèrent plusieurs clients peuvent utiliser le forfait Partner : jusqu’à 10 organisations clientes sur une seule facture."
         },
         {
          "title": "Les réponses supplémentaires du Conseiller font-elles partie d’un forfait payant ?",

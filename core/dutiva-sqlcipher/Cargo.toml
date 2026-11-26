@@ -12,9 +12,10 @@ path = "src/lib.rs"
 
 [build-dependencies]
 cc = "1.2"
-# The SQLCipher amalgamation and libtomcrypt sources (same version rusqlite's
-# own bundled-sqlcipher build uses).
-sqlcipher-src = "=419.0.6"
+# The SQLCipher amalgamation and libtomcrypt sources: the version
+# sqlite-wasm-rs builds for the browser, so a device and a browser run the
+# same SQLCipher (move both together).
+sqlcipher-src = "=420.0.0"
 
 [lints]
 workspace = true

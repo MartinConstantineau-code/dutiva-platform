@@ -73,19 +73,30 @@ const portProducts = new Map();
 /** Writes in flight, per file: gives are taken one at a time. */
 const writing = new Map();
 
+/** Whether this store itself runs on a laptop (a local deploy), not on
+ *  models.dutiva.ca: only then does it talk to local pages. */
+const LOCAL = (() => {
+  const host = self.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost');
+})();
+
 /**
  * The connecting page's product, from its origin: `wellness.dutiva.ca`
  * -> `wellness`. `null` for anywhere the store will not talk to — only
- * the dutiva.ca site (any host of it) and, for a local deploy, the
- * `*.localhost` hosts the same shape gives on a laptop.
+ * the dutiva.ca site (any host of it) and, when the store itself runs in
+ * a local deploy, the `*.localhost` hosts the same shape gives on a
+ * laptop. The deployed store never answers a local page: anything on
+ * the visitor's own machine could claim one.
  */
 function productOf(origin) {
   try {
     const url = new URL(origin);
     const host = url.hostname;
-    for (const tail of ['.dutiva.ca', '.localhost']) {
-      if (host.endsWith(tail)) return host.slice(0, -tail.length);
+    if (url.protocol === 'https:' && host.endsWith('.dutiva.ca')) {
+      return host.slice(0, -'.dutiva.ca'.length);
     }
+    if (!LOCAL) return null;
+    if (host.endsWith('.localhost')) return host.slice(0, -'.localhost'.length);
     // A local deploy tells its origins apart by their port.
     if (host === 'localhost' || host === '127.0.0.1') {
       return url.port ? `${host}:${url.port}` : host;

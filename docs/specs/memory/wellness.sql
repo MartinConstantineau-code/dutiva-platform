@@ -79,6 +79,10 @@ revoke all on public.portal_memory_items from anon;
 
 -- Trusted callers: the service role (edge functions) and sessions with no
 -- JWT at all (migrations run by the owner).
+-- Through the API every request carries a role (`anon` at least), so only
+-- the service role is trusted there. A connection with no JWT is trusted
+-- too: never call these functions from a SECURITY DEFINER function a
+-- member can reach, and never give a member a direct database login.
 create or replace function public.portal_memory_trusted() returns boolean
 language sql stable set search_path = public
 as $$ select coalesce(auth.role(), 'service_role') = 'service_role' $$;

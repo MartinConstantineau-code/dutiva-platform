@@ -1,9 +1,20 @@
-# AGENTS.md's gates, for when CI minutes return. The Rust workspace and
-# the Flutter packages are checked on a developer's machine per
-# AGENTS.md today; this file carries the checks that guard June's
-# on-device voice specifically (ADR-0004).
+# AGENTS.md's gates. Two kinds of job:
+#
+# - The light checks below (voice-builds, core-exports, build-tool) run on
+#   every pipeline, on GitLab's shared runners: seconds to a few minutes.
+# - The full gates (`gates-rust`, `gates-dart`) run `tool/gates.sh`, the
+#   same script a developer runs before pushing. They run on the project's
+#   own runner (a GitLab Runner on the WSL machine, tag `dutiva-local`), so
+#   they spend no CI minutes. They start once the project's CI/CD variable
+#   DUTIVA_LOCAL_RUNNER is "1"; until then a pipeline never waits on a
+#   runner that does not exist. With them on, turn on "Pipelines must
+#   succeed" for merge requests, and main only takes green merges.
+#
+# Images are pinned to the README's toolchain table: a pipeline answers
+# the same for the same commit, and a version moves when the table does.
 stages:
 - test
+- gates
 - voice
 
 # Nothing of June's engine may reach a release, Wear or Invest build
@@ -11,7 +22,7 @@ stages:
 # default path.
 voice-builds:
   stage: test
-  image: dart:stable
+  image: dart:3.14.0
   script:
   - dart tool/check_voice_builds.dart
 
@@ -22,10 +33,10 @@ voice-builds:
 # dart:io apart from that one `cargo run`.
 core-exports:
   stage: test
-  image: rust:latest
+  image: rust:1.99.1
   script:
   - apt-get update -qq && apt-get install -y -qq unzip > /dev/null
-  - curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/latest/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip
+  - curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.0/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip
   - unzip -q /tmp/dart.zip -d /opt && ln -sf /opt/dart-sdk/bin/dart /usr/local/bin/dart
   - dart tool/gen_pronunciation.dart --check
   - dart tool/gen_crisis.dart --check
@@ -37,7 +48,7 @@ core-exports:
 # test needs, not a real toolchain.
 build-tool:
   stage: test
-  image: dart:stable
+  image: dart:3.14.0
   variables:
     ANDROID_SDK_ROOT: /tmp/android-sdk-stub
   script:
@@ -47,6 +58,25 @@ build-tool:
   - dart analyze
   - dart test
 
+# The full gates, on the project's own runner (no CI minutes). The runner
+# is a shell executor on the WSL machine with the README's toolchain, so
+# these jobs use what is installed there rather than an image.
+.local-gates:
+  stage: gates
+  tags: [dutiva-local]
+  rules:
+  - if: $DUTIVA_LOCAL_RUNNER == "1"
+
+gates-rust:
+  extends: .local-gates
+  script:
+  - tool/gates.sh --rust
+
+gates-dart:
+  extends: .local-gates
+  script:
+  - tool/gates.sh --dart
+
 # The local-voice matrix: the pinned ptts/xn tree compiles for minutes,
 # so these run manual — before a release decision, not on every push.
 # `allow_failure: true` keeps the pipeline unblocked: a manual job
@@ -55,7 +85,7 @@ build-tool:
 # see the engine, each with local-voice and voice-tuning.
 voice-local:
   stage: voice
-  image: rust:latest
+  image: rust:1.99.1
   rules:
   - when: manual
     allow_failure: true
@@ -69,7 +99,7 @@ voice-local:
 
 voice-tuning:
   stage: voice
-  image: rust:latest
+  image: rust:1.99.1
   rules:
   - when: manual
     allow_failure: true

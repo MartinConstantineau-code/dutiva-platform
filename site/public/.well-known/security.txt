@@ -1,0 +1,5 @@
+Contact: mailto:security@dutiva.ca
+Expires: 2027-11-26T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://dutiva.ca/.well-known/security.txt
+Policy: https://dutiva.ca/security

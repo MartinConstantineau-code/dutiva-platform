@@ -9,7 +9,9 @@
 // - the page: the manifest linked, the browser's bar in each theme's
 //   background, the base href left for `flutter build web`, the vault's
 //   store, the install offer, the passkey lock and the boot scripts, and
-//   nothing loaded from another origin;
+//   nothing loaded from another origin; the scripts every app shares
+//   (the vault's store, the lock, the install offer, `boot.js`) the same
+//   bytes as HR's;
 // - the offline shell: `boot.js` registers `sw.js`, which is still the
 //   unstamped source (`tool/web_shell.dart` stamps a build, never this),
 //   keeps the app's own files, takes a share in a POST, and never touches
@@ -120,6 +122,20 @@ Map<String, dynamic> _colors(String app) {
     ...?((own['color'] as Map?)?[t] as Map<String, dynamic>?),
   };
   return {'light': theme('light'), 'dark': theme('dark')};
+}
+
+/// The web scripts that are the same file in every app, and the app whose
+/// copy the others must match. `flutter_bootstrap.js` is not one: Wellness's
+/// keeps its own note on the renderer.
+const _shared = ['vault_store.js', 'passkey_lock.js', 'install.js', 'boot.js'];
+const _sharedFrom = 'hr';
+
+bool _sameBytes(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 final _problems = <String>[];
@@ -250,6 +266,18 @@ Future<void> main() async {
     ]) {
       _must(page.contains('src="$script"'), app, 'index.html loads no $script');
       _must(File('$web/$script').existsSync(), app, '$script is missing');
+    }
+    // The scripts every app carries the same: one copy, kept in step. A
+    // change lands in HR's and is copied to the others in the same commit.
+    for (final script in _shared) {
+      final own = File('$web/$script');
+      final ref = File('apps/$_sharedFrom/web/$script');
+      if (app == _sharedFrom || !own.existsSync() || !ref.existsSync()) continue;
+      _must(
+        _sameBytes(own.readAsBytesSync(), ref.readAsBytesSync()),
+        app,
+        '$script differs from apps/$_sharedFrom/web/$script (copy it over)',
+      );
     }
     _must(
       !RegExp(r'''(src|href)="(https?:)?//''').hasMatch(page),

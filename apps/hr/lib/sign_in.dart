@@ -2,6 +2,8 @@
 // no organization names one and starts with an empty workspace (self-serve,
 // ADR-0020 decision 6). No demo, no sample data (ADR-0019, decision 5).
 
+import 'package:dutiva_design/door_bar.dart';
+
 import 'dart:async';
 
 import 'package:dutiva_design/hr.dart';
@@ -36,25 +38,32 @@ class FormPage extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              shrinkWrap: true,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        child: Column(
+          children: [
+            if (DoorBarScope.maybeOf(context) case final door?) door.bar(context),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: ListView(
+                    shrinkWrap: true,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                      ),
+                      const SizedBox(height: Space.sm),
+                      Quiet(intro),
+                      const SizedBox(height: Space.lg),
+                      ...children,
+                    ],
+                  ),
                 ),
-                const SizedBox(height: Space.sm),
-                Quiet(intro),
-                const SizedBox(height: Space.lg),
-                ...children,
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

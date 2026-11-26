@@ -1,6 +1,7 @@
 // Signing in with an email code, then the door: name the organization and
 // open its estate (self-serve, ADR-0024). Nothing to sign up for separately.
 
+import 'package:dutiva_design/door_bar.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
@@ -30,25 +31,32 @@ class FormPage extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              shrinkWrap: true,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        child: Column(
+          children: [
+            if (DoorBarScope.maybeOf(context) case final door?) door.bar(context),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: ListView(
+                    shrinkWrap: true,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                      ),
+                      const SizedBox(height: Space.sm),
+                      Quiet(intro),
+                      const SizedBox(height: Space.lg),
+                      ...children,
+                    ],
+                  ),
                 ),
-                const SizedBox(height: Space.sm),
-                Quiet(intro),
-                const SizedBox(height: Space.lg),
-                ...children,
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

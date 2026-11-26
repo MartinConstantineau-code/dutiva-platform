@@ -60,9 +60,11 @@ table, not this page, when a version moves.
   `build/web/index.html` (so each build changes the page).
   Every web surface is served from one Vercel project, `dutiva-website`
   ([ADR-0027](../adr/0027-one-project-app-subdomains.md)): the site
-  (`site/`) on dutiva.ca, HR's React build for the routes still
-  interactive there (contact, status, the jurisdiction tool, the public
-  job board, `/sign`, the demo, `/workspace/auth/confirm`), and each
+  (`site/`) on dutiva.ca, HR's React build for the shell routes still
+  interactive there (`/sign`, the demo, the job board's postings at
+  `/careers/<…>`, `/workspace/auth/confirm`; contact, status, the
+  jurisdiction tool and the job board's front page are the site's own
+  since 2026-11-26), and each
   Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
   `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.` are
   proxied to their old projects for now). `tool/deploy_web.sh [--build

@@ -66,6 +66,109 @@ const FIXES = [
     replace: '',
     why: 'ADR-0020 decision 6 (self-serve sign-up)',
   },
+  // ADR-0033: HR's Free plan is open to everyone with no time limit, yearly
+  // billing is live, and Scale and Partner exist. The pricing page itself is
+  // built in lib/pages/pricing.dart; these are the answers elsewhere.
+  {
+    find: "See plans — start today, or join the waitlist.",
+    replace: "See plans — start free today, or pick a paid plan.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Voir les forfaits — commencez aujourd’hui, ou joignez-vous à la liste d’attente.",
+    replace: "Voir les forfaits — commencez gratuitement aujourd’hui, ou choisissez un forfait payant.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "A paid plan skips the waitlist and includes founder-led support.",
+    replace: "Free is open to everyone. A paid plan adds room and founder-led support.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Un forfait payant saute la liste d’attente et comprend un soutien mené par le fondateur.",
+    replace: "Le forfait gratuit est ouvert à tous. Un forfait payant ajoute de l’espace et un soutien mené par le fondateur.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Free is a waitlist. ",
+    replace: "Free is open to everyone, with no time limit. ",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Le gratuit est une liste d’attente. ",
+    replace: "Le forfait gratuit est ouvert à tous, sans limite de durée. ",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "monthly billing is available now and annual billing is coming soon.",
+    replace: "billed monthly, or yearly at ten times the monthly price (two months free). Scale, for up to 250 employees, is on the pricing page.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "facturation mensuelle disponible maintenant et facturation annuelle à venir.",
+    replace: "facturation mensuelle, ou annuelle à dix fois le prix mensuel (deux mois gratuits). Le forfait Scale, jusqu’à 250 employés, figure sur la page des tarifs.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "A paid plan is the open path in — pick one on the pricing page and check out. If you’d rather not pay yet, a waitlist of 5 free seats is available; once those are taken, new signups stay on the list and we email them as seats open.",
+    replace: "There’s no trial to run out: the Free plan is open to everyone and has no time limit. Pick a paid plan on the pricing page when you need more users, employees or Advisor replies.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Un forfait payant est la voie d’accès ouverte — choisissez-en un sur la page des tarifs et payez. Si vous préférez ne pas payer pour l’instant, une liste d’attente de 5 places gratuites est disponible; une fois ces places prises, les nouvelles inscriptions restent sur la liste et nous leur écrivons dès qu’une place se libère.",
+    replace: "Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de durée. Choisissez un forfait payant sur la page des tarifs quand il vous faut plus d’utilisateurs, d’employés ou de réponses du Conseiller.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "HR consultants managing multiple clients should contact us about consultant pricing and multi-account options.",
+    replace: "HR consultants managing several clients can use the Partner plan: up to 10 client organizations on one invoice.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Les conseillers RH qui gèrent plusieurs clients devraient nous contacter pour les tarifs conseillers et les options multi-comptes.",
+    replace: "Les conseillers RH qui gèrent plusieurs clients peuvent utiliser le forfait Partner : jusqu’à 10 organisations clientes sur une seule facture.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Paid plans skip the waitlist; free seats are a waitlist of 5. ",
+    replace: "",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Les forfaits payants sautent la liste d’attente; les places gratuites sont une liste d’attente de 5. ",
+    replace: "",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Pick a plan at dutiva.ca/pricing to start today — paying skips the waitlist and includes founder-led support. If you’d rather not pay yet, leave your email on the waitlist of 5 free seats and we’ll write when one opens. The full product is open to every admitted account.",
+    replace: "Sign up at hr.dutiva.ca/app and start on the Free plan, with no time limit, or pick a paid plan at dutiva.ca/pricing for more room and founder-led support.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Choisissez un forfait sur dutiva.ca/tarifs pour commencer aujourd’hui — payer saute la liste d’attente et comprend un soutien mené par le fondateur. Si vous préférez ne pas payer pour l’instant, laissez votre courriel sur la liste d’attente de 5 places gratuites et nous vous écrirons dès qu’une place se libère. Le produit complet est ouvert à chaque compte admis.",
+    replace: "Inscrivez-vous sur hr.dutiva.ca/app et commencez avec le forfait gratuit, sans limite de durée, ou choisissez un forfait payant sur dutiva.ca/tarifs pour plus d’espace et un soutien mené par le fondateur.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Free waitlist, Starter",
+    replace: "Free, Starter",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "liste d’attente gratuite, Starter",
+    replace: "forfait gratuit, Starter",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "A waitlist is available if you’d rather not pay yet.",
+    replace: "Or start on the Free plan.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
+  {
+    find: "Une liste d’attente est disponible si vous préférez ne pas payer pour l’instant.",
+    replace: "Ou commencez avec le forfait gratuit.",
+    why: 'ADR-0033 (HR: open Free, yearly billing, Scale and Partner)',
+  },
 ]
 const fixHits = new Map(FIXES.map((f) => [f.find, 0]))
 
@@ -787,9 +890,9 @@ const files = {
   'help.json': [helpCentre, ...help.HELP_ARTICLES.map(helpPage)],
 }
 
-/* The HR pages that stay interactive on the React build, served at these same
-   paths (ADR-0027, decision 2). The site may link to them. */
-const interactive = ['contact', 'status', 'jurisdictionTool', 'careers'].map((id) => route(id).path)
+/* HR's interactive pages (contact, status, the jurisdiction tool, the job
+   board) are not imported: the site builds its own at the same paths
+   (lib/pages/support.dart; ADR-0027, Amended 2026-11-26). */
 
 for (const f of FIXES) {
   if (fixHits.get(f.find) === 0) throw new Error(`fix "${f.find}" matched nothing; drop it`)
@@ -800,7 +903,6 @@ const json = (v) => `${JSON.stringify(v, null, 1)}\n`
 for (const [name, pages] of Object.entries(files)) {
   writeFileSync(path.join(OUT, name), json(pages))
 }
-writeFileSync(path.join(OUT, 'interactive.json'), json(interactive))
 writeFileSync(
   path.join(OUT, 'fixes.json'),
   json(FIXES.map((f) => ({ ...f, hits: fixHits.get(f.find) }))),

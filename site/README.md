@@ -10,6 +10,8 @@ the platform's Dart workspace).
 lib/site.dart          Lang, Msg (en/fr pairs), the page layout and components
 lib/products.dart      The six products, their paths, status and marks
 lib/money.dart         formatMoney, a port of the platform's (never a bare $)
+lib/pricing.dart       Every app's plans and the bundles, each app's prices switched on
+                       one at a time (pricesLive; ADR-0033)
 lib/pages/             One file per page: home and privacy, sides (For you, For
                        organizations), hr, invest, wellness, coming (Press, Ops,
                        Sentinel: in development); parts.dart, the shared cards
@@ -35,14 +37,18 @@ test/site_test.dart    Links, hreflang, money, emoji, size, each product's claim
 | Dutiva Press | `/press` | `/fr/presse` |
 | Dutiva Ops | `/ops` | `/fr/ops` |
 | Dutiva Sentinel | `/sentinel` | `/fr/sentinel` |
+| Pricing (HR) | `/pricing` | `/fr/tarifs` |
+| Plans for every app | `/plans` | `/fr/forfaits` |
 | Privacy on this site | `/privacy` | `/fr/confidentialite` |
-| HR's pages (carried) | `/about`, `/pricing`, `/legal/*`, `/help/*`, `/guides/*`, `/blog/*`, … | HR's French slugs, unchanged |
+| Security and trust | `/security` | `/fr/securite` |
+| HR's pages (carried) | `/about`, `/legal/*`, `/help/*`, `/guides/*`, `/blog/*`, … | HR's French slugs, unchanged |
 
 ## Commands
 
 ```bash
 dart pub get
 dart run tool/build.dart                # after any change: rebuilds public/
+dart run tool/build.dart --preview      # every price shown, into build/preview/ (not public/)
 dart run tool/serve.dart                # http://localhost:4321, with clean URLs
 dart run tool/gen_tokens.dart           # after the platform's dutiva.json changes
 node tool/import_hr/import_hr.mjs ../../dutiva-hr   # re-carry HR's pages (needs its node_modules)
@@ -68,5 +74,7 @@ browser.
 
 One Vercel project serves this site with every app (ADR-0027); the
 hosting config in `deploy/` reads this folder's `vercel.json` headers and
-`redirects.json`. HR's interactive pages keep coming from its React build
-at the same paths.
+`redirects.json`. HR's old interactive pages (contact, status, the
+jurisdiction tool, the job board) are built here now, in `lib/pages/support.dart`
+(ADR-0027, Amended 2026-11-26); its React build keeps only its shell routes
+(signing, the demo, the job board's postings, the workspace confirmation).

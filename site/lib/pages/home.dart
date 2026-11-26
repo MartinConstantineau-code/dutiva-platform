@@ -199,6 +199,12 @@ final privacyPage = Page(
     ),
     section(
       l,
+      const Msg('In the apps', 'Dans les applications'), // [FR self-authored]
+      '<p>${esc(const Msg('How the apps themselves look after what you keep in them: ', 'Comment les applications elles-mêmes prennent soin de ce que vous y gardez : ').of(l))}' // [FR self-authored]
+      '<a href="${Chrome.securityPath.of(l)}">${esc(Chrome.security.of(l))}</a>.</p>',
+    ),
+    section(
+      l,
       Chrome.contact,
       '<p>${esc(const Msg('Questions about privacy? Write to ', 'Des questions sur la confidentialité ? Écrivez à ').of(l))}' // [FR self-authored]
       '<a href="mailto:support@dutiva.ca">support@dutiva.ca</a>.</p>',

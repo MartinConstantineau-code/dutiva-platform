@@ -11,6 +11,10 @@ are for Android before 8.0 and for iOS, which takes no vectors for its icon.
     python tool/brand_icons.py invest
     python tool/brand_icons.py sentinel   # the lantern; web icons only, so far
     python tool/brand_icons.py library    # the shelf; web icons only, so far
+    python tool/brand_icons.py careers    # the briefcase; web icons only, so far
+    python tool/brand_icons.py press      # the page; web icons only, so far
+    python tool/brand_icons.py ops        # the helm; web icons only, so far
+    python tool/brand_icons.py careers --site   # also the site's 128 px mark
 
 Writes into the app's `android/app/src/main/res/mipmap-*`,
 `ios/Runner/Assets.xcassets/{AppIcon.appiconset,LaunchImage.imageset}` and,
@@ -99,6 +103,58 @@ MARKS = {
         # The shelf: x, y, width, height.
         'shelf': (4.5, 18.6, 15, 1.4),
     },
+    # Careers' briefcase (the founder's direction, 2026-11-24): the mark the
+    # app draws (`CareersMark`, Lucide's briefcase-business on the signal
+    # green), in the page's cream, on a 24-unit grid. Until 2026-11-26 the
+    # web icons were HR's maple leaf.
+    'careers': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12.5),
+        'ground': (0x27, 0x57, 0x3A),
+        'ink': (0xFD, 0xF8, 0xEC),
+        # Shapes in order: an outlined rounded rectangle is (x, y, w, h, r, pen).
+        'shapes': [
+            ('rrect_outline', (4.5, 8, 15, 11, 2, 1.5)),
+            ('rrect_outline', (9.25, 5, 5.5, 3, 1.2, 1.4)),
+            ('line', ((4.75, 13), (19.25, 13)), 1.4),
+            ('rrect', (10.75, 11.75, 2.5, 2.5, 0.6)),
+        ],
+    },
+    # Press's page (2026-11-26): a page of news, a headline block and three
+    # lines, in the page's cream on the shared clay (ADR-0017's light clay
+    # #8E5235), on a 24-unit grid. Until then the site showed a "P".
+    'press': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x8E, 0x52, 0x35),
+        'ink': (0xFD, 0xF8, 0xEC),
+        'shapes': [
+            ('rrect_outline', (5.5, 4.75, 13, 14.5, 1.8, 1.5)),
+            ('rrect', (8, 7.25, 8, 3, 0.6)),
+            ('line', ((8.25, 12.5), (15.75, 12.5)), 1.3),
+            ('line', ((8.25, 14.75), (15.75, 14.75)), 1.3),
+            ('line', ((8.25, 17), (12.75, 17)), 1.3),
+        ],
+    },
+    # Ops's helm (2026-11-26): Helm proposes the heading, the person steers.
+    # A ship's wheel in the page's cream on the shared deep gold (ADR-0017's
+    # light gold #7A5F10), on a 24-unit grid. Until then the site showed an
+    # "O".
+    'ops': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x7A, 0x5F, 0x10),
+        'ink': (0xFD, 0xF8, 0xEC),
+        'shapes': [
+            ('circle_outline', ((12, 12), 5.2, 1.5)),
+            ('circle', ((12, 12), 1.9)),
+        ] + [
+            ('spoke', ((12, 12), 1.9, 8.2, angle), 1.3) for angle in range(0, 360, 45)
+        ],
+    },
 }
 
 
@@ -138,6 +194,46 @@ def draw(name, size, *, rounded, mark_scale=1.0):
             d.rounded_rectangle([x0, y0, x1, y1], radius=k, fill=m['bar'] + (255,))
         return img.resize((size, size), Image.LANCZOS)
 
+    if 'shapes' in m:
+        import math
+        ink = m['ink'] + (255,)
+
+        def pen_line(a, b, width):
+            # A round pen stamped along the line: round ends.
+            rr = width * k / 2
+            for i in range(401):
+                t = i / 400
+                x_, y_ = at((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                d.ellipse([x_ - rr, y_ - rr, x_ + rr, y_ + rr], fill=ink)
+
+        for kind, args, *rest in m['shapes']:
+            if kind == 'rrect_outline':
+                x, y, w, h, r, pen = args
+                half = pen / 2
+                (x0, y0), (x1, y1) = at((x - half, y - half)), at((x + w + half, y + h + half))
+                d.rounded_rectangle([x0, y0, x1, y1], radius=(r + half) * k, outline=ink,
+                                    width=round(pen * k))
+            elif kind == 'rrect':
+                x, y, w, h, r = args
+                (x0, y0), (x1, y1) = at((x, y)), at((x + w, y + h))
+                d.rounded_rectangle([x0, y0, x1, y1], radius=r * k, fill=ink)
+            elif kind == 'line':
+                pen_line(args[0], args[1], rest[0])
+            elif kind == 'circle':
+                (cx_, cy_), r = args
+                (x0, y0), (x1, y1) = at((cx_ - r, cy_ - r)), at((cx_ + r, cy_ + r))
+                d.ellipse([x0, y0, x1, y1], fill=ink)
+            elif kind == 'circle_outline':
+                (cx_, cy_), r, pen = args
+                half = pen / 2
+                (x0, y0), (x1, y1) = at((cx_ - r - half, cy_ - r - half)), at((cx_ + r + half, cy_ + r + half))
+                d.ellipse([x0, y0, x1, y1], outline=ink, width=round(pen * k))
+            elif kind == 'spoke':
+                (cx_, cy_), r0, r1, angle = args
+                c, s_ = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+                pen_line((cx_ + c * r0, cy_ + s_ * r0), (cx_ + c * r1, cy_ + s_ * r1), rest[0])
+        return img.resize((size, size), Image.LANCZOS)
+
     if 'books' in m:
         for book in m['books']:
             d.polygon([at(p) for p in book], fill=m['ink'] + (255,))
@@ -174,7 +270,7 @@ def draw(name, size, *, rounded, mark_scale=1.0):
     return img.resize((size, size), Image.LANCZOS)
 
 
-def main(name):
+def main(name, site=False):
     app = os.path.join(ROOT, 'apps', name)
     res = os.path.join(app, 'android', 'app', 'src', 'main', 'res')
     densities = [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]
@@ -209,8 +305,15 @@ def main(name):
             draw(name, size, rounded=False, mark_scale=0.85).save(
                 os.path.join(web, 'icons', f'Icon-maskable-{size}.png')
             )
+
+    # The site's mark (site/assets/marks), at 128 px, as WebP.
+    if site:
+        draw(name, 128, rounded=True).save(
+            os.path.join(ROOT, 'site', 'assets', 'marks', f'{name}.webp'), 'WEBP', quality=90
+        )
     print('ok')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'wellness')
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    main(args[0] if args else 'wellness', site='--site' in sys.argv)

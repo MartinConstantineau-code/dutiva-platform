@@ -80,6 +80,62 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/privacy"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/confidentialite"/>
 </url>
+<url><loc>https://dutiva.ca/security</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/security"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/securite"/>
+</url>
+<url><loc>https://dutiva.ca/fr/securite</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/security"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/securite"/>
+</url>
+<url><loc>https://dutiva.ca/contact</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/contact"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/contact"/>
+</url>
+<url><loc>https://dutiva.ca/fr/contact</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/contact"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/contact"/>
+</url>
+<url><loc>https://dutiva.ca/status</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/status"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/etat"/>
+</url>
+<url><loc>https://dutiva.ca/fr/etat</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/status"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/etat"/>
+</url>
+<url><loc>https://dutiva.ca/tools/jurisdiction-check</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/tools/jurisdiction-check"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/outils/verification-juridiction"/>
+</url>
+<url><loc>https://dutiva.ca/fr/outils/verification-juridiction</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/tools/jurisdiction-check"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/outils/verification-juridiction"/>
+</url>
+<url><loc>https://dutiva.ca/careers</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/careers"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/carrieres"/>
+</url>
+<url><loc>https://dutiva.ca/fr/carrieres</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/careers"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/carrieres"/>
+</url>
+<url><loc>https://dutiva.ca/plans</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/plans"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/forfaits"/>
+</url>
+<url><loc>https://dutiva.ca/fr/forfaits</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/plans"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/forfaits"/>
+</url>
+<url><loc>https://dutiva.ca/pricing</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
+</url>
+<url><loc>https://dutiva.ca/fr/tarifs</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
+</url>
 <url><loc>https://dutiva.ca/about</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
@@ -111,14 +167,6 @@
 <url><loc>https://dutiva.ca/fr/journal-des-modifications</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/changelog"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/journal-des-modifications"/>
-</url>
-<url><loc>https://dutiva.ca/pricing</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
-</url>
-<url><loc>https://dutiva.ca/fr/tarifs</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
 </url>
 <url><loc>https://dutiva.ca/templates</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/templates"/>

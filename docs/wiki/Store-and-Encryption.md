@@ -7,8 +7,9 @@ Back to [Home](Home.md). The on-device database: `store.rs` in
 
 `dutiva-sqlcipher` is a build-only crate with no Rust API. Its build
 script compiles one static archive, `libsqlcipher.a`, from the
-`sqlcipher-src` crate (pinned at `=419.0.6`): the SQLCipher 4.19
-amalgamation (SQLite 3.53.4) plus libtomcrypt 1.18.2, which provides
+`sqlcipher-src` crate (pinned at `=420.0.0`, the version
+`sqlite-wasm-rs` builds for the browser, so a device and a browser run
+the same SQLCipher): the SQLCipher 4.20 amalgamation (SQLite 3.54.1) plus libtomcrypt 1.18.2, which provides
 AES-256, HMAC, PBKDF2 and the Fortuna random generator. rusqlite (feature
 `sqlcipher`, not bundled) asks the linker for `sqlcipher`; depending on
 this crate is what puts the library on the link path.

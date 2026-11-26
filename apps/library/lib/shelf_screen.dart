@@ -163,14 +163,27 @@ class _Kinds extends StatelessWidget {
         },
       ),
     );
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-      child: Row(
-        children: [
-          chip(null, LibraryShelf.all),
-          for (final e in LibraryShelf.kinds.entries) chip(e.key, e.value),
-        ],
+    // On a phone the row runs past the edge: its last chip fades out there,
+    // so it reads as more to scroll to, not as the end.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ShaderMask(
+      key: const ValueKey('kinds-fade'),
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+        end: rtl ? Alignment.centerLeft : Alignment.centerRight,
+        colors: const [Colors.black, Colors.black, Colors.transparent],
+        stops: [0, 1 - (32 / bounds.width).clamp(0, 1), 1],
+      ).createShader(bounds),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.xl, Space.md),
+        child: Row(
+          children: [
+            chip(null, LibraryShelf.all),
+            for (final e in LibraryShelf.kinds.entries) chip(e.key, e.value),
+          ],
+        ),
       ),
     );
   }

@@ -20,7 +20,7 @@
 <link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
 <link rel="preload" href="/assets/fonts/Lora.3115193bd8.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.3520348085.css">
+<link rel="stylesheet" href="/assets/site.0b27e37f3f.css">
 <script src="/assets/theme.ed3c06adad.js"></script>
 </head>
 <body class="serif">
@@ -89,28 +89,33 @@
 <h3>Free</h3>
 <p class="price">CA$0.00<span class="per">/mo</span></p>
 <p>For evaluation and very small employers.</p>
-<ul class="lines"><li>1 user, 5 active employees</li><li>20 Advisor replies / month</li><li>Help Centre and email (2 business days)</li><li>Waitlist — limited capacity once a seat opens. Free access lasts 3 months. It may be extended after that.</li></ul>
+<ul class="lines"><li>1 user, 5 active employees</li><li>20 Advisor replies / month</li><li>Help Centre and email (2 business days)</li><li>Open to everyone, with no time limit</li></ul>
 </li>
 <li class="card plan">
 <h3>Starter</h3>
 <p class="price">CA$24.00<span class="per">/mo</span></p>
+<p class="fine">or CA$240.00 a year, two months free</p>
 <p>For an owner-managed microbusiness.</p>
 <ul class="lines"><li>2 users, 10 active employees</li><li>80 Advisor replies / month</li><li>Email support — paid tickets first</li></ul>
 </li>
-<li class="card plan">
+<li class="card plan popular">
+<p><span class="chip open">Most popular</span></p>
 <h3>Growth</h3>
 <p class="price">CA$49.00<span class="per">/mo</span></p>
+<p class="fine">or CA$490.00 a year, two months free</p>
 <p>For a growing small business that needs repeatable HR processes.</p>
 <ul class="lines"><li>5 users, 50 active employees</li><li>200 Advisor replies / month</li><li>Operational dashboard and analytics</li></ul>
 </li>
 <li class="card plan">
 <h3>Professional</h3>
 <p class="price">CA$99.00<span class="per">/mo</span></p>
+<p class="fine">or CA$990.00 a year, two months free</p>
 <p>For an established SMB with multiple managers or more complex HR activity.</p>
 <ul class="lines"><li>10 users, 100 active employees</li><li>400 Advisor replies / month</li><li>Scheduled onboarding call</li></ul>
 </li>
 </ul>
 <p class="fine">Extra Advisor replies: 50 for CA$5.00, or 200 for CA$15.00.</p>
+<p class="links"><a href="/pricing">See every plan, including Scale and Partner</a></p>
 </div>
 </section>
 <section class="band" id="careers">
@@ -124,7 +129,7 @@
 <div class="wrap">
 <h2>Good to know</h2>
 
-<p class="notice">Dutiva provides practical HR workflow support and compliance-oriented guidance. It does not provide legal advice.</p><p><a href="/legal">Legal policies, privacy and terms</a> · <a href="/pricing">Full pricing and plan comparison</a> · <a href="/help">Help Centre</a> · <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
+<p><a href="/legal">Legal policies, privacy and terms</a> · <a href="/pricing">Full pricing and plan comparison</a> · <a href="/help">Help Centre</a> · <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
 </div>
 </section>
 <section class="band tint">
@@ -146,7 +151,7 @@
 <li class="card product soon">
 <a href="/press">
 <div class="product-head">
-<span class="mono" aria-hidden="true">P</span>
+<img src="/assets/marks/press.14babd6465.webp" alt="" width="48" height="48">
 <div><span class="product-area">Press and communications</span>
 <h3>Dutiva Press</h3></div>
 </div>
@@ -158,11 +163,23 @@
 <li class="card product soon">
 <a href="/ops">
 <div class="product-head">
-<span class="mono" aria-hidden="true">O</span>
+<img src="/assets/marks/ops.00695ea34c.webp" alt="" width="48" height="48">
 <div><span class="product-area">Business operations</span>
 <h3>Dutiva Ops</h3></div>
 </div>
 <p>The records an organization runs on: contacts, work, documents, finance and governance.</p>
+<p class="preview-note">Early testing build: it starts empty, and nothing you enter is saved or sent.</p>
+<span class="chip-row"><span class="chip early">Early preview</span><span class="chip preview">Testing build</span></span>
+</a>
+</li>
+<li class="card product soon">
+<a href="/sentinel">
+<div class="product-head">
+<img src="/assets/marks/sentinel.f74de51e0e.webp" alt="" width="48" height="48">
+<div><span class="product-area">Security posture</span>
+<h3>Dutiva Sentinel</h3></div>
+</div>
+<p>A register of what your organization owns, checked on a schedule, with a report of what the checks find.</p>
 <p class="preview-note">Early testing build: it starts empty, and nothing you enter is saved or sent.</p>
 <span class="chip-row"><span class="chip early">Early preview</span><span class="chip preview">Testing build</span></span>
 </a>
@@ -182,7 +199,7 @@
 <h2>For you</h2>
 <ul>
 <li><a href="/wellness">Dutiva Wellness</a></li>
-<li><a href="https://careers.dutiva.ca/app">Dutiva Careers</a></li>
+<li><a href="/careers">Dutiva Careers</a></li>
 <li><a href="/invest">Dutiva Invest</a></li>
 <li><a href="https://library.dutiva.ca/app">Dutiva Library</a></li>
 </ul>
@@ -203,22 +220,24 @@
 <li><a href="/templates">Templates</a></li>
 <li><a href="/guides">Guides</a></li>
 <li><a href="/blog">Blog</a></li>
-<li><a href="/help">Help Centre</a></li>
-<li><a href="/faq">FAQ</a></li>
-<li><a href="/changelog">Changelog</a></li>
-<li><a href="/known-limitations">Known limitations</a></li>
-<li><a href="/status">Service status</a></li>
+<li><a href="/tools/jurisdiction-check">Jurisdiction check</a></li>
 <li><a href="/vs/hrdownloads">Dutiva vs Citation Canada</a></li>
 <li><a href="/vs/sixfifty">Dutiva vs SixFifty</a></li>
 </ul>
 </div>
 <div>
-<h2>Company</h2>
+<h2>Help and company</h2>
 <ul>
 <li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
-<li><a href="/about">About Us</a></li>
+<li><a href="/help">Help Centre</a></li>
+<li><a href="/faq">FAQ</a></li>
 <li><a href="/contact">Contact</a></li>
-<li><a href="/privacy">Privacy on this site</a></li>
+<li><a href="/status">Service status</a></li>
+<li><a href="/changelog">Changelog</a></li>
+<li><a href="/known-limitations">Known limitations</a></li>
+<li><a href="/plans">Plans for every app</a></li>
+<li><a href="/security">Security and trust</a></li>
+<li><a href="/about">About Us</a></li>
 </ul>
 </div>
 <div>

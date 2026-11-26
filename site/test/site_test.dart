@@ -9,9 +9,12 @@ import 'dart:io';
 import 'package:dutiva_website/build.dart';
 import 'package:dutiva_website/hr_pages.dart';
 import 'package:dutiva_website/money.dart';
+import 'package:dutiva_website/pricing.dart';
 import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
+import 'package:dutiva_website/pages/pricing.dart';
+import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
 import 'package:dutiva_website/products.dart';
 import 'package:dutiva_website/site.dart';
@@ -67,18 +70,20 @@ final allowedExternal = [
   RegExp(r'^https://(press|ops|sentinel|library)\.dutiva\.ca/app$'),
   RegExp(r'^https://invest\.dutiva\.ca/(legal/(privacy|terms|risk))?$'),
   RegExp(r'^https://wellness\.dutiva\.ca/(fr/)?(privacy|confidentialite)$'),
-  RegExp(r'^mailto:(support|legal)@dutiva\.ca(\?subject=[^&]+)?$'),
+  RegExp(
+    r'^mailto:(support|legal|privacy|security|accessibility|sales)@dutiva\.ca(\?subject=[^&]+)?$',
+  ),
   RegExp(r'^https://www\.linkedin\.com/(company/dutiva-canada|in/martinconstantineau/)$'),
   RegExp(r'^https://www\.facebook\.com/dutivacanada$'),
   RegExp(r'^https://www\.reddit\.com/user/Dutiva$'),
   RegExp(r'^https://www\.google\.com/maps/place/Dutiva\+Canada/'),
+  // The statutes the jurisdiction tool names (pages/support.dart): the
+  // Canada Labour Code, Ontario's Employment Standards Act, Québec's Act
+  // respecting labour standards, at their official publishers.
+  RegExp(r'^https://laws-lois\.justice\.gc\.ca/(eng/acts|fra/lois)/L-2/index\.html$'),
+  RegExp(r'^https://www\.ontario\.ca/(laws/statute|fr/lois/loi)/00e41$'),
+  RegExp(r'^https://www\.legisquebec\.gouv\.qc\.ca/(en/document/cs|fr/document/lc)/N-1\.1$'),
 ];
-
-/// HR's pages that stay interactive on its React build, at these same paths
-/// on dutiva.ca (ADR-0027, decision 2): a link may go there.
-final interactive = {
-  for (final m in hrInteractivePaths()) ...[m.en, m.fr],
-};
 
 /// The carried pages whose copy is documents (policies, help articles,
 /// guides and blog posts): legal and editorial prose, held to HR's fact
@@ -132,11 +137,7 @@ void main() {
           expect(site.containsKey(href.substring(1)), isTrue, reason: '$file → $href');
         } else if (href.startsWith('/')) {
           final path = href.split('?').first;
-          expect(
-            pagePaths.containsKey(path) || interactive.contains(path),
-            isTrue,
-            reason: '$file → $href',
-          );
+          expect(pagePaths.containsKey(path), isTrue, reason: '$file → $href');
         } else {
           expect(
             allowedExternal.any((r) => r.hasMatch(href)),
@@ -367,7 +368,7 @@ void main() {
         expect(carried.where((p) => p.id.startsWith(kind)), isNotEmpty, reason: kind);
       }
       for (final id in [
-        'about', 'faq', 'pricing', 'templates', 'guides', 'templateUsage', 'blog', //
+        'about', 'faq', 'templates', 'guides', 'templateUsage', 'blog', //
         'knownLimitations', 'legal', 'help', 'changelog', 'vsHrdownloads', 'vsSixfifty',
       ]) {
         expect(carried.any((p) => p.id == id), isTrue, reason: id);
@@ -384,7 +385,7 @@ void main() {
         for (final p in carried) ...[p.page.path.en, p.page.path.fr],
       };
       for (final path in [
-        '/about', '/fr/a-propos', '/pricing', '/fr/tarifs', '/legal', '/fr/juridique', //
+        '/about', '/fr/a-propos', '/legal', '/fr/juridique', //
         '/legal/terms', '/fr/juridique/conditions-utilisation', '/help', '/fr/aide',
         '/guides/template-usage', '/fr/guides/utilisation-des-modeles', '/blog', '/fr/blogue',
         '/vs/hrdownloads', '/fr/vs/hrdownloads', '/known-limitations', '/fr/limites-connues',
@@ -394,9 +395,12 @@ void main() {
       }
     });
 
-    test('the interactive pages are left to HR\'s React build', () {
-      for (final path in interactive) {
-        expect(pagePaths.containsKey(path), isFalse, reason: path);
+    test('the pages HR\'s React build served are built here (ADR-0027, Amended)', () {
+      for (final path in [
+        '/contact', '/fr/contact', '/status', '/fr/etat', '/careers', '/fr/carrieres', //
+        '/tools/jurisdiction-check', '/fr/outils/verification-juridiction',
+      ]) {
+        expect(pagePaths.containsKey(path), isTrue, reason: path);
       }
     });
 
@@ -418,14 +422,15 @@ void main() {
 
     test('pricing quotes HR\'s plans with formatMoney and sends sign-ups to its app', () {
       for (final l in Lang.values) {
-        final t = mainText(fileFor(const Msg('/pricing', '/fr/tarifs').of(l)));
-        for (final amount in ['24', '49', '99']) {
-          expect(t, contains(formatMoney(amount, 'CAD', french: l.french)));
+        final t = mainText(fileFor(pricingPath.of(l)));
+        for (final amount in ['0', '24', '49', '99', '199', '240', '490', '990', '1990']) {
+          expect(t, contains(formatMoney(amount, 'CAD', french: l.french)), reason: amount);
         }
       }
       final links = hrefs('pricing.html').toList();
       expect(links, contains('https://hr.dutiva.ca/app'));
       expect(links, contains('/contact?topic=sales'));
+      expect(links, contains('/plans'));
     });
 
     test('no old app address, a testing build only at /app, no invite-only HR', () {
@@ -472,4 +477,164 @@ void main() {
       }
     });
   });
+
+  group('security and trust (pages/security.dart)', () {
+    test('says what is not done, and promises nothing it cannot keep', () {
+      for (final l in Lang.values) {
+        final t = mainText(fileFor(securityPage.path.of(l)));
+        expect(t, contains(securityHonesty.of(l)));
+        // Something still in progress is labelled so, and no outside audit
+        // is claimed before there is one.
+        expect(t, contains(l.french ? 'En cours' : 'In progress'));
+        expect(t, contains(l.french ? 'Aucune firme externe' : 'No outside firm'));
+      }
+      final en = mainText(fileFor(securityPage.path.en)).replaceAll(securityHonesty.en, ' ');
+      for (final w in [
+        'guarantee[sd]?', 'bank-grade', 'military-grade', 'unhackable', 'unbreakable', //
+        '100%', 'fully secure', 'completely secure', 'impossible to', 'SOC 2',
+        'ISO 27001', 'compliant',
+      ]) {
+        expect(
+          RegExp('\\b$w', caseSensitive: false).hasMatch(en),
+          isFalse,
+          reason: 'the security page says "$w"',
+        );
+      }
+      final fr = mainText(fileFor(securityPage.path.fr)).replaceAll(securityHonesty.fr, ' ');
+      for (final w in ['garanti', 'inviolable', 'infaillible', '100 %', 'conforme']) {
+        expect(fr.toLowerCase().contains(w), isFalse, reason: 'la page de sécurité dit « $w »');
+      }
+    });
+
+    test('every page links to it from the footer', () {
+      for (final p in pages(const {})) {
+        for (final l in Lang.values) {
+          expect(
+            html[fileFor(p.path.of(l))],
+            contains('href="${Chrome.securityPath.of(l)}"'),
+            reason: p.path.of(l),
+          );
+        }
+      }
+    });
+
+    test('security.txt names the contact and has not lapsed', () {
+      final txt = utf8.decode(site['.well-known/security.txt']!);
+      expect(txt, contains('Contact: mailto:security@dutiva.ca'));
+      expect(txt, contains('Policy: $origin${securityPage.path.en}'));
+      final expires = DateTime.parse(
+        RegExp(r'^Expires: (.+)$', multiLine: true).firstMatch(txt)![1]!,
+      );
+      // RFC 9116: at most a year ahead. Renewed a month before it lapses.
+      expect(
+        expires.isAfter(DateTime.now().add(const Duration(days: 30))),
+        isTrue,
+        reason: 'renew Expires in lib/build.dart (securityTxt)',
+      );
+    });
+  });
+  group('pricing (lib/pricing.dart, ADR-0033)', () {
+    /// One app's block on the plans page: its heading to the next one.
+    String block(String file, Product p, Lang l) {
+      final h = html[file]!;
+      final start = h.indexOf('<h3 class="group">${esc(navLabel(p).of(l))} ');
+      expect(start, greaterThan(0), reason: '${p.id} has no block on $file');
+      final next = h.indexOf('<h3 class="group">', start + 1);
+      final end = h.indexOf('</section>', start);
+      return h.substring(start, next > 0 && next < end ? next : end);
+    }
+
+    test('the old and new pricing addresses are built', () {
+      for (final path in ['/pricing', '/fr/tarifs', '/plans', '/fr/forfaits']) {
+        expect(pagePaths.containsKey(path), isTrue, reason: path);
+      }
+      expect(hrPages().any((p) => p.id == 'pricing'), isFalse, reason: 'built here now');
+    });
+
+    test('only switched-on apps show a price, anywhere', () {
+      for (final ladder in ladders) {
+        final p = ladder.product;
+        for (final l in Lang.values) {
+          final b = block(fileFor(plansPath.of(l)), p, l);
+          final priced = b.contains(l.french ? '\$\u00a0CA' : 'CA\$');
+          expect(priced, priceShown(p), reason: '${p.id} on the plans page (${l.name})');
+        }
+        if (!priceShown(p) && pagePaths.containsKey(p.path.en)) {
+          expect(mainText(fileFor(p.path.en)), isNot(contains('CA\$')), reason: p.id);
+        }
+      }
+      expect(pricesLive, {'hr'}, reason: 'switch a product on here and in ADR-0033 together');
+    });
+
+    test('no bundle shows until the pass service exists', () {
+      expect(bundlesLive, isFalse);
+      expect(mainText('plans.html'), isNot(contains('Bundles')));
+    });
+
+    test('HR is open: no waitlist and no time limit on its plans or answers', () {
+      for (final file in [
+        'pricing.html',
+        'hr.html',
+        'faq.html',
+        'about.html',
+        'vs/hrdownloads.html',
+      ]) {
+        final t = mainText(file);
+        expect(t, isNot(contains('waitlist of 5')), reason: file);
+        expect(t, isNot(contains('Free is a waitlist')), reason: file);
+        expect(t, isNot(contains('Join the waitlist')), reason: file);
+        expect(t, isNot(contains('Free access lasts 3 months')), reason: file);
+        expect(t, isNot(contains('annual billing is coming soon')), reason: file);
+      }
+      for (final file in ['fr/tarifs.html', 'fr/rh.html', 'fr/faq.html']) {
+        expect(mainText(file), isNot(contains('liste d’attente')), reason: file);
+      }
+    });
+
+    test('yearly is ten times monthly, exactly', () {
+      expect(times10('7.99'), '79.90');
+      expect(times10('24'), '240.00');
+      expect(times10('15.99'), '159.90');
+      for (final ladder in ladders) {
+        for (final plan in ladder.plans) {
+          expect(_cents(plan.yearly), _cents(plan.monthly) * 10, reason: plan.name.en);
+        }
+      }
+    });
+
+    test('with every price switched on, the menu is whole and still small', () {
+      showAllPrices = true;
+      try {
+        for (final l in Lang.values) {
+          final body = plansPage.body(l);
+          for (final ladder in ladders) {
+            for (final plan in ladder.plans.where((x) => !x.free)) {
+              if (ladder.product.id == 'hr' && plan.monthly == '199') continue;
+              expect(
+                body,
+                contains(formatMoney(plan.monthly, 'CAD', french: l.french)),
+                reason: '${ladder.product.id} ${plan.name.en}',
+              );
+            }
+          }
+          for (final b in bundles.where((b) => b.yearly != null)) {
+            expect(
+              body,
+              contains(formatMoney(b.yearly!, 'CAD', french: l.french)),
+              reason: b.name.en,
+            );
+          }
+          expect(utf8.encode(body).length, lessThan(36 * 1024), reason: 'plans page (${l.name})');
+        }
+      } finally {
+        showAllPrices = false;
+      }
+    });
+  });
+}
+
+int _cents(String amount) {
+  final parts = amount.split('.');
+  return int.parse(parts[0]) * 100 +
+      (parts.length > 1 ? int.parse(parts[1].padRight(2, '0').substring(0, 2)) : 0);
 }

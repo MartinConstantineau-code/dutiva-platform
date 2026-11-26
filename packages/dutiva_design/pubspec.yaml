@@ -48,3 +48,5 @@ flutter:
   assets:
     - fonts/Lora-OFL.txt
     - fonts/DMSans-OFL.txt
+    # Each product's mark for its doors' bar (door_bar.dart), 96 px.
+    - marks/

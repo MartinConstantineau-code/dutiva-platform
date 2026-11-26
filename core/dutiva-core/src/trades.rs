@@ -2076,6 +2076,38 @@ mod tests {
     }
 
     #[test]
+    fn money_rounds_half_away_from_zero_and_typed_numbers_stay_in_bounds() {
+        let d = |s: &str| Decimal::from_str(s).unwrap();
+        // Cents, half away from zero, on both sides of zero.
+        assert_eq!(money(d("2.345")), "2.35");
+        assert_eq!(money(d("-2.345")), "-2.35");
+        assert_eq!(money(d("0.004")), "0.00");
+        // Percentages keep one decimal, even when it is zero.
+        assert_eq!(signed_pct(d("14.25")), "14.3");
+        assert_eq!(signed_pct(d("-0.05")), "-0.1");
+        assert_eq!(signed_pct(d("7")), "7.0");
+        // French input: the narrow no-break space formatMoney writes.
+        assert_eq!(
+            typed_number("1\u{202f}234,50").map(|v| v.to_string()),
+            Some("1234.5".into())
+        );
+        // The ceiling is allowed, one cent past it is not.
+        assert!(typed_number("1000000000000").is_some());
+        assert_eq!(typed_number("1000000000000.01"), None);
+        assert_eq!(typed_number(""), None);
+        assert_eq!(typed_number("abc"), None);
+        assert!(matches!(
+            checked_number("0", "invalid_quantity"),
+            Err(CoreError::Rejected(c)) if c == "invalid_quantity"
+        ));
+        // A symbol is bounded and upper-cased; nothing but its own marks.
+        assert!(checked_symbol(&"A".repeat(SYMBOL_MAX)).is_ok());
+        assert!(checked_symbol(&"A".repeat(SYMBOL_MAX + 1)).is_err());
+        assert!(checked_symbol("  ").is_err());
+        assert!(checked_symbol("brk.b").is_ok_and(|s| s == "BRK.B"));
+    }
+
+    #[test]
     fn typed_numbers_take_either_decimal_mark_and_never_zero() {
         assert_eq!(
             typed_number("1 234,5").map(|d| d.to_string()),

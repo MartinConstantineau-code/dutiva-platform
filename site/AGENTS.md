@@ -24,8 +24,9 @@ device. Their pages still say they are not open yet.
 The site has two sides, as a bank has personal and business: **For you**
 (`/for-you`: Wellness, Invest, Careers, Library) and **For organizations**
 (`/for-organizations`: HR, Press, Ops, Sentinel; Wellness too, which an
-organization can offer). Careers and Library have no page here (Library
-has no fact sheet yet): their cards go straight to their apps. Each
+organization can offer). Library has no page here (no fact sheet yet):
+its card goes straight to its app. Careers' page (`/careers`) carries HR's
+own words for its job board. Each
 product sets its `side` in
 `lib/products.dart`; the header marks the page's side, and every product
 page ends with the other apps on its side (`lib/pages/parts.dart`).
@@ -43,6 +44,12 @@ page ends with the other apps on its side (`lib/pages/parts.dart`).
    tense, with no date and no price. `test/site_test.dart` holds each
    page's required lines and forbidden words; add to it when a fact sheet
    adds one.
+   **Prices** live in `lib/pricing.dart` (ADR-0033) with a switch per app,
+   `pricesLive`: an app's prices show only once it is switched on, and the
+   tests hold that no other app's price appears anywhere. Review the whole
+   menu with `dart run tool/build.dart --preview` (writes `build/preview/`,
+   never `public/`). Switch an app on only with its fact sheet stating its
+   prices.
 2. **Bilingual everything.** Every string is a `Msg(en, fr)`. Where the
    product's own catalogue already says it, port the string as it is;
    mark new French `// [FR self-authored]`. EN and FR carry the same
@@ -72,9 +79,13 @@ page ends with the other apps on its side (`lib/pages/parts.dart`).
    HR repo's own modules through `tool/import_hr/import_hr.mjs` (run it
    again, never edit the JSON by hand); `lib/hr_pages.dart` renders it.
    A line a newer ADR overrides goes in the script's `FIXES`, with its
-   ADR. HR's interactive pages (contact, status, the jurisdiction tool,
-   the job board, signing, the demo) stay on its React build at the same
-   paths; `redirects.json` lists the old doors for the hosting config.
+   ADR. HR's contact, status, jurisdiction tool and job board are built
+   here (`lib/pages/support.dart`; ADR-0027, Amended 2026-11-26) with no
+   form and no script: contact is addresses, status is what the team
+   reports (update `statusAsOf` with it), and the tool is two questions
+   answered by links. Signing, the demo and the job board's postings stay
+   on HR's React build; `redirects.json` lists the old doors for the
+   hosting config.
 9. **No demo inside any app.** A product demo may live here, outside the
    apps (ADR-0019, decision 5); none exists yet.
 
