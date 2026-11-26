@@ -585,11 +585,11 @@ void main() {
           expect(r[1], contains(earlyPreview.of(l)));
         }
       }
-      expect(mainText('plans.html'), contains('they can’t be bought yet'));
+      expect(mainText('plans.html'), contains('you can’t buy one yet'));
       for (final x in ladders) {
         expect(
           block('plans.html', x.product, Lang.en),
-          contains('these plans aren’t on sale yet'),
+          contains('you can’t buy or switch to any of them just yet'),
           reason: x.product.id,
         );
       }
@@ -606,7 +606,7 @@ void main() {
           expect(m[0], isNot(contains('<a ')), reason: '$file: ${m[0]!.substring(0, 60)}');
         }
       }
-      expect(mainText('pricing.html'), contains('none can be bought or switched to'));
+      expect(mainText('pricing.html'), contains('you can’t buy or switch to any of them just yet'));
     });
 
     test('HR is open: no waitlist and no time limit on its plans or answers', () {

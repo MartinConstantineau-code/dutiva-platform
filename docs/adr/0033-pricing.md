@@ -82,6 +82,23 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    that is not open yet states none. Using an app is unchanged: HR's
    workspace still opens on its free plan.
 
+7. **Price stability: no scheduled increases.** Prices change only when
+   the margin guard says so (a plan's worst-case margin below 20%, or a
+   change in a provider's price, the exchange rate or a store fee), never
+   on a calendar. Then, in order:
+   - **Give more before charging more:** when costs fall, allowances rise
+     and prices stay.
+   - **Fix costs before prices:** Library moves or splits storage to a
+     provider with free downloads in Canada before its price rises; the
+     Team Personal Pass discount is trimmed before any personal list price.
+   - **New costs get new add-ons:** a feature with a new cost (Mira's
+     server voice) launches as its own add-on, never folded into a plan.
+   - **Existing subscribers keep their price** for as long as they stay
+     subscribed; a raised price applies to new subscribers only.
+   - **Business contracts only** may carry a yearly increase of at most
+     Canada's CPI, capped at 3%, with 60 days' notice. Personal plans never
+     do.
+
 ## Consequences
 
 - **HR's repo and Stripe must match before the site deploys:** an open Free
@@ -95,3 +112,10 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
 - Every price passes the margin guard (the pricing proposal) before it is
   switched on, and is reviewed when a provider, the exchange rate or a
   store fee changes.
+- Billing keeps each subscriber's price with the subscription (Stripe and
+  the stores both support it), so a later price change never reaches an
+  existing subscriber. HR's business terms gain the CPI clause, reviewed
+  by counsel.
+- The thinnest margins (the pricing proposal, Price stability): Team
+  Personal Pass, Library 1 TB, Wellness Plus yearly. They are the first
+  watched.
