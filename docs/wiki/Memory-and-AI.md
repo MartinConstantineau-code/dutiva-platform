@@ -255,6 +255,32 @@ the person's say. Files an earlier build left (`files/models/<name>`,
 `mind/<name>`) are adopted into the store through the same SHA-256
 check.
 
+On **the web** the store is one origin, `models.dutiva.ca`
+(`deploy/models/`, staged under `/_models` by `tool/deploy_web.sh` and
+routed by `deploy/vercel.dart`): a static site that keeps the files in
+its own OPFS (`models/<sha256>` + `manifest.json`) and answers only
+`*.dutiva.ca` pages, which may frame it (`frame-ancestors`; `same-site`
+answers the apps' `require-corp`). `device_ai.js` opens a hidden frame
+and hands each worker a `MessagePort`; the worker asks `want`, `send`
+(the file as a transferable stream, from a byte offset so a partial
+copy resumes), `give` (its own verified bytes out), `use`, `unuse` and
+`apps`. The store hashes every `give` itself before keeping it, and the
+app hashes again before loading — a miss or a failed check is the usual
+download, silent to the person. The Gemma worker checks the store
+before fetching and offers its file after its check; the ear's worker
+does the same around transformers.js's cache for its four pinned ONNX
+files. The person's switch lives in the app origin's own storage and
+gates both directions.
+
+On **Linux, Windows and macOS desktop builds** the store is the
+per-user folder (`IoModelStore` at `$XDG_DATA_HOME/dutiva/models`,
+`%LOCALAPPDATA%\Dutiva\models`, `~/Library/Application
+Support/Dutiva/models`; the running app's product id comes from its
+`dutiva_<app>` executable name). The same manifest and hash rules hold;
+the sharing flag is a `.share-<app>` dotfile there. No desktop model
+download exists yet — the store is what a desktop model's download will
+check first.
+
 **One screen:** "Where [assistant] thinks" (`WhereItThinks` in
 `dutiva_device_ai`), each product's words (`ThinksWords`: Invest's `S`,
 Wellness's `WellnessThinks` and `WellnessMind`). Under `device`: get the

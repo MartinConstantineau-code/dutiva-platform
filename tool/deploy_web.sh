@@ -146,6 +146,8 @@ for app in "${all_apps[@]}"; do
 done
 
 cp "$root/deploy/middleware.js" "$stage/middleware.js"
+# The shared model store (ADR-0030), answered on models.dutiva.ca.
+cp -r "$root/deploy/models" "$pub/_models"
 gen=(--site "$site" --out "$stage/vercel.json" --apps "$(IFS=,; echo "${apps[*]}")")
 [[ -n "$react" ]] && gen+=(--react "$react")
 if [[ -n "$test_hosts" ]]; then

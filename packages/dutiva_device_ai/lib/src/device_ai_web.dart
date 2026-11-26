@@ -22,6 +22,8 @@ extension type _Ai(JSObject _) implements JSObject {
   external JSPromise<JSAny?> removeGemma();
   external void onGemmaUpdate(JSFunction f);
   external _Turn streamGemma(JSString lines, JSNumber temperature, JSFunction onPiece);
+  external JSPromise<JSBoolean> modelsSharing();
+  external JSPromise<JSAny?> setModelsSharing(JSBoolean on);
 }
 
 extension type _Turn(JSObject _) implements JSObject {
@@ -95,16 +97,18 @@ Future<GemmaState> removeGemma() async {
   return GemmaState.from((await ai.removeGemma().toDart).dartify());
 }
 
-/// The person's shared-store switch (ADR-0030). Persisted with the
-/// store frame (models.dutiva.ca) once it ships; a page refresh before
-/// that resets to on.
-var _sharing = true;
-
-Future<bool> modelsSharing() async => _sharing;
+/// The person's shared-store switch (ADR-0030), kept in this origin's
+/// own storage by `device_ai.js` and asked of the models.dutiva.ca frame.
+Future<bool> modelsSharing() async {
+  final ai = _ai;
+  if (ai == null) return true;
+  return (await ai.modelsSharing().toDart).toDart;
+}
 
 Future<GemmaState> setModelsSharing(bool on) async {
-  _sharing = on;
-  return gemmaState();
+  final ai = _ai;
+  if (ai == null) return GemmaState.unsupported;
+  return GemmaState.from((await ai.setModelsSharing(on.toJS).toDart).dartify());
 }
 
 Stream<String> _stream(_Turn Function(JSFunction onPiece) start) {

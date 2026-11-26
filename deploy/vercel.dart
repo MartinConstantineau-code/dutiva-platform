@@ -50,6 +50,12 @@ const apps = {
 /// The hosts proxied whole to their old projects (middleware.js).
 const proxied = ['invest', 'wellness'];
 
+/// The shared model store's host (ADR-0030): models.dutiva.ca keeps one
+/// copy of each pinned model file in a browser's private storage and
+/// hands it to the apps' pages through a frame. Its files are copied to
+/// `/_models` by tool/deploy_web.sh.
+const modelHost = 'models';
+
 /// HR's Supabase project: HR and Careers (ADR-0026, decision 2).
 const hrSupabase = 'khtwpxnvziiyplaflwru.supabase.co';
 
@@ -111,10 +117,10 @@ Map<String, Object> onHost(String name) => testHosts
         ],
       };
 
-/// A rule for dutiva.ca (and preview addresses): any host but the apps'
-/// and the proxied ones.
+/// A rule for dutiva.ca (and preview addresses): any host but the apps',
+/// the proxied ones and the model store's.
 List<Map<String, String>> notOnAppHosts() {
-  final names = [...apps.keys, ...proxied].join('|');
+  final names = [...apps.keys, ...proxied, modelHost].join('|');
   return [
     {'type': 'host', 'value': '^(?:$names)\\.dutiva\\.ca\$'},
     if (testHosts) {'type': 'header', 'key': 'x-dutiva-host'},
@@ -145,13 +151,16 @@ Map<String, String> appHeaders(String app, {required bool page}) {
   // `blob:` addresses (ADR-0028, decision 6). A `blob:` address is made
   // by the page itself, so neither opens anything to another site.
   final readsFiles = const {'hr', 'careers', 'library'}.contains(app) ? ' blob:' : '';
-  final plays = app == 'library' ? "media-src 'self' blob:; frame-src blob:; " : '';
+  final plays = app == 'library' ? "media-src 'self' blob:; " : '';
+  // The shared model store's frame (ADR-0030); Library's own `blob:`
+  // frames come along (ADR-0028, decision 6).
+  final frames = "frame-src https://$modelHost.dutiva.ca${app == 'library' ? ' blob:' : ''}; ";
   return {
     'Content-Security-Policy':
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         "form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
-        "font-src 'self' data:; img-src 'self' data: blob:; $plays"
+        "font-src 'self' data:; img-src 'self' data: blob:; $frames$plays"
         "connect-src 'self'$readsFiles$supabase $modelHosts; upgrade-insecure-requests",
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Embedder-Policy': 'require-corp',
@@ -169,6 +178,25 @@ Map<String, String> appHeaders(String app, {required bool page}) {
     'Origin-Agent-Cluster': '?1',
     'X-Permitted-Cross-Domain-Policies': 'none',
     'X-DNS-Prefetch-Control': 'off',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Cache-Control': page ? 'no-store' : 'public, max-age=0, must-revalidate',
+  };
+}
+
+/// The model store's policy (ADR-0030): no page behaviour, no fetch out
+/// (the files arrive from the apps themselves), and only dutiva.ca may
+/// frame it. `same-site` answers the apps' `require-corp` embedding.
+Map<String, String> modelHeaders({required bool page}) {
+  return {
+    'Content-Security-Policy':
+        "default-src 'none'; base-uri 'none'; form-action 'none'; "
+        "script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "frame-ancestors 'self' https://*.dutiva.ca https://dutiva.ca",
+    'Cross-Origin-Resource-Policy': 'same-site',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+    'Origin-Agent-Cluster': '?1',
     'X-Robots-Tag': 'noindex, nofollow',
     'Cache-Control': page ? 'no-store' : 'public, max-age=0, must-revalidate',
   };
@@ -319,9 +347,15 @@ void main(List<String> args) {
         'headers': hdrs({'Cache-Control': 'no-store'}),
       },
     ],
+    // The model store's host (the page's rule last: it wins on "/").
+    {'source': '/(.*)', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: false))},
+    {'source': '/', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: true))},
   ];
 
   final rewrites = <Map<String, Object>>[
+    // The model store's host: its files under the private prefix.
+    {'source': '/', ...onHost(modelHost), 'destination': '/_models/index.html'},
+    {'source': '/:path+', ...onHost(modelHost), 'destination': '/_models/:path+'},
     // Each app's host: a file of its build, else its page.
     for (final a in present) ...[
       {'source': '/app', ...onHost(a), 'destination': '/_$a'},

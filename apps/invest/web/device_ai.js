@@ -14,6 +14,12 @@
 // A hand-off, never a server: the app's core builds every turn (after its
 // crisis check) and files the whole reply; this runs the model and hands
 // its words on as they come. Nothing here holds a rule.
+//
+// One copy per browser (ADR-0030): `self.dutivaModels` reaches the shared
+// store on models.dutiva.ca through a hidden frame, so a model fetched by
+// one Dutiva app is used by the others without a second download. The
+// person's switch ("Share downloaded models with my other Dutiva apps")
+// lives in this origin's own storage; off means the frame is never asked.
 (function () {
   'use strict';
 
@@ -76,6 +82,135 @@
     return { done: done, cancel: function () { abort.abort(); } };
   }
 
+  // ── The shared store: models.dutiva.ca, framed (ADR-0030) ─────────
+  //
+  // The store origin keeps one copy of each pinned model file in its own
+  // private storage. This page talks to it through a hidden frame; each
+  // worker that wants it gets a MessagePort of its own, so bytes move
+  // frame-to-worker without crossing the page. Ports handed out stay in
+  // `modelsPorts` so the off switch can still reach their owners.
+  var MODELS_ORIGIN = 'https://models.dutiva.ca';
+  var modelsFrame = null;
+  var modelsReady = null;
+  var modelsSeq = 0;
+  var modelsCalls = new Map();
+  var modelsPorts = new Set();
+
+  /** The switch, kept in this origin's own storage; on unless set off. */
+  function modelsOn() {
+    try {
+      return localStorage.getItem('dutiva_models_sharing') !== '0';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  /** Where the frame is (a local deploy may be named in storage). */
+  function modelsOrigin() {
+    try {
+      var o = localStorage.getItem('dutiva_models_origin');
+      if (o && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/.test(o)) return o;
+    } catch (e) {
+      // The default.
+    }
+    return MODELS_ORIGIN;
+  }
+
+  function onModelsMessage(event) {
+    if (!modelsFrame || event.source !== modelsFrame.contentWindow) return;
+    if (event.origin !== modelsOrigin()) return;
+    var m = event.data || {};
+    var done = modelsCalls.get(m.id);
+    if (done) {
+      modelsCalls.delete(m.id);
+      done(m);
+    }
+  }
+
+  /** The frame answered `hello`: messages may be sent to it. */
+  function modelsFrameUp() {
+    if (!modelsReady) {
+      modelsReady = new Promise(function (resolve) {
+        window.addEventListener('message', onModelsMessage);
+        modelsFrame = document.createElement('iframe');
+        modelsFrame.style.display = 'none';
+        modelsFrame.setAttribute('aria-hidden', 'true');
+        modelsFrame.tabIndex = -1;
+        modelsFrame.src = modelsOrigin() + '/frame.html';
+        (document.body || document.documentElement).appendChild(modelsFrame);
+        var tries = 0;
+        (function hello() {
+          var id = ++modelsSeq;
+          modelsCalls.set(id, function (m) {
+            resolve(m && m.ok === true);
+          });
+          modelsFrame.contentWindow.postMessage({ id: id, type: 'hello' }, modelsOrigin());
+          setTimeout(function () {
+            if (modelsCalls.delete(id)) {
+              if (++tries < 10) hello();
+              else resolve(false);
+            }
+          }, 500);
+        })();
+      });
+      modelsReady.then(function (ok) {
+        if (!ok) modelsReady = null;
+      });
+    }
+    return modelsReady;
+  }
+
+  /** A request to the frame over the window; null when it won't answer. */
+  function modelsAsk(msg) {
+    if (!modelsOn()) return Promise.resolve(null);
+    return modelsFrameUp().then(function (ok) {
+      if (!ok) return null;
+      var id = ++modelsSeq;
+      return new Promise(function (resolve) {
+        modelsCalls.set(id, resolve);
+        modelsFrame.contentWindow.postMessage(Object.assign({ id: id }, msg), modelsOrigin());
+        setTimeout(function () {
+          if (modelsCalls.delete(id)) resolve(null);
+        }, 120000);
+      });
+    });
+  }
+
+  /** A MessagePort for a worker to own; null while sharing is off. */
+  function modelsPort() {
+    if (!modelsOn()) return Promise.resolve(null);
+    return modelsFrameUp().then(function (ok) {
+      if (!ok) return null;
+      var channel = new MessageChannel();
+      modelsPorts.add(channel.port2);
+      modelsFrame.contentWindow.postMessage({ type: 'connect' }, modelsOrigin(), [channel.port1]);
+      return channel.port2;
+    });
+  }
+
+  function modelsSet(on) {
+    try {
+      localStorage.setItem('dutiva_models_sharing', on ? '1' : '0');
+    } catch (e) {
+      // Kept in memory for this page only.
+    }
+    if (!on) {
+      for (var p of modelsPorts) {
+        try {
+          p.postMessage({ type: 'off' });
+        } catch (e) {
+          // Its worker is gone.
+        }
+      }
+      modelsPorts.clear();
+      if (modelsFrame) modelsFrame.remove();
+      modelsFrame = null;
+      modelsReady = null;
+    }
+  }
+
+  self.dutivaModels = { on: modelsOn, set: modelsSet, ask: modelsAsk, port: modelsPort };
+
   // ── Gemma: the worker (mind/worker.js) ────────────────────────────
 
   var worker = null;
@@ -111,6 +246,10 @@
         pieces.clear();
         worker = null;
       };
+      // The shared store (ADR-0030): its own port to the frame.
+      modelsPort().then(function (p) {
+        worker.postMessage({ type: 'store', port: p }, p ? [p] : []);
+      });
     }
     return worker;
   }
@@ -133,8 +272,9 @@
 
   /** Gemma's state: `unsupported`, `absent`, `downloading`, `checking`, `failed` or `ready`. */
   async function gemmaState() {
-    if (!gemmaSupported()) return unsupported;
-    return (await ask('state').answer) || unsupported;
+    if (!gemmaSupported()) return Object.assign({}, unsupported, { sharing: modelsOn() });
+    var s = (await ask('state').answer) || unsupported;
+    return Object.assign({}, s, { sharing: modelsOn() });
   }
 
   /**
@@ -156,6 +296,25 @@
 
   function onGemmaUpdate(f) {
     listeners.add(f);
+  }
+
+  /** The person's shared-store switch (ADR-0030), on by default. */
+  async function modelsSharing() {
+    return modelsOn();
+  }
+
+  async function setModelsSharing(on) {
+    modelsSet(on);
+    if (worker) {
+      if (on) {
+        modelsPort().then(function (p) {
+          if (p) worker.postMessage({ type: 'store', port: p }, [p]);
+        });
+      } else {
+        worker.postMessage({ type: 'store', port: null });
+      }
+    }
+    return gemmaState();
   }
 
   /**
@@ -187,5 +346,7 @@
     removeGemma: removeGemma,
     onGemmaUpdate: onGemmaUpdate,
     streamGemma: streamGemma,
+    modelsSharing: modelsSharing,
+    setModelsSharing: setModelsSharing,
   };
 })();

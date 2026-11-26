@@ -19,7 +19,12 @@
 //   tool/fetch_web_ear.sh), never a CDN: the site's scripts are its own.
 //
 // Messages in: {type:'kept', id, lang} | {type:'load', lang} |
-//   {type:'run', id, lang, audio: Float32Array (16 kHz mono)}.
+//   {type:'run', id, lang, audio: Float32Array (16 kHz mono)} |
+//   {type:'store', port} (a MessagePort to the shared store's frame on
+//   models.dutiva.ca, or null when sharing is off; ADR-0030). With a
+//   port, a model load asks the store first: a copy kept by another
+//   Dutiva app lands in this cache without a fetch; files fetched here
+//   are offered to the store after.
 // Messages out: {type:'kept', id, value} | {type:'progress', lang, p} |
 //   {type:'loaded', lang} | {type:'failed', lang, error} |
 //   {type:'text', id, text} | {type:'error', id, error}.
@@ -53,6 +58,102 @@ const MODELS = {
 let loaded = null; // { lang, asr }
 let loading = null; // { lang, promise }
 
+// ── The shared store (ADR-0030) ──────────────────────────────────────
+
+let storePort = null;
+let storeSeq = 0;
+const storeCalls = new Map();
+
+function storeOn(event) {
+  const m = event.data || {};
+  if (m.type === 'off') {
+    storePort = null;
+    return;
+  }
+  const done = storeCalls.get(m.id);
+  if (done) {
+    storeCalls.delete(m.id);
+    done(m);
+  }
+}
+
+/** A request to the store's frame; null when there's no port or answer. */
+function storeAsk(msg, transfers) {
+  const p = storePort;
+  if (!p) return Promise.resolve(null);
+  const id = ++storeSeq;
+  return new Promise((resolve) => {
+    storeCalls.set(id, resolve);
+    p.postMessage({ id, ...msg }, transfers || []);
+    setTimeout(() => {
+      if (storeCalls.delete(id)) resolve(null);
+    }, 120000);
+  });
+}
+
+/**
+ * The files each language's model needs, pinned by content for the
+ * shared store (the store's own list on models.dutiva.ca names the same
+ * hashes). `url` is the address transformers.js caches them under.
+ */
+const SHARED = {
+  en: [
+    {
+      sha: 'c6fc4b7bc5af75c0591fd157a1f3829b533d18e9769a888fd95a62e470dd4f4a',
+      size: 7937661,
+      url: 'https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/main/onnx/encoder_model_quantized.onnx',
+    },
+    {
+      sha: 'eed87831c3a6103534aae7d47a5d485025c659a1323901513961c39fe8a1a367',
+      size: 20243286,
+      url: 'https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/main/onnx/decoder_model_merged_quantized.onnx',
+    },
+  ],
+  fr: [
+    {
+      sha: '2af4a414ca47aa30f61246017e5fe82b0a8d229281d1255ba666a2a7f6b84d19',
+      size: 10124990,
+      url: 'https://huggingface.co/onnx-community/whisper-tiny/resolve/main/onnx/encoder_model_quantized.onnx',
+    },
+    {
+      sha: '25e807a962b6349356d0ea5d0dfe530b7e5bf0e2a484aeca0359d03143faddd3',
+      size: 30719241,
+      url: 'https://huggingface.co/onnx-community/whisper-tiny/resolve/main/onnx/decoder_model_merged_quantized.onnx',
+    },
+  ],
+};
+
+const earCache = () => caches.open(env.cacheKey || 'transformers-cache');
+
+/**
+ * Files the store already has land in this app's cache without a fetch.
+ * A miss anywhere means the usual download, silent to the person.
+ */
+async function fromStore(lang) {
+  if (!storePort || typeof caches === 'undefined') return;
+  const cache = await earCache();
+  for (const f of SHARED[lang] || []) {
+    if (await cache.match(f.url)) continue;
+    const has = await storeAsk({ type: 'want', sha: f.sha });
+    if (!has || !has.ok) continue;
+    const got = await storeAsk({ type: 'send', sha: f.sha, from: 0 });
+    if (!got || !got.ok || !got.stream) continue;
+    await cache.put(f.url, new Response(got.stream));
+    await storeAsk({ type: 'use', sha: f.sha });
+  }
+}
+
+/** Files this app fetched are offered to the store for the others. */
+async function toStore(lang) {
+  if (!storePort || typeof caches === 'undefined') return;
+  const cache = await earCache();
+  for (const f of SHARED[lang] || []) {
+    const res = await cache.match(f.url);
+    if (!res || !res.body) continue;
+    await storeAsk({ type: 'give', sha: f.sha, size: f.size, stream: res.body }, [res.body]);
+  }
+}
+
 function model(lang) {
   const m = MODELS[lang];
   if (!m) throw new Error(`no model for ${lang}`);
@@ -82,6 +183,7 @@ function load(lang) {
     const old = loaded;
     loaded = null;
     if (old) await old.asr.dispose?.();
+    await fromStore(lang);
     const asr = await pipeline('automatic-speech-recognition', id, {
       device: 'wasm',
       dtype: 'q8',
@@ -98,6 +200,7 @@ function load(lang) {
       },
     });
     loaded = { lang, asr };
+    toStore(lang).catch(() => {});
     return asr;
   })();
   loading = { lang, promise };
@@ -114,6 +217,12 @@ self.onmessage = async (event) => {
   const m = event.data;
   try {
     switch (m.type) {
+      case 'store':
+        // The page hands over the shared store's port (or takes it back).
+        if (storePort) storePort.onmessage = null;
+        storePort = m.port || null;
+        if (storePort) storePort.onmessage = storeOn;
+        break;
       case 'kept':
         self.postMessage({ type: 'kept', id: m.id, value: await kept(m.lang) });
         break;
