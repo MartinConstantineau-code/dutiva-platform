@@ -71,6 +71,10 @@ const modelHosts = 'https://huggingface.co https://*.huggingface.co https://*.hf
 /// `dutiva_device_ai`). Library does not.
 const modelApps = {'hr', 'careers', 'press', 'ops', 'sentinel'};
 
+/// The apps whose page runs the core in WebAssembly (tool/build_web_core.sh;
+/// web/pkg/). Press, Ops and Sentinel's testing builds have no core.
+const coreApps = {'hr', 'careers', 'library'};
+
 /// The routes HR's React build still answers on dutiva.ca, from its shell.
 /// Its prerendered pages (contact, status, the jurisdiction tool, the job
 /// board) are the site's own now (ADR-0027, Amended 2026-11-26).
@@ -153,15 +157,16 @@ Map<String, String> appHeaders(String app, {required bool page}) {
   // frames come along (ADR-0028, decision 6).
   final frames = "frame-src https://$modelHost.dutiva.ca${app == 'library' ? ' blob:' : ''}; ";
   final models = modelApps.contains(app) ? ' $modelHosts' : '';
+  final eval = coreApps.contains(app) ? " 'unsafe-eval'" : '';
   return {
     'Content-Security-Policy':
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
-        // No 'unsafe-eval': Flutter's Wasm and JS builds, the core's
-        // wasm-bindgen glue and every vendored runtime run without it; only
-        // the WebAssembly compile needs 'wasm-unsafe-eval'. A worker that
-        // does need eval (an Emscripten runtime under web/mind/) gets it
-        // from its own script's policy ([workerHeaders]), never the page.
-        "form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; "
+        // 'unsafe-eval' only where the core runs in the page ([coreApps]):
+        // its browser glue needs it (checked 2026-11-26: without it the
+        // vault never opens). The testing builds with no core go without.
+        // A model worker under web/mind/ gets its own policy
+        // ([workerHeaders]).
+        "form-action 'self'; script-src 'self' 'wasm-unsafe-eval'$eval; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; img-src 'self' data: blob:; $frames$plays"
         "connect-src 'self'$readsFiles$supabase$models; upgrade-insecure-requests",
