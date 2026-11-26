@@ -96,6 +96,14 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/contact"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/contact"/>
 </url>
+<url><loc>https://dutiva.ca/support</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/support"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/soutien"/>
+</url>
+<url><loc>https://dutiva.ca/fr/soutien</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/support"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/soutien"/>
+</url>
 <url><loc>https://dutiva.ca/status</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/status"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/etat"/>

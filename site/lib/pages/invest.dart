@@ -20,6 +20,7 @@ const investDisclaimer = Msg(
 );
 
 final investPage = Page(
+  app: 'invest',
   path: invest.path,
   side: Side.you,
   title: const Msg(

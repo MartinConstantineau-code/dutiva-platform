@@ -46,6 +46,7 @@ String _plansHtml(Lang l) =>
     '</a></p>';
 
 final hrPage = Page(
+  app: 'hr',
   path: hr.path,
   side: Side.organizations,
   serifTitles: true,
@@ -255,11 +256,15 @@ final hrPage = Page(
       section(
         l,
         const Msg('Good to know', 'Bon à savoir'), // [FR self-authored]
-        // The disclaimer stands under the hero; here, only where to read more.
-        '<p><a href="${hrLegal.of(l)}">${esc(const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions').of(l))}</a>' // [FR self-authored]
-        ' · <a href="${const Msg('/pricing', '/fr/tarifs').of(l)}">${esc(const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits').of(l))}</a>' // [FR self-authored]
-        ' · <a href="${const Msg('/help', '/fr/aide').of(l)}">${esc(const Msg('Help Centre', 'Centre d’aide').of(l))}</a>'
-        ' · <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>',
+        // The disclaimer stands under the hero; here, what the band below
+        // the page leaves out: the full legal hub, pricing and the comparisons.
+        '<ul class="link-row">${[
+          (hrLegal, const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions')), // [FR self-authored]
+          (const Msg('/pricing', '/fr/tarifs'), const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
+          (const Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'), const Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada')),
+          (const Msg('/vs/sixfifty', '/fr/vs/sixfifty'), const Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty')),
+        ].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}'
+        '</ul>',
       ),
       moreFrom(l, hr),
     ].join('\n');

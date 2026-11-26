@@ -68,6 +68,7 @@ const pressDisclaimer = Msg(
 );
 
 final pressPage = Page(
+  app: 'press',
   path: press.path,
   side: Side.organizations,
   serifTitles: true,
@@ -178,6 +179,7 @@ const opsDisclaimer = Msg(
 );
 
 final opsPage = Page(
+  app: 'ops',
   path: ops.path,
   side: Side.organizations,
   serifTitles: true,
@@ -280,6 +282,7 @@ const sentinelDisclaimer = Msg(
 );
 
 final sentinelPage = Page(
+  app: 'sentinel',
   path: sentinel.path,
   side: Side.organizations,
   title: const Msg(

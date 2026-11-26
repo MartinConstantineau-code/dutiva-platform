@@ -49,6 +49,7 @@ class Page {
     this.serifTitles = false,
     this.jsonLd,
     this.side,
+    this.app,
   });
 
   /// `/hr` and `/fr/rh`; the home page is `/` and `/fr`.
@@ -66,6 +67,10 @@ class Page {
 
   /// The side of the site the page belongs to, marked in the header.
   final Side? side;
+
+  /// The app the page belongs to (a product's id): its band shows above
+  /// the footer (pages/bands.dart). The site's own pages have none.
+  final String? app;
 }
 
 /// The site's two sides, as a bank has personal and business: the apps for
@@ -95,11 +100,16 @@ class Chrome {
   static const switchTo = Msg('Français', 'English');
   static const darkTheme = Msg('Dark theme', 'Thème sombre'); // [FR self-authored]
   static const help = Msg('Help', 'Aide');
-  static const helpPath = Msg('/help', '/fr/aide');
+
+  /// The site's Help: every app's help (pages/support.dart). HR's own
+  /// Help Centre keeps /help.
+  static const helpPath = Msg('/support', '/fr/soutien');
   static const about = Msg('About', 'À propos');
   static const aboutPath = Msg('/about', '/fr/a-propos');
   static const products = Msg('Products', 'Produits');
   static const company = Msg('Company', 'Entreprise');
+  static const questions = Msg('Questions?', 'Des questions ?'); // [FR self-authored]
+  static const readIn = Msg('Lire en français', 'Read in English'); // [FR self-authored]
   static const contact = Msg('Contact', 'Contact');
   static const privacy = Msg('Privacy on this site', 'Confidentialité de ce site');
   static const privacyPath = Msg('/privacy', '/fr/confidentialite');
@@ -148,6 +158,7 @@ String renderPage(
   Lang l, {
   required List<FooterGroup> footer,
   required Map<String, String> assets,
+  String Function(String? app, Lang l)? band,
 }) {
   final path = page.path.of(l);
   final otherPath = page.path.of(l.other);
@@ -211,17 +222,19 @@ ${themeToggle(l)}
 <main id="main">
 ${page.body(l)}
 </main>
-<footer class="foot">
+${band?.call(page.app, l) ?? ''}<footer class="foot">
 <div class="wrap foot-grid">
 <div class="foot-intro">
 <p class="foot-brand"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
 <p>${esc(Chrome.built.of(l))}</p>
+<p class="foot-mail">${esc(Chrome.questions.of(l))} <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
 </div>
 ${footer.map((g) => _footerGroup(g, l)).join('\n')}
 </div>
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
 <p class="copy">${esc(Chrome.siteNote.of(l))} <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a></p>
+<p class="copy"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>
 </div>
 </footer>
 </body>

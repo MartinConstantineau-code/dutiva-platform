@@ -47,7 +47,7 @@ class Product {
     required this.access,
     required this.assistant,
     required this.side,
-    this.mark,
+    required this.mark,
     this.app,
     this.offeredByOrganizations = false,
     this.previewNote,
@@ -78,9 +78,9 @@ class Product {
   /// For an early preview: what its testing build keeps, in a line.
   final Msg? previewNote;
 
-  /// The mark's source asset (assets/...); null shows the product's
-  /// initial on the shared green until its mark is drawn.
-  final String? mark;
+  /// The mark's source asset (assets/...), drawn by tool/brand_icons.py
+  /// for every product (HR's is the company's maple leaf).
+  final String mark;
 
   /// The product's own app, on its own subdomain at /app (ADR-0027,
   /// decision 3). For an early preview, its testing build there.

@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'hr_pages.dart';
+import 'pages/bands.dart';
 import 'pages/coming.dart';
 import 'pages/sides.dart';
 import 'pages/home.dart';
@@ -32,6 +33,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   privacyPage,
   securityPage,
   contactPage,
+  helpHubPage,
   statusPage,
   jurisdictionPage,
   careersPage,
@@ -40,80 +42,46 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   for (final p in hrPages(root: root)) p.page,
 ];
 
-/// The footer's columns: each side's apps, then HR's resources, the
-/// company and the legal hub (HR's footer words, src/i18n/messages/landing/).
+/// The footer: the company's, not any one app's. Every app by its short
+/// name under its side, the company's own pages, and where each app's
+/// privacy and policies live. What belongs to one app (HR's help, guides
+/// and status; Invest's terms; a testing build's note) is in that app's
+/// band above the footer, on its pages (pages/bands.dart).
 List<FooterGroup> get footerGroups => [
   for (final side in Side.values)
     FooterGroup(side.label, [
       for (final p in listedFor(side))
-        if (side == Side.you || !p.offeredByOrganizations) NavLink(navLabel(p), p.path),
+        if (side == Side.you || !p.offeredByOrganizations) NavLink(footerName(p), p.path),
     ]),
   ..._companyGroups,
 ];
 
+/// A product's name in the footer, without the company's name its column
+/// already carries: "Wellness", "HR compliance", "Bibliothèque".
+Msg footerName(Product p) {
+  if (p == hr) return const Msg('HR compliance', 'Conformité RH'); // [FR self-authored]
+  String short(String n) => n.replaceFirst(RegExp(r'^Dutiva '), '').replaceFirst(' Dutiva', '');
+  return Msg(short(p.name.en), short(p.name.fr));
+}
+
 const _companyGroups = [
-  FooterGroup(Msg('HR resources', 'Ressources RH'), [
-    // [FR self-authored]
-    NavLink(Msg('Pricing', 'Tarifs'), pricingPath),
-    NavLink(Msg('Templates', 'Modèles'), Msg('/templates', '/fr/modeles')), // [FR self-authored]
-    NavLink(Msg('Guides', 'Guides'), Msg('/guides', '/fr/guides')),
-    NavLink(Msg('Blog', 'Blogue'), Msg('/blog', '/fr/blogue')),
-    NavLink(
-      Msg('Jurisdiction check', 'Vérification de la juridiction'),
-      Msg('/tools/jurisdiction-check', '/fr/outils/verification-juridiction'),
-    ),
-    NavLink(
-      Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada'),
-      Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'),
-    ),
-    NavLink(
-      Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty'),
-      Msg('/vs/sixfifty', '/fr/vs/sixfifty'),
-    ),
-  ]),
-  FooterGroup(Msg('Help and company', 'Aide et entreprise'), mail: true, [
-    // [FR self-authored]
-    NavLink(Msg('Help Centre', 'Centre d’aide'), Msg('/help', '/fr/aide')),
-    NavLink(Msg('FAQ', 'FAQ'), Msg('/faq', '/fr/faq')),
-    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
-    NavLink(Msg('Service status', 'État des services'), Msg('/status', '/fr/etat')),
-    NavLink(
-      Msg('Changelog', 'Journal des modifications'),
-      Msg('/changelog', '/fr/journal-des-modifications'),
-    ),
-    NavLink(
-      Msg('Known limitations', 'Limites connues'),
-      Msg('/known-limitations', '/fr/limites-connues'),
-    ),
-    NavLink(
-      Msg('Plans for every app', 'Forfaits de chaque application'),
-      plansPath,
-    ), // [FR self-authored]
+  FooterGroup(Chrome.company, [
+    NavLink(Msg('About', 'À propos'), Msg('/about', '/fr/a-propos')),
+    NavLink(Msg('Plans and pricing', 'Forfaits et tarifs'), plansPath), // [FR self-authored]
     NavLink(Chrome.security, Chrome.securityPath),
-    NavLink(Msg('About Us', 'À propos'), Msg('/about', '/fr/a-propos')),
+    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
   ]),
-  FooterGroup(Msg('Legal', 'Mentions légales'), [
+  // Each app keeps its own policies (ADR-0002: one account per product);
+  // the testing builds keep nothing, so have none yet.
+  FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
+    // [FR self-authored]
+    NavLink(Msg('HR compliance', 'Conformité RH'), Msg('/legal', '/fr/juridique')),
+    NavLink(Msg('Invest', 'Invest'), Msg.same('https://invest.dutiva.ca/legal/privacy')),
     NavLink(
-      Msg('Privacy Policy', 'Politique de confidentialité'),
-      Msg('/legal/privacy', '/fr/juridique/politique-de-confidentialite'),
+      Msg('Wellness', 'Mieux-être'),
+      Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
     ),
-    NavLink(
-      Msg('Terms of Service', 'Conditions d’utilisation'),
-      Msg('/legal/terms', '/fr/juridique/conditions-utilisation'),
-    ),
-    NavLink(
-      Msg('Cookie Policy', 'Politique de témoins'),
-      Msg('/legal/cookies', '/fr/juridique/politique-de-temoins'),
-    ),
-    NavLink(
-      Msg('Disclaimer', 'Avis de non-responsabilité'),
-      Msg('/legal/disclaimer', '/fr/juridique/avis-juridique'),
-    ),
-    NavLink(
-      Msg('Accessibility', 'Accessibilité'),
-      Msg('/legal/accessibility', '/fr/juridique/declaration-accessibilite'),
-    ),
-    NavLink(Msg('View all policies', 'Voir toutes les politiques'), Msg('/legal', '/fr/juridique')),
+    NavLink(Msg('This site', 'Ce site'), Chrome.privacyPath),
   ]),
 ];
 
@@ -135,11 +103,29 @@ const assetSources = [
   'theme.js',
 ];
 
-/// The stylesheet as served: comments, indentation and blank lines
-/// dropped, one declaration a line, so it stays inside the size budget
-/// (site_test.dart) while the source keeps its notes.
-String minifyCss(String css) =>
-    '${css.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '').split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).join('\n')}\n';
+/// The stylesheet as served, on one line: its comments, indentation and
+/// line breaks dropped, a declaration's colon and a block's brace without their space
+/// (the sources keep them all for reading). Nothing else is touched: no
+/// value in the sources holds ": " or " {".
+String minifyCss(String css) {
+  final lines = css
+      .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => l.isNotEmpty)
+      .map((l) => l.replaceAll(': ', ':').replaceAll(' {', '{'));
+  // One line: a break goes only where nothing may run together (after ; {
+  // } , or an opening parenthesis); anywhere else it becomes a space.
+  final out = StringBuffer();
+  for (final l in lines) {
+    if (out.isNotEmpty) {
+      final prev = out.toString()[out.length - 1];
+      if (!';{},('.contains(prev)) out.write(' ');
+    }
+    out.write(l);
+  }
+  return '${out.toString().replaceAll(';}', '}')}\n';
+}
 
 /// 64-bit FNV-1a, as 16 hex digits: enough to bust a cache, no dependency.
 String contentHash(List<int> bytes) {
@@ -196,6 +182,7 @@ Map<String, List<int>> buildSite({String root = '.'}) {
         l,
         footer: footerGroups,
         assets: assets,
+        band: (app, l) => app == null ? '' : '${appBand(app, l)}\n',
       ).replaceAllMapped(_assetRef, (m) => assets[m[1]]!);
       out[fileFor(page.path.of(l))] = utf8.encode(html);
     }

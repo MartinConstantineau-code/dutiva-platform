@@ -386,6 +386,7 @@ String _faqCards(Lang l, List<Card> items) =>
     '<ul class="cards">\n${items.map((c) => '<li class="card"><h3>${esc(c.title.of(l))}</h3><p>${moneyText(c.body, l)}</p></li>').join('\n')}\n</ul>';
 
 final pricingPage = Page(
+  app: 'hr',
   path: pricingPath,
   side: Side.organizations,
   serifTitles: true,
