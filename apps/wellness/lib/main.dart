@@ -155,7 +155,11 @@ Future<Vault> _boot(Prefs prefs) async {
 /// never mix.
 Future<Vault> _open(OwnServer? own) async {
   if (_preview) {
-    final vault = Vault(RustCore(await DutivaCore.wellnessPreview()), preview: true);
+    final vault = Vault(
+      RustCore(await DutivaCore.wellnessPreview()),
+      preview: true,
+      device: const PlatformDeviceAi(),
+    );
     await vault.load();
     return vault;
   }

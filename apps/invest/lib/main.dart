@@ -95,7 +95,11 @@ Future<void> main() async {
 /// libsecret); losing it means a fresh sync, never lost server data.
 Future<Book> _boot(String? link) async {
   if (_preview) {
-    final book = Book(RustCore(await DutivaCore.preview()), preview: true);
+    final book = Book(
+      RustCore(await DutivaCore.preview()),
+      preview: true,
+      deviceAi: const PlatformDeviceAi(),
+    );
     await book.load();
     return book;
   }

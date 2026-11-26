@@ -85,8 +85,19 @@ Future<GemmaState> downloadGemma({bool wifiOnly = true, String? token}) async {
   );
 }
 
-/// Stops a download, or removes Gemma's file, and frees the engine.
+/// Stops a download, or removes Gemma's file, and frees the engine. The
+/// state's `keptBy` names the installed apps still listing the file, if
+/// it stays on the device for them.
 Future<GemmaState> removeGemma() async => GemmaState.from(await _call<Object>('removeGemma'));
+
+/// The person's shared-store switch (ADR-0030), on by default.
+Future<bool> modelsSharing() async =>
+    (await _call<Map>('modelsSharing'))?['sharing'] as bool? ?? true;
+
+/// Turns the shared store on or off for this app: off, it neither
+/// offers its files nor reads a peer's.
+Future<GemmaState> setModelsSharing(bool on) async =>
+    GemmaState.from(await _call<Object>('setModelsSharing', {'on': on}));
 
 Stream<String> _turn(Map<String, Object?> args) =>
     _generate.receiveBroadcastStream(args).map((e) => e as String);

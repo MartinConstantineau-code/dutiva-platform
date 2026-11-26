@@ -31,6 +31,12 @@ abstract interface class DeviceAi {
   /// Stops a download, or removes Gemma's file.
   Future<GemmaState> removeGemma();
 
+  /// The person's shared-store switch (ADR-0030), on by default; and
+  /// turning it on or off: off, this app neither offers its model files
+  /// nor reads a peer's.
+  Future<bool> modelsSharing();
+  Future<GemmaState> setModelsSharing(bool on);
+
   /// Gemma's size here, shown before the download.
   int get gemmaBytes;
 
@@ -64,6 +70,10 @@ class PlatformDeviceAi implements DeviceAi {
       platform.downloadGemma(wifiOnly: wifiOnly, token: token);
   @override
   Future<GemmaState> removeGemma() => platform.removeGemma();
+  @override
+  Future<bool> modelsSharing() => platform.modelsSharing();
+  @override
+  Future<GemmaState> setModelsSharing(bool on) => platform.setModelsSharing(on);
   @override
   int get gemmaBytes => platform.gemmaBytes(GemmaModel.gemma4E2B);
   @override
@@ -113,6 +123,10 @@ class NoDeviceAi implements DeviceAi {
       GemmaState.unsupported;
   @override
   Future<GemmaState> removeGemma() async => GemmaState.unsupported;
+  @override
+  Future<bool> modelsSharing() async => true;
+  @override
+  Future<GemmaState> setModelsSharing(bool on) async => GemmaState.unsupported;
   @override
   int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
   @override

@@ -122,9 +122,15 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
                     }
                     "removeGemma" -> gemma?.let {
                         gemmaLock.withLock { closeEngine() }
-                        it.remove()
+                        val kept = it.remove()
+                        it.state() + mapOf("keptBy" to kept)
+                    }
+                    "modelsSharing" -> mapOf("sharing" to (gemma?.store?.sharing ?: true))
+                    "setModelsSharing" -> gemma?.let {
+                        it.store.sharing = call.argument<Boolean>("on") ?: true
                         it.state()
                     }
+                    "gemmaApps" -> mapOf("apps" to (gemma?.appsUsing() ?: emptyList<String>()))
                     else -> NOT_IMPLEMENTED
                 }
             }
@@ -167,7 +173,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
 
     override fun onListen(arguments: Any?, sink: EventChannel.EventSink) {
         val args = arguments as? Map<*, *> ?: return sink.error("device_ai", "bad_request", null)
-        val send = { piece: String -> main.post { sink.success(piece) } }
+        val send: (String) -> Unit = { piece -> main.post { sink.success(piece) } }
         turn?.cancel()
         turn = scope.launch {
             val done = runCatching {
@@ -204,7 +210,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
 
     private suspend fun gemmaTurn(args: Map<*, *>, send: (String) -> Unit) {
         val file = gemma ?: throw IllegalStateException("missing")
-        if (!file.ready()) throw IllegalStateException("missing")
+        val path = file.modelPath() ?: throw IllegalStateException("missing")
         val history = (args["history"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.map { m ->
             val text = m["content"] as? String ?: ""
             if (m["role"] == "user") Message.user(text) else Message.model(text)
@@ -212,7 +218,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         val temperature = (args["temperature"] as? Number)?.toDouble() ?: 0.7
         gemmaLock.withLock {
             lastUse = System.currentTimeMillis()
-            val e = engine ?: load(file).also { engine = it }
+            val e = engine ?: load(path).also { engine = it }
             val config = ConversationConfig(
                 systemInstruction = Contents.of(args["system"] as? String ?: ""),
                 initialMessages = history,
@@ -245,11 +251,11 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     }
 
     /** The GPU where the phone offers one, else the CPU. */
-    private fun load(file: GemmaFile): Engine {
+    private fun load(path: String): Engine {
         for (backend in listOf<() -> Backend>({ Backend.GPU() }, { Backend.CPU() })) {
             try {
                 val e = Engine(
-                    EngineConfig(modelPath = file.file().path, backend = backend(), cacheDir = context?.cacheDir?.path),
+                    EngineConfig(modelPath = path, backend = backend(), cacheDir = context?.cacheDir?.path),
                 )
                 e.initialize()
                 return e
