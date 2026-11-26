@@ -409,6 +409,22 @@ abstract final class WellnessThinks {
     'Only needed if Hugging Face asks for it. Sent only to Hugging Face, never kept.',
     'Nécessaire seulement si Hugging Face le demande. Envoyé seulement à Hugging Face, jamais gardé.',
   ); // [FR self-authored]
+  static const shareModels = Msg(
+    'Share downloaded models with my other Dutiva apps',
+    'Partager les modèles téléchargés avec mes autres applications Dutiva',
+  ); // [FR self-authored]
+  static const shareModelsHint = Msg(
+    'One copy of each model on this device: a download in one Dutiva app is used by the others. Only public model files are shared — never your conversations or anything about you.',
+    'Une copie de chaque modèle sur cet appareil : un téléchargement dans une application Dutiva est utilisé par les autres. Seuls les fichiers publics des modèles sont partagés — jamais vos conversations ni rien à votre sujet.',
+  ); // [FR self-authored]
+  static const gemmaShared = Msg(
+    '{name} ({size}) is on this device, also used by {apps}.',
+    '{name} ({size}) est sur cet appareil, utilisé aussi par {apps}.',
+  ); // [FR self-authored]
+  static const gemmaKept = Msg(
+    'Still used by {apps}; it stays until you remove it there.',
+    'Toujours utilisé par {apps}; il reste jusqu’à ce que vous l’y retiriez.',
+  ); // [FR self-authored]
   static const ownIntro = Msg(
     'A model you run, or a provider you choose. It’s yours: Dutiva doesn’t review what it says. It sees your words in the conversation and only the memories you let Mira read.',
     'Un modèle que vous faites tourner, ou un fournisseur que vous choisissez. C’est le vôtre : Dutiva ne révise pas ce qu’il dit. Il voit vos mots dans la conversation et seulement les souvenirs que vous laissez Mira lire.',

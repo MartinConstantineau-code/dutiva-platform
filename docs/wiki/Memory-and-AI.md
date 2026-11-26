@@ -288,7 +288,11 @@ platform's model, or download or remove Gemma, its size first. Under
 `own`: "Find it for me" tries the usual local addresses
 (`own_model_suggestions`), and the address, key and model fold under
 "Advanced"; plain words say that a cloud provider receives what the
-person types, under its terms.
+person types, under its terms. The shared store surfaces there too: a
+"Share downloaded models with my other Dutiva apps" switch (on by
+default), a Gemma that a peer also lists shown once — "{name} ({size}),
+also used by …" — and removal answering "Still used by …; it stays
+until you remove it there" when the manifest says so.
 
 Not yet run on a real phone or iPhone: the Android and iOS engines and
 their streaming are unverified on hardware. On the founder's laptop, in

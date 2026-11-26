@@ -41,7 +41,27 @@ class FakeDeviceAi implements DeviceAi {
   }
 
   @override
-  Future<GemmaState> removeGemma() async => gemma = const GemmaState(state: 'absent');
+  Future<GemmaState> removeGemma() async =>
+      gemma = GemmaState(state: 'absent', sharing: sharing, keptBy: removeKeptBy);
+  @override
+  Future<bool> modelsSharing() async => sharing;
+  @override
+  Future<GemmaState> setModelsSharing(bool on) async {
+    sharing = on;
+    return gemma = GemmaState(
+      state: gemma.state,
+      done: gemma.done,
+      total: gemma.total,
+      why: gemma.why,
+      sharing: sharing,
+      apps: gemma.apps,
+      held: gemma.held,
+      keptBy: gemma.keptBy,
+    );
+  }
+
+  bool sharing = true;
+  List<String> removeKeptBy = const [];
   @override
   int get gemmaBytes => GemmaModel.gemma4E2B.webBytes;
   @override

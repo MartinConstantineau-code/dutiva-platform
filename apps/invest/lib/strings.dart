@@ -193,6 +193,22 @@ abstract final class S {
     'This device needs more free space to download Gemma.',
     'Cet appareil doit avoir plus d’espace libre pour télécharger Gemma.',
   );
+  static const deviceShareModels = Msg(
+    'Share downloaded models with my other Dutiva apps',
+    'Partager les modèles téléchargés avec mes autres applications Dutiva',
+  ); // [FR self-authored]
+  static const deviceShareModelsHint = Msg(
+    'One copy of each model on this device: a download in one Dutiva app is used by the others. Only public model files are shared — never your conversations or anything about you.',
+    'Une copie de chaque modèle sur cet appareil : un téléchargement dans une application Dutiva est utilisé par les autres. Seuls les fichiers publics des modèles sont partagés — jamais vos conversations ni rien à votre sujet.',
+  ); // [FR self-authored]
+  static const deviceGemmaShared = Msg(
+    '{name} ({size}) is on this device, also used by {apps}.',
+    '{name} ({size}) est sur cet appareil, utilisé aussi par {apps}.',
+  ); // [FR self-authored]
+  static const deviceGemmaKept = Msg(
+    'Still used by {apps}; it stays until you remove it there.',
+    'Toujours utilisé par {apps}; il reste jusqu’à ce que vous l’y retiriez.',
+  ); // [FR self-authored]
   static const gigabytes = Msg('{n} GB', '{n} Go');
   static const deviceGemmaFailed = Msg(
     'The download stopped. Try again: it picks up where it left off.',

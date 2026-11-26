@@ -58,7 +58,27 @@ class FakeDeviceAi implements DeviceAi {
   }
 
   @override
-  Future<GemmaState> removeGemma() async => gemma = const GemmaState(state: 'absent');
+  Future<GemmaState> removeGemma() async =>
+      gemma = GemmaState(state: 'absent', sharing: sharing, keptBy: removeKeptBy);
+  @override
+  Future<bool> modelsSharing() async => sharing;
+  @override
+  Future<GemmaState> setModelsSharing(bool on) async {
+    sharing = on;
+    return gemma = GemmaState(
+      state: gemma.state,
+      done: gemma.done,
+      total: gemma.total,
+      why: gemma.why,
+      sharing: sharing,
+      apps: gemma.apps,
+      held: gemma.held,
+      keptBy: gemma.keptBy,
+    );
+  }
+
+  bool sharing = true;
+  List<String> removeKeptBy = const [];
   @override
   int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
   @override
@@ -212,7 +232,11 @@ void main() {
     expect(find.text(S.brainDeviceHint.en), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('brain-device')));
     expect(core.brain, 'device');
-    expect(find.text('Gemini Nano is ready on this device.'), findsOneWidget);
+    final ready = find.text('Gemini Nano is ready on this device.');
+    if (ready.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(ready, 120, scrollable: find.byType(Scrollable).last);
+    }
+    expect(ready, findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -265,12 +289,64 @@ void main() {
     await tap(tester, get);
     expect(device.tokenSent, 'hf_test');
     expect(core.brain, 'device');
-    expect(find.text('Gemma 4 E2B est sur cet appareil.', skipOffstage: false), findsOneWidget);
+    final gemmaReady = find.text('Gemma 4 E2B est sur cet appareil.', skipOffstage: false);
+    if (gemmaReady.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(gemmaReady, 120, scrollable: find.byType(Scrollable).last);
+    }
+    expect(gemmaReady, findsOneWidget);
 
     await tap(tester, find.byKey(const ValueKey('device-gemma-remove')));
     // Asked first, in the platform's own dialog.
     await tap(tester, find.text('Retirer Gemma 4 E2B').last);
     expect(device.gemma.ready, isFalse);
+    expect(core.brain, 'dutiva');
+  });
+
+  testWidgets('one shared copy: the switch, "also used by", removal keeps it for Wellness '
+      '(French, dark, laptop)', (tester) async {
+    final device = FakeDeviceAi()
+      ..gemma = const GemmaState(state: 'ready', apps: ['ca.dutiva.wellness'])
+      ..removeKeptBy = ['ca.dutiva.wellness'];
+    final core = FakeCore();
+    await pumpTally(
+      tester,
+      core: core,
+      device: device,
+      language: 'fr',
+      theme: ThemeMode.dark,
+      size: laptop,
+    );
+    await tap(tester, find.byKey(const ValueKey('tally-brain')));
+    // On by default, with its one-line explanation.
+    final share = find.byKey(const ValueKey('device-share-models'));
+    await tester.scrollUntilVisible(share, 120, scrollable: find.byType(Scrollable).last);
+    expect(find.text(S.deviceShareModels.fr), findsOneWidget);
+    expect(find.text(S.deviceShareModelsHint.fr), findsOneWidget);
+    await tap(tester, share);
+    expect(device.sharing, isFalse);
+    await tap(tester, share);
+    expect(device.sharing, isTrue);
+
+    // The model shows once, with the other app it serves.
+    await tap(tester, find.byKey(const ValueKey('brain-device')));
+    final shared = find.text(
+      'Gemma 4 E2B (2,6 Go) est sur cet appareil, utilisé aussi par Wellness.',
+    );
+    await tester.scrollUntilVisible(shared, 120, scrollable: find.byType(Scrollable).last);
+    expect(shared, findsOneWidget);
+
+    // Removal frees this app; the file stays for Wellness.
+    await tap(tester, find.byKey(const ValueKey('device-gemma-remove')));
+    await tap(tester, find.text('Retirer Gemma 4 E2B').last);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('thinks-note')),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.text('Toujours utilisé par Wellness; il reste jusqu’à ce que vous l’y retiriez.'),
+      findsOneWidget,
+    );
     expect(core.brain, 'dutiva');
   });
 
