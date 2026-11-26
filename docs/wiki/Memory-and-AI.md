@@ -218,6 +218,25 @@ browser's service-worker relay are gone.
 - **No Gemma on iOS:** an iPhone without Apple's model offers no `device`
   choice, and the package adds no iOS dependency.
 
+**The shared model store** ([ADR-0030](../adr/0030-shared-model-store.md)):
+one copy of each model on a device, shared by every Dutiva app, in
+`dutiva_device_ai` (`lib/src/model_store.dart` holds the rules every
+platform's side follows). Content-addressed — a file lives under its
+SHA-256 with a `manifest.json` (the model's name, revision, size, and the
+product ids of the installed apps that list it) beside it; only a file
+whose hash is on the app's pinned list may enter (`ModelPin`, Gemma's two
+builds pinned by revision and SHA-256 as before). Nothing personal can
+land there. An app reads a shared file only after checking its hash — or
+trusting a `<sha256>.mark` marker that is valid only while the file's
+size and modification time are unchanged since this app verified it — and
+a file that fails is ignored: the app downloads its own copy on the
+person's say, as before. Sharing is on by default with an off switch on
+"Where [assistant] thinks"; off means the app neither offers its files
+nor reads others'. A file goes only when no installed app lists it (the
+screen's "Still used by …" line comes from the manifest), or when the
+person removes it. Play asset packs (June's voice on Android) stay
+outside it — Google Play installs them per app.
+
 **One screen:** "Where [assistant] thinks" (`WhereItThinks` in
 `dutiva_device_ai`), each product's words (`ThinksWords`: Invest's `S`,
 Wellness's `WellnessThinks` and `WellnessMind`). Under `device`: get the

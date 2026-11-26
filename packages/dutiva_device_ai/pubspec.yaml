@@ -22,6 +22,8 @@ dependencies:
     path: ../dutiva_l10n
   lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
+  # The shared model store's SHA-256 checks (ADR-0030).
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
