@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -20,8 +22,11 @@ import 'vault.dart';
 /// one soft card on the page colour. Invite-only: the server sends codes
 /// only to invited emails.
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.vault});
+  const SignInScreen({super.key, required this.vault, this.prefs});
   final Vault vault;
+
+  /// The device's choices; a sent code's email is kept in them briefly.
+  final Prefs? prefs;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -44,6 +49,12 @@ class _SignInScreenState extends State<SignInScreen> {
   void initState() {
     super.initState();
     _life;
+    // A code sent before the browser reloaded the tab: back to entering it.
+    final pending = widget.prefs?.pendingCodeEmail;
+    if (pending != null) {
+      _codeSent = true;
+      _email.text = pending;
+    }
   }
 
   @override
@@ -79,12 +90,14 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
     await widget.vault.requestCode(email);
+    unawaited(widget.prefs?.setPendingCode(email));
     setState(() => _codeSent = true);
   }, verifying: false);
 
   Future<void> _verify() => _run(() async {
     if (_code.text.trim().length != 6) return;
     await widget.vault.verifyCode(_email.text.trim(), _code.text.trim());
+    unawaited(widget.prefs?.setPendingCode(null));
   }, verifying: true);
 
   @override
@@ -237,6 +250,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     onPressed: _busy
                         ? null
                         : () => setState(() {
+                            unawaited(widget.prefs?.setPendingCode(null));
                             _codeSent = false;
                             _code.clear();
                             _error = null;

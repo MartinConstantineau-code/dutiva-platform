@@ -75,6 +75,7 @@ Future<void> main() async {
   String? focusMode;
   String? serverUrl;
   String? serverKey;
+  String? pendingCode;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
@@ -90,6 +91,7 @@ Future<void> main() async {
     focusMode = await store.getString(focusModeKey);
     serverUrl = await store.getString(serverUrlKey);
     serverKey = await store.getString(serverKeyKey);
+    pendingCode = await store.getString(pendingCodeKey);
   } on Object catch (e) {
     debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
   }
@@ -108,6 +110,7 @@ Future<void> main() async {
     focusMode: focusMode == 'on',
     serverUrl: serverUrl,
     serverKey: serverKey,
+    pendingCode: pendingCode,
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   try {
@@ -392,7 +395,7 @@ class _RootState extends State<_Root> {
     return ListenableBuilder(
       listenable: Listenable.merge([widget.vault, inBubble]),
       builder: (context, _) => !widget.vault.signedIn
-          ? SignInScreen(vault: widget.vault)
+          ? SignInScreen(vault: widget.vault, prefs: PrefsScope.maybeOf(context))
           : inBubble.value
           ? MiraBubbleView(vault: widget.vault)
           : HomeShell(vault: widget.vault, now: widget.now),

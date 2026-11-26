@@ -51,18 +51,20 @@ Future<(Vault, Prefs)> pumpApp(
   bool preview = false,
   DateTime Function() now = morning,
   bool letter = false,
+  Prefs? prefs,
   BubblePort? bubble,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final prefs = Prefs(themeMode: theme, language: language, letter: letter, write: (_, _) async {});
+  final p =
+      prefs ?? Prefs(themeMode: theme, language: language, letter: letter, write: (_, _) async {});
   final vault = Vault(core ?? FakeCore(), preview: preview, now: now);
   await vault.load();
-  final app = WellnessApp(boot: Future.value(vault), prefs: prefs, now: now);
+  final app = WellnessApp(boot: Future.value(vault), prefs: p, now: now);
   await tester.pumpWidget(bubble == null ? app : BubbleScope(port: bubble, child: app));
   await tester.pumpAndSettle();
-  return (vault, prefs);
+  return (vault, p);
 }
 
 /// Mira's header actions, in either form: More on a phone, her
@@ -152,6 +154,60 @@ void main() {
         box.bottom,
         lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio),
       );
+    });
+
+    testWidgets('a tab the browser reloaded comes back to the code, for a while', (tester) async {
+      final kept = <String, String?>{};
+      Future<void> write(String k, String? v) async => kept[k] = v;
+      await pumpApp(
+        tester,
+        core: FakeCore()..email = null,
+        prefs: Prefs(language: 'en', write: write),
+      );
+      await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.text(WellnessCommon.sendCode.en));
+      await tester.pumpAndSettle();
+      expect(kept[pendingCodeKey], endsWith('|m@example.ca'));
+
+      // The browser dropped the tab and loaded the app again.
+      await pumpApp(
+        tester,
+        core: FakeCore()..email = null,
+        prefs: Prefs.fromStored(language: 'en', pendingCode: kept[pendingCodeKey], write: write),
+      );
+      expect(
+        find.text('${WellnessCommon.codeSentTo.en} m@example.ca', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.enterText(find.byType(TextField), FakeCore.goodCode);
+      await tester.tap(find.text(WellnessCommon.verify.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(kept[pendingCodeKey], isNull);
+    });
+
+    testWidgets('a code sent long ago, or another email, starts over', (tester) async {
+      final kept = <String, String?>{};
+      Future<void> write(String k, String? v) async => kept[k] = v;
+      final old = DateTime.now().subtract(pendingCodeLife + const Duration(minutes: 1));
+      await pumpApp(
+        tester,
+        core: FakeCore()..email = null,
+        prefs: Prefs.fromStored(
+          language: 'en',
+          pendingCode: '${old.millisecondsSinceEpoch}|m@example.ca',
+          write: write,
+        ),
+      );
+      expect(find.byKey(const ValueKey('sign-in-email')), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.text(WellnessCommon.sendCode.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessCommon.differentEmail.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sign-in-email')), findsOneWidget);
+      expect(kept[pendingCodeKey], isNull);
     });
 
     testWidgets('invite-only, in the web’s words, with problems in clay', (tester) async {

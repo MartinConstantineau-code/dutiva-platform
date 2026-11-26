@@ -20,30 +20,39 @@ class FormPage extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: ListView(
-            shrinkWrap: true,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              const SizedBox(height: Space.sm),
-              Quiet(intro),
-              const SizedBox(height: Space.lg),
-              ...children,
-            ],
+  Widget build(BuildContext context) {
+    // The keyboard's room, at most half the screen: a mobile browser can
+    // report a keyboard nearly the screen's height after the person comes
+    // back from another app (Chrome on Android, 2026-11-25). The page never
+    // shrinks for it, so the form can't collapse to nothing.
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom.clamp(0.0, screen / 2);
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ListView(
+              shrinkWrap: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                ),
+                const SizedBox(height: Space.sm),
+                Quiet(intro),
+                const SizedBox(height: Space.lg),
+                ...children,
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class SignInScreen extends StatefulWidget {
@@ -61,8 +70,21 @@ class _SignInScreenState extends State<SignInScreen> {
   Msg? _error;
   bool _busy = false;
 
+  /// Leaving for the mail app: the keyboard goes down first, so the browser
+  /// has no keyboard height to hand back stale on return.
+  late final AppLifecycleListener _life = AppLifecycleListener(
+    onHide: () => FocusManager.instance.primaryFocus?.unfocus(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();

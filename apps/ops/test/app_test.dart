@@ -247,6 +247,26 @@ void main() {
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
+    testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
+      tester,
+    ) async {
+      // Seen in Chrome on Android (2026-11-25, in Careers): the code field
+      // had the keyboard up when the person left to read their mail; on
+      // return the browser still reported a keyboard almost the screen's
+      // height, and the page under the bar collapsed to nothing.
+      await pumpApp(tester, core: FakeCore());
+      await enter(tester, 'email', 'lee@maple.ca');
+      await tap(tester, 'send-code');
+      tester.view.viewInsets = FakeViewPadding(bottom: tester.view.physicalSize.height - 40);
+      await tester.pumpAndSettle();
+      final code = find.byKey(const ValueKey('code'));
+      expect(code.hitTestable(), findsOneWidget);
+      final box = tester.getRect(code);
+      expect(box.height, greaterThan(0));
+      expect(box.top, greaterThanOrEqualTo(0));
+      expect(box.bottom, lessThanOrEqualTo(phone.height));
+    });
+
     testWidgets('a wrong code says so, in French', (tester) async {
       await pumpApp(tester, core: FakeCore(), french: true);
       await enter(tester, 'email', 'lee@maple.ca');

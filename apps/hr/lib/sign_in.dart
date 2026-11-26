@@ -2,6 +2,8 @@
 // no organization names one and starts with an empty workspace (self-serve,
 // ADR-0020 decision 6). No demo, no sample data (ADR-0019, decision 5).
 
+import 'dart:async';
+
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -9,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'adaptive.dart';
+import 'app.dart';
 import 'close.dart' show ClosingOrganizations;
 import 'core_port.dart';
 import 'screens.dart';
@@ -23,30 +26,39 @@ class FormPage extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: ListView(
-            shrinkWrap: true,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              const SizedBox(height: Space.sm),
-              Quiet(intro),
-              const SizedBox(height: Space.lg),
-              ...children,
-            ],
+  Widget build(BuildContext context) {
+    // The keyboard's room, at most half the screen: a mobile browser can
+    // report a keyboard nearly the screen's height after the person comes
+    // back from another app (Chrome on Android, 2026-11-25). The page never
+    // shrinks for it, so the form can't collapse to nothing.
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom.clamp(0.0, screen / 2);
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ListView(
+              shrinkWrap: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + keyboard),
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                ),
+                const SizedBox(height: Space.sm),
+                Quiet(intro),
+                const SizedBox(height: Space.lg),
+                ...children,
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// An error line under a form, announced to screen readers.
@@ -65,8 +77,11 @@ class FormError extends StatelessWidget {
 }
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.workspace});
+  const SignInScreen({super.key, required this.workspace, this.prefs});
   final Workspace workspace;
+
+  /// The device's choices; a sent code's email is kept in them briefly.
+  final Prefs? prefs;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -79,8 +94,27 @@ class _SignInScreenState extends State<SignInScreen> {
   Msg? _error;
   bool _busy = false;
 
+  /// Leaving for the mail app: the keyboard goes down first, so the browser
+  /// has no keyboard height to hand back stale on return.
+  late final AppLifecycleListener _life = AppLifecycleListener(
+    onHide: () => FocusManager.instance.primaryFocus?.unfocus(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _life;
+    // A code sent before the browser reloaded the tab: back to entering it.
+    final pending = widget.prefs?.pendingCodeEmail;
+    if (pending != null) {
+      _sentTo = pending;
+      _email.text = pending;
+    }
+  }
+
   @override
   void dispose() {
+    _life.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();
@@ -105,6 +139,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.workspace.core.requestCode(email);
+      unawaited(widget.prefs?.setPendingCode(email));
       setState(() => _sentTo = email);
     } on Failure catch (f) {
       setState(() => _error = _failure(f));
@@ -121,6 +156,7 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.workspace.core.verifyCode(email, _code.text.trim());
+      unawaited(widget.prefs?.setPendingCode(null));
       Feel.commit();
       await widget.workspace.signedIn(email);
     } on Failure catch (f) {
@@ -184,6 +220,7 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: _busy
               ? null
               : () => setState(() {
+                  unawaited(widget.prefs?.setPendingCode(null));
                   _sentTo = null;
                   _error = null;
                 }),
