@@ -207,6 +207,16 @@ class IoModelStore implements ModelStore {
     return null;
   }
 
+  /// This app's product id, from its executable (`dutiva_wellness` →
+  /// `wellness`); the executable's name as it is for anything else.
+  static String product() {
+    final base = Platform.resolvedExecutable
+        .split(Platform.isWindows ? '\\' : '/')
+        .last
+        .replaceFirst(RegExp(r'\.exe$'), '');
+    return base.startsWith('dutiva_') ? base.substring(7) : base;
+  }
+
   final Directory dir;
 
   /// This app's product id in manifests ('wellness', 'invest').
@@ -215,11 +225,21 @@ class IoModelStore implements ModelStore {
   /// The app's pinned list: the only files that may enter.
   final List<ModelPin> pins;
 
+  File get _flagFile => File('${dir.path}/.share-$appId');
+  bool? _sharing;
+
   /// Off means this app neither offers its files nor reads others'.
-  /// The app keeps the flag; a fresh store defaults to on (ADR-0030,
-  /// decision 5).
+  /// The app keeps the flag beside the store (`.share-<app>`); a fresh
+  /// store defaults to on (ADR-0030, decision 5).
   @override
-  bool sharing = true;
+  bool get sharing =>
+      _sharing ??= _flagFile.existsSync() ? _flagFile.readAsStringSync() != '0' : true;
+
+  @override
+  set sharing(bool on) {
+    _sharing = on;
+    _flagFile.writeAsStringSync(on ? '1' : '0');
+  }
 
   File _file(String sha) => File('${dir.path}/$sha');
   File _markFile(String sha) => File('${dir.path}/$sha.mark');
@@ -422,6 +442,21 @@ class IoModelStore implements ModelStore {
     }
     return ModelRemoval(kept: kept, apps: left);
   }
+}
+
+/// The platform's shared store for this app (ADR-0030): the per-user
+/// folder on a desktop build (Linux, Windows, and macOS where the App
+/// Group isn't used); [NoModelStore] anywhere else — Android's store is
+/// its plugin's and the web's is models.dutiva.ca's frame, each reached
+/// its own way.
+ModelStore modelStore({List<ModelPin>? pins}) {
+  final dir = IoModelStore.platformDir();
+  if (dir == null) return NoModelStore(pins ?? const []);
+  return IoModelStore(
+    dir: dir,
+    appId: IoModelStore.product(),
+    pins: pins ?? [gemmaDevicePin(), gemmaWebPin()],
+  );
 }
 
 /// Where a streamed digest lands.

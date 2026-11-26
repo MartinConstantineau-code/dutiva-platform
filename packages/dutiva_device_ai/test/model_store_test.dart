@@ -164,4 +164,18 @@ void main() {
     wellness.sharing = false;
     expect(await wellness.entries(), isNotEmpty);
   });
+
+  test('the sharing switch survives a restart', () async {
+    final pin = await pinned('gamma', [1]);
+    final wellness = store('wellness', [pin]);
+    wellness.sharing = false;
+    expect(File('${dir.path}/.share-wellness').readAsStringSync(), '0');
+    // A fresh store (the app reopened) reads its flag back.
+    expect(store('wellness', [pin]).sharing, isFalse);
+    wellness.sharing = true;
+    expect(store('wellness', [pin]).sharing, isTrue);
+    // Another app's flag is its own.
+    expect(store('invest', [pin]).sharing, isTrue);
+    expect(File('${dir.path}/.share-invest').existsSync(), isFalse);
+  });
 }
