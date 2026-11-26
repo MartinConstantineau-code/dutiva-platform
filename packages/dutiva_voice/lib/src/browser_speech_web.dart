@@ -359,9 +359,20 @@ class _BrowserLine implements PlayerLine {
 @JS('Worker')
 extension type _Worker._(JSObject _) implements JSObject {
   external factory _Worker(String url, JSObject options);
-  external void postMessage(JSAny? message);
+  external void postMessage(JSAny? message, [JSArray<JSAny?>? transfers]);
   external set onmessage(JSFunction? f);
   external set onerror(JSFunction? f);
+}
+
+/// The shared store's page-side handle (`dutiva_device_ai`'s
+/// device_ai.js, ADR-0030); absent in an app without it.
+@JS('dutivaModels')
+external _Store? get _store;
+
+extension type _Store(JSObject _) implements JSObject {
+  /// A MessagePort to the store's frame for a worker to own; null while
+  /// the person's sharing switch is off.
+  external JSPromise<JSAny?> port();
 }
 
 extension type _Message(JSObject _) implements JSObject {
@@ -419,6 +430,10 @@ class _WorkerModel implements LocalModel {
     final w = _Worker('ear/worker.js', options);
     w.onmessage = ((_Message e) => _on(e.data as JSObject)).toJS;
     w.onerror = ((JSObject _) => _fail('worker')).toJS;
+    // The shared store (ADR-0030): the worker's own port to the frame.
+    _store?.port().toDart.then((p) {
+      w.postMessage({'type': 'store', 'port': p}.jsify(), p == null ? null : [p].toJS);
+    });
     return w;
   }
 

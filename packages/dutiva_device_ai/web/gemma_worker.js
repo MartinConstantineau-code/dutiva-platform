@@ -22,7 +22,14 @@
 //   {id, type: 'download', url?, token?} (a mirror for the file, and the
 //   person's own Hugging Face token, sent only to Hugging Face) |
 //   {id, type: 'stream', body} (a turn: {messages, temperature}, the
-//   core's lines) | {id, type: 'cancel'} (stop that turn there).
+//   core's lines) | {id, type: 'cancel'} (stop that turn there) |
+//   {type: 'store', port} (a MessagePort to the shared store's frame on
+//   models.dutiva.ca, or null when the person switches sharing off;
+//   ADR-0030). With a port, a download asks the store first: a copy kept
+//   by another Dutiva app arrives as a transferable stream, is checked
+//   by SHA-256 like any source, and a miss or a failed check falls back
+//   to the download, silent to the person. A downloaded file is offered
+//   to the store after its check, and its removal is unlisted there.
 // Messages out: {id, result} (a state, or {status, body} once a turn
 //   ends) | {type: 'piece', id, text} (a turn's words as they come) |
 //   {type: 'update', state} (the download as it moves).
@@ -52,6 +59,46 @@ const TURN_MS = 170000;
 let downloading = null; // {done, abort}
 let failed = null; // why the last download stopped
 let engine = null; // Promise<Engine>
+
+// ── The shared store's port (ADR-0030) ───────────────────────────────
+
+let storePort = null;
+let storeSeq = 0;
+const storeCalls = new Map();
+
+function storeOn(event) {
+  const m = event.data || {};
+  if (m.type === 'off') {
+    // The person switched sharing off on the page.
+    storePort = null;
+    return;
+  }
+  const done = storeCalls.get(m.id);
+  if (done) {
+    storeCalls.delete(m.id);
+    done(m);
+  }
+}
+
+/** A request to the store's frame; null when there's no port or answer. */
+function storeAsk(msg, transfers) {
+  const p = storePort;
+  if (!p) return Promise.resolve(null);
+  const id = ++storeSeq;
+  return new Promise((resolve) => {
+    storeCalls.set(id, resolve);
+    p.postMessage({ id, ...msg }, transfers || []);
+    setTimeout(() => {
+      if (storeCalls.delete(id)) resolve(null);
+    }, 120000);
+  });
+}
+
+/** The other Dutiva apps listing the file, for "also used by". */
+async function storeApps() {
+  const a = await storeAsk({ type: 'apps', sha: MODEL.sha256 });
+  return (a && a.apps) || [];
+}
 
 const post = (m) => self.postMessage(m);
 const update = async () => post({ type: 'update', state: await state() });
@@ -110,7 +157,9 @@ async function partSize() {
 
 async function state() {
   const base = { model: MODEL.name, total: MODEL.size };
-  if (await checked()) return { ...base, state: 'ready', done: MODEL.size };
+  if (await checked()) {
+    return { ...base, state: 'ready', done: MODEL.size, held: true, apps: await storeApps() };
+  }
   if (downloading) return { ...base, state: downloading.state, done: downloading.done };
   const have = await partSize();
   const why = await shortfall(have);
@@ -132,7 +181,15 @@ async function download(url, token) {
   }
   const abort = new AbortController();
   downloading = { state: 'downloading', done: await partSize(), abort };
-  run(abort, source(url), token).catch(() => {});
+  // The shared store first (ADR-0030): another Dutiva app on this browser
+  // may hold the file already. A miss or a failed check means our own
+  // download, silent to the person.
+  if (!(await runShared(abort)) && !abort.signal.aborted) {
+    run(abort, source(url), token).catch(() => {});
+  } else {
+    downloading = null;
+    update();
+  }
   return state();
 }
 
@@ -144,6 +201,87 @@ function source(url) {
     // Not an address: Hugging Face.
   }
   return MODEL.url;
+}
+
+/** The bytes of a reader into the file, from where it stops. */
+async function fill(out, at, reader) {
+  let told = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    out.write(value, { at });
+    at += value.byteLength;
+    downloading.done = at;
+    if (Date.now() - told > 500) {
+      told = Date.now();
+      update();
+    }
+  }
+  out.flush();
+  return at;
+}
+
+/** The file whole: size, then the hash; kept and marked, else emptied. */
+async function finish(d, part, out) {
+  if (out.getSize() !== MODEL.size) throw new Error('size');
+  downloading.state = 'checking';
+  update();
+  const hash = sha256Handle(out, MODEL.size);
+  if (hash !== MODEL.sha256) {
+    out.truncate(0);
+    throw new Error('hash');
+  }
+  out.close();
+  await part.move(MODEL.file);
+  const mark = await (await d.getFileHandle('checked.json', { create: true })).createWritable();
+  await mark.write(JSON.stringify({ sha256: MODEL.sha256, size: MODEL.size }));
+  await mark.close();
+}
+
+/** The store's copy, if it has one: true when the file is kept. */
+async function runShared(abort) {
+  const have = await storeAsk({ type: 'want', sha: MODEL.sha256 });
+  if (!have || !have.ok) return false;
+  let out = null;
+  try {
+    const d = await dir();
+    const part = await d.getFileHandle(MODEL.file + '.part', { create: true });
+    out = await part.createSyncAccessHandle();
+    let at = out.getSize();
+    if (at < MODEL.size) {
+      const got = await storeAsk({ type: 'send', sha: MODEL.sha256, from: at });
+      if (!got || !got.ok || !got.stream) return false;
+      const reader = got.stream.getReader();
+      await fill(out, at, {
+        read: () =>
+          abort.signal.aborted ? Promise.reject(new Error('aborted')) : reader.read(),
+      });
+    }
+    await finish(d, part, out);
+    out = null;
+    await storeAsk({ type: 'use', sha: MODEL.sha256 });
+    return true;
+  } catch (e) {
+    // Silent (ADR-0030): the download that follows is the usual one.
+    return false;
+  } finally {
+    if (out) {
+      try {
+        out.close();
+      } catch (closed) {
+        // Already closed.
+      }
+    }
+  }
+}
+
+/** A checked download is offered to the store for the other apps. */
+async function offer() {
+  const h = await checked();
+  if (!h) return;
+  const f = await h.getFile();
+  const stream = f.stream();
+  await storeAsk({ type: 'give', sha: MODEL.sha256, size: f.size, stream }, [stream]);
 }
 
 async function run(abort, url, token) {
@@ -169,34 +307,10 @@ async function run(abort, url, token) {
       } else if (!res.ok) {
         throw new Error(`http_${res.status}`);
       }
-      const reader = res.body.getReader();
-      let told = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        out.write(value, { at });
-        at += value.byteLength;
-        downloading.done = at;
-        if (Date.now() - told > 500) {
-          told = Date.now();
-          update();
-        }
-      }
-      out.flush();
+      await fill(out, at, res.body.getReader());
     }
-    if (out.getSize() !== MODEL.size) throw new Error('size');
-    downloading.state = 'checking';
-    update();
-    const hash = sha256Handle(out, MODEL.size);
-    if (hash !== MODEL.sha256) {
-      out.truncate(0);
-      throw new Error('hash');
-    }
-    out.close();
-    await part.move(MODEL.file);
-    const mark = await (await d.getFileHandle('checked.json', { create: true })).createWritable();
-    await mark.write(JSON.stringify({ sha256: MODEL.sha256, size: MODEL.size }));
-    await mark.close();
+    await finish(d, part, out);
+    offer().catch(() => {});
   } catch (e) {
     try {
       out.close();
@@ -231,7 +345,10 @@ async function remove() {
   } catch (e) {
     // Nothing to remove.
   }
-  return state();
+  // The store's copy goes only when no app still lists it (ADR-0030);
+  // who keeps it comes back for the "still used by" line.
+  const un = await storeAsk({ type: 'unuse', sha: MODEL.sha256 });
+  return { ...(await state()), keptBy: (un && un.apps) || [] };
 }
 
 function load() {
@@ -325,6 +442,13 @@ self.onmessage = async (event) => {
   const { id, type, body } = event.data || {};
   let result;
   try {
+    if (type === 'store') {
+      // The page hands over the shared store's port (or takes it back).
+      if (storePort) storePort.onmessage = null;
+      storePort = event.data.port || null;
+      if (storePort) storePort.onmessage = storeOn;
+      return;
+    }
     if (type === 'state') result = await state();
     else if (type === 'download') result = await download(event.data.url, event.data.token);
     else if (type === 'remove') result = await remove();
