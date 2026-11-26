@@ -1,5 +1,6 @@
 /*
- * The one project's edge middleware (ADR-0027). It runs on every request,
+ * The one project's routing middleware (ADR-0027), on Vercel's Node.js
+ * runtime (the edge runtime is deprecated for it). It runs on every request,
  * before the filesystem, for what vercel.json cannot do there:
  *
  * 1. www.dutiva.ca -> dutiva.ca, with the site's HSTS (a host redirect in
@@ -36,6 +37,7 @@ const PRIVATE = /^\/_(?:hr|careers|press|ops|sentinel|library|web)(?:\/|$)/
 const DIRECTORY_INDEX = /^\/(?:(?:assets|brand|\.well-known)(?:\/[^.]*)?|tools|fr\/outils)\/?$/
 
 export const config = {
+  runtime: 'nodejs',
   matcher: '/:path*',
 }
 

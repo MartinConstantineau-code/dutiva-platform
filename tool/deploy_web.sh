@@ -145,6 +145,9 @@ for app in "${all_apps[@]}"; do
 done
 
 cp "$root/deploy/middleware.js" "$stage/middleware.js"
+# middleware.js is an ES module: said so, Vercel bundles it as one instead
+# of compiling it to CommonJS. No dependencies, no install, no build.
+printf '{\n  "private": true,\n  "type": "module"\n}\n' >"$stage/package.json"
 # The shared model store (ADR-0030), answered on models.dutiva.ca.
 cp -r "$root/deploy/models" "$pub/_models"
 gen=(--site "$site" --out "$stage/vercel.json" --apps "$(IFS=,; echo "${apps[*]}")")
