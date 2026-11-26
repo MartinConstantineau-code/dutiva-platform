@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Runs AGENTS.md's "Before committing" gates, in order, and stops at the
+# first that fails. The same list CI's `gates-*` jobs run, so a push that
+# passes here passes there.
+#
+#   tool/gates.sh            # everything (minutes: the Flutter tests dominate)
+#   tool/gates.sh --quick    # Rust fmt/clippy/test, the generated-file checks and docs
+#   tool/gates.sh --rust     # the Rust workspace only
+#   tool/gates.sh --dart     # the Dart gates only
+#
+# Runs on Linux (WSL here): the Rust tests do not link on a Windows host
+# (README, Machine setup). The local-voice and shelf_jxl gates run only
+# when their inputs are present (June's pinned tree; tool/fetch_libjxl.sh),
+# as AGENTS.md asks whenever that code moved.
+#
+# The pre-push hook (.githooks/pre-push) runs `--quick`; turn it on once
+# per clone with `git config core.hooksPath .githooks`.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+mode="${1:-all}"
+rust=false
+dart=false
+quick=false
+case "$mode" in
+  all) rust=true; dart=true ;;
+  --quick) rust=true; dart=true; quick=true ;;
+  --rust) rust=true ;;
+  --dart) dart=true ;;
+  *) echo "usage: tool/gates.sh [--quick|--rust|--dart]" >&2; exit 64 ;;
+esac
+
+step() { printf '\n== %s\n' "$*"; }
+run() { step "$*"; "$@"; }
+
+# Every Dart app and package with its own pubspec (the workspace's members).
+dart_members() {
+  sed -n 's/^  - //p' pubspec.yaml
+}
+
+if $rust; then
+  run cargo fmt --all --check
+  run cargo clippy --all-targets -- -D warnings
+  run cargo test
+  # Known vulnerabilities, banned crates and where crates come from (deny.toml).
+  if command -v cargo-deny >/dev/null; then
+    run cargo deny --workspace check advisories bans sources
+  else
+    step "skipped: cargo deny (cargo install --locked cargo-deny)"
+  fi
+  # The core in the browser (ADR-0008).
+  if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown; then
+    run cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings
+  else
+    step "skipped: wasm32 clippy (rustup target add wasm32-unknown-unknown)"
+  fi
+  # Library's JPEG XL (ADR-0029), when libjxl's source is fetched.
+  if [[ -d third_party/libjxl ]]; then
+    run cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings
+    run cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl
+  else
+    step "skipped: shelf_jxl (run tool/fetch_libjxl.sh when shelf or dutiva-jxl moved)"
+  fi
+  if ! $quick; then
+    run cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings
+    run cargo test -p dutiva-speech --features local-voice
+  fi
+fi
+
+if $dart; then
+  run dart run tool/check_docs.dart
+  run dart run tool/gen_tokens.dart --check
+  run dart run tool/gen_mira.dart --check
+  run dart run tool/gen_strings.dart --check
+  run dart run tool/gen_pronunciation.dart --check
+  run dart run tool/gen_crisis.dart --check
+  run dart run tool/fr_review.dart --check
+  run dart run tool/check_pwa.dart
+  run dart run tool/check_voice_builds.dart
+  run dart run tool/frb_pool.dart --check
+  if ! $quick; then
+    run flutter pub get
+    for member in $(dart_members); do
+      step "$member: format, analyze, test"
+      (
+        cd "$member"
+        dirs=(lib)
+        [[ -d test ]] && dirs+=(test)
+        dart format --set-exit-if-changed "${dirs[@]}"
+        flutter analyze
+        if [[ -d test ]]; then flutter test; fi
+      )
+    done
+  fi
+fi
+
+step "all gates passed"

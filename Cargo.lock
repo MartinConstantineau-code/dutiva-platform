@@ -977,7 +977,7 @@ name = "dutiva-sqlcipher"
 version = "0.1.0"
 dependencies = [
  "cc",
- "sqlcipher-src 419.0.6+sqlcipher-4.19.0-sqlite-3.53.4-libtomcrypt-1.18.2",
+ "sqlcipher-src",
 ]
 
 [[package]]
@@ -2898,12 +2898,6 @@ dependencies = [
 
 [[package]]
 name = "sqlcipher-src"
-version = "419.0.6+sqlcipher-4.19.0-sqlite-3.53.4-libtomcrypt-1.18.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab732d48ebf2a1449e94d071b26544f99845834c75c3c210e927ace097b49aa4"
-
-[[package]]
-name = "sqlcipher-src"
 version = "420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd6b5280ed2593d07b2816ec531821c15c306903bcca224716f1fbcc2bbfedfe"
@@ -2917,7 +2911,7 @@ dependencies = [
  "cc",
  "js-sys",
  "rsqlite-vfs",
- "sqlcipher-src 420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2",
+ "sqlcipher-src",
  "wasm-bindgen",
 ]
 

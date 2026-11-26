@@ -3,6 +3,12 @@
 //   dart run tool/build.dart          rebuilds public/ (stale files removed)
 //   dart run tool/build.dart --check  fails if public/ is not what the
 //                                     sources build (run before committing)
+//   dart run tool/build.dart --preview [dir]
+//                                     writes the site to dir (default
+//                                     build/preview, never committed) with
+//                                     every app's prices and the bundles
+//                                     shown, to review before switching any
+//                                     on in lib/pricing.dart (ADR-0033)
 //
 // public/ is generated and committed, so the host needs no build step and
 // no Dart. Never edit it by hand.
@@ -10,8 +16,22 @@
 import 'dart:io';
 
 import 'package:dutiva_website/build.dart';
+import 'package:dutiva_website/pricing.dart';
 
 void main(List<String> args) {
+  final at = args.indexOf('--preview');
+  if (at >= 0) {
+    final out = at + 1 < args.length ? args[at + 1] : 'build/preview';
+    showAllPrices = true;
+    final site = buildSite();
+    for (final e in site.entries) {
+      File('$out/${e.key}')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(e.value);
+    }
+    stdout.writeln('build: wrote the preview, every price shown, to $out/ (not public/)');
+    return;
+  }
   final check = args.contains('--check');
   final site = buildSite();
   final dir = Directory('public');

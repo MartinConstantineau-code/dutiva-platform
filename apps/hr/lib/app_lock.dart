@@ -48,6 +48,14 @@ Future<bool> deviceUnlock(String reason) async {
   }
 }
 
+/// Turning the lock on: the device confirms it is the member first (in
+/// the browser, that makes the site's passkey), so a device that cannot
+/// open the lock never locks the member out.
+Future<bool> deviceEnroll(String reason) async {
+  if (inBrowser) return browserEnroll();
+  return deviceUnlock(reason);
+}
+
 Future<bool> deviceLockSupported() async {
   if (inBrowser) return browserLockSupported();
   try {

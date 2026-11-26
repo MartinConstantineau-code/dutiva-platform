@@ -4,6 +4,9 @@
 const bool inBrowser = false;
 
 /// Never called on a device.
+Future<bool> browserEnroll() async => false;
+
+/// Never called on a device.
 Future<bool> browserUnlock() async => false;
 
 /// Never called on a device.

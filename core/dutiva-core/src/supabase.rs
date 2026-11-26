@@ -158,7 +158,11 @@ impl Supabase {
             200..=299 => resp
                 .read_json::<T>()
                 .map_err(|()| CoreError::Server("bad_response".into())),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            // Auth answers 403 for a session it no longer has (`bad_jwt`,
+            // `session_not_found`); a table answers 403 for a refusal.
+            403 if path.starts_with("/auth/") => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&resp.json_value())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -231,7 +235,8 @@ impl Supabase {
         resp.discard();
         match status {
             200..=299 => Ok(()),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("forbidden".into())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -277,6 +282,49 @@ fn voice_status(status: u16, body: &Value) -> Result<()> {
         503 => Err(CoreError::Server("voice_not_configured".into())),
         400..=499 => Err(CoreError::Rejected(error_code(body))),
         s => Err(CoreError::Server(format!("http_{s}"))),
+    }
+}
+
+/// The codes a server gives when the session itself is gone, whatever the
+/// status: Auth's, and `PostgREST`'s JWT errors.
+const SESSION_DEAD: &[&str] = &[
+    "bad_jwt",
+    "no_authorization",
+    "session_not_found",
+    "session_expired",
+    "refresh_token_not_found",
+    "PGRST300",
+    "PGRST301",
+    "PGRST302",
+    "PGRST303",
+];
+
+/// Whether a refusal's body says the session is gone (so the core renews
+/// it and retries once) rather than that this one call is refused.
+fn session_dead(body: &Value) -> bool {
+    SESSION_DEAD.contains(&error_code(body).as_str())
+}
+
+/// What a 403 means. 401 is always the session; a 403 is the session only
+/// when its body says so. Otherwise the server refused this call (a row
+/// policy, a role the member lacks), which must neither sign the member
+/// out nor hold every queued entry behind it: the body's code when it is
+/// one (`snake_case`, starting with a letter; read as any 4xx code is, so
+/// a retryable one still waits), else `Rejected("forbidden")`.
+fn forbidden(body: &Value) -> CoreError {
+    if session_dead(body) {
+        return CoreError::SignedOut;
+    }
+    let code = error_code(body);
+    let is_code = code.len() <= 64
+        && code.starts_with(|c: char| c.is_ascii_lowercase())
+        && code
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+    if is_code && code != "unknown" {
+        refusal(code)
+    } else {
+        CoreError::Rejected("forbidden".into())
     }
 }
 
@@ -465,7 +513,8 @@ impl Remote for Supabase {
         )?;
         match status {
             200..=299 => Ok(()),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -636,7 +685,8 @@ impl Remote for Supabase {
                 .and_then(Value::as_str)
                 .map(str::to_owned)
                 .ok_or_else(|| CoreError::Server("bad_answer".into())),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -670,7 +720,8 @@ impl Remote for Supabase {
                     .zip(st)
                     .ok_or_else(|| CoreError::Server("bad_answer".into()))
             }
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -793,8 +844,9 @@ impl Remote for Supabase {
     fn invest_bot(&self, access_token: &str, body: &Value) -> Result<(u16, Value)> {
         let (status, answer) = self.post("/functions/v1/invest-bot", Some(access_token), body)?;
         match status {
-            200..=499 if status != 401 && status != 403 => Ok((status, answer)),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 if session_dead(&answer) => Err(CoreError::SignedOut),
+            200..=499 => Ok((status, answer)),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -882,7 +934,8 @@ impl Remote for Supabase {
         let status = resp.status;
         let answer = resp.json_value();
         match status {
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 if session_dead(&answer) => Err(CoreError::SignedOut),
             200..=499 => Ok((status, answer)),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -1076,7 +1129,8 @@ impl Remote for Supabase {
             200..=299 => {
                 serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))
             }
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -1783,7 +1837,8 @@ impl Remote for Supabase {
         resp.discard();
         match status {
             200..=299 => Ok(()),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("forbidden".into())),
             413 => Err(CoreError::InvalidPhoto("size".into())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -2020,7 +2075,8 @@ impl Remote for Supabase {
                 .and_then(|r| r["id"].as_str())
                 .map(str::to_owned)
                 .ok_or_else(|| CoreError::Server("bad_response".into())),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -2120,7 +2176,8 @@ impl Remote for Supabase {
         resp.discard();
         match status {
             200..=299 => Ok(()),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("forbidden".into())),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -2142,7 +2199,7 @@ impl Remote for Supabase {
 
     #[cfg(feature = "mira")]
     fn mira_set_meta(&self, access_token: &str, message_id: &str, meta: &Value) -> Result<()> {
-        let (status, _) = self.write(
+        let (status, body) = self.write(
             true,
             &format!(
                 "/rest/v1/portal_chat_messages?id=eq.{}",
@@ -2154,7 +2211,8 @@ impl Remote for Supabase {
         )?;
         match status {
             200..=299 => Ok(()),
-            401 | 403 => Err(CoreError::SignedOut),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(forbidden(&body)),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -2376,6 +2434,39 @@ mod tests {
             function_status(200, json!({ "ok": true })).unwrap(),
             json!({ "ok": true })
         );
+    }
+
+    #[test]
+    fn a_403_signs_out_only_when_the_session_is_gone() {
+        // Auth's dead-session answers, and PostgREST's JWT errors.
+        for body in [
+            json!({ "code": 403, "error_code": "bad_jwt", "msg": "invalid JWT" }),
+            json!({ "code": 403, "error_code": "session_not_found", "msg": "x" }),
+            json!({ "code": "PGRST301", "message": "JWT expired" }),
+        ] {
+            assert!(matches!(forbidden(&body), CoreError::SignedOut), "{body}");
+        }
+        // A row policy or a missing grant: this call is refused, the
+        // session is fine (Postgres's 42501 is not a code the app words).
+        let rls =
+            json!({ "code": "42501", "message": "new row violates row-level security policy" });
+        assert!(matches!(forbidden(&rls), CoreError::Rejected(c) if c == "forbidden"));
+        assert!(matches!(forbidden(&Value::Null), CoreError::Rejected(c) if c == "forbidden"));
+        assert!(matches!(
+            forbidden(&json!({ "error": "Forbidden." })),
+            CoreError::Rejected(c) if c == "forbidden"
+        ));
+        // A function's own code is kept, and a retryable one still waits.
+        assert!(matches!(
+            forbidden(&json!({ "error": "not_a_member" })),
+            CoreError::Rejected(c) if c == "not_a_member"
+        ));
+        assert!(matches!(
+            forbidden(&json!({ "error": "rate_limited" })),
+            CoreError::Server(_)
+        ));
+        assert!(session_dead(&json!({ "error_code": "session_expired" })));
+        assert!(!session_dead(&rls));
     }
 
     #[test]

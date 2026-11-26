@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -32,6 +33,8 @@ const _keyName = 'dutiva.press.db_key.v1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lora, the title face (ADR-0017, point 3): its licence on the licences page.
+  registerHrFontLicenses();
   // Edge to edge, as native apps draw; each screen keeps clear of the bars.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Read before the first frame, so the app opens in the chosen theme and

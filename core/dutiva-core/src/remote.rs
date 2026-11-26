@@ -257,7 +257,9 @@ pub trait Remote: Send + Sync {
     /// chat turn may take up to two minutes.
     ///
     /// # Errors
-    /// `SignedOut` for 401 and 403; `Server` for a 5xx; `Offline`.
+    /// `SignedOut` for 401, and for a 403 whose body says the session is
+    /// gone; `Server` for a 5xx; `Offline`. Any other 403 is returned with
+    /// its body, as a 4xx refusal.
     #[cfg(feature = "tally")]
     fn invest_ai(
         &self,
@@ -329,7 +331,9 @@ pub trait Remote: Send + Sync {
     /// status and body of a 2xx or a 4xx (a refusal, with its details).
     ///
     /// # Errors
-    /// `SignedOut` for 401 and 403; `Server` for a 5xx; `Offline`.
+    /// `SignedOut` for 401, and for a 403 whose body says the session is
+    /// gone; `Server` for a 5xx; `Offline`. Any other 403 is returned with
+    /// its body, as a 4xx refusal.
     #[cfg(feature = "trades")]
     fn invest_bot(
         &self,

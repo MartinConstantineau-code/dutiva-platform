@@ -60,23 +60,20 @@ const modelHost = 'models';
 const hrSupabase = 'khtwpxnvziiyplaflwru.supabase.co';
 
 /// Where an app's own model may come from (ADR-0021, ADR-0026): the
-/// device's model files.
-const modelHosts =
-    'https://huggingface.co https://*.huggingface.co https://*.hf.co '
-    'https://cdn.jsdelivr.net https://storage.googleapis.com';
+/// device's model files, from Hugging Face (its downloads redirect to
+/// `*.hf.co`). Only the apps that carry `dutiva_device_ai` reach it
+/// ([modelApps]). Every runtime the apps run is vendored and served from
+/// the app's own origin, so no CDN is listed; a build that sets a
+/// `GEMMA_MIRROR` adds that one host here.
+const modelHosts = 'https://huggingface.co https://*.huggingface.co https://*.hf.co';
 
-/// The routes HR's React build still serves on dutiva.ca: its prerendered
-/// pages (served from the filesystem) and those answered by its shell.
-const reactPages = [
-  '/contact',
-  '/fr/contact',
-  '/status',
-  '/fr/etat',
-  '/tools/jurisdiction-check',
-  '/fr/outils/verification-juridiction',
-  '/careers',
-  '/fr/carrieres',
-];
+/// The apps that download a model of their own (their pubspec carries
+/// `dutiva_device_ai`). Library does not.
+const modelApps = {'hr', 'careers', 'press', 'ops', 'sentinel'};
+
+/// The routes HR's React build still answers on dutiva.ca, from its shell.
+/// Its prerendered pages (contact, status, the jurisdiction tool, the job
+/// board) are the site's own now (ADR-0027, Amended 2026-11-26).
 const reactShellRoutes = [
   '/careers/:path+',
   '/fr/carrieres/:path+',
@@ -155,13 +152,19 @@ Map<String, String> appHeaders(String app, {required bool page}) {
   // The shared model store's frame (ADR-0030); Library's own `blob:`
   // frames come along (ADR-0028, decision 6).
   final frames = "frame-src https://$modelHost.dutiva.ca${app == 'library' ? ' blob:' : ''}; ";
+  final models = modelApps.contains(app) ? ' $modelHosts' : '';
   return {
     'Content-Security-Policy':
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
-        "form-action 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; "
+        // No 'unsafe-eval': Flutter's Wasm and JS builds, the core's
+        // wasm-bindgen glue and every vendored runtime run without it; only
+        // the WebAssembly compile needs 'wasm-unsafe-eval'. A worker that
+        // does need eval (an Emscripten runtime under web/mind/) gets it
+        // from its own script's policy ([workerHeaders]), never the page.
+        "form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; img-src 'self' data: blob:; $frames$plays"
-        "connect-src 'self'$readsFiles$supabase $modelHosts; upgrade-insecure-requests",
+        "connect-src 'self'$readsFiles$supabase$models; upgrade-insecure-requests",
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin',
@@ -182,6 +185,18 @@ Map<String, String> appHeaders(String app, {required bool page}) {
     'Cache-Control': page ? 'no-store' : 'public, max-age=0, must-revalidate',
   };
 }
+
+/// The policy of an on-device model's worker (web/mind/, installed by
+/// tool/fetch_web_gemma.sh): a dedicated worker runs under the policy its
+/// own script is served with, not the page's. LiteRT-LM's Emscripten
+/// runtime may build functions at run time, so 'unsafe-eval' lives here,
+/// where only the vendored runtime and the model's bytes run, and the
+/// page keeps none.
+Map<String, String> workerHeaders() => {
+  'Content-Security-Policy':
+      "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; "
+      "connect-src 'self' $modelHosts",
+};
 
 /// The model store's policy (ADR-0030): no page behaviour, no fetch out
 /// (the files arrive from the apps themselves), and only dutiva.ca may
@@ -301,7 +316,7 @@ void main(List<String> args) {
     for (final h in (siteConfig['headers'] as List? ?? const []).cast<Map<String, dynamic>>())
       onSite(h.cast<String, Object>()),
     if (react != null) ...[
-      for (final s in [...reactPages, ...reactShellRoutes, ...reactFiles])
+      for (final s in [...reactShellRoutes, ...reactFiles])
         onSite({'source': s, 'headers': reactHeaders}),
       for (final s in [
         '/sign/:path*',
@@ -341,6 +356,8 @@ void main(List<String> args) {
     for (final a in present) ...[
       {'source': '/app', ...onHost(a), 'headers': hdrs(appHeaders(a, page: true))},
       {'source': '/app/(.*)', ...onHost(a), 'headers': hdrs(appHeaders(a, page: false))},
+      if (modelApps.contains(a))
+        {'source': '/app/mind/(.*)', ...onHost(a), 'headers': hdrs(workerHeaders())},
       {
         'source': '/app/:path((?!.*\\.[A-Za-z0-9]+\$).*)',
         ...onHost(a),

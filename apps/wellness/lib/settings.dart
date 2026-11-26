@@ -452,7 +452,7 @@ class _LockSwitchState extends State<LockSwitch> {
               onChanged: (on) async {
                 // Turning it on asks once, so a device that cannot open
                 // the lock never locks the member out.
-                if (on && !await deviceUnlock(context.t(S.unlockReason))) return;
+                if (on && !await deviceEnroll(context.t(S.unlockReason))) return;
                 await widget.prefs.setLock(on);
               },
             ),

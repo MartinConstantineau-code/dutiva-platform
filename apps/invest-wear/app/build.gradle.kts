@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 // Dutiva Invest for Wear OS. Kotlin + Compose for Wear OS over the Rust
 // core (UniFFI). AGP 9 compiles Kotlin itself; only the Compose compiler
 // plugin is applied.
@@ -6,6 +9,25 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+
+// The upload key, as the phone apps read it (apps/invest/android/app/
+// build.gradle.kts): this project's key.properties or the DUTIVA_UPLOAD_*
+// environment variables. Never committed.
+val upload = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) FileInputStream(file).use { load(it) }
+    for ((env, key) in listOf(
+        "DUTIVA_UPLOAD_STORE_FILE" to "storeFile",
+        "DUTIVA_UPLOAD_STORE_PASSWORD" to "storePassword",
+        "DUTIVA_UPLOAD_KEY_ALIAS" to "keyAlias",
+        "DUTIVA_UPLOAD_KEY_PASSWORD" to "keyPassword",
+    )) {
+        System.getenv(env)?.let { setProperty(key, it) }
+    }
+}
+val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !upload.getProperty(it).isNullOrBlank() }
 
 android {
     namespace = "ca.dutiva.invest.wear"
@@ -25,8 +47,22 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("release") {
+                storeFile = file(upload.getProperty("storeFile"))
+                storePassword = upload.getProperty("storePassword")
+                keyAlias = upload.getProperty("keyAlias")
+                keyPassword = upload.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // The same upload key as the phone apps. Without one the APK
+            // stays unsigned.
+            if (hasUploadKey) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

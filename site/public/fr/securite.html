@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sécurité et confiance — Dutiva</title>
+<meta name="description" content="Comment les applications Dutiva prennent soin de vos renseignements : chiffrés sur votre appareil, un compte distinct par application, un verrou, et ce qui reste à faire.">
+<link rel="canonical" href="https://dutiva.ca/fr/securite">
+<link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/security">
+<link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/securite">
+<link rel="alternate" hreflang="x-default" href="https://dutiva.ca/security">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutiva">
+<meta property="og:title" content="Sécurité et confiance — Dutiva">
+<meta property="og:description" content="Comment les applications Dutiva prennent soin de vos renseignements : chiffrés sur votre appareil, un compte distinct par application, un verrou, et ce qui reste à faire.">
+<meta property="og:url" content="https://dutiva.ca/fr/securite">
+<meta property="og:locale" content="fr_CA">
+<meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.193577527c.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.b15151bb2c.png">
+<link rel="stylesheet" href="/assets/site.0b27e37f3f.css">
+<script src="/assets/theme.ed3c06adad.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Passer au contenu</a>
+<header class="top">
+<div class="wrap top-row">
+<a class="brand" href="/fr" aria-label="Accueil Dutiva"><img class="tile" src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="32" height="32"><span>Dutiva</span></a>
+<nav class="nav" aria-label="Principal"><ul><li><a href="/fr/pour-vous">Pour vous</a></li><li><a href="/fr/pour-les-organisations">Pour les organisations</a></li><li><a href="/fr/aide">Aide</a></li><li><a href="/fr/a-propos">À propos</a></li></ul></nav>
+<div class="tools">
+<button class="theme-toggle" type="button" aria-pressed="false" aria-label="Thème sombre" title="Thème sombre"><svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<a class="lang" href="/security" hreflang="en-CA" lang="en-CA">English</a>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="hero">
+<div class="wrap">
+<p class="eyebrow">Chaque application Dutiva est un aperçu</p>
+<h1>Comment Dutiva prend soin de vos renseignements</h1>
+<p class="lead">Ce que nos applications font de ce que vous leur confiez, ce que chacune peut voir ou non, et ce qui reste à faire, en mots simples.</p>
+<div class="actions"><a class="btn primary" href="mailto:security@dutiva.ca?subject=Signalement%20de%20s%C3%A9curit%C3%A9">Signaler un problème de sécurité</a><a class="btn" href="/fr/confidentialite">Confidentialité de ce site</a></div>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<h2>Sur votre appareil</h2>
+
+<ul class="cards guards">
+<li class="card guard"><span class="chip open">En place</span><h3>Chiffré là où c’est gardé</h3><p>Ce qu’une application garde sur votre téléphone ou votre ordinateur se trouve dans une base de données chiffrée (SQLCipher, AES-256). Sa clé est créée sur votre appareil et gardée par le magasin de clés de l’appareil : le trousseau sur les appareils Apple, le Keystore d’Android, le trousseau de Linux.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Dans votre navigateur aussi</h3><p>Dutiva RH, Carrières et Bibliothèque gardent leur copie dans votre navigateur, chiffrée de la même façon, sous une clé réservée à l’adresse de cette application.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Bibliothèque scelle chaque fichier d’abord</h3><p>Un fichier ajouté à Dutiva Bibliothèque est scellé sur votre appareil (XChaCha20-Poly1305) avant d’être gardé ou envoyé où que ce soit.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Un nouveau téléphone repart à neuf</h3><p>Sur Android, le système ne sauvegarde jamais les applications Dutiva et ne les transfère pas vers un nouveau téléphone, puisque leur clé ne quitte jamais l’ancien. Vous vous connectez sur le nouveau et ce que vous aviez synchronisé revient.</p></li>
+</ul>
+</div>
+</section>
+<section class="band tint">
+<div class="wrap">
+<h2>Séparées à dessein</h2>
+
+<ul class="cards guards">
+<li class="card guard"><span class="chip open">En place</span><h3>Un compte par application</h3><p>Chaque application a sa propre connexion et garde ses propres données chez nous. Aucune connexion, session ni identifiant n’est partagé entre les applications : qui vous êtes dans l’une n’est jamais relié à qui vous êtes dans une autre.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>C’est vous qui transférez, pas nous</h3><p>Faire passer quelque chose d’une application à une autre, c’est votre geste : un élément à la fois, par le menu de partage de votre appareil, montré en entier d’abord.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>L’employeur ne voit rien de votre mieux-être</h3><p>Une organisation qui offre Dutiva Mieux-être à son personnel ne voit jamais ses bilans, ses habitudes ni ses entrées de journal.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Des fichiers de modèle partagés, rien d’autre</h3><p>Deux applications Dutiva sur un même appareil peuvent partager une copie d’un fichier de modèle public, pour que vous le téléchargiez une seule fois. Le fichier est le même pour tout le monde et ne contient rien sur vous. Le partage laisse une application voir qu’une autre application Dutiva est sur l’appareil; vous pouvez donc le désactiver.</p></li>
+</ul>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<h2>Le verrou</h2>
+
+<ul class="cards guards">
+<li class="card guard"><span class="chip open">En place</span><h3>Sur un téléphone</h3><p>Activez-le et l’application demande Face ID, une empreinte ou votre code chaque fois qu’elle s’ouvre ou revient à l’écran. Votre appareil vérifie; Dutiva ne voit jamais rien.</p></li>
+<li class="card guard"><span class="chip early">En cours</span><h3>Dans un navigateur</h3><p>Le verrou est une clé d’accès sur votre appareil (Windows Hello, Touch ID, une empreinte). Il couvre l’application sur un ordinateur partagé ou laissé sans surveillance, mais ne scelle pas encore ce que le navigateur garde : quelqu’un qui utilise les outils de développement du navigateur pourrait encore y accéder. Lier cette clé à votre clé d’accès est la prochaine étape.</p></li>
+</ul>
+</div>
+</section>
+<section class="band tint">
+<div class="wrap">
+<h2>Les assistants et vos mots</h2>
+
+<ul class="cards guards">
+<li class="card guard"><span class="chip open">En place</span><h3>Aucune clé d’IA dans les applications</h3><p>Un assistant joint un modèle par le serveur de Dutiva, ou fonctionne sur votre appareil. Aucune application ne contient de clé d’un fournisseur d’IA.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Votre fournisseur, votre clé</h3><p>Si vous choisissez votre propre fournisseur, la clé que vous entrez reste dans le stockage chiffré de l’application et ne va qu’à ce fournisseur.</p></li>
+<li class="card guard"><span class="chip open">En place</span><h3>Rien n’est gardé sans votre accord</h3><p>Ce qu’un assistant propose de retenir reste une ébauche jusqu’à ce que vous le confirmiez, et vous pouvez le supprimer en tout temps.</p></li>
+</ul>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<h2>Sur le Web</h2>
+
+<ul class="lines"><li>Chaque connexion à dutiva.ca et aux applications passe par HTTPS, et les navigateurs reçoivent la consigne de ne jamais utiliser autre chose.</li><li>Chaque application fonctionne à sa propre adresse (hr.dutiva.ca, library.dutiva.ca, etc.) : les pages d’une application ne peuvent pas lire le stockage d’une autre.</li><li>Les pages de Dutiva RH, Carrières et Bibliothèque n’exécutent que des scripts servis par Dutiva, et ne peuvent pas être affichées dans un autre site.</li><li>Ce site ne dépose aucun témoin et n’utilise aucun traceur.</li></ul>
+<p class="links"><a href="/fr/confidentialite">Confidentialité de ce site</a></p>
+</div>
+</section>
+<section class="band tint">
+<div class="wrap">
+<h2>Ce qui reste à faire</h2>
+
+<ul class="lines"><li>Aucune firme externe n’a encore audité ni certifié la sécurité de Dutiva. Quand ce sera fait, elle sera nommée ici.</li><li>Chaque application est un aperçu et change encore.</li><li>Dans un navigateur, le verrou couvre l’application mais ne scelle pas encore ses données (ci-dessus).</li></ul>
+<p class="notice">Rien sur cette page ne promet qu’une brèche est impossible. Elle décrit ce que nos applications font aujourd’hui, pour que vous puissiez en juger vous-même.</p>
+</div>
+</section>
+<section class="band closing">
+<div class="wrap">
+<h2>Vous avez trouvé un problème?</h2>
+<p>Si vous croyez avoir trouvé un problème de sécurité dans une application ou un site Dutiva, écrivez à security@dutiva.ca en décrivant ce que vous avez trouvé et comment le voir. Laissez-nous le temps de le corriger avant de le rendre public. Nous lisons chaque signalement.</p>
+<div class="actions"><a class="btn primary" href="mailto:security@dutiva.ca?subject=Signalement%20de%20s%C3%A9curit%C3%A9">Signaler un problème de sécurité</a></div>
+</div>
+</section>
+</main>
+<footer class="foot">
+<div class="wrap foot-grid">
+<div class="foot-intro">
+<p class="foot-brand"><img class="tile" src="/assets/marks/dutiva.f6699a771f.webp" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>Des applications canadiennes pour les personnes et les organisations, en français et en anglais. Conçues à Ottawa.</p>
+</div>
+<div>
+<h2>Pour vous</h2>
+<ul>
+<li><a href="/fr/mieux-etre">Dutiva Mieux-être</a></li>
+<li><a href="/fr/carrieres">Dutiva Carrières</a></li>
+<li><a href="/fr/invest">Dutiva Invest</a></li>
+<li><a href="https://library.dutiva.ca/app">Bibliothèque Dutiva</a></li>
+</ul>
+</div>
+<div>
+<h2>Pour les organisations</h2>
+<ul>
+<li><a href="/fr/rh">Dutiva — conformité RH</a></li>
+<li><a href="/fr/presse">Dutiva Press</a></li>
+<li><a href="/fr/ops">Dutiva Ops</a></li>
+<li><a href="/fr/sentinel">Dutiva Sentinel</a></li>
+</ul>
+</div>
+<div>
+<h2>Ressources RH</h2>
+<ul>
+<li><a href="/fr/tarifs">Tarifs</a></li>
+<li><a href="/fr/modeles">Modèles</a></li>
+<li><a href="/fr/guides">Guides</a></li>
+<li><a href="/fr/blogue">Blogue</a></li>
+<li><a href="/fr/outils/verification-juridiction">Vérification de la juridiction</a></li>
+<li><a href="/fr/vs/hrdownloads">Dutiva face à Citation Canada</a></li>
+<li><a href="/fr/vs/sixfifty">Dutiva face à SixFifty</a></li>
+</ul>
+</div>
+<div>
+<h2>Aide et entreprise</h2>
+<ul>
+<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>
+<li><a href="/fr/aide">Centre d’aide</a></li>
+<li><a href="/fr/faq">FAQ</a></li>
+<li><a href="/fr/contact">Contact</a></li>
+<li><a href="/fr/etat">État des services</a></li>
+<li><a href="/fr/journal-des-modifications">Journal des modifications</a></li>
+<li><a href="/fr/limites-connues">Limites connues</a></li>
+<li><a href="/fr/forfaits">Forfaits de chaque application</a></li>
+<li><a href="/fr/securite">Sécurité et confiance</a></li>
+<li><a href="/fr/a-propos">À propos</a></li>
+</ul>
+</div>
+<div>
+<h2>Mentions légales</h2>
+<ul>
+<li><a href="/fr/juridique/politique-de-confidentialite">Politique de confidentialité</a></li>
+<li><a href="/fr/juridique/conditions-utilisation">Conditions d’utilisation</a></li>
+<li><a href="/fr/juridique/politique-de-temoins">Politique de témoins</a></li>
+<li><a href="/fr/juridique/avis-juridique">Avis de non-responsabilité</a></li>
+<li><a href="/fr/juridique/declaration-accessibilite">Accessibilité</a></li>
+<li><a href="/fr/juridique">Voir toutes les politiques</a></li>
+</ul>
+</div>
+</div>
+<div class="wrap foot-base">
+<p class="copy">© 2026 Dutiva Canada Inc. Tous droits réservés.</p>
+<p class="copy">Ce site ne dépose aucun témoin et n’utilise aucun traceur. <a href="/fr/confidentialite">Confidentialité de ce site</a></p>
+</div>
+</footer>
+</body>
+</html>

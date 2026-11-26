@@ -663,9 +663,15 @@ Safari's Share menu; background sync's switch is hidden in the browser.
 **The app lock in the browser** (`web/passkey_lock.js`, `web_lock*.dart`,
 the same files in Invest): a passkey on the device's own authenticator
 (Face ID, Touch ID, Windows Hello, a fingerprint), user verification
-required, made when the lock is turned on and asked for at each unlock.
-Offered only where the browser has such an authenticator. Like the lock
-on a phone it covers the app; the vault's key is kept apart.
+required, made when the lock is turned on (`enroll`, through
+`deviceEnroll`) and asked for at each unlock. Unlocking never makes one:
+with no passkey kept (the site's storage cleared), the app stays locked
+and "Sign out" is the way out. Offered only where the browser has such an
+authenticator. Like the lock on a phone it covers the app; the vault's key
+is kept apart and does not wait for it, so it keeps out someone who picks
+up the open device, not someone with the browser's developer tools.
+Binding the vault's key to the passkey (WebAuthn PRF) is planned in
+[ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md).
 
 **Reminders** (`reminders_card.dart`, on You; `web/push.js`;
 `reminders.rs` in the core): the web's rhythm for one quiet daily push,

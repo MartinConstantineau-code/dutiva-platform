@@ -3,8 +3,10 @@
 // src/i18n/messages/landing/ and common.ts.
 
 import '../money.dart';
+import '../pricing.dart';
 import '../products.dart';
 import '../site.dart';
+import 'pricing.dart';
 import 'parts.dart';
 
 /// HR's web app: sign in, then create or join the organization (ADR-0020),
@@ -36,108 +38,12 @@ const hrDisclaimer = Msg(
       'conformité. Il ne fournit pas de conseils juridiques.',
 );
 
-class _Plan {
-  const _Plan(this.name, this.cad, this.forWhom, this.features);
-  final Msg name;
-
-  /// Monthly price in CAD, as an exact decimal.
-  final String cad;
-  final Msg forWhom;
-  final List<Msg> features;
-}
-
-const _plans = [
-  _Plan(
-    Msg('Free', 'Gratuit'),
-    '0',
-    Msg(
-      'For evaluation and very small employers.',
-      'Pour l’évaluation et les très petits employeurs.',
-    ),
-    [
-      Msg('1 user, 5 active employees', '1 utilisateur, 5 employés actifs'),
-      Msg('20 Advisor replies / month', '20 réponses du Conseiller / mois'),
-      Msg(
-        'Help Centre and email (2 business days)',
-        'Centre d’aide et courriel (2 jours ouvrables)',
-      ),
-      Msg(
-        'Waitlist — limited capacity once a seat opens. Free access lasts 3 months. '
-            'It may be extended after that.',
-        'Liste d’attente — capacité limitée dès qu’une place se libère. L’accès gratuit '
-            'dure 3 mois. Il pourrait être prolongé par la suite.',
-      ),
-    ],
-  ),
-  _Plan(
-    Msg('Starter', 'Starter'),
-    '24',
-    Msg(
-      'For an owner-managed microbusiness.',
-      'Pour une microentreprise gérée par le propriétaire.',
-    ),
-    [
-      Msg('2 users, 10 active employees', '2 utilisateurs, 10 employés actifs'),
-      Msg('80 Advisor replies / month', '80 réponses du Conseiller / mois'),
-      Msg(
-        'Email support — paid tickets first',
-        'Soutien par courriel — billets payants en premier',
-      ),
-    ],
-  ),
-  _Plan(
-    Msg('Growth', 'Growth'),
-    '49',
-    Msg(
-      'For a growing small business that needs repeatable HR processes.',
-      'Pour une PME en croissance qui a besoin de processus RH répétables.',
-    ),
-    [
-      Msg('5 users, 50 active employees', '5 utilisateurs, 50 employés actifs'),
-      Msg('200 Advisor replies / month', '200 réponses du Conseiller / mois'),
-      Msg('Operational dashboard and analytics', 'Tableau de bord opérationnel et analytique'),
-    ],
-  ),
-  _Plan(
-    Msg('Professional', 'Professional'),
-    '99',
-    Msg(
-      'For an established SMB with multiple managers or more complex HR activity.',
-      'Pour une PME établie avec plusieurs gestionnaires ou une activité RH plus complexe.',
-    ),
-    [
-      Msg('10 users, 100 active employees', '10 utilisateurs, 100 employés actifs'),
-      Msg('400 Advisor replies / month', '400 réponses du Conseiller / mois'),
-      Msg('Scheduled onboarding call', 'Appel d’accueil planifié'),
-    ],
-  ),
-];
-
-String _plansHtml(Lang l) {
-  const perMonth = Msg('/mo', '/mois');
-  final items = _plans
-      .map((p) {
-        final price =
-            '${esc(formatMoney(p.cad, 'CAD', french: l.french))}'
-            '<span class="per">${esc(perMonth.of(l))}</span>';
-        return '''<li class="card plan">
-<h3>${esc(p.name.of(l))}</h3>
-<p class="price">$price</p>
-<p>${esc(p.forWhom.of(l))}</p>
-${lines(l, p.features)}
-</li>''';
-      })
-      .join('\n');
-  final packs =
-      const Msg(
-            'Extra Advisor replies: 50 for {a}, or 200 for {b}.',
-            'Réponses supplémentaires du Conseiller : 50 pour {a}, ou 200 pour {b}.',
-          ) // [FR self-authored]
-          .of(l)
-          .replaceAll('{a}', formatMoney('5', 'CAD', french: l.french))
-          .replaceAll('{b}', formatMoney('15', 'CAD', french: l.french));
-  return '<ul class="cards plans">\n$items\n</ul>\n<p class="fine">${esc(packs)}</p>';
-}
+String _plansHtml(Lang l) =>
+    '${planCards(l, hrLadder.plans.take(4).toList())}\n'
+    '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n'
+    '<p class="links"><a href="${pricingPath.of(l)}">'
+    '${esc(const Msg('See every plan, including Scale and Partner', 'Voir tous les forfaits, dont Scale et Partner').of(l))}' // [FR self-authored]
+    '</a></p>';
 
 final hrPage = Page(
   path: hr.path,
@@ -349,7 +255,7 @@ final hrPage = Page(
       section(
         l,
         const Msg('Good to know', 'Bon à savoir'), // [FR self-authored]
-        '${notice(l, hrDisclaimer)}'
+        // The disclaimer stands under the hero; here, only where to read more.
         '<p><a href="${hrLegal.of(l)}">${esc(const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions').of(l))}</a>' // [FR self-authored]
         ' · <a href="${const Msg('/pricing', '/fr/tarifs').of(l)}">${esc(const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits').of(l))}</a>' // [FR self-authored]
         ' · <a href="${const Msg('/help', '/fr/aide').of(l)}">${esc(const Msg('Help Centre', 'Centre d’aide').of(l))}</a>'

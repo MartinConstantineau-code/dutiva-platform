@@ -20,6 +20,22 @@ apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook
 apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
                              and the Kotlin bindings run on the JVM (:core-check)
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
+apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
+apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
+apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — Flutter, in the browser today
+apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build with no backend yet
+apps/press/                  Dutiva Press (ADR-0022) — Flutter; a testing build with no backend yet
+apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build with no backend yet
+packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
+packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)
+packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code
+packages/dutiva_voice/       Mira's ear and voice (ADR-0003, ADR-0004); the rules stay in the core
+core/dutiva-speech/          Rust: the on-device voice engine (June, ADR-0004), feature `local-voice` only
+core/dutiva-jxl/             Rust: libjxl's encoder for Library's JPEG XL (ADR-0029); outside default builds
+bindings/june-web/           June's engine for the browser (ADR-0004)
+site/                        dutiva.ca, the static marketing site (ADR-0025; its own README)
+deploy/                      The one Vercel project's routing and headers (vercel.dart, middleware.js, ADR-0027)
+                             and models.dutiva.ca, the shared model store's origin (ADR-0030)
 bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
                              Android XR): src/ (Rust), kotlin/ and swift/ (generated),
                              swift-check/ (the Swift bindings and design tokens run under Swift Testing),
@@ -27,14 +43,17 @@ bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionO
 docs/adr/                    Architecture decision records
 docs/specs/                  Specs and their schema drafts (memory-record.md)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
-tool/                        Repo scripts: check_docs.dart (wiki and parity drift guard),
+tool/                        Repo scripts: gates.sh (every check below, the same CI runs),
+                             check_docs.dart (wiki and parity drift guard),
                              gen_tokens.dart (design tokens for every client),
                              gen_strings.dart (en/fr string resources for native clients),
                              gen_pronunciation.dart (the core's pronunciation data, exported for the server)
 ```
 
 Backends stay in the product repos (`dutiva-canada/invest`,
-`dutiva-canada/wellness`): Supabase migrations, RLS and edge functions.
+`dutiva-canada/wellness`, and HR's for HR and Careers): Supabase
+migrations, RLS and edge functions. `docs/devin/` holds the briefs for
+each app's and backend's work.
 
 ## Toolchain
 
@@ -49,7 +68,7 @@ Always the latest stable release of each tool. Verified 2026-11-09; Flutter and 
 | Android NDK / CMake | 30.0.16248370 / 4.1.2 |
 | cargo-ndk | 4.1.2 (Rust targets: aarch64, x86_64, armv7 Android) |
 | Java (Gradle) | Corretto 25 LTS |
-| SQLCipher | 4.19.0 (SQLite 3.53.4) with libtomcrypt 1.18.2, via rusqlite 0.41 |
+| SQLCipher | 4.20.0 (SQLite 3.54.1) with libtomcrypt 1.18.2, via rusqlite 0.41; the browser's through sqlite-wasm-rs 0.6, the same version |
 | UniFFI | 0.32.2 |
 | Gradle / Android Gradle plugin / Kotlin | 9.9.0 / 9.5.1 / 2.4.21 |
 | Compose for Wear OS / JNA | 1.7.1 / 5.19.1 |
@@ -80,6 +99,34 @@ The apps never contain server addresses or keys. Pass them at build time:
 flutter run --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-define=SUPABASE_ANON_KEY=<anon key>
 ```
 
+## Release signing (Android)
+
+Release builds of Invest and Wellness (and the Wear app) are signed with
+the upload key, never committed. Make it once with the JDK's `keytool`:
+
+```bash
+keytool -genkeypair -v -keystore ~/keys/dutiva-upload.jks -keyalg RSA -keysize 4096 -validity 10000 -alias upload
+```
+
+Then give it to the build in `apps/<app>/android/key.properties`
+(`apps/invest-wear/key.properties` for the watch; ignored by Git) or, on a build machine, as `DUTIVA_UPLOAD_STORE_FILE`,
+`DUTIVA_UPLOAD_STORE_PASSWORD`, `DUTIVA_UPLOAD_KEY_ALIAS` and
+`DUTIVA_UPLOAD_KEY_PASSWORD`:
+
+```properties
+storeFile=/home/you/keys/dutiva-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Keep the keystore and its passwords backed up outside the repo; with
+Play App Signing, Google keeps the app's signing key and this one only
+uploads. Without a key a release build is signed with the debug key and
+says so: Play refuses it. Nothing of an app is backed up or carried to a
+new phone by Android (`data_extraction_rules.xml`): the vault's key never
+leaves the Keystore, so a new phone signs in and syncs.
+
 ## Device targets
 
 The Android build is also the Googlebook OS and Chromebook build: it
@@ -90,6 +137,12 @@ keyboard, mouse and trackpad. Watches and headsets get native clients over
 UniFFI (ADR-0001, section 6).
 
 ## Commands
+
+`tool/gates.sh` runs every check AGENTS.md asks for before a commit, in
+order (`--quick` for the Rust workspace, the generated files and the
+docs; `--rust` or `--dart` for one side). The pre-push hook runs
+`--quick`, in WSL when pushed from Windows; turn it on once per clone
+with `git config core.hooksPath .githooks`.
 
 ```bash
 cargo test -p dutiva-core --all-features               # core tests (all features: includes the preview book)

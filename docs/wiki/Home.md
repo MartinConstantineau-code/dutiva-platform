@@ -165,6 +165,15 @@ code in this repository. Read it alongside:
   models-only App Group, desktop folders, the web through
   `models.dutiva.ca`; on by default with an off switch. Amends
   ADR-0018 decision 9 and ADR-0002 decision 5 for model files only.
+- [ADR-0031](../adr/0031-per-product-cores.md) (proposed
+  2026-11-26): each app builds only its own product's core: one product
+  feature per app, the bridge split per product, `preview` out of
+  release builds, per-product facades with both adapters generated from
+  them, and the Dart stand-in cores replaced by the real core in memory.
+- [ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md) (proposed
+  2026-11-26): in the browser, the vault's key opens only with the
+  passkey (WebAuthn PRF). First step built: unlocking never makes a
+  passkey; only turning the lock on does.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

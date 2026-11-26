@@ -5,9 +5,18 @@
 // PIN. Like the lock on a phone, it covers the app; the vault's own key
 // is kept apart (vault_store.js).
 //
-// The passkey is made the first time the lock is turned on, and asked for
-// at each unlock. Its id is kept in this site's storage; each product has
-// its own site, so its own passkey (ADR-0002).
+// The passkey is made when the lock is turned on (`enroll`), and asked
+// for at each unlock. Its id is kept in this site's storage; each product
+// has its own site, so its own passkey (ADR-0002). Unlocking never makes
+// one: with no passkey kept (the site's storage was cleared), the app
+// stays locked and its lock screen's "Sign out" is the way out.
+//
+// What this lock is: a cover over the app, as on a phone, decided by the
+// device's authenticator. The vault's own key is kept apart
+// (vault_store.js) and does not wait for the lock, so the lock keeps out
+// someone who picks up the open device, not someone with the browser's
+// developer tools. Binding the vault's key to the passkey (WebAuthn's PRF
+// extension) is the planned step that closes that (ADR-0032).
 (function () {
   'use strict';
 
@@ -41,34 +50,47 @@
       }
     },
 
+    /**
+     * Turns the lock on: makes this site's passkey (a new one replaces any
+     * kept before) after the device confirms it is the member; true when
+     * it does.
+     */
+    enroll: async function () {
+      try {
+        var name = document.title || 'Dutiva';
+        var made = await navigator.credentials.create({
+          publicKey: {
+            challenge: random(32),
+            rp: { name: name },
+            user: { id: random(16), name: name, displayName: name },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },
+              { type: 'public-key', alg: -257 },
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required',
+              residentKey: 'discouraged',
+            },
+            attestation: 'none',
+            timeout: 60000,
+          },
+        });
+        if (!made) return false;
+        localStorage.setItem(KEY, b64(made.rawId));
+        return true;
+      } catch (e) {
+        // Cancelled, timed out, or no authenticator: the lock stays off.
+        return false;
+      }
+    },
+
     /** Asks the device to confirm it is the member; true when it does. */
     unlock: async function () {
       try {
         var kept = localStorage.getItem(KEY);
-        if (!kept) {
-          var name = document.title || 'Dutiva';
-          var made = await navigator.credentials.create({
-            publicKey: {
-              challenge: random(32),
-              rp: { name: name },
-              user: { id: random(16), name: name, displayName: name },
-              pubKeyCredParams: [
-                { type: 'public-key', alg: -7 },
-                { type: 'public-key', alg: -257 },
-              ],
-              authenticatorSelection: {
-                authenticatorAttachment: 'platform',
-                userVerification: 'required',
-                residentKey: 'discouraged',
-              },
-              attestation: 'none',
-              timeout: 60000,
-            },
-          });
-          if (!made) return false;
-          localStorage.setItem(KEY, b64(made.rawId));
-          return true;
-        }
+        // No passkey kept: nothing can confirm the member, so stay locked.
+        if (!kept) return false;
         var got = await navigator.credentials.get({
           publicKey: {
             challenge: random(32),

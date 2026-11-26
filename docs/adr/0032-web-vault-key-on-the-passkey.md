@@ -1,0 +1,68 @@
+# ADR-0032: In the browser, the vault's key opens only with the passkey
+
+**Status:** Proposed (2026-11-26), from the platform audit of the same
+day. The first step is built: unlocking never makes a passkey (below).
+**Date:** 2026-11-26
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** every app's `web/vault_store.js` and `web/passkey_lock.js`,
+`packages/dutiva_web` (`openWebVault`), the app locks (`app_lock.dart`).
+**Amends:** [ADR-0008](0008-web-apps.md), decision 3 (the lock in the
+browser) and decision 5 (the vault between visits).
+
+## Context
+
+- **What the lock does today.** `passkey_lock.js` asks the device's
+  authenticator for the site's passkey with user verification, and the
+  app opens when the browser returns a credential. The signature is never
+  checked, and the vault's key (`vault_store.js`, `key()`) is unwrapped
+  whether or not the lock was passed: a non-extractable AES-GCM key in
+  IndexedDB unwraps it for any script on the site.
+- **So:** the lock keeps out someone who picks up the open device, as a
+  phone's lock screen does. It does not keep out someone with the
+  browser's developer tools, or a script injected into the page, who can
+  call `key()` directly. On a phone the lock and the key are closer:
+  the Keystore or Keychain holds the key.
+- **Until 2026-11-26** `unlock()` also made a new passkey whenever none
+  was kept, so clearing the site's storage turned the lock into a
+  formality. That is fixed (first step, below).
+
+## Decision
+
+1. **Enrolling and unlocking are separate** (built 2026-11-26). Turning
+   the lock on calls `enroll()` (`deviceEnroll` in `app_lock.dart`),
+   which makes the passkey. `unlock()` only asks for the kept one; with
+   none kept the app stays locked, and the lock screen's "Sign out" is
+   the way out, as on a device that can no longer unlock.
+2. **With the lock on, the vault's key is wrapped by the passkey.** At
+   enrolment the page asks the authenticator for the WebAuthn PRF
+   extension's output for a fixed, per-site salt. HKDF-SHA-256 over it
+   gives an AES-GCM key that wraps the vault's 32-byte key; the
+   IndexedDB key is deleted. Each unlock asks for the PRF output again
+   and unwraps the key in the same step: no passkey, no key, no vault.
+3. **Turning the lock off** unwraps the key once more and wraps it again
+   under a new non-extractable IndexedDB key, as today.
+4. **Where PRF is missing** (an authenticator or browser without it), the
+   lock stays as it is today, and the setting says the lock covers the
+   app but does not seal the vault.
+5. **Losing the passkey** loses the browser's copy of the vault, never
+   the server's: the member signs in again and syncs. Entries not yet
+   synced, and records kept on this device only, are lost with it. The
+   setting says so when the lock is turned on.
+
+## Consequences
+
+- With the lock on and PRF available, a script on the page can no
+  longer read the vault while the app is locked.
+- An error in decision 2 can lose a vault, including device-only
+  records. Build it with tests in a real browser (Chrome and Safari,
+  platform authenticators and a security key) before it ships, and keep
+  the old wrapping readable until the first successful unwrap under the
+  new one.
+
+## Build order
+
+1. Separate enrolment from unlocking (done).
+2. PRF wrapping behind a flag, on a preview deploy only; tested in Chrome,
+   Safari and Firefox with a platform authenticator and a security key.
+3. On by default for new enrolments; existing locks move to it at their
+   next unlock.

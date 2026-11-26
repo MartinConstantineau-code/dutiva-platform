@@ -146,6 +146,10 @@ dependency, take the current stable and state why it is needed.
 
 ## Before committing
 
+`tool/gates.sh` runs this whole list in order and stops at the first
+failure (`--quick` is what the pre-push hook runs). Keep the script and
+this list the same.
+
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)

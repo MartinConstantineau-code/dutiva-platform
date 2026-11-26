@@ -16,6 +16,8 @@ import 'fake_core.dart';
 void fakeDevice(List<bool> answers, {bool supported = true}) {
   final left = [...answers];
   hrUnlock = (_) async => left.isEmpty || left.removeAt(0);
+  // Turning the lock on asks the same device, from the same answers.
+  hrEnroll = hrUnlock;
   hrLockSupported = () async => supported;
 }
 

@@ -3,6 +3,10 @@
 // their organization, or in its workspace (ADR-0020). A workspace starts
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
+import 'package:dutiva_design/door_bar.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -136,6 +140,7 @@ class Prefs extends ChangeNotifier {
 /// How the lock asks the device, and whether it can; a test swaps in
 /// fakes, the app never changes them.
 Unlocker hrUnlock = deviceUnlock;
+Unlocker hrEnroll = deviceEnroll;
 LockSupport hrLockSupported = deviceLockSupported;
 
 /// The build has no server set: said plainly, never a demo instead.
@@ -153,6 +158,31 @@ class HrApp extends StatelessWidget {
   /// A signing link's token: the page opens the public signing page
   /// instead, whoever is signed in on this device, or no one.
   final String? signToken;
+
+  /// The doors' bar (sign-in, naming the organization): this app's mark
+  /// and name, the light-or-dark and language switches, and on the web the
+  /// way back to its page on dutiva.ca, as every Dutiva app draws it.
+  Widget _doorBar(BuildContext context) {
+    final fr = context.isFrench;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DoorBar(
+      mark: DoorMark.hr,
+      name: context.t(HrCommon.appName),
+      languageLabel: context.t(DoorText.languageSwitch),
+      languageTooltip: context.t(DoorText.languageSwitchLabel),
+      onLanguage: () => prefs.setLocale(fr ? supportedLocales.first : supportedLocales.last),
+      themeTooltip: context.t(DoorText.switchTheme),
+      themeIcon: Icon(dark ? LucideIcons.sun : LucideIcons.moon, size: 15),
+      onTheme: () => prefs.setThemeMode(dark ? ThemeMode.light : ThemeMode.dark),
+      siteTooltip: kIsWeb ? context.t(DoorText.backToSite) : null,
+      onSite: kIsWeb
+          ? () => launchUrl(
+              Uri.parse(fr ? 'https://dutiva.ca/fr/rh' : 'https://dutiva.ca/hr'),
+              webOnlyWindowName: '_self',
+            )
+          : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -172,16 +202,21 @@ class HrApp extends StatelessWidget {
       // Sensory and access at the root, so every screen reads them the
       // same way: larger text on top of the device's, reduce motion joined
       // to the device's own.
-      builder: (context, child) => MediaQuery(
-        data: applyAccess(MediaQuery.of(context), prefs.access),
-        child: AccessScope(
-          settings: prefs.access,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: systemBarsFor(Theme.of(context).brightness),
-            // The lock covers the whole navigator, sheets and dialogs
-            // included; never the public signing page, which no one signs
-            // in to.
-            child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
+      builder: (context, child) => DoorBarScope(
+        bar: _doorBar,
+        child: MediaQuery(
+          data: applyAccess(MediaQuery.of(context), prefs.access),
+          child: AccessScope(
+            settings: prefs.access,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsFor(Theme.of(context).brightness),
+              // The lock covers the whole navigator, sheets and dialogs
+              // included; never the public signing page, which no one signs
+              // in to.
+              child: signToken != null
+                  ? child!
+                  : _LockGate(boot: boot, prefs: prefs, child: child!),
+            ),
           ),
         ),
       ),

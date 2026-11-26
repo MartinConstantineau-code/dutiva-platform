@@ -1,0 +1,88 @@
+# ADR-0033: Pricing — one shape for every app, prices shown one app at a time
+
+**Status:** Accepted for HR (2026-11-26, the founder): open Free, yearly
+billing, Scale and Partner. Proposed for every other app and for the
+bundles: their prices are written down and built into the site, switched
+off, until each is decided.
+**Date:** 2026-11-26
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** every Dutiva product's plans and prices, the site's
+`/pricing` and `/plans` pages (`site/lib/pricing.dart`,
+`site/lib/pages/pricing.dart`).
+**Builds on:** [ADR-0002](0002-identity-and-cross-domain-memory.md) (nothing
+joins one product's people with another's),
+[ADR-0005](0005-local-first.md) (what runs on the device costs nothing per
+use), [ADR-0006](0006-who-pays.md) (who pays; answers its open question 1
+for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
+(a product not open states no price).
+
+## Context
+
+- ADR-0006 settled the shape (free on the device, a small allowance, paid
+  for heavy server use, safety never) but left the prices open.
+- HR already sold plans on Stripe: a free waitlist of 5 seats for 3 months,
+  Starter CA$24, Growth CA$49, Professional CA$99, monthly only, with yearly
+  promised as "coming soon". A waitlist is a gate someone waits on, which
+  the self-serve rule (AGENTS.md, 2026-11-17) calls a gap.
+- The founder's pricing proposal (2026-11-26) sets every app's plans from
+  worst-case cost: each paid plan covers a subscriber using its whole
+  allowance every day, after the store's or Stripe's fee, with cautious
+  assumptions (CA$1.40 per US dollar, AI cost tripled).
+- Wellness's fact sheet says not to state pricing; Press, Ops and Sentinel
+  are not open; Invest is by invitation. Their prices cannot be public yet.
+
+## Decision
+
+1. **One shape everywhere.** Every app has a free plan that never expires.
+   Business apps share one ladder (Free, Starter, Growth, Professional);
+   personal apps have one paid plan each. Prices in CAD, before tax; yearly
+   billing is exactly ten times monthly (two months free). Device, own-model
+   and own-storage use is free and unlimited on every plan; safety is never
+   counted or sold; leaving is never an extra.
+2. **HR, accepted.** Free is open to everyone with no time limit (1 user,
+   5 active employees, 20 Advisor replies a month). Yearly billing is on.
+   Scale, CA$199 a month, for 101 to 250 active employees (25 users, 1,000
+   Advisor replies). Partner, CA$199 a month, for HR consultants: up to 10
+   client organizations at Starter limits, CA$15 per extra client, a client
+   raised to Growth for CA$25 more, one invoice. Starter, Growth,
+   Professional, the packs and the overage are unchanged.
+3. **The other apps, proposed.** Press CA$19 / 39 / 89; Ops CA$19 / 49 /
+   99 (CA$5 per extra entity); Sentinel CA$29 / 69 / 149 (CA$9 per 10
+   assets); Wellness Plus and Invest Plus CA$7.99; Library 200 GB CA$4.99,
+   500 GB CA$8.99, 1 TB CA$15.99 (no 2 TB until download costs are
+   confirmed: at Backblaze's list price it loses money below CA$27.99);
+   Careers Plus CA$9.99 or a 3-month pass CA$24.99 that does not renew.
+4. **Shown one app at a time.** `site/lib/pricing.dart` holds every plan
+   and a switch, `pricesLive`. A product's prices appear on the site only
+   once its id is there; until then its block says its plans are not
+   listed yet. HR is the only one on. The site's tests hold that no price
+   of a switched-off app appears on any page. `tool/build.dart --preview`
+   builds the whole menu, every switch on, outside `public/`, for review.
+5. **HR's pricing page is built here.** `/pricing` and `/fr/tarifs` move
+   from HR's carried page to `site/lib/pages/pricing.dart`, its words
+   ported from HR's catalogue. The carried answers that described the
+   waitlist are rewritten through the importer's `FIXES`.
+6. **Bundles, proposed, sold as separate codes.** Any 2 apps on one side,
+   15% off; any 3, 20% off; Personal Pass CA$219 a year; Business Suite
+   CA$690 / 1,490 / 2,990 a year; Dutiva Complete CA$1,590. Yearly only,
+   bought once on the web from a small pass service with its own Stripe
+   account and project, which issues one code per app, each signed with
+   that product's own key and recorded as used only in that product. No
+   single code works everywhere: the same number in every product's
+   database is the link ADR-0002 forbids. The pass service deletes the
+   codes once redeemed or after 90 days. `bundlesLive` stays off until
+   the service exists.
+
+## Consequences
+
+- **HR's repo and Stripe must match before the site deploys:** an open Free
+  plan with no waitlist and no expiry; yearly prices; Scale and Partner as
+  products, with Partner billing several organizations to one payer. The
+  site shows what can be bought.
+- HR's legal pages (terms, refund policy) are reviewed for the yearly and
+  Partner terms.
+- Switching a product on is one line in `pricesLive`, a test update, and
+  that product's fact sheet stating its prices.
+- Every price passes the margin guard (the pricing proposal) before it is
+  switched on, and is reviewed when a provider, the exchange rate or a
+  store fee changes.

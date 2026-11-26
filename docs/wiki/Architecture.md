@@ -17,7 +17,7 @@ Back to [Home](Home.md). The reasoning behind every choice here is in
    money · store · ledger · api (Core) · remote · supabase · preview
                          │ links
                  core/dutiva-sqlcipher
-   SQLCipher 4.19 (SQLite 3.53.4) + libtomcrypt 1.18.2, static, no OpenSSL
+   SQLCipher 4.20 (SQLite 3.54.1) + libtomcrypt 1.18.2, static, no OpenSSL
                          │ HTTPS (ureq 3)
                  Supabase, one project per product
    GoTrue (sign-in) · PostgREST (reads, RLS) · edge functions (writes)

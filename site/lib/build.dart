@@ -11,6 +11,9 @@ import 'pages/sides.dart';
 import 'pages/home.dart';
 import 'pages/hr.dart';
 import 'pages/invest.dart';
+import 'pages/pricing.dart';
+import 'pages/security.dart';
+import 'pages/support.dart';
 import 'pages/wellness.dart';
 import 'products.dart';
 import 'site.dart';
@@ -27,6 +30,13 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   opsPage,
   sentinelPage,
   privacyPage,
+  securityPage,
+  contactPage,
+  statusPage,
+  jurisdictionPage,
+  careersPage,
+  plansPage,
+  pricingPage,
   for (final p in hrPages(root: root)) p.page,
 ];
 
@@ -44,21 +54,14 @@ List<FooterGroup> get footerGroups => [
 const _companyGroups = [
   FooterGroup(Msg('HR resources', 'Ressources RH'), [
     // [FR self-authored]
-    NavLink(Msg('Pricing', 'Tarifs'), Msg('/pricing', '/fr/tarifs')),
+    NavLink(Msg('Pricing', 'Tarifs'), pricingPath),
     NavLink(Msg('Templates', 'Modèles'), Msg('/templates', '/fr/modeles')), // [FR self-authored]
     NavLink(Msg('Guides', 'Guides'), Msg('/guides', '/fr/guides')),
     NavLink(Msg('Blog', 'Blogue'), Msg('/blog', '/fr/blogue')),
-    NavLink(Msg('Help Centre', 'Centre d’aide'), Msg('/help', '/fr/aide')),
-    NavLink(Msg('FAQ', 'FAQ'), Msg('/faq', '/fr/faq')),
     NavLink(
-      Msg('Changelog', 'Journal des modifications'),
-      Msg('/changelog', '/fr/journal-des-modifications'),
+      Msg('Jurisdiction check', 'Vérification de la juridiction'),
+      Msg('/tools/jurisdiction-check', '/fr/outils/verification-juridiction'),
     ),
-    NavLink(
-      Msg('Known limitations', 'Limites connues'),
-      Msg('/known-limitations', '/fr/limites-connues'),
-    ),
-    NavLink(Msg('Service status', 'État des services'), Msg('/status', '/fr/etat')),
     NavLink(
       Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada'),
       Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'),
@@ -68,10 +71,26 @@ const _companyGroups = [
       Msg('/vs/sixfifty', '/fr/vs/sixfifty'),
     ),
   ]),
-  FooterGroup(Chrome.company, mail: true, [
-    NavLink(Msg('About Us', 'À propos'), Msg('/about', '/fr/a-propos')),
+  FooterGroup(Msg('Help and company', 'Aide et entreprise'), mail: true, [
+    // [FR self-authored]
+    NavLink(Msg('Help Centre', 'Centre d’aide'), Msg('/help', '/fr/aide')),
+    NavLink(Msg('FAQ', 'FAQ'), Msg('/faq', '/fr/faq')),
     NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
-    NavLink(Chrome.privacy, Chrome.privacyPath),
+    NavLink(Msg('Service status', 'État des services'), Msg('/status', '/fr/etat')),
+    NavLink(
+      Msg('Changelog', 'Journal des modifications'),
+      Msg('/changelog', '/fr/journal-des-modifications'),
+    ),
+    NavLink(
+      Msg('Known limitations', 'Limites connues'),
+      Msg('/known-limitations', '/fr/limites-connues'),
+    ),
+    NavLink(
+      Msg('Plans for every app', 'Forfaits de chaque application'),
+      plansPath,
+    ), // [FR self-authored]
+    NavLink(Chrome.security, Chrome.securityPath),
+    NavLink(Msg('About Us', 'À propos'), Msg('/about', '/fr/a-propos')),
   ]),
   FooterGroup(Msg('Legal', 'Mentions légales'), [
     NavLink(
@@ -108,11 +127,19 @@ const assetSources = [
   'marks/sentinel.webp',
   'marks/library.webp',
   'marks/careers.webp',
+  'marks/ops.webp',
+  'marks/press.webp',
   'favicon.png',
   'apple-touch-icon.png',
   'people/martin-constantineau.jpg',
   'theme.js',
 ];
+
+/// The stylesheet as served: comments, indentation and blank lines
+/// dropped, one declaration a line, so it stays inside the size budget
+/// (site_test.dart) while the source keeps its notes.
+String minifyCss(String css) =>
+    '${css.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '').split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).join('\n')}\n';
 
 /// 64-bit FNV-1a, as 16 hex digits: enough to bust a cache, no dependency.
 String contentHash(List<int> bytes) {
@@ -151,10 +178,12 @@ Map<String, List<int>> buildSite({String root = '.'}) {
   }
 
   final css = utf8.encode(
-    File('$root/assets/tokens.css').readAsStringSync() +
-        File('$root/assets/site.css')
-            .readAsStringSync()
-            .replaceAll('__LORA__', assets['fonts/Lora.woff2']!),
+    minifyCss(
+      File('$root/assets/tokens.css').readAsStringSync() +
+          File('$root/assets/site.css')
+              .readAsStringSync()
+              .replaceAll('__LORA__', assets['fonts/Lora.woff2']!),
+    ),
   );
   assets['site.css'] = _hashed('site.css', css);
   out[assets['site.css']!.substring(1)] = css;
@@ -174,9 +203,21 @@ Map<String, List<int>> buildSite({String root = '.'}) {
 
   out['404.html'] = utf8.encode(_notFound(assets));
   out['sitemap.xml'] = utf8.encode(_sitemap(all));
+  out['.well-known/security.txt'] = utf8.encode(securityTxt);
   out['robots.txt'] = utf8.encode('User-agent: *\nAllow: /\n\nSitemap: $origin/sitemap.xml\n');
   return out;
 }
+
+/// Where to report a security problem (RFC 9116), served at
+/// /.well-known/security.txt. `Expires` is at most a year ahead: renew it
+/// before then (site_test.dart fails a month before it lapses).
+const securityTxt =
+    '''Contact: mailto:security@dutiva.ca
+Expires: 2027-11-26T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: $origin/.well-known/security.txt
+Policy: $origin/security
+''';
 
 /// `{asset:people/x.jpg}` in a carried page: an asset's published path.
 final _assetRef = RegExp(r'\{asset:([^}]+)\}');
@@ -213,13 +254,13 @@ String _notFound(Map<String, String> assets) =>
 <script src="${assets['theme.js']}"></script>
 </head>
 <body>
-<main id="main">
+<main id="main" class="not-found">
 <section class="hero"><div class="wrap">
 <img class="hero-mark" src="${assets['marks/dutiva.webp']}" alt="" width="64" height="64">
 <h1>Page not found</h1>
 <p class="lead">This page doesn’t exist. Try the home page.</p>
 <div class="actions"><a class="btn primary" href="/">Dutiva home</a></div>
-<div lang="fr-CA">
+<div class="other-lang" lang="fr-CA">
 <h2>Page introuvable</h2>
 <p class="lead">Cette page n’existe pas. Essayez la page d’accueil.</p>
 <div class="actions"><a class="btn" href="/fr">Accueil Dutiva</a></div>

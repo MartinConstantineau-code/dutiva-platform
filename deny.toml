@@ -1,0 +1,34 @@
+# cargo-deny (tool/gates.sh, CI's gates-rust): known vulnerabilities, crates
+# we do not take, and where crates may come from. Licences are not checked
+# here yet: the workspace is proprietary and a licence allow-list is its own
+# review (NOTICES.md).
+
+[graph]
+all-features = false
+
+[advisories]
+# RustSec's database. Any advisory fails the gate; an accepted one is
+# listed here with its id and the reason, and leaves when it is fixed.
+ignore = []
+
+[bans]
+# Duplicate versions come from upstream crates (rand, getrandom, sha2
+# moving between majors); warned, not failed, so a dependency's release
+# cadence never blocks a push.
+multiple-versions = "warn"
+wildcards = "deny"
+# The workspace's own crates are path dependencies, never published.
+allow-wildcard-paths = true
+# OpenSSL never enters the tree (Store and encryption: SQLCipher runs on
+# libtomcrypt everywhere).
+deny = [
+  { crate = "openssl" },
+  { crate = "openssl-sys" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# June's engine (ADR-0004), pinned by revision; local-voice builds only.
+allow-git = ["https://github.com/gabrieldemarmiesse/xn-ptts"]

@@ -34,6 +34,11 @@ class HrPage {
   final Page page;
 }
 
+/// Carried pages this site now builds itself: HR's pricing, in
+/// lib/pages/pricing.dart, since its plans changed (ADR-0033). The importer
+/// still writes them; they are left out here.
+const builtHere = {'pricing'};
+
 final _cache = <String, List<HrPage>>{};
 
 /// Every carried page, read from [root]/content/hr.
@@ -42,20 +47,12 @@ List<HrPage> hrPages({String root = '.'}) => _cache.putIfAbsent(root, () {
   for (final name in hrContentFiles) {
     final list = jsonDecode(File('$root/content/hr/$name').readAsStringSync()) as List;
     for (final raw in list.cast<Map<String, dynamic>>()) {
+      if (builtHere.contains(raw['id'])) continue;
       out.add(_page(raw));
     }
   }
   return out;
 });
-
-/// The paths HR's React build still serves on dutiva.ca, interactive pages
-/// this site may link to (contact, status, the jurisdiction tool, the job
-/// board; ADR-0027, decision 2).
-List<Msg> hrInteractivePaths({String root = '.'}) =>
-    (jsonDecode(File('$root/content/hr/interactive.json').readAsStringSync()) as List)
-        .cast<Map<String, dynamic>>()
-        .map(_msg)
-        .toList();
 
 Msg _msg(dynamic m) => Msg((m as Map)['en'] as String, m['fr'] as String);
 
@@ -64,17 +61,32 @@ HrPage _page(Map<String, dynamic> raw) {
   final blocks = {
     for (final l in Lang.values) l: (body[l.name] as List).cast<Map<String, dynamic>>(),
   };
+  final title = _msg(raw['title']);
   return HrPage(
     raw['id'] as String,
     raw['section'] as String,
     Page(
       path: _msg(raw['path']),
-      title: _msg(raw['title']),
+      title: Msg(_siteTitle(title.en), _siteTitle(title.fr)),
       description: _msg(raw['description']),
       serifTitles: true,
-      body: (l) => blocks[l]!.map((b) => _block(b, l)).join('\n'),
+      body: (l) {
+        final html = blocks[l]!.map((b) => _block(b, l)).join('\n');
+        // A page with a breadcrumb needs no second way back above its title.
+        return html.contains('class="wrap crumbs"') ? html.replaceAll(_backLine, '') : html;
+      },
     ),
   );
+}
+
+final _backLine = RegExp(r'<p><a class="back" href="[^"]*">[^<]*</a></p>\n');
+
+/// A carried title as every page here ends: no closing full stop, and the
+/// company's name after a bar unless the title opens or ends with it.
+String _siteTitle(String t) {
+  final s = t.endsWith('.') ? t.substring(0, t.length - 1) : t;
+  final named = s.startsWith('Dutiva') || RegExp(r'Dutiva( Help| Aide)?$').hasMatch(s);
+  return named ? s : '$s | Dutiva';
 }
 
 // ------------------------------------------------------------------ text --
@@ -260,12 +272,27 @@ String _table(Map<String, dynamic> b, Lang l) {
         return '<tbody>$heading\n$rows\n</tbody>';
       })
       .join('\n');
-  return '<div class="table-wrap"><table>$caption<thead><tr>$th</tr></thead>\n$groups\n</table></div>';
+  // The box scrolls sideways on a narrow window: focusable and named, so a
+  // keyboard can scroll it too.
+  final name = b['caption'] == null ? '' : ' aria-label="${_t(b['caption'], l)}"';
+  return '<div class="table-wrap" tabindex="0" role="region"$name>'
+      '<table>$caption<thead><tr>$th</tr></thead>\n$groups\n</table></div>';
 }
 
 String _plans(Map<String, dynamic> b, Lang l) {
-  final items = _list(b['items'])
+  final plans = _list(b['items']);
+  // HR's free plan gives its name as its price ("Free", then "Free"): shown
+  // as an amount like the others, as the HR page shows it.
+  final per = plans.map((p) => (p['price'] as Map)['per']).firstWhere((x) => x != null);
+  final items = plans
       .map((p) {
+        final price = p['price'] as Map<String, dynamic>;
+        if (price['money'] == null && price['text'] == p['name']) {
+          p = {
+            ...p,
+            'price': {'money': '0', 'per': per},
+          };
+        }
         final popular = p['popular'] == true;
         return [
           '<li class="card plan${popular ? ' popular' : ''}">',

@@ -14,6 +14,7 @@ import 'src/msg.dart';
 
 export 'src/access.dart';
 export 'src/carry.dart';
+export 'src/door.dart';
 export 'src/format.dart';
 export 'src/msg.dart';
 

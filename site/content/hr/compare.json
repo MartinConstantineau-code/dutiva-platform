@@ -46,7 +46,7 @@
            "th": "Pricing transparency",
            "cells": [
             {
-             "text": "Public CAD pricing on dutiva.ca/pricing — Free waitlist, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
+             "text": "Public CAD pricing on dutiva.ca/pricing — Free, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
             },
             {
              "text": "Interactive starting prices on citationcanada.com/pricing — Essentials, Plus, and Expert tiers update by employee count, in CAD and billed annually — but every plan still ends in Get a quote, not self-serve checkout."
@@ -138,7 +138,7 @@
     {
      "t": "cta",
      "title": "Try Dutiva on your next HR decision",
-     "body": "Pick a plan and check out yourself — no sales call. A waitlist is available if you’d rather not pay yet.",
+     "body": "Pick a plan and check out yourself — no sales call. Or start on the Free plan.",
      "action": "See plans",
      "href": "/pricing"
     }
@@ -174,7 +174,7 @@
            "th": "Transparence tarifaire",
            "cells": [
             {
-             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — liste d’attente gratuite, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
+             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — forfait gratuit, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
             },
             {
              "text": "Prix de départ interactifs sur citationcanada.com/tarifs — les paliers Essentials, Plus et Expert varient selon l’effectif, en CAD et facturés annuellement — mais chaque forfait se termine par Obtenir une soumission, pas un paiement en libre-service."
@@ -266,7 +266,7 @@
     {
      "t": "cta",
      "title": "Essayez Dutiva pour votre prochaine décision RH",
-     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Une liste d’attente est disponible si vous préférez ne pas payer pour l’instant.",
+     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Ou commencez avec le forfait gratuit.",
      "action": "Voir les forfaits",
      "href": "/fr/tarifs"
     }
@@ -320,7 +320,7 @@
            "th": "Pricing transparency",
            "cells": [
             {
-             "text": "Public CAD pricing on dutiva.ca/pricing — Free waitlist, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
+             "text": "Public CAD pricing on dutiva.ca/pricing — Free, Starter ({money:CAD:24}/mo), Growth ({money:CAD:49}/mo), and Professional ({money:CAD:99}/mo)."
             },
             {
              "text": "Starting prices on sixfifty.com/pricing — in-house Employment suite from {money:USD:75}/mo billed annually (varies by employee count); consultant licenses from {money:USD:5000}/yr — but purchase still goes through Book a demo / custom quote, not self-serve signup."
@@ -408,7 +408,7 @@
     {
      "t": "cta",
      "title": "Try Dutiva on your next HR decision",
-     "body": "Pick a plan and check out yourself — no sales call. A waitlist is available if you’d rather not pay yet.",
+     "body": "Pick a plan and check out yourself — no sales call. Or start on the Free plan.",
      "action": "See plans",
      "href": "/pricing"
     }
@@ -444,7 +444,7 @@
            "th": "Transparence tarifaire",
            "cells": [
             {
-             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — liste d’attente gratuite, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
+             "text": "Tarifs publics en CAD sur dutiva.ca/tarifs — forfait gratuit, Starter ({money:CAD:24}/mois), Growth ({money:CAD:49}/mois) et Professional ({money:CAD:99}/mois)."
             },
             {
              "text": "Prix de départ sur sixfifty.com/pricing — suite Employment interne à partir de {money:USD:75}/mois facturés annuellement (varie selon l’effectif); licences conseillers à partir de {money:USD:5000}/an — mais l’achat passe encore par Réserver une démo / soumission personnalisée, pas une inscription en libre-service."
@@ -532,7 +532,7 @@
     {
      "t": "cta",
      "title": "Essayez Dutiva pour votre prochaine décision RH",
-     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Une liste d’attente est disponible si vous préférez ne pas payer pour l’instant.",
+     "body": "Choisissez un forfait et payez vous-même — sans appel commercial. Ou commencez avec le forfait gratuit.",
      "action": "Voir les forfaits",
      "href": "/fr/tarifs"
     }
