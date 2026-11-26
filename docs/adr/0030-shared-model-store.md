@@ -1,8 +1,19 @@
 # ADR-0030: One copy of each model on a device, shared by every Dutiva app
 
 **Status:** Accepted (2026-11-25), with both open questions answered as
-proposed (at the end). Not built: `docs/devin/platform-shared-models.md`
-builds it.
+proposed (at the end). Built (2026-11-25, `docs/devin/platform-shared-models.md`):
+the store's rules and tests in `dutiva_device_ai` (`model_store.dart`);
+Android's signature-guarded `ContentProvider` and `GemmaFile`'s shared
+lookup; the web origin `deploy/models/` for `models.dutiva.ca` (deploy
+prepared, not yet served) with Gemma's and the ear's workers sharing
+through OPFS and the frame handshake; the desktop folders on Linux,
+Windows and macOS; the sharing switch and the "also used by" / "still
+used by" lines on "Where [assistant] thinks". Seen: the ear's files
+served by the store between two origins in Chrome with hashes matching
+their pins, the desktop store exercised on Linux (WSL) and Windows, the
+screens in widget tests. Not yet seen: two apps sharing Gemma on one
+Android emulator (host memory), the web Gemma path end to end, and
+anything on iOS or macOS, which need a Mac runner and the App Group.
 **Date:** 2026-11-25
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `packages/dutiva_device_ai` (and the web ear and voice
