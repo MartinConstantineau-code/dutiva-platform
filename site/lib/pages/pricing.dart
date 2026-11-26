@@ -11,8 +11,6 @@ import '../site.dart';
 const pricingPath = Msg('/pricing', '/fr/tarifs');
 const plansPath = Msg('/plans', '/fr/forfaits');
 
-const _startFree = Msg('Start free', 'Commencer gratuitement'); // [FR self-authored]
-const _signIn = Msg('Sign in to continue', 'Connectez-vous pour continuer');
 const _inc = Msg('Included', 'Inclus');
 const _not = Msg('Not included', 'Non inclus');
 const _unlimited = Msg('Unlimited', 'Illimité');
@@ -21,8 +19,18 @@ const _perMonthTh = Msg('/mo', '/mois');
 String _wrapBand(String inner, {bool tint = false}) =>
     '<section class="band${tint ? ' tint' : ''}"><div class="wrap">\n$inner\n</div></section>';
 
-String _hrAction(Lang l, Plan p) =>
-    '<div class="actions">${button(hr.app!, (p.free ? _startFree : _signIn).of(l), primary: p.popular)}</div>';
+/// Where a plan's button goes once it is on sale: for now every plan is an
+/// early preview (the founder, 2026-11-26), so the card says so instead.
+String _hrAction(Lang l, Plan p) => '<p class="fine">${esc(_notYet.of(l))}</p>';
+
+const _notYet = Msg('Not available yet', 'Pas encore offert'); // [FR self-authored]
+
+/// Under every app's plans: they are shown early and can't be bought or
+/// switched to yet (the founder, 2026-11-26).
+const previewNote = Msg(
+  'Early preview: these plans aren’t on sale yet, and none can be bought or switched to.',
+  'Aperçu : ces forfaits ne sont pas encore en vente, et aucun ne peut être acheté ni choisi.',
+); // [FR self-authored]
 
 // ------------------------------------------------------------- HR table --
 
@@ -411,22 +419,18 @@ final pricingPage = Page(
       ),
       lead: const [
         Msg(
-          'Start free, with no time limit. No long-term contracts and no setup fees. Cancel '
-              'anytime — your plan stays active until the end of your billing period. Prices in '
-              'CAD.',
-          'Commencez gratuitement, sans limite de durée. Aucun contrat à long terme ni frais '
-              'd’installation. Annulez à tout moment — votre forfait reste actif jusqu’à la fin de '
-              'votre période de facturation. Prix en CAD.',
-        ), // [FR self-authored] (the first sentence)
-      ],
-      actions: [
-        button(hr.app!, _startFree.of(l), primary: true),
-        button(
-          plansPath.of(l),
-          const Msg('Every Dutiva app’s plans', 'Les forfaits de chaque application Dutiva').of(l),
+          'No long-term contracts and no setup fees. Cancel anytime — your plan stays active '
+              'until the end of your billing period. Prices in CAD.',
+          'Aucun contrat à long terme ni frais d’installation. Annulez à tout moment — votre '
+              'forfait reste actif jusqu’à la fin de votre période de facturation. Prix en CAD.',
         ),
-      ].join(), // [FR self-authored]
+      ],
+      actions: button(
+        plansPath.of(l),
+        const Msg('Every Dutiva app’s plans', 'Les forfaits de chaque application Dutiva').of(l),
+      ), // [FR self-authored]
     ),
+    '<div class="wrap">${notice(l, previewNote)}</div>',
     _wrapBand(
       '${planCards(l, hrLadder.plans.take(4).toList(), action: (p) => _hrAction(l, p))}\n'
       '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}',
@@ -464,9 +468,8 @@ final pricingPage = Page(
     section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
     _wrapBand(
       '<h2>${esc(const Msg('Still deciding?', 'Vous hésitez encore ?').of(l))}</h2>\n'
-      '<p class="intro">${esc(const Msg('Start on the Free plan today, and move to a paid plan when you need more room.', 'Commencez avec le forfait gratuit aujourd’hui, et passez à un forfait payant quand il vous faut plus d’espace.').of(l))}</p>\n'
-      '<div class="actions">${button(hr.app!, _startFree.of(l), primary: true)}'
-      '${button(const Msg('/contact?topic=sales', '/fr/contact?topic=sales').of(l), const Msg('Ask a question', 'Poser une question').of(l))}</div>',
+      '<p class="intro">${esc(const Msg('These plans are an early preview. Questions before they open? Ask us.', 'Ces forfaits sont un aperçu. Des questions avant leur ouverture ? Écrivez-nous.').of(l))}</p>\n' // [FR self-authored]
+      '<div class="actions">${button(const Msg('/contact?topic=sales', '/fr/contact?topic=sales').of(l), const Msg('Ask a question', 'Poser une question').of(l), primary: true)}</div>',
       tint: true,
     ), // [FR self-authored]
   ].join('\n'),
@@ -515,7 +518,7 @@ String _appPlans(Lang l, Ladder ladder) {
   final p = ladder.product;
   final head =
       '<h3 class="group">${esc(navLabel(p).of(l))} '
-      '${chip(l, p.access.label, p.access.kind)}</h3>';
+      '${chips(l, earlyPreview, p.access.label, p.access.kind)}</h3>';
   if (!priceShown(p)) {
     final later = p.notOpenYet
         ? const Msg(
@@ -529,7 +532,8 @@ String _appPlans(Lang l, Ladder ladder) {
       ? '<p class="links"><a href="${pricingPath.of(l)}">${esc(const Msg('Compare every HR plan, Scale and Partner', 'Comparer chaque forfait RH, Scale et Partner').of(l))}</a></p>'
       : ''; // [FR self-authored]
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
-  return '$head\n${planCards(l, plans)}\n'
+  final notYet = '<p class="fine">${esc(previewNote.of(l))}</p>\n';
+  return '$head\n$notYet${planCards(l, plans)}\n'
       '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$more';
 }
 
@@ -558,7 +562,8 @@ String _bundleTable(Lang l, List<Bundle> items) {
             : ((_toCents(b.separately!) - _toCents(b.yearly!)) * 100 / _toCents(b.separately!))
                   .round();
         final saving = '$pct${l.french ? '\u00a0%' : '%'}';
-        return '<tr><th scope="row">${esc(b.name.of(l))}</th><td>${esc(b.includes.of(l))}</td>'
+        return '<tr><th scope="row">${esc(b.name.of(l))} ${chip(l, earlyPreview, 'early')}</th>'
+            '<td>${esc(b.includes.of(l))}</td>'
             '<td>$price</td><td>$apart</td><td>$saving</td></tr>';
       })
       .join('\n');
@@ -625,7 +630,7 @@ final plansPage = Page(
         section(
           l,
           const Msg('Bundles', 'Forfaits groupés'),
-          '${_bundleTable(l, shown)}\n<p class="fine">${esc(const Msg('Bundles are billed yearly. You receive one code per app, so each app keeps its own account and nothing is shared between them.', 'Les forfaits groupés sont facturés annuellement. Vous recevez un code par application : chacune garde son propre compte et rien n’est partagé entre elles.').of(l))}</p>',
+          '${_bundleTable(l, shown)}\n<p class="fine">${esc(const Msg('Bundles are billed yearly. You receive one code per app, so each app keeps its own account and nothing is shared between them. Bundles are an early preview: they can’t be bought yet.', 'Les forfaits groupés sont facturés annuellement. Vous recevez un code par application : chacune garde son propre compte et rien n’est partagé entre elles. Les forfaits groupés sont un aperçu : ils ne peuvent pas encore être achetés.').of(l))}</p>',
           intro: const Msg(
             'Pick apps and save, or take a whole side at once.',
             'Choisissez des applications et économisez, ou prenez tout un côté d’un coup.',

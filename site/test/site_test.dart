@@ -352,6 +352,7 @@ void main() {
           'per month',
           'launch(es|ing)? on',
         ], p.id);
+        // Its prices are on the plans page as an early preview, never here.
         expect(en, isNot(contains('CA\$')), reason: '${p.id} states a price');
       }
     });
@@ -563,12 +564,49 @@ void main() {
           expect(mainText(fileFor(p.path.en)), isNot(contains('CA\$')), reason: p.id);
         }
       }
-      expect(pricesLive, {'hr'}, reason: 'switch a product on here and in ADR-0033 together');
+      expect(pricesLive, {
+        for (final x in ladders) x.product.id,
+      }, reason: 'switch a product on here and in ADR-0033 together');
     });
 
-    test('no bundle shows until the pass service exists', () {
-      expect(bundlesLive, isFalse);
-      expect(mainText('plans.html'), isNot(contains('Bundles')));
+    test('every plan and bundle shown says Early preview, and no bundle can be bought', () {
+      for (final l in Lang.values) {
+        final h = html[fileFor(plansPath.of(l))]!;
+        final cards = RegExp(
+          r'<li class="card plan[^"]*">[\s\S]*?</li>\n?(?=<li class="card plan|\s*</ul>)',
+        ).allMatches(h).map((m) => m[0]!).toList();
+        expect(cards, isNotEmpty);
+        for (final c in cards) {
+          expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
+        }
+        final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+        expect(rows.length, shownBundles.length);
+        for (final r in rows) {
+          expect(r[1], contains(earlyPreview.of(l)));
+        }
+      }
+      expect(mainText('plans.html'), contains('they can’t be bought yet'));
+      for (final x in ladders) {
+        expect(
+          block('plans.html', x.product, Lang.en),
+          contains('these plans aren’t on sale yet'),
+          reason: x.product.id,
+        );
+      }
+      // Nothing to buy or switch to: no plan card holds a link, on any page.
+      for (final file in [
+        'plans.html',
+        'pricing.html',
+        'hr.html',
+        'fr/forfaits.html',
+        'fr/tarifs.html',
+      ]) {
+        final h = html[file]!;
+        for (final m in RegExp(r'<li class="card plan[\s\S]*?</li>').allMatches(h)) {
+          expect(m[0], isNot(contains('<a ')), reason: '$file: ${m[0]!.substring(0, 60)}');
+        }
+      }
+      expect(mainText('pricing.html'), contains('none can be bought or switched to'));
     });
 
     test('HR is open: no waitlist and no time limit on its plans or answers', () {

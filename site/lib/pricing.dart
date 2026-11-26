@@ -5,21 +5,26 @@
 //
 // A product's prices appear on the site only once its id is in
 // [pricesLive]. Until then its pages and the plans page say its plans are not
-// listed yet, and the tests hold that no price of it appears anywhere. That
-// keeps AGENTS.md rule 1 (a product in development states no price) and each
-// fact sheet (Wellness: "Do not state: pricing") true while the prices wait.
+// listed yet, and the tests hold that no price of it appears anywhere.
+//
+// Since 2026-11-26 every app's prices and the bundles are on (the founder,
+// amending ADR-0033), each marked Early preview wherever a plan or bundle
+// is shown. They appear on the plans page and HR's pricing only: a product
+// page that is not open yet still states no price (AGENTS.md rule 1).
 
 import 'money.dart';
 import 'products.dart';
 import 'site.dart';
 
-/// The products whose prices are public. HR is the only one on sale today
-/// (the founder, 2026-11-26).
-const pricesLive = {'hr'};
+/// The products whose prices are public: every app, as an early preview
+/// (the founder, 2026-11-26, amending ADR-0033). None is on sale yet: no
+/// page offers a way to buy or switch to a plan.
+const pricesLive = {'hr', 'press', 'ops', 'sentinel', 'wellness', 'invest', 'library', 'careers'};
 
-/// The bundles need the pass service (ADR-0033, decision 6) before they can be
-/// bought; until then none is shown.
-const bundlesLive = false;
+/// The bundles, shown as an early preview (the founder, 2026-11-26). They
+/// can be bought only once the pass service exists (ADR-0033, decision 6);
+/// the plans page offers no way to buy one.
+const bundlesLive = true;
 
 /// Set by `tool/build.dart --preview` only: shows every price and bundle, to
 /// review the whole menu before switching anything on. Never set when
@@ -117,7 +122,9 @@ String planCards(Lang l, List<Plan> plans, {String Function(Plan)? action}) {
       .map((p) {
         return [
           '<li class="card plan${p.popular ? ' popular' : ''}">',
-          if (p.popular) '<p>${chip(l, _popular, 'open')}</p>',
+          // Every app is new (the founder, 2026-11-25): every plan says so.
+          '<p class="chip-row">${chip(l, earlyPreview, 'early')}'
+              '${p.popular ? chip(l, _popular, 'open') : ''}</p>',
           '<h3>${esc(p.name.of(l))}</h3>',
           priceHtml(p, l),
           '<p>${esc(p.forWhom.of(l))}</p>',

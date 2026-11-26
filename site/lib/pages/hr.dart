@@ -39,6 +39,7 @@ const hrDisclaimer = Msg(
 );
 
 String _plansHtml(Lang l) =>
+    '<p class="fine">${esc(previewNote.of(l))}</p>\n'
     '${planCards(l, hrLadder.plans.take(4).toList())}\n'
     '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n'
     '<p class="links"><a href="${pricingPath.of(l)}">'
@@ -65,8 +66,8 @@ final hrPage = Page(
   ),
   body: (l) {
     final from = const Msg(
-      'Paid plans start at {p} a month.',
-      'Les forfaits payants commencent à {p} par mois.',
+      'Paid plans will start at {p} a month: an early preview, not on sale yet.',
+      'Les forfaits payants commenceront à {p} par mois : un aperçu, pas encore en vente.', // [FR self-authored]
     ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french));
     return [
       hero(
