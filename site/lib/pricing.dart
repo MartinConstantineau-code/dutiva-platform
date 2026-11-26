@@ -147,8 +147,8 @@ const hrFree = Plan(
   name: Msg('Free', 'Gratuit'),
   monthly: '0',
   forWhom: Msg(
-    'For evaluation and very small employers.',
-    'Pour l’évaluation et les très petits employeurs.',
+    'To try Dutiva out, or for a very small employer.',
+    'Pour essayer Dutiva, ou pour un très petit employeur.',
   ),
   features: [
     Msg('1 user, 5 active employees', '1 utilisateur, 5 employés actifs'),
@@ -162,8 +162,8 @@ const hrStarter = Plan(
   name: Msg('Starter', 'Starter'),
   monthly: '24',
   forWhom: Msg(
-    'For an owner-managed microbusiness.',
-    'Pour une microentreprise gérée par le propriétaire.',
+    'For an owner who handles HR themselves.',
+    'Pour le propriétaire qui s’occupe lui-même des RH.',
   ),
   features: [
     Msg('2 users, 10 active employees', '2 utilisateurs, 10 employés actifs'),
@@ -177,8 +177,8 @@ const hrGrowth = Plan(
   monthly: '49',
   popular: true,
   forWhom: Msg(
-    'For a growing small business that needs repeatable HR processes.',
-    'Pour une PME en croissance qui a besoin de processus RH répétables.',
+    'For a growing business that wants HR done the same way every time.',
+    'Pour une entreprise en croissance qui veut faire les RH de la même façon chaque fois.',
   ),
   features: [
     Msg('5 users, 50 active employees', '5 utilisateurs, 50 employés actifs'),
@@ -191,8 +191,8 @@ const hrProfessional = Plan(
   name: Msg('Professional', 'Professional'),
   monthly: '99',
   forWhom: Msg(
-    'For an established SMB with multiple managers or more complex HR activity.',
-    'Pour une PME établie avec plusieurs gestionnaires ou une activité RH plus complexe.',
+    'For an established business with several managers and more going on in HR.',
+    'Pour une entreprise établie avec plusieurs gestionnaires et plus d’activité RH.',
   ),
   features: [
     Msg('10 users, 100 active employees', '10 utilisateurs, 100 employés actifs'),
@@ -219,8 +219,8 @@ const hrPartner = Plan(
   name: Msg('Partner', 'Partner'),
   monthly: '199',
   forWhom: Msg(
-    'For an HR consultant serving several client organizations.',
-    'Pour un conseiller RH qui sert plusieurs organisations clientes.',
+    'For an HR consultant with several clients.',
+    'Pour un conseiller RH qui a plusieurs clients.',
   ), // [FR self-authored]
   features: [
     Msg(
@@ -244,8 +244,8 @@ const hrLadder = Ladder(
   [hrFree, hrStarter, hrGrowth, hrProfessional, hrScale],
   extras: [
     Msg(
-      'Extra Advisor replies: 50 for {money:CAD:5}, or 200 for {money:CAD:15}.',
-      'Réponses supplémentaires du Conseiller : 50 pour {money:CAD:5}, ou 200 pour {money:CAD:15}.',
+      'Need more Advisor replies? Add 50 for {money:CAD:5}, or 200 for {money:CAD:15}.',
+      'Besoin de plus de réponses du Conseiller ? Ajoutez-en 50 pour {money:CAD:5}, ou 200 pour {money:CAD:15}.',
     ), // [FR self-authored]
   ],
 );
@@ -543,8 +543,8 @@ const libraryLadder = Ladder(
   ],
   extras: [
     Msg(
-      'Going over never deletes anything: new uploads pause, and everything you keep stays readable.',
-      'Un dépassement ne supprime jamais rien : les nouveaux envois s’arrêtent et tout ce que vous gardez reste lisible.',
+      'If you go over, nothing gets deleted. New uploads just pause, and you can still open everything you’ve kept.',
+      'Si vous dépassez, rien n’est supprimé. Les nouveaux envois s’arrêtent, et vous pouvez toujours ouvrir tout ce que vous avez gardé.',
     ),
   ],
 ); // [FR self-authored]

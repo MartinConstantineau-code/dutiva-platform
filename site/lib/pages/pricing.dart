@@ -28,8 +28,8 @@ const _notYet = Msg('Not available yet', 'Pas encore offert'); // [FR self-autho
 /// Under every app's plans: they are shown early and can't be bought or
 /// switched to yet (the founder, 2026-11-26).
 const previewNote = Msg(
-  'Early preview: these plans aren’t on sale yet, and none can be bought or switched to.',
-  'Aperçu : ces forfaits ne sont pas encore en vente, et aucun ne peut être acheté ni choisi.',
+  'These are the prices we’re planning. It’s an early preview, so you can’t buy or switch to any of them just yet.',
+  'Ce sont les prix que nous prévoyons. C’est un aperçu : vous ne pouvez pas encore acheter ces forfaits ni y passer.',
 ); // [FR self-authored]
 
 // ------------------------------------------------------------- HR table --
@@ -259,136 +259,95 @@ String _hrTable(Lang l) {
       '<thead><tr>$head</tr></thead>\n$body\n</table></div>';
 }
 
+// How we count, in plain words (HR's footnotes, said again).
 const _footnotes = [
   Msg(
-    'Active employees only — terminated or archived profiles do not count.',
-    'Employés actifs seulement — les profils résiliés ou archivés ne comptent pas.',
+    'Only active employees count. People you’ve let go or archived don’t.',
+    'Seuls les employés actifs comptent. Les personnes parties ou archivées ne comptent pas.',
   ),
   Msg(
-    'Unused included Advisor replies on paid plans may roll over for 90 days, up to one month of '
-        'your current plan. Pack and overage replies do not roll over.',
-    'Les réponses du Conseiller incluses et inutilisées sur les forfaits payants peuvent être '
-        'reportées 90 jours, jusqu’à un mois de votre forfait actuel. Les réponses des forfaits '
-        'prépayés et du dépassement ne se reportent pas.',
+    'On a paid plan, Advisor replies you don’t use carry over for 90 days, up to one month’s worth. Replies from packs or overage don’t carry over.',
+    'Sur un forfait payant, les réponses du Conseiller que vous n’utilisez pas restent 90 jours, jusqu’à l’équivalent d’un mois. Celles des forfaits prépayés ou du dépassement ne restent pas.',
   ),
   Msg(
-    'A document counts on first save to the repository. Free is a lifetime total; paid plans '
-        'reset each calendar month (UTC).',
-    'Un document compte à la première sauvegarde dans le dépôt. Le forfait gratuit est un total '
-        'cumulatif ; les forfaits payants se réinitialisent chaque mois civil (UTC).',
-  ), // [FR self-authored] (Free's total)
-  Msg(
-    'A signature envelope counts on first send. Free is a lifetime total; paid plans reset each '
-        'calendar month (UTC).',
-    'Une enveloppe de signature compte au premier envoi. Le forfait gratuit est un total '
-        'cumulatif ; les forfaits payants se réinitialisent chaque mois civil (UTC).',
-  ), // [FR self-authored] (Free's total)
-  Msg(
-    'Initial reply times are targets for a first response, not promises that the issue will be '
-        'resolved in that window.',
-    'Les délais de première réponse sont des cibles pour un premier avis, pas des promesses que '
-        'le dossier sera résolu dans ce délai.',
+    'A document counts the first time it’s saved. On Free that’s a lifetime total; paid plans start fresh each calendar month (UTC).',
+    'Un document compte la première fois qu’il est enregistré. Sur le forfait gratuit, c’est un total pour toujours; les forfaits payants repartent à zéro chaque mois civil (UTC).',
   ),
   Msg(
-    'Document templates are for review before use. They are not lawyer-approved for your '
-        'situation.',
-    'Les modèles de documents sont à revoir avant usage. Ils ne sont pas approuvés par un avocat '
-        'pour votre situation.',
+    'A signature envelope counts the first time it’s sent, with the same rule: a lifetime total on Free, monthly on paid plans.',
+    'Une enveloppe de signature compte au premier envoi, selon la même règle : un total pour toujours sur le forfait gratuit, par mois sur les forfaits payants.',
   ),
-];
+  Msg(
+    'Reply times are how quickly we aim to get back to you the first time, not how quickly the problem will be solved.',
+    'Les délais de réponse indiquent en combien de temps nous visons à vous répondre une première fois, pas en combien de temps le problème sera réglé.',
+  ),
+  Msg(
+    'Templates are a starting point for you to review. A lawyer hasn’t approved them for your situation.',
+    'Les modèles sont un point de départ à revoir. Aucun avocat ne les a approuvés pour votre situation.',
+  ),
+]; // [FR self-authored]
 
 const _hrFaq = [
   Card(
     Msg('Is this legal advice?', 'Est-ce un avis juridique ?'),
     Msg(
-      'No. Dutiva provides general HR compliance guidance and document templates. For specific '
-          'legal situations, consult an employment lawyer.',
-      'Non. Dutiva fournit des orientations générales en conformité RH et des modèles de '
-          'documents. Pour une situation juridique précise, consultez un avocat en droit du '
-          'travail.',
+      'No. Dutiva gives you general HR compliance guidance and document templates. If you’re dealing with a specific legal situation, talk to an employment lawyer.',
+      'Non. Dutiva vous donne des orientations générales en conformité RH et des modèles de documents. Pour une situation juridique précise, parlez à un avocat en droit du travail.',
     ),
   ),
   Card(
-    Msg('Which jurisdictions are covered?', 'Quelles juridictions sont couvertes ?'),
+    Msg('Which provinces do you cover?', 'Quelles provinces couvrez-vous ?'),
     Msg(
-      'Ontario, Quebec, and Federal, with Alberta and British Columbia coming soon.',
-      'Ontario, Québec et fédéral, avec l’Alberta et la Colombie-Britannique à venir.',
+      'Ontario, Quebec and federally regulated workplaces. Alberta and British Columbia are next.',
+      'L’Ontario, le Québec et les milieux de travail sous réglementation fédérale. L’Alberta et la Colombie-Britannique suivront.',
     ),
   ),
   Card(
     Msg('Is there a free trial?', 'Y a-t-il un essai gratuit ?'),
     Msg(
-      'There’s no trial to run out: the Free plan is open to everyone and has no time limit. Pick '
-          'a paid plan when you need more users, employees or Advisor replies.',
-      'Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de '
-          'durée. Choisissez un forfait payant quand il vous faut plus d’utilisateurs, d’employés '
-          'ou de réponses du Conseiller.',
-    ),
-  ), // [FR self-authored]
-  Card(
-    Msg('How does billing work?', 'Comment fonctionne la facturation ?'),
-    Msg(
-      'Paid plans are billed securely through Stripe in Canadian dollars, monthly or yearly. '
-          'Yearly billing costs ten times the monthly price: two months free. Manage or cancel '
-          'your subscription anytime.',
-      'Les forfaits payants sont facturés en toute sécurité via Stripe en dollars canadiens, '
-          'mensuellement ou annuellement. La facturation annuelle coûte dix fois le prix mensuel : '
-          'deux mois gratuits. Gérez ou annulez votre abonnement à tout moment.',
-    ),
-  ), // [FR self-authored]
-  Card(
-    Msg('Can I change plans later?', 'Puis-je changer de forfait plus tard ?'),
-    Msg(
-      'Yes. Upgrade, downgrade, or cancel anytime from your billing settings. Downgrades and '
-          'cancellations take effect at the end of your current billing period.',
-      'Oui. Passez à un forfait supérieur ou inférieur, ou annulez à tout moment depuis vos '
-          'paramètres de facturation. Les rétrogradations et les annulations prennent effet à la '
-          'fin de votre période de facturation en cours.',
+      'There’s nothing to run out. The Free plan is open to anyone and doesn’t expire. Once paid plans open, you’d move up when you need more people, more employees or more Advisor replies.',
+      'Il n’y a rien qui expire. Le forfait gratuit est ouvert à tous et n’a pas de date de fin. Quand les forfaits payants ouvriront, vous passerez à l’un d’eux s’il vous faut plus de personnes, d’employés ou de réponses du Conseiller.',
     ),
   ),
   Card(
-    Msg('What is your refund policy?', 'Quelle est votre politique de remboursement ?'),
+    Msg('How will billing work?', 'Comment la facturation fonctionnera-t-elle ?'),
     Msg(
-      'Refund eligibility depends on your plan and billing period. You can cancel anytime — your '
-          'access continues until the end of your billing period. See our Refund & Cancellation '
-          'Policy for the full, current terms.',
-      'L’admissibilité au remboursement dépend de votre forfait et de votre période de '
-          'facturation. Vous pouvez annuler à tout moment — votre accès se poursuit jusqu’à la fin '
-          'de votre période de facturation. Consultez notre politique de remboursement et '
-          'd’annulation pour les conditions complètes et à jour.',
+      'Paid plans will be billed through Stripe, in Canadian dollars, monthly or yearly. Paying yearly costs ten times the monthly price, so you get two months free. You’ll be able to change or cancel whenever you like.',
+      'Les forfaits payants seront facturés par Stripe, en dollars canadiens, au mois ou à l’année. À l’année, vous payez dix fois le prix mensuel : deux mois gratuits. Vous pourrez changer de forfait ou annuler quand vous voulez.',
+    ),
+  ),
+  Card(
+    Msg('Can I change plans later?', 'Pourrai-je changer de forfait plus tard ?'),
+    Msg(
+      'Yes. You’ll be able to move up, move down or cancel from your billing settings. A move down or a cancellation takes effect at the end of the period you’ve already paid for.',
+      'Oui. Vous pourrez passer à un forfait supérieur ou inférieur, ou annuler, depuis vos paramètres de facturation. Un changement vers le bas ou une annulation prend effet à la fin de la période déjà payée.',
+    ),
+  ),
+  Card(
+    Msg('What about refunds?', 'Et les remboursements ?'),
+    Msg(
+      'It depends on your plan and how you pay. You can always cancel, and you keep access until the end of the period you’ve paid for. The Refund & Cancellation Policy has the full terms.',
+      'Cela dépend de votre forfait et de votre mode de paiement. Vous pouvez toujours annuler, et vous gardez l’accès jusqu’à la fin de la période payée. La politique de remboursement et d’annulation donne les conditions complètes.',
     ),
   ),
   Card(
     Msg(
-      'Can I use one subscription for multiple clients?',
-      'Puis-je utiliser un abonnement pour plusieurs clients ?',
+      'I’m a consultant with several clients. Do I need one plan each?',
+      'Je suis conseiller et j’ai plusieurs clients. Me faut-il un forfait par client ?',
     ),
     Msg(
-      'Each workspace is for one organization. HR consultants managing several clients can use '
-          'the Partner plan: up to 10 client organizations on one invoice.',
-      'Chaque espace de travail est destiné à une organisation. Les conseillers RH qui gèrent '
-          'plusieurs clients peuvent utiliser le forfait Partner : jusqu’à 10 organisations '
-          'clientes sur une seule facture.',
+      'Each workspace belongs to one organization. The Partner plan is made for you: up to 10 client organizations, on one invoice.',
+      'Chaque espace de travail appartient à une organisation. Le forfait Partner est fait pour vous : jusqu’à 10 organisations clientes, sur une seule facture.',
     ),
-  ), // [FR self-authored]
+  ),
   Card(
+    Msg('What if I need more Advisor replies?', 'Et s’il me faut plus de réponses du Conseiller ?'),
     Msg(
-      'Are extra Advisor replies part of a paid plan?',
-      'Les réponses supplémentaires du Conseiller font-elles partie d’un forfait payant ?',
+      'Every plan comes with a set number each month: 20 on Free, 80 on Starter, 200 on Growth, 400 on Professional and 1,000 on Scale. On a paid plan you can add a pack (50 for {money:CAD:5} or 200 for {money:CAD:15}), or turn on extra replies in Settings at {money:CAD:0.12} each, up to 500 a month.',
+      'Chaque forfait comprend un nombre de réponses par mois : 20 sur Gratuit, 80 sur Starter, 200 sur Growth, 400 sur Professional et 1 000 sur Scale. Sur un forfait payant, vous pouvez ajouter un forfait prépayé (50 pour {money:CAD:5} ou 200 pour {money:CAD:15}), ou activer les réponses en trop dans les paramètres à {money:CAD:0.12} chacune, jusqu’à 500 par mois.',
     ),
-    Msg(
-      'Each plan includes Advisor replies each month (Free 20, Starter 80, Growth 200, '
-          'Professional 400, Scale 1,000). On paid plans you can buy prepaid packs (50 for '
-          '{money:CAD:5}, 200 for {money:CAD:15}) and, in Settings, opt in to bill extra replies '
-          'at {money:CAD:0.12} each (cap 500/month).',
-      'Chaque forfait inclut des réponses du Conseiller chaque mois (Gratuit 20, Starter 80, '
-          'Growth 200, Professional 400, Scale 1 000). Sur les forfaits payants, vous pouvez '
-          'acheter des forfaits prépayés (50 pour {money:CAD:5}, 200 pour {money:CAD:15}) et, dans '
-          'les paramètres, activer la facturation des réponses en trop à {money:CAD:0.12} chacune '
-          '(plafond 500/mois).',
-    ),
-  ), // [FR self-authored] (Scale)
-];
+  ),
+]; // [FR self-authored]
 
 String _faqCards(Lang l, List<Card> items) =>
     '<ul class="cards">\n${items.map((c) => '<li class="card"><h3>${esc(c.title.of(l))}</h3><p>${moneyText(c.body, l)}</p></li>').join('\n')}\n</ul>';
@@ -414,15 +373,15 @@ final pricingPage = Page(
       l: l,
       eyebrow: const Msg('Pricing', 'Tarifs'),
       title: const Msg(
-        'Pick a plan that fits today. Upgrade when your HR work grows.',
-        'Choisissez un forfait qui convient aujourd’hui. Évoluez quand vos RH grandissent.',
+        'Start small, and add room as your team grows.',
+        'Commencez petit, et ajoutez de l’espace à mesure que votre équipe grandit.',
       ),
       lead: const [
         Msg(
-          'No long-term contracts and no setup fees. Cancel anytime — your plan stays active '
-              'until the end of your billing period. Prices in CAD.',
-          'Aucun contrat à long terme ni frais d’installation. Annulez à tout moment — votre '
-              'forfait reste actif jusqu’à la fin de votre période de facturation. Prix en CAD.',
+          'No contracts and no setup fees. If you cancel, you keep your plan until the end of '
+              'what you’ve paid for. Prices are in Canadian dollars.',
+          'Pas de contrat et pas de frais d’installation. Si vous annulez, vous gardez votre '
+              'forfait jusqu’à la fin de ce que vous avez payé. Les prix sont en dollars canadiens.',
         ),
       ],
       actions: button(
@@ -440,35 +399,33 @@ final pricingPage = Page(
       const Msg('More people, or more clients', 'Plus de personnes, ou plus de clients'),
       planCards(l, [hrScale, hrPartner], action: (p) => _hrAction(l, p)),
       intro: const Msg(
-        'Scale is for 101 to 250 active employees. Partner is for HR consultants who serve several '
-            'organizations, each in its own workspace.',
-        'Scale s’adresse aux employeurs de 101 à 250 employés actifs. Partner s’adresse aux '
-            'conseillers RH qui servent plusieurs organisations, chacune dans son propre espace.',
+        'Scale is for employers with 101 to 250 active employees. Partner is for HR consultants '
+            'looking after several organizations, each in its own workspace.',
+        'Scale est pour les employeurs de 101 à 250 employés actifs. Partner est pour les '
+            'conseillers RH qui s’occupent de plusieurs organisations, chacune dans son espace.',
       ), // [FR self-authored]
     ),
     '<div class="wrap">${'<ul class="chips">${const [
-      Msg('Secure Stripe checkout', 'Paiement Stripe sécurisé'),
       Msg('No setup fees', 'Aucuns frais d’installation'),
       Msg('Cancel anytime', 'Annulation en tout temps'),
       Msg('Yearly: two months free', 'Annuel : deux mois gratuits'), // [FR self-authored]
-      Msg('Privacy-first, built in Canada', 'Confidentialité d’abord, conçu au Canada'),
+      Msg('Built in Ottawa', 'Conçu à Ottawa'), // [FR self-authored]
     ].map((m) => '<li class="chip">${esc(m.of(l))}</li>').join()}</ul>'}</div>',
     section(
       l,
-      const Msg('Compare what each plan includes.', 'Comparez ce que chaque forfait comprend.'),
+      const Msg('What each plan includes', 'Ce que comprend chaque forfait'), // [FR self-authored]
       '${_hrTable(l)}\n'
-      '<p class="fine">${esc(const Msg('Limits apply to your active workspace. Footnotes explain how employees, documents, signatures, and Advisor rollover are counted. Initial-reply times are targets, not resolution promises.', 'Les limites s’appliquent à votre espace de travail actif. Les notes de bas de page expliquent le décompte des employés, documents, signatures et reports du Conseiller. Les délais de première réponse sont des cibles, pas des promesses de résolution.').of(l))}</p>\n'
+      '<p class="fine">${esc(const Msg('Limits are per workspace. Here’s how we count:', 'Les limites s’appliquent à chaque espace de travail. Voici comment nous comptons :').of(l))}</p>\n' // [FR self-authored]
       '<ul class="lines small">${_footnotes.map((m) => '<li>${esc(m.of(l))}</li>').join()}</ul>',
       intro: const Msg(
-        'Paid plans include founder-led support. Billed securely through Stripe.',
-        'Les forfaits payants comprennent un soutien mené par le fondateur. Facturés en toute '
-            'sécurité via Stripe.',
+        'On a paid plan, your support questions come straight to Dutiva’s founder.',
+        'Sur un forfait payant, vos questions de soutien vont directement au fondateur de Dutiva.',
       ),
     ),
     section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
     _wrapBand(
       '<h2>${esc(const Msg('Still deciding?', 'Vous hésitez encore ?').of(l))}</h2>\n'
-      '<p class="intro">${esc(const Msg('These plans are an early preview. Questions before they open? Ask us.', 'Ces forfaits sont un aperçu. Des questions avant leur ouverture ? Écrivez-nous.').of(l))}</p>\n' // [FR self-authored]
+      '<p class="intro">${esc(const Msg('If something here doesn’t fit how you work, tell us. These plans aren’t final, and we’d rather hear it now.', 'Si quelque chose ici ne convient pas à votre façon de travailler, dites-le-nous. Ces forfaits ne sont pas définitifs, et nous préférons le savoir maintenant.').of(l))}</p>\n' // [FR self-authored]
       '<div class="actions">${button(const Msg('/contact?topic=sales', '/fr/contact?topic=sales').of(l), const Msg('Ask a question', 'Poser une question').of(l), primary: true)}</div>',
       tint: true,
     ), // [FR self-authored]
@@ -479,40 +436,34 @@ final pricingPage = Page(
 
 const _howPlansWork = [
   Card(
-    Msg('Free never runs out', 'Le gratuit n’expire jamais'),
+    Msg('Free stays free', 'Le gratuit reste gratuit'),
     Msg(
-      'Every app has a free plan. It is small, but it is a plan, not a trial.',
-      'Chaque application a un forfait gratuit. Il est modeste, mais c’est un forfait, pas un '
-          'essai.',
+      'Every app has a free plan. It’s small, but it’s yours to keep, not a trial that runs out.',
+      'Chaque application a un forfait gratuit. Il est modeste, mais il est à vous pour de bon : ce n’est pas un essai qui expire.',
     ),
   ),
   Card(
-    Msg('Your device, your model, your storage', 'Votre appareil, votre modèle, votre stockage'),
+    Msg('What runs on your device is on us', 'Ce qui roule chez vous ne coûte rien'),
     Msg(
-      'What runs on your device, on your own model or in your own storage is free and unlimited, '
-          'on every plan.',
-      'Ce qui roule sur votre appareil, sur votre propre modèle ou dans votre propre stockage est '
-          'gratuit et illimité, sur chaque forfait.',
+      'Anything that runs on your own device, your own model or your own storage is free and unlimited, whatever plan you’re on.',
+      'Tout ce qui roule sur votre appareil, votre propre modèle ou votre propre stockage est gratuit et illimité, quel que soit votre forfait.',
     ),
   ),
   Card(
-    Msg('Safety is never paid for', 'La sécurité n’est jamais payante'),
+    Msg('Safety is never behind a paywall', 'La sécurité n’est jamais payante'),
     Msg(
-      'Where an app offers crisis support and the 9-8-8 card, they are never limited, counted or '
-          'sold.',
-      'Là où une application offre du soutien en cas de crise et la carte 9-8-8, ils ne sont '
-          'jamais limités, comptés ni vendus.',
+      'Where an app offers crisis support and the 9-8-8 card, we don’t limit it, count it or charge for it.',
+      'Là où une application offre du soutien en cas de crise et la carte 9-8-8, nous ne le limitons pas, ne le comptons pas et ne le facturons pas.',
     ),
   ),
   Card(
-    Msg('Leaving is never an extra', 'Partir n’est jamais un supplément'),
+    Msg('Leaving costs nothing', 'Partir ne coûte rien'),
     Msg(
-      'No plan charges you to cancel, to take your data with you or to delete your account.',
-      'Aucun forfait ne vous facture pour annuler, emporter vos données ou supprimer votre '
-          'compte.',
+      'You’ll never pay to cancel, to take your data with you or to delete your account.',
+      'Vous ne paierez jamais pour annuler, pour emporter vos données ou pour supprimer votre compte.',
     ),
   ),
-]; // [FR self-authored]
+]; // [FR self-authored] // [FR self-authored]
 
 String _appPlans(Lang l, Ladder ladder) {
   final p = ladder.product;
@@ -593,23 +544,26 @@ final plansPage = Page(
         l: l,
         eyebrow: const Msg('Plans', 'Forfaits'),
         title: const Msg(
-          'Every app has a free plan that never runs out.',
-          'Chaque application a un forfait gratuit qui n’expire jamais.',
+          'Every Dutiva app has a free plan, and it doesn’t expire.',
+          'Chaque application Dutiva a un forfait gratuit, et il n’expire pas.',
         ),
         lead: const [
           Msg(
-            'Paid plans add room: more people, more storage, more of the assistant on our servers. '
-                'Prices in CAD, before tax. Yearly billing is ten times the monthly price, so two '
-                'months are free.',
-            'Les forfaits payants ajoutent de l’espace : plus de personnes, plus de stockage, plus '
-                'de l’assistant sur nos serveurs. Prix en CAD, avant taxes. La facturation annuelle '
-                'coûte dix fois le prix mensuel : deux mois sont gratuits.',
+            'Paid plans are for when you need more: more people, more storage, or more of the '
+                'assistant running on our servers. Prices are in Canadian dollars, before tax, and '
+                'paying for a year gets you two months free.',
+            'Les forfaits payants servent quand il vous en faut plus : plus de personnes, plus de '
+                'stockage, ou plus de l’assistant sur nos serveurs. Les prix sont en dollars '
+                'canadiens, avant taxes, et payer à l’année vous donne deux mois gratuits.',
           ),
         ],
       ),
       section(
         l,
-        const Msg('How every plan works', 'Comment fonctionnent tous les forfaits'),
+        const Msg(
+          'A few things that never change',
+          'Ce qui ne change jamais',
+        ), // [FR self-authored]
         cards(l, _howPlansWork),
       ),
       section(
@@ -630,10 +584,11 @@ final plansPage = Page(
         section(
           l,
           const Msg('Bundles', 'Forfaits groupés'),
-          '${_bundleTable(l, shown)}\n<p class="fine">${esc(const Msg('Bundles are billed yearly. You receive one code per app, so each app keeps its own account and nothing is shared between them. Bundles are an early preview: they can’t be bought yet.', 'Les forfaits groupés sont facturés annuellement. Vous recevez un code par application : chacune garde son propre compte et rien n’est partagé entre elles. Les forfaits groupés sont un aperçu : ils ne peuvent pas encore être achetés.').of(l))}</p>',
+          '${_bundleTable(l, shown)}\n<p class="fine">${esc(const Msg('Bundles are paid once a year. You get a separate code for each app, so every app keeps its own account and nothing is shared between them. Like the plans, bundles are an early preview: you can’t buy one yet.', 'Les forfaits groupés se paient une fois par année. Vous recevez un code distinct pour chaque application : chacune garde son propre compte et rien n’est partagé entre elles. Comme les forfaits, c’est un aperçu : vous ne pouvez pas encore en acheter un.').of(l))}</p>',
           intro: const Msg(
-            'Pick apps and save, or take a whole side at once.',
-            'Choisissez des applications et économisez, ou prenez tout un côté d’un coup.',
+            'If you use more than one app, a bundle costs less than paying for each.',
+            'Si vous utilisez plus d’une application, un forfait groupé coûte moins cher que '
+                'chacune à part.',
           ),
           tint: true,
         ), // [FR self-authored]
