@@ -13,7 +13,10 @@ repository.
 | Wellness | `dutiva-canada/wellness` | Migrations, RLS, `mira-chat` and the portal functions, `docs/CANONICAL_FACTS.md` |
 
 A schema or policy change happens there, in a migration. This repo
-changes only the client side of the contract.
+changes only the client side of the contract. (Careers rides on HR's
+project, `khtwpxnvziiyplaflwru`; its `candidate_auto_submit_consent`
+migration, 2026-11-27, was applied there directly and needs copying into
+the HR repository's migrations.)
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects

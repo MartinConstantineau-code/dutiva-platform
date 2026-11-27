@@ -1271,6 +1271,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func careersClaireThreads() throws  -> [CareersClaireThread]
     
     /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws 
+    
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     func careersDeleteProfile() throws 
@@ -1309,6 +1315,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Withdraws one of the candidate's applications, queued.
      */
     func careersWithdraw(id: String) throws 
+    
+    /**
+     * Withdraws that consent: back to review.
+     */
+    func careersWithdrawAutoSubmit() throws 
     
     /**
      * The words to carry to another Dutiva app (a confirmed memory, not
@@ -6201,6 +6212,20 @@ open func careersClaireThreads()throws  -> [CareersClaireThread]  {
 }
     
     /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+open func careersConsentAutoSubmit(version: String, dailyCap: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(version),
+        FfiConverterUInt32.lower(dailyCap),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
 open func careersDeleteProfile()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -6298,6 +6323,17 @@ open func careersWithdraw(id: String)throws   {try rustCallWithError(FfiConverte
     uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Withdraws that consent: back to review.
+     */
+open func careersWithdrawAutoSubmit()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -18385,7 +18421,8 @@ public struct CareersAgentSettings: Equatable, Hashable {
      */
     public var enabled: Bool
     /**
-     * `review` or `auto_submit`.
+     * `review` or `auto_submit` (only while the candidate's consent
+     * stands).
      */
     public var autonomy: String
     /**
@@ -18413,6 +18450,15 @@ public struct CareersAgentSettings: Equatable, Hashable {
      */
     public var dailyApplyCap: UInt32
     /**
+     * When the candidate agreed to applications sent on their behalf;
+     * none without consent. Read only.
+     */
+    public var autoSubmitConsentedAt: String?
+    /**
+     * The daily limit they agreed to. Read only.
+     */
+    public var autoSubmitConsentedCap: UInt32?
+    /**
      * Changed here and not yet accepted by the server.
      */
     public var pendingSync: Bool
@@ -18428,7 +18474,8 @@ public struct CareersAgentSettings: Equatable, Hashable {
          * The agent watches the boards.
          */enabled: Bool, 
         /**
-         * `review` or `auto_submit`.
+         * `review` or `auto_submit` (only while the candidate's consent
+         * stands).
          */autonomy: String, 
         /**
          * Words a role must match.
@@ -18449,6 +18496,13 @@ public struct CareersAgentSettings: Equatable, Hashable {
          * The most it sends in a day.
          */dailyApplyCap: UInt32, 
         /**
+         * When the candidate agreed to applications sent on their behalf;
+         * none without consent. Read only.
+         */autoSubmitConsentedAt: String?, 
+        /**
+         * The daily limit they agreed to. Read only.
+         */autoSubmitConsentedCap: UInt32?, 
+        /**
          * Changed here and not yet accepted by the server.
          */pendingSync: Bool, 
         /**
@@ -18462,6 +18516,8 @@ public struct CareersAgentSettings: Equatable, Hashable {
         self.minMatchScore = minMatchScore
         self.boards = boards
         self.dailyApplyCap = dailyApplyCap
+        self.autoSubmitConsentedAt = autoSubmitConsentedAt
+        self.autoSubmitConsentedCap = autoSubmitConsentedCap
         self.pendingSync = pendingSync
         self.syncError = syncError
     }
@@ -18490,6 +18546,8 @@ public struct FfiConverterTypeCareersAgentSettings: FfiConverterRustBuffer {
                 minMatchScore: FfiConverterUInt32.read(from: &buf), 
                 boards: FfiConverterSequenceString.read(from: &buf), 
                 dailyApplyCap: FfiConverterUInt32.read(from: &buf), 
+                autoSubmitConsentedAt: FfiConverterOptionString.read(from: &buf), 
+                autoSubmitConsentedCap: FfiConverterOptionUInt32.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
                 syncError: FfiConverterOptionString.read(from: &buf)
         )
@@ -18504,6 +18562,8 @@ public struct FfiConverterTypeCareersAgentSettings: FfiConverterRustBuffer {
         FfiConverterUInt32.write(value.minMatchScore, into: &buf)
         FfiConverterSequenceString.write(value.boards, into: &buf)
         FfiConverterUInt32.write(value.dailyApplyCap, into: &buf)
+        FfiConverterOptionString.write(value.autoSubmitConsentedAt, into: &buf)
+        FfiConverterOptionUInt32.write(value.autoSubmitConsentedCap, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
         FfiConverterOptionString.write(value.syncError, into: &buf)
     }
@@ -67441,6 +67501,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads() != 33594) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit() != 53107) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile() != 4542) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67463,6 +67526,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() != 35129) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit() != 28680) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() != 3845) {

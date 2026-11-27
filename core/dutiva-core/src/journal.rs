@@ -585,6 +585,148 @@ fn parse_day(today: &str) -> Result<Date> {
     .map_err(|_| CoreError::InvalidCheckin)
 }
 
+// ── Mira's suggestions (ADR-0034) ────────────────────────────────────
+
+/// Wellness: write this week's Sunday letter (the app writes it, with
+/// Mira wherever she thinks).
+pub const WELLNESS_LETTER: &str = "wellness.letter";
+/// Wellness: give a habit a small version for low-battery days (the
+/// member writes it).
+pub const WELLNESS_SMALL_VERSION: &str = "wellness.small_version";
+/// Wellness: move the check-in reminder, unanswered most days of late
+/// (the member picks the time).
+pub const WELLNESS_MOVE_REMINDER: &str = "wellness.move_reminder";
+/// How many low-battery days in the last seven make Mira suggest small
+/// versions.
+pub const WELLNESS_LOW_DAYS: usize = 2;
+/// How many of the last seven reminder days without a check-in make Mira
+/// suggest moving the reminder.
+pub const WELLNESS_MISSED_DAYS: usize = 4;
+
+/// Of the last seven days the check-in reminder rang (on, not in a quiet
+/// week, on its weekdays), how many had no check-in, and how many it rang:
+/// `Some` once [`WELLNESS_MISSED_DAYS`] went unanswered.
+#[cfg(all(feature = "agent", feature = "reminders"))]
+fn missed_reminders(
+    r: &crate::reminders::ReminderPrefs,
+    recent: &[crate::checkin::CheckinView],
+    today: Date,
+) -> Option<(usize, usize)> {
+    let to = today.to_string();
+    if !r.checkin || r.quiet_until.as_deref().is_some_and(|q| q >= to.as_str()) {
+        return None;
+    }
+    let rang: Vec<String> = (0..7)
+        .map(|i| today - time::Duration::days(i))
+        .filter(|d| r.days & (1u8 << d.weekday().number_days_from_monday()) != 0)
+        .map(|d| d.to_string())
+        .collect();
+    let missed = rang
+        .iter()
+        .filter(|d| !recent.iter().any(|c| &c.day == *d))
+        .count();
+    (missed >= WELLNESS_MISSED_DAYS).then_some((missed, rang.len()))
+}
+
+#[cfg(all(feature = "agent", feature = "reminders"))]
+impl Core {
+    /// Mira's proposals (ADR-0034), each finished by the member in the app
+    /// (approving only opens it), none ever sent anywhere:
+    ///
+    /// - **The Sunday letter** (`draft`): on a Sunday with none kept yet and
+    ///   a week holding something Mira may read.
+    /// - **A small version** (`organize`): in a week with
+    ///   [`WELLNESS_LOW_DAYS`] low-battery days (the day's mode `low`, or
+    ///   energy 2 or less), each habit with no small version, once.
+    /// - **The reminder** (`remind`): the check-in reminder on, and no
+    ///   check-in on [`WELLNESS_MISSED_DAYS`] of the last seven days it
+    ///   rang; read from the server, so skipped quietly offline.
+    pub(crate) fn wellness_agent_candidates(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<Vec<crate::agent::Candidate>> {
+        use crate::agent::Candidate;
+        use serde_json::json;
+        self.journal_product()?;
+        let today = now.date();
+        let week = letter_week_key(today);
+        let mut out = Vec::new();
+
+        if today.weekday() == Weekday::Sunday
+            && self.db().letter(&week)?.is_none()
+            && self.letter_ask(&today.to_string(), "en")?.is_some()
+        {
+            out.push(Candidate {
+                kind: "draft",
+                action: WELLNESS_LETTER,
+                dedupe: format!("wellness.letter:{week}"),
+                subject: vec![week.clone()],
+                args: Vec::new(),
+                payload: json!({ "week": week }),
+                sources: Vec::new(),
+            });
+        }
+
+        let from = (today - time::Duration::days(6)).to_string();
+        let to = today.to_string();
+        let recent: Vec<crate::checkin::CheckinView> = self
+            .recent_checkins()?
+            .into_iter()
+            .filter(|c| c.day >= from && c.day <= to)
+            .collect();
+        let low = recent
+            .iter()
+            .filter(|c| c.day_mode.as_deref() == Some("low") || c.energy.is_some_and(|e| e <= 2))
+            .count();
+        if low >= WELLNESS_LOW_DAYS {
+            for h in self.habits(&to)? {
+                if h.small_version.is_some() {
+                    continue;
+                }
+                out.push(Candidate {
+                    kind: "organize",
+                    action: WELLNESS_SMALL_VERSION,
+                    dedupe: format!("wellness.small:{}", h.id),
+                    subject: vec![h.id.clone()],
+                    args: vec![h.name.clone(), low.to_string()],
+                    payload: json!({ "habit": h.id }),
+                    sources: vec![h.id.clone()],
+                });
+            }
+        }
+
+        if let Ok(r) = self.reminder_prefs()
+            && let Some((missed, rang)) = missed_reminders(&r, &recent, today)
+        {
+            out.push(Candidate {
+                kind: "remind",
+                action: WELLNESS_MOVE_REMINDER,
+                dedupe: format!("wellness.reminder:{}:{week}", r.time_local),
+                subject: Vec::new(),
+                args: vec![r.time_local.clone(), missed.to_string(), rang.to_string()],
+                payload: json!({ "time": r.time_local }),
+                sources: Vec::new(),
+            });
+        }
+        Ok(out)
+    }
+
+    /// Nothing changes here: the app opens what the member finishes.
+    #[allow(clippy::unused_self, clippy::unnecessary_wraps)]
+    pub(crate) fn wellness_agent_do(
+        &self,
+        action: &str,
+        _payload: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        match action {
+            WELLNESS_LETTER | WELLNESS_SMALL_VERSION | WELLNESS_MOVE_REMINDER => {
+                Ok(serde_json::Value::Null)
+            }
+            _ => Err(CoreError::Rejected("unknown_action".into())),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -609,5 +751,118 @@ mod tests {
         assert_eq!(clean_body("  A page.  ").unwrap(), "A page.");
         assert!(clean_body("   ").is_err());
         assert!(clean_body(&"x".repeat(MAX_BODY + 1)).is_err());
+    }
+
+    #[cfg(all(
+        feature = "agent",
+        feature = "reminders",
+        any(feature = "shelf", feature = "preview")
+    ))]
+    mod assistant {
+        use super::super::*;
+        use crate::checkin::CheckinView;
+        use crate::reminders::ReminderPrefs;
+        use crate::store::Store;
+
+        fn d(s: &str) -> Date {
+            Date::parse(s, time::macros::format_description!("[year]-[month]-[day]")).unwrap()
+        }
+
+        fn wellness() -> Core {
+            Core::with_store(
+                Store::open_in_memory(&[3; 32]).unwrap(),
+                Box::new(crate::offline::Offline("wellness")),
+            )
+        }
+
+        fn day(s: &str) -> CheckinView {
+            CheckinView {
+                day: s.into(),
+                mood: Some(3),
+                energy: None,
+                sensory_load: None,
+                mira_reads: false,
+                note: None,
+                day_mode: None,
+                pending_sync: false,
+                refused: None,
+            }
+        }
+
+        #[test]
+        fn a_low_week_suggests_a_small_version_once_and_never_sends_anything() {
+            let core = wellness();
+            let walk = core.add_habit("Walk after lunch").unwrap();
+            let tea = core.add_habit("Tea outside").unwrap();
+            core.set_habit_small_version(&tea, "Tea by the window")
+                .unwrap();
+            let today = time::OffsetDateTime::now_utc().date();
+            for i in 0..2 {
+                let at = (today - time::Duration::days(i)).to_string();
+                core.save_checkin(&at, Some(3), Some(1), None, None, false)
+                    .unwrap();
+            }
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run().unwrap();
+            let ps: Vec<_> = core
+                .agent_proposals()
+                .unwrap()
+                .into_iter()
+                .filter(|p| p.action == WELLNESS_SMALL_VERSION)
+                .collect();
+            assert_eq!(ps.len(), 1);
+            assert_eq!(ps[0].subject, [walk]);
+            assert_eq!(ps[0].args, ["Walk after lunch", "2"]);
+            assert_eq!(ps[0].kind, "organize");
+            // Approving changes nothing here: the app opens the habit.
+            assert_eq!(core.agent_approve(&ps[0].id).unwrap().state, "done");
+            assert_eq!(
+                core.habits(&today.to_string()).unwrap()[0].small_version,
+                None
+            );
+            // Once.
+            assert_eq!(core.agent_run().unwrap().proposed, 0);
+        }
+
+        #[test]
+        fn the_reminder_unanswered_most_days_is_suggested_to_move() {
+            let prefs = ReminderPrefs {
+                checkin: true,
+                habits: false,
+                time_local: "19:30".into(),
+                days: 127,
+                quiet_until: None,
+            };
+            let today = d("2026-11-27");
+            let some = vec![day("2026-11-27"), day("2026-11-26"), day("2026-11-25")];
+            assert_eq!(missed_reminders(&prefs, &some, today), Some((4, 7)));
+            let more = vec![
+                day("2026-11-24"),
+                some[0].clone(),
+                some[1].clone(),
+                some[2].clone(),
+            ];
+            assert_eq!(missed_reminders(&prefs, &more, today), None);
+            // Weekdays only: five rang, four missed.
+            let weekdays = ReminderPrefs {
+                days: 31,
+                ..prefs.clone()
+            };
+            assert_eq!(
+                missed_reminders(&weekdays, &[day("2026-11-27")], today),
+                Some((4, 5))
+            );
+            // A quiet week, or the reminder off: nothing.
+            let quiet = ReminderPrefs {
+                quiet_until: Some("2026-11-30".into()),
+                ..prefs.clone()
+            };
+            assert_eq!(missed_reminders(&quiet, &[], today), None);
+            let off = ReminderPrefs {
+                checkin: false,
+                ..prefs
+            };
+            assert_eq!(missed_reminders(&off, &[], today), None);
+        }
     }
 }

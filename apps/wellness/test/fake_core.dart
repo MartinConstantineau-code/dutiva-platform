@@ -2188,4 +2188,98 @@ class FakeCore implements CorePort {
     live['$topic:${id ?? ''}'] = c;
     return c.stream;
   }
+
+  // ── Mira's suggestions (ADR-0034): what the tests seed is offered at
+  // `prepare` (or when asked); approving only opens it, as the core does.
+  // Answered already by default, so Today reads as every other test has it.
+
+  String agentLevel = 'suggest';
+  bool agentChosen = true;
+  bool agentPaused = false;
+
+  /// What the core would find: (action, kind, subject, args).
+  final agentSeed = <(String, String, List<String>, List<String>)>[];
+  final _proposals = <String, AgentProposal>{};
+
+  AgentSettings _agent() => AgentSettings(
+    level: agentLevel,
+    chosen: agentChosen,
+    paused: agentPaused,
+    act: const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _as(AgentProposal p, String state) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: 'person',
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: '2026-11-22T12:00:00Z',
+    undoable: false,
+  );
+
+  @override
+  Future<AgentSettings> agentSettings() async => _agent();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async {
+    agentLevel = level;
+    agentChosen = true;
+    return _agent();
+  }
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async {
+    agentPaused = paused;
+    return _agent();
+  }
+
+  Future<AgentRun> _look({required bool asked}) async {
+    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    var n = 0;
+    for (final (i, (action, kind, subject, args)) in agentSeed.indexed) {
+      final id = 'p-${i + 1}';
+      if (_proposals.containsKey(id)) continue;
+      _proposals[id] = AgentProposal(
+        id: id,
+        kind: kind,
+        action: action,
+        subject: subject,
+        args: args,
+        sources: subject,
+        state: 'pending',
+        createdAt: '2026-11-22T12:00:00Z',
+        expiresAt: '2026-11-29T12:00:00Z',
+        undoable: false,
+      );
+      n++;
+    }
+    return AgentRun(proposed: n, done: 0, expired: 0);
+  }
+
+  @override
+  Future<AgentRun> agentRun() => _look(asked: false);
+  @override
+  Future<AgentRun> agentAsk() => _look(asked: true);
+  @override
+  Future<List<AgentProposal>> agentProposals() async =>
+      _proposals.values.where((p) => p.state == 'pending').toList();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async =>
+      _proposals.values.where((p) => p.state != 'pending').toList();
+  @override
+  Future<AgentProposal> agentApprove(String id) async =>
+      _proposals[id] = _as(_proposals[id]!, 'done');
+  @override
+  Future<AgentProposal> agentDecline(String id) async =>
+      _proposals[id] = _as(_proposals[id]!, 'declined');
+  @override
+  Future<AgentProposal> agentUndo(String id) async =>
+      throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
 }

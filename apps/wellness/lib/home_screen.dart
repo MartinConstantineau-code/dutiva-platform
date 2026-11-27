@@ -11,6 +11,7 @@ import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'assistant.dart';
 import 'brand_header.dart';
 import 'checkin_card.dart';
 import 'community_stream.dart';
@@ -98,6 +99,20 @@ class HomeScreen extends StatelessWidget {
                   CheckinCard(vault: vault, now: now ?? DateTime.now),
                   const SizedBox(height: WellnessSpace.lg),
                   HabitsCard(vault: vault),
+                  // Mira's offers (ADR-0034): asked once the member has a
+                  // habit or a check-in, never in focus; then what she
+                  // offers this week, each theirs to take or leave.
+                  if (!vault.preview &&
+                      !focus &&
+                      (vault.habits.isNotEmpty || vault.history.isNotEmpty) &&
+                      vault.agent?.chosen == false) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    AgentQuestion(host: MiraHost(vault), look: wellnessLook(vault)),
+                  ],
+                  if (!focus && vault.proposals.isNotEmpty) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    AgentSuggestions(host: MiraHost(vault), look: wellnessLook(vault)),
+                  ],
                   // What waits on the member: a quiet line, never a badge.
                   // With counts hidden it says so in words, not numbers.
                   if (vault.waiting > 0 && !focus)

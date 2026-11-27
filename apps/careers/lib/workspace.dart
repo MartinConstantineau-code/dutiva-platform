@@ -82,10 +82,6 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   List<AgentProposal> proposals = const [];
 
-  /// Applying on the candidate's behalf was turned off on this account
-  /// (the core's note in the log).
-  bool autoSubmitRetired = false;
-
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -115,8 +111,6 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       await core.assistantRun();
       agent = await core.assistantSettings();
       proposals = await core.assistantProposals();
-      autoSubmitRetired = (await core.assistantLog(200))
-          .any((p) => p.action == 'careers.auto_submit_retired');
     } on Object {
       // Kept for the next read.
     }

@@ -215,3 +215,26 @@ there. To make `verdict` reachable at all, "Look now" proposes every kind
 up to its ceiling, `verdict` included; a run nobody asked for still
 proposes only at `prepare`.
 
+## Amended 2026-11-27 (later): auto-apply kept, on consent; Wellness
+
+**Careers' auto-apply is kept, on the candidate's consent.** This replaces
+the retirement above. Sending applications in the candidate's name stays
+a `send`, which never runs alone on the device; the job-search agent on
+the server may send them only while the candidate's consent stands. The
+consent is a record, kept with the agent's settings on HR's project
+(migration `candidate_auto_submit_consent`): when they agreed, which
+wording (a version the core and the app share), and the daily limit they
+agreed to. The server's check refuses `auto_submit` without it or above
+that limit, so another client cannot turn it on unasked; the core refuses
+the same. Raising the limit asks again; stopping is one tap and clears
+the consent. Giving and withdrawing it are noted in the log. Packages
+that wait (the candidate's `review`) stay `send` suggestions.
+
+**Wellness (step 5).** Mira prepares from the member's own week on the
+device, and approving only opens what the member finishes: this week's
+Sunday letter (`draft`), a low-battery version of a habit on a week with
+low-battery days (`organize`), a better time for the check-in reminder
+when most of the week's check-ins came at another time (`remind`).
+Nothing is sent, nothing counts against anyone, and the words keep the
+field guide's rule (no "missed", no streaks).
+

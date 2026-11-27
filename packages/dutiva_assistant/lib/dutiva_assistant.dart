@@ -89,19 +89,33 @@ void _say(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
+/// The colours: the shared tokens where the app's theme carries them, the
+/// theme's own scheme otherwise (Wellness has its own palette).
+({Color panel, Color line, Color text2, Color accent}) _colors(BuildContext context) {
+  final t = Theme.of(context).extension<DutivaTokens>();
+  if (t != null) return (panel: t.panel, line: t.line, text2: t.text2, accent: t.navy);
+  final s = Theme.of(context).colorScheme;
+  return (
+    panel: s.surfaceContainerLow,
+    line: s.outlineVariant,
+    text2: s.onSurfaceVariant,
+    accent: s.primary,
+  );
+}
+
 BoxDecoration _card(BuildContext context) {
-  final t = DutivaTokens.of(context);
+  final c = _colors(context);
   return BoxDecoration(
-    color: t.panel,
+    color: c.panel,
     borderRadius: BorderRadius.circular(Radii.panel),
-    border: Border.all(color: t.line),
+    border: Border.all(color: c.line),
   );
 }
 
 Widget _quiet(BuildContext context, String text, {bool center = false}) => Text(
   text,
   textAlign: center ? TextAlign.center : null,
-  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DutivaTokens.of(context).text2),
+  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: _colors(context).text2),
 );
 
 /// The first-use question (decision 9): asked once, the three levels worded
@@ -168,7 +182,7 @@ class AgentSuggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
+    final accent = _colors(context).accent;
     return Container(
       key: const ValueKey('agent-suggestions'),
       decoration: _card(context),
@@ -178,7 +192,7 @@ class AgentSuggestions extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(LucideIcons.sparkles, size: 20, color: t.navy),
+              Icon(LucideIcons.sparkles, size: 20, color: accent),
               const SizedBox(width: Space.sm),
               Semantics(
                 header: true,

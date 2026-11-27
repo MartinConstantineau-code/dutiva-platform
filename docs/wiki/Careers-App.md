@@ -106,9 +106,11 @@ the banner's colours (`WellnessTokens.hero*`).
 candidate has a profile, the board asks once how much Claire should do.
 At "Do the legwork for me" each package the job-search agent prepared
 waits on the board as a suggestion: "Do it" sends it, "No, thanks" skips
-it. Nothing is ever sent without that tap: applying on the candidate's
-behalf is retired, set back to waiting on the next sync where it was on,
-and the agent's page and the log say so. Settings hold the level, pause,
+it. Applying in the candidate's name is theirs to agree to on the agent's
+page: choosing it shows the consent in its own words with their daily
+limit, and nothing changes until "I agree"; the page then says when they
+agreed and up to how many a day, with "Stop applying for me". A higher
+limit asks again. The server's check holds the same rule. Settings hold the level, pause,
 Look now and "What Claire did". The `CorePort` calls are named
 `assistant…`, since `agent…` is the job-search agent's.
 
@@ -126,11 +128,11 @@ Look now and "What Claire did". The `CorePort` calls are named
 | `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file). |
 | `lib/claire.dart`, `lib/claire_settings.dart`, `lib/device_model.dart` | Claire, Where Claire thinks, the device's model. |
 | `lib/tools.dart` | `ToolsScreen`: the four tools. |
-| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; every package waits for the candidate (applying on their behalf is retired, ADR-0034), and the page says so where it was on. |
+| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0034), and stopped in one tap. |
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 24 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, every package waiting, a search run) on a laptop in dark; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark, the agent's page saying applying on their behalf was turned off); settings (export, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 24 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, a search run) on a laptop in dark; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, delete, sign out); offline in French and dark. |
 
 ## The web app
 

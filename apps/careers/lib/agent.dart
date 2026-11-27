@@ -1,8 +1,11 @@
 // The job-search agent (ADR-0026, decision 9). It runs on Dutiva's server:
 // here the candidate turns it on, names the boards it watches, asks for a
 // search now, and reads what it prepared: approve and send, skip, or open
-// the posting to apply by hand. Every package waits for their tap:
-// applying on their behalf is retired (ADR-0034, amended 2026-11-27).
+// the posting to apply by hand. Each package waits for their tap unless
+// they agreed, in the consent's own words, to applications sent in their
+// name up to a daily limit; stopping is one tap, and raising the limit
+// asks again (ADR-0034, amended 2026-11-27; the core and the server's
+// check hold the rule).
 
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -31,6 +34,7 @@ class _AgentScreenState extends State<AgentScreen> {
   final _cap = TextEditingController();
   bool _enabled = false;
   bool _remote = true;
+  String _autonomy = 'review';
   Msg? _error;
   String? _scanned;
 
@@ -59,6 +63,7 @@ class _AgentScreenState extends State<AgentScreen> {
       _log = log;
       _enabled = s.enabled;
       _remote = s.remoteOk;
+      _autonomy = s.autonomy;
       _keywords.text = s.keywords.join(', ');
       _locations.text = s.locations.join(', ');
       _boards.text = s.boards.join(', ');
@@ -67,12 +72,74 @@ class _AgentScreenState extends State<AgentScreen> {
     });
   }
 
+  /// Choosing to have the agent apply asks for consent first, in its own
+  /// words; nothing changes until the candidate agrees.
+  Future<void> _choose(String v) async {
+    if (v != 'auto_submit' || _s?.autoSubmitConsentedAt != null) {
+      setState(() => _autonomy = v);
+      if (v == 'review' && _s?.autoSubmitConsentedAt != null) await _stop();
+      return;
+    }
+    await _askConsent();
+  }
+
+  Future<void> _askConsent() async {
+    final cap = int.tryParse(_cap.text.trim()) ?? 0;
+    if (cap < 1 || cap > 25) {
+      setState(() => _error = CareersRules.codes['bad_number']);
+      return;
+    }
+    final agreed =
+        await showAdaptiveDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog.adaptive(
+            title: Text(c.t(CareersAgent.consentTitle)),
+            content: Text(c.tf(CareersAgent.consentBody, {'cap': '$cap'})),
+            actions: [
+              TextButton(
+                key: const ValueKey('consent-no'),
+                onPressed: () => Navigator.of(c).pop(false),
+                child: Text(c.t(CareersAgent.consentNotNow)),
+              ),
+              TextButton(
+                key: const ValueKey('consent-yes'),
+                onPressed: () => Navigator.of(c).pop(true),
+                child: Text(c.t(CareersAgent.consentAgree)),
+              ),
+            ],
+          ),
+        ) ==
+        true;
+    if (!agreed) return;
+    try {
+      await _core.consentAutoSubmit(CareersAgent.consentVersion, cap);
+      Feel.commit();
+      await widget.workspace.changed();
+      setState(() => _error = null);
+      await _load();
+    } on Failure catch (f) {
+      setState(() => _error = failureWords(f));
+    }
+  }
+
+  Future<void> _stop() async {
+    try {
+      await _core.withdrawAutoSubmit();
+      Feel.commit();
+      await widget.workspace.changed();
+      if (mounted) say(context, CareersAgent.consentStopped);
+      await _load();
+    } on Failure catch (f) {
+      setState(() => _error = failureWords(f));
+    }
+  }
+
   Future<void> _save() async {
     try {
       await _core.saveAgentSettings(
         CareersAgentSettings(
           enabled: _enabled,
-          autonomy: 'review',
+          autonomy: _autonomy,
           keywords: words(_keywords.text),
           locations: words(_locations.text),
           remoteOk: _remote,
@@ -88,6 +155,11 @@ class _AgentScreenState extends State<AgentScreen> {
       setState(() => _error = null);
       await _load();
     } on Failure catch (f) {
+      if (f.code == 'consent_needed') {
+        setState(() => _error = CareersAgent.consentAgain);
+        await _askConsent();
+        return;
+      }
       setState(() => _error = failureWords(f));
     }
   }
@@ -136,13 +208,25 @@ class _AgentScreenState extends State<AgentScreen> {
             Toggle('agent-enabled', CareersAgent.enabled, _enabled, (v) {
               setState(() => _enabled = v);
             }),
-            Text(context.t(CareersAgent.autonomy), style: Theme.of(context).textTheme.titleSmall),
-            Quiet(context.t(CareersAgent.review)),
-            if (widget.workspace.autoSubmitRetired) ...[
-              const SizedBox(height: 4),
+            Choice<String>('agent-autonomy', CareersAgent.autonomy, _autonomy, const {
+              'review': CareersAgent.review,
+              'auto_submit': CareersAgent.autoSubmit,
+            }, (v) => _choose(v ?? _autonomy)),
+            if (_s!.autoSubmitConsentedAt case final at?) ...[
               Quiet(
-                context.t(CareersAssistant.retired),
-                key: const ValueKey('auto-submit-retired'),
+                context.tf(CareersAgent.consentGiven, {
+                  'date': at.length >= 10 ? at.substring(0, 10) : at,
+                  'cap': '${_s!.autoSubmitConsentedCap ?? ''}',
+                }),
+                key: const ValueKey('consent-given'),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const ValueKey('consent-stop'),
+                  onPressed: _stop,
+                  child: Text(context.t(CareersAgent.consentStop)),
+                ),
               ),
             ],
             const SizedBox(height: 12),

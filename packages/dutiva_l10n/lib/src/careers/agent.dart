@@ -22,6 +22,47 @@ abstract final class CareersAgent {
     'Wait for me to approve each one',
     'Attendre que j’approuve chacune',
   );
+  static const autoSubmit = Msg(
+    // [FR self-authored]
+    'Apply on my behalf, up to my daily limit',
+    'Postuler en mon nom, jusqu’à ma limite quotidienne',
+  );
+
+  // Consent to applications sent on the candidate's behalf (ADR-0034,
+  // amended 2026-11-27). The version is the core's
+  // `AUTO_SUBMIT_CONSENT_VERSION`: change these words, change both.
+  static const consentVersion = '2026-11-27';
+  static const consentTitle = Msg(
+    // [FR self-authored]
+    'Let the agent apply in your name?',
+    'Laisser l’agent postuler en votre nom ?',
+  );
+  static const consentBody = Msg(
+    // [FR self-authored]
+    'If you agree, the agent sends the applications it prepares in your name, with its tailored résumé and cover letter, without asking you each time. It only sends where a company board takes applications, never more than {cap} in a day, and each one is listed in its log. You can stop it at any time, and raising the limit asks you again.',
+    'Si vous acceptez, l’agent envoie en votre nom les candidatures qu’il prépare, avec son CV adapté et sa lettre de motivation, sans vous demander chaque fois. Il n’envoie que là où le site d’une entreprise accepte des candidatures, jamais plus de {cap} par jour, et chacune figure dans son journal. Vous pouvez l’arrêter en tout temps, et augmenter la limite vous le redemandera.',
+  );
+  static const consentAgree = Msg('I agree', 'J’accepte'); // [FR self-authored]
+  static const consentNotNow = Msg('Not now', 'Pas maintenant'); // [FR self-authored]
+  static const consentGiven = Msg(
+    // [FR self-authored]
+    'You agreed on {date} to applications sent in your name, up to {cap} a day.',
+    'Vous avez accepté le {date} que des candidatures soient envoyées en votre nom, jusqu’à {cap} par jour.',
+  );
+  static const consentStop = Msg(
+    'Stop applying for me',
+    'Cesser de postuler pour moi',
+  ); // [FR self-authored]
+  static const consentStopped = Msg(
+    // [FR self-authored]
+    'Stopped. Each application now waits for you.',
+    'C’est arrêté. Chaque candidature vous attend maintenant.',
+  );
+  static const consentAgain = Msg(
+    // [FR self-authored]
+    'A higher daily limit needs your agreement again.',
+    'Une limite quotidienne plus élevée demande de nouveau votre accord.',
+  );
   static const keywords = Msg('Roles to look for', 'Postes recherchés'); // [FR self-authored]
   static const keywordsHint = Msg(
     // [FR self-authored]

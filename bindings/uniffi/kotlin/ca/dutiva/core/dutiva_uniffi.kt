@@ -941,6 +941,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_export(
@@ -956,6 +958,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_tool(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text(
     ): Int
@@ -2490,6 +2494,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_claire_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(`ptr`: Long,`version`: RustBuffer.ByValue,`dailyCap`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_delete_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2505,6 +2511,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_carry_text(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4377,6 +4385,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_claire_threads() and 0xFFFF) != 33594) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_consent_auto_submit() and 0xFFFF) != 53107) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_delete_profile() and 0xFFFF) != 4542) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4399,6 +4410,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw() and 0xFFFF) != 35129) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_careers_withdraw_auto_submit() and 0xFFFF) != 28680) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() and 0xFFFF) != 3845) {
@@ -7698,6 +7712,12 @@ public interface DutivaCoreInterface {
     fun `careersClaireThreads`(): List<CareersClaireThread>
     
     /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
+    
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     fun `careersDeleteProfile`()
@@ -7736,6 +7756,11 @@ public interface DutivaCoreInterface {
      * Withdraws one of the candidate's applications, queued.
      */
     fun `careersWithdraw`(`id`: kotlin.String)
+    
+    /**
+     * Withdraws that consent: back to review.
+     */
+    fun `careersWithdrawAutoSubmit`()
     
     /**
      * The words to carry to another Dutiva app (a confirmed memory, not
@@ -12802,6 +12827,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The candidate agrees, in the consent wording of `version`, to
+     * applications sent on their behalf, up to `daily_cap` a day.
+     */
+    @Throws(DutivaException::class)override fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_consent_auto_submit(
+        it,
+        
+        FfiConverterString.lower(`version`),
+        FfiConverterUInt.lower(`dailyCap`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     @Throws(DutivaException::class)override fun `careersDeleteProfile`()
@@ -12937,6 +12981,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Withdraws that consent: back to review.
+     */
+    @Throws(DutivaException::class)override fun `careersWithdrawAutoSubmit`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_careers_withdraw_auto_submit(
+        it,
+        _status)
 }
     }
     
@@ -28914,7 +28974,8 @@ data class CareersAgentSettings (
     var `enabled`: kotlin.Boolean
     , 
     /**
-     * `review` or `auto_submit`.
+     * `review` or `auto_submit` (only while the candidate's consent
+     * stands).
      */
     var `autonomy`: kotlin.String
     , 
@@ -28949,6 +29010,17 @@ data class CareersAgentSettings (
     var `dailyApplyCap`: kotlin.UInt
     , 
     /**
+     * When the candidate agreed to applications sent on their behalf;
+     * none without consent. Read only.
+     */
+    var `autoSubmitConsentedAt`: kotlin.String?
+    , 
+    /**
+     * The daily limit they agreed to. Read only.
+     */
+    var `autoSubmitConsentedCap`: kotlin.UInt?
+    , 
+    /**
      * Changed here and not yet accepted by the server.
      */
     var `pendingSync`: kotlin.Boolean
@@ -28981,6 +29053,8 @@ public object FfiConverterTypeCareersAgentSettings: FfiConverterRustBuffer<Caree
             FfiConverterUInt.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
         )
@@ -28995,6 +29069,8 @@ public object FfiConverterTypeCareersAgentSettings: FfiConverterRustBuffer<Caree
             FfiConverterUInt.allocationSize(value.`minMatchScore`) +
             FfiConverterSequenceString.allocationSize(value.`boards`) +
             FfiConverterUInt.allocationSize(value.`dailyApplyCap`) +
+            FfiConverterOptionalString.allocationSize(value.`autoSubmitConsentedAt`) +
+            FfiConverterOptionalUInt.allocationSize(value.`autoSubmitConsentedCap`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
             FfiConverterOptionalString.allocationSize(value.`syncError`)
     )
@@ -29008,6 +29084,8 @@ public object FfiConverterTypeCareersAgentSettings: FfiConverterRustBuffer<Caree
             FfiConverterUInt.write(value.`minMatchScore`, buf)
             FfiConverterSequenceString.write(value.`boards`, buf)
             FfiConverterUInt.write(value.`dailyApplyCap`, buf)
+            FfiConverterOptionalString.write(value.`autoSubmitConsentedAt`, buf)
+            FfiConverterOptionalUInt.write(value.`autoSubmitConsentedCap`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
     }
