@@ -25,6 +25,9 @@
 #
 # Before it, for each app built: its core for the browser, on Linux (WSL
 # here): tool/build_web_core.sh <app>.
+# From Windows PowerShell, run tool\deploy_web.ps1 with the same options: it
+# reports this script's real exit code (PowerShell 5.1 counts the Vercel
+# CLI's progress on stderr as an error).
 # Needs: Flutter, Node (for the React build), the Vercel CLI signed in,
 # and for HR, Careers and the React build HR's public Supabase address and
 # anon key in HR_SUPABASE_URL and HR_SUPABASE_ANON_KEY (the anon key is
