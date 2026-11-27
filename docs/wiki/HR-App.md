@@ -263,4 +263,7 @@ until the app has its own. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default; not yet run on a device.
+Off by default. Checked on an Android 17 emulator with a synthetic organization:
+the closed worker completed live sync, an offline-created task reached the
+server, and the quiet word was low-importance, private and not repeated by a
+second look.

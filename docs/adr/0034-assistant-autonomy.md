@@ -317,11 +317,16 @@ A browser tab can't look while closed, so the web builds don't offer them.
 Every app's Rust build for Android now shares one folder outside the
 repository (`~/.dutiva/cargo-android`, or `DUTIVA_CARGO_TARGET_DIR`): one
 app's took about 10 GB. Library's look and quiet word have run on an
-Android 17 emulator. Ops's release testing build has run there far enough
-to show that, without a server, its closed look is not offered and no
-job stays scheduled; Press's and Sentinel's release testing builds showed
-the same. HR's and Careers' have not run. No server-backed look of those
-five has run.
+Android 17 emulator. Invest, Wellness, HR and Careers release builds have
+run there with synthetic accounts: their closed workers ran live server
+reads in fresh processes; HR also proved an offline-created write reaching
+the server; Wellness's and HR's quiet words posted once per new suggestion,
+private and without content, and were not repeated by a second look.
+Invest's and Careers' quiet words remain unposted because their fresh
+accounts had no suggestion and producing one needs domain seeding. Ops's,
+Press's and Sentinel's release testing builds showed the closed look
+truthfully unavailable and no job scheduled; they have no backend project,
+so no server-backed look of those three has run.
 
 ## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
 

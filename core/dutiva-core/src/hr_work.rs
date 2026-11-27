@@ -365,27 +365,27 @@ impl Kind {
             // A candidate's assessments carry no organization column: they
             // are read through their candidate's (`hr_candidates!inner`).
             Self::Screening => {
-                "id,candidate_id,relevant_experience,scope,outcomes,skills,career_trajectory,                 domain_knowledge,evidence_quality,confidence,missing_info,created_at,                 hr_candidates!inner(organization_id)"
+                "id,candidate_id,relevant_experience,scope,outcomes,skills,career_trajectory,domain_knowledge,evidence_quality,confidence,missing_info,created_at,hr_candidates!inner(organization_id)"
             }
             Self::WorkSample => {
-                "id,candidate_id,assessment_type,scenario,submission,ai_allowed,ai_detected,                 time_taken,status,evaluator,evaluation,assigned_date,completed_date,created_at,                 hr_candidates!inner(organization_id)"
+                "id,candidate_id,assessment_type,scenario,submission,ai_allowed,ai_detected,time_taken,status,evaluator,evaluation,assigned_date,completed_date,created_at,hr_candidates!inner(organization_id)"
             }
             Self::Interview => {
-                "id,candidate_id,work_sample_id,format,scheduled_date,interviewers,status,                 conversation,assessment,created_at,hr_candidates!inner(organization_id)"
+                "id,candidate_id,work_sample_id,format,scheduled_date,interviewers,status,conversation,assessment,created_at,hr_candidates!inner(organization_id)"
             }
             Self::Authenticity => {
-                "id,candidate_id,qualification,evidence,capability,reasoning,motivation,overall,                 explanations,last_updated,created_at,hr_candidates!inner(organization_id)"
+                "id,candidate_id,qualification,evidence,capability,reasoning,motivation,overall,explanations,last_updated,created_at,hr_candidates!inner(organization_id)"
             }
             Self::DocSignature => {
-                "id,document_id,provider,external_envelope_id,status,sent_at,signed_at,                 content_hash,created_at"
+                "id,document_id,provider,external_envelope_id,status,sent_at,signed_at,content_hash,created_at"
             }
             Self::DocExport => {
-                "id,document_id,version_number,format,export_event_id,storage_path,file_sha256,                 size_bytes,content_type,created_at"
+                "id,document_id,version_number,format,export_event_id,storage_path,file_sha256,size_bytes,content_type,created_at"
             }
             // An application carries no organization column either: it is
             // read through its posting's, with the applicant's profile.
             Self::Application => {
-                "id,candidate_id,job_posting_id,status,cover_letter,submitted_resume,                 ai_match_score,ai_suggestions,applied_at,updated_at,                 hr_job_postings!inner(organization_id,title),                 candidate_profiles(name,email,headline,location)"
+                "id,candidate_id,job_posting_id,status,cover_letter,submitted_resume,ai_match_score,ai_suggestions,applied_at,updated_at,hr_job_postings!inner(organization_id,title),candidate_profiles(name,email,headline,location)"
             }
             Self::FlowRun | Self::MemoryAudit | Self::ExportTrail | Self::More(_) => "",
         })
@@ -1475,6 +1475,16 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+    #[test]
+    fn every_select_is_one_uri_safe_list() {
+        for kind in Kind::all() {
+            assert!(
+                !kind.columns().chars().any(char::is_whitespace),
+                "{kind:?} carries whitespace in its select list"
+            );
+        }
+    }
 
     /// HR's project, as far as the door and sync reach it.
     #[derive(Default)]

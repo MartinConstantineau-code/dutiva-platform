@@ -375,8 +375,10 @@ What she offered to remember in a conversation kept on this device waits
 there too. With "Sync while the app is closed" on (Android), the sync is
 followed by her look, and "Let me know when Mira leaves a suggestion"
 (off by default; the system asks first) sends one quiet notification per
-new suggestion, with no count and never what it is (`dutiva_notice`; not
-yet run on a device). Nothing is sent, and the words keep the field
+new suggestion, with no count and never what it is (`dutiva_notice`).
+Checked on an Android 17 emulator: the closed worker completed live server
+reads, Mira's quiet word was low-importance, private and posted once, and a
+second look did not repeat it. Nothing is sent, and the words keep the field
 guide's rule.
 
 ## Your record
