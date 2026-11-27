@@ -1526,7 +1526,8 @@ records are the person's own, never an organization's.
 | `careers_apply(posting, cover_letter, resume, today)` | Applies to an open posting, once; an empty résumé sends the profile's. Queued; inserted at the next sync, a retry that finds it already there counted as sent. | `InvalidCareers` (`no_profile`, `no_posting`, `posting_closed`, `already_applied`, `blank_resume`, `too_long`) |
 | `careers_withdraw(id)` | Withdraws one not yet closed, queued; the status alone is patched. | `InvalidCareers` (`not_found`, `application_closed`) |
 | `careers_export()` / `careers_delete_profile()` | Everything the candidate has here as one JSON file (offline); deleting the profile and its applications (online), then this device's copy. | `InvalidCareers("no_profile")`; `Offline`, `SignedOut`, `Rejected` |
-| `careers_agent_settings()` / `careers_save_agent_settings(s)` | The agent's settings as last read (the web's defaults before the first save); saving them, queued. | `InvalidCareers` (`bad_autonomy`, `bad_board`, `bad_number`, `too_long`) |
+| `careers_agent_settings()` / `careers_save_agent_settings(s)` | The agent's settings as last read (the web's defaults before the first save), with the candidate's consent to applications sent in their name (when, and the daily limit agreed to; read only); saving them, queued. `auto_submit` saves only while that consent stands and never above its limit: raising the limit asks again. | `InvalidCareers` (`bad_autonomy`, `bad_board`, `bad_number`, `too_long`, `consent_needed`) |
+| `careers_consent_auto_submit(version, daily_cap)` / `careers_withdraw_auto_submit()` | The candidate agrees, in the consent words of `version` (`AUTO_SUBMIT_CONSENT_VERSION`, the app's `CareersAgent.consentVersion`), to applications sent in their name up to `daily_cap` a day: `auto_submit` on at that limit, the consent kept with the settings (queued; the server's check holds the same rule). Withdrawing goes back to `review` and clears it. Each noted in the assistant's log. | `InvalidCareers` (`bad_consent`, `bad_number`); `SignedOut` |
 | `careers_agent_applications()` / `careers_agent_skip(id)` / `careers_agent_submit(id)` / `careers_agent_scan()` | The packages it prepared, newest first; skipping a waiting one (queued); approving it (online: the server sends it or marks it for applying by hand); a search now (online). | `InvalidCareers` (`not_found`, `application_closed`); `Offline`, `Rejected` |
 | `careers_tool(tool, title, description, requirements, resume)` | One of `tailor-resume`, `cover-letter`, `match-score`, `interview-prep` on `candidate-ai` (online), over the résumé given or the profile's. | `InvalidCareers` (`unknown_tool`, `blank_resume`, `too_long`); `Rejected` (`daily_limit`) |
 | `careers_claire_brain()` / `set_careers_claire_brain(b)` / `careers_claire_shares_profile()` / `set_careers_claire_shares_profile(on)` / `careers_claire_own_model()` / `set_careers_claire_own_model(url, model, key)` / `clear_careers_claire_own_model()` / `careers_claire_own_probe(url, key)` | Where Claire thinks on this device, whether a local model reads the profile, and the candidate's own model (`https`, or `http` at a private address). | `Rejected` (`unknown_brain`, `no_own_model`, `bad_address`, `not_private`, `needs_key`) |
@@ -1667,11 +1668,19 @@ their broker.
 
 Careers' (Claire's, `careers_more.rs`): each package the server's agent
 prepared that waits, sent online by the candidate's approval or skipped
-(`send`). Applying on their behalf (`auto_submit`) is retired: refused
-when saved, and a row still saying it is set back to `review` on the
-next sync, on the server at once (queued when offline), with a note in
-the log (`agent_note`, once). Wellness proposes nothing yet (ADR-0034,
-build order).
+(`send`). Applying on their behalf (`auto_submit`) runs on the server
+only with their recorded consent (above); giving and withdrawing it are
+noted in the log (`agent_note`).
+
+Wellness's (Mira's, `journal.rs`), each finished by the member in the app
+(approving only opens it), nothing sent: on a Sunday with no letter kept
+and a week holding something Mira may read, the Sunday letter (`draft`);
+in a week with two low-battery days (the day's mode `low`, or energy 2 or
+less), a low-battery version for each habit without one, once per habit
+(`organize`); with the check-in reminder on and no check-in on four of
+the last seven days it rang, a time that suits better (`remind`; the
+reminder is read from the server, so skipped quietly offline). Ops and
+Press propose nothing yet.
 
 ## The preview book
 

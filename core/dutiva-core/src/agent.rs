@@ -458,10 +458,17 @@ impl Core {
         self.agent_one(id)
     }
 
-    /// Notes in the log something the product's own rule did (never a
-    /// proposal): done by the rule, nothing to undo. Once per `dedupe`.
+    /// Notes in the log something the person did outside a proposal (a
+    /// consent given or withdrawn): done, by them, nothing to undo. Once
+    /// per `dedupe`.
     #[cfg_attr(not(feature = "careers"), allow(dead_code))]
-    pub(crate) fn agent_note(&self, kind: &str, action: &str, dedupe: &str) -> Result<()> {
+    pub(crate) fn agent_note(
+        &self,
+        kind: &str,
+        action: &str,
+        dedupe: &str,
+        args: &[String],
+    ) -> Result<()> {
         if self.agent_known(dedupe)? {
             return Ok(());
         }
@@ -469,8 +476,15 @@ impl Core {
         self.db().conn.execute(
             "INSERT INTO agent_proposals (id, kind, action, dedupe, subject, args, payload, \
              sources, state, decided_by, created_at, expires_at, decided_at) \
-             VALUES (?1, ?2, ?3, ?4, '[]', '[]', 'null', '[]', 'done', 'rule', ?5, ?5, ?5)",
-            params![Uuid::new_v4().to_string(), kind, action, dedupe, now],
+             VALUES (?1, ?2, ?3, ?4, '[]', ?6, 'null', '[]', 'done', 'person', ?5, ?5, ?5)",
+            params![
+                Uuid::new_v4().to_string(),
+                kind,
+                action,
+                dedupe,
+                now,
+                serde_json::to_string(args).unwrap_or_else(|_| "[]".into())
+            ],
         )?;
         Ok(())
     }
@@ -653,16 +667,18 @@ impl Core {
 
     // ── what each product proposes ────────────────────────────────────
 
-    /// This product's candidates. Library's are its shelf's, HR's its
-    /// organization's (below); the other products propose nothing yet
-    /// (ADR-0034, build order).
+    /// This product's candidates: each product's own module says what it
+    /// proposes (Library's shelf, HR's organization, Sentinel's estate,
+    /// Invest's book, Careers' packages, Wellness's week). Ops and Press
+    /// propose nothing yet.
     #[cfg_attr(
         not(any(
             feature = "shelf",
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers"
+            feature = "careers",
+            feature = "reminders"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -683,6 +699,10 @@ impl Core {
         if self.careers_product().is_ok() {
             return self.careers_agent_candidates();
         }
+        #[cfg(feature = "reminders")]
+        if self.remote.domain() == "wellness" {
+            return self.wellness_agent_candidates(now);
+        }
         #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
         if self.remote.domain() == "invest" {
             return self.invest_agent_candidates(now);
@@ -698,7 +718,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers"
+            feature = "careers",
+            feature = "reminders"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -712,6 +733,8 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
             #[cfg(feature = "careers")]
             a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
+            #[cfg(feature = "reminders")]
+            a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
             _ => {
@@ -727,7 +750,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers"
+            feature = "careers",
+            feature = "reminders"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -774,7 +798,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers"
+            feature = "careers",
+            feature = "reminders"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]

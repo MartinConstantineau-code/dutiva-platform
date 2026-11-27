@@ -410,7 +410,7 @@ void main() {
   });
 
   testWidgets(
-    'the agent is set up here, every package waits for the candidate, and runs (laptop, dark)',
+    'the agent is set up here, says each package waits unless they agree, and runs (laptop, dark)',
     (tester) async {
       final c = await pumpApp(tester, size: laptop, theme: ThemeMode.dark);
       // A rail on a wide window.
@@ -422,9 +422,6 @@ void main() {
       await tap(tester, 'agent-save');
       expect(find.text(CareersRules.codes['bad_board']!.en), findsOneWidget);
       await enter(tester, 'agent-boards', 'greenhouse:maple');
-      // No choice to apply on their behalf: every package waits.
-      expect(find.byKey(const ValueKey('agent-autonomy')), findsNothing);
-      expect(find.text(CareersAgent.review.en), findsOneWidget);
       await tap(tester, 'agent-save');
       expect(c.asked, contains('agent true review greenhouse:maple'));
       await tap(tester, 'agent-scan');
@@ -519,13 +516,38 @@ void main() {
       expect(find.text(AgentText.declined.fr), findsOneWidget);
     });
 
-    testWidgets('the agent’s page says applying on their behalf was turned off', (tester) async {
-      final c = seeded()..retiredNote = true;
+    testWidgets('applying in their name only after they agree, and stopped in one tap', (
+      tester,
+    ) async {
+      final c = seeded();
       await pumpApp(tester, core: c, size: laptop);
       await goTo(tester, CareersCommon.profile);
       await tap(tester, 'open-agent');
-      expect(find.byKey(const ValueKey('auto-submit-retired')), findsOneWidget);
-      expect(find.text(CareersAssistant.retired.en), findsOneWidget);
+      await tap(tester, 'agent-autonomy');
+      await tester.tap(find.text(CareersAgent.autoSubmit.en).last);
+      await tester.pumpAndSettle();
+      // The consent, in its words, with the limit.
+      expect(find.text(CareersAgent.consentTitle.en), findsOneWidget);
+      expect(find.textContaining('never more than 5 in a day'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('consent-no')));
+      await tester.pumpAndSettle();
+      expect(c.asked.where((a) => a.startsWith('consent')), isEmpty);
+      await tap(tester, 'agent-autonomy');
+      await tester.tap(find.text(CareersAgent.autoSubmit.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('consent-yes')));
+      await tester.pumpAndSettle();
+      expect(c.asked, contains('consent 2026-11-27 5'));
+      expect(find.byKey(const ValueKey('consent-given')), findsOneWidget);
+      // Raising the limit asks again.
+      await enter(tester, 'agent-cap', '10');
+      await tap(tester, 'agent-save');
+      expect(find.text(CareersAgent.consentTitle.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('consent-no')));
+      await tester.pumpAndSettle();
+      await tap(tester, 'consent-stop');
+      expect(c.asked, contains('withdraw consent'));
+      expect(find.text(CareersAgent.consentStopped.en), findsOneWidget);
     });
   });
 }

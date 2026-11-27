@@ -578,6 +578,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Claire's conversations, newest first.
   Future<List<CareersClaireThread>> careersClaireThreads();
 
+  /// The candidate agrees, in the consent wording of `version`, to
+  /// applications sent on their behalf, up to `daily_cap` a day.
+  Future<void> careersConsentAutoSubmit({required String version, required int dailyCap});
+
   /// Deletes the candidate's profile and its applications (online).
   Future<void> careersDeleteProfile();
 
@@ -607,6 +611,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Withdraws one of the candidate's applications, queued.
   Future<void> careersWithdraw({required String id});
+
+  /// Withdraws that consent: back to review.
+  Future<void> careersWithdrawAutoSubmit();
 
   /// The words to carry to another Dutiva app (a confirmed memory, not
   /// one kept on this device only).
@@ -4117,7 +4124,8 @@ class CareersAgentSettings {
   /// The agent watches the boards.
   final bool enabled;
 
-  /// `review` or `auto_submit`.
+  /// `review` or `auto_submit` (only while the candidate's consent
+  /// stands).
   final String autonomy;
 
   /// Words a role must match.
@@ -4138,6 +4146,13 @@ class CareersAgentSettings {
   /// The most it sends in a day.
   final int dailyApplyCap;
 
+  /// When the candidate agreed to applications sent on their behalf;
+  /// none without consent. Read only.
+  final String? autoSubmitConsentedAt;
+
+  /// The daily limit they agreed to. Read only.
+  final int? autoSubmitConsentedCap;
+
   /// Changed here and not yet accepted by the server.
   final bool pendingSync;
 
@@ -4153,6 +4168,8 @@ class CareersAgentSettings {
     required this.minMatchScore,
     required this.boards,
     required this.dailyApplyCap,
+    this.autoSubmitConsentedAt,
+    this.autoSubmitConsentedCap,
     required this.pendingSync,
     this.syncError,
   });
@@ -4167,6 +4184,8 @@ class CareersAgentSettings {
       minMatchScore.hashCode ^
       boards.hashCode ^
       dailyApplyCap.hashCode ^
+      autoSubmitConsentedAt.hashCode ^
+      autoSubmitConsentedCap.hashCode ^
       pendingSync.hashCode ^
       syncError.hashCode;
 
@@ -4183,6 +4202,8 @@ class CareersAgentSettings {
           minMatchScore == other.minMatchScore &&
           boards == other.boards &&
           dailyApplyCap == other.dailyApplyCap &&
+          autoSubmitConsentedAt == other.autoSubmitConsentedAt &&
+          autoSubmitConsentedCap == other.autoSubmitConsentedCap &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
 }

@@ -6,8 +6,10 @@
 //!
 //! Everything the agent decides (what it found, the match, what it sends)
 //! is the server's (rule 3): the device only reads it. Applying on the
-//! candidate's behalf (`auto_submit`) is retired (ADR-0034): every
-//! application waits for their tap, here or in the suggestions.
+//! candidate's behalf (`auto_submit`) is consent based (ADR-0034, amended
+//! 2026-11-27): only after they agree to its words, never above the daily
+//! limit they agreed to, and withdrawn as easily; the server's check holds
+//! the same rule.
 
 use serde_json::{Value, json};
 
@@ -24,10 +26,13 @@ pub const AGENT_STATUSES: [&str; 6] = [
     "skipped",
     "failed",
 ];
-/// How freely the agent applies: only `review` now. Applying on the
-/// candidate's behalf (`auto_submit`) is retired (ADR-0034, amended
-/// 2026-11-27): every application waits for the candidate's tap.
-pub const AGENT_AUTONOMIES: [&str; 1] = ["review"];
+/// How freely the agent applies: `review` (each package waits for the
+/// candidate) or `auto_submit` (sent on their behalf, only with their
+/// consent: [`Core::careers_consent_auto_submit`]).
+pub const AGENT_AUTONOMIES: [&str; 2] = ["review", "auto_submit"];
+/// The consent wording's version the app shows: agreeing to another is
+/// refused, so a change of words asks again.
+pub const AUTO_SUBMIT_CONSENT_VERSION: &str = "2026-11-27";
 /// The job boards the agent can watch.
 pub const AGENT_BOARDS: [&str; 2] = ["greenhouse", "lever"];
 /// The most the agent may send in a day (`daily_apply_cap`).
@@ -45,8 +50,8 @@ pub const CAREERS_TOOLS: [&str; 4] = [
 pub struct CareersAgentSettings {
     /// The agent watches the boards.
     pub enabled: bool,
-    /// `review`: packages wait for the candidate (`auto_submit`, retired,
-    /// is refused and set back to `review` when the server still says it).
+    /// `review` (packages wait for the candidate) or `auto_submit` (sent on
+    /// their behalf, only while their consent stands).
     pub autonomy: String,
     /// Words a role must match.
     pub keywords: Vec<String>,
@@ -60,6 +65,12 @@ pub struct CareersAgentSettings {
     pub boards: Vec<String>,
     /// The most it sends in a day.
     pub daily_apply_cap: u32,
+    /// When the candidate agreed to applications sent on their behalf
+    /// (RFC 3339); none without consent. Read only: given and withdrawn
+    /// through their own calls.
+    pub auto_submit_consented_at: Option<String>,
+    /// The daily limit they agreed to; `auto_submit` never runs above it.
+    pub auto_submit_consented_cap: Option<u32>,
     /// Whether its change waits for the server, or was refused.
     pub sync: CareersSync,
 }
@@ -76,6 +87,8 @@ impl Default for CareersAgentSettings {
             min_match_score: 70,
             boards: Vec::new(),
             daily_apply_cap: 5,
+            auto_submit_consented_at: None,
+            auto_submit_consented_cap: None,
             sync: CareersSync::default(),
         }
     }
@@ -180,6 +193,10 @@ fn settings_of(v: &Value, sync: CareersSync) -> CareersAgentSettings {
             .as_u64()
             .and_then(|n| u32::try_from(n).ok())
             .unwrap_or(d.daily_apply_cap),
+        auto_submit_consented_at: opt(v, "auto_submit_consented_at"),
+        auto_submit_consented_cap: v["auto_submit_consented_cap"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok()),
         sync,
     }
 }
@@ -388,11 +405,105 @@ impl Core {
     pub fn careers_save_agent_settings(&self, settings: &CareersAgentSettings) -> Result<()> {
         self.careers_product()?;
         let user = self.careers_user()?;
+        let stored = self.careers_agent_settings()?;
+        // Applying on their behalf only while their consent stands, and
+        // never above the limit it named: raising it asks again.
+        if settings.autonomy == "auto_submit"
+            && !stored.auto_submit_consented_cap.is_some_and(|cap| {
+                stored.auto_submit_consented_at.is_some() && settings.daily_apply_cap <= cap
+            })
+        {
+            return Err(invalid("consent_needed"));
+        }
         let mut row = clean_agent_settings(settings)?;
         row["user_id"] = json!(user);
         row["id"] = json!(user);
         row["updated_at"] = json!(crate::api::now_rfc3339());
+        let version = self
+            .db()
+            .careers_all(Kind::AgentSettings)?
+            .into_iter()
+            .next()
+            .and_then(|(v, _)| opt(&v, "auto_submit_consent_version"));
+        row["auto_submit_consented_at"] = json!(stored.auto_submit_consented_at);
+        row["auto_submit_consent_version"] = json!(version);
+        row["auto_submit_consented_cap"] = json!(stored.auto_submit_consented_cap);
         self.db().careers_put(Kind::AgentSettings, &user, &row)
+    }
+
+    /// The candidate agrees, in the words of [`AUTO_SUBMIT_CONSENT_VERSION`],
+    /// to applications sent on their behalf, up to `daily_cap` a day:
+    /// `auto_submit` is turned on at that limit, with the consent kept
+    /// (queued). Noted in the assistant's log.
+    ///
+    /// # Errors
+    /// `SignedOut`; `InvalidCareers` (`bad_consent` for other words,
+    /// `bad_number`).
+    pub fn careers_consent_auto_submit(&self, version: &str, daily_cap: u32) -> Result<()> {
+        self.careers_product()?;
+        if version != AUTO_SUBMIT_CONSENT_VERSION {
+            return Err(invalid("bad_consent"));
+        }
+        if daily_cap == 0 || daily_cap > MAX_DAILY_APPLY {
+            return Err(invalid("bad_number"));
+        }
+        let user = self.careers_user()?;
+        let s = CareersAgentSettings {
+            autonomy: "auto_submit".into(),
+            daily_apply_cap: daily_cap,
+            ..self.careers_agent_settings()?
+        };
+        let mut row = clean_agent_settings(&s)?;
+        let now = crate::api::now_rfc3339();
+        row["user_id"] = json!(user);
+        row["id"] = json!(user);
+        row["updated_at"] = json!(now);
+        row["auto_submit_consented_at"] = json!(now);
+        row["auto_submit_consent_version"] = json!(version);
+        row["auto_submit_consented_cap"] = json!(daily_cap);
+        self.db().careers_put(Kind::AgentSettings, &user, &row)?;
+        #[cfg(feature = "agent")]
+        self.agent_note(
+            "send",
+            CAREERS_AUTO_SUBMIT_CONSENTED,
+            &format!("careers.consent:{now}"),
+            &[daily_cap.to_string()],
+        )?;
+        Ok(())
+    }
+
+    /// Withdraws that consent: back to `review`, the consent cleared
+    /// (queued). Noted in the log. Nothing to do without one.
+    ///
+    /// # Errors
+    /// `SignedOut`.
+    pub fn careers_withdraw_auto_submit(&self) -> Result<()> {
+        self.careers_product()?;
+        let user = self.careers_user()?;
+        let s = self.careers_agent_settings()?;
+        if s.auto_submit_consented_at.is_none() && s.autonomy != "auto_submit" {
+            return Ok(());
+        }
+        let mut row = clean_agent_settings(&CareersAgentSettings {
+            autonomy: "review".into(),
+            ..s
+        })?;
+        let now = crate::api::now_rfc3339();
+        row["user_id"] = json!(user);
+        row["id"] = json!(user);
+        row["updated_at"] = json!(now);
+        row["auto_submit_consented_at"] = Value::Null;
+        row["auto_submit_consent_version"] = Value::Null;
+        row["auto_submit_consented_cap"] = Value::Null;
+        self.db().careers_put(Kind::AgentSettings, &user, &row)?;
+        #[cfg(feature = "agent")]
+        self.agent_note(
+            "send",
+            CAREERS_AUTO_SUBMIT_WITHDRAWN,
+            &format!("careers.withdraw:{now}"),
+            &[],
+        )?;
+        Ok(())
     }
 
     /// The packages the agent prepared, newest first, as last read.
@@ -547,9 +658,11 @@ impl Core {
 
 /// Careers: send a package the agent prepared (the candidate's tap).
 pub const CAREERS_SEND_PACKAGE: &str = "careers.send_package";
-/// Careers: the log's note that applying on the candidate's behalf was
-/// turned off.
-pub const CAREERS_AUTO_SUBMIT_RETIRED: &str = "careers.auto_submit_retired";
+/// Careers: the log's note that the candidate agreed to applications sent
+/// on their behalf (its argument: the daily limit agreed to).
+pub const CAREERS_AUTO_SUBMIT_CONSENTED: &str = "careers.auto_submit_consented";
+/// Careers: the log's note that they withdrew it.
+pub const CAREERS_AUTO_SUBMIT_WITHDRAWN: &str = "careers.auto_submit_withdrawn";
 
 #[cfg(feature = "agent")]
 impl Core {

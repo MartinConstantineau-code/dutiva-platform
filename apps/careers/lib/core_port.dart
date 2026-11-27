@@ -69,6 +69,8 @@ abstract interface class CorePort {
   Future<void> agentSkip(String id);
   Future<CareersAgentScan> agentScan();
   Future<String> agentSubmit(String id);
+  Future<void> consentAutoSubmit(String version, int dailyCap);
+  Future<void> withdrawAutoSubmit();
 
   // How much Claire may do (ADR-0034; the core's `agent.rs`). Named
   // `assistant…` here: `agent…` above is the job-search agent's.
@@ -159,6 +161,11 @@ class BridgeCore implements CorePort {
 
   @override
   Future<CareersAgentSettings> agentSettings() => _core.careersAgentSettings();
+  @override
+  Future<void> consentAutoSubmit(String version, int dailyCap) =>
+      _core.careersConsentAutoSubmit(version: version, dailyCap: dailyCap);
+  @override
+  Future<void> withdrawAutoSubmit() => _core.careersWithdrawAutoSubmit();
   @override
   Future<AgentSettings> assistantSettings() => _core.agentSettings();
   @override

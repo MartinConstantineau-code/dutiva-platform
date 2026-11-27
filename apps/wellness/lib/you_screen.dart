@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'assistant.dart';
 import 'hard_day_screen.dart';
 
 import 'package:dutiva_web/install_offer.dart';
@@ -101,6 +102,13 @@ class YouScreen extends StatelessWidget {
                     // The browser has no background sync to switch.
                     if (!vault.preview && !kIsWeb) BackgroundSyncSwitch(prefs: prefs),
                     if (!vault.preview) RemindersCard(core: vault.core, offer: push),
+                    // How much Mira may do (ADR-0034).
+                    if (!vault.preview)
+                      AgentSettingsSection(
+                        host: MiraHost(vault),
+                        look: wellnessLook(vault),
+                        about: WellnessAgent.what,
+                      ),
                     if (kDebugMode) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       OutlinedButton.icon(

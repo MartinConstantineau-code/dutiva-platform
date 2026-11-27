@@ -273,7 +273,23 @@ class FakeCore implements CorePort {
       if (!b.startsWith('greenhouse:') && !b.startsWith('lever:')) throw refuse('bad_board');
     }
     if (s.dailyApplyCap < 1 || s.dailyApplyCap > 25) throw refuse('bad_number');
-    agent = s;
+    final cap = agent.autoSubmitConsentedCap;
+    if (s.autonomy == 'auto_submit' && (cap == null || s.dailyApplyCap > cap)) {
+      throw refuse('consent_needed');
+    }
+    agent = CareersAgentSettings(
+      enabled: s.enabled,
+      autonomy: s.autonomy,
+      keywords: s.keywords,
+      locations: s.locations,
+      remoteOk: s.remoteOk,
+      minMatchScore: s.minMatchScore,
+      boards: s.boards,
+      dailyApplyCap: s.dailyApplyCap,
+      autoSubmitConsentedAt: agent.autoSubmitConsentedAt,
+      autoSubmitConsentedCap: cap,
+      pendingSync: true,
+    );
     asked.add('agent ${s.enabled} ${s.autonomy} ${s.boards.join(',')}');
   }
 
@@ -285,6 +301,41 @@ class FakeCore implements CorePort {
   Future<CareersAgentScan> agentScan() async {
     _online();
     return const CareersAgentScan(discovered: 3, scored: 3, prepared: 1, submitted: 0, errors: 0);
+  }
+
+  @override
+  Future<void> consentAutoSubmit(String version, int dailyCap) async {
+    if (version != '2026-11-27') throw refuse('bad_consent');
+    asked.add('consent $version $dailyCap');
+    agent = CareersAgentSettings(
+      enabled: agent.enabled,
+      autonomy: 'auto_submit',
+      keywords: agent.keywords,
+      locations: agent.locations,
+      remoteOk: agent.remoteOk,
+      minMatchScore: agent.minMatchScore,
+      boards: agent.boards,
+      dailyApplyCap: dailyCap,
+      autoSubmitConsentedAt: '2026-11-27T12:00:00Z',
+      autoSubmitConsentedCap: dailyCap,
+      pendingSync: true,
+    );
+  }
+
+  @override
+  Future<void> withdrawAutoSubmit() async {
+    asked.add('withdraw consent');
+    agent = CareersAgentSettings(
+      enabled: agent.enabled,
+      autonomy: 'review',
+      keywords: agent.keywords,
+      locations: agent.locations,
+      remoteOk: agent.remoteOk,
+      minMatchScore: agent.minMatchScore,
+      boards: agent.boards,
+      dailyApplyCap: agent.dailyApplyCap,
+      pendingSync: true,
+    );
   }
 
   @override
@@ -429,8 +480,6 @@ class FakeCore implements CorePort {
   bool assistantChosen = true;
   bool assistantPaused = false;
 
-  /// The core's note that applying on the candidate's behalf was retired.
-  bool retiredNote = false;
   final _proposals = <String, AgentProposal>{};
 
   AgentSettings _assistant() => AgentSettings(
@@ -505,20 +554,6 @@ class FakeCore implements CorePort {
   @override
   Future<List<AgentProposal>> assistantLog(int limit) async => [
     ..._proposals.values.where((p) => p.state != 'pending'),
-    if (retiredNote)
-      const AgentProposal(
-        id: 'note',
-        kind: 'send',
-        action: 'careers.auto_submit_retired',
-        subject: [],
-        args: [],
-        sources: [],
-        state: 'done',
-        decidedBy: 'rule',
-        createdAt: '2026-11-23T12:00:00Z',
-        expiresAt: '2026-11-23T12:00:00Z',
-        undoable: false,
-      ),
   ];
   @override
   Future<AgentProposal> assistantApprove(String id) async {

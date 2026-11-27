@@ -5290,6 +5290,21 @@ impl DutivaCore {
             .careers_save_agent_settings(&careers_agent_in(settings))?)
     }
 
+    /// The candidate agrees, in the consent wording of `version`, to
+    /// applications sent on their behalf, up to `daily_cap` a day.
+    pub fn careers_consent_auto_submit(
+        &self,
+        version: String,
+        daily_cap: u32,
+    ) -> Result<(), Failure> {
+        Ok(self.0.careers_consent_auto_submit(&version, daily_cap)?)
+    }
+
+    /// Withdraws that consent: back to review.
+    pub fn careers_withdraw_auto_submit(&self) -> Result<(), Failure> {
+        Ok(self.0.careers_withdraw_auto_submit()?)
+    }
+
     /// The packages the agent prepared, newest first.
     pub fn careers_agent_applications(&self) -> Result<Vec<CareersAgentApplication>, Failure> {
         Ok(self
@@ -12426,7 +12441,8 @@ fn careers_resume_in(x: CareersResumeFields) -> dutiva_core::careers_resume::Car
 pub struct CareersAgentSettings {
     /// The agent watches the boards.
     pub enabled: bool,
-    /// `review` or `auto_submit`.
+    /// `review` or `auto_submit` (only while the candidate's consent
+    /// stands).
     pub autonomy: String,
     /// Words a role must match.
     pub keywords: Vec<String>,
@@ -12440,6 +12456,11 @@ pub struct CareersAgentSettings {
     pub boards: Vec<String>,
     /// The most it sends in a day.
     pub daily_apply_cap: u32,
+    /// When the candidate agreed to applications sent on their behalf;
+    /// none without consent. Read only.
+    pub auto_submit_consented_at: Option<String>,
+    /// The daily limit they agreed to. Read only.
+    pub auto_submit_consented_cap: Option<u32>,
     /// Changed here and not yet accepted by the server.
     pub pending_sync: bool,
     /// The server's refusal code for the last change, if any.
@@ -12456,6 +12477,8 @@ fn careers_agent_out(x: dutiva_core::careers_more::CareersAgentSettings) -> Care
         min_match_score: x.min_match_score,
         boards: x.boards,
         daily_apply_cap: x.daily_apply_cap,
+        auto_submit_consented_at: x.auto_submit_consented_at,
+        auto_submit_consented_cap: x.auto_submit_consented_cap,
         pending_sync: x.sync.pending,
         sync_error: x.sync.error,
     }
@@ -12471,6 +12494,8 @@ fn careers_agent_in(x: CareersAgentSettings) -> dutiva_core::careers_more::Caree
         min_match_score: x.min_match_score,
         boards: x.boards,
         daily_apply_cap: x.daily_apply_cap,
+        auto_submit_consented_at: x.auto_submit_consented_at,
+        auto_submit_consented_cap: x.auto_submit_consented_cap,
         sync: dutiva_core::careers::CareersSync::default(),
     }
 }

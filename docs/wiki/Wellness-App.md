@@ -358,6 +358,21 @@ The web's `/community`, in its words (`WellnessCommunity`):
 - **Discuss with Mira:** a day with a check-in offers it, as on the web;
   Mira opens with "Can we talk about {day}?" in the composer, unsent.
 
+## Mira's suggestions
+
+[ADR-0034](../adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
+the shared screens of `dutiva_assistant` (`MiraHost`, since a memory's
+`decline` is already the vault's), the core's `agent.rs` and
+`journal.rs` (see [Core](Core.md#the-assistants-autonomy)). Once the
+member has a habit or a check-in, Today asks once, below the habits, how
+much Mira should do (never in focus, nor in the preview). At "Do the
+legwork for me" she offers there: this week's Sunday letter (Do it writes
+it, wherever she thinks), a low-battery version for a habit in a week with
+low-battery days (opens the habit's own editor, for the member's words),
+and a better time for the check-in reminder (opens the reminders). You
+holds the level, what Mira looks at, pause, Look now and "What Mira did".
+Nothing is sent, and the words keep the field guide's rule.
+
 ## Your record
 
 From You, as on the web: "Your record" with the web's explanation, a

@@ -1,8 +1,9 @@
 // Claire's suggestions (ADR-0034), in Careers' words. The screens are the
 // shared ones (`dutiva_assistant`); every rule is the core's (`agent.rs`,
-// `careers_more.rs`): each package the job-search agent prepared waits for
-// the candidate as one suggestion, sent only by their tap, skipped when
-// they say no.
+// `careers_more.rs`): each package the job-search agent prepared that
+// waits for the candidate is one suggestion, sent by their tap, skipped
+// when they say no; the log also notes their consent to applications sent
+// in their name, given and withdrawn.
 
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -27,7 +28,8 @@ String careersProposalWords(BuildContext context, AgentProposal p, {bool done = 
           : CareersAssistant.sendPackageScored,
       {'title': arg(0), 'company': arg(1), 'score': arg(2)},
     ),
-    'careers.auto_submit_retired' => context.t(CareersAssistant.retired),
+    'careers.auto_submit_consented' => context.tf(CareersAssistant.consented, {'cap': arg(0)}),
+    'careers.auto_submit_withdrawn' => context.t(CareersAssistant.withdrawn),
     _ => context.t(CareersCommon.failed),
   };
 }

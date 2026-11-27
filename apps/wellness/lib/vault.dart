@@ -42,6 +42,12 @@ class Vault extends ChangeNotifier {
   /// The clock (a fixed one in tests).
   DateTime get now => _now();
 
+  /// How much Mira may do (ADR-0034), and what she offers this week. The
+  /// shared screens reach these through `MiraHost` (assistant.dart): a
+  /// memory's own `decline` is already the vault's.
+  AgentSettings? agent;
+  List<AgentProposal> proposals = const [];
+
   /// Mira's conversation: online, held by the server. A guide line she
   /// proposes is added through the vault, so the guide shows it at once.
   late final mira = MiraConversation(
@@ -443,8 +449,64 @@ class Vault extends ChangeNotifier {
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
     journeyPrivacy = await _core.journeyPrivacy();
+    await _readAgent();
     notifyListeners();
   }
+
+  // ── Mira's suggestions (ADR-0034) ───────────────────────────────────
+
+  /// A look the member didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. Never in the preview,
+  /// and never in the way of the day.
+  Future<void> _readAgent() async {
+    if (preview || !signedIn) return;
+    try {
+      await _core.agentRun();
+      agent = await _core.agentSettings();
+      proposals = await _core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  Future<void> setAgentLevel(String level) async {
+    await _core.agentSetLevel(level);
+    await _reload();
+  }
+
+  Future<void> setAgentPaused(bool paused) async {
+    await _core.agentSetPaused(paused);
+    await _reload();
+  }
+
+  Future<AgentRun> agentAsk() async {
+    final run = await _core.agentAsk();
+    await _reload();
+    return run;
+  }
+
+  Future<AgentProposal> agentApprove(String id) async {
+    try {
+      return await _core.agentApprove(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> agentDecline(String id) async {
+    await _core.agentDecline(id);
+    await _reload();
+  }
+
+  Future<AgentProposal> agentUndo(String id) async {
+    try {
+      return await _core.agentUndo(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<List<AgentProposal>> agentLog() => _core.agentLog(200);
 
   /// Stops everything this vault runs on its own (the reconnect retry,
   /// Mira's timers and turn, the voice) without disposing it: the app is

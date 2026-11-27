@@ -14,6 +14,7 @@ import 'src/msg.dart';
 
 export 'src/msg.dart';
 
+part 'src/wellness/agent.dart';
 part 'src/wellness/common.dart';
 part 'src/wellness/access.dart';
 part 'src/wellness/community.dart';
