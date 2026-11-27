@@ -10,7 +10,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `lib.rs` | none | Re-exports, and `version()`: the crate version, shown in each app's settings. |
 | `error.rs` | none | `CoreError` and `Result`. |
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
-| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items). See [The assistant's autonomy](#the-assistants-autonomy). |
+| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`). See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
@@ -1621,7 +1621,24 @@ BLAKE3 hash, `shelf@2`) that holds nothing of its own (no tags, notes,
 collection or place left off) is moved to Recently deleted, the one kept
 being the one with the most of these, then the oldest; three or more items
 by one author (case and spacing aside) with no collection of that name get
-one. The other products propose nothing yet (ADR-0034, build order).
+one.
+
+HR's proposals (the Advisor's, ADR-0034 step 4, amended: on the device)
+are all `record`, a task or a due date the whole team sees, so none ever
+runs alone. They come from the active organization's records on the
+device, and only for a member who may write tasks: a certification or
+document expiring within 30 days (or already) gets a `renewal` task due
+that day (high within 7 days); a policy marked `needs_review` or
+`missing`, or last reviewed longer ago than the organization's
+`policy_review_days`, a `policy` task due in 14 days; a person's latest
+review whose next date is within 14 days, a `review` task; an unfinished
+task past its due date, a new date 7 days on. A task's title is written in
+the organization's `default_language` (`EN`, `FR`, or both), and none is
+proposed while an unfinished task of that title exists. Approving writes
+it through `hr_save_task` (queued like any edit); undo cancels a task not
+yet touched, never deletes it, and puts a moved date back while the task
+still has the new one. The other products propose nothing yet (ADR-0034,
+build order).
 
 ## The preview book
 

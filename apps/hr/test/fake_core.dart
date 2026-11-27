@@ -1615,6 +1615,145 @@ class FakeCore implements CorePort {
     createdAt: p.createdAt,
     pendingSync: false,
   );
+
+  // ── The Advisor's suggestions (ADR-0034): the core's scheme, as far as
+  // the tests need it. Only overdue tasks are proposed (today is
+  // 2026-11-22), each moved a week on; nothing may run alone (`record`).
+
+  var agentLevel = 'suggest';
+  var agentChosen = false;
+  var agentPaused = false;
+  final _proposals = <String, AgentProposal>{};
+  var _p = 0;
+
+  AgentSettings _agent() => AgentSettings(
+    level: agentLevel,
+    chosen: agentChosen,
+    paused: agentPaused,
+    act: const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _withAgent(AgentProposal p, {required String state, String? by}) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: by ?? p.decidedBy,
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: state == 'pending' ? null : '2026-11-22T12:00:00Z',
+    undoable: state == 'done',
+  );
+
+  @override
+  Future<AgentSettings> agentSettings() async => _agent();
+
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async {
+    agentLevel = level;
+    agentChosen = true;
+    if (level != 'prepare') {
+      for (final p in _proposals.values.where((p) => p.state == 'pending').toList()) {
+        _proposals[p.id] = _withAgent(p, state: 'withdrawn');
+      }
+    }
+    return _agent();
+  }
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async {
+    agentPaused = paused;
+    return _agent();
+  }
+
+  Future<AgentRun> _look({required bool asked}) async {
+    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    var proposed = 0;
+    for (final t in _tasks.values.toList()) {
+      final due = t.dueDate;
+      if (due == null || due.compareTo('2026-11-22') >= 0) continue;
+      if (t.status == 'completed' || t.status == 'cancelled') continue;
+      if (_proposals.values.any((p) => p.subject.first == t.id && p.args[1] == due)) continue;
+      final id = 'p-${++_p}';
+      _proposals[id] = AgentProposal(
+        id: id,
+        kind: 'record',
+        action: 'hr.move_due',
+        subject: [t.id],
+        args: [t.title, due, '2026-11-29'],
+        sources: [t.id],
+        state: 'pending',
+        createdAt: '2026-11-22T12:00:00Z',
+        expiresAt: '2026-11-29T12:00:00Z',
+        undoable: false,
+      );
+      proposed++;
+    }
+    return AgentRun(proposed: proposed, done: 0, expired: 0);
+  }
+
+  @override
+  Future<AgentRun> agentRun() => _look(asked: false);
+
+  @override
+  Future<AgentRun> agentAsk() => _look(asked: true);
+
+  @override
+  Future<List<AgentProposal>> agentProposals() async =>
+      _proposals.values.where((p) => p.state == 'pending').toList();
+
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async =>
+      _proposals.values.where((p) => p.state != 'pending').toList().reversed.take(limit).toList();
+
+  Future<void> _moveDue(String taskId, String to) async {
+    final t = _tasks[taskId]!;
+    await saveTask(
+      HrTask(
+        id: t.id,
+        title: t.title,
+        category: t.category,
+        priority: t.priority,
+        status: t.status,
+        dueDate: to,
+        pendingSync: true,
+      ),
+    );
+  }
+
+  @override
+  Future<AgentProposal> agentApprove(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'pending') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
+    }
+    await _moveDue(p.subject.first, p.args[2]);
+    return _proposals[id] = _withAgent(p, state: 'done', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentDecline(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'pending') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
+    }
+    return _proposals[id] = _withAgent(p, state: 'declined', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentUndo(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'done') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_done');
+    }
+    await _moveDue(p.subject.first, p.args[1]);
+    return _proposals[id] = _withAgent(p, state: 'undone');
+  }
 }
 
 const _noExpiries = HrExpiries(

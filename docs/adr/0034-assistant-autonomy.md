@@ -158,6 +158,33 @@ model-proposed memory stays a draft until the person confirms it).
 3. The shared screens: the first-use question, the settings section,
    "What [assistant] did" and the pause switch, in every app.
 4. HR's weekly sweep at `prepare`, with the organization ceiling, behind
-   its privacy-notice line.
+   its privacy-notice line. (Amended 2026-11-27, below: on the device;
+   the ceiling later.)
 5. Careers, Invest and Sentinel at `prepare`; Wellness last, with its own
    review of what Mira may prepare.
+
+## Amended 2026-11-27: HR's sweep runs on the device
+
+Step 4 is built on the device, not as a server job. The core reads the
+active organization's records it already keeps on the device (expiries,
+policies, reviews, tasks) each time the app reads its copy (opening, every
+sync), and writes only proposals, kept in the member's own vault; approving
+one writes the task through the same path as the Tasks screen, queued for
+the server. So nothing new runs on the server, no organization's records
+are read by anything but the member's own device, and the privacy-notice
+line the server run needed is not needed. The cost: it looks only when
+someone opens HR, and each member sees their own suggestions.
+
+What it prepares, all `record` (decision 2, so never alone): a renewal task
+for a certification or document expiring within 30 days, a review task
+for a policy marked `needs_review` or `missing` or past the organization's
+`policy_review_days`, a task for a performance review whose next date is
+within 14 days, and a new due date a week on for an overdue task. A change
+in the law that touches a document needs the law feed on the device and
+waits; so does a probation ending (no probation date is kept yet).
+
+The organization ceiling (decision 8) is not built yet: each member
+chooses their own level, and since every HR kind is capped at `prepare`,
+no member can let the Advisor act alone. It needs a server column and an
+admin setting, and comes with the first HR kind that may act.
+

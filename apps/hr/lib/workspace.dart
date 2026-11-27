@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/hr.dart';
 import 'package:flutter/foundation.dart';
 
@@ -28,7 +29,7 @@ enum Stage {
 }
 
 /// One person's view of the workspace.
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
   Workspace(this.core, {this.models = const PlatformDeviceModels()});
 
   final CorePort core;
@@ -52,6 +53,12 @@ class Workspace extends ChangeNotifier {
   List<HrScoreSnapshot> scoreHistory = const [];
   List<HrNotification> notifications = const [];
   HrScore? score;
+
+  /// How much the Advisor may do (ADR-0034), and what it prepared.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
 
   /// The organization's documents, in the member's language as last read.
   List<HrDocument> documents = const [];
@@ -90,7 +97,83 @@ class Workspace extends ChangeNotifier {
     await _readCompliance();
     notifications = await core.notifications();
     documents = await core.documents(_docLang);
+    await _readAgent();
   }
+
+  // ── The Advisor's suggestions (ADR-0034) ──────────────────────────
+
+  /// A look the person didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. A failure here never
+  /// stops the workspace.
+  Future<void> _readAgent() async {
+    try {
+      await core.agentRun();
+      agent = await core.agentSettings();
+      proposals = await core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  /// After a change the Advisor made or took back: the tasks again, the
+  /// suggestions again, and the change on its way to the server.
+  Future<void> _afterAgent() async {
+    await _readCompliance();
+    agent = await core.agentSettings();
+    proposals = await core.agentProposals();
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await core.agentSetLevel(level);
+    await core.agentRun();
+    await _afterAgent();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await core.agentSetPaused(paused);
+    if (!paused) await core.agentRun();
+    await _afterAgent();
+  }
+
+  /// Nothing the Advisor prepares may run alone (each is a `record`), so
+  /// the switch is never shown; kept for the shared screens.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await core.agentAsk();
+    await _afterAgent();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    final p = await core.agentApprove(id);
+    await _afterAgent();
+    unawaited(sync());
+    return p;
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await core.agentDecline(id);
+    await _afterAgent();
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    final p = await core.agentUndo(id);
+    await _afterAgent();
+    unawaited(sync());
+    return p;
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 
   /// The language document titles are read in.
   Future<void> readDocumentsIn(String lang) async {

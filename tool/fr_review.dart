@@ -59,6 +59,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/workspace.dart',
   'packages/dutiva_l10n/lib/src/hr/compliance.dart',
   'packages/dutiva_l10n/lib/src/hr/advisor.dart',
+  'packages/dutiva_l10n/lib/src/hr/agent.dart',
   'packages/dutiva_l10n/lib/src/hr/documents.dart',
   'packages/dutiva_l10n/lib/src/hr/flows.dart',
   'packages/dutiva_l10n/lib/src/hr/fields.dart',

@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'analytics.dart';
 import 'app.dart';
+import 'assistant.dart';
 import 'calendar.dart';
 import 'compliance.dart';
 import 'documents.dart';
@@ -185,6 +186,17 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: Space.sm),
         SyncNotice(workspace: workspace),
+        // The Advisor's help (ADR-0034): asked once the workspace has
+        // something in it (not in focus, which keeps Home to what is due),
+        // then what it prepared, waiting for the member.
+        if (!empty && !focus && workspace.agent?.chosen == false) ...[
+          AgentQuestion(host: workspace, look: hrLook),
+          const SizedBox(height: Space.md),
+        ],
+        if (workspace.proposals.isNotEmpty) ...[
+          AgentSuggestions(host: workspace, look: hrLook),
+          const SizedBox(height: Space.md),
+        ],
         if (overdue > 0 || dueSoon > 0)
           HrCard(
             care: overdue > 0,
@@ -437,6 +449,20 @@ class AreasScreen extends StatelessWidget {
                 onPressed: workspace.signOut,
                 icon: const Icon(LucideIcons.logOut),
                 label: Text(context.t(HrAccess.signOut)),
+              ),
+            ],
+          ),
+        ),
+        ListenableBuilder(
+          listenable: workspace,
+          builder: (context, _) => HrCard(
+            title: hrLook.fill(context, AgentText.heading),
+            children: [
+              AgentSettingsSection(
+                host: workspace,
+                look: hrLook,
+                heading: false,
+                about: HrAgent.what,
               ),
             ],
           ),

@@ -3774,4 +3774,248 @@ Leave: two weeks.
         assert!(m[0].writes());
         assert_eq!(m[1].modules(), vec![HrModule::Cases]);
     }
+    #[cfg(feature = "agent")]
+    mod assistant {
+        use super::*;
+        use crate::agent::{HR_MOVE_DUE, HR_POLICY_TASK, HR_RENEWAL_TASK, HR_REVIEW_TASK};
+        use crate::hr_compliance::{HrPolicy, HrTask};
+        use crate::hr_more::HrFieldValue;
+
+        fn v(k: &str, x: &str) -> HrFieldValue {
+            HrFieldValue {
+                key: k.into(),
+                value: x.into(),
+            }
+        }
+
+        fn at(day: &str) -> time::OffsetDateTime {
+            time::OffsetDateTime::parse(
+                &format!("{day}T12:00:00Z"),
+                &time::format_description::well_known::Rfc3339,
+            )
+            .unwrap()
+        }
+
+        /// An organization with one of each thing the Advisor watches, as
+        /// of 2026-12-01.
+        fn seeded(fake: &Fake) -> Core {
+            let core = core(fake);
+            core.hr_create_organization("Maple", None).unwrap();
+            let ada = core.hr_save_person(person("Ada")).unwrap();
+            core.hr_save_record(
+                "expiry",
+                "",
+                Some(&ada),
+                &[
+                    v("name", "First aid"),
+                    v("kind", "certification"),
+                    v("expiry_date", "2026-12-20"),
+                ],
+            )
+            .unwrap();
+            // Far off: nothing yet.
+            core.hr_save_record(
+                "expiry",
+                "",
+                Some(&ada),
+                &[
+                    v("name", "Forklift"),
+                    v("kind", "certification"),
+                    v("expiry_date", "2027-06-01"),
+                ],
+            )
+            .unwrap();
+            core.hr_save_record(
+                "review",
+                "",
+                Some(&ada),
+                &[
+                    v("review_date", "2026-06-10"),
+                    v("next_review_date", "2026-12-10"),
+                ],
+            )
+            .unwrap();
+            core.hr_save_policy(HrPolicy {
+                name: "Leave".into(),
+                status: "up_to_date".into(),
+                last_reviewed: Some("2026-01-15".into()),
+                ..HrPolicy::default()
+            })
+            .unwrap();
+            core.hr_save_policy(HrPolicy {
+                name: "Harassment".into(),
+                status: "up_to_date".into(),
+                last_reviewed: Some("2026-11-01".into()),
+                ..HrPolicy::default()
+            })
+            .unwrap();
+            core.hr_save_task(HrTask {
+                title: "Post the ESA poster".into(),
+                category: "general".into(),
+                priority: "medium".into(),
+                status: "open".into(),
+                due_date: Some("2026-11-20".into()),
+                ..HrTask::default()
+            })
+            .unwrap();
+            core
+        }
+
+        #[test]
+        fn the_advisor_prepares_tasks_and_never_files_one_alone() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.agent_set_level("prepare").unwrap();
+            // `record` can never be allowed to act.
+            assert!(core.agent_set_act("record", true).is_err());
+            let run = core.agent_run_at(at("2026-12-01")).unwrap();
+            assert_eq!((run.proposed, run.done), (4, 0));
+            let mut actions: Vec<&str> = Vec::new();
+            let ps = core.agent_proposals().unwrap();
+            for p in &ps {
+                assert_eq!(p.kind, "record");
+                actions.push(match p.action.as_str() {
+                    HR_RENEWAL_TASK => "renew",
+                    HR_POLICY_TASK => "policy",
+                    HR_REVIEW_TASK => "review",
+                    HR_MOVE_DUE => "move",
+                    other => panic!("{other}"),
+                });
+            }
+            actions.sort_unstable();
+            assert_eq!(actions, ["move", "policy", "renew", "review"]);
+            let policy = ps.iter().find(|p| p.action == HR_POLICY_TASK).unwrap();
+            // Reviewed ten months ago, past the default 90 days; the other
+            // a month ago is not.
+            assert_eq!(policy.args[0], "Leave");
+            assert_eq!(policy.args[1], "overdue");
+            // Nothing was written until a person approves.
+            assert_eq!(core.hr_tasks().unwrap().len(), 1);
+            // A second look proposes nothing new.
+            assert_eq!(core.agent_run_at(at("2026-12-01")).unwrap().proposed, 0);
+        }
+
+        #[test]
+        fn an_approved_task_is_written_once_and_undone_by_cancelling_it() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let renew = core
+                .agent_proposals()
+                .unwrap()
+                .into_iter()
+                .find(|p| p.action == HR_RENEWAL_TASK)
+                .unwrap();
+            assert_eq!(renew.args, ["First aid", "Ada", "2026-12-20"]);
+            let done = core.agent_approve(&renew.id).unwrap();
+            assert_eq!(done.state, "done");
+            assert!(done.undoable);
+            let t = core
+                .hr_tasks()
+                .unwrap()
+                .into_iter()
+                .find(|t| t.category == "renewal")
+                .unwrap();
+            assert_eq!(t.title, "Renew First aid (Ada)");
+            assert_eq!(t.due_date.as_deref(), Some("2026-12-20"));
+            assert_eq!(t.status, "open");
+            assert!(t.sync.pending);
+            let undone = core.agent_undo(&renew.id).unwrap();
+            assert_eq!(undone.state, "undone");
+            let id = t.id;
+            let t = core
+                .hr_tasks()
+                .unwrap()
+                .into_iter()
+                .find(|t| t.id == id)
+                .unwrap();
+            assert_eq!(t.status, "cancelled");
+            // Undone is never proposed again.
+            assert_eq!(core.agent_run_at(at("2026-12-02")).unwrap().proposed, 0);
+        }
+
+        #[test]
+        fn a_task_already_there_is_not_proposed_and_a_touched_one_stays() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.hr_save_task(HrTask {
+                title: "Performance review: Ada".into(),
+                category: "review".into(),
+                priority: "medium".into(),
+                status: "in_progress".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let ps = core.agent_proposals().unwrap();
+            assert!(ps.iter().all(|p| p.action != HR_REVIEW_TASK));
+            // The overdue poster: moved, then marked done by hand, so the
+            // move can't be taken back.
+            let mv = ps.iter().find(|p| p.action == HR_MOVE_DUE).unwrap();
+            assert_eq!(mv.args[1..], ["2026-11-20", "2026-12-08"]);
+            core.agent_approve(&mv.id).unwrap();
+            let mut poster = core
+                .hr_tasks()
+                .unwrap()
+                .into_iter()
+                .find(|t| t.title == "Post the ESA poster")
+                .unwrap();
+            assert_eq!(poster.due_date.as_deref(), Some("2026-12-08"));
+            poster.status = "completed".into();
+            core.hr_save_task(poster).unwrap();
+            assert!(matches!(
+                core.agent_undo(&mv.id),
+                Err(CoreError::Rejected(c)) if c == "cannot_undo"
+            ));
+        }
+
+        #[test]
+        fn the_tasks_are_written_in_the_organizations_language() {
+            use crate::hr_settings::HrOrganization;
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            let org = core.hr_organization().unwrap();
+            core.hr_save_organization(HrOrganization {
+                default_language: "FR".into(),
+                ..org
+            })
+            .unwrap();
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let review = core
+                .agent_proposals()
+                .unwrap()
+                .into_iter()
+                .find(|p| p.action == HR_REVIEW_TASK)
+                .unwrap();
+            core.agent_approve(&review.id).unwrap();
+            assert!(
+                core.hr_tasks()
+                    .unwrap()
+                    .iter()
+                    .any(|t| t.title == "Évaluation du rendement : Ada")
+            );
+        }
+
+        #[test]
+        fn a_consultant_outside_compliance_gets_no_proposals() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.sync().unwrap();
+            let org = fake.0.lock().unwrap().orgs[0].0.clone();
+            core.db()
+                .replace_memberships(&[HrMembership {
+                    organization_id: org,
+                    organization_name: "Maple".into(),
+                    role: HrRole::Consultant,
+                    granted_modules: vec!["cases".into()],
+                    access_expires_at: None,
+                }])
+                .unwrap();
+            core.agent_set_level("prepare").unwrap();
+            assert_eq!(core.agent_run_at(at("2026-12-01")).unwrap().proposed, 0);
+        }
+    }
 }
