@@ -59,6 +59,10 @@ pub const PROPOSAL_DAYS: i64 = 7;
 pub const DAILY_MAX: u32 = 25;
 /// The most the person can set [`AgentSettings::daily_max`] to.
 pub const DAILY_MAX_LIMIT: u32 = 200;
+/// How many days "Later" puts a proposal off, unless the person picks.
+pub const LATER_DAYS: u32 = 3;
+/// The most days a proposal can be put off.
+pub const LATER_MAX_DAYS: u32 = 30;
 /// How many log entries [`Core::agent_log`] returns at most.
 pub const LOG_MAX: u32 = 500;
 
@@ -234,6 +238,46 @@ pub struct AgentProposal {
     pub decided_at: Option<String>,
     /// Done and can still be taken back.
     pub undoable: bool,
+    /// How it was made, for "Why this?": `look` (a look the person didn't
+    /// ask for), `asked` ("Look now") or `chat` (offered in a
+    /// conversation).
+    pub origin: String,
+    /// Put off by the person ("Later") until this time; it waits out of
+    /// sight until then.
+    pub later_until: Option<String>,
+    /// The steps of a grouped proposal, applied together; empty for one
+    /// action.
+    pub steps: Vec<AgentStep>,
+}
+
+/// One step of a grouped proposal, worded by the app as an action of its
+/// own (`hr.task`: a task's title and due day).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentStep {
+    /// What the step does, a code the app words.
+    pub action: String,
+    /// The names the app words it with.
+    pub args: Vec<String>,
+}
+
+fn steps_of(payload: &str) -> Vec<AgentStep> {
+    let v: Value = serde_json::from_str(payload).unwrap_or(Value::Null);
+    let words = |x: &Value| -> Vec<String> {
+        x.as_array().map_or_else(Vec::new, |a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        })
+    };
+    v["steps"].as_array().map_or_else(Vec::new, |a| {
+        a.iter()
+            .map(|s| AgentStep {
+                action: s["action"].as_str().unwrap_or_default().to_owned(),
+                args: words(&s["args"]),
+            })
+            .collect()
+    })
 }
 
 /// What one run did.
@@ -315,6 +359,7 @@ impl Core {
 
     /// The organization's ceiling, from the product that has one.
     #[allow(clippy::unnecessary_wraps)]
+    #[cfg_attr(not(feature = "hr_workspace"), allow(clippy::unused_self))]
     fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
         #[cfg(feature = "hr_workspace")]
         if self.hr_product().is_ok() {
@@ -485,7 +530,14 @@ impl Core {
             if !proposes || self.agent_known(&c.dedupe)? {
                 continue;
             }
-            let id = self.agent_keep(&c, now)?;
+            let origin = if c.action.starts_with("chat.") {
+                "chat"
+            } else if asked {
+                "asked"
+            } else {
+                "look"
+            };
+            let id = self.agent_keep(&c, now, origin)?;
             if !asked
                 && effective == Level::Act
                 && self.agent_done_today(c.kind, now)? < s.daily_max
@@ -506,8 +558,51 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>> {
-        self.agent_expire(OffsetDateTime::now_utc())?;
-        self.agent_rows("WHERE state = 'pending' ORDER BY created_at, id", u32::MAX)
+        self.agent_proposals_at(OffsetDateTime::now_utc())
+    }
+
+    pub(crate) fn agent_proposals_at(&self, now: OffsetDateTime) -> Result<Vec<AgentProposal>> {
+        self.agent_expire(now)?;
+        self.agent_rows_by(
+            "WHERE state = 'pending' AND (later_until IS NULL OR later_until <= ?1) \
+             ORDER BY created_at, id",
+            &rfc(now),
+        )
+    }
+
+    /// Puts a pending proposal off ("Later"): out of sight for `days`
+    /// ([`LATER_DAYS`] when 0), then back; it waits [`PROPOSAL_DAYS`] more
+    /// from then before it expires. Nothing changes, and it is not made
+    /// again meanwhile.
+    ///
+    /// # Errors
+    /// `Rejected`: `not_found`, `not_pending`, `out_of_range` above
+    /// [`LATER_MAX_DAYS`].
+    pub fn agent_later(&self, id: &str, days: u32) -> Result<AgentProposal> {
+        self.agent_later_at(id, days, OffsetDateTime::now_utc())
+    }
+
+    pub(crate) fn agent_later_at(
+        &self,
+        id: &str,
+        days: u32,
+        now: OffsetDateTime,
+    ) -> Result<AgentProposal> {
+        let days = if days == 0 { LATER_DAYS } else { days };
+        if days > LATER_MAX_DAYS {
+            return Err(rejected("out_of_range"));
+        }
+        self.agent_pending_only(id)?;
+        let until = now + time::Duration::days(i64::from(days));
+        self.db().conn.execute(
+            "UPDATE agent_proposals SET later_until = ?2, expires_at = ?3 WHERE id = ?1",
+            params![
+                id,
+                rfc(until),
+                rfc(until + time::Duration::days(PROPOSAL_DAYS))
+            ],
+        )?;
+        self.agent_one(id)
     }
 
     /// What became of every decided proposal, newest first: the log.
@@ -653,7 +748,7 @@ impl Core {
         if self.agent_known(&c.dedupe)? {
             return Ok(());
         }
-        self.agent_keep(c, OffsetDateTime::now_utc())?;
+        self.agent_keep(c, OffsetDateTime::now_utc(), "chat")?;
         Ok(())
     }
 
@@ -689,13 +784,13 @@ impl Core {
         )?)
     }
 
-    fn agent_keep(&self, c: &Candidate, now: OffsetDateTime) -> Result<String> {
+    fn agent_keep(&self, c: &Candidate, now: OffsetDateTime, origin: &str) -> Result<String> {
         let id = Uuid::new_v4().to_string();
         let enc = |v: &Vec<String>| serde_json::to_string(v).unwrap_or_else(|_| "[]".into());
         self.db().conn.execute(
             "INSERT INTO agent_proposals (id, kind, action, dedupe, subject, args, payload, \
-             sources, state, created_at, expires_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', ?9, ?10)",
+             sources, state, created_at, expires_at, origin) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', ?9, ?10, ?11)",
             params![
                 id,
                 c.kind,
@@ -707,6 +802,7 @@ impl Core {
                 enc(&c.sources),
                 rfc(now),
                 rfc(now + time::Duration::days(PROPOSAL_DAYS)),
+                origin,
             ],
         )?;
         Ok(id)
@@ -800,7 +896,8 @@ impl Core {
         let db = self.db();
         let mut stmt = db.conn.prepare(&format!(
             "SELECT id, kind, action, subject, args, sources, state, decided_by, error, \
-             created_at, expires_at, decided_at, undo FROM agent_proposals {tail}"
+             created_at, expires_at, decided_at, undo, origin, later_until, payload \
+             FROM agent_proposals {tail}"
         ))?;
         let map = |r: &rusqlite::Row<'_>| {
             Ok((
@@ -818,6 +915,9 @@ impl Core {
                     expires_at: r.get(10)?,
                     decided_at: r.get(11)?,
                     undoable: false,
+                    origin: r.get(13)?,
+                    later_until: r.get(14)?,
+                    steps: steps_of(&r.get::<_, String>(15)?),
                 },
                 r.get::<_, Option<String>>(12)?,
             ))
@@ -1235,6 +1335,14 @@ pub const HR_POLICY_TASK: &str = "hr.policy_task";
 pub const HR_REVIEW_TASK: &str = "hr.review_task";
 /// HR: a new due date for a task past its own.
 pub const HR_MOVE_DUE: &str = "hr.move_due";
+/// HR: a new person's first weeks, as several tasks approved together.
+pub const HR_ONBOARDING: &str = "hr.onboarding";
+/// HR: one task of a grouped proposal (a step's words).
+pub const HR_TASK_STEP: &str = "hr.task";
+/// How many days before a start date HR proposes the first weeks.
+pub const HR_ONBOARD_AHEAD: i64 = 14;
+/// How many days after a start date it still does.
+pub const HR_ONBOARD_SINCE: i64 = 7;
 /// How many days ahead an expiry makes HR propose its renewal.
 pub const HR_EXPIRY_DAYS: i64 = 30;
 /// How many days ahead a review's next date makes HR propose its task.
@@ -1437,6 +1545,92 @@ impl HrSweep {
             .collect()
     }
 
+    /// A person starting soon (or just started), with no unfinished task
+    /// in their name yet: their first weeks, as tasks approved together.
+    fn onboarding(&self, people: &[crate::hr_work::HrPerson]) -> Vec<Candidate> {
+        people
+            .iter()
+            .filter(|p| p.status == "active" && p.termination_date.is_none())
+            .filter_map(|p| {
+                let start = p.start_date.clone()?;
+                let start = start.get(..10)?.to_owned();
+                if start < self.day(-HR_ONBOARD_SINCE) || start > self.day(HR_ONBOARD_AHEAD) {
+                    return None;
+                }
+                let name = p.name.trim();
+                let low = name.to_lowercase();
+                if name.is_empty() || self.titles.iter().any(|t| t.contains(&low)) {
+                    return None;
+                }
+                let first = time::Date::parse(
+                    &start,
+                    time::macros::format_description!("[year]-[month]-[day]"),
+                )
+                .ok()?;
+                let on = |n: i64| {
+                    let d = ymd(first + time::Duration::days(n));
+                    if d < self.day(0) { self.day(0) } else { d }
+                };
+                let mut steps = vec![
+                    (
+                        self.words(
+                            &format!("Prepare {name}'s first day"),
+                            &format!("Préparer la première journée de {name}"),
+                        ),
+                        "high",
+                        on(-1),
+                    ),
+                    (
+                        self.words(
+                            &format!("Go over the policies with {name}"),
+                            &format!("Passer en revue les politiques avec {name}"),
+                        ),
+                        "medium",
+                        on(7),
+                    ),
+                    (
+                        self.words(
+                            &format!("30-day check-in with {name}"),
+                            &format!("Rencontre des 30 jours avec {name}"),
+                        ),
+                        "medium",
+                        on(30),
+                    ),
+                ];
+                if let Some(end) = p.probation_end_date.as_deref().and_then(|d| d.get(..10)) {
+                    steps.push((
+                        self.words(
+                            &format!("Probation review: {name}"),
+                            &format!("Fin de la période d'essai : {name}"),
+                        ),
+                        "medium",
+                        if end < self.day(0).as_str() {
+                            self.day(0)
+                        } else {
+                            end.to_owned()
+                        },
+                    ));
+                }
+                Some(Candidate {
+                    kind: "record",
+                    action: HR_ONBOARDING,
+                    dedupe: format!("hr.onboarding:{}:{start}", p.id),
+                    subject: vec![p.id.clone()],
+                    args: vec![name.to_owned(), start.clone(), steps.len().to_string()],
+                    payload: json!({
+                        "steps": steps.iter().map(|(title, priority, due)| json!({
+                            "action": HR_TASK_STEP,
+                            "args": [title, due],
+                            "title": title, "category": "onboarding",
+                            "priority": priority, "due": due,
+                        })).collect::<Vec<_>>(),
+                    }),
+                    sources: vec![p.id.clone()],
+                })
+            })
+            .collect()
+    }
+
     fn overdue(&self, tasks: &[crate::hr_compliance::HrTask]) -> Vec<Candidate> {
         let now = self.day(0);
         let to = self.day(HR_MOVE_DAYS);
@@ -1499,7 +1693,9 @@ impl Core {
                 .map(|t| t.title.trim().to_lowercase())
                 .collect(),
         };
+        let people = self.hr_people()?;
         let mut out = Vec::new();
+        out.extend(sweep.onboarding(&people));
         out.extend(sweep.expiries(&self.hr_records("expiry", None)?));
         out.extend(sweep.policies(&self.hr_policies()?, org.policy_review_days));
         out.extend(sweep.reviews(&self.hr_records("review", None)?));
@@ -1536,6 +1732,45 @@ impl Core {
                 Ok(json!({ "task": id }))
             }
             crate::hr_actions::HR_ADVISOR_ACTION => self.hr_advisor_agent_do(payload),
+            HR_ONBOARDING => {
+                // Each step a task, those whose title an unfinished task
+                // already has left out; all or nothing written here.
+                let open: std::collections::BTreeSet<String> = self
+                    .hr_tasks()?
+                    .iter()
+                    .filter(|t| hr_open(t))
+                    .map(|t| t.title.trim().to_lowercase())
+                    .collect();
+                let steps = payload["steps"].as_array().cloned().unwrap_or_default();
+                let fresh: Vec<&Value> = steps
+                    .iter()
+                    .filter(|st| {
+                        !open.contains(
+                            &st["title"]
+                                .as_str()
+                                .unwrap_or_default()
+                                .trim()
+                                .to_lowercase(),
+                        )
+                    })
+                    .collect();
+                if fresh.is_empty() {
+                    return Err(rejected("changed"));
+                }
+                let mut made = Vec::new();
+                for st in fresh {
+                    let g = |k: &str| st[k].as_str().unwrap_or_default().to_owned();
+                    made.push(self.hr_save_task(HrTask {
+                        title: g("title"),
+                        category: g("category"),
+                        priority: g("priority"),
+                        status: "open".into(),
+                        due_date: Some(g("due")),
+                        ..HrTask::default()
+                    })?);
+                }
+                Ok(json!({ "tasks": made }))
+            }
             HR_MOVE_DUE => {
                 let (id, from, to) = (s("task"), s("from"), s("to"));
                 let mut t = self
@@ -1554,6 +1789,15 @@ impl Core {
     }
 
     fn hr_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        if action == HR_ONBOARDING {
+            // While any of its tasks is still untouched.
+            let tasks = self.hr_tasks()?;
+            return Ok(undo["tasks"].as_array().is_some_and(|ids| {
+                ids.iter()
+                    .filter_map(Value::as_str)
+                    .any(|id| tasks.iter().any(|t| t.id == id && t.status == "open"))
+            }));
+        }
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         let Some(t) = self.hr_task_by_id(&s("task"))? else {
             return Ok(false);
@@ -1571,6 +1815,21 @@ impl Core {
     }
 
     fn hr_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        if action == HR_ONBOARDING {
+            // The untouched ones are cancelled; one already worked on stays.
+            for id in undo["tasks"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                if let Some(mut t) = self.hr_task_by_id(id)?.filter(|t| t.status == "open") {
+                    t.status = "cancelled".into();
+                    self.hr_save_task(t)?;
+                }
+            }
+            return Ok(());
+        }
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         let mut t = self
             .hr_task_by_id(&s("task"))?

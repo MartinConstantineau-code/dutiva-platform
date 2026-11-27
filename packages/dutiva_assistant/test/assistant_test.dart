@@ -1,6 +1,6 @@
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart'
-    show AgentCap, AgentProposal, AgentRun, AgentSettings;
+    show AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +31,8 @@ class _Host implements AssistantHost {
   Future<AgentProposal> approve(String id) => throw UnimplementedError();
   @override
   Future<void> decline(String id) async {}
+  @override
+  Future<void> later(String id) async => calls.add('later $id');
   @override
   Future<AgentProposal> undo(String id) => throw UnimplementedError();
   @override
@@ -105,4 +107,52 @@ void main() {
     expect(act.onChanged, isNull);
     expect(find.text(AgentText.orgActLimited.en), findsOneWidget);
   });
+
+  testWidgets(
+    'a grouped suggestion lists its steps; Why this? says how it came; Later sets it aside',
+    (tester) async {
+      final host = _Host()
+        ..proposals = const [
+          AgentProposal(
+            id: 'p1',
+            kind: 'record',
+            action: 'group',
+            subject: ['x'],
+            args: [],
+            sources: ['a', 'b'],
+            state: 'pending',
+            createdAt: '2026-11-27T12:00:00Z',
+            expiresAt: '2026-12-04T12:00:00Z',
+            undoable: false,
+            origin: 'look',
+            steps: [
+              AgentStep(action: 'one', args: []),
+              AgentStep(action: 'two', args: []),
+            ],
+          ),
+        ];
+      await tester.pumpWidget(_app(AgentSuggestions(host: host, look: _look)));
+      expect(find.text('• one'), findsOneWidget);
+      expect(find.text('• two'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('why-p1')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Helper found this on its own, because you chose “Do the legwork for me”.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Made on 2026-11-27 from 2 of your records, on this device.'),
+        findsOneWidget,
+      );
+      expect(find.text('“Do it” does all 2 at once.'), findsOneWidget);
+      expect(find.text(AgentText.whyKinds['record']!.en), findsOneWidget);
+      expect(find.text('If you leave it, it goes away on 2026-12-04.'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('later-p1')));
+      await tester.pumpAndSettle();
+      expect(host.calls, ['later p1']);
+      expect(find.text('Set aside. It comes back in 3 days.'), findsOneWidget);
+    },
+  );
 }

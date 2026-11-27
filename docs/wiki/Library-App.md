@@ -255,3 +255,15 @@ rules are tested in Rust (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs`
 — nine tests over an in-memory `S3` fake simulating two devices, plus a
 live SigV4 round-trip against a real server, `shelf_s3.rs`'s ignored
 `live_round_trip`) and from Kotlin and Swift through UniFFI.
+
+## Android
+
+`android/` (store ID `ca.dutiva.library`, permanent once published; the
+build file follows Invest's: the NDK the Rust core is built with, Android
+8.0 and up, the upload key from `android/key.properties` or
+`DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
+until the app has its own. Under the assistant's settings, "Look while the
+app is closed" schedules the look about once an hour (no server: it only looks), and "Tell me
+when a suggestion waits" a quiet notification, never what it is
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+Off by default; not yet run on a device.

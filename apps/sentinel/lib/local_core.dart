@@ -569,6 +569,8 @@ class LocalCore implements CorePort {
     expiresAt: p.expiresAt,
     decidedAt: state == 'pending' ? null : nowIso(),
     undoable: false,
+    origin: 'look',
+    steps: const [],
   );
 
   @override
@@ -599,6 +601,7 @@ class LocalCore implements CorePort {
     for (final s in suggestionList) {
       final kind = s.kind == 'risk_accept' ? 'verdict' : 'record';
       if (kind == 'verdict' && !asked) continue;
+      if (_agentLater.contains(s.id)) continue;
       if (_agentProposals.values.any((p) => p.subject.first == s.id)) continue;
       final id = 'p-${++_agentIds}';
       _agentProposals[id] = AgentProposal(
@@ -612,6 +615,8 @@ class LocalCore implements CorePort {
         createdAt: nowIso(),
         expiresAt: nowIso(),
         undoable: false,
+        origin: 'look',
+        steps: const [],
       );
       proposed++;
     }
@@ -656,6 +661,17 @@ class LocalCore implements CorePort {
     final p = _agentPending(id);
     await dismissSuggestion(p.subject.first);
     return _agentProposals[id] = _agentAs(p, 'declined', by: 'person');
+  }
+
+  /// "Later", as far as the stand-in goes: set aside and not made again
+  /// this session (the core brings it back on its day).
+  final _agentLater = <String>{};
+
+  @override
+  Future<AgentProposal> agentLater(String id) async {
+    final p = _agentPending(id);
+    _agentLater.add(p.subject.first);
+    return _agentProposals.remove(id)!;
   }
 
   @override

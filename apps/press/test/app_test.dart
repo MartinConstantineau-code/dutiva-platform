@@ -847,7 +847,69 @@ void main() {
       expect((await core.agentProposals()).where((p) => p.action == 'press.follow_up'), isEmpty);
     });
 
-    testWidgets('the settings say what Paige looks at, with no switch to act alone', (
+    testWidgets('two follow-ups of one campaign are one suggestion; Later sets it aside', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      final yesterday = dayOf(DateTime.now().subtract(const Duration(days: 1)));
+      final campaign = await core.saveCampaign(
+        const PressCampaign(
+          id: '',
+          name: 'Spring launch',
+          channel: 'press',
+          status: 'active',
+          objective: '',
+          pendingSync: false,
+        ),
+      );
+      for (final subject in ['Our bakery reopens', 'A new oven']) {
+        final id = await core.savePitch(
+          PressPitch(
+            id: '',
+            campaignId: campaign,
+            subjectEn: subject,
+            subjectFr: '',
+            bodyEn: '',
+            bodyFr: '',
+            status: 'drafted',
+            outcomeNote: '',
+            pendingSync: false,
+          ),
+        );
+        await core.markPitchSent(id);
+        final i = core.pitchList.indexWhere((p) => p.id == id);
+        final p = core.pitchList[i];
+        core.pitchList[i] = PressPitch(
+          id: p.id,
+          campaignId: campaign,
+          subjectEn: p.subjectEn,
+          subjectFr: p.subjectFr,
+          bodyEn: p.bodyEn,
+          bodyFr: p.bodyFr,
+          status: 'sent',
+          sentAt: p.sentAt,
+          outcomeNote: p.outcomeNote,
+          followUpOn: yesterday,
+          pendingSync: false,
+        );
+      }
+      core.agent.setLevel('prepare');
+      await pumpApp(tester, core: core);
+      await reach(tester, find.byKey(const ValueKey('agent-suggestions')));
+      final group = (await core.agentProposals()).single;
+      expect(group.action, 'press.follow_ups');
+      expect(
+        find.text('Follow up on 2 pitches for “Spring launch”? Their days have come:'),
+        findsOneWidget,
+      );
+      expect(find.byKey(ValueKey('step-${group.id}-0')), findsOneWidget);
+      expect(find.byKey(ValueKey('step-${group.id}-1')), findsOneWidget);
+      await tap(tester, 'later-${group.id}');
+      expect(await core.agentProposals(), isEmpty);
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+    });
+
+    testWidgets('the settings say what Paige looks at, and her memories may be kept alone', (
       tester,
     ) async {
       final core = await due();
@@ -855,7 +917,12 @@ void main() {
       await tap(tester, 'open-settings');
       await reach(tester, find.text(PressAgent.what.en));
       expect(find.text(PressAgent.what.en), findsOneWidget);
-      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
+      // Only at "Do the legwork for me": first chosen, then the switch.
+      await tap(tester, 'agent-level-prepare');
+      await reach(tester, find.byKey(const ValueKey('agent-act')));
+      expect(find.textContaining(PressAgent.actWhat.en), findsOneWidget);
+      await tap(tester, 'agent-act');
+      expect(core.agent.act, ['organize']);
       await tap(tester, 'agent-look');
       expect(find.text(AgentText.lookedMany.en.replaceAll('{n}', '2')), findsOneWidget);
     });

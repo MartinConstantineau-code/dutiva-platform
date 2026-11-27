@@ -6,7 +6,7 @@
 // nothing here runs on its own.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart'
-    show AgentCap, AgentProposal, AgentRun, AgentSettings, Failure, FailureKind;
+    show AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep, Failure, FailureKind;
 
 /// What an app found that its assistant could propose.
 class AgentCandidate {
@@ -16,6 +16,7 @@ class AgentCandidate {
     required this.dedupe,
     required this.subject,
     this.args = const [],
+    this.steps = const [],
   });
 
   /// One of the core's kinds (`record`, `remind`, ...).
@@ -27,6 +28,9 @@ class AgentCandidate {
   final String dedupe;
   final List<String> subject;
   final List<String> args;
+
+  /// A grouped proposal's steps, approved together.
+  final List<AgentStep> steps;
 }
 
 /// The highest a kind may go, as the core's `ceiling`.
@@ -56,6 +60,10 @@ class AgentStandIn {
   /// The organization's ceiling, as the core lists it.
   List<AgentCap> orgCaps = const [];
 
+  /// The kinds let run without asking. The stand-in records the choice;
+  /// what it finds still waits (it has nothing of a kind that may act).
+  List<String> act = const [];
+
   final _proposals = <String, AgentProposal>{};
   final _keys = <String, String>{};
   int _ids = 0;
@@ -64,28 +72,32 @@ class AgentStandIn {
     level: level,
     chosen: chosen,
     paused: paused,
-    act: const [],
+    act: act,
     dailyMax: 25,
     orgCaps: orgCaps,
   );
 
-  AgentProposal _as(AgentProposal p, String state, {String? by}) => AgentProposal(
-    id: p.id,
-    kind: p.kind,
-    action: p.action,
-    subject: p.subject,
-    args: p.args,
-    sources: p.sources,
-    state: state,
-    decidedBy: by ?? p.decidedBy,
-    createdAt: p.createdAt,
-    expiresAt: p.expiresAt,
-    decidedAt: state == 'pending' ? null : _now(),
-    undoable: false,
-  );
+  AgentProposal _as(AgentProposal p, String state, {String? by, String? laterUntil}) =>
+      AgentProposal(
+        id: p.id,
+        kind: p.kind,
+        action: p.action,
+        subject: p.subject,
+        args: p.args,
+        sources: p.sources,
+        state: state,
+        decidedBy: by ?? p.decidedBy,
+        createdAt: p.createdAt,
+        expiresAt: p.expiresAt,
+        decidedAt: state == 'pending' ? null : _now(),
+        undoable: false,
+        origin: p.origin,
+        laterUntil: laterUntil ?? p.laterUntil,
+        steps: p.steps,
+      );
 
   void _withdraw(bool Function(AgentProposal p) which) {
-    for (final p in pending().where(which)) {
+    for (final p in _proposals.values.where((p) => p.state == 'pending' && which(p)).toList()) {
       _proposals[p.id] = _as(p, 'withdrawn');
     }
   }
@@ -95,6 +107,19 @@ class AgentStandIn {
     level = to;
     chosen = true;
     if (to != 'prepare') _withdraw((_) => true);
+    return settings();
+  }
+
+  /// Lets [kind] run without asking, or stops it: only a kind whose
+  /// ceiling is `act`, and that the organization leaves at `act`.
+  AgentSettings setAct(String kind, bool on) {
+    if (on && agentCeilings[kind] != 'act') {
+      throw const Failure(kind: FailureKind.rejected, code: 'above_ceiling');
+    }
+    if (on && _cap(kind) != 'act') {
+      throw const Failure(kind: FailureKind.rejected, code: 'org_ceiling');
+    }
+    act = [...act.where((k) => k != kind), if (on) kind];
     return settings();
   }
 
@@ -139,17 +164,27 @@ class AgentStandIn {
         createdAt: _now(),
         expiresAt: _now(),
         undoable: false,
+        origin: asked ? 'asked' : 'look',
+        steps: c.steps,
       );
       proposed++;
     }
     return AgentRun(proposed: proposed, done: 0, expired: 0);
   }
 
-  /// What waits, oldest first.
+  /// What waits, oldest first; one set aside ("Later") stays out of
+  /// sight until its day.
   List<AgentProposal> pending() => [
     for (final p in _proposals.values)
-      if (p.state == 'pending') p,
+      if (p.state == 'pending' && (p.laterUntil == null || p.laterUntil!.compareTo(_now()) <= 0)) p,
   ];
+
+  /// "Later": three days out of sight, as the core's `LATER_DAYS`.
+  AgentProposal later(String id) {
+    final p = _pending(id);
+    final until = DateTime.parse(_now()).add(const Duration(days: 3)).toUtc().toIso8601String();
+    return _proposals[id] = _as(p, 'pending', laterUntil: until);
+  }
 
   /// What became of each decided one, newest first.
   List<AgentProposal> log(int limit) =>

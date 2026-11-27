@@ -18,6 +18,9 @@ dependencies:
     path: ../../packages/dutiva_assistant
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
+  # The look while the app is closed, and a quiet word (ADR-0034).
+  dutiva_notice:
+    path: ../../packages/dutiva_notice
   dutiva_design:
     path: ../../packages/dutiva_design
   # The Advisor on this device (ADR-0021): the platform's model or Gemma,

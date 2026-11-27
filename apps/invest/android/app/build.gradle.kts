@@ -30,7 +30,10 @@ val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword
 
 android {
     namespace = "ca.dutiva.dutiva_invest"
-    compileSdk = flutter.compileSdkVersion
+    // At least 37: flutter_local_notifications and the androidx.core it
+    // brings compile against it. Only the APIs the build sees; the
+    // runtime behaviour follows targetSdk.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     // Pinned to the NDK the Rust core is cross-compiled with (cargo-ndk),
     // so the app and dutiva-core link against the same toolchain.
     ndkVersion = "30.0.16248370"

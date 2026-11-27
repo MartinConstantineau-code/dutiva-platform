@@ -28,6 +28,10 @@ String pressProposalWords(BuildContext context, AgentProposal p, {bool done = fa
       'subject': inLang(),
       'date': day(arg(2)),
     }),
+    'press.follow_ups' => context.tf(done ? PressAgent.followUpsDone : PressAgent.followUps, {
+      'campaign': arg(0),
+      'n': arg(1),
+    }),
     'press.close_campaign' => context.tf(
       done ? PressAgent.closeCampaignDone : PressAgent.closeCampaign,
       {'name': arg(0), 'date': day(arg(1))},
@@ -41,13 +45,15 @@ String pressProposalWords(BuildContext context, AgentProposal p, {bool done = fa
 
 Msg _pressFailure(Object e) => e is Failure ? failureWords(e) : PressCommon.failed;
 
-/// Paige's words for the shared screens, over [w]. Nothing Paige prepares
-/// may run without asking, so there is no switch for it; a follow-up
-/// approved opens its pitch.
+/// Paige's words for the shared screens, over [w]. The review queue's
+/// memories (`organize`) may be kept without asking, with the switch; the
+/// rest waits. A follow-up approved opens its pitch.
 AssistantLook paigeLook(Workspace w) => AssistantLook(
   name: PressPaige.name,
   words: pressProposalWords,
   failure: _pressFailure,
+  actKind: 'organize',
+  actWhat: PressAgent.actWhat,
   onDone: (context, p) {
     if (p.action != 'press.follow_up') return;
     final pitch = w.pitches.where((x) => x.id == p.subject.firstOrNull).firstOrNull;

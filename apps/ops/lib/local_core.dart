@@ -2005,4 +2005,6 @@ class LocalCore implements CorePort {
   Future<AgentProposal> agentDecline(String id) => agent.decline(id);
   @override
   Future<AgentProposal> agentUndo(String id) => agent.undo(id);
+  @override
+  Future<AgentProposal> agentLater(String id) async => agent.later(id);
 }

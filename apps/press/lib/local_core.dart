@@ -806,16 +806,40 @@ class LocalCore implements CorePort {
     if (organization == null) return;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     String day(String s) => s.length >= 10 ? s.substring(0, 10) : s;
+    // Follow-ups due, by campaign: two or more of one campaign are one
+    // grouped reminder, as the core makes them.
+    final due = <String?, List<PressPitch>>{};
     for (final p in pitchList) {
       final on = p.followUpOn;
       if (on == null || p.status != 'sent' || day(on).compareTo(today) > 0) continue;
-      yield AgentCandidate(
-        kind: 'remind',
-        action: 'press.follow_up',
-        dedupe: 'press.follow_up:${p.id}:$on',
-        subject: [p.id],
-        args: [p.subjectEn, p.subjectFr, on],
-      );
+      (due[p.campaignId] ??= []).add(p);
+    }
+    for (final MapEntry(key: campaign, value: pitches) in due.entries) {
+      final c = campaignList.where((c) => c.id == campaign).firstOrNull;
+      if (c != null && pitches.length > 1) {
+        yield AgentCandidate(
+          kind: 'remind',
+          action: 'press.follow_ups',
+          dedupe:
+              'press.follow_ups:${c.id}:${[for (final p in pitches) '${p.id}:${p.followUpOn}'].join(',')}',
+          subject: [c.id],
+          args: [c.name, '${pitches.length}'],
+          steps: [
+            for (final p in pitches)
+              AgentStep(action: 'press.follow_up', args: [p.subjectEn, p.subjectFr, p.followUpOn!]),
+          ],
+        );
+        continue;
+      }
+      for (final p in pitches) {
+        yield AgentCandidate(
+          kind: 'remind',
+          action: 'press.follow_up',
+          dedupe: 'press.follow_up:${p.id}:${p.followUpOn}',
+          subject: [p.id],
+          args: [p.subjectEn, p.subjectFr, p.followUpOn!],
+        );
+      }
     }
     for (final c in campaignList) {
       final ends = c.endsOn;
@@ -840,6 +864,8 @@ class LocalCore implements CorePort {
   Future<AgentSettings> agentSetLevel(String level) async => agent.setLevel(level);
   @override
   Future<AgentSettings> agentSetPaused(bool paused) async => agent.setPaused(paused);
+  @override
+  Future<AgentSettings> agentSetAct(String kind, bool on) async => agent.setAct(kind, on);
   @override
   Future<AgentRun> agentRun() async => agent.look(_agentFound(), asked: false);
   @override
@@ -872,4 +898,6 @@ class LocalCore implements CorePort {
   Future<AgentProposal> agentDecline(String id) => agent.decline(id);
   @override
   Future<AgentProposal> agentUndo(String id) => agent.undo(id);
+  @override
+  Future<AgentProposal> agentLater(String id) async => agent.later(id);
 }

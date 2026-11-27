@@ -1017,6 +1017,8 @@ impl Core {
 /// Press: a pitch whose follow-up day has come (approving opens it; the
 /// person writes and sends).
 pub const PRESS_FOLLOW_UP: &str = "press.follow_up";
+/// Press: two or more of one campaign's follow-ups due, as one reminder.
+pub const PRESS_FOLLOW_UPS: &str = "press.follow_ups";
 /// Press: a campaign past its end, marked done.
 pub const PRESS_CLOSE_CAMPAIGN: &str = "press.close_campaign";
 /// Press: one of the review queue's items, accepted or dismissed here.
@@ -1040,6 +1042,13 @@ impl Core {
         }
         let today = now.date().to_string();
         let mut out = Vec::new();
+        let campaigns = self.press_campaigns()?;
+        // Follow-ups due, by campaign: two or more of one campaign are one
+        // grouped reminder; the rest one each.
+        let mut due: std::collections::BTreeMap<
+            Option<String>,
+            Vec<(crate::press::PressPitch, String)>,
+        > = std::collections::BTreeMap::new();
         for p in self.press_pitches()? {
             let Some(on) = p.follow_up_on.clone() else {
                 continue;
@@ -1047,17 +1056,50 @@ impl Core {
             if p.status != "sent" || on.get(..10).unwrap_or_default() > today.as_str() {
                 continue;
             }
-            out.push(Candidate {
-                kind: "remind",
-                action: PRESS_FOLLOW_UP,
-                dedupe: format!("press.follow_up:{}:{on}", p.id),
-                subject: vec![p.id.clone()],
-                args: vec![p.subject_en.clone(), p.subject_fr.clone(), on],
-                payload: json!({ "pitch": p.id }),
-                sources: vec![p.id.clone()],
-            });
+            due.entry(p.campaign_id.clone()).or_default().push((p, on));
         }
-        for c in self.press_campaigns()? {
+        for (campaign, pitches) in due {
+            let name = campaign
+                .as_ref()
+                .and_then(|id| campaigns.iter().find(|c| &c.id == id))
+                .map(|c| c.name.clone());
+            if let (Some(id), Some(name)) = (campaign.as_ref(), name)
+                && pitches.len() > 1
+            {
+                let key: Vec<String> = pitches
+                    .iter()
+                    .map(|(p, on)| format!("{}:{on}", p.id))
+                    .collect();
+                out.push(Candidate {
+                    kind: "remind",
+                    action: PRESS_FOLLOW_UPS,
+                    dedupe: format!("press.follow_ups:{id}:{}", key.join(",")),
+                    subject: vec![id.clone()],
+                    args: vec![name, pitches.len().to_string()],
+                    payload: json!({
+                        "campaign": id,
+                        "steps": pitches.iter().map(|(p, on)| json!({
+                            "action": PRESS_FOLLOW_UP,
+                            "args": [p.subject_en, p.subject_fr, on],
+                        })).collect::<Vec<_>>(),
+                    }),
+                    sources: pitches.iter().map(|(p, _)| p.id.clone()).collect(),
+                });
+                continue;
+            }
+            for (p, on) in pitches {
+                out.push(Candidate {
+                    kind: "remind",
+                    action: PRESS_FOLLOW_UP,
+                    dedupe: format!("press.follow_up:{}:{on}", p.id),
+                    subject: vec![p.id.clone()],
+                    args: vec![p.subject_en.clone(), p.subject_fr.clone(), on],
+                    payload: json!({ "pitch": p.id }),
+                    sources: vec![p.id.clone()],
+                });
+            }
+        }
+        for c in campaigns {
             let Some(ends) = c.ends_on.clone() else {
                 continue;
             };
@@ -1097,7 +1139,7 @@ impl Core {
     pub(crate) fn press_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
         let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
         match action {
-            PRESS_FOLLOW_UP => Ok(Value::Null),
+            PRESS_FOLLOW_UP | PRESS_FOLLOW_UPS => Ok(Value::Null),
             PRESS_CLOSE_CAMPAIGN => {
                 let c = self
                     .press_campaigns()?

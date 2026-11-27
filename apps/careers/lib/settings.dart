@@ -11,6 +11,7 @@ import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
 import 'assistant.dart';
@@ -149,6 +150,7 @@ class SettingsScreen extends StatelessWidget {
                 heading: false,
                 about: CareersAssistant.what,
               ),
+              BackgroundLookSwitches(app: 'careers', assistant: careersLook.name),
             ],
           ),
         ),

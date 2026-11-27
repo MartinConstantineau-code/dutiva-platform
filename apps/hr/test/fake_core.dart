@@ -1627,6 +1627,13 @@ class FakeCore implements CorePort {
   /// The organization's ceiling, as an admin last set it.
   var orgCaps = <AgentCap>[];
   final _proposals = <String, AgentProposal>{};
+
+  /// Set aside with "Later": out of the list, as the core keeps it out of
+  /// sight until its day.
+  final setAside = <String, AgentProposal>{};
+
+  @override
+  Future<AgentProposal> agentLater(String id) async => setAside[id] = _proposals.remove(id)!;
   var _p = 0;
 
   AgentSettings _agent() => AgentSettings(
@@ -1651,6 +1658,8 @@ class FakeCore implements CorePort {
     expiresAt: p.expiresAt,
     decidedAt: state == 'pending' ? null : '2026-11-22T12:00:00Z',
     undoable: state == 'done',
+    origin: 'look',
+    steps: const [],
   );
 
   @override
@@ -1695,6 +1704,8 @@ class FakeCore implements CorePort {
         createdAt: '2026-11-22T12:00:00Z',
         expiresAt: '2026-11-29T12:00:00Z',
         undoable: false,
+        origin: 'look',
+        steps: const [],
       );
       proposed++;
     }

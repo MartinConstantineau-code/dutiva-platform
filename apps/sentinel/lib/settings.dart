@@ -14,6 +14,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
 import 'assistant.dart';
@@ -415,6 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 heading: false,
                 about: SentinelAgent.what,
               ),
+              BackgroundLookSwitches(app: 'sentinel', assistant: sentinelLook.name),
             ],
           ),
           SentinelCard(

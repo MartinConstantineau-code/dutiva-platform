@@ -84,6 +84,7 @@ abstract interface class CorePort {
   Future<AgentProposal> assistantApprove(String id);
   Future<AgentProposal> assistantDecline(String id);
   Future<AgentProposal> assistantUndo(String id);
+  Future<AgentProposal> assistantLater(String id);
 
   // The four tools.
   Future<CareersToolResult> tool(
@@ -186,6 +187,8 @@ class BridgeCore implements CorePort {
   Future<AgentProposal> assistantDecline(String id) => _core.agentDecline(id: id);
   @override
   Future<AgentProposal> assistantUndo(String id) => _core.agentUndo(id: id);
+  @override
+  Future<AgentProposal> assistantLater(String id) => _core.agentLater(id: id, days: 0);
   @override
   Future<void> saveAgentSettings(CareersAgentSettings settings) =>
       _core.careersSaveAgentSettings(settings: settings);

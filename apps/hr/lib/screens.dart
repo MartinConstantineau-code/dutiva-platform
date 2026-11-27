@@ -11,6 +11,7 @@ import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'adaptive.dart';
 import 'analytics.dart';
@@ -464,6 +465,7 @@ class AreasScreen extends StatelessWidget {
                 heading: false,
                 about: HrAgent.what,
               ),
+              BackgroundLookSwitches(app: 'hr', assistant: hrLook.name),
             ],
           ),
         ),

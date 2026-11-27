@@ -85,6 +85,66 @@ abstract final class AgentText {
   );
   static const cannotUndo = Msg('This can no longer be undone.', 'Ceci ne peut plus être annulé.');
 
+  // "Later" and "Why this?" on each suggestion.
+  static const later = Msg('Later', 'Plus tard');
+  static const laterSaid = Msg(
+    'Set aside. It comes back in {n} days.',
+    'Mise de côté. Elle reviendra dans {n} jours.',
+  );
+  static const why = Msg('Why this?', 'Pourquoi ?');
+  static const whyLook = Msg(
+    '{assistant} found this on its own, because you chose “Do the legwork for me”.',
+    '{assistant} l’a trouvée de lui-même, parce que vous avez choisi « Préparez le travail pour moi ».',
+  );
+  static const whyAsked = Msg(
+    'You asked {assistant} to look (“Look now”).',
+    'Vous avez demandé à {assistant} de regarder (« Regarder maintenant »).',
+  );
+  static const whyChat = Msg(
+    '{assistant} offered this in a conversation, and it waits here too.',
+    '{assistant} l’a proposée dans une conversation, et elle attend ici aussi.',
+  );
+  static const whyFromOne = Msg(
+    'Made on {date} from one of your records, on this device.',
+    'Faite le {date} à partir d’un de vos dossiers, sur cet appareil.',
+  );
+  static const whyFromMany = Msg(
+    'Made on {date} from {n} of your records, on this device.',
+    'Faite le {date} à partir de {n} de vos dossiers, sur cet appareil.',
+  );
+  static const whySteps = Msg(
+    '“Do it” does all {n} at once.',
+    '« Le faire » fait les {n} d’un coup.',
+  );
+  static const whyExpires = Msg(
+    'If you leave it, it goes away on {date}.',
+    'Si vous la laissez, elle disparaît le {date}.',
+  );
+
+  /// Why a kind waits, or may not.
+  static const whyKinds = {
+    'record': Msg(
+      'It changes a record others can see, so it always waits for you.',
+      'Elle modifie un dossier que d’autres voient : elle attend donc toujours votre accord.',
+    ),
+    'send': Msg(
+      'It reaches another person, so it always waits for you.',
+      'Elle joint une autre personne : elle attend donc toujours votre accord.',
+    ),
+    'money': Msg(
+      'It is about money, so it always waits for you.',
+      'Elle touche l’argent : elle attend donc toujours votre accord.',
+    ),
+    'verdict': Msg(
+      'It is a judgment, so it is only ever a suggestion.',
+      'C’est un jugement : ce n’est jamais qu’une suggestion.',
+    ),
+  };
+  static const whyWaits = Msg(
+    'Nothing happens unless you say “Do it”.',
+    'Rien ne se passe tant que vous ne dites pas « Le faire ».',
+  );
+
   // The organization's ceiling (an admin's, in HR): how far every
   // member's assistant may go, kind by kind. `{limits}` is a list of
   // `kind: level` in these words.
@@ -123,4 +183,33 @@ abstract final class AgentText {
     final l = caps[level] ?? Msg(level, level);
     return Msg('${k.en}: ${l.en}', '${k.fr} : ${l.fr}');
   }
+}
+
+/// The background look, for the apps that share its switches
+/// (`dutiva_notice`) [FR self-authored]. `{assistant}` is the app's
+/// assistant. The notification never says what waits.
+abstract final class BackgroundText {
+  static const sync = Msg('Sync while the app is closed', 'Synchroniser quand l’app est fermée');
+  static const syncHint = Msg(
+    'About once an hour, on a network. Your changes go out, the latest comes in, and {assistant} looks for what to suggest.',
+    'Environ une fois par heure, avec une connexion. Vos changements partent, les nouveautés arrivent, et {assistant} regarde quoi suggérer.',
+  );
+  static const lookHint = Msg(
+    'About once an hour, {assistant} looks for what to suggest, on this device.',
+    'Environ une fois par heure, {assistant} regarde quoi suggérer, sur cet appareil.',
+  );
+  static const lookOnly = Msg('Look while the app is closed', 'Regarder quand l’app est fermée');
+  static const tell = Msg(
+    'Tell me when a suggestion waits',
+    'Me prévenir quand une suggestion attend',
+  );
+  static const tellHint = Msg(
+    'A quiet notification when a look while the app is closed leaves one of {assistant}’s suggestions, at “Do the legwork for me”. It never shows what the suggestion is.',
+    'Une notification discrète quand un coup d’œil, app fermée, laisse une suggestion de {assistant}, au niveau « Préparez le travail pour moi ». Elle ne montre jamais le contenu de la suggestion.',
+  );
+  static const waitingOne = Msg('A suggestion is waiting for you.', 'Une suggestion vous attend.');
+  static const waitingMany = Msg(
+    '{n} suggestions are waiting for you.',
+    '{n} suggestions vous attendent.',
+  );
 }

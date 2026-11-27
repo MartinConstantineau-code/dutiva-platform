@@ -279,3 +279,40 @@ with the background sync on, lets a notification say that a suggestion
 waits, once per suggestion, never what it is (Wellness's: no count).
 Neither has run on a device yet.
 
+## Amended 2026-11-27 (evening): "Why this?", "Later", grouped suggestions
+
+**"Why this?"** on every suggestion says, from the proposal itself, how it
+came (a look the person didn't ask for, "Look now", or a conversation),
+the day and how many of their records it was made from, why its kind
+waits (a record others see, another person, money, a judgment) and when
+it expires. No new data: a proposal now keeps its origin.
+
+**"Later"** sets a suggestion aside for three days (at most thirty): out
+of sight, not made again meanwhile, not in the log, then back with its
+seven days to wait. Declining stays what it was: not suggested again.
+
+**Grouped suggestions.** One proposal can hold several steps, shown one
+by one and applied by one approval: HR proposes a new person's first
+weeks (their first day prepared, the policies gone over, a 30-day
+check-in, the probation review) as one; Press folds two or more of one
+campaign's follow-ups into one reminder. Undo takes back the steps not
+yet worked on. The group's kind is its steps' kind, so its ceiling is
+theirs.
+
+**Paige may keep the review queue's memories without asking**, at "Do
+the legwork for me" with the switch (`organize`), logged. Undo needs
+Press's server to forget a memory, which it can't yet; the switch says
+so.
+
+**Background looks for HR, Ops, Press, Sentinel, Careers and Library.**
+They get Android projects (store IDs `ca.dutiva.hr`, `.ops`, `.press`,
+`.sentinel`, `.careers`, `.library`; permanent once published) and the
+same two switches as Invest and Wellness, now shared in `dutiva_notice`:
+the look while closed (about hourly, synced first where the app has a
+server; Library has none, so it only looks) and, with it on, the quiet
+word. A browser tab can't look while closed, so the web builds don't
+offer them. Every app's Rust build for Android now shares one folder
+outside the repository (`~/.dutiva/cargo-android`, or
+`DUTIVA_CARGO_TARGET_DIR`): one app's took about 10 GB. Not yet run on a
+device.
+

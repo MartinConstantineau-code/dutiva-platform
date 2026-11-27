@@ -3863,6 +3863,94 @@ Leave: two weeks.
         }
 
         #[test]
+        fn a_new_persons_first_weeks_are_one_suggestion_of_several_tasks() {
+            use crate::agent::{HR_ONBOARDING, HR_TASK_STEP};
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.hr_save_person(HrPerson {
+                start_date: Some("2026-12-07".into()),
+                probation_end_date: Some("2027-03-07".into()),
+                ..person("Bea")
+            })
+            .unwrap();
+            // Long gone: nothing for them.
+            core.hr_save_person(HrPerson {
+                start_date: Some("2026-09-01".into()),
+                ..person("Cy")
+            })
+            .unwrap();
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let ps = core.agent_proposals_at(at("2026-12-01")).unwrap();
+            let group: Vec<_> = ps.iter().filter(|p| p.action == HR_ONBOARDING).collect();
+            assert_eq!(group.len(), 1);
+            let g = group[0];
+            assert_eq!((g.kind.as_str(), g.origin.as_str()), ("record", "look"));
+            assert_eq!(g.args, ["Bea", "2026-12-07", "4"]);
+            assert_eq!(g.steps.len(), 4);
+            assert!(g.steps.iter().all(|s| s.action == HR_TASK_STEP));
+            assert_eq!(g.steps[0].args, ["Prepare Bea's first day", "2026-12-06"]);
+            assert_eq!(g.steps[3].args, ["Probation review: Bea", "2027-03-07"]);
+            // Approved: four tasks at once; undone: the untouched cancelled.
+            let before = core.hr_tasks().unwrap().len();
+            assert_eq!(core.agent_approve(&g.id).unwrap().state, "done");
+            let tasks = core.hr_tasks().unwrap();
+            assert_eq!(tasks.len(), before + 4);
+            let mut started = tasks
+                .iter()
+                .find(|t| t.title == "30-day check-in with Bea")
+                .unwrap()
+                .clone();
+            started.status = "in_progress".into();
+            core.hr_save_task(started).unwrap();
+            let log = core.agent_log(10).unwrap();
+            assert!(log[0].undoable);
+            core.agent_undo(&log[0].id).unwrap();
+            let tasks = core.hr_tasks().unwrap();
+            let bea: Vec<_> = tasks.iter().filter(|t| t.title.contains("Bea")).collect();
+            assert_eq!(bea.iter().filter(|t| t.status == "cancelled").count(), 3);
+            assert_eq!(bea.iter().filter(|t| t.status == "in_progress").count(), 1);
+            // Not made again.
+            assert_eq!(core.agent_run_at(at("2026-12-02")).unwrap().proposed, 0);
+        }
+
+        #[test]
+        fn later_puts_a_suggestion_out_of_sight_and_brings_it_back() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.agent_set_level("suggest").unwrap();
+            core.agent_ask().unwrap();
+            let now = at("2026-12-01");
+            let ps = core.agent_proposals_at(now).unwrap();
+            assert!(ps.iter().all(|p| p.origin == "asked"));
+            let p = ps[0].clone();
+            assert!(matches!(
+                core.agent_later_at(&p.id, 31, now),
+                Err(CoreError::Rejected(c)) if c == "out_of_range"
+            ));
+            let later = core.agent_later_at(&p.id, 0, now).unwrap();
+            assert_eq!(later.later_until.as_deref(), Some("2026-12-04T12:00:00Z"));
+            assert_eq!(later.expires_at, "2026-12-11T12:00:00Z");
+            assert!(
+                core.agent_proposals_at(now)
+                    .unwrap()
+                    .iter()
+                    .all(|x| x.id != p.id)
+            );
+            // Not made again meanwhile, and not in the log.
+            core.agent_ask().unwrap();
+            assert_eq!(core.agent_proposals_at(now).unwrap().len(), ps.len() - 1);
+            assert_eq!(core.agent_log(10).unwrap().len(), 0);
+            // Back on its day.
+            assert!(
+                core.agent_proposals_at(at("2026-12-04"))
+                    .unwrap()
+                    .iter()
+                    .any(|x| x.id == p.id)
+            );
+        }
+
+        #[test]
         fn the_advisor_prepares_tasks_and_never_files_one_alone() {
             let fake = Fake::default();
             let core = seeded(&fake);

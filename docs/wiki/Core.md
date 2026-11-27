@@ -10,7 +10,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `lib.rs` | none | Re-exports, and `version()`: the crate version, shown in each app's settings. |
 | `error.rs` | none | `CoreError` and `Result`. |
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
-| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`); Sentinel's, Invest's and Careers' (below). See [The assistant's autonomy](#the-assistants-autonomy). |
+| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migrations 33 and 34): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`); Sentinel's, Invest's and Careers' (below). See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
@@ -1615,7 +1615,18 @@ action the core would not.
 | `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling or the organization's, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
 | `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
 | `agent_proposals()` / `agent_log(limit)` | What waits, oldest first; every decided proposal, newest first (`done` with `decided_by` `person` or `rule`, `declined`, `expired`, `withdrawn`, `undone`, `failed`), `undoable` while the change can still be taken back. | — |
+| `agent_later(id, days)` | "Later": the pending proposal waits out of sight for `days` (3 when 0, at most 30), then comes back, with seven more days before it expires; it is not made again meanwhile and stays out of the log. | `Rejected` (`not_found`, `not_pending`, `out_of_range`) |
 | `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes nothing. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`, `org_ceiling`) |
+
+Each proposal also carries its `origin` (`look`, a look the person
+didn't ask for; `asked`, "Look now"; `chat`, offered in a conversation)
+and `later_until` (store migration 34), for "Why this?" and "Later" on
+the shared screens, which build "Why this?" from the proposal alone: how
+it came, the day and how many records it was made from, why its kind
+waits, and when it expires. A **grouped** proposal lists its `steps`
+(each an action and its words, `AgentStep`), applied together by one
+approval: HR's new person's first weeks (`hr.onboarding`, below) and
+Press's follow-ups of one campaign (`press.follow_ups`).
 
 Library's proposals, both `organize`: an exact copy (the same original
 BLAKE3 hash, `shelf@2`) that holds nothing of its own (no tags, notes,
@@ -1633,7 +1644,14 @@ that day (high within 7 days); a policy marked `needs_review` or
 `missing`, or last reviewed longer ago than the organization's
 `policy_review_days`, a `policy` task due in 14 days; a person's latest
 review whose next date is within 14 days, a `review` task; an unfinished
-task past its due date, a new date 7 days on. A task's title is written in
+task past its due date, a new date 7 days on; and a person who starts
+within 14 days (or started in the last 7), active, with no unfinished task
+in their name, their first weeks as one grouped proposal
+(`hr.onboarding`): their first day prepared (the day before), the
+policies gone over (a week in), a 30-day check-in and, with a probation
+end date, its review, each an `onboarding` task (a date already past
+becomes today). Approving writes the steps whose title no unfinished task
+has; undo cancels the ones still untouched. A task's title is written in
 the organization's `default_language` (`EN`, `FR`, or both), and none is
 proposed while an unfinished task of that title exists. Approving writes
 it through `hr_save_task` (queued like any edit); undo cancels a task not
@@ -1687,10 +1705,14 @@ date back while the task still has the new one); and, for a manager or
 above, an approval someone else asked for that has waited seven days
 (`remind`: done is opening it; the decision stays the member's). Press's
 (Paige's, `press_desk.rs`): a pitch `sent` whose follow-up day has come
-(`remind`), a campaign `active` or `paused` past its end, marked done
+(`remind`; two or more of one campaign are one grouped reminder,
+`press.follow_ups`), a campaign `active` or `paused` past its end, marked done
 (`record`), and each pending item of the review queue (a memory
 `organize`, the rest `record`; accepted online or dismissed, as on its
-own screen). Nothing is sent or published.
+own screen). Nothing is sent or published. A memory from the review queue
+is `organize`, so the person may let Paige keep those without asking;
+accepted on the server, a kept memory can't yet be taken back from the
+device (Press's server has no forget for it).
 
 **The assistant's own proposals in a conversation** wait in the same
 queue: what Tally or Mira offered in a conversation kept on this device

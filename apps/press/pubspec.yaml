@@ -18,6 +18,9 @@ dependencies:
     path: ../../packages/dutiva_assistant
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
+  # The look while the app is closed, and a quiet word (ADR-0034).
+  dutiva_notice:
+    path: ../../packages/dutiva_notice
   dutiva_device_ai:
     path: ../../packages/dutiva_device_ai
   dutiva_design:

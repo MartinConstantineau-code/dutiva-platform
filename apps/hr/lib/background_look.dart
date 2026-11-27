@@ -1,0 +1,35 @@
+// The look while the app is closed (ADR-0034; `dutiva_notice`): the
+// system runs it about once an hour once the member turns it on in
+// Settings. It opens the same encrypted copy with the key the app made
+// (never a new one), syncs, lets the assistant look, and, if asked, says that
+// a suggestion waits. Android only for now; not yet run on a device.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_notice/background.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// The build's project, as `main.dart` reads it.
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+/// The task the system runs.
+@pragma('vm:entry-point')
+void backgroundLookDispatcher() => serveBackgroundLook(
+  () => backgroundLook(
+    app: 'hr',
+    syncs: true,
+    title: 'Dutiva HR',
+    open: () async {
+      if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return null;
+      final key = await storedKey('dutiva.hr.db_key.v1');
+      if (key == null) return null;
+      final dir = await getApplicationSupportDirectory();
+      return DutivaCore.openHr(
+        dbPath: '${dir.path}/hr.db',
+        key: key,
+        supabaseUrl: _supabaseUrl,
+        anonKey: _anonKey,
+      );
+    },
+  ),
+);
