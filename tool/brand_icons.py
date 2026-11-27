@@ -270,13 +270,61 @@ def draw(name, size, *, rounded, mark_scale=1.0):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def finish_android(name, app, res):
+    """Android's adaptive layers and launch mark from the web icons already
+    drawn here. The maskable tile is scaled down onto its own ground, so the
+    launcher's safe zone matches the web's; the themed icon is the mark's
+    silhouette. This works for HR too, whose maple leaf predates the other
+    geometry in this file."""
+    web = os.path.join(app, 'web', 'icons')
+    maskable = os.path.join(web, 'Icon-maskable-512.png')
+    rounded = os.path.join(web, 'Icon-512.png')
+    if not (os.path.isdir(res) and os.path.exists(maskable) and os.path.exists(rounded)):
+        return
+    from collections import Counter
+
+    mask = Image.open(maskable).convert('RGB')
+    data = mask.tobytes()
+    ground = Counter(zip(data[0::3], data[1::3], data[2::3])).most_common(1)[0][0]
+    nodpi = os.path.join(res, 'drawable-nodpi')
+    os.makedirs(nodpi, exist_ok=True)
+
+    foreground = Image.new('RGB', (432, 432), ground)
+    inner = mask.resize((312, 312), Image.LANCZOS)
+    foreground.paste(inner, (60, 60))
+    foreground.save(os.path.join(nodpi, 'ic_launcher_foreground.png'))
+
+    monochrome = Image.new('RGBA', (432, 432), (255, 255, 255, 0))
+    source, target = inner.load(), monochrome.load()
+    gr, gg, gb = ground
+    for y in range(312):
+        for x in range(312):
+            r, g, b = source[x, y]
+            alpha = min(255, max(abs(r - gr), abs(g - gg), abs(b - gb)) * 5)
+            if alpha:
+                target[x + 60, y + 60] = (255, 255, 255, alpha)
+    monochrome.save(os.path.join(nodpi, 'ic_launcher_monochrome.png'))
+
+    Image.open(rounded).convert('RGBA').resize((192, 192), Image.LANCZOS).save(
+        os.path.join(nodpi, 'launch_mark.png')
+    )
+
+
 def main(name, site=False):
     app = os.path.join(ROOT, 'apps', name)
     res = os.path.join(app, 'android', 'app', 'src', 'main', 'res')
     densities = [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]
+    if name not in MARKS:
+        # HR's maple leaf predates the geometry below: its web icons are the
+        # source, and Android's generated layers still come from them.
+        finish_android(name, app, res)
+        print('ok')
+        return
     # Only the platforms the app has (Sentinel is a web app so far).
-    for folder, size in densities if os.path.isdir(res) else []:
-        draw(name, size, rounded=True).save(os.path.join(res, f'mipmap-{folder}', 'ic_launcher.png'))
+    if os.path.isdir(res) and name in MARKS:
+        for folder, size in densities:
+            draw(name, size, rounded=True).save(os.path.join(res, f'mipmap-{folder}', 'ic_launcher.png'))
+    finish_android(name, app, res)
 
     ios = os.path.join(app, 'ios', 'Runner', 'Assets.xcassets')
     if os.path.isdir(ios):

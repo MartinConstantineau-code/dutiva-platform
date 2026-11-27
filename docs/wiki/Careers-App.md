@@ -152,8 +152,10 @@ app.
 `android/` (store ID `ca.dutiva.careers`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
-until the app has its own. Under the assistant's settings, "Sync while the
+`DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
+icons are the briefcase (`tool/brand_icons.py careers`), with a themed monochrome
+variant; the launch screen is the shared light or dark page with the app's
+mark. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
