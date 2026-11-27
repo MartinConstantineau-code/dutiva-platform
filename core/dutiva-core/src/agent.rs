@@ -70,6 +70,10 @@ const META_LEVEL: &str = "agent.level";
 const META_PAUSED: &str = "agent.paused";
 const META_ACT: &str = "agent.act";
 const META_DAILY: &str = "agent.daily_max";
+const META_MUTED: &str = "agent.muted";
+const META_WEEKLY: &str = "agent.weekly_day";
+const META_WEEKLY_LAST: &str = "agent.weekly_last";
+const META_WEEKLY_FOUND: &str = "agent.weekly_found";
 
 fn rejected(code: &str) -> CoreError {
     CoreError::Rejected(code.into())
@@ -206,6 +210,17 @@ pub struct AgentSettings {
     /// The kinds the organization lowers, for the screen to say so (none
     /// outside an organization).
     pub org_caps: Vec<AgentCap>,
+    /// The kinds of suggestion the person asked for fewer of ("Fewer like
+    /// this"): each its action and the words of the one they said it on,
+    /// for the screen to name it.
+    pub muted: Vec<AgentStep>,
+    /// The weekly look's day, 1 (Monday) to 7, if the person set one: on
+    /// that day the assistant looks as if asked, even at `suggest`.
+    pub weekly_day: Option<u32>,
+    /// The last weekly look's day (`YYYY-MM-DD`).
+    pub weekly_last: Option<String>,
+    /// How many suggestions the last weekly look made.
+    pub weekly_found: u32,
 }
 
 /// One proposal, pending or decided.
@@ -239,8 +254,8 @@ pub struct AgentProposal {
     /// Done and can still be taken back.
     pub undoable: bool,
     /// How it was made, for "Why this?": `look` (a look the person didn't
-    /// ask for), `asked` ("Look now") or `chat` (offered in a
-    /// conversation).
+    /// ask for), `asked` ("Look now"), `weekly` (the weekly look) or `chat`
+    /// (offered in a conversation).
     pub origin: String,
     /// Put off by the person ("Later") until this time; it waits out of
     /// sight until then.
@@ -258,6 +273,23 @@ pub struct AgentStep {
     pub action: String,
     /// The names the app words it with.
     pub args: Vec<String>,
+}
+
+fn muted_of(v: &str) -> Vec<AgentStep> {
+    steps_of(&json_steps(v))
+}
+
+fn json_steps(list: &str) -> String {
+    format!("{{\"steps\":{list}}}")
+}
+
+fn muted_value(m: &[AgentStep]) -> String {
+    Value::Array(
+        m.iter()
+            .map(|s| serde_json::json!({ "action": s.action, "args": s.args }))
+            .collect(),
+    )
+    .to_string()
 }
 
 fn steps_of(payload: &str) -> Vec<AgentStep> {
@@ -330,8 +362,20 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn agent_settings(&self) -> Result<AgentSettings> {
-        let (level, paused, act, daily_max) = {
+        let (level, paused, act, daily_max, muted, weekly) = {
             let db = self.db();
+            let muted = db
+                .meta_get(META_MUTED)?
+                .map_or_else(Vec::new, |v| muted_of(&v));
+            let weekly = (
+                db.meta_get(META_WEEKLY)?
+                    .and_then(|v| v.parse::<u32>().ok())
+                    .filter(|d| (1..=7).contains(d)),
+                db.meta_get(META_WEEKLY_LAST)?,
+                db.meta_get(META_WEEKLY_FOUND)?
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(0),
+            );
             let level = db.meta_get(META_LEVEL)?;
             let paused = db.meta_get(META_PAUSED)?.is_some_and(|v| v == "1");
             let act: Vec<String> = db.meta_get(META_ACT)?.map_or_default(|v| list(&v));
@@ -339,7 +383,7 @@ impl Core {
                 .meta_get(META_DAILY)?
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(DAILY_MAX);
-            (level, paused, act, daily_max)
+            (level, paused, act, daily_max, muted, weekly)
         };
         // The store's lock is let go first: the organization's ceiling
         // reads it again.
@@ -354,7 +398,63 @@ impl Core {
                 .collect(),
             daily_max,
             org_caps: self.agent_org_caps()?,
+            muted,
+            weekly_day: weekly.0,
+            weekly_last: weekly.1,
+            weekly_found: weekly.2,
         })
+    }
+
+    /// "Fewer like this": declines the pending proposal and stops making
+    /// any of its kind of suggestion (its action) on this device; what
+    /// else of that kind waits is withdrawn. Taken back with
+    /// [`Core::agent_unmute`].
+    ///
+    /// # Errors
+    /// `Rejected`: `not_found`, `not_pending`.
+    pub fn agent_mute(&self, id: &str) -> Result<AgentSettings> {
+        let p = self.agent_decline(id)?;
+        let mut muted = self.agent_settings()?.muted;
+        if !muted.iter().any(|m| m.action == p.action) {
+            muted.push(AgentStep {
+                action: p.action.clone(),
+                args: p.args.clone(),
+            });
+        }
+        self.db().meta_set(META_MUTED, Some(&muted_value(&muted)))?;
+        self.db().conn.execute(
+            "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?2 \
+             WHERE state = 'pending' AND action = ?1",
+            params![p.action, crate::api::now_rfc3339()],
+        )?;
+        self.agent_settings()
+    }
+
+    /// Suggests that kind again (what was declined stays declined).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn agent_unmute(&self, action: &str) -> Result<AgentSettings> {
+        let mut muted = self.agent_settings()?.muted;
+        muted.retain(|m| m.action != action);
+        let value = (!muted.is_empty()).then(|| muted_value(&muted));
+        self.db().meta_set(META_MUTED, value.as_deref())?;
+        self.agent_settings()
+    }
+
+    /// The weekly look's day, 1 (Monday) to 7, or none. On that day the
+    /// first run looks as "Look now" does (proposals only, nothing acts),
+    /// at `suggest` too.
+    ///
+    /// # Errors
+    /// `Rejected("out_of_range")`.
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+        if day.is_some_and(|d| !(1..=7).contains(&d)) {
+            return Err(rejected("out_of_range"));
+        }
+        let v = day.map(|d| d.to_string());
+        self.db().meta_set(META_WEEKLY, v.as_deref())?;
+        self.agent_settings()
     }
 
     /// The organization's ceiling, from the product that has one.
@@ -496,10 +596,34 @@ impl Core {
     }
 
     pub(crate) fn agent_run_at(&self, now: OffsetDateTime) -> Result<AgentRun> {
+        // The weekly look, once on its day: as if asked, so it prepares at
+        // `suggest` too and nothing acts. Not while paused or at `off`.
+        let s = self.agent_settings()?;
+        let today = now.date().to_string();
+        if let Some(day) = s.weekly_day
+            && u32::from(now.weekday().number_from_monday()) == day
+            && s.weekly_last.as_deref() != Some(today.as_str())
+            && !s.paused
+            && s.level != "off"
+        {
+            let mut run = self.agent_look_from(now, true, "weekly")?;
+            // Then the usual run, for what may act at `prepare`.
+            let more = self.agent_look(now, false)?;
+            run.done += more.done;
+            run.proposed += more.proposed;
+            let db = self.db();
+            db.meta_set(META_WEEKLY_LAST, Some(&today))?;
+            db.meta_set(META_WEEKLY_FOUND, Some(&run.proposed.to_string()))?;
+            return Ok(run);
+        }
         self.agent_look(now, false)
     }
 
     fn agent_look(&self, now: OffsetDateTime, asked: bool) -> Result<AgentRun> {
+        self.agent_look_from(now, asked, if asked { "asked" } else { "look" })
+    }
+
+    fn agent_look_from(&self, now: OffsetDateTime, asked: bool, origin: &str) -> Result<AgentRun> {
         let mut run = AgentRun {
             expired: self.agent_expire(now)?,
             ..AgentRun::default()
@@ -530,12 +654,13 @@ impl Core {
             if !proposes || self.agent_known(&c.dedupe)? {
                 continue;
             }
+            if s.muted.iter().any(|m| m.action == c.action) {
+                continue;
+            }
             let origin = if c.action.starts_with("chat.") {
                 "chat"
-            } else if asked {
-                "asked"
             } else {
-                "look"
+                origin
             };
             let id = self.agent_keep(&c, now, origin)?;
             if !asked

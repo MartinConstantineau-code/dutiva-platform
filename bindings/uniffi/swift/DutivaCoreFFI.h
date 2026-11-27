@@ -448,6 +448,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_later(uint64_t ptr, R
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(uint64_t ptr, uint32_t limit, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_MUTE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_MUTE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_mute(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_PROPOSALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_PROPOSALS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_proposals(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -478,6 +483,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_level(uint64_t pt
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(uint64_t ptr, int8_t paused, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_weekly(uint64_t ptr, RustBuffer day, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_SETTINGS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -486,6 +496,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(uint64_t ptr
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_UNDO
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_UNMUTE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_UNMUTE
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_unmute(uint64_t ptr, RustBuffer action, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ANSWER_CHECK
@@ -4965,6 +4980,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_MUTE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_MUTE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_mute(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_PROPOSALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_PROPOSALS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals(void
@@ -5001,6 +5022,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SET_WEEKLY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_weekly(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SETTINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_SETTINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings(void
@@ -5010,6 +5037,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNDO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNDO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNMUTE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_UNMUTE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_unmute(void
     
 );
 #endif

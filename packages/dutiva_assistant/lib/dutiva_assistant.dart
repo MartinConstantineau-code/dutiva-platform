@@ -35,6 +35,15 @@ abstract interface class AssistantHost {
 
   /// "Later": out of sight for a few days, then back.
   Future<void> later(String id);
+
+  /// "Fewer like this": declines it and stops its kind on this device.
+  Future<void> mute(String id);
+
+  /// Suggests a kind (an action) again.
+  Future<void> unmute(String action);
+
+  /// The weekly look's day, 1 (Monday) to 7, or none.
+  Future<void> setWeekly(int? day);
   Future<AgentProposal> undo(String id);
 
   /// What became of each decided suggestion, newest first.
@@ -124,6 +133,22 @@ Widget _quiet(BuildContext context, String text, {bool center = false}) => Text(
 /// How many days "Later" sets a suggestion aside (the core's `LATER_DAYS`).
 const agentLaterDays = 3;
 
+/// A kind asked for fewer of, as the suggestion it was said on.
+AgentProposal _mutedAsProposal(AgentStep m) => AgentProposal(
+  id: m.action,
+  kind: '',
+  action: m.action,
+  subject: const [],
+  args: m.args,
+  sources: const [],
+  state: 'declined',
+  createdAt: '',
+  expiresAt: '',
+  undoable: false,
+  origin: 'look',
+  steps: const [],
+);
+
 /// A grouped suggestion's [step], as a suggestion of its own, for the
 /// app's words.
 AgentProposal agentStepAsProposal(AgentProposal p, AgentStep step) => AgentProposal(
@@ -145,15 +170,22 @@ AgentProposal agentStepAsProposal(AgentProposal p, AgentStep step) => AgentPropo
   steps: const [],
 );
 
+String _today() {
+  final d = DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
 String _day(String at) => at.length >= 10 ? at.substring(0, 10) : at;
 
 /// "Why this?": how the suggestion was made, from what, why it waits, and
 /// when it goes away. All from the suggestion itself.
-Future<void> _why(BuildContext context, AssistantLook look, AgentProposal p) {
+Future<void> _why(BuildContext context, AssistantHost host, AssistantLook look, AgentProposal p) {
   HapticFeedback.selectionClick();
   final lines = [
     look.fill(context, switch (p.origin) {
       'asked' => AgentText.whyAsked,
+      'weekly' => AgentText.whyWeekly,
       'chat' => AgentText.whyChat,
       _ => AgentText.whyLook,
     }),
@@ -186,6 +218,20 @@ Future<void> _why(BuildContext context, AssistantLook look, AgentProposal p) {
             const SizedBox(height: Space.sm),
             Text(look.words(c, p)),
             for (final l in lines) ...[const SizedBox(height: Space.sm), _quiet(c, l)],
+            const SizedBox(height: Space.md),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: ValueKey('mute-${p.id}'),
+                onPressed: () async {
+                  HapticFeedback.selectionClick();
+                  Navigator.of(c).pop();
+                  await host.mute(p.id);
+                  if (context.mounted) _say(context, context.t(AgentText.muted));
+                },
+                child: Text(c.t(AgentText.mute)),
+              ),
+            ),
           ],
         ),
       ),
@@ -278,6 +324,13 @@ class AgentSuggestions extends StatelessWidget {
               ),
             ],
           ),
+          if (host.agent case final s?
+              when s.weeklyLast != null &&
+                  s.weeklyLast == _today() &&
+                  host.proposals.any((p) => p.origin == 'weekly')) ...[
+            const SizedBox(height: Space.xs),
+            _quiet(context, context.tf(AgentText.weeklyToday, {'n': '${s.weeklyFound}'})),
+          ],
           for (final p in host.proposals) ...[
             const SizedBox(height: Space.md),
             Text(look.words(context, p), key: ValueKey('proposal-${p.id}')),
@@ -295,7 +348,7 @@ class AgentSuggestions extends StatelessWidget {
               children: [
                 TextButton(
                   key: ValueKey('why-${p.id}'),
-                  onPressed: () => _why(context, look, p),
+                  onPressed: () => _why(context, host, look, p),
                   child: Text(context.t(AgentText.why)),
                 ),
                 TextButton(
@@ -400,6 +453,12 @@ class AgentSettingsSection extends StatelessWidget {
             ),
             child: _quiet(context, context.t(about!)),
           ),
+        // The same line in every app: one assistant, each app its own.
+        Padding(
+          key: const ValueKey('agent-one-dutiva'),
+          padding: EdgeInsets.fromLTRB(heading ? Space.lg : 0, 0, heading ? Space.lg : 0, Space.sm),
+          child: _quiet(context, look.fill(context, AgentText.oneDutiva)),
+        ),
         // The organization's ceiling, where it lowers anything: said once,
         // plainly, under what this assistant looks at.
         if (s.orgCaps.isNotEmpty)
@@ -496,6 +555,57 @@ class AgentSettingsSection extends StatelessWidget {
               );
             },
           ),
+        ],
+        if (level != 'off')
+          ListTile(
+            key: const ValueKey('agent-weekly'),
+            leading: const Icon(LucideIcons.calendarClock),
+            title: Text(context.t(AgentText.weekly)),
+            subtitle: Text(
+              [
+                look.fill(context, AgentText.weeklyBody),
+                if (s.weeklyLast case final last?)
+                  context.tf(AgentText.weeklyLast, {'date': last, 'n': '${s.weeklyFound}'}),
+              ].join('\n'),
+            ),
+            trailing: DropdownButton<int>(
+              key: const ValueKey('agent-weekly-day'),
+              value: s.weeklyDay ?? 0,
+              underline: const SizedBox.shrink(),
+              items: [
+                DropdownMenuItem(value: 0, child: Text(context.t(AgentText.weeklyOff))),
+                for (var d = 1; d <= 7; d++)
+                  DropdownMenuItem(value: d, child: Text(context.t(AgentText.days[d - 1]))),
+              ],
+              onChanged: (d) {
+                HapticFeedback.selectionClick();
+                host.setWeekly(d == null || d == 0 ? null : d);
+              },
+            ),
+          ),
+        if (s.muted.isNotEmpty) ...[
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              heading ? Space.lg : Space.md,
+              Space.md,
+              heading ? Space.lg : Space.md,
+              0,
+            ),
+            child: Text(context.t(AgentText.mutedTitle), style: text.titleSmall),
+          ),
+          for (final m in s.muted)
+            ListTile(
+              key: ValueKey('muted-${m.action}'),
+              title: Text(look.words(context, _mutedAsProposal(m))),
+              trailing: TextButton(
+                key: ValueKey('unmute-${m.action}'),
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  host.unmute(m.action);
+                },
+                child: Text(context.t(AgentText.unmute)),
+              ),
+            ),
         ],
         ListTile(
           key: const ValueKey('agent-log'),

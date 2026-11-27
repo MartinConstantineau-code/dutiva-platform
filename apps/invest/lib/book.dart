@@ -684,6 +684,33 @@ class Book extends ChangeNotifier implements AssistantHost {
   }
 
   @override
+  Future<void> mute(String id) async {
+    try {
+      await _core.agentMute(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  @override
+  Future<void> unmute(String action) async {
+    try {
+      await _core.agentUnmute(action);
+    } finally {
+      await _reload();
+    }
+  }
+
+  @override
+  Future<void> setWeekly(int? day) async {
+    try {
+      await _core.agentSetWeekly(day);
+    } finally {
+      await _reload();
+    }
+  }
+
+  @override
   Future<AgentProposal> undo(String id) async {
     try {
       return await _core.agentUndo(id);

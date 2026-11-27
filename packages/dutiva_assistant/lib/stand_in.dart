@@ -64,6 +64,11 @@ class AgentStandIn {
   /// what it finds still waits (it has nothing of a kind that may act).
   List<String> act = const [];
 
+  /// The kinds asked for fewer of, and the weekly look's day (the
+  /// stand-in keeps the choice; it runs no weekly look).
+  List<AgentStep> muted = const [];
+  int? weeklyDay;
+
   final _proposals = <String, AgentProposal>{};
   final _keys = <String, String>{};
   int _ids = 0;
@@ -75,6 +80,9 @@ class AgentStandIn {
     act: act,
     dailyMax: 25,
     orgCaps: orgCaps,
+    muted: muted,
+    weeklyDay: weeklyDay,
+    weeklyFound: 0,
   );
 
   AgentProposal _as(AgentProposal p, String state, {String? by, String? laterUntil}) =>
@@ -149,6 +157,7 @@ class AgentStandIn {
           ].reduce((a, b) => a < b ? a : b)];
       final proposes = asked ? top != 'off' : _order.indexOf(top) >= _order.indexOf('prepare');
       if (!proposes) continue;
+      if (muted.any((m) => m.action == c.action)) continue;
       final known = _keys[c.dedupe];
       if (known != null && _proposals[known]?.state != 'withdrawn') continue;
       final id = 'p-${++_ids}';
@@ -178,6 +187,32 @@ class AgentStandIn {
     for (final p in _proposals.values)
       if (p.state == 'pending' && (p.laterUntil == null || p.laterUntil!.compareTo(_now()) <= 0)) p,
   ];
+
+  /// "Fewer like this": declined, and its kind no longer proposed.
+  Future<AgentSettings> mute(String id) async {
+    final p = await decline(id);
+    if (!muted.any((m) => m.action == p.action)) {
+      muted = [...muted, AgentStep(action: p.action, args: p.args)];
+    }
+    _withdraw((x) => x.action == p.action);
+    return settings();
+  }
+
+  AgentSettings unmute(String action) {
+    muted = [
+      for (final m in muted)
+        if (m.action != action) m,
+    ];
+    return settings();
+  }
+
+  AgentSettings setWeekly(int? day) {
+    if (day != null && (day < 1 || day > 7)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'out_of_range');
+    }
+    weeklyDay = day;
+    return settings();
+  }
 
   /// "Later": three days out of sight, as the core's `LATER_DAYS`.
   AgentProposal later(String id) {

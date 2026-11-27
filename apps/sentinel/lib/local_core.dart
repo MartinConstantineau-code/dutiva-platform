@@ -554,6 +554,9 @@ class LocalCore implements CorePort {
     act: const [],
     dailyMax: 25,
     orgCaps: const [],
+    muted: List.of(_agentMuted),
+    weeklyDay: _agentWeekly,
+    weeklyFound: 0,
   );
 
   AgentProposal _agentAs(AgentProposal p, String state, {String? by}) => AgentProposal(
@@ -602,6 +605,7 @@ class LocalCore implements CorePort {
       final kind = s.kind == 'risk_accept' ? 'verdict' : 'record';
       if (kind == 'verdict' && !asked) continue;
       if (_agentLater.contains(s.id)) continue;
+      if (_agentMuted.any((m) => m.action == 'sentinel.server_suggestion')) continue;
       if (_agentProposals.values.any((p) => p.subject.first == s.id)) continue;
       final id = 'p-${++_agentIds}';
       _agentProposals[id] = AgentProposal(
@@ -666,6 +670,28 @@ class LocalCore implements CorePort {
   /// "Later", as far as the stand-in goes: set aside and not made again
   /// this session (the core brings it back on its day).
   final _agentLater = <String>{};
+
+  final _agentMuted = <AgentStep>[];
+  int? _agentWeekly;
+
+  @override
+  Future<AgentSettings> agentMute(String id) async {
+    final p = await agentDecline(id);
+    _agentMuted.add(AgentStep(action: p.action, args: p.args));
+    return _agentSettings();
+  }
+
+  @override
+  Future<AgentSettings> agentUnmute(String action) async {
+    _agentMuted.removeWhere((m) => m.action == action);
+    return _agentSettings();
+  }
+
+  @override
+  Future<AgentSettings> agentSetWeekly(int? day) async {
+    _agentWeekly = day;
+    return _agentSettings();
+  }
 
   @override
   Future<AgentProposal> agentLater(String id) async {

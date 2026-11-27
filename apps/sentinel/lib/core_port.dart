@@ -15,6 +15,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         AgentProposal,
         AgentRun,
         AgentSettings,
+        AgentStep,
         Failure,
         FailureKind,
         SentinelAddressProof,
@@ -126,6 +127,9 @@ abstract interface class CorePort {
   Future<AgentProposal> agentDecline(String id);
   Future<AgentProposal> agentUndo(String id);
   Future<AgentProposal> agentLater(String id);
+  Future<AgentSettings> agentMute(String id);
+  Future<AgentSettings> agentUnmute(String action);
+  Future<AgentSettings> agentSetWeekly(int? day);
 
   Future<List<SentinelSuggestion>> suggestions();
   Future<void> dismissSuggestion(String id);
@@ -321,6 +325,12 @@ class BridgeCore implements CorePort {
   Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<AgentProposal> agentLater(String id) => _core.agentLater(id: id, days: 0);
+  @override
+  Future<AgentSettings> agentMute(String id) => _core.agentMute(id: id);
+  @override
+  Future<AgentSettings> agentUnmute(String action) => _core.agentUnmute(action: action);
+  @override
+  Future<AgentSettings> agentSetWeekly(int? day) => _core.agentSetWeekly(day: day);
   @override
   Future<List<SentinelSuggestion>> suggestions() => _core.sentinelSuggestions();
   @override
