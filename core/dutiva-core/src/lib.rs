@@ -12,6 +12,8 @@
 
 #[cfg(feature = "journal")]
 pub mod account;
+#[cfg(feature = "agent")]
+pub mod agent;
 #[cfg(feature = "voice")]
 pub mod call;
 mod error;

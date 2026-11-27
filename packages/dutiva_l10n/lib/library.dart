@@ -12,3 +12,4 @@ export 'src/msg.dart';
 part 'src/library/common.dart';
 part 'src/library/shelf.dart';
 part 'src/library/rules.dart';
+part 'src/library/agent.dart';

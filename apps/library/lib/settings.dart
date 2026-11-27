@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'deleted.dart';
 import 'own.dart';
 import 'ui.dart';
@@ -117,6 +118,7 @@ class SettingsScreen extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => DeletedScreen(workspace: workspace)),
                 ),
               ),
+              AgentSettingsSection(workspace: workspace),
               heading(LibraryCommon.aboutKey),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),

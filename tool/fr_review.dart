@@ -8,7 +8,8 @@
 // - all of Wellness's catalogue: its French is self-authored on the web
 //   too (each file's header says so), and the native strings follow it;
 // - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
-// - the words every app shares for carrying a memory (`CarryText`);
+// - the words every app shares for carrying a memory (`CarryText`) and
+//   for how much an assistant may do (`AgentText`, ADR-0034);
 // - Wellness's own `strings.dart`;
 // - all of HR's catalogue (`HrCommon`, `HrEstimates`, `HrAccess`,
 //   `HrRecords`, `HrCompliance`): it mixes strings
@@ -45,6 +46,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/phone_mind.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
+  'packages/dutiva_l10n/lib/src/agent.dart',
   'packages/dutiva_l10n/lib/src/access.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
   'packages/dutiva_l10n/lib/src/invest/checkups.dart',
@@ -97,6 +99,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/library/common.dart',
   'packages/dutiva_l10n/lib/src/library/shelf.dart',
   'packages/dutiva_l10n/lib/src/library/rules.dart',
+  'packages/dutiva_l10n/lib/src/library/agent.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -359,6 +362,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Every app: carrying a memory'
         : i.source.endsWith('src/access.dart')
         ? 'Every app: sensory and access'
+        : i.source.endsWith('src/agent.dart')
+        ? 'Every app: how much the assistant may do'
         : i.source.contains('/hr/')
         ? 'Dutiva HR'
         : i.source.contains('/ops/')

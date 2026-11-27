@@ -843,6 +843,32 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_approve(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_ask(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_decline(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_run(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_act(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_daily_max(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_level(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_decision(
@@ -2366,6 +2392,32 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(`ptr`: Long,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_act(`ptr`: Long,`kind`: RustBuffer.ByValue,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_daily_max(`ptr`: Long,`max`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_level(`ptr`: Long,`level`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_decision(`ptr`: Long,`id`: RustBuffer.ByValue,`outcome`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4176,6 +4228,45 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() and 0xFFFF) != 39882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_approve() and 0xFFFF) != 57998) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_ask() and 0xFFFF) != 53409) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_decline() and 0xFFFF) != 39089) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective() and 0xFFFF) != 61568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() and 0xFFFF) != 62328) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals() and 0xFFFF) != 11837) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_run() and 0xFFFF) != 10859) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_act() and 0xFFFF) != 27934) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_daily_max() and 0xFFFF) != 23189) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_level() and 0xFFFF) != 61056) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused() and 0xFFFF) != 41746) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings() and 0xFFFF) != 19148) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo() and 0xFFFF) != 29813) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check() and 0xFFFF) != 33945) {
@@ -7285,6 +7376,81 @@ public interface DutivaCoreInterface {
      * `InvalidGuide` for a line that is gone.
      */
     fun `affirmGuideLine`(`id`: kotlin.String)
+    
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    fun `agentApprove`(`id`: kotlin.String): AgentProposal
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    fun `agentAsk`(): AgentRun
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentDecline`(`id`: kotlin.String): AgentProposal
+    
+    /**
+     * How far a kind of action may go now: `off`, `suggest`, `prepare`
+     * or `act`. `rejected` (`unknown_kind`).
+     */
+    fun `agentEffective`(`kind`: kotlin.String): kotlin.String
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+    fun `agentProposals`(): List<AgentProposal>
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    fun `agentRun`(): AgentRun
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings
+    
+    /**
+     * How many actions of one kind may run on their own in a day.
+     * `rejected` (`out_of_range`).
+     */
+    fun `agentSetDailyMax`(`max`: kotlin.UInt): AgentSettings
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    fun `agentSetLevel`(`level`: kotlin.String): AgentSettings
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+    fun `agentSettings`(): AgentSettings
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    fun `agentUndo`(`id`: kotlin.String): AgentProposal
     
     /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
@@ -11666,6 +11832,247 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    @Throws(DutivaException::class)override fun `agentApprove`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_approve(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    @Throws(DutivaException::class)override fun `agentAsk`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_ask(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentDecline`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_decline(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * How far a kind of action may go now: `off`, `suggest`, `prepare`
+     * or `act`. `rejected` (`unknown_kind`).
+     */
+    @Throws(DutivaException::class)override fun `agentEffective`(`kind`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(
+        it,
+        
+        FfiConverterString.lower(`kind`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    @Throws(DutivaException::class)override fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(
+        it,
+        
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `agentProposals`(): List<AgentProposal> {
+            return FfiConverterSequenceTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_proposals(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    @Throws(DutivaException::class)override fun `agentRun`(): AgentRun {
+            return FfiConverterTypeAgentRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_run(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetAct`(`kind`: kotlin.String, `on`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_act(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * How many actions of one kind may run on their own in a day.
+     * `rejected` (`out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetDailyMax`(`max`: kotlin.UInt): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_daily_max(
+        it,
+        
+        FfiConverterUInt.lower(`max`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetLevel`(`level`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_level(
+        it,
+        
+        FfiConverterString.lower(`level`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    @Throws(DutivaException::class)override fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(
+        it,
+        
+        FfiConverterBoolean.lower(`paused`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+    @Throws(DutivaException::class)override fun `agentSettings`(): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    @Throws(DutivaException::class)override fun `agentUndo`(`id`: kotlin.String): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -27393,6 +27800,268 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
             FfiConverterString.write(value.`syncedBalance`, buf)
             FfiConverterString.write(value.`projectedBalance`, buf)
             FfiConverterUInt.write(value.`pendingCount`, buf)
+    }
+}
+
+
+
+/**
+ * One proposal, pending or decided (the log).
+ */
+data class AgentProposal (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The kind of action (`organize`, `send`, ...).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * What it does, a code the app words (`shelf.trash_duplicate`).
+     */
+    var `action`: kotlin.String
+    , 
+    /**
+     * The ids it touches.
+     */
+    var `subject`: List<kotlin.String>
+    , 
+    /**
+     * The names the app words it with, in the action's order.
+     */
+    var `args`: List<kotlin.String>
+    , 
+    /**
+     * What it was made from.
+     */
+    var `sources`: List<kotlin.String>
+    , 
+    /**
+     * `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
+     * `failed`.
+     */
+    var `state`: kotlin.String
+    , 
+    /**
+     * `person` or `rule`, once decided by one.
+     */
+    var `decidedBy`: kotlin.String?
+    , 
+    /**
+     * Why applying it failed, a code.
+     */
+    var `error`: kotlin.String?
+    , 
+    /**
+     * When it was made.
+     */
+    var `createdAt`: kotlin.String
+    , 
+    /**
+     * When it expires unless decided.
+     */
+    var `expiresAt`: kotlin.String
+    , 
+    /**
+     * When it was decided.
+     */
+    var `decidedAt`: kotlin.String?
+    , 
+    /**
+     * Done and can still be taken back.
+     */
+    var `undoable`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAgentProposal: FfiConverterRustBuffer<AgentProposal> {
+    override fun read(buf: ByteBuffer): AgentProposal {
+        return AgentProposal(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AgentProposal) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterSequenceString.allocationSize(value.`subject`) +
+            FfiConverterSequenceString.allocationSize(value.`args`) +
+            FfiConverterSequenceString.allocationSize(value.`sources`) +
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedBy`) +
+            FfiConverterOptionalString.allocationSize(value.`error`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterString.allocationSize(value.`expiresAt`) +
+            FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
+            FfiConverterBoolean.allocationSize(value.`undoable`)
+    )
+
+    override fun write(value: AgentProposal, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`action`, buf)
+            FfiConverterSequenceString.write(value.`subject`, buf)
+            FfiConverterSequenceString.write(value.`args`, buf)
+            FfiConverterSequenceString.write(value.`sources`, buf)
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterOptionalString.write(value.`decidedBy`, buf)
+            FfiConverterOptionalString.write(value.`error`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterString.write(value.`expiresAt`, buf)
+            FfiConverterOptionalString.write(value.`decidedAt`, buf)
+            FfiConverterBoolean.write(value.`undoable`, buf)
+    }
+}
+
+
+
+/**
+ * What one run of the assistant did.
+ */
+data class AgentRun (
+    /**
+     * Proposals made and left for the person.
+     */
+    var `proposed`: kotlin.UInt
+    , 
+    /**
+     * Proposals made and applied by the rule.
+     */
+    var `done`: kotlin.UInt
+    , 
+    /**
+     * Pending proposals that expired.
+     */
+    var `expired`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAgentRun: FfiConverterRustBuffer<AgentRun> {
+    override fun read(buf: ByteBuffer): AgentRun {
+        return AgentRun(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AgentRun) = (
+            FfiConverterUInt.allocationSize(value.`proposed`) +
+            FfiConverterUInt.allocationSize(value.`done`) +
+            FfiConverterUInt.allocationSize(value.`expired`)
+    )
+
+    override fun write(value: AgentRun, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`proposed`, buf)
+            FfiConverterUInt.write(value.`done`, buf)
+            FfiConverterUInt.write(value.`expired`, buf)
+    }
+}
+
+
+
+/**
+ * The person's choices for this app's assistant.
+ */
+data class AgentSettings (
+    /**
+     * `off`, `suggest` or `prepare`.
+     */
+    var `level`: kotlin.String
+    , 
+    /**
+     * Whether the person has chosen (the first-use question is asked once).
+     */
+    var `chosen`: kotlin.Boolean
+    , 
+    /**
+     * Paused: no runs, and nothing acts on its own, until turned back on.
+     */
+    var `paused`: kotlin.Boolean
+    , 
+    /**
+     * The kinds of action allowed to run on their own.
+     */
+    var `act`: List<kotlin.String>
+    , 
+    /**
+     * How many actions of one kind may run on their own in a day.
+     */
+    var `dailyMax`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSettings> {
+    override fun read(buf: ByteBuffer): AgentSettings {
+        return AgentSettings(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AgentSettings) = (
+            FfiConverterString.allocationSize(value.`level`) +
+            FfiConverterBoolean.allocationSize(value.`chosen`) +
+            FfiConverterBoolean.allocationSize(value.`paused`) +
+            FfiConverterSequenceString.allocationSize(value.`act`) +
+            FfiConverterUInt.allocationSize(value.`dailyMax`)
+    )
+
+    override fun write(value: AgentSettings, buf: ByteBuffer) {
+            FfiConverterString.write(value.`level`, buf)
+            FfiConverterBoolean.write(value.`chosen`, buf)
+            FfiConverterBoolean.write(value.`paused`, buf)
+            FfiConverterSequenceString.write(value.`act`, buf)
+            FfiConverterUInt.write(value.`dailyMax`, buf)
     }
 }
 
@@ -60702,6 +61371,34 @@ public object FfiConverterSequenceTypeAccount: FfiConverterRustBuffer<List<Accou
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAccount.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeAgentProposal: FfiConverterRustBuffer<List<AgentProposal>> {
+    override fun read(buf: ByteBuffer): List<AgentProposal> {
+        val len = buf.getInt()
+        return List<AgentProposal>(len) {
+            FfiConverterTypeAgentProposal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AgentProposal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAgentProposal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AgentProposal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAgentProposal.write(it, buf)
         }
     }
 }

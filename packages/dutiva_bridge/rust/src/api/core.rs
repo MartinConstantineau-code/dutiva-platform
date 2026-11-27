@@ -18997,3 +18997,192 @@ impl DutivaCore {
         })
     }
 }
+
+// ── How much the assistant may do (ADR-0034; agent.rs) ───────────────
+
+/// The person's choices for this app's assistant.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentSettings {
+    /// `off`, `suggest` or `prepare`.
+    pub level: String,
+    /// Whether the person has chosen (the first-use question is asked once).
+    pub chosen: bool,
+    /// Paused: no runs, and nothing acts on its own, until turned back on.
+    pub paused: bool,
+    /// The kinds of action allowed to run on their own.
+    pub act: Vec<String>,
+    /// How many actions of one kind may run on their own in a day.
+    pub daily_max: u32,
+}
+
+impl From<dutiva_core::agent::AgentSettings> for AgentSettings {
+    fn from(x: dutiva_core::agent::AgentSettings) -> Self {
+        Self {
+            level: x.level,
+            chosen: x.chosen,
+            paused: x.paused,
+            act: x.act,
+            daily_max: x.daily_max,
+        }
+    }
+}
+
+/// One proposal, pending or decided (the log).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentProposal {
+    /// Its id.
+    pub id: String,
+    /// The kind of action (`organize`, `send`, ...).
+    pub kind: String,
+    /// What it does, a code the app words (`shelf.trash_duplicate`).
+    pub action: String,
+    /// The ids it touches.
+    pub subject: Vec<String>,
+    /// The names the app words it with, in the action's order.
+    pub args: Vec<String>,
+    /// What it was made from.
+    pub sources: Vec<String>,
+    /// `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
+    /// `failed`.
+    pub state: String,
+    /// `person` or `rule`, once decided by one.
+    pub decided_by: Option<String>,
+    /// Why applying it failed, a code.
+    pub error: Option<String>,
+    /// When it was made.
+    pub created_at: String,
+    /// When it expires unless decided.
+    pub expires_at: String,
+    /// When it was decided.
+    pub decided_at: Option<String>,
+    /// Done and can still be taken back.
+    pub undoable: bool,
+}
+
+impl From<dutiva_core::agent::AgentProposal> for AgentProposal {
+    fn from(x: dutiva_core::agent::AgentProposal) -> Self {
+        Self {
+            id: x.id,
+            kind: x.kind,
+            action: x.action,
+            subject: x.subject,
+            args: x.args,
+            sources: x.sources,
+            state: x.state,
+            decided_by: x.decided_by,
+            error: x.error,
+            created_at: x.created_at,
+            expires_at: x.expires_at,
+            decided_at: x.decided_at,
+            undoable: x.undoable,
+        }
+    }
+}
+
+/// What one run of the assistant did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AgentRun {
+    /// Proposals made and left for the person.
+    pub proposed: u32,
+    /// Proposals made and applied by the rule.
+    pub done: u32,
+    /// Pending proposals that expired.
+    pub expired: u32,
+}
+
+impl DutivaCore {
+    /// The person's choices for this app's assistant.
+    pub fn agent_settings(&self) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_settings()?.into())
+    }
+
+    /// Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+    /// withdraws what is pending. `Rejected` (`unknown_level`).
+    pub fn agent_set_level(&self, level: String) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_level(&level)?.into())
+    }
+
+    /// Pauses the assistant, or picks up again.
+    pub fn agent_set_paused(&self, paused: bool) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_paused(paused)?.into())
+    }
+
+    /// Lets a kind of action run on its own, or stops it.
+    /// `Rejected` (`unknown_kind`, `above_ceiling`).
+    pub fn agent_set_act(&self, kind: String, on: bool) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_act(&kind, on)?.into())
+    }
+
+    /// How many actions of one kind may run on their own in a day.
+    /// `Rejected` (`out_of_range`).
+    pub fn agent_set_daily_max(&self, max: u32) -> Result<AgentSettings, Failure> {
+        Ok(self.0.agent_set_daily_max(max)?.into())
+    }
+
+    /// How far a kind of action may go now: `off`, `suggest`, `prepare`
+    /// or `act`. `Rejected` (`unknown_kind`).
+    pub fn agent_effective(&self, kind: String) -> Result<String, Failure> {
+        Ok(self.0.agent_effective(&kind)?.as_str().to_owned())
+    }
+
+    /// Works through what the assistant can prepare: expires what waited
+    /// too long, makes proposals, applies those whose kind may act.
+    pub fn agent_run(&self) -> Result<AgentRun, Failure> {
+        let r = self.0.agent_run()?;
+        Ok(AgentRun {
+            proposed: r.proposed,
+            done: r.done,
+            expired: r.expired,
+        })
+    }
+
+    /// Looks now, because the person asked: proposals only, at `suggest`
+    /// or above; nothing acts on its own.
+    pub fn agent_ask(&self) -> Result<AgentRun, Failure> {
+        let r = self.0.agent_ask()?;
+        Ok(AgentRun {
+            proposed: r.proposed,
+            done: r.done,
+            expired: r.expired,
+        })
+    }
+
+    /// What waits for the person, oldest first.
+    pub fn agent_proposals(&self) -> Result<Vec<AgentProposal>, Failure> {
+        Ok(self
+            .0
+            .agent_proposals()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// What became of every decided proposal, newest first.
+    pub fn agent_log(&self, limit: u32) -> Result<Vec<AgentProposal>, Failure> {
+        Ok(self
+            .0
+            .agent_log(limit)?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
+    /// `not_pending`); a refusal from the product's rules comes back on
+    /// the proposal (`failed`, with its code).
+    pub fn agent_approve(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_approve(&id)?.into())
+    }
+
+    /// Declines a pending proposal: nothing changes, and it isn't made
+    /// again. `Rejected` (`not_found`, `not_pending`).
+    pub fn agent_decline(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_decline(&id)?.into())
+    }
+
+    /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
+    /// `cannot_undo`).
+    pub fn agent_undo(&self, id: String) -> Result<AgentProposal, Failure> {
+        Ok(self.0.agent_undo(&id)?.into())
+    }
+}

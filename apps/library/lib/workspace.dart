@@ -73,6 +73,10 @@ class Workspace extends ChangeNotifier {
   /// through it; ADR-0028, decision 14).
   OwnSite? own;
 
+  /// How much Library's help may do (ADR-0034), and what it suggests now.
+  AgentSettings? agent;
+  List<AgentProposal> proposals = const [];
+
   /// What the shelf shows: a kind (or all) and how it is sorted.
   String? kind;
   String sort = 'added';
@@ -93,6 +97,7 @@ class Workspace extends ChangeNotifier {
       if (!known.contains(name)) await files.delete(name);
     }
     await _ownQuiet();
+    await _agentQuiet();
     await refresh();
   }
 
@@ -102,6 +107,8 @@ class Workspace extends ChangeNotifier {
     usage = await core.usage();
     settings = await core.settings();
     own = await core.ownSite();
+    agent = await core.agentSettings();
+    proposals = await core.agentProposals();
     notifyListeners();
   }
 
@@ -199,6 +206,7 @@ class Workspace extends ChangeNotifier {
       }
     }
     adding.value = null;
+    await _agentQuiet();
     await refresh();
     return AddResult(added, failed);
   }
@@ -515,4 +523,62 @@ class Workspace extends ChangeNotifier {
     own = null;
     notifyListeners();
   }
+
+  // ── Library's help (ADR-0034) ─────────────────────────────────────
+
+  /// A run the person didn't ask for: the core does nothing below
+  /// `prepare` or while paused. A failure here never stops the shelf.
+  Future<void> _agentQuiet() async {
+    try {
+      await core.agentRun();
+    } on Object {
+      // Kept for the next time the shelf is read.
+    }
+  }
+
+  Future<void> setAgentLevel(String level) async {
+    agent = await core.agentSetLevel(level);
+    await _agentQuiet();
+    await refresh();
+  }
+
+  Future<void> setAgentPaused(bool paused) async {
+    agent = await core.agentSetPaused(paused);
+    if (!paused) await _agentQuiet();
+    await refresh();
+  }
+
+  /// Lets tidying (the core's `organize` kind) run without asking.
+  Future<void> setAgentAct(bool on) async {
+    agent = await core.agentSetAct('organize', on);
+    if (on) await _agentQuiet();
+    await refresh();
+  }
+
+  /// "Look now": suggestions only, never acting on its own.
+  Future<AgentRun> agentAsk() async {
+    final run = await core.agentAsk();
+    await refresh();
+    return run;
+  }
+
+  Future<AgentProposal> approve(String id) async {
+    final p = await core.agentApprove(id);
+    await refresh();
+    return p;
+  }
+
+  Future<void> decline(String id) async {
+    await core.agentDecline(id);
+    await refresh();
+  }
+
+  Future<AgentProposal> undo(String id) async {
+    final p = await core.agentUndo(id);
+    await refresh();
+    return p;
+  }
+
+  /// What became of each decided suggestion, newest first.
+  Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 }
