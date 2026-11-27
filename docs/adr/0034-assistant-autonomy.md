@@ -1,7 +1,11 @@
 # ADR-0034: How much each assistant may do, chosen by the person
 
-**Status:** Proposed (2026-11-26). Nothing is built; the build order is
-at the end.
+**Status:** Proposed (2026-11-26). Build steps 1 and 2 are built
+(2026-11-26): the core's `agent.rs` (the level, the kinds and their
+ceilings, proposals, the log; both bindings) and Library at `prepare` and
+`act`, with its screens (step 3 for Library only). `suggest` gained
+"Look now" (`agent_ask`): asked, the assistant proposes at `suggest` and
+never acts. Open question 2 is answered for now: a proposal waits 7 days.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant (HR's Advisor, Careers' Claire,

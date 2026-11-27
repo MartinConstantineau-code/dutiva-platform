@@ -10,6 +10,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `lib.rs` | none | Re-exports, and `version()`: the crate version, shown in each app's settings. |
 | `error.rs` | none | `CoreError` and `Result`. |
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
+| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items). See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
@@ -1596,6 +1597,31 @@ file (`ShelfPiece.length` 0), since recompaction changes a chunk's size;
 a `shelf@1` piece is a range of the item's file. Store migration 31:
 `shelf_chunks.packed`. Of `shelf@2`, the dictionaries per kind are not
 built.
+
+## The assistant's autonomy
+
+[ADR-0034](../adr/0034-assistant-autonomy.md); `agent.rs`, feature
+`agent`. The person chooses, per app (each product has its own vault),
+how much its assistant may do. The core enforces it; no screen can run an
+action the core would not.
+
+| Method | What it does | Errors |
+|---|---|---|
+| `agent_settings()` | The level, whether the person has chosen (the first-use question is asked once), paused, the kinds allowed to act, and the day's limit for each (25 unless set). | — |
+| `agent_set_level(level)` | `off`, `suggest` or `prepare`. Leaving `prepare` withdraws what is pending. | `Rejected` (`unknown_level`) |
+| `agent_set_paused(paused)` | Pausing stops runs and acting on its own; what is pending stays for the person. | — |
+| `agent_set_act(kind, on)` / `agent_set_daily_max(max)` | Lets a kind run on its own (applied as soon as it is proposed, logged, undoable), and how many a day (at most 200). | `Rejected` (`unknown_kind`, `above_ceiling`, `out_of_range`) |
+| `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
+| `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
+| `agent_proposals()` / `agent_log(limit)` | What waits, oldest first; every decided proposal, newest first (`done` with `decided_by` `person` or `rule`, `declined`, `expired`, `withdrawn`, `undone`, `failed`), `undoable` while the change can still be taken back. | — |
+| `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes nothing. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`) |
+
+Library's proposals, both `organize`: an exact copy (the same original
+BLAKE3 hash, `shelf@2`) that holds nothing of its own (no tags, notes,
+collection or place left off) is moved to Recently deleted, the one kept
+being the one with the most of these, then the oldest; three or more items
+by one author (case and spacing aside) with no collection of that name get
+one. The other products propose nothing yet (ADR-0034, build order).
 
 ## The preview book
 

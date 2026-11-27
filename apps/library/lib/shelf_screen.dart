@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'item_tile.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -40,6 +41,11 @@ class ShelfScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: KeyNotice(prefs: prefs, web: web),
             ),
+          // Library's help (ADR-0034): asked once, after the key's notice
+          // and the first file; then what it suggests, waiting for the person.
+          if (prefs.keyNoticeRead && w.items.isNotEmpty && w.agent?.chosen == false)
+            SliverToBoxAdapter(child: AgentQuestion(workspace: w)),
+          if (w.proposals.isNotEmpty) SliverToBoxAdapter(child: AgentSuggestions(workspace: w)),
           SliverToBoxAdapter(child: _Kinds(workspace: w)),
           SliverToBoxAdapter(child: _Progress(workspace: w)),
           if (w.items.isEmpty)

@@ -35,11 +35,16 @@ Future<Pumped> pumpApp(
   List<(String, List<int>)> files = const [],
   bool? kept,
   bool canTransform = false,
+  bool agentAsked = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final core = FakeCore()..canTransform = canTransform;
+  // A person who has already answered how much Library may help, unless a
+  // test is about that question.
+  final core = FakeCore()
+    ..canTransform = canTransform
+    ..agentChosen = agentAsked;
   final out = FakeOut();
   final mem = MemoryFiles();
   final workspace = Workspace(core, mem, out, kept: () async => kept);
@@ -570,5 +575,130 @@ void main() {
     expect(formatBytes(183210477, french: true), '183 Mo');
     expect(formatClock(const Duration(seconds: 245)), '4:05');
     expect(formatClock(const Duration(hours: 1, minutes: 2, seconds: 9)), '1:02:09');
+  });
+
+  group('Library’s help (ADR-0034)', () {
+    for (final size in [phone, laptop]) {
+      for (final french in [false, true]) {
+        final name = '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}';
+
+        testWidgets('asked once, then a copy is suggested, done on approval and undone: $name', (
+          tester,
+        ) async {
+          final p = await pumpApp(
+            tester,
+            size: size,
+            french: french,
+            agentAsked: false,
+            files: [
+              ('report.txt', text('the same words')),
+              ('report copy.txt', text('the same words')),
+            ],
+          );
+          // Asked once, after the first file: three choices, none pushed.
+          expect(find.byKey(const ValueKey('agent-question')), findsOneWidget);
+          expect(find.text(w(AgentText.prepare, french: french)), findsOneWidget);
+          expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+          await tap(tester, 'agent-choose-prepare');
+          expect(find.byKey(const ValueKey('agent-question')), findsNothing);
+          // The copy is suggested; nothing changed yet.
+          expect(find.byKey(const ValueKey('agent-suggestions')), findsOneWidget);
+          final copy = french
+              ? 'Déplacer « report copy » dans Supprimés récemment ?'
+              : 'Move “report copy” to Recently deleted?';
+          expect(find.textContaining(copy), findsOneWidget);
+          expect((await p.core.item('item-2'))!.deletedAt, isNull);
+          await tap(tester, 'approve-p-1');
+          expect((await p.core.item('item-2'))!.deletedAt, isNotNull);
+          expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+          // The log has it, with Undo; undoing brings the copy back.
+          await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+          await tester.pumpAndSettle();
+          await tap(tester, 'agent-log');
+          expect(find.text(w(AgentText.byYou, french: french)), findsOneWidget);
+          await tap(tester, 'undo-p-1');
+          expect((await p.core.item('item-2'))!.deletedAt, isNull);
+          expect(find.text(w(AgentText.stateUndone, french: french)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('“Just let me work” means no suggestions, and no switches to act', (tester) async {
+      final p = await pumpApp(
+        tester,
+        agentAsked: false,
+        files: [('a.txt', text('twin')), ('b.txt', text('twin'))],
+      );
+      await tap(tester, 'agent-choose-off');
+      expect(p.core.agentLevel, 'off');
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('agent-log')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
+      expect(find.byKey(const ValueKey('agent-look')), findsNothing);
+    });
+
+    testWidgets('“Help when I ask” looks only on Look now, and never acts', (tester) async {
+      final p = await pumpApp(
+        tester,
+        agentAsked: false,
+        files: [('a.txt', text('twin')), ('b.txt', text('twin'))],
+      );
+      await tap(tester, 'agent-choose-suggest');
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      // Acting without asking needs the level that prepares.
+      await tapFound(tester, find.byKey(const ValueKey('agent-act')));
+      expect(p.core.agentActs, isFalse);
+      await tap(tester, 'agent-look');
+      expect(find.text(AgentText.lookedOne.en), findsOneWidget);
+      expect((await p.core.item('item-2'))!.deletedAt, isNull);
+      expect(p.workspace.proposals, hasLength(1));
+    });
+
+    testWidgets('allowed to tidy without asking, it does and says so in the log', (tester) async {
+      final p = await pumpApp(tester, agentAsked: false, files: [('a.txt', text('first'))]);
+      await tap(tester, 'agent-choose-prepare');
+      await tester.tap(find.text(LibraryCommon.settings.en).last);
+      await tester.pumpAndSettle();
+      await tap(tester, 'agent-act');
+      expect(p.core.agentActs, isTrue);
+      await p.workspace.add([
+        XFile.fromData(Uint8List.fromList(text('first')), name: 'again.txt', path: 'again.txt'),
+      ]);
+      await tester.pumpAndSettle();
+      expect((await p.core.item('item-2'))!.deletedAt, isNotNull);
+      await tap(tester, 'agent-log');
+      expect(find.text(AgentText.byRule.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('undo-p-1')), findsOneWidget);
+    });
+
+    testWidgets('declined, it isn’t suggested again; paused, nothing new comes', (tester) async {
+      final p = await pumpApp(
+        tester,
+        agentAsked: false,
+        files: [('a.txt', text('twin')), ('b.txt', text('twin'))],
+      );
+      await tap(tester, 'agent-choose-prepare');
+      await tap(tester, 'decline-p-1');
+      expect(find.text(AgentText.declined.en), findsOneWidget);
+      await p.workspace.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+      await p.workspace.setAgentPaused(true);
+      await p.workspace.add([
+        XFile.fromData(Uint8List.fromList(text('other')), name: 'c.txt', path: 'c.txt'),
+        XFile.fromData(Uint8List.fromList(text('other')), name: 'd.txt', path: 'd.txt'),
+      ]);
+      await tester.pumpAndSettle();
+      expect(p.workspace.proposals, isEmpty);
+    });
   });
 }

@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'src/msg.dart';
 
 export 'src/access.dart';
+export 'src/agent.dart';
 export 'src/carry.dart';
 export 'src/door.dart';
 export 'src/format.dart';

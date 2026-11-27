@@ -140,6 +140,7 @@ void checkParity() {
     ...coreMethods(read('core/dutiva-core/src/account.rs')),
     ...coreMethods(read('core/dutiva-core/src/voice.rs')),
     ...coreMethods(read('core/dutiva-core/src/assistant.rs')),
+    ...coreMethods(read('core/dutiva-core/src/agent.rs')),
   ];
   if (methods.isEmpty) fail('tool/check_docs.dart', 'found no `impl Core` methods to check');
   final adapters = {

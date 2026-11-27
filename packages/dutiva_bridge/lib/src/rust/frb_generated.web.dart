@@ -143,6 +143,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account dco_decode_account(dynamic raw);
 
   @protected
+  AgentProposal dco_decode_agent_proposal(dynamic raw);
+
+  @protected
+  AgentRun dco_decode_agent_run(dynamic raw);
+
+  @protected
+  AgentSettings dco_decode_agent_settings(dynamic raw);
+
+  @protected
   AlertRule dco_decode_alert_rule(dynamic raw);
 
   @protected
@@ -999,6 +1008,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Account> dco_decode_list_account(dynamic raw);
+
+  @protected
+  List<AgentProposal> dco_decode_list_agent_proposal(dynamic raw);
 
   @protected
   List<AlertRule> dco_decode_list_alert_rule(dynamic raw);
@@ -2697,6 +2709,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account sse_decode_account(SseDeserializer deserializer);
 
   @protected
+  AgentProposal sse_decode_agent_proposal(SseDeserializer deserializer);
+
+  @protected
+  AgentRun sse_decode_agent_run(SseDeserializer deserializer);
+
+  @protected
+  AgentSettings sse_decode_agent_settings(SseDeserializer deserializer);
+
+  @protected
   AlertRule sse_decode_alert_rule(SseDeserializer deserializer);
 
   @protected
@@ -3553,6 +3574,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
+
+  @protected
+  List<AgentProposal> sse_decode_list_agent_proposal(SseDeserializer deserializer);
 
   @protected
   List<AlertRule> sse_decode_list_alert_rule(SseDeserializer deserializer);
@@ -5273,6 +5297,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_account(Account self, SseSerializer serializer);
 
   @protected
+  void sse_encode_agent_proposal(AgentProposal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_agent_run(AgentRun self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_agent_settings(AgentSettings self, SseSerializer serializer);
+
+  @protected
   void sse_encode_alert_rule(AlertRule self, SseSerializer serializer);
 
   @protected
@@ -6150,6 +6183,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_agent_proposal(List<AgentProposal> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_alert_rule(List<AlertRule> self, SseSerializer serializer);

@@ -523,6 +523,154 @@ class FakeCore implements CorePort {
     r.item = _copy(r.item, place: place);
     return _withCollections(r.item);
   }
+
+  // ── Library's help (ADR-0034): the core's scheme, as far as the tests
+  // need it. Only exact copies are proposed (same words, a bare copy);
+  // the levels, acting without asking and undo follow `agent.rs`.
+
+  var agentLevel = 'suggest';
+  var agentChosen = false;
+  var agentPaused = false;
+  var agentActs = false;
+  final _proposals = <String, AgentProposal>{};
+  final _undo = <String, String>{};
+  var _p = 0;
+
+  AgentSettings _agent() => AgentSettings(
+    level: agentLevel,
+    chosen: agentChosen,
+    paused: agentPaused,
+    act: agentActs ? const ['organize'] : const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _with(AgentProposal p, {required String state, String? by}) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: by ?? p.decidedBy,
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: state == 'pending' ? null : _stamp(),
+    undoable: state == 'done',
+  );
+
+  @override
+  Future<AgentSettings> agentSettings() async => _agent();
+
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async {
+    if (!['off', 'suggest', 'prepare'].contains(level)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'unknown_level');
+    }
+    agentLevel = level;
+    agentChosen = true;
+    if (level != 'prepare') {
+      for (final p in _proposals.values.where((p) => p.state == 'pending').toList()) {
+        _proposals[p.id] = _with(p, state: 'withdrawn');
+      }
+    }
+    return _agent();
+  }
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async {
+    agentPaused = paused;
+    return _agent();
+  }
+
+  @override
+  Future<AgentSettings> agentSetAct(String kind, bool on) async {
+    agentActs = on;
+    return _agent();
+  }
+
+  Future<AgentRun> _look({required bool asked}) async {
+    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    final live = _items.values.map((r) => r.item).where((i) => i.deletedAt == null).toList()
+      ..sort((a, b) => a.addedAt.compareTo(b.addedAt));
+    var proposed = 0;
+    var done = 0;
+    for (final copy in live) {
+      final keep = live.firstWhere((i) => _words[i.id] == _words[copy.id]);
+      final bare = copy.tags.isEmpty && copy.notes.isEmpty && leftOffs[copy.id] == null;
+      if (keep.id == copy.id || !bare) continue;
+      if (_proposals.values.any((p) => p.subject.first == copy.id && p.state != 'expired')) {
+        continue;
+      }
+      final at = _stamp();
+      final p = AgentProposal(
+        id: 'p-${++_p}',
+        kind: 'organize',
+        action: 'shelf.trash_duplicate',
+        subject: [copy.id, keep.id],
+        args: [copy.title, keep.title],
+        sources: [copy.id, keep.id],
+        state: 'pending',
+        createdAt: at,
+        expiresAt: at,
+        undoable: false,
+      );
+      _proposals[p.id] = p;
+      if (!asked && agentActs) {
+        await _apply(p.id, 'rule');
+        done++;
+      } else {
+        proposed++;
+      }
+    }
+    return AgentRun(proposed: proposed, done: done, expired: 0);
+  }
+
+  Future<AgentProposal> _apply(String id, String by) async {
+    final p = _proposals[id];
+    if (p == null) throw const Failure(kind: FailureKind.rejected, code: 'not_found');
+    if (p.state != 'pending') throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
+    await delete(p.subject.first);
+    _undo[id] = p.subject.first;
+    return _proposals[id] = _with(p, state: 'done', by: by);
+  }
+
+  @override
+  Future<AgentRun> agentRun() => _look(asked: false);
+
+  @override
+  Future<AgentRun> agentAsk() => _look(asked: true);
+
+  @override
+  Future<List<AgentProposal>> agentProposals() async =>
+      _proposals.values.where((p) => p.state == 'pending').toList();
+
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async =>
+      _proposals.values.where((p) => p.state != 'pending').toList().reversed.take(limit).toList();
+
+  @override
+  Future<AgentProposal> agentApprove(String id) => _apply(id, 'person');
+
+  @override
+  Future<AgentProposal> agentDecline(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'pending') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
+    }
+    return _proposals[id] = _with(p, state: 'declined', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentUndo(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'done') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_done');
+    }
+    await restore(_undo[id]!);
+    return _proposals[id] = _with(p, state: 'undone');
+  }
 }
 
 /// Decrypted copies, for tests: remembered, never written anywhere.

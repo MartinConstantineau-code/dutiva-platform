@@ -951,6 +951,81 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func affirmGuideLine(id: String) throws 
     
     /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+    func agentApprove(id: String) throws  -> AgentProposal
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+    func agentAsk() throws  -> AgentRun
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentDecline(id: String) throws  -> AgentProposal
+    
+    /**
+     * How far a kind of action may go now: `off`, `suggest`, `prepare`
+     * or `act`. `rejected` (`unknown_kind`).
+     */
+    func agentEffective(kind: String) throws  -> String
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+    func agentLog(limit: UInt32) throws  -> [AgentProposal]
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+    func agentProposals() throws  -> [AgentProposal]
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+    func agentRun() throws  -> AgentRun
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+    func agentSetAct(kind: String, on: Bool) throws  -> AgentSettings
+    
+    /**
+     * How many actions of one kind may run on their own in a day.
+     * `rejected` (`out_of_range`).
+     */
+    func agentSetDailyMax(max: UInt32) throws  -> AgentSettings
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+    func agentSetLevel(level: String) throws  -> AgentSettings
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+    func agentSetPaused(paused: Bool) throws  -> AgentSettings
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+    func agentSettings() throws  -> AgentSettings
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+    func agentUndo(id: String) throws  -> AgentProposal
+    
+    /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
      * server; the check-up's new status.
      *
@@ -5402,6 +5477,182 @@ open func affirmGuideLine(id: String)throws   {try rustCallWithError(FfiConverte
         FfiConverterString.lower(id),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Applies a pending proposal, as the person. `rejected` (`not_found`,
+     * `not_pending`); a refusal from the product's rules comes back on
+     * the proposal (`failed`, with its code).
+     */
+open func agentApprove(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_approve(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Looks now, because the person asked: proposals only, at `suggest`
+     * or above; nothing acts on its own.
+     */
+open func agentAsk()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_ask(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Declines a pending proposal: nothing changes, and it isn't made
+     * again. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentDecline(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_decline(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * How far a kind of action may go now: `off`, `suggest`, `prepare`
+     * or `act`. `rejected` (`unknown_kind`).
+     */
+open func agentEffective(kind: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What became of every decided proposal, newest first.
+     */
+open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What waits for the person, oldest first.
+     */
+open func agentProposals()throws  -> [AgentProposal]  {
+    return try  FfiConverterSequenceTypeAgentProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_proposals(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Works through what the assistant can prepare: expires what waited
+     * too long, makes proposals, applies those whose kind may act.
+     */
+open func agentRun()throws  -> AgentRun  {
+    return try  FfiConverterTypeAgentRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_run(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Lets a kind of action run on its own, or stops it.
+     * `rejected` (`unknown_kind`, `above_ceiling`).
+     */
+open func agentSetAct(kind: String, on: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_act(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * How many actions of one kind may run on their own in a day.
+     * `rejected` (`out_of_range`).
+     */
+open func agentSetDailyMax(max: UInt32)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_daily_max(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(max),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sets the level (`off`, `suggest`, `prepare`); leaving `prepare`
+     * withdraws what is pending. `rejected` (`unknown_level`).
+     */
+open func agentSetLevel(level: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_level(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(level),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Pauses the assistant, or picks up again.
+     */
+open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(paused),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The person's choices for this app's assistant.
+     */
+open func agentSettings()throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back what a proposal did. `rejected` (`not_found`, `not_done`,
+     * `cannot_undo`).
+     */
+open func agentUndo(id: String)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -16685,6 +16936,365 @@ public func FfiConverterTypeAccount_lift(_ buf: RustBuffer) throws -> Account {
 #endif
 public func FfiConverterTypeAccount_lower(_ value: Account) -> RustBuffer {
     return FfiConverterTypeAccount.lower(value)
+}
+
+
+/**
+ * One proposal, pending or decided (the log).
+ */
+public struct AgentProposal: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The kind of action (`organize`, `send`, ...).
+     */
+    public var kind: String
+    /**
+     * What it does, a code the app words (`shelf.trash_duplicate`).
+     */
+    public var action: String
+    /**
+     * The ids it touches.
+     */
+    public var subject: [String]
+    /**
+     * The names the app words it with, in the action's order.
+     */
+    public var args: [String]
+    /**
+     * What it was made from.
+     */
+    public var sources: [String]
+    /**
+     * `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
+     * `failed`.
+     */
+    public var state: String
+    /**
+     * `person` or `rule`, once decided by one.
+     */
+    public var decidedBy: String?
+    /**
+     * Why applying it failed, a code.
+     */
+    public var error: String?
+    /**
+     * When it was made.
+     */
+    public var createdAt: String
+    /**
+     * When it expires unless decided.
+     */
+    public var expiresAt: String
+    /**
+     * When it was decided.
+     */
+    public var decidedAt: String?
+    /**
+     * Done and can still be taken back.
+     */
+    public var undoable: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The kind of action (`organize`, `send`, ...).
+         */kind: String, 
+        /**
+         * What it does, a code the app words (`shelf.trash_duplicate`).
+         */action: String, 
+        /**
+         * The ids it touches.
+         */subject: [String], 
+        /**
+         * The names the app words it with, in the action's order.
+         */args: [String], 
+        /**
+         * What it was made from.
+         */sources: [String], 
+        /**
+         * `pending`, `done`, `declined`, `expired`, `withdrawn`, `undone` or
+         * `failed`.
+         */state: String, 
+        /**
+         * `person` or `rule`, once decided by one.
+         */decidedBy: String?, 
+        /**
+         * Why applying it failed, a code.
+         */error: String?, 
+        /**
+         * When it was made.
+         */createdAt: String, 
+        /**
+         * When it expires unless decided.
+         */expiresAt: String, 
+        /**
+         * When it was decided.
+         */decidedAt: String?, 
+        /**
+         * Done and can still be taken back.
+         */undoable: Bool) {
+        self.id = id
+        self.kind = kind
+        self.action = action
+        self.subject = subject
+        self.args = args
+        self.sources = sources
+        self.state = state
+        self.decidedBy = decidedBy
+        self.error = error
+        self.createdAt = createdAt
+        self.expiresAt = expiresAt
+        self.decidedAt = decidedAt
+        self.undoable = undoable
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentProposal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentProposal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentProposal {
+        return
+            try AgentProposal(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                action: FfiConverterString.read(from: &buf), 
+                subject: FfiConverterSequenceString.read(from: &buf), 
+                args: FfiConverterSequenceString.read(from: &buf), 
+                sources: FfiConverterSequenceString.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf), 
+                decidedBy: FfiConverterOptionString.read(from: &buf), 
+                error: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                expiresAt: FfiConverterString.read(from: &buf), 
+                decidedAt: FfiConverterOptionString.read(from: &buf), 
+                undoable: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentProposal, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.action, into: &buf)
+        FfiConverterSequenceString.write(value.subject, into: &buf)
+        FfiConverterSequenceString.write(value.args, into: &buf)
+        FfiConverterSequenceString.write(value.sources, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+        FfiConverterOptionString.write(value.decidedBy, into: &buf)
+        FfiConverterOptionString.write(value.error, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterString.write(value.expiresAt, into: &buf)
+        FfiConverterOptionString.write(value.decidedAt, into: &buf)
+        FfiConverterBool.write(value.undoable, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentProposal_lift(_ buf: RustBuffer) throws -> AgentProposal {
+    return try FfiConverterTypeAgentProposal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentProposal_lower(_ value: AgentProposal) -> RustBuffer {
+    return FfiConverterTypeAgentProposal.lower(value)
+}
+
+
+/**
+ * What one run of the assistant did.
+ */
+public struct AgentRun: Equatable, Hashable {
+    /**
+     * Proposals made and left for the person.
+     */
+    public var proposed: UInt32
+    /**
+     * Proposals made and applied by the rule.
+     */
+    public var done: UInt32
+    /**
+     * Pending proposals that expired.
+     */
+    public var expired: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Proposals made and left for the person.
+         */proposed: UInt32, 
+        /**
+         * Proposals made and applied by the rule.
+         */done: UInt32, 
+        /**
+         * Pending proposals that expired.
+         */expired: UInt32) {
+        self.proposed = proposed
+        self.done = done
+        self.expired = expired
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentRun {
+        return
+            try AgentRun(
+                proposed: FfiConverterUInt32.read(from: &buf), 
+                done: FfiConverterUInt32.read(from: &buf), 
+                expired: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentRun, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.proposed, into: &buf)
+        FfiConverterUInt32.write(value.done, into: &buf)
+        FfiConverterUInt32.write(value.expired, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentRun_lift(_ buf: RustBuffer) throws -> AgentRun {
+    return try FfiConverterTypeAgentRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentRun_lower(_ value: AgentRun) -> RustBuffer {
+    return FfiConverterTypeAgentRun.lower(value)
+}
+
+
+/**
+ * The person's choices for this app's assistant.
+ */
+public struct AgentSettings: Equatable, Hashable {
+    /**
+     * `off`, `suggest` or `prepare`.
+     */
+    public var level: String
+    /**
+     * Whether the person has chosen (the first-use question is asked once).
+     */
+    public var chosen: Bool
+    /**
+     * Paused: no runs, and nothing acts on its own, until turned back on.
+     */
+    public var paused: Bool
+    /**
+     * The kinds of action allowed to run on their own.
+     */
+    public var act: [String]
+    /**
+     * How many actions of one kind may run on their own in a day.
+     */
+    public var dailyMax: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `off`, `suggest` or `prepare`.
+         */level: String, 
+        /**
+         * Whether the person has chosen (the first-use question is asked once).
+         */chosen: Bool, 
+        /**
+         * Paused: no runs, and nothing acts on its own, until turned back on.
+         */paused: Bool, 
+        /**
+         * The kinds of action allowed to run on their own.
+         */act: [String], 
+        /**
+         * How many actions of one kind may run on their own in a day.
+         */dailyMax: UInt32) {
+        self.level = level
+        self.chosen = chosen
+        self.paused = paused
+        self.act = act
+        self.dailyMax = dailyMax
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentSettings: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentSettings: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentSettings {
+        return
+            try AgentSettings(
+                level: FfiConverterString.read(from: &buf), 
+                chosen: FfiConverterBool.read(from: &buf), 
+                paused: FfiConverterBool.read(from: &buf), 
+                act: FfiConverterSequenceString.read(from: &buf), 
+                dailyMax: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentSettings, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.level, into: &buf)
+        FfiConverterBool.write(value.chosen, into: &buf)
+        FfiConverterBool.write(value.paused, into: &buf)
+        FfiConverterSequenceString.write(value.act, into: &buf)
+        FfiConverterUInt32.write(value.dailyMax, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentSettings_lift(_ buf: RustBuffer) throws -> AgentSettings {
+    return try FfiConverterTypeAgentSettings.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentSettings_lower(_ value: AgentSettings) -> RustBuffer {
+    return FfiConverterTypeAgentSettings.lower(value)
 }
 
 
@@ -59728,6 +60338,31 @@ fileprivate struct FfiConverterSequenceTypeAccount: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeAgentProposal: FfiConverterRustBuffer {
+    typealias SwiftType = [AgentProposal]
+
+    public static func write(_ value: [AgentProposal], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeAgentProposal.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [AgentProposal] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [AgentProposal]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeAgentProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeAlertRule: FfiConverterRustBuffer {
     typealias SwiftType = [AlertRule]
 
@@ -66657,6 +67292,45 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() != 39882) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_approve() != 57998) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_ask() != 53409) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_decline() != 39089) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective() != 61568) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() != 62328) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals() != 11837) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_run() != 10859) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_act() != 27934) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_daily_max() != 23189) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_level() != 61056) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused() != 41746) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings() != 19148) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo() != 29813) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check() != 33945) {
