@@ -142,7 +142,7 @@ final securityPage = Page(
     ),
     section(
       l,
-      const Msg('Separate on purpose', 'Séparées à dessein'),
+      const Msg('Each app kept apart', 'Chaque application à part'), // [FR self-authored]
       _guards(l, const [
         _Guard(
           Msg('One account for each app', 'Un compte par application'), // [FR self-authored]

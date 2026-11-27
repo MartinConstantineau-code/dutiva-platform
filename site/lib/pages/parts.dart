@@ -69,17 +69,30 @@ const assistantLines = {
         'révisiez.', // [FR self-authored]
   ),
   'invest': Msg(
-    'Drafts why you own something, in your words, for you to edit and accept.',
-    'Rédige pourquoi vous détenez un placement, dans vos mots, pour que vous le modifiiez et '
-        'l’acceptiez.', // [FR self-authored]
+    'Helps you put into words why you own an investment. You edit it and decide whether to '
+        'keep it.',
+    'Vous aide à mettre en mots pourquoi vous détenez un placement. Vous le modifiez et '
+        'décidez de le garder ou non.', // [FR self-authored]
   ),
   'wellness': Msg(
-    'Remembers what you logged and points back at patterns.',
-    'Se souvient de ce que vous avez noté et signale des patterns.', // [FR self-authored]
+    'Remembers what you’ve logged and points out patterns you might have missed.',
+    'Se souvient de ce que vous avez noté et vous signale des tendances qui auraient pu vous '
+        'échapper.', // [FR self-authored]
   ),
-  'press': Msg('Drafts and suggests.', 'Rédige et suggère.'), // [FR self-authored]
-  'ops': Msg('Proposes the heading. You steer.', 'Propose le cap. Vous tenez la barre.'),
-  'sentinel': Msg('Explains, drafts and proposes.', 'Explique, rédige et propose.'),
+  'press': Msg(
+    'Helps you write releases and pitches, and makes suggestions you can take or leave.',
+    'Vous aide à rédiger communiqués et démarches, et fait des suggestions que vous retenez '
+        'ou non.',
+  ), // [FR self-authored]
+  'ops': Msg(
+    'Suggests next steps across your records. You decide which ones to take.',
+    'Suggère les prochaines étapes dans vos dossiers. Vous choisissez celles à suivre.',
+  ), // [FR self-authored]
+  'sentinel': Msg(
+    'Explains what the checks found in plain words and suggests what to look at first.',
+    'Explique en mots simples ce que les vérifications ont trouvé et suggère quoi regarder '
+        'en premier.',
+  ), // [FR self-authored]
 };
 
 /// The assistants, side by side: the thread that runs through every app.

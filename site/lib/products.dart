@@ -132,9 +132,11 @@ const wellness = Product(
   path: Msg('/wellness', '/fr/mieux-etre'),
   area: Msg('Wellbeing', 'Mieux-être'), // [FR self-authored]
   oneLine: Msg(
-    'Daily check-ins, habits and a private journal, with Mira keeping track alongside you.',
+    'Check in each day, keep up your habits and write in a private journal, with Mira keeping '
+        'track alongside you.',
     // [FR self-authored]
-    'Bilans quotidiens, habitudes et journal privé, avec Mira qui fait le suivi avec vous.',
+    'Faites le point chaque jour, gardez vos habitudes et écrivez dans un journal privé, avec '
+        'Mira qui fait le suivi avec vous.',
   ),
   access: Access.open,
   assistant: 'Mira',
@@ -150,10 +152,11 @@ const press = Product(
   path: Msg('/press', '/fr/presse'),
   area: Msg('Press and communications', 'Presse et communications'), // [FR self-authored]
   oneLine: Msg(
-    'A press desk: campaigns, releases in English and French, media contacts and coverage.',
+    'A press desk where you plan campaigns, write releases in English and French, keep your '
+        'media contacts and track your coverage.',
     // [FR self-authored]
-    'Un bureau de presse : campagnes, communiqués en français et en anglais, contacts médias et '
-        'retombées.',
+    'Un bureau de presse où planifier vos campagnes, rédiger vos communiqués en français et en '
+        'anglais, garder vos contacts médias et suivre vos retombées.',
   ),
   access: Access.preview,
   assistant: 'Paige',
@@ -169,10 +172,11 @@ const ops = Product(
   path: Msg('/ops', '/fr/ops'),
   area: Msg('Business operations', 'Opérations'), // [FR self-authored]
   oneLine: Msg(
-    'The records an organization runs on: contacts, work, documents, finance and governance.',
+    'One place for the records your organization runs on: contacts, work, documents, finance '
+        'and governance.',
     // [FR self-authored]
-    'Les dossiers sur lesquels repose une organisation : contacts, travail, documents, finances '
-        'et gouvernance.',
+    'Un seul endroit pour les dossiers sur lesquels repose votre organisation : contacts, '
+        'travail, documents, finances et gouvernance.',
   ),
   access: Access.preview,
   assistant: 'Helm',
@@ -186,13 +190,13 @@ const sentinel = Product(
   id: 'sentinel',
   name: Msg.same('Dutiva Sentinel'),
   path: Msg('/sentinel', '/fr/sentinel'),
-  area: Msg('Security posture', 'Posture de sécurité'), // [FR self-authored]
+  area: Msg('Security checks', 'Vérifications de sécurité'), // [FR self-authored]
   oneLine: Msg(
-    'A register of what your organization owns, checked on a schedule, with a report of what '
-        'the checks find.',
+    'Keep a register of what your organization owns, have it checked on a schedule, and read '
+        'what the checks find.',
     // [FR self-authored]
-    'Un registre de ce que votre organisation possède, vérifié selon un horaire, avec un '
-        'rapport de ce que les vérifications trouvent.',
+    'Tenez un registre de ce que votre organisation possède, faites-le vérifier selon un '
+        'horaire et lisez ce que les vérifications trouvent.',
   ),
   access: Access.preview,
   assistant: 'Vigil',
@@ -204,10 +208,10 @@ const sentinel = Product(
 
 /// What Press, Ops and Sentinel's testing builds keep (ADR-0027, decision 5).
 const _emptyBuild = Msg(
-  'Early testing build: it starts empty, and nothing you enter is saved or sent.',
+  'An early testing build: it starts empty, and it doesn’t save or send anything you enter.',
   // [FR self-authored]
-  'Version d’essai : elle démarre vide, et rien de ce que vous saisissez n’est enregistré '
-      'ni envoyé.',
+  'Une version d’essai : elle démarre vide, et elle n’enregistre ni n’envoie rien de ce que '
+      'vous saisissez.',
 );
 
 const products = [hr, invest, wellness, press, ops, sentinel];
@@ -221,10 +225,10 @@ const library = Product(
   path: Msg.same('https://library.dutiva.ca/app'),
   area: Msg('Your files', 'Vos fichiers'), // [FR self-authored]
   oneLine: Msg(
-    'A private vault for your own documents, books, films, music and photos, encrypted on '
+    'A private place for your own documents, books, films, music and photos, encrypted on '
         'your device.',
     // [FR self-authored]
-    'Un coffre privé pour vos propres documents, livres, films, musique et photos, chiffrés '
+    'Un endroit privé pour vos propres documents, livres, films, musique et photos, chiffrés '
         'sur votre appareil.',
   ),
   access: Access.preview,
@@ -233,9 +237,9 @@ const library = Product(
   mark: 'marks/library.webp',
   app: 'https://library.dutiva.ca/app',
   previewNote: Msg(
-    'Early testing build: no sign-in yet, and your files stay on this device.',
+    'An early testing build: there’s no sign-in yet, and your files stay on this device.',
     // [FR self-authored]
-    'Version d’essai : pas encore de connexion, et vos fichiers restent sur cet appareil.',
+    'Une version d’essai : pas encore de connexion, et vos fichiers restent sur cet appareil.',
   ),
 );
 
@@ -248,10 +252,11 @@ const careers = Product(
   path: Msg('/careers', '/fr/carrieres'),
   area: Msg('Your next job', 'Votre prochain emploi'), // [FR self-authored]
   oneLine: Msg(
-    'Open roles from Canadian employers hiring through Dutiva. Build a profile and apply.',
+    'Open roles from Canadian employers hiring through Dutiva. Build your profile once and '
+        'apply.',
     // [FR self-authored]
-    'Des postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez un profil et '
-        'postulez.',
+    'Des postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez votre profil '
+        'une fois et postulez.',
   ),
   access: Access.open,
   assistant: '',

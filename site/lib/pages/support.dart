@@ -377,15 +377,17 @@ ${_again(l)}
     '<div class="wrap narrow">${notice(l, hrDisclaimer)}</div>',
     section(
       l,
-      const Msg('Dutiva handles this for you', 'Dutiva s’en occupe pour vous'),
+      const Msg('Take it further with Dutiva', 'Allez plus loin avec Dutiva'),
       '<div class="actions">${button(const Msg('/pricing', '/fr/tarifs').of(l), const Msg('See plans', 'Voir les forfaits').of(l), primary: true)}</div>',
       intro: const Msg(
-        'Once you know the jurisdiction, Dutiva generates jurisdiction-specific HR documents, '
-            'tracks deadlines, and provides AI-assisted guidance — all within the correct legal '
-            'framework for your province.',
-        'Une fois la juridiction connue, Dutiva génère des documents RH propres à la juridiction, '
-            'suit les échéances et offre un accompagnement assisté par l’IA — le tout dans le '
-            'cadre juridique correct pour votre province.',
+        'Once you know which law applies, Dutiva can help with the rest: templates for your '
+            'jurisdiction, filled from your records, tasks and a calendar for your HR work, and '
+            'the Advisor for your questions. You review everything, and none of it is legal '
+            'advice.',
+        'Une fois la loi applicable connue, Dutiva peut vous aider pour la suite : des modèles '
+            'propres à votre juridiction, remplis à partir de vos dossiers, des tâches et un '
+            'calendrier pour votre travail RH, et le Conseiller pour vos questions. Vous révisez '
+            'tout, et rien de cela n’est un avis juridique.',
       ),
       tint: true,
     ),
