@@ -174,6 +174,12 @@ code in this repository. Read it alongside:
   2026-11-26): in the browser, the vault's key opens only with the
   passkey (WebAuthn PRF). First step built: unlocking never makes a
   passkey; only turning the lock on does.
+- [ADR-0034](../adr/0034-assistant-autonomy.md) (proposed
+  2026-11-26): how much each assistant may do, chosen by the person:
+  `off`, `suggest` (the default), `prepare` (proposals to approve) or
+  `act` (routine actions within limits, logged and undoable); a ceiling
+  per kind of action (money, sending and records never run alone;
+  verdicts stay suggestions); organizations set a ceiling for members.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
