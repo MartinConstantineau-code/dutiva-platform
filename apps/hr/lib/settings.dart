@@ -8,6 +8,7 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -161,6 +162,10 @@ class SettingsLinks extends StatelessWidget {
   }
 }
 
+/// The kinds of action HR's assistant prepares, for the organization's
+/// ceiling: today every suggestion is a record (a task the team sees).
+const _ceilingKinds = ['record'];
+
 class OrganizationScreen extends StatefulWidget {
   const OrganizationScreen({super.key, required this.workspace});
   final Workspace workspace;
@@ -179,6 +184,14 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
   final _remind = TextEditingController();
   Msg? _error;
 
+  /// The organization's ceiling for the Advisor (ADR-0034), kind by kind,
+  /// as the core lists it; [_capsAt] is what was read, to save only a change.
+  Map<String, String> _caps = const {};
+  Map<String, String> _capsAt = const {};
+
+  /// The ceiling was read (a dropdown starts from its first value).
+  bool _capsRead = false;
+
   @override
   void initState() {
     super.initState();
@@ -192,6 +205,14 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
       _remind.text = '${o.signingReminderDays}';
       setState(() => _o = o);
     });
+    widget.workspace.core.agentCeiling().then((caps) {
+      if (!mounted) return;
+      final read = {for (final c in caps) c.kind: c.level};
+      setState(() {
+        _caps = _capsAt = read;
+        _capsRead = true;
+      });
+    }, onError: (Object _) {});
   }
 
   @override
@@ -227,6 +248,11 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
   Future<void> _save() async {
     try {
       await widget.workspace.core.saveOrganization(_with());
+      if (!mapEquals(_caps, _capsAt)) {
+        await widget.workspace.core.setAgentCeiling([
+          for (final MapEntry(:key, :value) in _caps.entries) AgentCap(kind: key, level: value),
+        ]);
+      }
       Feel.commit();
       widget.workspace.changed();
       if (mounted) Navigator.of(context).pop();
@@ -323,6 +349,36 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
             ),
         ],
       ),
+      // How far every member's Advisor may go here: the kinds HR's
+      // assistant prepares, each lowered or left to the person.
+      if (_capsRead)
+        HrCard(
+          key: const ValueKey('org-agent'),
+          title: context.t(HrAgent.orgTitle),
+          children: [
+            Quiet(context.t(HrAgent.orgNote)),
+            const SizedBox(height: Space.sm),
+            for (final kind in _ceilingKinds)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: ChoiceField(
+                  key: ValueKey('org-cap-$kind'),
+                  label: AgentText.kinds[kind]!,
+                  value: _caps[kind] ?? 'each',
+                  options: const ['each', 'suggest', 'off'],
+                  name: (v) => v == 'each' ? HrAgent.capEach : AgentText.caps[v]!,
+                  onChanged: (v) => setState(
+                    () => _caps = {
+                      for (final e in _caps.entries)
+                        if (e.key != kind) e.key: e.value,
+                      if (v != null && v != 'each') kind: v,
+                    },
+                  ),
+                  enabled: writes,
+                ),
+              ),
+          ],
+        ),
       field(HrSettings.reviewDays, _review, type: TextInputType.number),
       field(HrSettings.reminderDays, _remind, type: TextInputType.number),
       if (_error != null) FormError(context.t(_error!)),

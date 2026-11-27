@@ -1817,6 +1817,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrAdvisorThreads() throws  -> [HrAdvisorThread]
     
     /**
+     * HR: how far the organization lets its members' assistants go, kind
+     * by kind (only the kinds it lowers).
+     */
+    func hrAgentCeiling() throws  -> [AgentCap]
+    
+    /**
      * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
      */
     func hrAnalytics(today: String) throws  -> HrAnalytics
@@ -2156,6 +2162,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Sends an approved document for signature (online).
      */
     func hrSendForSignature(id: String, signers: [HrSigner], lang: String) throws 
+    
+    /**
+     * HR: sets the organization's ceiling (an admin's; queued with its
+     * settings). `rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
+     * (`not_allowed`).
+     */
+    func hrSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
     
     /**
      * Moves an application to `status`, sent at the next sync.
@@ -7354,6 +7367,19 @@ open func hrAdvisorThreads()throws  -> [HrAdvisorThread]  {
 }
     
     /**
+     * HR: how far the organization lets its members' assistants go, kind
+     * by kind (only the kinds it lowers).
+     */
+open func hrAgentCeiling()throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_agent_ceiling(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
      */
 open func hrAnalytics(today: String)throws  -> HrAnalytics  {
@@ -8220,6 +8246,21 @@ open func hrSendForSignature(id: String, signers: [HrSigner], lang: String)throw
         FfiConverterString.lower(lang),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * HR: sets the organization's ceiling (an admin's; queued with its
+     * settings). `rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
+     * (`not_allowed`).
+     */
+open func hrSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_agent_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -16976,6 +17017,75 @@ public func FfiConverterTypeAccount_lower(_ value: Account) -> RustBuffer {
 
 
 /**
+ * How far an organization lets one kind of action go for its members.
+ */
+public struct AgentCap: Equatable, Hashable {
+    /**
+     * The kind of action (`record`, `send`, ...).
+     */
+    public var kind: String
+    /**
+     * The most it may do: `off`, `suggest`, `prepare` or `act`.
+     */
+    public var level: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The kind of action (`record`, `send`, ...).
+         */kind: String, 
+        /**
+         * The most it may do: `off`, `suggest`, `prepare` or `act`.
+         */level: String) {
+        self.kind = kind
+        self.level = level
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentCap: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentCap: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentCap {
+        return
+            try AgentCap(
+                kind: FfiConverterString.read(from: &buf), 
+                level: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentCap, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.level, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentCap_lift(_ buf: RustBuffer) throws -> AgentCap {
+    return try FfiConverterTypeAgentCap.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentCap_lower(_ value: AgentCap) -> RustBuffer {
+    return FfiConverterTypeAgentCap.lower(value)
+}
+
+
+/**
  * One proposal, pending or decided (the log).
  */
 public struct AgentProposal: Equatable, Hashable {
@@ -17259,6 +17369,10 @@ public struct AgentSettings: Equatable, Hashable {
      * How many actions of one kind may run on their own in a day.
      */
     public var dailyMax: UInt32
+    /**
+     * The kinds the organization lowers (none outside one).
+     */
+    public var orgCaps: [AgentCap]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17277,12 +17391,16 @@ public struct AgentSettings: Equatable, Hashable {
          */act: [String], 
         /**
          * How many actions of one kind may run on their own in a day.
-         */dailyMax: UInt32) {
+         */dailyMax: UInt32, 
+        /**
+         * The kinds the organization lowers (none outside one).
+         */orgCaps: [AgentCap]) {
         self.level = level
         self.chosen = chosen
         self.paused = paused
         self.act = act
         self.dailyMax = dailyMax
+        self.orgCaps = orgCaps
     }
 
     
@@ -17305,7 +17423,8 @@ public struct FfiConverterTypeAgentSettings: FfiConverterRustBuffer {
                 chosen: FfiConverterBool.read(from: &buf), 
                 paused: FfiConverterBool.read(from: &buf), 
                 act: FfiConverterSequenceString.read(from: &buf), 
-                dailyMax: FfiConverterUInt32.read(from: &buf)
+                dailyMax: FfiConverterUInt32.read(from: &buf), 
+                orgCaps: FfiConverterSequenceTypeAgentCap.read(from: &buf)
         )
     }
 
@@ -17315,6 +17434,7 @@ public struct FfiConverterTypeAgentSettings: FfiConverterRustBuffer {
         FfiConverterBool.write(value.paused, into: &buf)
         FfiConverterSequenceString.write(value.act, into: &buf)
         FfiConverterUInt32.write(value.dailyMax, into: &buf)
+        FfiConverterSequenceTypeAgentCap.write(value.orgCaps, into: &buf)
     }
 }
 
@@ -60398,6 +60518,31 @@ fileprivate struct FfiConverterSequenceTypeAccount: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeAgentCap: FfiConverterRustBuffer {
+    typealias SwiftType = [AgentCap]
+
+    public static func write(_ value: [AgentCap], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeAgentCap.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [AgentCap] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [AgentCap]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeAgentCap.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeAgentProposal: FfiConverterRustBuffer {
     typealias SwiftType = [AgentProposal]
 
@@ -67741,6 +67886,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() != 31108) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_agent_ceiling() != 27444) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() != 47653) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67937,6 +68085,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() != 49441) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_agent_ceiling() != 36121) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status() != 16604) {

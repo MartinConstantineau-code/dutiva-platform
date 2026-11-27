@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'governance.dart';
 import 'helm.dart';
@@ -155,6 +156,18 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           HelmInboxCard(workspace: w),
+          // Helm on the device (ADR-0034): asked once the organization has
+          // something in it (not in focus), then what it prepared.
+          if (!w.isEmpty && !access.focusMode && w.agent?.chosen == false)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.md),
+              child: AgentQuestion(host: w, look: helmLook(w)),
+            ),
+          if (w.proposals.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.md),
+              child: AgentSuggestions(host: w, look: helmLook(w)),
+            ),
           if (!w.isEmpty && !access.focusMode) HelmSummaryCard(workspace: w),
           if (h != null && !w.isEmpty && !access.hideCounts && !access.focusMode)
             OpsCard(

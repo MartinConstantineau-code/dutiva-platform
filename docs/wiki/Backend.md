@@ -14,9 +14,11 @@ repository.
 
 A schema or policy change happens there, in a migration. This repo
 changes only the client side of the contract. (Careers rides on HR's
-project, `khtwpxnvziiyplaflwru`; its `candidate_auto_submit_consent`
-migration, 2026-11-27, was applied there directly and needs copying into
-the HR repository's migrations.)
+project, `khtwpxnvziiyplaflwru`. Two migrations of 2026-11-27 were
+applied there directly and are kept in the HR repository's migrations:
+`0252_candidate_auto_submit_consent` and
+`0253_organization_agent_ceiling`, the organization's ceiling for its
+members' assistants, ADR-0034.)
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects

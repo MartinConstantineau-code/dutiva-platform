@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'media.dart' show openLink;
 import 'ui.dart';
@@ -161,6 +162,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+          if (w.agent != null)
+            PressCard(
+              key: const ValueKey('agent-settings'),
+              title: paigeLook(w).fill(context, AgentText.heading),
+              children: [
+                AgentSettingsSection(
+                  host: w,
+                  look: paigeLook(w),
+                  heading: false,
+                  about: PressAgent.what,
+                ),
+              ],
+            ),
           PressCard(
             title: context.t(AccessText.title),
             children: [

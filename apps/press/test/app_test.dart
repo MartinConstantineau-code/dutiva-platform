@@ -28,11 +28,15 @@ Future<FakeCore> pumpApp(
   Prefs? prefs,
   FakeCore? core,
   FakeDeviceModels? models,
+  // Paige's first-use question (ADR-0034) answered already, so the Desk
+  // is the one every other test reads.
+  bool agentAsked = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+  if (agentAsked) fake.agent.chosen = true;
   final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
   await workspace.load();
   await tester.pumpWidget(
@@ -759,6 +763,101 @@ void main() {
       await tap(tester, 'paige-new');
       await ask(tester, 'Hello');
       expect(find.text(PressPaige.errOffline.en), findsOneWidget);
+    });
+  });
+
+  group('Paige’s suggestions (ADR-0034)', () {
+    Future<FakeCore> due() async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      final yesterday = dayOf(DateTime.now().subtract(const Duration(days: 1)));
+      await core.saveCampaign(
+        PressCampaign(
+          id: '',
+          name: 'Spring launch',
+          channel: 'press',
+          status: 'active',
+          objective: '',
+          endsOn: yesterday,
+          pendingSync: false,
+        ),
+      );
+      final id = await core.savePitch(
+        const PressPitch(
+          id: '',
+          subjectEn: 'Our new bakery',
+          subjectFr: 'Notre nouvelle boulangerie',
+          bodyEn: '',
+          bodyFr: '',
+          status: 'drafted',
+          outcomeNote: '',
+          pendingSync: false,
+        ),
+      );
+      await core.markPitchSent(id);
+      final i = core.pitchList.indexWhere((p) => p.id == id);
+      final p = core.pitchList[i];
+      core.pitchList[i] = PressPitch(
+        id: p.id,
+        subjectEn: p.subjectEn,
+        subjectFr: p.subjectFr,
+        bodyEn: p.bodyEn,
+        bodyFr: p.bodyFr,
+        status: 'sent',
+        sentAt: p.sentAt,
+        outcomeNote: p.outcomeNote,
+        followUpOn: yesterday,
+        pendingSync: false,
+      );
+      return core;
+    }
+
+    testWidgets('asked once on the Desk, then a campaign past its end is closed', (tester) async {
+      final core = await due();
+      await pumpApp(tester, core: core, agentAsked: false);
+      expect(find.text('How much should Paige do for you?'), findsOneWidget);
+      await tap(tester, 'agent-choose-prepare');
+      // The question gave way to the card, above where it was.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('agent-suggestions')),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('Mark “Spring launch” as done? It ended'), findsOneWidget);
+      expect(find.textContaining('Follow up on “Our new bakery”?'), findsOneWidget);
+      final close = (await core.agentProposals()).firstWhere(
+        (p) => p.action == 'press.close_campaign',
+      );
+      await tap(tester, 'approve-${close.id}');
+      expect(core.campaignList.single.status, 'done');
+      expect((await core.agentLog(10)).single.state, 'done');
+    });
+
+    testWidgets('a follow-up declined is not made again, in French and dark', (tester) async {
+      final core = await due();
+      core.agent.setLevel('prepare');
+      await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
+      await reach(tester, find.byKey(const ValueKey('agent-suggestions')));
+      expect(
+        find.textContaining('Faire le suivi de « Notre nouvelle boulangerie »'),
+        findsOneWidget,
+      );
+      final p = (await core.agentProposals()).firstWhere((p) => p.action == 'press.follow_up');
+      await tap(tester, 'decline-${p.id}');
+      await core.agentRun();
+      expect((await core.agentProposals()).where((p) => p.action == 'press.follow_up'), isEmpty);
+    });
+
+    testWidgets('the settings say what Paige looks at, with no switch to act alone', (
+      tester,
+    ) async {
+      final core = await due();
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(PressAgent.what.en));
+      expect(find.text(PressAgent.what.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
+      await tap(tester, 'agent-look');
+      expect(find.text(AgentText.lookedMany.en.replaceAll('{n}', '2')), findsOneWidget);
     });
   });
 

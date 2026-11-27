@@ -5,13 +5,22 @@
 // Off by default. iOS waits for its BGTaskScheduler wiring, which needs a
 // Mac to build and check.
 //
+// After the sync, Tally looks once (the core does nothing below "Do the
+// legwork for me" or while paused), and, when the member asked to be told,
+// a quiet notification says a suggestion waits (ADR-0034), never what.
+//
 // Not yet run on a device: treat it as unverified until it is.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart' show Msg;
+import 'package:dutiva_notice/dutiva_notice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
+
+import 'strings.dart';
 
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -41,6 +50,7 @@ void backgroundSyncDispatcher() {
         anonKey: _anonKey,
       );
       await core.sync_();
+      await _lookAndTell(core);
       return true;
     } on Failure catch (f) {
       // Offline or signed out: the next run, or the app, tries again.
@@ -49,6 +59,28 @@ void backgroundSyncDispatcher() {
       return false;
     }
   });
+}
+
+/// Tally's look, then the word, if asked for. A failure here never fails
+/// the sync.
+Future<void> _lookAndTell(DutivaCore core) async {
+  try {
+    await core.agentRun();
+    final store = SharedPreferencesAsync();
+    final lang =
+        await store.getString('invest.language') ?? PlatformDispatcher.instance.locale.languageCode;
+    String say(Msg m) => m.forLanguage(lang);
+    await tellWhatWaits(
+      on: await store.getString('invest.agent_tell') == 'on',
+      app: 'invest',
+      waiting: await core.agentProposals(),
+      title: 'Tally',
+      body: (n) => n == 1 ? say(S.waitingOne) : say(S.waitingMany).replaceAll('{n}', '$n'),
+      store: store,
+    );
+  } on Object {
+    // The app shows what waits when it opens.
+  }
 }
 
 /// Starts the system's schedule once, at launch (Android only).

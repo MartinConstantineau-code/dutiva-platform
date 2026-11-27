@@ -371,7 +371,13 @@ it, wherever she thinks), a low-battery version for a habit in a week with
 low-battery days (opens the habit's own editor, for the member's words),
 and a better time for the check-in reminder (opens the reminders). You
 holds the level, what Mira looks at, pause, Look now and "What Mira did".
-Nothing is sent, and the words keep the field guide's rule.
+What she offered to remember in a conversation kept on this device waits
+there too. With "Sync while the app is closed" on (Android), the sync is
+followed by her look, and "Let me know when Mira leaves a suggestion"
+(off by default; the system asks first) sends one quiet notification per
+new suggestion, with no count and never what it is (`dutiva_notice`; not
+yet run on a device). Nothing is sent, and the words keep the field
+guide's rule.
 
 ## Your record
 

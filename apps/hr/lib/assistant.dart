@@ -44,6 +44,9 @@ String hrProposalWords(BuildContext context, AgentProposal p, {bool done = false
       'from': arg(1),
       'to': arg(2),
     }),
+    'hr.advisor_action' => context.tf(done ? HrAgent.advisorActionDone : HrAgent.advisorAction, {
+      'summary': p.args.firstOrNull ?? '',
+    }),
     _ => context.t(HrAccess.ruleGeneric),
   };
 }

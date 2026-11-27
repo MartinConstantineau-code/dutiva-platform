@@ -6,6 +6,9 @@
 import 'package:dutiva_access/dutiva_access.dart';
 
 import 'background_sync.dart';
+
+import 'package:dutiva_notice/dutiva_notice.dart' show askToTell;
+
 import 'app_lock.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -26,6 +29,7 @@ const themeKey = 'wellness.theme';
 const languageKey = 'wellness.language';
 const lockKey = 'wellness.lock';
 const backgroundKey = 'wellness.background_sync';
+const tellWaitingKey = 'wellness.agent_tell';
 const letterKey = 'wellness.letter';
 const voiceRepliesKey = 'wellness.voice_replies';
 const lowStimulationKey = 'wellness.low_stimulation';
@@ -59,6 +63,7 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.background = false,
+    this.tellWaiting = false,
     this.letter = false,
     this.voiceReplies = false,
     this.lowStimulation = false,
@@ -78,6 +83,7 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool background = false,
+    bool tellWaiting = false,
     bool letter = false,
     bool voiceReplies = false,
     bool lowStimulation = false,
@@ -94,6 +100,7 @@ class Prefs extends ChangeNotifier {
     pendingCode: pendingCode,
     lock: lock,
     background: background,
+    tellWaiting: tellWaiting,
     letter: letter,
     voiceReplies: voiceReplies,
     lowStimulation: lowStimulation,
@@ -262,6 +269,18 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
     await setBackgroundSync(on);
     await write(backgroundKey, on ? 'on' : null);
+  }
+
+  /// A quiet notification when a background sync leaves one of Mira's
+  /// suggestions (Android; off by default).
+  bool tellWaiting;
+
+  Future<void> setTellWaiting(bool on) async {
+    // The system's own permission first (Android 13+); refused, it stays off.
+    if (on && !await askToTell()) return;
+    tellWaiting = on;
+    notifyListeners();
+    await write(tellWaitingKey, on ? 'on' : null);
   }
 
   Future<void> setLock(bool on) async {
@@ -492,13 +511,26 @@ class BackgroundSyncSwitch extends StatelessWidget {
       ? const SizedBox.shrink()
       : ListenableBuilder(
           listenable: prefs,
-          builder: (context, _) => SwitchListTile.adaptive(
-            key: const ValueKey('background-sync'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.t(S.backgroundSync)),
-            subtitle: Text(context.t(S.backgroundSyncHint)),
-            value: prefs.background,
-            onChanged: prefs.setBackground,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile.adaptive(
+                key: const ValueKey('background-sync'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.t(S.backgroundSync)),
+                subtitle: Text(context.t(S.backgroundSyncHint)),
+                value: prefs.background,
+                onChanged: prefs.setBackground,
+              ),
+              SwitchListTile.adaptive(
+                key: const ValueKey('tell-waiting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.t(S.tellWaiting)),
+                subtitle: Text(context.t(S.tellWaitingHint)),
+                value: prefs.tellWaiting && prefs.background,
+                onChanged: prefs.background ? prefs.setTellWaiting : null,
+              ),
+            ],
           ),
         );
 }

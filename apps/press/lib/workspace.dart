@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/press.dart';
 import 'package:flutter/foundation.dart';
 
@@ -35,7 +36,7 @@ String dayOf([DateTime? now]) {
 }
 
 /// One person's view of the desk.
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
   Workspace(this.core, {this.models = const PlatformDeviceModels(), this.standIn = false});
 
   /// On the testing build's stand-in core: signing out opens a fresh,
@@ -67,6 +68,12 @@ class Workspace extends ChangeNotifier {
   List<PressAsset> assets = const [];
   List<PressSuggestion> suggestions = const [];
   List<PressDeskRun> deskRuns = const [];
+
+  /// How much Paige may do on the device (ADR-0034), and what it prepared.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
 
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
@@ -105,7 +112,70 @@ class Workspace extends ChangeNotifier {
     assets = await core.assets();
     suggestions = await core.suggestions();
     deskRuns = await core.deskRuns();
+    await _readAgent();
   }
+
+  // ── Paige's suggestions (ADR-0034) ────────────────────────────────
+
+  /// A look the member didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. A failure here never
+  /// stops the desk.
+  Future<void> _readAgent() async {
+    if (active == null) return;
+    try {
+      await core.agentRun();
+      agent = await core.agentSettings();
+      proposals = await core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await core.agentSetLevel(level);
+    await changed();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await core.agentSetPaused(paused);
+    await changed();
+  }
+
+  /// Nothing Paige prepares may run alone, so the switch is never shown.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await core.agentAsk();
+    await changed();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    final p = await core.agentApprove(id);
+    await changed();
+    return p;
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await core.agentDecline(id);
+    await changed();
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    final p = await core.agentUndo(id);
+    await changed();
+    return p;
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 
   /// Who is on [listId].
   List<PressListMember> membersOf(String listId) => [
@@ -170,6 +240,8 @@ class Workspace extends ChangeNotifier {
     assets = const [];
     suggestions = const [];
     deskRuns = const [];
+    agent = null;
+    proposals = const [];
     notice = null;
     stage = Stage.signedOut;
     notifyListeners();

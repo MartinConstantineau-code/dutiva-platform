@@ -3035,4 +3035,47 @@ mod tests {
         assert_eq!(core.press_memberships().unwrap().len(), 0);
         assert_eq!(core.press_campaigns().unwrap().len(), 0);
     }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn paige_closes_a_campaign_past_its_end_and_reminds_of_a_follow_up() {
+        use crate::press_desk::{PRESS_CLOSE_CAMPAIGN, PRESS_FOLLOW_UP};
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        core.press_save_campaign(&PressCampaign {
+            name: "Spring launch".into(),
+            status: "active".into(),
+            starts_on: Some("2026-01-01".into()),
+            ends_on: Some("2026-02-01".into()),
+            ..PressCampaign::default()
+        })
+        .unwrap();
+        let pitch = core
+            .press_save_pitch(&PressPitch {
+                subject_en: "Our bakery reopens".into(),
+                subject_fr: "Notre boulangerie rouvre".into(),
+                follow_up_on: Some("2026-02-01".into()),
+                ..PressPitch::default()
+            })
+            .unwrap();
+        core.press_mark_pitch_sent(&pitch, None).unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 2);
+        let ps = core.agent_proposals().unwrap();
+        let close = ps
+            .iter()
+            .find(|p| p.action == PRESS_CLOSE_CAMPAIGN)
+            .unwrap();
+        assert_eq!(close.kind, "record");
+        let follow = ps.iter().find(|p| p.action == PRESS_FOLLOW_UP).unwrap();
+        assert_eq!(
+            follow.args[..2],
+            ["Our bakery reopens", "Notre boulangerie rouvre"]
+        );
+        assert_eq!(core.agent_approve(&close.id).unwrap().state, "done");
+        assert_eq!(core.press_campaigns().unwrap()[0].status, "done");
+        // A follow-up approved only opens the pitch: nothing is sent.
+        assert_eq!(core.agent_approve(&follow.id).unwrap().state, "done");
+        assert_eq!(core.press_pitches().unwrap()[0].status, "sent");
+    }
 }

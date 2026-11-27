@@ -356,7 +356,7 @@ impl Kind {
             Self::Organization => {
                 "id,name,legal_name,website,industry,default_jurisdiction,default_language,\
                  jurisdictions,enabled_modules,policy_review_days,signing_reminder_days,plan,\
-                 subscription_status,billing_period,created_at"
+                 subscription_status,billing_period,agent_ceiling,created_at"
             }
             Self::MemoryFact => {
                 "id,scope,entity_id,category,statement_en,statement_fr,confidence,status,\
@@ -470,6 +470,7 @@ impl Kind {
                 "enabled_modules",
                 "policy_review_days",
                 "signing_reminder_days",
+                "agent_ceiling",
             ]),
             // The server's guard lets an organization change nothing else.
             Self::Application => Some(&["status"]),
@@ -3996,6 +3997,136 @@ Leave: two weeks.
                     .unwrap()
                     .iter()
                     .any(|t| t.title == "Évaluation du rendement : Ada")
+            );
+        }
+
+        #[test]
+        fn the_advisors_actions_join_the_queue_and_settle_from_either_side() {
+            use crate::hr_actions::HR_ADVISOR_ACTION;
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr_create_organization("Maple", None).unwrap();
+            let propose = |title: &str| {
+                fake.0.lock().unwrap().advisor_extra = Some(json!({
+                    "route": {"responseMode": "hr", "actionsAllowed": true},
+                    "proposedActions": [
+                        {"toolId": "tasks.create", "summary": "Add a task",
+                         "params": {"title": title}},
+                        // Reads stay on their card.
+                        {"toolId": "tasks.list", "summary": "List tasks", "params": {}}
+                    ]
+                }));
+            };
+            // Off: the card only.
+            core.agent_set_level("off").unwrap();
+            propose("Post the poster");
+            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            assert_eq!(core.agent_proposals().unwrap().len(), 0);
+            core.agent_set_level("suggest").unwrap();
+            let r = core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            let ps = core.agent_proposals().unwrap();
+            assert_eq!(ps.len(), 1);
+            assert_eq!(
+                (ps[0].kind.as_str(), ps[0].action.as_str()),
+                ("record", HR_ADVISOR_ACTION)
+            );
+            // Confirmed on its card: done in the queue too.
+            core.hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
+                .unwrap();
+            assert_eq!(core.agent_proposals().unwrap().len(), 0);
+            assert_eq!(core.agent_log(10).unwrap()[0].state, "done");
+            // Another, approved from the queue: the same write.
+            propose("Order the first-aid kit");
+            core.hr_advisor_send(None, "And the kit", "en").unwrap();
+            let p = core.agent_proposals().unwrap().remove(0);
+            assert_eq!(core.agent_approve(&p.id).unwrap().state, "done");
+            assert!(
+                core.hr_tasks()
+                    .unwrap()
+                    .iter()
+                    .any(|t| t.title == "Order the first-aid kit")
+            );
+        }
+
+        #[test]
+        fn the_organizations_ceiling_lowers_every_members_assistant() {
+            use crate::agent::AgentCap;
+            use crate::hr_actions::HR_ADVISOR_ACTION;
+            let cap = |kind: &str, level: &str| AgentCap {
+                kind: kind.into(),
+                level: level.into(),
+            };
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr_create_organization("Maple", None).unwrap();
+            core.agent_set_level("prepare").unwrap();
+            // A record the advisor proposed waits in the queue.
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [{"toolId": "tasks.create", "summary": "Add a task",
+                                     "params": {"title": "Post the poster"}}]
+            }));
+            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            let waiting = core.agent_proposals().unwrap().remove(0);
+            core.agent_set_act("organize", true).unwrap();
+
+            // Unknown names are refused; a level at the kind's own ceiling
+            // changes nothing and is not kept.
+            assert!(core.hr_set_agent_ceiling(&[cap("spend", "off")]).is_err());
+            assert!(core.hr_set_agent_ceiling(&[cap("send", "always")]).is_err());
+            let set = core
+                .hr_set_agent_ceiling(&[
+                    cap("record", "off"),
+                    cap("organize", "prepare"),
+                    cap("money", "prepare"),
+                ])
+                .unwrap();
+            assert_eq!(set, vec![cap("organize", "prepare"), cap("record", "off")]);
+            assert_eq!(core.agent_settings().unwrap().org_caps, set);
+
+            // Off: withdrawn, not approvable, not proposed again.
+            assert_eq!(core.agent_proposals().unwrap().len(), 0);
+            assert!(matches!(
+                core.agent_approve(&waiting.id),
+                Err(CoreError::Rejected(c)) if c == "org_ceiling"
+            ));
+            core.hr_advisor_send(None, "Add a task", "en").unwrap();
+            assert!(
+                core.agent_proposals()
+                    .unwrap()
+                    .iter()
+                    .all(|p| p.action != HR_ADVISOR_ACTION)
+            );
+            // Lowered below acting: the person's choice stays, the effect stops.
+            assert_eq!(
+                core.agent_effective("organize").unwrap(),
+                crate::agent::Level::Prepare
+            );
+            assert!(matches!(
+                core.agent_set_act("draft", false).map(|s| s.act),
+                Ok(a) if a == vec!["organize".to_owned()]
+            ));
+            assert!(matches!(
+                core.agent_set_act("organize", true),
+                Err(CoreError::Rejected(c)) if c == "org_ceiling"
+            ));
+            assert_eq!(
+                core.agent_effective("record").unwrap(),
+                crate::agent::Level::Off
+            );
+            // Synced with the organization's settings.
+            core.sync().unwrap();
+            assert_eq!(core.hr_agent_ceiling().unwrap(), set);
+            let org = fake.0.lock().unwrap().orgs[0].0.clone();
+            assert_eq!(
+                fake.0.lock().unwrap().tables["organizations"][&org]["agent_ceiling"],
+                json!({"organize": "prepare", "record": "off"})
+            );
+            // Lifted: back to the person's own choices.
+            core.hr_set_agent_ceiling(&[]).unwrap();
+            assert_eq!(
+                core.agent_effective("organize").unwrap(),
+                crate::agent::Level::Act
             );
         }
 

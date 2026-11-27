@@ -10,6 +10,10 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentCap,
+        AgentProposal,
+        AgentRun,
+        AgentSettings,
         Failure,
         FailureKind,
         PressCalendarItem,
@@ -156,6 +160,19 @@ abstract interface class CorePort {
   /// Accepts or dismisses a review-queue proposal (online); a release for
   /// the newsroom comes back by id, for the person's own publish.
   Future<String?> resolveSuggestion(String id, bool accept);
+
+  // How much Paige may do on the device (ADR-0034; the core's `agent.rs`,
+  // `press_desk.rs`).
+  Future<AgentSettings> agentSettings();
+  Future<AgentSettings> agentSetLevel(String level);
+  Future<AgentSettings> agentSetPaused(bool paused);
+  Future<AgentRun> agentRun();
+  Future<AgentRun> agentAsk();
+  Future<List<AgentProposal>> agentProposals();
+  Future<List<AgentProposal>> agentLog(int limit);
+  Future<AgentProposal> agentApprove(String id);
+  Future<AgentProposal> agentDecline(String id);
+  Future<AgentProposal> agentUndo(String id);
 
   /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
   Future<void> runSweep(String what);
@@ -372,6 +389,26 @@ class BridgeCore implements CorePort {
   @override
   Future<String?> resolveSuggestion(String id, bool accept) =>
       _core.pressResolveSuggestion(id: id, accept: accept);
+  @override
+  Future<AgentSettings> agentSettings() => _core.agentSettings();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) => _core.agentSetLevel(level: level);
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
+  @override
+  Future<AgentRun> agentRun() => _core.agentRun();
+  @override
+  Future<AgentRun> agentAsk() => _core.agentAsk();
+  @override
+  Future<List<AgentProposal>> agentProposals() => _core.agentProposals();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) => _core.agentLog(limit: limit);
+  @override
+  Future<AgentProposal> agentApprove(String id) => _core.agentApprove(id: id);
+  @override
+  Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<void> runSweep(String what) => _core.pressRunSweep(what: what);
 

@@ -4,6 +4,9 @@
 // sign-out.
 
 import 'background_sync.dart';
+
+import 'package:dutiva_notice/dutiva_notice.dart' show askToTell;
+
 import 'app_lock.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -19,6 +22,7 @@ const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
 const backgroundKey = 'invest.background_sync';
+const tellWaitingKey = 'invest.agent_tell';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -28,6 +32,7 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.background = false,
+    this.tellWaiting = false,
     required this.write,
   });
 
@@ -37,10 +42,12 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool background = false,
+    bool tellWaiting = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     background: background,
+    tellWaiting: tellWaiting,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -77,6 +84,18 @@ class Prefs extends ChangeNotifier {
     notifyListeners();
     await setBackgroundSync(on);
     await write(backgroundKey, on ? 'on' : null);
+  }
+
+  /// A quiet notification when a background sync leaves one of Tally's
+  /// suggestions waiting (Android; off by default).
+  bool tellWaiting;
+
+  Future<void> setTellWaiting(bool on) async {
+    // The system's own permission first (Android 13+); refused, it stays off.
+    if (on && !await askToTell()) return;
+    tellWaiting = on;
+    notifyListeners();
+    await write(tellWaitingKey, on ? 'on' : null);
   }
 
   Future<void> setLock(bool on) async {
@@ -260,13 +279,26 @@ class BackgroundSyncSwitch extends StatelessWidget {
       ? const SizedBox.shrink()
       : ListenableBuilder(
           listenable: prefs,
-          builder: (context, _) => SwitchListTile.adaptive(
-            key: const ValueKey('background-sync'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.t(S.backgroundSync)),
-            subtitle: Text(context.t(S.backgroundSyncHint)),
-            value: prefs.background,
-            onChanged: prefs.setBackground,
+          builder: (context, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile.adaptive(
+                key: const ValueKey('background-sync'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.t(S.backgroundSync)),
+                subtitle: Text(context.t(S.backgroundSyncHint)),
+                value: prefs.background,
+                onChanged: prefs.setBackground,
+              ),
+              SwitchListTile.adaptive(
+                key: const ValueKey('tell-waiting'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.t(S.tellWaiting)),
+                subtitle: Text(context.t(S.tellWaitingHint)),
+                value: prefs.tellWaiting && prefs.background,
+                onChanged: prefs.background ? prefs.setTellWaiting : null,
+              ),
+            ],
           ),
         );
 }

@@ -63,6 +63,10 @@ String wellnessProposalWords(BuildContext context, AgentProposal p, {bool done =
       done ? WellnessAgent.moveReminderDone : WellnessAgent.moveReminder,
       {'time': arg(0)},
     ),
+    'chat.keep_memory' => context.tf(
+      done ? WellnessAgent.keepMemoryDone : WellnessAgent.keepMemory,
+      {'value': arg(0)},
+    ),
     _ => '',
   };
 }

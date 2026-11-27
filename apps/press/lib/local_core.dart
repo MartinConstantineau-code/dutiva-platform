@@ -10,6 +10,8 @@
 // tests' fake extends it. The rules themselves are tested in Rust
 // (`press.rs`).
 
+import 'package:dutiva_assistant/stand_in.dart';
+
 import 'core_port.dart';
 import 'workspace.dart';
 
@@ -792,4 +794,82 @@ class LocalCore implements CorePort {
     }
     return const SyncResult(pushed: 0, rejected: 0, accounts: 0, events: 0);
   }
+
+  // ── Paige's suggestions (ADR-0034), as the core makes them
+  // (`press_desk.rs`): follow-ups planned for today or before, and
+  // campaigns past their end still open. The review queue needs the
+  // server, so the stand-in leaves it out. Each waits for the member.
+
+  final agent = AgentStandIn();
+
+  Iterable<AgentCandidate> _agentFound() sync* {
+    if (organization == null) return;
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    String day(String s) => s.length >= 10 ? s.substring(0, 10) : s;
+    for (final p in pitchList) {
+      final on = p.followUpOn;
+      if (on == null || p.status != 'sent' || day(on).compareTo(today) > 0) continue;
+      yield AgentCandidate(
+        kind: 'remind',
+        action: 'press.follow_up',
+        dedupe: 'press.follow_up:${p.id}:$on',
+        subject: [p.id],
+        args: [p.subjectEn, p.subjectFr, on],
+      );
+    }
+    for (final c in campaignList) {
+      final ends = c.endsOn;
+      if (ends == null ||
+          !{'active', 'paused'}.contains(c.status) ||
+          day(ends).compareTo(today) >= 0) {
+        continue;
+      }
+      yield AgentCandidate(
+        kind: 'record',
+        action: 'press.close_campaign',
+        dedupe: 'press.close:${c.id}:$ends',
+        subject: [c.id],
+        args: [c.name, ends],
+      );
+    }
+  }
+
+  @override
+  Future<AgentSettings> agentSettings() async => agent.settings();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async => agent.setLevel(level);
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async => agent.setPaused(paused);
+  @override
+  Future<AgentRun> agentRun() async => agent.look(_agentFound(), asked: false);
+  @override
+  Future<AgentRun> agentAsk() async => agent.look(_agentFound(), asked: true);
+  @override
+  Future<List<AgentProposal>> agentProposals() async => agent.pending();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async => agent.log(limit);
+  @override
+  Future<AgentProposal> agentApprove(String id) => agent.approve(id, (p) async {
+    if (p.action != 'press.close_campaign') return;
+    final c = campaignList.where((x) => x.id == p.subject.first).firstOrNull;
+    if (c == null) throw no('gone');
+    await saveCampaign(
+      PressCampaign(
+        id: c.id,
+        name: c.name,
+        channel: c.channel,
+        status: 'done',
+        objective: c.objective,
+        budgetCad: c.budgetCad,
+        startsOn: c.startsOn,
+        endsOn: c.endsOn,
+        createdAt: c.createdAt,
+        pendingSync: true,
+      ),
+    );
+  });
+  @override
+  Future<AgentProposal> agentDecline(String id) => agent.decline(id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => agent.undo(id);
 }

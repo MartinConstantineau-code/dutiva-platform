@@ -653,7 +653,13 @@ cancelling a draft about to end, and, when the Charter is in breach on
 one holding, a draft sale back to the limit (Do it drafts it and opens
 Trades, where it waits for the holder's OK). Tally never places a trade.
 The You tab holds the level, what Tally looks at, pause, Look now and
-"What Tally did". `test/assistant_test.dart` drives it, in English and
+"What Tally did". What Tally offered in a conversation kept on this
+device (a memory to keep, a ticker to watch) waits there too; a watch
+approved opens the watchlist's form. With "Sync while the app is closed"
+on (Android), the sync is followed by Tally's look, and "Tell me when a
+suggestion waits" (off by default; the system asks first) sends a quiet
+notification once per new suggestion, never what it is
+(`dutiva_notice`; not yet run on a device). `test/assistant_test.dart` drives it, in English and
 French, phone and laptop, light and dark, and checks the words against
 `bannedIn`.
 

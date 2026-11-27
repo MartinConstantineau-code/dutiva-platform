@@ -19038,6 +19038,33 @@ pub struct AgentSettings {
     pub act: Vec<String>,
     /// How many actions of one kind may run on their own in a day.
     pub daily_max: u32,
+    /// The kinds the organization lowers (none outside one).
+    pub org_caps: Vec<AgentCap>,
+}
+
+/// How far an organization lets one kind of action go for its members.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentCap {
+    /// The kind of action (`record`, `send`, ...).
+    pub kind: String,
+    /// The most it may do: `off`, `suggest`, `prepare` or `act`.
+    pub level: String,
+}
+
+impl From<dutiva_core::agent::AgentCap> for AgentCap {
+    fn from(x: dutiva_core::agent::AgentCap) -> Self {
+        Self {
+            kind: x.kind,
+            level: x.level,
+        }
+    }
+}
+
+fn agent_cap_in(x: AgentCap) -> dutiva_core::agent::AgentCap {
+    dutiva_core::agent::AgentCap {
+        kind: x.kind,
+        level: x.level,
+    }
 }
 
 impl From<dutiva_core::agent::AgentSettings> for AgentSettings {
@@ -19048,6 +19075,7 @@ impl From<dutiva_core::agent::AgentSettings> for AgentSettings {
             paused: x.paused,
             act: x.act,
             daily_max: x.daily_max,
+            org_caps: x.org_caps.into_iter().map(Into::into).collect(),
         }
     }
 }
@@ -19148,6 +19176,29 @@ impl DutivaCore {
     /// or `act`. `Rejected` (`unknown_kind`).
     pub fn agent_effective(&self, kind: String) -> Result<String, Failure> {
         Ok(self.0.agent_effective(&kind)?.as_str().to_owned())
+    }
+
+    /// HR: how far the organization lets its members' assistants go, kind
+    /// by kind (only the kinds it lowers).
+    pub fn hr_agent_ceiling(&self) -> Result<Vec<AgentCap>, Failure> {
+        Ok(self
+            .0
+            .hr_agent_ceiling()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// HR: sets the organization's ceiling (an admin's; queued with its
+    /// settings). `Rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
+    /// (`not_allowed`).
+    pub fn hr_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>, Failure> {
+        Ok(self
+            .0
+            .hr_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
+            .into_iter()
+            .map(Into::into)
+            .collect())
     }
 
     /// Works through what the assistant can prepare: expires what waited

@@ -35,6 +35,14 @@ abstract final class WellnessAgent {
     'A ouvert vos rappels pour choisir un moment',
   );
 
+  // `chat.keep_memory`: what Mira offered to remember in a conversation
+  // on this device, {value}, waiting here too.
+  static const keepMemory = Msg(
+    'From a conversation: remember “{value}”?',
+    'D’une conversation : retenir « {value} » ?',
+  );
+  static const keepMemoryDone = Msg('Remembered “{value}”', 'A retenu « {value} »');
+
   /// Under the settings: what Mira looks at.
   static const what = Msg(
     'Mira looks at your week on this device: the Sunday letter, habits on low-battery days, and when your reminder comes. Each suggestion is yours to take or leave, and nothing is sent anywhere.',

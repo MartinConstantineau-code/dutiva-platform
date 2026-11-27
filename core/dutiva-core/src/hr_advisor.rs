@@ -592,6 +592,8 @@ impl Core {
         let (mode, jurisdiction, legal_basis, notes, professional_review) =
             read_response(&data["advisor_response"], lang);
         let actions = self.hr_proposals(&data["advisor_response"], lang)?;
+        #[cfg(feature = "agent")]
+        self.hr_file_advisor_actions(&actions, lang, &now_rfc3339()[..10])?;
         // Keep the turn on the device so the conversation reads offline;
         // the next sync brings the server's own copy.
         let now = now_rfc3339();

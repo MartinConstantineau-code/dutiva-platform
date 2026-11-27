@@ -11,6 +11,10 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentCap,
+        AgentProposal,
+        AgentRun,
+        AgentSettings,
         Failure,
         FailureKind,
         OpsAccount,
@@ -287,6 +291,19 @@ abstract interface class CorePort {
 
   /// Helm's proposals waiting for a person (offline).
   Future<List<OpsHelmProposal>> helmInbox();
+
+  // How much Helm may do on the device (ADR-0034; the core's `agent.rs`,
+  // `ops_work.rs`): its own suggestions, apart from the server's inbox.
+  Future<AgentSettings> agentSettings();
+  Future<AgentSettings> agentSetLevel(String level);
+  Future<AgentSettings> agentSetPaused(bool paused);
+  Future<AgentRun> agentRun();
+  Future<AgentRun> agentAsk();
+  Future<List<AgentProposal>> agentProposals();
+  Future<List<AgentProposal>> agentLog(int limit);
+  Future<AgentProposal> agentApprove(String id);
+  Future<AgentProposal> agentDecline(String id);
+  Future<AgentProposal> agentUndo(String id);
   Future<OpsHelmSettled> helmConfirm(String proposalId);
   Future<OpsHelmSettled> helmDismiss(String proposalId);
 
@@ -632,6 +649,26 @@ class BridgeCore implements CorePort {
       _core.opsHelmLocalAnswer(threadId: threadId, text: text, reply: reply, fileNames: fileNames);
   @override
   Future<List<OpsHelmProposal>> helmInbox() => _core.opsHelmInbox();
+  @override
+  Future<AgentSettings> agentSettings() => _core.agentSettings();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) => _core.agentSetLevel(level: level);
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
+  @override
+  Future<AgentRun> agentRun() => _core.agentRun();
+  @override
+  Future<AgentRun> agentAsk() => _core.agentAsk();
+  @override
+  Future<List<AgentProposal>> agentProposals() => _core.agentProposals();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) => _core.agentLog(limit: limit);
+  @override
+  Future<AgentProposal> agentApprove(String id) => _core.agentApprove(id: id);
+  @override
+  Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<OpsHelmSettled> helmConfirm(String proposalId) =>
       _core.opsHelmConfirm(proposalId: proposalId);

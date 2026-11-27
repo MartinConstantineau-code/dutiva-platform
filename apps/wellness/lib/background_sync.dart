@@ -3,11 +3,13 @@
 // The task opens the same encrypted database with the key the app already
 // made (it never makes one: no key, nothing to do), syncs once and closes.
 // Off by default. iOS waits for its BGTaskScheduler wiring, which needs a
-// Mac to build and check.
+// Mac to build and check. After the sync, Mira looks once and, when the
+// member asked, a quiet notification says something waits (ADR-0034).
 //
 // Not yet run on a device: treat it as unverified until it is.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_notice/dutiva_notice.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,7 +17,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'own_server.dart';
-import 'settings.dart' show serverKeyKey, serverUrlKey;
+import 'settings.dart' show languageKey, serverKeyKey, serverUrlKey, tellWaitingKey;
+import 'strings.dart';
 
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -54,6 +57,23 @@ void backgroundSyncDispatcher() {
         anonKey: server.key,
       );
       await core.sync_();
+      // Mira looks once (nothing below "Do the legwork for me" or while
+      // paused), and, when asked, a quiet word that something waits.
+      try {
+        await core.agentRun();
+        final lang =
+            await store.getString(languageKey) ?? PlatformDispatcher.instance.locale.languageCode;
+        await tellWhatWaits(
+          on: await store.getString(tellWaitingKey) == 'on',
+          app: 'wellness',
+          waiting: await core.agentProposals(),
+          title: 'Mira',
+          body: (_) => S.waitingNotice.forLanguage(lang),
+          store: store,
+        );
+      } on Object {
+        // The app shows what waits when it opens.
+      }
       return true;
     } on Failure catch (f) {
       // Offline or signed out: the next run, or the app, tries again.

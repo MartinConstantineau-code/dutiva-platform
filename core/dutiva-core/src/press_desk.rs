@@ -1011,3 +1011,124 @@ impl Core {
         })
     }
 }
+
+// ── Paige's suggestions (ADR-0034) ───────────────────────────────────
+
+/// Press: a pitch whose follow-up day has come (approving opens it; the
+/// person writes and sends).
+pub const PRESS_FOLLOW_UP: &str = "press.follow_up";
+/// Press: a campaign past its end, marked done.
+pub const PRESS_CLOSE_CAMPAIGN: &str = "press.close_campaign";
+/// Press: one of the review queue's items, accepted or dismissed here.
+pub const PRESS_SERVER_SUGGESTION: &str = "press.server_suggestion";
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Paige's proposals, from the desk on the device at `now`: each pitch
+    /// sent with no outcome yet whose follow-up day has come (`remind`;
+    /// nothing is written or sent for the person); each campaign active or
+    /// paused past its end, marked done (`record`); and each item of the
+    /// review queue, by what accepting it changes (a memory `organize`, the
+    /// rest `record`), accepted online or dismissed.
+    pub(crate) fn press_agent_candidates(
+        &self,
+        now: time::OffsetDateTime,
+    ) -> Result<Vec<crate::agent::Candidate>> {
+        use crate::agent::Candidate;
+        if self.press_active_membership()?.is_none() {
+            return Ok(Vec::new());
+        }
+        let today = now.date().to_string();
+        let mut out = Vec::new();
+        for p in self.press_pitches()? {
+            let Some(on) = p.follow_up_on.clone() else {
+                continue;
+            };
+            if p.status != "sent" || on.get(..10).unwrap_or_default() > today.as_str() {
+                continue;
+            }
+            out.push(Candidate {
+                kind: "remind",
+                action: PRESS_FOLLOW_UP,
+                dedupe: format!("press.follow_up:{}:{on}", p.id),
+                subject: vec![p.id.clone()],
+                args: vec![p.subject_en.clone(), p.subject_fr.clone(), on],
+                payload: json!({ "pitch": p.id }),
+                sources: vec![p.id.clone()],
+            });
+        }
+        for c in self.press_campaigns()? {
+            let Some(ends) = c.ends_on.clone() else {
+                continue;
+            };
+            if !matches!(c.status.as_str(), "active" | "paused")
+                || ends.get(..10).unwrap_or_default() >= today.as_str()
+            {
+                continue;
+            }
+            out.push(Candidate {
+                kind: "record",
+                action: PRESS_CLOSE_CAMPAIGN,
+                dedupe: format!("press.close:{}:{ends}", c.id),
+                subject: vec![c.id.clone()],
+                args: vec![c.name.clone(), ends],
+                payload: json!({ "campaign": c.id }),
+                sources: vec![c.id.clone()],
+            });
+        }
+        for sg in self.press_suggestions()? {
+            out.push(Candidate {
+                kind: if sg.kind == "memory" {
+                    "organize"
+                } else {
+                    "record"
+                },
+                action: PRESS_SERVER_SUGGESTION,
+                dedupe: format!("press.suggestion:{}", sg.id),
+                subject: vec![sg.id.clone()],
+                args: vec![sg.title_en.clone(), sg.title_fr.clone(), sg.kind.clone()],
+                payload: json!({ "suggestion": sg.id }),
+                sources: vec![sg.id.clone()],
+            });
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn press_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            PRESS_FOLLOW_UP => Ok(Value::Null),
+            PRESS_CLOSE_CAMPAIGN => {
+                let c = self
+                    .press_campaigns()?
+                    .into_iter()
+                    .find(|c| c.id == s("campaign"))
+                    .ok_or_else(|| crate::error::CoreError::Rejected("gone".into()))?;
+                self.press_save_campaign(&crate::press::PressCampaign {
+                    status: "done".into(),
+                    ..c
+                })?;
+                Ok(Value::Null)
+            }
+            PRESS_SERVER_SUGGESTION => {
+                let id = s("suggestion");
+                if !self.press_suggestions()?.iter().any(|x| x.id == id) {
+                    return Err(crate::error::CoreError::Rejected("gone".into()));
+                }
+                let made = self.press_resolve_suggestion(&id, true)?;
+                Ok(json!({ "made": made }))
+            }
+            _ => Err(crate::error::CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn press_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        if action == PRESS_SERVER_SUGGESTION {
+            let id = payload["suggestion"].as_str().unwrap_or_default();
+            if self.press_suggestions()?.iter().any(|x| x.id == id) {
+                self.press_resolve_suggestion(id, false)?;
+            }
+        }
+        Ok(())
+    }
+}

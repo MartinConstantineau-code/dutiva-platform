@@ -553,6 +553,7 @@ class LocalCore implements CorePort {
     paused: agentPaused,
     act: const [],
     dailyMax: 25,
+    orgCaps: const [],
   );
 
   AgentProposal _agentAs(AgentProposal p, String state, {String? by}) => AgentProposal(

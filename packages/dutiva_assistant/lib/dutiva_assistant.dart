@@ -278,6 +278,9 @@ class AgentSettingsSection extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final level = s.level;
     final kind = look.actKind;
+    // A kind the organization keeps from acting: the switch stays shown,
+    // off and still, with the reason.
+    final orgStops = kind != null && s.orgCaps.any((c) => c.kind == kind && c.level != 'act');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -298,6 +301,25 @@ class AgentSettingsSection extends StatelessWidget {
               Space.sm,
             ),
             child: _quiet(context, context.t(about!)),
+          ),
+        // The organization's ceiling, where it lowers anything: said once,
+        // plainly, under what this assistant looks at.
+        if (s.orgCaps.isNotEmpty)
+          Padding(
+            key: const ValueKey('agent-org-caps'),
+            padding: EdgeInsets.fromLTRB(
+              heading ? Space.lg : 0,
+              0,
+              heading ? Space.lg : 0,
+              Space.sm,
+            ),
+            child: _quiet(
+              context,
+              look.fill(context, AgentText.orgLimits, {
+                'limits': [for (final c in s.orgCaps) context.t(AgentText.cap(c.kind, c.level))]
+                    .join(context.isFrench ? ' ; ' : '; '),
+              }),
+            ),
           ),
         RadioGroup<String>(
           groupValue: s.chosen ? level : null,
@@ -331,14 +353,17 @@ class AgentSettingsSection extends StatelessWidget {
               subtitle: Text(
                 [
                   if (look.actWhat != null) context.t(look.actWhat!),
-                  look.fill(
-                    context,
-                    level == 'prepare' ? AgentText.actBody : AgentText.actNeedsPrepare,
-                  ),
+                  if (orgStops)
+                    context.t(AgentText.orgActLimited)
+                  else
+                    look.fill(
+                      context,
+                      level == 'prepare' ? AgentText.actBody : AgentText.actNeedsPrepare,
+                    ),
                 ].join('\n'),
               ),
-              value: s.act.contains(kind) && level == 'prepare',
-              onChanged: level == 'prepare'
+              value: s.act.contains(kind) && level == 'prepare' && !orgStops,
+              onChanged: level == 'prepare' && !orgStops
                   ? (v) {
                       HapticFeedback.selectionClick();
                       host.setAgentAct(v);
