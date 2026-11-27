@@ -822,36 +822,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('app-locked')), findsNothing);
   });
-
-  testWidgets(
-    'telling when a suggestion waits needs the background sync, and a refusal keeps it off',
-    (tester) async {
-      final written = <String, String?>{};
-      Future<Prefs> pump({required bool background}) async {
-        final prefs = Prefs(
-          themeMode: ThemeMode.light,
-          background: background,
-          write: (k, v) async => written[k] = v,
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ListView(children: [BackgroundSyncSwitch(prefs: prefs)]),
-            ),
-          ),
-        );
-        return prefs;
-      }
-
-      final tell = find.byKey(const ValueKey('tell-waiting'));
-      await pump(background: false);
-      expect(tester.widget<SwitchListTile>(tell).onChanged, isNull);
-      final prefs = await pump(background: true);
-      expect(tester.widget<SwitchListTile>(tell).onChanged, isNotNull);
-      // No notifications plugin in a test: the system "refuses", so it stays off.
-      await prefs.setTellWaiting(true);
-      expect(prefs.tellWaiting, isFalse);
-      expect(written.containsKey(tellWaitingKey), isFalse);
-    },
-  );
 }

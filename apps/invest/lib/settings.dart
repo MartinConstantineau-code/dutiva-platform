@@ -3,10 +3,6 @@
 // hold nothing personal and must apply before the book opens and after
 // sign-out.
 
-import 'background_sync.dart';
-
-import 'package:dutiva_notice/dutiva_notice.dart' show askToTell;
-
 import 'app_lock.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -21,33 +17,20 @@ import 'strings.dart';
 const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
-const backgroundKey = 'invest.background_sync';
-const tellWaitingKey = 'invest.agent_tell';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
 class Prefs extends ChangeNotifier {
-  Prefs({
-    this.themeMode = ThemeMode.system,
-    this.language,
-    this.lock = false,
-    this.background = false,
-    this.tellWaiting = false,
-    required this.write,
-  });
+  Prefs({this.themeMode = ThemeMode.system, this.language, this.lock = false, required this.write});
 
   /// From stored values; anything unknown falls back to the system.
   factory Prefs.fromStored({
     String? theme,
     String? language,
     bool lock = false,
-    bool background = false,
-    bool tellWaiting = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
-    background: background,
-    tellWaiting: tellWaiting,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -75,28 +58,6 @@ class Prefs extends ChangeNotifier {
 
   /// The app asks the device to unlock it (Face ID, fingerprint, passcode).
   bool lock;
-
-  /// The system syncs about once an hour while the app is closed (Android).
-  bool background;
-
-  Future<void> setBackground(bool on) async {
-    background = on;
-    notifyListeners();
-    await setBackgroundSync(on);
-    await write(backgroundKey, on ? 'on' : null);
-  }
-
-  /// A quiet notification when a background sync leaves one of Tally's
-  /// suggestions waiting (Android; off by default).
-  bool tellWaiting;
-
-  Future<void> setTellWaiting(bool on) async {
-    // The system's own permission first (Android 13+); refused, it stays off.
-    if (on && !await askToTell()) return;
-    tellWaiting = on;
-    notifyListeners();
-    await write(tellWaitingKey, on ? 'on' : null);
-  }
 
   Future<void> setLock(bool on) async {
     lock = on;
@@ -267,38 +228,4 @@ class _LockSwitchState extends State<LockSwitch> {
             ),
           ),
   );
-}
-
-/// Sync while the app is closed: shown only where the system schedules it.
-class BackgroundSyncSwitch extends StatelessWidget {
-  const BackgroundSyncSwitch({super.key, required this.prefs});
-  final Prefs prefs;
-
-  @override
-  Widget build(BuildContext context) => !backgroundSyncSupported
-      ? const SizedBox.shrink()
-      : ListenableBuilder(
-          listenable: prefs,
-          builder: (context, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SwitchListTile.adaptive(
-                key: const ValueKey('background-sync'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t(S.backgroundSync)),
-                subtitle: Text(context.t(S.backgroundSyncHint)),
-                value: prefs.background,
-                onChanged: prefs.setBackground,
-              ),
-              SwitchListTile.adaptive(
-                key: const ValueKey('tell-waiting'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t(S.tellWaiting)),
-                subtitle: Text(context.t(S.tellWaitingHint)),
-                value: prefs.tellWaiting && prefs.background,
-                onChanged: prefs.background ? prefs.setTellWaiting : null,
-              ),
-            ],
-          ),
-        );
 }

@@ -900,4 +900,10 @@ class LocalCore implements CorePort {
   Future<AgentProposal> agentUndo(String id) => agent.undo(id);
   @override
   Future<AgentProposal> agentLater(String id) async => agent.later(id);
+  @override
+  Future<AgentSettings> agentMute(String id) async => agent.mute(id);
+  @override
+  Future<AgentSettings> agentUnmute(String action) async => agent.unmute(action);
+  @override
+  Future<AgentSettings> agentSetWeekly(int? day) async => agent.setWeekly(day);
 }

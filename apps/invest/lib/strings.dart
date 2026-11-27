@@ -14,32 +14,6 @@
 import 'package:dutiva_l10n/invest.dart';
 
 abstract final class S {
-  // Sync while the app is closed [FR self-authored].
-  static const backgroundSync = Msg(
-    'Sync while the app is closed',
-    'Synchroniser quand l’app est fermée',
-  );
-  static const backgroundSyncHint = Msg(
-    'About once an hour, on a network. Your changes go out, and the latest comes in.',
-    'Environ une fois par heure, avec une connexion. Vos changements partent, et les nouveautés arrivent.',
-  );
-
-  // Telling when Tally left a suggestion, after a background sync
-  // (ADR-0034) [FR self-authored]. The notification never says what it is.
-  static const tellWaiting = Msg(
-    'Tell me when a suggestion waits',
-    'Me prévenir quand une suggestion attend',
-  );
-  static const tellWaitingHint = Msg(
-    'A quiet notification when a sync while the app is closed leaves one of Tally’s suggestions, at “Do the legwork for me”. It never shows what the suggestion is.',
-    'Une notification discrète quand une synchronisation, app fermée, laisse une suggestion de Tally, au niveau « Préparez le travail pour moi ». Elle ne montre jamais le contenu de la suggestion.',
-  );
-  static const waitingOne = Msg('A suggestion is waiting for you.', 'Une suggestion vous attend.');
-  static const waitingMany = Msg(
-    '{n} suggestions are waiting for you.',
-    '{n} suggestions vous attendent.',
-  );
-
   // The app lock [FR self-authored].
   static const lockSwitch = Msg(
     'Lock with Face ID, fingerprint or passcode',

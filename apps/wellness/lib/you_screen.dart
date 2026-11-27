@@ -16,7 +16,9 @@ import 'assistant.dart';
 import 'hard_day_screen.dart';
 
 import 'package:dutiva_web/install_offer.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
+import 'background_sync.dart' show backgroundTask;
 import 'june_debug_screen.dart';
 import 'mira_data_screen.dart';
 import 'push_offer.dart';
@@ -99,16 +101,21 @@ class YouScreen extends StatelessWidget {
                     if (!vault.preview) LetterSwitch(prefs: prefs),
                     VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
                     if (!vault.preview) LockSwitch(prefs: prefs),
-                    // The browser has no background sync to switch.
-                    if (!vault.preview && !kIsWeb) BackgroundSyncSwitch(prefs: prefs),
                     if (!vault.preview) RemindersCard(core: vault.core, offer: push),
                     // How much Mira may do (ADR-0034).
-                    if (!vault.preview)
+                    if (!vault.preview) ...[
                       AgentSettingsSection(
                         host: MiraHost(vault),
                         look: wellnessLook(vault),
                         about: WellnessAgent.what,
                       ),
+                      // The browser has no look while closed to switch.
+                      BackgroundLookSwitches(
+                        app: 'wellness',
+                        assistant: wellnessLook(vault).name,
+                        task: backgroundTask,
+                      ),
+                    ],
                     if (kDebugMode) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       OutlinedButton.icon(

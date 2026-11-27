@@ -47,6 +47,12 @@ class MiraHost implements AssistantHost {
   @override
   Future<void> later(String id) => vault.agentLater(id);
   @override
+  Future<void> mute(String id) => vault.agentMute(id);
+  @override
+  Future<void> unmute(String action) => vault.agentUnmute(action);
+  @override
+  Future<void> setWeekly(int? day) => vault.agentSetWeekly(day);
+  @override
   Future<AgentProposal> undo(String id) => vault.agentUndo(id);
   @override
   Future<List<AgentProposal>> agentLog() => vault.agentLog();

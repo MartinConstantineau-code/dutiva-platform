@@ -10,7 +10,9 @@ import 'package:dutiva_web/install_offer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
+import 'background_sync.dart' show backgroundTask;
 import 'adaptive.dart';
 import 'assistant.dart';
 import 'book.dart';
@@ -75,7 +77,6 @@ class PlanScreen extends StatelessWidget {
                     InstallCard(offer: install ?? appInstallOffer),
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),
-                    if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
                     // How much Tally may do (ADR-0034).
                     if (!book.preview) ...[
                       const SizedBox(height: Space.md),
@@ -83,10 +84,19 @@ class PlanScreen extends StatelessWidget {
                         margin: EdgeInsets.zero,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: Space.sm),
-                          child: AgentSettingsSection(
-                            host: book,
-                            look: investLook(book),
-                            about: InvestAgent.what,
+                          child: Column(
+                            children: [
+                              AgentSettingsSection(
+                                host: book,
+                                look: investLook(book),
+                                about: InvestAgent.what,
+                              ),
+                              BackgroundLookSwitches(
+                                app: 'invest',
+                                assistant: investLook(book).name,
+                                task: backgroundTask,
+                              ),
+                            ],
                           ),
                         ),
                       ),

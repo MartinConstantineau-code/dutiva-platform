@@ -988,6 +988,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
     
     /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    func agentMute(id: String) throws  -> AgentSettings
+    
+    /**
      * What waits for the person, oldest first.
      */
     func agentProposals() throws  -> [AgentProposal]
@@ -1022,6 +1028,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func agentSetPaused(paused: Bool) throws  -> AgentSettings
     
     /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    func agentSetWeekly(day: UInt32?) throws  -> AgentSettings
+    
+    /**
      * The person's choices for this app's assistant.
      */
     func agentSettings() throws  -> AgentSettings
@@ -1031,6 +1043,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `cannot_undo`).
      */
     func agentUndo(id: String) throws  -> AgentProposal
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+    func agentUnmute(action: String) throws  -> AgentSettings
     
     /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
@@ -5596,6 +5613,20 @@ open func agentLog(limit: UInt32)throws  -> [AgentProposal]  {
 }
     
     /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+open func agentMute(id: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_mute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What waits for the person, oldest first.
      */
 open func agentProposals()throws  -> [AgentProposal]  {
@@ -5677,6 +5708,20 @@ open func agentSetPaused(paused: Bool)throws  -> AgentSettings  {
 }
     
     /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+open func agentSetWeekly(day: UInt32?)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_weekly(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionUInt32.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The person's choices for this app's assistant.
      */
 open func agentSettings()throws  -> AgentSettings  {
@@ -5698,6 +5743,19 @@ open func agentUndo(id: String)throws  -> AgentProposal  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+open func agentUnmute(action: String)throws  -> AgentSettings  {
+    return try  FfiConverterTypeAgentSettings_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_unmute(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(action),uniffiCallStatus
     )
 })
 }
@@ -17426,6 +17484,23 @@ public struct AgentSettings: Equatable, Hashable {
      * The kinds the organization lowers (none outside one).
      */
     public var orgCaps: [AgentCap]
+    /**
+     * The kinds asked for fewer of ("Fewer like this"): each its action
+     * and the words of the one it was said on.
+     */
+    public var muted: [AgentStep]
+    /**
+     * The weekly look's day, 1 (Monday) to 7, if set.
+     */
+    public var weeklyDay: UInt32?
+    /**
+     * The last weekly look's day (`YYYY-MM-DD`).
+     */
+    public var weeklyLast: String?
+    /**
+     * How many suggestions the last weekly look made.
+     */
+    public var weeklyFound: UInt32
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17447,13 +17522,30 @@ public struct AgentSettings: Equatable, Hashable {
          */dailyMax: UInt32, 
         /**
          * The kinds the organization lowers (none outside one).
-         */orgCaps: [AgentCap]) {
+         */orgCaps: [AgentCap], 
+        /**
+         * The kinds asked for fewer of ("Fewer like this"): each its action
+         * and the words of the one it was said on.
+         */muted: [AgentStep], 
+        /**
+         * The weekly look's day, 1 (Monday) to 7, if set.
+         */weeklyDay: UInt32?, 
+        /**
+         * The last weekly look's day (`YYYY-MM-DD`).
+         */weeklyLast: String?, 
+        /**
+         * How many suggestions the last weekly look made.
+         */weeklyFound: UInt32) {
         self.level = level
         self.chosen = chosen
         self.paused = paused
         self.act = act
         self.dailyMax = dailyMax
         self.orgCaps = orgCaps
+        self.muted = muted
+        self.weeklyDay = weeklyDay
+        self.weeklyLast = weeklyLast
+        self.weeklyFound = weeklyFound
     }
 
     
@@ -17477,7 +17569,11 @@ public struct FfiConverterTypeAgentSettings: FfiConverterRustBuffer {
                 paused: FfiConverterBool.read(from: &buf), 
                 act: FfiConverterSequenceString.read(from: &buf), 
                 dailyMax: FfiConverterUInt32.read(from: &buf), 
-                orgCaps: FfiConverterSequenceTypeAgentCap.read(from: &buf)
+                orgCaps: FfiConverterSequenceTypeAgentCap.read(from: &buf), 
+                muted: FfiConverterSequenceTypeAgentStep.read(from: &buf), 
+                weeklyDay: FfiConverterOptionUInt32.read(from: &buf), 
+                weeklyLast: FfiConverterOptionString.read(from: &buf), 
+                weeklyFound: FfiConverterUInt32.read(from: &buf)
         )
     }
 
@@ -17488,6 +17584,10 @@ public struct FfiConverterTypeAgentSettings: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.act, into: &buf)
         FfiConverterUInt32.write(value.dailyMax, into: &buf)
         FfiConverterSequenceTypeAgentCap.write(value.orgCaps, into: &buf)
+        FfiConverterSequenceTypeAgentStep.write(value.muted, into: &buf)
+        FfiConverterOptionUInt32.write(value.weeklyDay, into: &buf)
+        FfiConverterOptionString.write(value.weeklyLast, into: &buf)
+        FfiConverterUInt32.write(value.weeklyFound, into: &buf)
     }
 }
 
@@ -67664,6 +67764,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() != 62328) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_mute() != 19211) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals() != 11837) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -67682,10 +67785,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused() != 41746) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_weekly() != 23881) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings() != 19148) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo() != 29813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_unmute() != 20489) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check() != 33945) {

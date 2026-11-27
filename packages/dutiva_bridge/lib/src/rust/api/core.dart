@@ -352,6 +352,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// What became of every decided proposal, newest first.
   Future<List<AgentProposal>> agentLog({required int limit});
 
+  /// "Fewer like this": declines it and stops that kind of suggestion on
+  /// this device. `Rejected` (`not_found`, `not_pending`).
+  Future<AgentSettings> agentMute({required String id});
+
   /// What waits for the person, oldest first.
   Future<List<AgentProposal>> agentProposals();
 
@@ -374,12 +378,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Pauses the assistant, or picks up again.
   Future<AgentSettings> agentSetPaused({required bool paused});
 
+  /// The weekly look's day, 1 (Monday) to 7, or none. `Rejected`
+  /// (`out_of_range`).
+  Future<AgentSettings> agentSetWeekly({int? day});
+
   /// The person's choices for this app's assistant.
   Future<AgentSettings> agentSettings();
 
   /// Takes back what a proposal did. `Rejected` (`not_found`, `not_done`,
   /// `cannot_undo`).
   Future<AgentProposal> agentUndo({required String id});
+
+  /// Suggests that kind (an action) again.
+  Future<AgentSettings> agentUnmute({required String action});
 
   /// Answers one business check (`yes`, `no` or `unsure`) through the
   /// server; the check-up's new status.
@@ -3641,6 +3652,19 @@ class AgentSettings {
   /// The kinds the organization lowers (none outside one).
   final List<AgentCap> orgCaps;
 
+  /// The kinds asked for fewer of ("Fewer like this"): each its action
+  /// and the words of the one it was said on.
+  final List<AgentStep> muted;
+
+  /// The weekly look's day, 1 (Monday) to 7, if set.
+  final int? weeklyDay;
+
+  /// The last weekly look's day (`YYYY-MM-DD`).
+  final String? weeklyLast;
+
+  /// How many suggestions the last weekly look made.
+  final int weeklyFound;
+
   const AgentSettings({
     required this.level,
     required this.chosen,
@@ -3648,6 +3672,10 @@ class AgentSettings {
     required this.act,
     required this.dailyMax,
     required this.orgCaps,
+    required this.muted,
+    this.weeklyDay,
+    this.weeklyLast,
+    required this.weeklyFound,
   });
 
   @override
@@ -3657,7 +3685,11 @@ class AgentSettings {
       paused.hashCode ^
       act.hashCode ^
       dailyMax.hashCode ^
-      orgCaps.hashCode;
+      orgCaps.hashCode ^
+      muted.hashCode ^
+      weeklyDay.hashCode ^
+      weeklyLast.hashCode ^
+      weeklyFound.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3669,7 +3701,11 @@ class AgentSettings {
           paused == other.paused &&
           act == other.act &&
           dailyMax == other.dailyMax &&
-          orgCaps == other.orgCaps;
+          orgCaps == other.orgCaps &&
+          muted == other.muted &&
+          weeklyDay == other.weeklyDay &&
+          weeklyLast == other.weeklyLast &&
+          weeklyFound == other.weeklyFound;
 }
 
 /// One step of a grouped proposal.

@@ -855,6 +855,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_mute(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_run(
@@ -867,9 +869,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_weekly(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_unmute(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check(
     ): Int
@@ -2414,6 +2420,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_mute(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_proposals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_run(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2426,9 +2434,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_paused(`ptr`: Long,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_weekly(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_settings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4268,6 +4280,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() and 0xFFFF) != 62328) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_mute() and 0xFFFF) != 19211) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals() and 0xFFFF) != 11837) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4286,10 +4301,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_paused() and 0xFFFF) != 41746) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_set_weekly() and 0xFFFF) != 23881) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_settings() and 0xFFFF) != 19148) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_undo() and 0xFFFF) != 29813) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_unmute() and 0xFFFF) != 20489) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check() and 0xFFFF) != 33945) {
@@ -7450,6 +7471,12 @@ public interface DutivaCoreInterface {
     fun `agentLog`(`limit`: kotlin.UInt): List<AgentProposal>
     
     /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    fun `agentMute`(`id`: kotlin.String): AgentSettings
+    
+    /**
      * What waits for the person, oldest first.
      */
     fun `agentProposals`(): List<AgentProposal>
@@ -7484,6 +7511,12 @@ public interface DutivaCoreInterface {
     fun `agentSetPaused`(`paused`: kotlin.Boolean): AgentSettings
     
     /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings
+    
+    /**
      * The person's choices for this app's assistant.
      */
     fun `agentSettings`(): AgentSettings
@@ -7493,6 +7526,11 @@ public interface DutivaCoreInterface {
      * `cannot_undo`).
      */
     fun `agentUndo`(`id`: kotlin.String): AgentProposal
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+    fun `agentUnmute`(`action`: kotlin.String): AgentSettings
     
     /**
      * Answers one business check (`yes`, `no` or `unsure`) through the
@@ -12017,6 +12055,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * "Fewer like this": declines it and stops that kind of suggestion on
+     * this device. `rejected` (`not_found`, `not_pending`).
+     */
+    @Throws(DutivaException::class)override fun `agentMute`(`id`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_mute(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * What waits for the person, oldest first.
      */
     @Throws(DutivaException::class)override fun `agentProposals`(): List<AgentProposal> {
@@ -12128,6 +12185,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+     * (`out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentSetWeekly`(`day`: kotlin.UInt?): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_set_weekly(
+        it,
+        
+        FfiConverterOptionalUInt.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The person's choices for this app's assistant.
      */
     @Throws(DutivaException::class)override fun `agentSettings`(): AgentSettings {
@@ -12156,6 +12232,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Suggests that kind (an action) again.
+     */
+    @Throws(DutivaException::class)override fun `agentUnmute`(`action`: kotlin.String): AgentSettings {
+            return FfiConverterTypeAgentSettings.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_unmute(
+        it,
+        
+        FfiConverterString.lower(`action`),_status)
 }
     }
     )
@@ -28260,6 +28354,27 @@ data class AgentSettings (
      * The kinds the organization lowers (none outside one).
      */
     var `orgCaps`: List<AgentCap>
+    , 
+    /**
+     * The kinds asked for fewer of ("Fewer like this"): each its action
+     * and the words of the one it was said on.
+     */
+    var `muted`: List<AgentStep>
+    , 
+    /**
+     * The weekly look's day, 1 (Monday) to 7, if set.
+     */
+    var `weeklyDay`: kotlin.UInt?
+    , 
+    /**
+     * The last weekly look's day (`YYYY-MM-DD`).
+     */
+    var `weeklyLast`: kotlin.String?
+    , 
+    /**
+     * How many suggestions the last weekly look made.
+     */
+    var `weeklyFound`: kotlin.UInt
     
 ){
     
@@ -28282,6 +28397,10 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterSequenceString.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterSequenceTypeAgentCap.read(buf),
+            FfiConverterSequenceTypeAgentStep.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
         )
     }
 
@@ -28291,7 +28410,11 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterBoolean.allocationSize(value.`paused`) +
             FfiConverterSequenceString.allocationSize(value.`act`) +
             FfiConverterUInt.allocationSize(value.`dailyMax`) +
-            FfiConverterSequenceTypeAgentCap.allocationSize(value.`orgCaps`)
+            FfiConverterSequenceTypeAgentCap.allocationSize(value.`orgCaps`) +
+            FfiConverterSequenceTypeAgentStep.allocationSize(value.`muted`) +
+            FfiConverterOptionalUInt.allocationSize(value.`weeklyDay`) +
+            FfiConverterOptionalString.allocationSize(value.`weeklyLast`) +
+            FfiConverterUInt.allocationSize(value.`weeklyFound`)
     )
 
     override fun write(value: AgentSettings, buf: ByteBuffer) {
@@ -28301,6 +28424,10 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterSequenceString.write(value.`act`, buf)
             FfiConverterUInt.write(value.`dailyMax`, buf)
             FfiConverterSequenceTypeAgentCap.write(value.`orgCaps`, buf)
+            FfiConverterSequenceTypeAgentStep.write(value.`muted`, buf)
+            FfiConverterOptionalUInt.write(value.`weeklyDay`, buf)
+            FfiConverterOptionalString.write(value.`weeklyLast`, buf)
+            FfiConverterUInt.write(value.`weeklyFound`, buf)
     }
 }
 

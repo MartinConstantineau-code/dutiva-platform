@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'app_lock.dart';
+
+import 'package:dutiva_notice/background.dart' show initBackgroundLook;
+
 import 'background_sync.dart';
 import 'bubble_view.dart';
 
@@ -64,7 +67,6 @@ Future<void> main() async {
   String? theme;
   String? language;
   String? lock;
-  String? background;
   String? letter;
   String? voiceReplies;
   String? lowStimulation;
@@ -73,7 +75,6 @@ Future<void> main() async {
   String? readingType;
   String? hideCounts;
   String? focusMode;
-  String? tellWaiting;
   String? serverUrl;
   String? serverKey;
   String? pendingCode;
@@ -81,8 +82,6 @@ Future<void> main() async {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
-    background = await store.getString(backgroundKey);
-    tellWaiting = await store.getString(tellWaitingKey);
     letter = await store.getString(letterKey);
     voiceReplies = await store.getString(voiceRepliesKey);
     lowStimulation = await store.getString(lowStimulationKey);
@@ -101,8 +100,6 @@ Future<void> main() async {
     theme: theme,
     language: language,
     lock: lock == 'on',
-    background: background == 'on',
-    tellWaiting: tellWaiting == 'on',
     letter: letter == 'on',
     voiceReplies: voiceReplies == 'on',
     lowStimulation: lowStimulation == 'on',
@@ -116,11 +113,8 @@ Future<void> main() async {
     pendingCode: pendingCode,
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
-  try {
-    await initBackgroundSync();
-  } on Object catch (e) {
-    debugPrint('wellness: background sync unavailable: ${e.runtimeType}');
-  }
+  // The look while the app is closed, scheduled where the member turned it on.
+  await initBackgroundLook(backgroundSyncDispatcher);
   // Switching servers (ADR-0012) opens the app again from a new boot. The
   // vault on the old server is closed first: nothing of it (a held turn's
   // retry, a sync, Mira's timers) runs on against the server left behind.

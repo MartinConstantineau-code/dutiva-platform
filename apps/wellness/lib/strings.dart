@@ -24,27 +24,9 @@ export 'package:dutiva_l10n/wellness.dart'
 /// Native-only strings. Every French line here is [FR self-authored]; it
 /// needs review before release, as the web's does.
 abstract final class S {
-  // Sync while the app is closed [FR self-authored].
-  static const backgroundSync = Msg(
-    'Sync while the app is closed',
-    'Synchroniser quand l’app est fermée',
-  );
-  static const backgroundSyncHint = Msg(
-    'About once an hour, on a network. Your changes go out, and the latest comes in.',
-    'Environ une fois par heure, avec une connexion. Vos changements partent, et les nouveautés arrivent.',
-  );
-
-  // Letting the member know when Mira left a suggestion, after a
-  // background sync (ADR-0034) [FR self-authored]. No count, no pressure,
-  // and never what it is.
-  static const tellWaiting = Msg(
-    'Let me know when Mira leaves a suggestion',
-    'Me le dire quand Mira laisse une suggestion',
-  );
-  static const tellWaitingHint = Msg(
-    'A quiet notification, only when the app syncs while closed and Mira has something new for you. It never shows what it is.',
-    'Une notification discrète, seulement quand l’app se synchronise fermée et que Mira a du nouveau pour vous. Elle ne montre jamais ce que c’est.',
-  );
+  // The quiet word when Mira's look while the app is closed left a
+  // suggestion (ADR-0034) [FR self-authored]: no count, no pressure, never
+  // what it is.
   static const waitingNotice = Msg(
     'Mira left something for you, whenever you like.',
     'Mira vous a laissé quelque chose, quand vous voulez.',

@@ -26,6 +26,14 @@ voice-builds:
   script:
   - dart tool/check_voice_builds.dart
 
+# One assistant across the apps (ADR-0034): every app draws the shared
+# pieces and words every action the core can propose. Pure dart:io.
+assistant-parity:
+  stage: test
+  image: dart:3.14.0
+  script:
+  - dart tool/check_assistant.dart
+
 # The core's exported data: what the products' servers are checked
 # against. A stale export means the server and the core disagree, so the
 # --check gates run here. gen_crisis asks the Rust rule itself for the

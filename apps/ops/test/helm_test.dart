@@ -62,7 +62,7 @@ Future<void> reach(WidgetTester tester, Finder f) async {
   await tester.pump();
   final list = find.byType(Scrollable).first;
   try {
-    await tester.scrollUntilVisible(f, 200, scrollable: list, maxScrolls: 30);
+    await tester.scrollUntilVisible(f, 200, scrollable: list, maxScrolls: 60);
   } on StateError {
     await tester.scrollUntilVisible(f, -200, scrollable: list, maxScrolls: 60);
   }
