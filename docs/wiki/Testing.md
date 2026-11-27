@@ -259,6 +259,13 @@ Device results:
   Supabase rate-limited ordinary email sending. No notification was posted:
   the account had no awaiting generated application package, and producing
   one needs profile, job and agent seeding. Write replication was not proven.
+- **2026-11-27, Android 17 emulator, HR, Ops, Press, Sentinel, Careers and
+  Library release icons:** each app installed and showed its own launcher icon
+  in light and dark system modes (maple leaf, helm, page, lantern, briefcase
+  and shelf); themed monochrome icons stayed distinct, and cold launches
+  showed the app mark over the shared light or dark page rather than the
+  default blank screen. On API 37 the splash badge is Android's circular
+  system shape; the pre-31 rounded-mark path was not exercised there.
 
 ## Names against a real project, without an account
 

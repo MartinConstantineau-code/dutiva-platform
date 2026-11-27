@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The mark's ground. -->
+    <color name="ic_launcher_background">#7A5F10</color>
+    <!-- The launch screen: the shared page colour, light and dark. -->
+    <color name="launch_background">#FDF8EC</color>
+</resources>
