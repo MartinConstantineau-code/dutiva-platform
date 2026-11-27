@@ -216,6 +216,10 @@ Device results:
   “Not available in this testing build: it needs the server.”, hid the
   quiet-word switch, and `dumpsys jobscheduler` had no Ops job. A server-backed
   look could not be checked: Ops has no backend project or test account.
+- **2026-11-27, Android 17 emulator, Press and Sentinel release testing
+  builds:** each showed the same disabled switch and testing notice, hid the
+  quiet-word switch, and had no WorkManager job. Server-backed looks could
+  not be checked: neither product has a backend project.
 
 ## Names against a real project, without an account
 

@@ -319,8 +319,9 @@ repository (`~/.dutiva/cargo-android`, or `DUTIVA_CARGO_TARGET_DIR`): one
 app's took about 10 GB. Library's look and quiet word have run on an
 Android 17 emulator. Ops's release testing build has run there far enough
 to show that, without a server, its closed look is not offered and no
-job stays scheduled; HR's, Careers', Press's and Sentinel's have not run.
-No server-backed look of those five has run.
+job stays scheduled; Press's and Sentinel's release testing builds showed
+the same. HR's and Careers' have not run. No server-backed look of those
+five has run.
 
 ## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
 
