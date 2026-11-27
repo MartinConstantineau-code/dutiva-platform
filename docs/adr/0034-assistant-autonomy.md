@@ -1,0 +1,159 @@
+# ADR-0034: How much each assistant may do, chosen by the person
+
+**Status:** Proposed (2026-11-26). Nothing is built; the build order is
+at the end.
+**Date:** 2026-11-26
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** every Dutiva assistant (HR's Advisor, Careers' Claire,
+Invest's Tally, Wellness's Mira, Press's Paige, Ops's Helm, Sentinel's
+Vigil, Library), `core/dutiva-core`, both binding surfaces, every app's
+settings.
+**Builds on:** [ADR-0018](0018-one-ai-pattern.md) (one AI pattern:
+`dutiva`, `device` or `own`; the core builds every turn; safety before
+any model), [ADR-0002](0002-identity-and-cross-domain-memory.md)
+(nothing crosses between products), AGENTS.md's architecture rules 1, 3
+and 4 (the core holds the rules; the server writes verdicts; a
+model-proposed memory stays a draft until the person confirms it).
+
+## Context
+
+- **The founder's direction (2026-11-26):** the apps can be agentic,
+  with the person choosing how much. Some people want the assistant to
+  do the legwork; some want none of it.
+- **Where the apps are today.** Every assistant answers and drafts when
+  asked; the decisions stay the person's. A memory a model proposes stays
+  a draft until it is confirmed (AGENTS.md, rule 4). That is one level
+  of autonomy, the same for everyone.
+- **What "agentic" would add.** An assistant that works without being
+  asked: notices what needs doing, prepares it, and, where the person
+  allows it, does routine things itself.
+- **What must not change.** The server writes verdicts (rule 3). Invest
+  is informational tooling, not advice. A crisis turn never goes to a
+  model the person chose and never to an automated path (ADR-0011,
+  ADR-0015, ADR-0021, ADR-0026). Nothing joins one product's people with
+  another's (ADR-0002). Every app works fully with no assistant at all.
+
+## Decision
+
+1. **One setting, four levels, per app.** Each product's vault keeps the
+   person's level:
+   - `off`: no assistant. The app works by hand, every screen included.
+   - `suggest`: the assistant answers and drafts when asked. The default
+     for everyone, and today's behaviour.
+   - `prepare`: the assistant also works unasked and queues what it
+     prepares as proposals (decision 3). Nothing changes, and nothing
+     leaves the device, until the person approves.
+   - `act`: routine actions the person has allowed run on their own,
+     inside limits the person sets (decision 4), each logged and
+     undoable. Anything outside the limits becomes a proposal.
+2. **Kinds of action, and a ceiling for each.** The core names every
+   action an assistant can take by kind, and each kind has a ceiling no
+   setting can lift:
+
+   | Kind | Examples | Highest level |
+   |---|---|---|
+   | `read` | summarize, search, explain | `act` |
+   | `organize` | tag, file, group the person's own items | `act` |
+   | `remind` | set or move a reminder for the person | `act` |
+   | `draft` | write a document, a reply, a plan, kept on the device | `act` |
+   | `record` | change a record others in the organization see | `prepare` |
+   | `send` | anything that reaches another person | `prepare` |
+   | `money` | a trade, a payment, a price, a cash entry | `prepare` |
+   | `verdict` | a compliance finding, a legal step, a termination | `suggest` |
+
+   A crisis turn is outside the scheme: the crisis rule answers it, as
+   today, at every level.
+3. **A proposal is a record, like a memory.** The core keeps each
+   proposal with the action it would take, its kind, its provenance (the
+   turn or scheduled run that made it, and the sources it read), what it
+   touches, and when it expires. Approving it turns it into the ordinary
+   change through the existing outbox, so the server checks it exactly as
+   if the person had made it by hand. Declining it, or letting it expire,
+   leaves nothing behind but the log line.
+4. **Limits for `act`.** Per kind, the person can narrow what runs on its
+   own: which collections or record types, which hours (Invest's quiet
+   hours, A8.3, apply), and how many actions a day. An action at `act`
+   is an approved proposal with its approval made by the rule; it keeps
+   the same record and log.
+5. **People can always see and stop it.** Each app shows "What
+   [assistant] did" (every action, its proposal, and undo while the change
+   can still be undone) and one switch, "Pause [assistant]", which drops
+   the app to `suggest` until turned back on.
+6. **The core enforces the level, not the screens.** The level, the
+   ceilings and the limits live in `dutiva-core`; every client, the
+   browser, the watch and native ones included, gets the same rules.
+   No screen can run an action the core would not.
+7. **Where it runs.** Work the person can do on the device runs on the
+   device or with the person's own model (ADR-0018). A scheduled run that
+   needs the product's server (HR's weekly sweep) runs in that product's
+   project only, reads only that organization's records, and writes only
+   proposals. The product's usage limits (`ai_usage_limit`) cap it.
+8. **Organizations set a ceiling.** In HR, Ops, Press and Sentinel an
+   organization's owner or admin chooses the highest level allowed for
+   the organization, per kind; each member chooses at or below it.
+9. **Choosing is easy and never pushed.** On first use the app asks once,
+   with three choices ("Just let me work", "Help when I ask", "Do the
+   legwork for me", which map to `off`, `suggest`, `prepare`); `act` is
+   opened per kind from settings. No screen, notification or assistant
+   turn nudges anyone toward a higher level, and turning it down is as
+   easy as turning it up. Wellness's Mira never asks for more autonomy and
+   steps back on a hard day (the day's mode).
+10. **Bilingual and worded like the rest.** Every level, kind, proposal
+    and log line is a `Msg`; the hedge strength is the same in English
+    and French.
+
+## What each assistant does at `prepare` (first cut)
+
+- **HR (the Advisor):** a weekly sweep that returns what needs the
+  organization: a policy due for review, a change in the law that touches
+  one of its documents, a probation period ending, each with its draft
+  and the statute named. Filing a signed document and setting a reminder
+  can run at `act`; sending anything to an employee never runs alone.
+- **Careers (Claire):** watches the board for roles that match the
+  profile, prepares a tailored résumé and cover letter for each, tracks
+  deadlines. Applying is always the candidate's tap.
+- **Invest (Tally):** checks holdings against the Charter, prepares
+  answers to check-ups, flags a broken rule and drafts the trade for
+  review. It never places or approves one (`money`).
+- **Wellness (Mira):** prepares the Sunday letter, suggests a smaller
+  habit on a low-battery week, moves a reminder. Nothing more.
+- **Library:** tags, builds collections, finds duplicates, makes scans
+  searchable, empties Recently deleted on its schedule: all on the device
+  and reversible, so the first assistant to reach `act`.
+- **Press (Paige), Ops (Helm), Sentinel (Vigil):** Paige drafts
+  follow-ups; Helm proposes the next move and prepares the workflow;
+  Vigil sorts findings and drafts the ticket for each. Sentinel's
+  findings stay findings (`verdict` stays at `suggest`).
+
+## Consequences
+
+- Every assistant gains a queue of proposals and a log; the apps gain one
+  settings section and one first-use question.
+- A server-side scheduled run is new for the products that use one (HR
+  first): it needs its own consent line in each product's privacy notice
+  and fact sheet before it ships.
+- The fact sheets govern what the site and the apps may say about it
+  (no "autopilot", no "it handles compliance for you").
+
+## Open questions
+
+1. Does `act` for `record` ever make sense for an organization (an admin
+   allowing, say, the Advisor to update the policy register itself)? The
+   table above says no until there is a reason.
+2. How long does a proposal live by default: a week, or until the
+   underlying record changes?
+3. Is the log kept on the device only, or synced so another device shows
+   what ran?
+
+## Build order
+
+1. The core: the level, the kinds and their ceilings, the proposal record
+   (a migration), approval through the outbox, the log. Both bindings.
+2. Library at `prepare` and `act` (all on the device): tags, collections,
+   duplicates.
+3. The shared screens: the first-use question, the settings section,
+   "What [assistant] did" and the pause switch, in every app.
+4. HR's weekly sweep at `prepare`, with the organization ceiling, behind
+   its privacy-notice line.
+5. Careers, Invest and Sentinel at `prepare`; Wellness last, with its own
+   review of what Mira may prepare.
