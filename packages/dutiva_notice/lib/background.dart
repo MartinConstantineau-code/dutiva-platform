@@ -86,10 +86,26 @@ Future<bool> backgroundLook({
 Constraints? backgroundLookConstraints({required bool syncs}) =>
     syncs ? Constraints(networkType: NetworkType.connected) : null;
 
-/// Starts the system's schedule at launch (Android only).
-Future<void> initBackgroundLook(Function dispatcher) async {
+/// Starts the system's schedule at launch (Android only). When the build
+/// can't look (a testing build without its server), any stale schedule a
+/// previous build kept is cancelled instead.
+Future<void> initBackgroundLook(
+  Function dispatcher, {
+  bool looks = true,
+  String? app,
+  String? task,
+}) async {
   if (!backgroundLookSupported) return;
   try {
+    if (!looks) {
+      if (task != null) await Workmanager().cancelByUniqueName(task);
+      if (app != null) {
+        final store = SharedPreferencesAsync();
+        await store.setString('$app.background_sync', '');
+        await store.setString('$app.agent_tell', '');
+      }
+      return;
+    }
     await Workmanager().initialize(dispatcher);
   } on Object catch (e) {
     debugPrint('background look unavailable: ${e.runtimeType}');
@@ -166,13 +182,17 @@ class BackgroundLook extends ChangeNotifier {
 
 /// The two switches, under an assistant's settings: the look while closed
 /// and, with it on, the quiet word. Shown only where the system schedules
-/// it. [syncs]: the app has a server the look syncs with first.
+/// it. [syncs]: the app has a server the look syncs with first. When the
+/// build has no server for it, [available] is false and [unavailable] says
+/// why beside a disabled switch.
 class BackgroundLookSwitches extends StatefulWidget {
   const BackgroundLookSwitches({
     super.key,
     required this.app,
     required this.assistant,
     this.syncs = true,
+    this.available = true,
+    this.unavailable,
     this.look,
     this.task,
   });
@@ -184,6 +204,12 @@ class BackgroundLookSwitches extends StatefulWidget {
   /// `{assistant}` in the words.
   final Msg assistant;
   final bool syncs;
+
+  /// Whether this build can really look while closed.
+  final bool available;
+
+  /// Why it can't, when [available] is false.
+  final Msg? unavailable;
 
   /// For a test; read from the preferences otherwise.
   final BackgroundLook? look;
@@ -206,6 +232,19 @@ class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
   Widget build(BuildContext context) {
     if (!backgroundLookSupported) return const SizedBox.shrink();
     String fill(Msg m) => context.tf(m, {'assistant': context.t(widget.assistant)});
+    if (!widget.available) {
+      return SwitchListTile.adaptive(
+        key: const ValueKey('background-look'),
+        title: Text(context.t(widget.syncs ? BackgroundText.sync : BackgroundText.lookOnly)),
+        subtitle: Text(
+          widget.unavailable == null
+              ? fill(widget.syncs ? BackgroundText.syncHint : BackgroundText.lookHint)
+              : context.t(widget.unavailable!),
+        ),
+        value: false,
+        onChanged: null,
+      );
+    }
     return ListenableBuilder(
       listenable: _look,
       builder: (context, _) => Column(

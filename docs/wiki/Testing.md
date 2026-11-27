@@ -205,6 +205,18 @@ sheet showed up only on the Android emulator. Before calling a screen
 done, run the preview build on an emulator or a device
 ([Build and toolchain](Build-and-Toolchain.md#running-on-an-emulator)).
 
+Device results:
+
+- **2026-11-27, Android 17 emulator, Library debug:** with the app closed,
+  WorkManager ran the look against the same encrypted library, the quiet
+  low-importance notification said only that a suggestion waited, and tapping
+  it opened the waiting suggestions.
+- **2026-11-27, Android 17 emulator, Ops release testing build:** the
+  assistant's settings showed “Sync while the app is closed” disabled with
+  “Not available in this testing build: it needs the server.”, hid the
+  quiet-word switch, and `dumpsys jobscheduler` had no Ops job. A server-backed
+  look could not be checked: Ops has no backend project or test account.
+
 ## Names against a real project, without an account
 
 A fake server cannot catch a misspelt table, column or function. The

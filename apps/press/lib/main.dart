@@ -61,8 +61,14 @@ Future<void> main() async {
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
-  // The look while the app is closed, scheduled where the member turned it on.
-  await initBackgroundLook(backgroundLookDispatcher);
+  // The look while the app is closed, scheduled where the member turned it
+  // on. The testing build has no server for it: cancel a stale schedule.
+  await initBackgroundLook(
+    backgroundLookDispatcher,
+    looks: !_testing,
+    app: 'press',
+    task: 'press.look',
+  );
   runApp(PressApp(boot: _boot(), prefs: prefs, testing: _testing));
 }
 

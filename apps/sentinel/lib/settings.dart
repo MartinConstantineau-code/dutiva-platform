@@ -416,7 +416,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 heading: false,
                 about: SentinelAgent.what,
               ),
-              BackgroundLookSwitches(app: 'sentinel', assistant: sentinelLook.name),
+              BackgroundLookSwitches(
+                app: 'sentinel',
+                assistant: sentinelLook.name,
+                available: !w.standIn,
+                unavailable: SentinelCommon.testingUnavailable,
+              ),
             ],
           ),
           SentinelCard(
