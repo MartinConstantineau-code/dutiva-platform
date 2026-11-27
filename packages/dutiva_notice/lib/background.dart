@@ -6,8 +6,6 @@
 // legwork for me" or while paused), and, when the person asked, a quiet
 // notification says that a suggestion waits. Both switches are off by
 // default and kept in the plain preferences under the app's name.
-//
-// Not yet run on a device: treat it as unverified until it is.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -78,6 +76,11 @@ Future<bool> backgroundLook({
   }
 }
 
+/// The system's constraints for a look: a syncing one needs a network;
+/// a device-only one still looks offline.
+Constraints? backgroundLookConstraints({required bool syncs}) =>
+    syncs ? Constraints(networkType: NetworkType.connected) : null;
+
 /// Starts the system's schedule at launch (Android only).
 Future<void> initBackgroundLook(Function dispatcher) async {
   if (!backgroundLookSupported) return;
@@ -90,8 +93,12 @@ Future<void> initBackgroundLook(Function dispatcher) async {
 
 /// The two switches' state, kept under the app's name.
 class BackgroundLook extends ChangeNotifier {
-  BackgroundLook(this.app, {this.store});
+  BackgroundLook(this.app, {this.store, this.syncs = true});
   final String app;
+
+  /// Whether the look syncs first. Only a syncing look needs the network;
+  /// Library's own files can be looked at offline.
+  final bool syncs;
 
   /// For a test; the platform's own otherwise.
   final SharedPreferencesAsync? store;
@@ -124,7 +131,7 @@ class BackgroundLook extends ChangeNotifier {
             _task,
             _task,
             frequency: const Duration(hours: 1),
-            constraints: Constraints(networkType: NetworkType.connected),
+            constraints: backgroundLookConstraints(syncs: syncs),
             existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
           );
         } else {
@@ -173,7 +180,7 @@ class BackgroundLookSwitches extends StatefulWidget {
 }
 
 class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
-  late final BackgroundLook _look = widget.look ?? BackgroundLook(widget.app);
+  late final BackgroundLook _look = widget.look ?? BackgroundLook(widget.app, syncs: widget.syncs);
 
   @override
   void initState() {
