@@ -3915,6 +3915,85 @@ Leave: two weeks.
         }
 
         #[test]
+        fn fewer_like_this_stops_a_kind_until_asked_again() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.agent_set_level("prepare").unwrap();
+            core.agent_run_at(at("2026-12-01")).unwrap();
+            let now = at("2026-12-01");
+            let moved = core
+                .agent_proposals_at(now)
+                .unwrap()
+                .into_iter()
+                .find(|p| p.action == HR_MOVE_DUE)
+                .unwrap();
+            let s = core.agent_mute(&moved.id).unwrap();
+            assert_eq!(s.muted.len(), 1);
+            assert_eq!(s.muted[0].action, HR_MOVE_DUE);
+            assert_eq!(s.muted[0].args, moved.args);
+            assert_eq!(core.agent_log(10).unwrap()[0].state, "declined");
+            // Another late task: not suggested, even when asked.
+            core.hr_save_task(HrTask {
+                title: "File the report".into(),
+                category: "general".into(),
+                priority: "medium".into(),
+                status: "open".into(),
+                due_date: Some("2026-11-25".into()),
+                ..HrTask::default()
+            })
+            .unwrap();
+            core.agent_run_at(now).unwrap();
+            core.agent_ask().unwrap();
+            assert!(
+                core.agent_proposals_at(now)
+                    .unwrap()
+                    .iter()
+                    .all(|p| p.action != HR_MOVE_DUE)
+            );
+            // Asked again: the new one comes; the declined one stays declined.
+            assert_eq!(core.agent_unmute(HR_MOVE_DUE).unwrap().muted.len(), 0);
+            core.agent_run_at(now).unwrap();
+            let late: Vec<_> = core
+                .agent_proposals_at(now)
+                .unwrap()
+                .into_iter()
+                .filter(|p| p.action == HR_MOVE_DUE)
+                .collect();
+            assert_eq!(late.len(), 1);
+            assert_eq!(late[0].args[0], "File the report");
+        }
+
+        #[test]
+        fn the_weekly_look_prepares_on_its_day_once_even_when_only_asked() {
+            let fake = Fake::default();
+            let core = seeded(&fake);
+            core.agent_set_level("suggest").unwrap();
+            assert!(core.agent_set_weekly(Some(8)).is_err());
+            // 2026-12-01 is a Tuesday.
+            core.agent_set_weekly(Some(3)).unwrap();
+            assert_eq!(core.agent_run_at(at("2026-12-01")).unwrap().proposed, 0);
+            core.agent_set_weekly(Some(2)).unwrap();
+            let run = core.agent_run_at(at("2026-12-01")).unwrap();
+            assert_eq!((run.proposed, run.done), (4, 0));
+            let ps = core.agent_proposals_at(at("2026-12-01")).unwrap();
+            assert!(ps.iter().all(|p| p.origin == "weekly"));
+            let s = core.agent_settings().unwrap();
+            assert_eq!(
+                (s.weekly_day, s.weekly_last.as_deref(), s.weekly_found),
+                (Some(2), Some("2026-12-01"), 4)
+            );
+            // Once a day.
+            assert_eq!(core.agent_run_at(at("2026-12-01")).unwrap().proposed, 0);
+            // Paused, the day passes quietly.
+            core.agent_set_paused(true).unwrap();
+            assert_eq!(core.agent_run_at(at("2026-12-08")).unwrap().proposed, 0);
+            assert_eq!(
+                core.agent_settings().unwrap().weekly_last.as_deref(),
+                Some("2026-12-01")
+            );
+        }
+
+        #[test]
         fn later_puts_a_suggestion_out_of_sight_and_brings_it_back() {
             let fake = Fake::default();
             let core = seeded(&fake);

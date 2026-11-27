@@ -45,6 +45,7 @@ Future<bool> backgroundLook({
   required Future<DutivaCore?> Function() open,
   required bool syncs,
   required String title,
+  String Function(String lang, int fresh)? body,
 }) async {
   try {
     await RustLib.init();
@@ -67,7 +68,11 @@ Future<bool> backgroundLook({
       app: app,
       waiting: await core.agentProposals(),
       title: title,
-      body: (n) => n == 1 ? say(BackgroundText.waitingOne) : say(BackgroundText.waitingMany, n),
+      body: (n) => body != null
+          ? body(lang, n)
+          : n == 1
+          ? say(BackgroundText.waitingOne)
+          : say(BackgroundText.waitingMany, n),
       store: store,
     );
     return true;
@@ -93,12 +98,17 @@ Future<void> initBackgroundLook(Function dispatcher) async {
 
 /// The two switches' state, kept under the app's name.
 class BackgroundLook extends ChangeNotifier {
-  BackgroundLook(this.app, {this.store, this.syncs = true});
+  BackgroundLook(this.app, {this.store, this.syncs = true, String? task})
+    : task = task ?? '$app.look';
   final String app;
 
   /// Whether the look syncs first. Only a syncing look needs the network;
   /// Library's own files can be looked at offline.
   final bool syncs;
+
+  /// The system's name for the hourly run (Invest's and Wellness's keep
+  /// the name they had).
+  final String task;
 
   /// For a test; the platform's own otherwise.
   final SharedPreferencesAsync? store;
@@ -109,7 +119,6 @@ class BackgroundLook extends ChangeNotifier {
 
   String get _onKey => '$app.background_sync';
   String get _tellKey => '$app.agent_tell';
-  String get _task => '$app.look';
 
   Future<BackgroundLook> load() async {
     try {
@@ -128,14 +137,14 @@ class BackgroundLook extends ChangeNotifier {
       try {
         if (value) {
           await Workmanager().registerPeriodicTask(
-            _task,
-            _task,
+            task,
+            task,
             frequency: const Duration(hours: 1),
             constraints: backgroundLookConstraints(syncs: syncs),
             existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
           );
         } else {
-          await Workmanager().cancelByUniqueName(_task);
+          await Workmanager().cancelByUniqueName(task);
         }
       } on Object {
         return;
@@ -165,8 +174,12 @@ class BackgroundLookSwitches extends StatefulWidget {
     required this.assistant,
     this.syncs = true,
     this.look,
+    this.task,
   });
   final String app;
+
+  /// The system's name for the hourly run, where the app already had one.
+  final String? task;
 
   /// `{assistant}` in the words.
   final Msg assistant;
@@ -180,7 +193,8 @@ class BackgroundLookSwitches extends StatefulWidget {
 }
 
 class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
-  late final BackgroundLook _look = widget.look ?? BackgroundLook(widget.app, syncs: widget.syncs);
+  late final BackgroundLook _look =
+      widget.look ?? BackgroundLook(widget.app, syncs: widget.syncs, task: widget.task);
 
   @override
   void initState() {

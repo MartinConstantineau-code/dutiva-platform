@@ -19192,6 +19192,15 @@ pub struct AgentSettings {
     pub daily_max: u32,
     /// The kinds the organization lowers (none outside one).
     pub org_caps: Vec<AgentCap>,
+    /// The kinds asked for fewer of ("Fewer like this"): each its action
+    /// and the words of the one it was said on.
+    pub muted: Vec<AgentStep>,
+    /// The weekly look's day, 1 (Monday) to 7, if set.
+    pub weekly_day: Option<u32>,
+    /// The last weekly look's day (`YYYY-MM-DD`).
+    pub weekly_last: Option<String>,
+    /// How many suggestions the last weekly look made.
+    pub weekly_found: u32,
 }
 
 /// How far an organization lets one kind of action go for its members.
@@ -19228,6 +19237,17 @@ impl From<dutiva_core::agent::AgentSettings> for AgentSettings {
             act: x.act,
             daily_max: x.daily_max,
             org_caps: x.org_caps.into_iter().map(Into::into).collect(),
+            muted: x
+                .muted
+                .into_iter()
+                .map(|s| AgentStep {
+                    action: s.action,
+                    args: s.args,
+                })
+                .collect(),
+            weekly_day: x.weekly_day,
+            weekly_last: x.weekly_last,
+            weekly_found: x.weekly_found,
         }
     }
 }
@@ -19445,5 +19465,22 @@ impl DutivaCore {
     /// `out_of_range`).
     pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal> {
         Ok(self.0.agent_later(&id, days)?.into())
+    }
+
+    /// "Fewer like this": declines it and stops that kind of suggestion on
+    /// this device. `rejected` (`not_found`, `not_pending`).
+    pub fn agent_mute(&self, id: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_mute(&id)?.into())
+    }
+
+    /// Suggests that kind (an action) again.
+    pub fn agent_unmute(&self, action: String) -> Result<AgentSettings> {
+        Ok(self.0.agent_unmute(&action)?.into())
+    }
+
+    /// The weekly look's day, 1 (Monday) to 7, or none. `rejected`
+    /// (`out_of_range`).
+    pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<AgentSettings> {
+        Ok(self.0.agent_set_weekly(day)?.into())
     }
 }

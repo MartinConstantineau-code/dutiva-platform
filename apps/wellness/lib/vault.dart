@@ -506,6 +506,30 @@ class Vault extends ChangeNotifier {
     }
   }
 
+  Future<void> agentMute(String id) async {
+    try {
+      await _core.agentMute(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> agentUnmute(String action) async {
+    try {
+      await _core.agentUnmute(action);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> agentSetWeekly(int? day) async {
+    try {
+      await _core.agentSetWeekly(day);
+    } finally {
+      await _reload();
+    }
+  }
+
   Future<AgentProposal> agentUndo(String id) async {
     try {
       return await _core.agentUndo(id);

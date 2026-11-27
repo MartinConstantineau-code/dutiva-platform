@@ -16,6 +16,8 @@ class _Host implements AssistantHost {
     act: [],
     dailyMax: 25,
     orgCaps: [],
+    muted: [],
+    weeklyFound: 0,
   );
   @override
   List<AgentProposal> proposals = const [];
@@ -33,6 +35,12 @@ class _Host implements AssistantHost {
   Future<void> decline(String id) async {}
   @override
   Future<void> later(String id) async => calls.add('later $id');
+  @override
+  Future<void> mute(String id) async => calls.add('mute $id');
+  @override
+  Future<void> unmute(String action) async => calls.add('unmute $action');
+  @override
+  Future<void> setWeekly(int? day) async => calls.add('weekly $day');
   @override
   Future<AgentProposal> undo(String id) => throw UnimplementedError();
   @override
@@ -87,6 +95,8 @@ void main() {
           AgentCap(kind: 'organize', level: 'prepare'),
           AgentCap(kind: 'record', level: 'off'),
         ],
+        muted: [],
+        weeklyFound: 0,
       );
     const look = AssistantLook(
       name: Msg('Helper', 'Aide'),
@@ -155,4 +165,65 @@ void main() {
       expect(find.text('Set aside. It comes back in 3 days.'), findsOneWidget);
     },
   );
+
+  testWidgets('fewer like this from Why this?; the kinds stopped and the weekly day in settings', (
+    tester,
+  ) async {
+    final host = _Host()
+      ..agent = const AgentSettings(
+        level: 'suggest',
+        chosen: true,
+        paused: false,
+        act: [],
+        dailyMax: 25,
+        orgCaps: [],
+        muted: [AgentStep(action: 'hr.move_due', args: [])],
+        weeklyDay: 1,
+        weeklyLast: '2026-11-23',
+        weeklyFound: 3,
+      )
+      ..proposals = const [
+        AgentProposal(
+          id: 'p1',
+          kind: 'remind',
+          action: 'one',
+          subject: [],
+          args: [],
+          sources: [],
+          state: 'pending',
+          createdAt: '2026-11-27T12:00:00Z',
+          expiresAt: '2026-12-04T12:00:00Z',
+          undoable: false,
+          origin: 'weekly',
+          steps: [],
+        ),
+      ];
+    await tester.pumpWidget(_app(AgentSuggestions(host: host, look: _look)));
+    await tester.tap(find.byKey(const ValueKey('why-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Helper found this in your weekly look.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mute-p1')));
+    await tester.pumpAndSettle();
+    expect(host.calls, ['mute p1']);
+    expect(find.text(AgentText.muted.en), findsOneWidget);
+
+    // A fresh screen: the note above would cover the bottom of this one.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(AgentSettingsSection(host: host, look: _look)));
+    expect(find.text('hr.move_due'), findsOneWidget);
+    expect(find.textContaining('Last weekly look: 2026-11-23 (suggestions: 3).'), findsOneWidget);
+    expect(find.text('Mondays'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('unmute-hr.move_due')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('unmute-hr.move_due')));
+    await tester.pumpAndSettle();
+    expect(host.calls.last, 'unmute hr.move_due');
+    await tester.ensureVisible(find.byKey(const ValueKey('agent-weekly-day')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('agent-weekly-day')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fridays').last);
+    await tester.pumpAndSettle();
+    expect(host.calls.last, 'weekly 5');
+  });
 }

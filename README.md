@@ -151,6 +151,7 @@ flutter pub get                                        # resolve the Dart worksp
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
 cd apps/invest && flutter test                         # app tests (and apps/wellness)
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
+dart run tool/check_assistant.dart                     # the assistant: shared pieces and words in every app
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
 dart run tool/gen_pronunciation.dart                   # after editing core/dutiva-core/src/data/pronunciation.json: the server's export (--check verifies)

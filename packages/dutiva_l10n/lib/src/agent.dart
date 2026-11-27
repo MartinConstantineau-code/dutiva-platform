@@ -37,6 +37,13 @@ abstract final class AgentText {
 
   // Settings.
   static const heading = Msg('Help from {assistant}', 'Aide de {assistant}');
+
+  /// The line every app's settings share: one assistant, one way of
+  /// working, each app's choice and data its own.
+  static const oneDutiva = Msg(
+    '{assistant} is part of Dutiva: the same help, working the same way, in every Dutiva app. What you choose here is for this app only, and what {assistant} sees stays here.',
+    '{assistant} fait partie de Dutiva : la même aide, de la même façon, dans chaque app Dutiva. Ce que vous choisissez ici ne vaut que pour cette app, et ce que {assistant} voit y reste.',
+  );
   static const act = Msg('Do it without asking', 'Le faire sans demander');
   static const actBody = Msg(
     'For changes that can be undone. Each one is listed in What {assistant} did, with Undo.',
@@ -85,6 +92,42 @@ abstract final class AgentText {
   );
   static const cannotUndo = Msg('This can no longer be undone.', 'Ceci ne peut plus être annulé.');
 
+  // "Fewer like this": a whole kind of suggestion stopped on this device.
+  static const mute = Msg('Fewer like this', 'Moins de ce genre');
+  static const muted = Msg(
+    'Got it: no more like this. You can change that in Settings.',
+    'Compris : plus de suggestions de ce genre. Vous pouvez changer cela dans les paramètres.',
+  );
+  static const mutedTitle = Msg('Not suggested any more', 'Plus suggéré');
+  static const unmute = Msg('Suggest again', 'Suggérer de nouveau');
+
+  // The weekly look: on a day the person picks, a look as if asked.
+  static const weekly = Msg('A weekly look', 'Un coup d’œil chaque semaine');
+  static const weeklyBody = Msg(
+    'On this day, {assistant} looks and prepares suggestions, even at “Help when I ask”. Nothing is done without you.',
+    'Ce jour-là, {assistant} regarde et prépare des suggestions, même au niveau « Aidez-moi quand je le demande ». Rien ne se fait sans vous.',
+  );
+  static const weeklyOff = Msg('None', 'Aucun');
+  static const weeklyLast = Msg(
+    'Last weekly look: {date} (suggestions: {n}).',
+    'Dernier coup d’œil de la semaine : le {date} (suggestions : {n}).',
+  );
+  static const weeklyToday = Msg(
+    'Today’s weekly look (suggestions: {n}).',
+    'Coup d’œil de la semaine, aujourd’hui (suggestions : {n}).',
+  );
+
+  /// The days, 1 (Monday) to 7.
+  static const days = [
+    Msg('Mondays', 'Le lundi'),
+    Msg('Tuesdays', 'Le mardi'),
+    Msg('Wednesdays', 'Le mercredi'),
+    Msg('Thursdays', 'Le jeudi'),
+    Msg('Fridays', 'Le vendredi'),
+    Msg('Saturdays', 'Le samedi'),
+    Msg('Sundays', 'Le dimanche'),
+  ];
+
   // "Later" and "Why this?" on each suggestion.
   static const later = Msg('Later', 'Plus tard');
   static const laterSaid = Msg(
@@ -99,6 +142,10 @@ abstract final class AgentText {
   static const whyAsked = Msg(
     'You asked {assistant} to look (“Look now”).',
     'Vous avez demandé à {assistant} de regarder (« Regarder maintenant »).',
+  );
+  static const whyWeekly = Msg(
+    '{assistant} found this in your weekly look.',
+    '{assistant} l’a trouvée lors de votre coup d’œil de la semaine.',
   );
   static const whyChat = Msg(
     '{assistant} offered this in a conversation, and it waits here too.',

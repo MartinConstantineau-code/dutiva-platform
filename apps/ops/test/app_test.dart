@@ -1229,6 +1229,27 @@ void main() {
       );
     });
 
+    testWidgets('fewer like this stops late-task moves; settings name it and bring it back', (
+      tester,
+    ) async {
+      final core = await late();
+      core.agent.setLevel('prepare');
+      await pumpApp(tester, core: core);
+      final moved = (await core.agentProposals()).firstWhere((p) => p.action == 'ops.move_due');
+      await tap(tester, 'why-${moved.id}');
+      expect(find.text(AgentText.whyKinds['record']!.en), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('mute-${moved.id}')));
+      await tester.pumpAndSettle();
+      await core.agentRun();
+      expect((await core.agentProposals()).where((p) => p.action == 'ops.move_due'), isEmpty);
+      expect(core.agent.muted.single.action, 'ops.move_due');
+      await tap(tester, 'open-settings');
+      await reach(tester, find.byKey(const ValueKey('unmute-ops.move_due')));
+      expect(find.text(AgentText.mutedTitle.en), findsOneWidget);
+      await tap(tester, 'unmute-ops.move_due');
+      expect(core.agent.muted, isEmpty);
+    });
+
     testWidgets('a member sees no approvals to decide; settings say what Helm looks at', (
       tester,
     ) async {

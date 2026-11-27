@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'app_lock.dart';
+
+import 'package:dutiva_notice/background.dart' show initBackgroundLook;
+
 import 'background_sync.dart';
 
 import 'dart:math';
@@ -65,14 +68,10 @@ Future<void> main() async {
   String? theme;
   String? language;
   String? lock;
-  String? background;
-  String? tellWaiting;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
-    background = await store.getString(backgroundKey);
-    tellWaiting = await store.getString(tellWaitingKey);
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
@@ -80,15 +79,10 @@ Future<void> main() async {
     theme: theme,
     language: language,
     lock: lock == 'on',
-    background: background == 'on',
-    tellWaiting: tellWaiting == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
-  try {
-    await initBackgroundSync();
-  } on Object catch (e) {
-    debugPrint('invest: background sync unavailable: ${e.runtimeType}');
-  }
+  // The look while the app is closed, scheduled where the member turned it on.
+  await initBackgroundLook(backgroundSyncDispatcher);
   setGemmaMirror(_gemmaMirror.isEmpty ? null : _gemmaMirror);
   runApp(InvestApp(boot: _boot(link), prefs: prefs, links: deviceLinks()));
 }

@@ -592,6 +592,24 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   @override
+  Future<void> mute(String id) async {
+    await core.agentMute(id);
+    await refresh();
+  }
+
+  @override
+  Future<void> unmute(String action) async {
+    await core.agentUnmute(action);
+    await refresh();
+  }
+
+  @override
+  Future<void> setWeekly(int? day) async {
+    await core.agentSetWeekly(day);
+    await refresh();
+  }
+
+  @override
   Future<AgentProposal> undo(String id) async {
     final p = await core.agentUndo(id);
     await refresh();

@@ -319,3 +319,27 @@ repository (`~/.dutiva/cargo-android`, or `DUTIVA_CARGO_TARGET_DIR`): one
 app's took about 10 GB. Library's look and quiet word have run on an
 Android 17 emulator; the other five apps' have not.
 
+## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
+
+**One assistant, each app its own.** The names stay (the Advisor, Helm,
+Paige, Vigil, Tally, Mira, Claire); every settings section now says the
+same line: it is part of Dutiva, the same help working the same way in
+every app, and what the person chooses and what it sees stay in that
+app (ADR-0002 holds: nothing is shared between products). Every app
+draws the suggestions first on its main screen, after the screen's own
+opening, and the settings in its settings place, with the look while
+closed beside them. Invest and Wellness now use the shared background
+look too (their system task names kept). `tool/check_assistant.dart`
+fails the gates and CI when an app misses a shared piece or leaves an
+action the core can propose without words.
+
+**"Fewer like this"**, in "Why this?", declines a suggestion and stops
+that kind of suggestion on the device, even when asked; Settings lists
+what was stopped, each with "Suggest again".
+
+**A weekly look.** The person may pick a day: on it, the assistant looks
+as "Look now" does, even at "Help when I ask", and prepares suggestions
+for them to decide; nothing acts that wouldn't otherwise. The card and
+"Why this?" say it came from the weekly look; with the look while closed
+on, the quiet word tells them it's there.
+

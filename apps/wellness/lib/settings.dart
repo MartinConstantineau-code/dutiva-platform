@@ -5,10 +5,6 @@
 
 import 'package:dutiva_access/dutiva_access.dart';
 
-import 'background_sync.dart';
-
-import 'package:dutiva_notice/dutiva_notice.dart' show askToTell;
-
 import 'app_lock.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -28,8 +24,6 @@ import 'voice.dart';
 const themeKey = 'wellness.theme';
 const languageKey = 'wellness.language';
 const lockKey = 'wellness.lock';
-const backgroundKey = 'wellness.background_sync';
-const tellWaitingKey = 'wellness.agent_tell';
 const letterKey = 'wellness.letter';
 const voiceRepliesKey = 'wellness.voice_replies';
 const lowStimulationKey = 'wellness.low_stimulation';
@@ -62,8 +56,6 @@ class Prefs extends ChangeNotifier {
     this.themeMode = ThemeMode.system,
     this.language,
     this.lock = false,
-    this.background = false,
-    this.tellWaiting = false,
     this.letter = false,
     this.voiceReplies = false,
     this.lowStimulation = false,
@@ -82,8 +74,6 @@ class Prefs extends ChangeNotifier {
     String? theme,
     String? language,
     bool lock = false,
-    bool background = false,
-    bool tellWaiting = false,
     bool letter = false,
     bool voiceReplies = false,
     bool lowStimulation = false,
@@ -99,8 +89,6 @@ class Prefs extends ChangeNotifier {
   }) => Prefs(
     pendingCode: pendingCode,
     lock: lock,
-    background: background,
-    tellWaiting: tellWaiting,
     letter: letter,
     voiceReplies: voiceReplies,
     lowStimulation: lowStimulation,
@@ -142,9 +130,6 @@ class Prefs extends ChangeNotifier {
 
   /// The app asks the device to unlock it (Face ID, fingerprint, passcode).
   bool lock;
-
-  /// The system syncs about once an hour while the app is closed (Android).
-  bool background;
 
   /// Mira's Sunday letter, kept on this device as on the web (off until
   /// the member turns it on).
@@ -262,25 +247,6 @@ class Prefs extends ChangeNotifier {
     letter = on;
     notifyListeners();
     await write(letterKey, on ? 'on' : null);
-  }
-
-  Future<void> setBackground(bool on) async {
-    background = on;
-    notifyListeners();
-    await setBackgroundSync(on);
-    await write(backgroundKey, on ? 'on' : null);
-  }
-
-  /// A quiet notification when a background sync leaves one of Mira's
-  /// suggestions (Android; off by default).
-  bool tellWaiting;
-
-  Future<void> setTellWaiting(bool on) async {
-    // The system's own permission first (Android 13+); refused, it stays off.
-    if (on && !await askToTell()) return;
-    tellWaiting = on;
-    notifyListeners();
-    await write(tellWaitingKey, on ? 'on' : null);
   }
 
   Future<void> setLock(bool on) async {
@@ -499,40 +465,6 @@ class LetterSwitch extends StatelessWidget {
       },
     ),
   );
-}
-
-/// Sync while the app is closed: shown only where the system schedules it.
-class BackgroundSyncSwitch extends StatelessWidget {
-  const BackgroundSyncSwitch({super.key, required this.prefs});
-  final Prefs prefs;
-
-  @override
-  Widget build(BuildContext context) => !backgroundSyncSupported
-      ? const SizedBox.shrink()
-      : ListenableBuilder(
-          listenable: prefs,
-          builder: (context, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SwitchListTile.adaptive(
-                key: const ValueKey('background-sync'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t(S.backgroundSync)),
-                subtitle: Text(context.t(S.backgroundSyncHint)),
-                value: prefs.background,
-                onChanged: prefs.setBackground,
-              ),
-              SwitchListTile.adaptive(
-                key: const ValueKey('tell-waiting'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t(S.tellWaiting)),
-                subtitle: Text(context.t(S.tellWaitingHint)),
-                value: prefs.tellWaiting && prefs.background,
-                onChanged: prefs.background ? prefs.setTellWaiting : null,
-              ),
-            ],
-          ),
-        );
 }
 
 /// Voice replies, on or off: shown only where the device has her voice.

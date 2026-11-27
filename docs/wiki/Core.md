@@ -1615,11 +1615,14 @@ action the core would not.
 | `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling or the organization's, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
 | `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
 | `agent_proposals()` / `agent_log(limit)` | What waits, oldest first; every decided proposal, newest first (`done` with `decided_by` `person` or `rule`, `declined`, `expired`, `withdrawn`, `undone`, `failed`), `undoable` while the change can still be taken back. | — |
+| `agent_mute(id)` / `agent_unmute(action)` | "Fewer like this": declines the proposal and stops its kind (its action) on this device, even when asked; what else of it waits is withdrawn. `agent_settings().muted` lists each with the words of the one it was said on. Unmuting suggests that kind again; what was declined stays declined. | `Rejected` (`not_found`, `not_pending`) |
+| `agent_set_weekly(day)` | The weekly look's day, 1 (Monday) to 7, or none: on that day the first run looks as "Look now" does (proposals only, origin `weekly`, at `suggest` too; not while paused or at `off`), then as usual; `weekly_last` and `weekly_found` say when and how many. | `Rejected` (`out_of_range`) |
 | `agent_later(id, days)` | "Later": the pending proposal waits out of sight for `days` (3 when 0, at most 30), then comes back, with seven more days before it expires; it is not made again meanwhile and stays out of the log. | `Rejected` (`not_found`, `not_pending`, `out_of_range`) |
 | `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes nothing. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`, `org_ceiling`) |
 
 Each proposal also carries its `origin` (`look`, a look the person
-didn't ask for; `asked`, "Look now"; `chat`, offered in a conversation)
+didn't ask for; `asked`, "Look now"; `weekly`, the weekly look; `chat`,
+offered in a conversation)
 and `later_until` (store migration 34), for "Why this?" and "Later" on
 the shared screens, which build "Why this?" from the proposal alone: how
 it came, the day and how many records it was made from, why its kind

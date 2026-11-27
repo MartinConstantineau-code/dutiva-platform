@@ -489,6 +489,30 @@ class FakeCore implements CorePort {
   @override
   Future<AgentProposal> assistantLater(String id) async => setAside[id] = _proposals.remove(id)!;
 
+  /// "Fewer like this", as far as the tests need it: the kinds asked for
+  /// fewer of, and the weekly day.
+  final mutedActions = <String>[];
+  int? weeklyDay;
+
+  @override
+  Future<AgentSettings> assistantMute(String id) async {
+    final p = _proposals.remove(id)!;
+    mutedActions.add(p.action);
+    return assistantSettings();
+  }
+
+  @override
+  Future<AgentSettings> assistantUnmute(String action) async {
+    mutedActions.remove(action);
+    return assistantSettings();
+  }
+
+  @override
+  Future<AgentSettings> assistantSetWeekly(int? day) async {
+    weeklyDay = day;
+    return assistantSettings();
+  }
+
   AgentSettings _assistant() => AgentSettings(
     level: assistantLevel,
     chosen: assistantChosen,
@@ -496,6 +520,8 @@ class FakeCore implements CorePort {
     act: const [],
     dailyMax: 25,
     orgCaps: const [],
+    muted: const [],
+    weeklyFound: 0,
   );
 
   AgentProposal _as(AgentProposal p, String state) => AgentProposal(

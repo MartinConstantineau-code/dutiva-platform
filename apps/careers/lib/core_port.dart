@@ -13,6 +13,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         AgentProposal,
         AgentRun,
         AgentSettings,
+        AgentStep,
         CareersAgentApplication,
         CareersAgentScan,
         CareersAgentSettings,
@@ -85,6 +86,9 @@ abstract interface class CorePort {
   Future<AgentProposal> assistantDecline(String id);
   Future<AgentProposal> assistantUndo(String id);
   Future<AgentProposal> assistantLater(String id);
+  Future<AgentSettings> assistantMute(String id);
+  Future<AgentSettings> assistantUnmute(String action);
+  Future<AgentSettings> assistantSetWeekly(int? day);
 
   // The four tools.
   Future<CareersToolResult> tool(
@@ -189,6 +193,12 @@ class BridgeCore implements CorePort {
   Future<AgentProposal> assistantUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<AgentProposal> assistantLater(String id) => _core.agentLater(id: id, days: 0);
+  @override
+  Future<AgentSettings> assistantMute(String id) => _core.agentMute(id: id);
+  @override
+  Future<AgentSettings> assistantUnmute(String action) => _core.agentUnmute(action: action);
+  @override
+  Future<AgentSettings> assistantSetWeekly(int? day) => _core.agentSetWeekly(day: day);
   @override
   Future<void> saveAgentSettings(CareersAgentSettings settings) =>
       _core.careersSaveAgentSettings(settings: settings);
