@@ -263,7 +263,10 @@ build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
 `DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
 until the app has its own. Under the assistant's settings, "Look while the
-app is closed" schedules the look about once an hour (no server: it only looks), and "Tell me
-when a suggestion waits" a quiet notification, never what it is
+app is closed" schedules the look about once an hour (no server: it only
+looks, with no network constraint), and "Tell me when a suggestion waits" a
+low-importance notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default; not yet run on a device.
+Off by default. Checked on an Android 17 emulator: the closed look opened the
+same encrypted library, and tapping the quiet word opened the waiting
+suggestions.

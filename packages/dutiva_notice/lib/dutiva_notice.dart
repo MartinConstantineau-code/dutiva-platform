@@ -3,8 +3,6 @@
 // turned on per app; Android only for now, as the background sync is. The
 // notification never says what the suggestion is: only that one waits,
 // in the app's own words. Each suggestion is told of once.
-//
-// Not yet run on a device: treat it as unverified until it is.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart' show AgentProposal;
 import 'package:flutter/foundation.dart';
@@ -62,10 +60,18 @@ Future<void> tellWhatWaits({
   final key = '$app.agent_told';
   final told = await s.getStringList(key) ?? const <String>[];
   final fresh = freshlyWaiting(waiting, told);
-  await s.setStringList(key, [for (final p in waiting) p.id]);
-  if (!on || fresh.isEmpty) return;
+  // A look with the word off doesn't tell, so it must not count as told:
+  // the same suggestion can still be fresh when the person turns it on.
+  if (!on) return;
+  if (fresh.isEmpty) {
+    await s.setStringList(key, [for (final p in waiting) p.id]);
+    return;
+  }
   await (await _ready()).show(
-    id: app.hashCode & 0x7fffffff,
+    // Notification ids are per Android app, and each product keeps one
+    // quiet word: a fixed id replaces the last one. Dart's own hashCode is
+    // not stable across processes, so it could duplicate the word.
+    id: 1,
     title: title,
     body: body(fresh.length),
     notificationDetails: NotificationDetails(
@@ -79,4 +85,6 @@ Future<void> tellWhatWaits({
       ),
     ),
   );
+  // Only after the word is shown: a failed show tries again on the next run.
+  await s.setStringList(key, [for (final p in waiting) p.id]);
 }

@@ -20,6 +20,12 @@ use crate::remote::{Remote, Session};
 const ACCOUNTS_SELECT: &str =
     "select=id,name,kind,base_currency,cash_balance::text,status&order=created_at.asc";
 const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,balance_after::text,note,created_at&order=created_at.desc";
+const ORDERS_SELECT: &str = "select=id,account_id,asset_class,symbol,side,quantity::text,mode,order_type,limit_price::text,status,signal_id,strategy_id,requested_price::text,executed_price::text,executed_at,note,error,cooling_until,override_reason,created_at";
+const FILLS_SELECT: &str = "select=id,order_id,account_id,asset_class,symbol,side,quantity::text,price::text,avg_cost_at_fill::text,filled_at";
+const WATCHLIST_SELECT: &str = "select=id,asset_class,symbol,created_at";
+const RECURRING_SELECT: &str = "select=id,account_id,amount::text,cadence,next_run_on,enabled";
+const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,currency:fundamentals-%3E%3Ecurrency,quote_name,as_of";
+const GOALS_SELECT: &str = "select=id,title,metric,op,target::text,deadline,status,observed:eval_detail-%3E%3Eobserved,last_evaluated_at";
 
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
@@ -564,9 +570,7 @@ impl Remote for Supabase {
                 .join(",");
             self.get(
                 &format!(
-                    "/rest/v1/invest_market_snapshots?select=asset_class,symbol,source,\
-                     price::text,currency:fundamentals->>currency,quote_name,as_of\
-                     &symbol=in.({list})"
+                    "/rest/v1/invest_market_snapshots?{MARKET_PRICE_SELECT}&symbol=in.({list})"
                 ),
                 access_token,
             )?
@@ -630,8 +634,7 @@ impl Remote for Supabase {
                 access_token,
             )?,
             goals: self.get(
-                "/rest/v1/invest_goals?select=id,title,metric,op,target::text,deadline,status,\
-                 observed:eval_detail->>observed,last_evaluated_at&order=created_at.asc",
+                &format!("/rest/v1/invest_goals?{GOALS_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             topics: self.get(
@@ -754,22 +757,22 @@ impl Remote for Supabase {
         Ok(ServerTrades {
             orders: self.get(
                 &format!(
-                    "/rest/v1/invest_orders?select=id,account_id,asset_class,symbol,side,                     quantity::text,mode,order_type,limit_price::text,status,signal_id,                     strategy_id,requested_price::text,executed_price::text,executed_at,note,                     error,cooling_until,override_reason,created_at                     &order=created_at.desc&limit={ORDERS_KEPT}"
+                    "/rest/v1/invest_orders?{ORDERS_SELECT}&order=created_at.desc&limit={ORDERS_KEPT}"
                 ),
                 access_token,
             )?,
             fills: self.get(
                 &format!(
-                    "/rest/v1/invest_order_fills?select=id,order_id,account_id,asset_class,                     symbol,side,quantity::text,price::text,avg_cost_at_fill::text,filled_at                     &order=filled_at.desc,id.desc&limit={FILLS_KEPT}"
+                    "/rest/v1/invest_order_fills?{FILLS_SELECT}&order=filled_at.desc,id.desc&limit={FILLS_KEPT}"
                 ),
                 access_token,
             )?,
             watchlist: self.get(
-                "/rest/v1/invest_watchlist?select=id,asset_class,symbol,created_at                 &order=created_at.asc",
+                &format!("/rest/v1/invest_watchlist?{WATCHLIST_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             recurring: self.get(
-                "/rest/v1/invest_recurring_contributions?select=id,account_id,amount::text,                 cadence,next_run_on,enabled&order=created_at.asc",
+                &format!("/rest/v1/invest_recurring_contributions?{RECURRING_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             scenarios: self.get(
@@ -2348,6 +2351,27 @@ fn query_value(v: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rest_select_lists_are_uri_safe() {
+        for select in [
+            ACCOUNTS_SELECT,
+            EVENTS_SELECT,
+            ORDERS_SELECT,
+            FILLS_SELECT,
+            WATCHLIST_SELECT,
+            RECURRING_SELECT,
+            MARKET_PRICE_SELECT,
+            GOALS_SELECT,
+        ] {
+            assert!(
+                !select
+                    .chars()
+                    .any(|c| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '{' | '}')),
+                "select list is not one URI-safe query part: {select}"
+            );
+        }
+    }
 
     #[test]
     fn a_missing_schema_never_refuses_a_change() {

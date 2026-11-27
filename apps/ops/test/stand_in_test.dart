@@ -154,4 +154,19 @@ void main() {
     await tap(tester, 'helm-send');
     expect(find.text(OpsCommon.testingUnavailable.en), findsOneWidget);
   });
+
+  testWidgets('the look while closed says it is not in this build', (tester) async {
+    await pumpStandIn(tester);
+    await nameOrganization(tester);
+    await tap(tester, 'open-settings');
+    await tester.scrollUntilVisible(
+      key('background-look'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(key('background-look')).onChanged, isNull);
+    expect(find.text(OpsCommon.testingUnavailable.en), findsOneWidget);
+    expect(key('tell-waiting'), findsNothing);
+  });
 }

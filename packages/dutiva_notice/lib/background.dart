@@ -6,8 +6,6 @@
 // legwork for me" or while paused), and, when the person asked, a quiet
 // notification says that a suggestion waits. Both switches are off by
 // default and kept in the plain preferences under the app's name.
-//
-// Not yet run on a device: treat it as unverified until it is.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -83,10 +81,31 @@ Future<bool> backgroundLook({
   }
 }
 
-/// Starts the system's schedule at launch (Android only).
-Future<void> initBackgroundLook(Function dispatcher) async {
+/// The system's constraints for a look: a syncing one needs a network;
+/// a device-only one still looks offline.
+Constraints? backgroundLookConstraints({required bool syncs}) =>
+    syncs ? Constraints(networkType: NetworkType.connected) : null;
+
+/// Starts the system's schedule at launch (Android only). When the build
+/// can't look (a testing build without its server), any stale schedule a
+/// previous build kept is cancelled instead.
+Future<void> initBackgroundLook(
+  Function dispatcher, {
+  bool looks = true,
+  String? app,
+  String? task,
+}) async {
   if (!backgroundLookSupported) return;
   try {
+    if (!looks) {
+      if (task != null) await Workmanager().cancelByUniqueName(task);
+      if (app != null) {
+        final store = SharedPreferencesAsync();
+        await store.setString('$app.background_sync', '');
+        await store.setString('$app.agent_tell', '');
+      }
+      return;
+    }
     await Workmanager().initialize(dispatcher);
   } on Object catch (e) {
     debugPrint('background look unavailable: ${e.runtimeType}');
@@ -95,8 +114,13 @@ Future<void> initBackgroundLook(Function dispatcher) async {
 
 /// The two switches' state, kept under the app's name.
 class BackgroundLook extends ChangeNotifier {
-  BackgroundLook(this.app, {this.store, String? task}) : task = task ?? '$app.look';
+  BackgroundLook(this.app, {this.store, this.syncs = true, String? task})
+    : task = task ?? '$app.look';
   final String app;
+
+  /// Whether the look syncs first. Only a syncing look needs the network;
+  /// Library's own files can be looked at offline.
+  final bool syncs;
 
   /// The system's name for the hourly run (Invest's and Wellness's keep
   /// the name they had).
@@ -132,7 +156,7 @@ class BackgroundLook extends ChangeNotifier {
             task,
             task,
             frequency: const Duration(hours: 1),
-            constraints: Constraints(networkType: NetworkType.connected),
+            constraints: backgroundLookConstraints(syncs: syncs),
             existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
           );
         } else {
@@ -158,13 +182,17 @@ class BackgroundLook extends ChangeNotifier {
 
 /// The two switches, under an assistant's settings: the look while closed
 /// and, with it on, the quiet word. Shown only where the system schedules
-/// it. [syncs]: the app has a server the look syncs with first.
+/// it. [syncs]: the app has a server the look syncs with first. When the
+/// build has no server for it, [available] is false and [unavailable] says
+/// why beside a disabled switch.
 class BackgroundLookSwitches extends StatefulWidget {
   const BackgroundLookSwitches({
     super.key,
     required this.app,
     required this.assistant,
     this.syncs = true,
+    this.available = true,
+    this.unavailable,
     this.look,
     this.task,
   });
@@ -177,6 +205,12 @@ class BackgroundLookSwitches extends StatefulWidget {
   final Msg assistant;
   final bool syncs;
 
+  /// Whether this build can really look while closed.
+  final bool available;
+
+  /// Why it can't, when [available] is false.
+  final Msg? unavailable;
+
   /// For a test; read from the preferences otherwise.
   final BackgroundLook? look;
 
@@ -185,7 +219,8 @@ class BackgroundLookSwitches extends StatefulWidget {
 }
 
 class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
-  late final BackgroundLook _look = widget.look ?? BackgroundLook(widget.app, task: widget.task);
+  late final BackgroundLook _look =
+      widget.look ?? BackgroundLook(widget.app, syncs: widget.syncs, task: widget.task);
 
   @override
   void initState() {
@@ -197,6 +232,19 @@ class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
   Widget build(BuildContext context) {
     if (!backgroundLookSupported) return const SizedBox.shrink();
     String fill(Msg m) => context.tf(m, {'assistant': context.t(widget.assistant)});
+    if (!widget.available) {
+      return SwitchListTile.adaptive(
+        key: const ValueKey('background-look'),
+        title: Text(context.t(widget.syncs ? BackgroundText.sync : BackgroundText.lookOnly)),
+        subtitle: Text(
+          widget.unavailable == null
+              ? fill(widget.syncs ? BackgroundText.syncHint : BackgroundText.lookHint)
+              : context.t(widget.unavailable!),
+        ),
+        value: false,
+        onChanged: null,
+      );
+    }
     return ListenableBuilder(
       listenable: _look,
       builder: (context, _) => Column(

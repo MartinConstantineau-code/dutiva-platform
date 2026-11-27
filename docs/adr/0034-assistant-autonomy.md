@@ -309,12 +309,24 @@ They get Android projects (store IDs `ca.dutiva.hr`, `.ops`, `.press`,
 `.sentinel`, `.careers`, `.library`; permanent once published) and the
 same two switches as Invest and Wellness, now shared in `dutiva_notice`:
 the look while closed (about hourly, synced first where the app has a
-server; Library has none, so it only looks) and, with it on, the quiet
-word. A browser tab can't look while closed, so the web builds don't
-offer them. Every app's Rust build for Android now shares one folder
-outside the repository (`~/.dutiva/cargo-android`, or
-`DUTIVA_CARGO_TARGET_DIR`): one app's took about 10 GB. Not yet run on a
-device.
+server, which waits for a network; Library has none, so it only looks,
+offline too) and, with it on, the quiet word. A look with the word off
+does not count as being told of, so what still waits can be fresh when it
+is turned on.
+A browser tab can't look while closed, so the web builds don't offer them.
+Every app's Rust build for Android now shares one folder outside the
+repository (`~/.dutiva/cargo-android`, or `DUTIVA_CARGO_TARGET_DIR`): one
+app's took about 10 GB. Library's look and quiet word have run on an
+Android 17 emulator. Invest, Wellness, HR and Careers release builds have
+run there with synthetic accounts: their closed workers ran live server
+reads in fresh processes; HR also proved an offline-created write reaching
+the server; Wellness's and HR's quiet words posted once per new suggestion,
+private and without content, and were not repeated by a second look.
+Invest's and Careers' quiet words remain unposted because their fresh
+accounts had no suggestion and producing one needs domain seeding. Ops's,
+Press's and Sentinel's release testing builds showed the closed look
+truthfully unavailable and no job scheduled; they have no backend project,
+so no server-backed look of those three has run.
 
 ## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
 

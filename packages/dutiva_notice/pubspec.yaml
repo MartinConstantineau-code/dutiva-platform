@@ -1,5 +1,5 @@
 name: dutiva_notice
-description: "A quiet notification when an assistant's background look leaves a suggestion (ADR-0034), for the apps that sync while closed."
+description: "A quiet notification when an assistant's background look leaves a suggestion (ADR-0034), for the apps that look while closed."
 version: 0.0.1
 publish_to: none
 
@@ -27,3 +27,4 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2

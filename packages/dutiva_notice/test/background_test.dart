@@ -2,6 +2,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_notice/background.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:workmanager/workmanager.dart';
 
 Widget _app(Widget child) => MaterialApp(
   locale: const Locale('en', 'CA'),
@@ -11,6 +12,11 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  test('only a syncing look needs the network', () {
+    expect(backgroundLookConstraints(syncs: true)?.networkType, NetworkType.connected);
+    expect(backgroundLookConstraints(syncs: false), isNull);
+  });
+
   testWidgets('the word waits for the look; without a server, it only looks', (tester) async {
     final look = BackgroundLook('library');
     await tester.pumpWidget(

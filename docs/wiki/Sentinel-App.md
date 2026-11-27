@@ -147,4 +147,9 @@ until the app has its own. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
-Off by default; not yet run on a device.
+Off by default. In the testing build (no server), the switch is disabled
+with the build's notice, the quiet-word switch is hidden, and opening the
+app cancels any stale schedule and clears those testing choices. On
+2026-11-27 a release testing build showed that state on an Android 17
+emulator and left no Sentinel WorkManager job; no server-backed look can run
+end to end until Sentinel has a backend project.

@@ -205,6 +205,61 @@ sheet showed up only on the Android emulator. Before calling a screen
 done, run the preview build on an emulator or a device
 ([Build and toolchain](Build-and-Toolchain.md#running-on-an-emulator)).
 
+Device results:
+
+- **2026-11-27, Android 17 emulator, Library debug:** with the app closed,
+  WorkManager ran the look against the same encrypted library, the quiet
+  low-importance notification said only that a suggestion waited, and tapping
+  it opened the waiting suggestions.
+- **2026-11-27, Android 17 emulator, Ops release testing build:** the
+  assistant's settings showed “Sync while the app is closed” disabled with
+  “Not available in this testing build: it needs the server.”, hid the
+  quiet-word switch, and `dumpsys jobscheduler` had no Ops job. A server-backed
+  look could not be checked: Ops has no backend project or test account.
+- **2026-11-27, Android 17 emulator, Press and Sentinel release testing
+  builds:** each showed the same disabled switch and testing notice, hid the
+  quiet-word switch, and had no WorkManager job. Server-backed looks could
+  not be checked: neither product has a backend project.
+- **2026-11-27, Android 17 emulator, Invest release:** with a synthetic
+  account, the assistant's settings offered both switches at “Do the legwork
+  for me”, Android asked for notification permission, WorkManager registered
+  `invest.sync`, and a forced closed-app worker ran in a fresh process to
+  `SUCCESS`. After malformed request URIs were fixed, explicit sync and the
+  closed worker both completed the live server sequence, including
+  `invest_goals` and the four trades endpoints, with expanded selects and no
+  misleading offline state. No notification was posted: the account had no
+  suggestion and producing one needs portfolio, Charter, check-up or decision
+  seeding. Upload of a newly-created offline Invest write was not proven.
+- **2026-11-27, Android 17 emulator, Wellness release:** with a synthetic
+  account, both switches were offered, Android asked for notification
+  permission, WorkManager registered `wellness.sync`, and a forced closed-app
+  worker ran to `SUCCESS`. The worker's live server reads completed through
+  check-ins, guide data, habits/logs, journal entries and health items. Mira
+  posted exactly one quiet low-importance private notification (“Mira left
+  something for you, whenever you like.”), with no suggestion content; a
+  second look neither duplicated nor updated it. Upload of a newly-created
+  offline Wellness write was not proven.
+- **2026-11-27, Android 17 emulator, HR release:** with a synthetic
+  organization, both switches were offered, Android asked for notification
+  permission, WorkManager registered `hr.look`, and forced closed-app workers
+  ran in fresh processes to `SUCCESS`. Two tasks created offline through the
+  UI were absent server-side before the closed worker and present after it.
+  The Advisor posted exactly one quiet low-importance private notification
+  (“A suggestion is waiting for you.”), with no suggestion content; a second
+  look neither duplicated nor updated it. After malformed embedded selects
+  were fixed, foreground and closed-background sync proceeded through every
+  formerly failing table and the misleading “You are offline” notice did not
+  appear.
+- **2026-11-27, Android 17 emulator, Careers release:** with a synthetic
+  candidate, both switches were offered, Android asked for notification
+  permission, WorkManager registered `careers.look`, and a forced closed-app
+  worker ran in a fresh process to `SUCCESS` with live server reads through
+  candidate profiles, public job postings, agent settings and external
+  applications. Sign-in used the approved synthetic admin-auth setup after
+  Supabase rate-limited ordinary email sending. No notification was posted:
+  the account had no awaiting generated application package, and producing
+  one needs profile, job and agent seeding. Write replication was not proven.
+
 ## Names against a real project, without an account
 
 A fake server cannot catch a misspelt table, column or function. The
