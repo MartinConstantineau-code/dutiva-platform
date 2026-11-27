@@ -188,7 +188,10 @@ chooses, only when asked, or off), saved with the organization's settings;
 each member's section then says what the organization lowers, and the
 lower of the two holds. A change the Advisor proposes in a conversation
 also waits here (`hr.advisor_action`), done from either its card or the
-suggestions.
+suggestions. A person starting soon gets their first weeks as one
+suggestion: each task listed under it, all written by one "Do it". Every
+suggestion has "Why this?" (how it came, from what, why it waits, when it
+goes) and "Later" (back in three days).
 
 ## The look
 
@@ -249,3 +252,15 @@ the French review list (`tool/fr_review.dart`).
 
 Everything else in ADR-0020, decision 1, in its build order: the web's on-device browser models (captioning, transcribing; never the Advisor), not brought over; the
 web's own screen for an organization's deletion (the server path is the native app's); seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).
+
+## Android
+
+`android/` (store ID `ca.dutiva.hr`, permanent once published; the
+build file follows Invest's: the NDK the Rust core is built with, Android
+8.0 and up, the upload key from `android/key.properties` or
+`DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
+until the app has its own. Under the assistant's settings, "Sync while the
+app is closed" schedules the look about once an hour (synced first), and "Tell me
+when a suggestion waits" a quiet notification, never what it is
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+Off by default; not yet run on a device.

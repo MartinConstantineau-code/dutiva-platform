@@ -19262,6 +19262,21 @@ pub struct AgentProposal {
     pub decided_at: Option<String>,
     /// Done and can still be taken back.
     pub undoable: bool,
+    /// How it was made: `look`, `asked` ("Look now") or `chat`.
+    pub origin: String,
+    /// Put off ("Later") until this time.
+    pub later_until: Option<String>,
+    /// A grouped proposal's steps, applied together; empty for one action.
+    pub steps: Vec<AgentStep>,
+}
+
+/// One step of a grouped proposal.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AgentStep {
+    /// What the step does, a code the app words.
+    pub action: String,
+    /// The names the app words it with.
+    pub args: Vec<String>,
 }
 
 impl From<dutiva_core::agent::AgentProposal> for AgentProposal {
@@ -19280,6 +19295,16 @@ impl From<dutiva_core::agent::AgentProposal> for AgentProposal {
             expires_at: x.expires_at,
             decided_at: x.decided_at,
             undoable: x.undoable,
+            origin: x.origin,
+            later_until: x.later_until,
+            steps: x
+                .steps
+                .into_iter()
+                .map(|s| AgentStep {
+                    action: s.action,
+                    args: s.args,
+                })
+                .collect(),
         }
     }
 }
@@ -19413,5 +19438,12 @@ impl DutivaCore {
     /// `cannot_undo`).
     pub fn agent_undo(&self, id: String) -> Result<AgentProposal> {
         Ok(self.0.agent_undo(&id)?.into())
+    }
+
+    /// Puts a pending proposal off ("Later"): out of sight for `days` (3
+    /// when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+    /// `out_of_range`).
+    pub fn agent_later(&self, id: String, days: u32) -> Result<AgentProposal> {
+        Ok(self.0.agent_later(&id, days)?.into())
     }
 }

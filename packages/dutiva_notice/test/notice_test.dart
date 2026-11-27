@@ -13,6 +13,8 @@ AgentProposal _p(String id) => AgentProposal(
   createdAt: '2026-11-27T00:00:00Z',
   expiresAt: '2026-12-04T00:00:00Z',
   undoable: false,
+  origin: 'look',
+  steps: const [],
 );
 
 void main() {

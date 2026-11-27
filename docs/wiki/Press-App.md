@@ -116,8 +116,12 @@ desk has a record, the Desk asks once how much Paige should do (not in
 focus). At "Do the legwork for me" she prepares there: a follow-up whose
 day has come (Do it opens the pitch), marking a campaign past its end
 done, and the review queue's items (accepted or dismissed as on their own
-screen). Nothing is sent or published. Settings holds the level, what
-Paige looks at, pause, Look now and the log. The testing build's
+screen). Nothing is sent or published. Two or more follow-ups of one
+campaign are one suggestion, each pitch listed under it. "Why this?" and
+"Later" are on each. Settings holds the level, what Paige looks at, a
+switch to let her keep the review queue's memories without asking (a
+kept memory can't yet be taken back from here), pause, Look now and the
+log. The testing build's
 stand-in keeps the same rules, without the review queue (it needs the
 server).
 
@@ -139,3 +143,15 @@ feeds, deleting, the month's report, Paige (Dutiva with undo, the
 crisis card, this device's model seeing only the conversation, no model,
 offline), the review inbox and the sweep, and settings. The device's
 model is a fake (`FakeDeviceModels`). The mail app is swapped out (`media.openLink`).
+
+## Android
+
+`android/` (store ID `ca.dutiva.press`, permanent once published; the
+build file follows Invest's: the NDK the Rust core is built with, Android
+8.0 and up, the upload key from `android/key.properties` or
+`DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
+until the app has its own. Under the assistant's settings, "Sync while the
+app is closed" schedules the look about once an hour (synced first), and "Tell me
+when a suggestion waits" a quiet notification, never what it is
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+Off by default; not yet run on a device.

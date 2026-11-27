@@ -6,7 +6,7 @@
 // (`AssistantLook`).
 
 import 'package:dutiva_bridge/dutiva_bridge.dart'
-    show AgentProposal, AgentRun, AgentSettings, Failure;
+    show AgentProposal, AgentRun, AgentSettings, AgentStep, Failure;
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +32,9 @@ abstract interface class AssistantHost {
   Future<AgentRun> agentAsk();
   Future<AgentProposal> approve(String id);
   Future<void> decline(String id);
+
+  /// "Later": out of sight for a few days, then back.
+  Future<void> later(String id);
   Future<AgentProposal> undo(String id);
 
   /// What became of each decided suggestion, newest first.
@@ -117,6 +120,78 @@ Widget _quiet(BuildContext context, String text, {bool center = false}) => Text(
   textAlign: center ? TextAlign.center : null,
   style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: _colors(context).text2),
 );
+
+/// How many days "Later" sets a suggestion aside (the core's `LATER_DAYS`).
+const agentLaterDays = 3;
+
+/// A grouped suggestion's [step], as a suggestion of its own, for the
+/// app's words.
+AgentProposal agentStepAsProposal(AgentProposal p, AgentStep step) => AgentProposal(
+  id: p.id,
+  kind: p.kind,
+  action: step.action,
+  subject: p.subject,
+  args: step.args,
+  sources: p.sources,
+  state: p.state,
+  decidedBy: p.decidedBy,
+  error: p.error,
+  createdAt: p.createdAt,
+  expiresAt: p.expiresAt,
+  decidedAt: p.decidedAt,
+  undoable: p.undoable,
+  origin: p.origin,
+  laterUntil: p.laterUntil,
+  steps: const [],
+);
+
+String _day(String at) => at.length >= 10 ? at.substring(0, 10) : at;
+
+/// "Why this?": how the suggestion was made, from what, why it waits, and
+/// when it goes away. All from the suggestion itself.
+Future<void> _why(BuildContext context, AssistantLook look, AgentProposal p) {
+  HapticFeedback.selectionClick();
+  final lines = [
+    look.fill(context, switch (p.origin) {
+      'asked' => AgentText.whyAsked,
+      'chat' => AgentText.whyChat,
+      _ => AgentText.whyLook,
+    }),
+    if (p.sources.isNotEmpty)
+      context.tf(p.sources.length == 1 ? AgentText.whyFromOne : AgentText.whyFromMany, {
+        'date': _day(p.createdAt),
+        'n': '${p.sources.length}',
+      }),
+    if (p.steps.isNotEmpty) context.tf(AgentText.whySteps, {'n': '${p.steps.length}'}),
+    context.t(AgentText.whyKinds[p.kind] ?? AgentText.whyWaits),
+    context.tf(AgentText.whyExpires, {'date': _day(p.expiresAt)}),
+  ];
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    // Larger type, a small screen: it scrolls rather than cuts off.
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: SingleChildScrollView(
+        key: ValueKey('why-sheet-${p.id}'),
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(c.t(AgentText.why), style: Theme.of(c).textTheme.titleMedium),
+            ),
+            const SizedBox(height: Space.sm),
+            Text(look.words(c, p)),
+            for (final l in lines) ...[const SizedBox(height: Space.sm), _quiet(c, l)],
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 /// The first-use question (decision 9): asked once, the three levels worded
 /// alike, none marked as the one to pick.
@@ -206,11 +281,34 @@ class AgentSuggestions extends StatelessWidget {
           for (final p in host.proposals) ...[
             const SizedBox(height: Space.md),
             Text(look.words(context, p), key: ValueKey('proposal-${p.id}')),
+            // A grouped suggestion: each step, done together.
+            for (final (i, step) in p.steps.indexed)
+              Padding(
+                key: ValueKey('step-${p.id}-$i'),
+                padding: const EdgeInsetsDirectional.only(start: Space.md, top: Space.xs),
+                child: _quiet(context, '• ${look.words(context, agentStepAsProposal(p, step))}'),
+              ),
             const SizedBox(height: Space.sm),
             Wrap(
               alignment: WrapAlignment.end,
               spacing: Space.sm,
               children: [
+                TextButton(
+                  key: ValueKey('why-${p.id}'),
+                  onPressed: () => _why(context, look, p),
+                  child: Text(context.t(AgentText.why)),
+                ),
+                TextButton(
+                  key: ValueKey('later-${p.id}'),
+                  onPressed: () async {
+                    HapticFeedback.selectionClick();
+                    await host.later(p.id);
+                    if (context.mounted) {
+                      _say(context, context.tf(AgentText.laterSaid, {'n': '$agentLaterDays'}));
+                    }
+                  },
+                  child: Text(context.t(AgentText.later)),
+                ),
                 TextButton(
                   key: ValueKey('decline-${p.id}'),
                   onPressed: () async {

@@ -146,3 +146,15 @@ posting's Apply link still opens at the posting (`portalLink` reads
 `/app/jobs/<id>[/apply]`).
 `tool/check_pwa.dart` keeps `apps/careers/web` an installable, offline web
 app.
+
+## Android
+
+`android/` (store ID `ca.dutiva.careers`, permanent once published; the
+build file follows Invest's: the NDK the Rust core is built with, Android
+8.0 and up, the upload key from `android/key.properties` or
+`DUTIVA_UPLOAD_*`, nothing backed up). Flutter's default icons stand in
+until the app has its own. Under the assistant's settings, "Sync while the
+app is closed" schedules the look about once an hour (synced first), and "Tell me
+when a suggestion waits" a quiet notification, never what it is
+(`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
+Off by default; not yet run on a device.

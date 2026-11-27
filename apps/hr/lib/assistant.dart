@@ -44,6 +44,12 @@ String hrProposalWords(BuildContext context, AgentProposal p, {bool done = false
       'from': arg(1),
       'to': arg(2),
     }),
+    'hr.onboarding' => context.tf(done ? HrAgent.onboardingDone : HrAgent.onboarding, {
+      'name': arg(0),
+      'date': arg(1),
+      'n': arg(2),
+    }),
+    'hr.task' => context.tf(HrAgent.taskStep, {'title': arg(0), 'date': arg(1)}),
     'hr.advisor_action' => context.tf(done ? HrAgent.advisorActionDone : HrAgent.advisorAction, {
       'summary': p.args.firstOrNull ?? '',
     }),

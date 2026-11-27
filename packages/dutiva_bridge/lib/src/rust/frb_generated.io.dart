@@ -153,6 +153,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentSettings dco_decode_agent_settings(dynamic raw);
 
   @protected
+  AgentStep dco_decode_agent_step(dynamic raw);
+
+  @protected
   AlertRule dco_decode_alert_rule(dynamic raw);
 
   @protected
@@ -1015,6 +1018,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AgentProposal> dco_decode_list_agent_proposal(dynamic raw);
+
+  @protected
+  List<AgentStep> dco_decode_list_agent_step(dynamic raw);
 
   @protected
   List<AlertRule> dco_decode_list_alert_rule(dynamic raw);
@@ -2725,6 +2731,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentSettings sse_decode_agent_settings(SseDeserializer deserializer);
 
   @protected
+  AgentStep sse_decode_agent_step(SseDeserializer deserializer);
+
+  @protected
   AlertRule sse_decode_alert_rule(SseDeserializer deserializer);
 
   @protected
@@ -3587,6 +3596,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<AgentProposal> sse_decode_list_agent_proposal(SseDeserializer deserializer);
+
+  @protected
+  List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
 
   @protected
   List<AlertRule> sse_decode_list_alert_rule(SseDeserializer deserializer);
@@ -5319,6 +5331,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_agent_settings(AgentSettings self, SseSerializer serializer);
 
   @protected
+  void sse_encode_agent_step(AgentStep self, SseSerializer serializer);
+
+  @protected
   void sse_encode_alert_rule(AlertRule self, SseSerializer serializer);
 
   @protected
@@ -6202,6 +6217,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_agent_proposal(List<AgentProposal> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_alert_rule(List<AlertRule> self, SseSerializer serializer);

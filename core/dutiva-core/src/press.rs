@@ -3078,4 +3078,44 @@ mod tests {
         assert_eq!(core.agent_approve(&follow.id).unwrap().state, "done");
         assert_eq!(core.press_pitches().unwrap()[0].status, "sent");
     }
+
+    #[test]
+    fn two_follow_ups_of_one_campaign_are_one_reminder() {
+        use crate::press_desk::{PRESS_FOLLOW_UP, PRESS_FOLLOW_UPS};
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let campaign = core
+            .press_save_campaign(&PressCampaign {
+                name: "Spring launch".into(),
+                status: "active".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        for (en, c) in [
+            ("Our bakery reopens", Some(campaign.clone())),
+            ("A new oven", Some(campaign.clone())),
+            ("Hiring bakers", None),
+        ] {
+            let pitch = core
+                .press_save_pitch(&PressPitch {
+                    subject_en: en.into(),
+                    campaign_id: c,
+                    follow_up_on: Some("2026-02-01".into()),
+                    ..PressPitch::default()
+                })
+                .unwrap();
+            core.press_mark_pitch_sent(&pitch, None).unwrap();
+        }
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 2);
+        let ps = core.agent_proposals().unwrap();
+        let group = ps.iter().find(|p| p.action == PRESS_FOLLOW_UPS).unwrap();
+        assert_eq!(group.args, ["Spring launch", "2"]);
+        assert_eq!(group.steps.len(), 2);
+        assert!(group.steps.iter().all(|s| s.action == PRESS_FOLLOW_UP));
+        let one = ps.iter().find(|p| p.action == PRESS_FOLLOW_UP).unwrap();
+        assert_eq!(one.args[0], "Hiring bakers");
+        assert_eq!(one.steps.len(), 0);
+        assert_eq!(core.agent_approve(&group.id).unwrap().state, "done");
+    }
 }

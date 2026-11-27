@@ -1,0 +1,219 @@
+// The look while the app is closed (ADR-0034), for an app that doesn't
+// carry its own (Invest and Wellness do): about once an hour on Android,
+// through WorkManager, the app's encrypted copy is opened with the key it
+// already made (never a new one: no key, nothing to do), synced where the
+// app has a server, looked at by its assistant (nothing below "Do the
+// legwork for me" or while paused), and, when the person asked, a quiet
+// notification says that a suggestion waits. Both switches are off by
+// default and kept in the plain preferences under the app's name.
+//
+// Not yet run on a device: treat it as unverified until it is.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
+
+import 'dutiva_notice.dart';
+
+/// Only Android schedules it for now (iOS needs its BGTaskScheduler wiring,
+/// which needs a Mac).
+bool get backgroundLookSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+/// The key the app made, as 32 bytes; null when it never made one.
+Future<Uint8List?> storedKey(String name) async {
+  final hex = await const FlutterSecureStorage().read(key: name);
+  if (hex == null || hex.length != 64) return null;
+  return Uint8List.fromList(
+    List.generate(32, (i) => int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16)),
+  );
+}
+
+/// Serves the system's runs in the app's dispatcher (its
+/// `@pragma('vm:entry-point')` function): [work] is one look.
+void serveBackgroundLook(Future<bool> Function() work) =>
+    Workmanager().executeTask((_, _) => work());
+
+/// One look: [open] the app's copy (null: nothing to do), sync it where
+/// [syncs], let the assistant look, then tell, if asked, under [title]
+/// (the app's name). Offline or signed out, the next run or the app tries
+/// again.
+Future<bool> backgroundLook({
+  required String app,
+  required Future<DutivaCore?> Function() open,
+  required bool syncs,
+  required String title,
+}) async {
+  try {
+    await RustLib.init();
+    final core = await open();
+    if (core == null) return true;
+    if (syncs) {
+      try {
+        await core.sync_();
+      } on Failure catch (f) {
+        if (f.kind != FailureKind.offline && f.kind != FailureKind.signedOut) rethrow;
+      }
+    }
+    await core.agentRun();
+    final store = SharedPreferencesAsync();
+    final lang =
+        await store.getString('$app.language') ?? PlatformDispatcher.instance.locale.languageCode;
+    String say(Msg m, [int n = 1]) => m.forLanguage(lang).replaceAll('{n}', '$n');
+    await tellWhatWaits(
+      on: await store.getString('$app.agent_tell') == 'on',
+      app: app,
+      waiting: await core.agentProposals(),
+      title: title,
+      body: (n) => n == 1 ? say(BackgroundText.waitingOne) : say(BackgroundText.waitingMany, n),
+      store: store,
+    );
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
+/// Starts the system's schedule at launch (Android only).
+Future<void> initBackgroundLook(Function dispatcher) async {
+  if (!backgroundLookSupported) return;
+  try {
+    await Workmanager().initialize(dispatcher);
+  } on Object catch (e) {
+    debugPrint('background look unavailable: ${e.runtimeType}');
+  }
+}
+
+/// The two switches' state, kept under the app's name.
+class BackgroundLook extends ChangeNotifier {
+  BackgroundLook(this.app, {this.store});
+  final String app;
+
+  /// For a test; the platform's own otherwise.
+  final SharedPreferencesAsync? store;
+  SharedPreferencesAsync get _s => store ?? SharedPreferencesAsync();
+
+  bool on = false;
+  bool tell = false;
+
+  String get _onKey => '$app.background_sync';
+  String get _tellKey => '$app.agent_tell';
+  String get _task => '$app.look';
+
+  Future<BackgroundLook> load() async {
+    try {
+      on = await _s.getString(_onKey) == 'on';
+      tell = await _s.getString(_tellKey) == 'on';
+    } on Object {
+      // Off, as by default.
+    }
+    notifyListeners();
+    return this;
+  }
+
+  /// Turns the hourly look on or off; off, telling stops with it.
+  Future<void> setOn(bool value) async {
+    if (backgroundLookSupported) {
+      try {
+        if (value) {
+          await Workmanager().registerPeriodicTask(
+            _task,
+            _task,
+            frequency: const Duration(hours: 1),
+            constraints: Constraints(networkType: NetworkType.connected),
+            existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+          );
+        } else {
+          await Workmanager().cancelByUniqueName(_task);
+        }
+      } on Object {
+        return;
+      }
+    }
+    on = value;
+    notifyListeners();
+    await _s.setString(_onKey, value ? 'on' : '');
+  }
+
+  /// Telling, after the system allows it (Android 13+); refused, it stays off.
+  Future<void> setTell(bool value) async {
+    if (value && !await askToTell()) return;
+    tell = value;
+    notifyListeners();
+    await _s.setString(_tellKey, value ? 'on' : '');
+  }
+}
+
+/// The two switches, under an assistant's settings: the look while closed
+/// and, with it on, the quiet word. Shown only where the system schedules
+/// it. [syncs]: the app has a server the look syncs with first.
+class BackgroundLookSwitches extends StatefulWidget {
+  const BackgroundLookSwitches({
+    super.key,
+    required this.app,
+    required this.assistant,
+    this.syncs = true,
+    this.look,
+  });
+  final String app;
+
+  /// `{assistant}` in the words.
+  final Msg assistant;
+  final bool syncs;
+
+  /// For a test; read from the preferences otherwise.
+  final BackgroundLook? look;
+
+  @override
+  State<BackgroundLookSwitches> createState() => _BackgroundLookSwitchesState();
+}
+
+class _BackgroundLookSwitchesState extends State<BackgroundLookSwitches> {
+  late final BackgroundLook _look = widget.look ?? BackgroundLook(widget.app);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.look == null) _look.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!backgroundLookSupported) return const SizedBox.shrink();
+    String fill(Msg m) => context.tf(m, {'assistant': context.t(widget.assistant)});
+    return ListenableBuilder(
+      listenable: _look,
+      builder: (context, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SwitchListTile.adaptive(
+            key: const ValueKey('background-look'),
+            title: Text(context.t(widget.syncs ? BackgroundText.sync : BackgroundText.lookOnly)),
+            subtitle: Text(fill(widget.syncs ? BackgroundText.syncHint : BackgroundText.lookHint)),
+            value: _look.on,
+            onChanged: (v) {
+              HapticFeedback.selectionClick();
+              _look.setOn(v);
+            },
+          ),
+          SwitchListTile.adaptive(
+            key: const ValueKey('tell-waiting'),
+            title: Text(context.t(BackgroundText.tell)),
+            subtitle: Text(fill(BackgroundText.tellHint)),
+            value: _look.tell && _look.on,
+            onChanged: _look.on
+                ? (v) {
+                    HapticFeedback.selectionClick();
+                    _look.setTell(v);
+                  }
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+}

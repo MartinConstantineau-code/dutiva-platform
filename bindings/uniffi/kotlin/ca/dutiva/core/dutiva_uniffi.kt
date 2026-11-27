@@ -851,6 +851,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_later(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_proposals(
@@ -2407,6 +2409,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_decline(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(`ptr`: Long,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_later(`ptr`: Long,`id`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -4256,6 +4260,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective() and 0xFFFF) != 61568) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_later() and 0xFFFF) != 45808) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() and 0xFFFF) != 62328) {
@@ -7429,6 +7436,13 @@ public interface DutivaCoreInterface {
      * or `act`. `rejected` (`unknown_kind`).
      */
     fun `agentEffective`(`kind`: kotlin.String): kotlin.String
+    
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal
     
     /**
      * What became of every decided proposal, newest first.
@@ -11956,6 +11970,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`kind`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    @Throws(DutivaException::class)override fun `agentLater`(`id`: kotlin.String, `days`: kotlin.UInt): AgentProposal {
+            return FfiConverterTypeAgentProposal.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_agent_later(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterUInt.lower(`days`),_status)
 }
     }
     )
@@ -28046,6 +28081,21 @@ data class AgentProposal (
      * Done and can still be taken back.
      */
     var `undoable`: kotlin.Boolean
+    , 
+    /**
+     * How it was made: `look`, `asked` ("Look now") or `chat`.
+     */
+    var `origin`: kotlin.String
+    , 
+    /**
+     * Put off ("Later") until this time.
+     */
+    var `laterUntil`: kotlin.String?
+    , 
+    /**
+     * A grouped proposal's steps, applied together; empty for one action.
+     */
+    var `steps`: List<AgentStep>
     
 ){
     
@@ -28075,6 +28125,9 @@ public object FfiConverterTypeAgentProposal: FfiConverterRustBuffer<AgentProposa
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeAgentStep.read(buf),
         )
     }
 
@@ -28091,7 +28144,10 @@ public object FfiConverterTypeAgentProposal: FfiConverterRustBuffer<AgentProposa
             FfiConverterString.allocationSize(value.`createdAt`) +
             FfiConverterString.allocationSize(value.`expiresAt`) +
             FfiConverterOptionalString.allocationSize(value.`decidedAt`) +
-            FfiConverterBoolean.allocationSize(value.`undoable`)
+            FfiConverterBoolean.allocationSize(value.`undoable`) +
+            FfiConverterString.allocationSize(value.`origin`) +
+            FfiConverterOptionalString.allocationSize(value.`laterUntil`) +
+            FfiConverterSequenceTypeAgentStep.allocationSize(value.`steps`)
     )
 
     override fun write(value: AgentProposal, buf: ByteBuffer) {
@@ -28108,6 +28164,9 @@ public object FfiConverterTypeAgentProposal: FfiConverterRustBuffer<AgentProposa
             FfiConverterString.write(value.`expiresAt`, buf)
             FfiConverterOptionalString.write(value.`decidedAt`, buf)
             FfiConverterBoolean.write(value.`undoable`, buf)
+            FfiConverterString.write(value.`origin`, buf)
+            FfiConverterOptionalString.write(value.`laterUntil`, buf)
+            FfiConverterSequenceTypeAgentStep.write(value.`steps`, buf)
     }
 }
 
@@ -28242,6 +28301,53 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterSequenceString.write(value.`act`, buf)
             FfiConverterUInt.write(value.`dailyMax`, buf)
             FfiConverterSequenceTypeAgentCap.write(value.`orgCaps`, buf)
+    }
+}
+
+
+
+/**
+ * One step of a grouped proposal.
+ */
+data class AgentStep (
+    /**
+     * What the step does, a code the app words.
+     */
+    var `action`: kotlin.String
+    , 
+    /**
+     * The names the app words it with.
+     */
+    var `args`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAgentStep: FfiConverterRustBuffer<AgentStep> {
+    override fun read(buf: ByteBuffer): AgentStep {
+        return AgentStep(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AgentStep) = (
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterSequenceString.allocationSize(value.`args`)
+    )
+
+    override fun write(value: AgentStep, buf: ByteBuffer) {
+            FfiConverterString.write(value.`action`, buf)
+            FfiConverterSequenceString.write(value.`args`, buf)
     }
 }
 
@@ -61625,6 +61731,34 @@ public object FfiConverterSequenceTypeAgentProposal: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAgentProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeAgentStep: FfiConverterRustBuffer<List<AgentStep>> {
+    override fun read(buf: ByteBuffer): List<AgentStep> {
+        val len = buf.getInt()
+        return List<AgentStep>(len) {
+            FfiConverterTypeAgentStep.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AgentStep>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAgentStep.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AgentStep>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAgentStep.write(it, buf)
         }
     }
 }

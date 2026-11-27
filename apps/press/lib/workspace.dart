@@ -143,9 +143,12 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     await changed();
   }
 
-  /// Nothing Paige prepares may run alone, so the switch is never shown.
+  /// The review queue's memories kept without asking, or not.
   @override
-  Future<void> setAgentAct(bool on) async {}
+  Future<void> setAgentAct(bool on) async {
+    await core.agentSetAct('organize', on);
+    await changed();
+  }
 
   @override
   Future<AgentRun> agentAsk() async {
@@ -164,6 +167,12 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<void> decline(String id) async {
     await core.agentDecline(id);
+    await changed();
+  }
+
+  @override
+  Future<void> later(String id) async {
+    await core.agentLater(id);
     await changed();
   }
 

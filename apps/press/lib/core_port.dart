@@ -14,6 +14,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         AgentProposal,
         AgentRun,
         AgentSettings,
+        AgentStep,
         Failure,
         FailureKind,
         PressCalendarItem,
@@ -166,6 +167,7 @@ abstract interface class CorePort {
   Future<AgentSettings> agentSettings();
   Future<AgentSettings> agentSetLevel(String level);
   Future<AgentSettings> agentSetPaused(bool paused);
+  Future<AgentSettings> agentSetAct(String kind, bool on);
   Future<AgentRun> agentRun();
   Future<AgentRun> agentAsk();
   Future<List<AgentProposal>> agentProposals();
@@ -173,6 +175,7 @@ abstract interface class CorePort {
   Future<AgentProposal> agentApprove(String id);
   Future<AgentProposal> agentDecline(String id);
   Future<AgentProposal> agentUndo(String id);
+  Future<AgentProposal> agentLater(String id);
 
   /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
   Future<void> runSweep(String what);
@@ -396,6 +399,8 @@ class BridgeCore implements CorePort {
   @override
   Future<AgentSettings> agentSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
   @override
+  Future<AgentSettings> agentSetAct(String kind, bool on) => _core.agentSetAct(kind: kind, on_: on);
+  @override
   Future<AgentRun> agentRun() => _core.agentRun();
   @override
   Future<AgentRun> agentAsk() => _core.agentAsk();
@@ -409,6 +414,8 @@ class BridgeCore implements CorePort {
   Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
   @override
   Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
+  @override
+  Future<AgentProposal> agentLater(String id) => _core.agentLater(id: id, days: 0);
   @override
   Future<void> runSweep(String what) => _core.pressRunSweep(what: what);
 

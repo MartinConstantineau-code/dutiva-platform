@@ -69,6 +69,18 @@ abstract final class HrAgent {
     'Fait, d’une conversation avec le Conseiller : {summary}',
   );
 
+  // `hr.onboarding`: {name} starts {date}; {n} tasks, approved together,
+  // each a `hr.task` step: {title}, due {date}.
+  static const onboarding = Msg(
+    'Set up {name}’s first weeks? They start {date}. {n} tasks your team will see:',
+    'Préparer les premières semaines de {name} ? Cette personne commence le {date}. {n} tâches que votre équipe verra :',
+  );
+  static const onboardingDone = Msg(
+    'Set up {name}’s first weeks ({n} tasks)',
+    'A préparé les premières semaines de {name} ({n} tâches)',
+  );
+  static const taskStep = Msg('{title}, due {date}', '{title}, pour le {date}');
+
   // The organization's ceiling (admins): how far every member's Advisor
   // may go, kind by kind, on the organization's screen.
   static const orgTitle = Msg(

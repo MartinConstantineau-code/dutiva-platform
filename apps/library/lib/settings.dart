@@ -7,6 +7,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'app.dart';
 import 'assistant.dart';
@@ -119,6 +120,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               AgentSettingsSection(host: workspace, look: libraryLook, logScreen: libraryLogFrame),
+              BackgroundLookSwitches(app: 'library', assistant: libraryLook.name, syncs: false),
               heading(LibraryCommon.aboutKey),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),

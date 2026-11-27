@@ -498,6 +498,14 @@ class Vault extends ChangeNotifier {
     await _reload();
   }
 
+  Future<void> agentLater(String id) async {
+    try {
+      await _core.agentLater(id);
+    } finally {
+      await _reload();
+    }
+  }
+
   Future<AgentProposal> agentUndo(String id) async {
     try {
       return await _core.agentUndo(id);

@@ -164,6 +164,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   @override
+  Future<void> later(String id) async {
+    try {
+      await core.assistantLater(id);
+    } finally {
+      await _afterAssistant();
+    }
+  }
+
+  @override
   Future<AgentProposal> undo(String id) async {
     try {
       return await core.assistantUndo(id);

@@ -11,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:dutiva_notice/background.dart' show initBackgroundLook;
+
 import 'app.dart';
+import 'background_look.dart';
 import 'core_port.dart';
 import 'signing.dart';
 import 'web_core.dart';
@@ -62,6 +65,8 @@ Future<void> main() async {
     access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
+  // The look while the app is closed, scheduled where the member turned it on.
+  await initBackgroundLook(backgroundLookDispatcher);
   runApp(HrApp(boot: _boot(), prefs: prefs, signToken: link?.token));
 }
 

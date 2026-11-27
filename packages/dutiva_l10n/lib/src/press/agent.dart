@@ -17,6 +17,23 @@ abstract final class PressAgent {
     'A ouvert « {subject} » pour le suivi',
   );
 
+  // `press.follow_ups`: {n} of one campaign's follow-ups due, together.
+  static const followUps = Msg(
+    'Follow up on {n} pitches for “{campaign}”? Their days have come:',
+    'Faire le suivi de {n} propositions pour « {campaign} » ? Le moment prévu est arrivé :',
+  );
+  static const followUpsDone = Msg(
+    'Opened the follow-ups for “{campaign}”',
+    'A ouvert les suivis de « {campaign} »',
+  );
+
+  /// What the switch to run without asking covers: the review queue's
+  /// memories, kept on the server (not yet taken back from here).
+  static const actWhat = Msg(
+    'Keeps what the review queue offers Paige to remember. A kept memory can’t be taken back from here yet.',
+    'Garde ce que la file de révision propose à Paige de retenir. Un souvenir gardé ne peut pas encore être retiré d’ici.',
+  );
+
   // `press.close_campaign`: {name} ended {date} and is still open.
   static const closeCampaign = Msg(
     'Mark “{name}” as done? It ended {date}.',

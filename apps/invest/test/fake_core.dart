@@ -1764,6 +1764,13 @@ class FakeCore implements CorePort {
   final agentSeed = <(String, String, List<String>)>[];
   final _proposals = <String, AgentProposal>{};
 
+  /// Set aside with "Later": out of the list, as the core keeps it out of
+  /// sight until its day.
+  final setAside = <String, AgentProposal>{};
+
+  @override
+  Future<AgentProposal> agentLater(String id) async => setAside[id] = _proposals.remove(id)!;
+
   AgentSettings _agent() => AgentSettings(
     level: agentLevel,
     chosen: agentChosen,
@@ -1786,6 +1793,8 @@ class FakeCore implements CorePort {
     expiresAt: p.expiresAt,
     decidedAt: state == 'pending' ? null : '2026-11-20T12:00:00Z',
     undoable: state == 'done' && p.action == 'invest.rebalance_draft',
+    origin: 'look',
+    steps: const [],
   );
 
   @override
@@ -1822,6 +1831,8 @@ class FakeCore implements CorePort {
         createdAt: '2026-11-20T12:00:00Z',
         expiresAt: '2026-11-27T12:00:00Z',
         undoable: false,
+        origin: 'look',
+        steps: const [],
       );
       n++;
     }

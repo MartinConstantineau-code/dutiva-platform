@@ -126,7 +126,11 @@ class CargoKitPlugin implements Plugin<Project> {
             return;
         }
 
-        def cargoBuildDir = "${project.buildDir}/build"
+        // One Rust build for every app on this machine (Dutiva: each app's
+        // own took about 10 GB): DUTIVA_CARGO_TARGET_DIR, or ~/.dutiva/
+        // cargo-android. Cargo locks it, so two builds take turns.
+        def cargoBuildDir = System.getenv("DUTIVA_CARGO_TARGET_DIR") ?:
+            "${System.getProperty("user.home")}/.dutiva/cargo-android"
 
         // Determine if the project is an application or library
         def isApplication = plugin.project.plugins.hasPlugin('com.android.application')
@@ -173,7 +177,8 @@ class CargoKitPlugin implements Plugin<Project> {
                     ndkVersion = plugin.project.android.ndkVersion
                     sdkDirectory = plugin.project.android.sdkDirectory
                     minSdkVersion = plugin.project.android.defaultConfig.minSdkVersion.apiLevel as int
-                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8) as int
+                    // "android-37" or, with a minor release, "android-37.0".
+                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8).tokenize('.')[0] as int
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
                 }

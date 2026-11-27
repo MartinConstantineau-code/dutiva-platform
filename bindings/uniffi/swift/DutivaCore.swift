@@ -976,6 +976,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func agentEffective(kind: String) throws  -> String
     
     /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+    func agentLater(id: String, days: UInt32) throws  -> AgentProposal
+    
+    /**
      * What became of every decided proposal, newest first.
      */
     func agentLog(limit: UInt32) throws  -> [AgentProposal]
@@ -5555,6 +5562,22 @@ open func agentEffective(kind: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(kind),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Puts a pending proposal off ("Later"): out of sight for `days` (3
+     * when 0, at most 30), then back. `rejected` (`not_found`, `not_pending`,
+     * `out_of_range`).
+     */
+open func agentLater(id: String, days: UInt32)throws  -> AgentProposal  {
+    return try  FfiConverterTypeAgentProposal_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_agent_later(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
     )
 })
 }
@@ -17142,6 +17165,18 @@ public struct AgentProposal: Equatable, Hashable {
      * Done and can still be taken back.
      */
     public var undoable: Bool
+    /**
+     * How it was made: `look`, `asked` ("Look now") or `chat`.
+     */
+    public var origin: String
+    /**
+     * Put off ("Later") until this time.
+     */
+    public var laterUntil: String?
+    /**
+     * A grouped proposal's steps, applied together; empty for one action.
+     */
+    public var steps: [AgentStep]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -17185,7 +17220,16 @@ public struct AgentProposal: Equatable, Hashable {
          */decidedAt: String?, 
         /**
          * Done and can still be taken back.
-         */undoable: Bool) {
+         */undoable: Bool, 
+        /**
+         * How it was made: `look`, `asked` ("Look now") or `chat`.
+         */origin: String, 
+        /**
+         * Put off ("Later") until this time.
+         */laterUntil: String?, 
+        /**
+         * A grouped proposal's steps, applied together; empty for one action.
+         */steps: [AgentStep]) {
         self.id = id
         self.kind = kind
         self.action = action
@@ -17199,6 +17243,9 @@ public struct AgentProposal: Equatable, Hashable {
         self.expiresAt = expiresAt
         self.decidedAt = decidedAt
         self.undoable = undoable
+        self.origin = origin
+        self.laterUntil = laterUntil
+        self.steps = steps
     }
 
     
@@ -17229,7 +17276,10 @@ public struct FfiConverterTypeAgentProposal: FfiConverterRustBuffer {
                 createdAt: FfiConverterString.read(from: &buf), 
                 expiresAt: FfiConverterString.read(from: &buf), 
                 decidedAt: FfiConverterOptionString.read(from: &buf), 
-                undoable: FfiConverterBool.read(from: &buf)
+                undoable: FfiConverterBool.read(from: &buf), 
+                origin: FfiConverterString.read(from: &buf), 
+                laterUntil: FfiConverterOptionString.read(from: &buf), 
+                steps: FfiConverterSequenceTypeAgentStep.read(from: &buf)
         )
     }
 
@@ -17247,6 +17297,9 @@ public struct FfiConverterTypeAgentProposal: FfiConverterRustBuffer {
         FfiConverterString.write(value.expiresAt, into: &buf)
         FfiConverterOptionString.write(value.decidedAt, into: &buf)
         FfiConverterBool.write(value.undoable, into: &buf)
+        FfiConverterString.write(value.origin, into: &buf)
+        FfiConverterOptionString.write(value.laterUntil, into: &buf)
+        FfiConverterSequenceTypeAgentStep.write(value.steps, into: &buf)
     }
 }
 
@@ -17451,6 +17504,75 @@ public func FfiConverterTypeAgentSettings_lift(_ buf: RustBuffer) throws -> Agen
 #endif
 public func FfiConverterTypeAgentSettings_lower(_ value: AgentSettings) -> RustBuffer {
     return FfiConverterTypeAgentSettings.lower(value)
+}
+
+
+/**
+ * One step of a grouped proposal.
+ */
+public struct AgentStep: Equatable, Hashable {
+    /**
+     * What the step does, a code the app words.
+     */
+    public var action: String
+    /**
+     * The names the app words it with.
+     */
+    public var args: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What the step does, a code the app words.
+         */action: String, 
+        /**
+         * The names the app words it with.
+         */args: [String]) {
+        self.action = action
+        self.args = args
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AgentStep: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAgentStep: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AgentStep {
+        return
+            try AgentStep(
+                action: FfiConverterString.read(from: &buf), 
+                args: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AgentStep, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.action, into: &buf)
+        FfiConverterSequenceString.write(value.args, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentStep_lift(_ buf: RustBuffer) throws -> AgentStep {
+    return try FfiConverterTypeAgentStep.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAgentStep_lower(_ value: AgentStep) -> RustBuffer {
+    return FfiConverterTypeAgentStep.lower(value)
 }
 
 
@@ -60568,6 +60690,31 @@ fileprivate struct FfiConverterSequenceTypeAgentProposal: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeAgentStep: FfiConverterRustBuffer {
+    typealias SwiftType = [AgentStep]
+
+    public static func write(_ value: [AgentStep], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeAgentStep.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [AgentStep] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [AgentStep]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeAgentStep.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeAlertRule: FfiConverterRustBuffer {
     typealias SwiftType = [AlertRule]
 
@@ -67509,6 +67656,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective() != 61568) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_later() != 45808) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_log() != 62328) {

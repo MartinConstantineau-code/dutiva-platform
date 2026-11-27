@@ -154,6 +154,7 @@ abstract interface class CorePort {
   Future<AgentProposal> agentApprove(String id);
   Future<AgentProposal> agentDecline(String id);
   Future<AgentProposal> agentUndo(String id);
+  Future<AgentProposal> agentLater(String id);
 }
 
 /// The Rust core.
@@ -181,6 +182,8 @@ class RustCore implements CorePort {
   Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
   @override
   Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
+  @override
+  Future<AgentProposal> agentLater(String id) => _core.agentLater(id: id, days: 0);
 
   @override
   Future<String?> signedInEmail() => _core.signedInEmail();

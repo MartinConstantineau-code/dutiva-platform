@@ -438,6 +438,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_decline(uint64_t ptr,
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_effective(uint64_t ptr, RustBuffer kind, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_LATER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_LATER
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_later(uint64_t ptr, RustBuffer id, uint32_t days, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_LOG
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AGENT_LOG
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_agent_log(uint64_t ptr, uint32_t limit, RustCallStatus *_Nonnull out_status
@@ -4945,6 +4950,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_decline(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_EFFECTIVE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_EFFECTIVE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_effective(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LATER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AGENT_LATER
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_agent_later(void
     
 );
 #endif

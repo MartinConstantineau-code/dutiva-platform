@@ -533,6 +533,13 @@ class FakeCore implements CorePort {
   var agentPaused = false;
   var agentActs = false;
   final _proposals = <String, AgentProposal>{};
+
+  /// Set aside with "Later": out of the list, as the core keeps it out of
+  /// sight until its day.
+  final setAside = <String, AgentProposal>{};
+
+  @override
+  Future<AgentProposal> agentLater(String id) async => setAside[id] = _proposals.remove(id)!;
   final _undo = <String, String>{};
   var _p = 0;
 
@@ -558,6 +565,8 @@ class FakeCore implements CorePort {
     expiresAt: p.expiresAt,
     decidedAt: state == 'pending' ? null : _stamp(),
     undoable: state == 'done',
+    origin: 'look',
+    steps: const [],
   );
 
   @override
@@ -616,6 +625,8 @@ class FakeCore implements CorePort {
         createdAt: at,
         expiresAt: at,
         undoable: false,
+        origin: 'look',
+        steps: const [],
       );
       _proposals[p.id] = p;
       if (!asked && agentActs) {
