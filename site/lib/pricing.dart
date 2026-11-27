@@ -228,12 +228,12 @@ const hrPartner = Plan(
       'Jusqu’à 10 organisations clientes, chacune aux limites de Starter',
     ),
     Msg(
-      '{money:CAD:15} a month for each extra client',
-      '{money:CAD:15} par mois par client de plus',
+      '{money:CAD:15} a month ({money:CAD:150} a year) for each extra client',
+      '{money:CAD:15} par mois ({money:CAD:150} par année) par client de plus',
     ),
     Msg(
-      'Any client raised to Growth for {money:CAD:25} more a month',
-      'Tout client passé à Growth pour {money:CAD:25} de plus par mois',
+      'Any client raised to Growth for {money:CAD:25} more a month ({money:CAD:250} a year)',
+      'Tout client passé à Growth pour {money:CAD:25} de plus par mois ({money:CAD:250} par année)',
     ),
     Msg('One invoice for every client', 'Une seule facture pour tous les clients'),
   ], // [FR self-authored]
@@ -358,8 +358,8 @@ const opsLadder = Ladder(
   ],
   extras: [
     Msg(
-      'Extra entity on Growth or Professional: {money:CAD:5} a month.',
-      'Entité de plus sur Growth ou Professional : {money:CAD:5} par mois.',
+      'Extra entity on Growth or Professional: {money:CAD:5} a month, or {money:CAD:50} a year.',
+      'Entité de plus sur Growth ou Professional : {money:CAD:5} par mois, ou {money:CAD:50} par année.',
     ),
   ],
 ); // [FR self-authored]
@@ -386,6 +386,7 @@ const sentinelLadder = Ladder(
       forWhom: Msg('For a small business online.', 'Pour une petite entreprise en ligne.'),
       features: [
         Msg('15 verified assets', '15 actifs vérifiés'),
+        Msg('100 Vigil replies / month', '100 réponses de Vigil / mois'),
         Msg(
           'Daily sweep, port scans on proven addresses',
           'Balayage quotidien, balayage de ports sur les adresses prouvées',
@@ -422,8 +423,8 @@ const sentinelLadder = Ladder(
   ],
   extras: [
     Msg(
-      '10 more assets on any paid plan: {money:CAD:9} a month.',
-      '10 actifs de plus sur tout forfait payant : {money:CAD:9} par mois.',
+      '10 more assets on any paid plan: {money:CAD:15} a month, or {money:CAD:150} a year.',
+      '10 actifs de plus sur tout forfait payant : {money:CAD:15} par mois, ou {money:CAD:150} par année.',
     ),
     Msg(
       'A clean board means nothing detected within the checks that ran.',
@@ -646,8 +647,8 @@ const bundles = [
   Bundle(
     name: Msg('Any 2 apps', 'Deux applications au choix'),
     includes: Msg(
-      'Two paid plans from the same side: for you, or for organizations.',
-      'Deux forfaits payants du même côté : pour vous, ou pour les organisations.',
+      'Two paid plans from the same side: for you, or for organizations. Any monthly plan counts, HR Scale and Partner too; the Careers 3-month pass doesn’t.',
+      'Deux forfaits payants du même côté : pour vous, ou pour les organisations. Tout forfait mensuel compte, y compris Scale et Partner de RH; le laissez-passer de 3 mois de Carrières, non.',
     ),
     needs: [],
     minApps: 2,
@@ -655,7 +656,10 @@ const bundles = [
   ),
   Bundle(
     name: Msg('Any 3 apps', 'Trois applications au choix'),
-    includes: Msg('Three paid plans from the same side.', 'Trois forfaits payants du même côté.'),
+    includes: Msg(
+      'Three paid plans from the same side, on the same terms as Any 2 apps.',
+      'Trois forfaits payants du même côté, aux mêmes conditions que Deux applications au choix.',
+    ),
     needs: [],
     minApps: 3,
     rule: Msg('Their yearly prices, less 20%', 'Leurs prix annuels, moins 20 %'),
@@ -703,7 +707,7 @@ const bundles = [
     ),
     needs: [..._business, ..._personal],
     yearly: '1590',
-    separately: '1709',
+    separately: '2369.60',
   ),
 ]; // [FR self-authored]
 

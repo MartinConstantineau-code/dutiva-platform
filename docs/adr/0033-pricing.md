@@ -47,8 +47,9 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    raised to Growth for CA$25 more, one invoice. Starter, Growth,
    Professional, the packs and the overage are unchanged.
 3. **The other apps, proposed.** Press CA$19 / 39 / 89; Ops CA$19 / 49 /
-   99 (CA$5 per extra entity); Sentinel CA$29 / 69 / 149 (CA$9 per 10
-   assets); Wellness Plus and Invest Plus CA$7.99; Library 200 GB CA$4.99,
+   99 (CA$5 per extra entity); Sentinel CA$29 / 69 / 149 (CA$15 per 10
+   assets, priced so that Starter plus extra assets never undercuts
+   Growth); a monthly add-on is ten times its price a year, like the plans; Wellness Plus and Invest Plus CA$7.99; Library 200 GB CA$4.99,
    500 GB CA$8.99, 1 TB CA$15.99 (no 2 TB until download costs are
    confirmed: at Backblaze's list price it loses money below CA$27.99);
    Careers Plus CA$9.99 or a 3-month pass CA$24.99 that does not renew.
