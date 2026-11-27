@@ -10,7 +10,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `lib.rs` | none | Re-exports, and `version()`: the crate version, shown in each app's settings. |
 | `error.rs` | none | `CoreError` and `Result`. |
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
-| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`). See [The assistant's autonomy](#the-assistants-autonomy). |
+| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migration 33): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`); Sentinel's, Invest's and Careers' (below). See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
@@ -1637,7 +1637,40 @@ the organization's `default_language` (`EN`, `FR`, or both), and none is
 proposed while an unfinished task of that title exists. Approving writes
 it through `hr_save_task` (queued like any edit); undo cancels a task not
 yet touched, never deletes it, and puts a moved date back while the task
-still has the new one. The other products propose nothing yet (ADR-0034,
+still has the new one.
+
+Asked ("Look now"), any kind is proposed, a `verdict` too: its ceiling is
+a suggestion the person asked for, so a `verdict` never appears unasked. A
+refusal by the product's own rules (`Rejected`, `InvalidHr`,
+`InvalidSentinel`, `InvalidCareers`, `InvalidShelf`) is kept on the
+proposal as `failed`; offline or a store failure leaves it pending.
+Declining lets the product do its part: Sentinel dismisses its review
+queue's item, Careers skips the package.
+
+Sentinel's (Vigil's, `sentinel_book.rs`): a risk-accept lapsing within 14
+days, accepted again for 90 with the same reason (`verdict`, an owner's or
+admin's; undone by revoking it); an attestation lapsing within 14 days
+with no later one, attested again (`record`; undone by removing it); a
+finding `new` or `reopened`, never triaged, for 7 days, acknowledged
+(`verdict`); and each pending item of the server's review queue, by what
+accepting it changes (a risk-accept `verdict`, a memory `organize`, the
+rest `record`), accepted online or dismissed.
+
+Invest's (Tally's, `trades.rs`): a check-up's questions due, a decision
+due to look back on (both `remind`: done is opening it), a draft older
+than seven days, cancelled (`money`), and, with the Charter in breach on
+a position above its limit, a draft sale back to the limit from the
+account holding the most, whole units but for crypto, in the holder's
+last order's mode (`money`; undone by cancelling the draft while it
+waits). Nothing places a trade: the draft waits for the holder's OK and
+their broker.
+
+Careers' (Claire's, `careers_more.rs`): each package the server's agent
+prepared that waits, sent online by the candidate's approval or skipped
+(`send`). Applying on their behalf (`auto_submit`) is retired: refused
+when saved, and a row still saying it is set back to `review` on the
+next sync, on the server at once (queued when offline), with a note in
+the log (`agent_note`, once). Wellness proposes nothing yet (ADR-0034,
 build order).
 
 ## The preview book

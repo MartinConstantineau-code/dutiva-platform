@@ -686,6 +686,34 @@ impl Core {
         }
     }
 
+    /// Sends the settings back with `review` (queued instead when the
+    /// server can't be reached), and notes it in the assistant's log.
+    fn careers_retire_auto_submit(&self, session: &mut Session, row: &Value) -> Result<()> {
+        let mut push = row.clone();
+        if let Some(o) = push.as_object_mut() {
+            o.retain(|k, _| !k.starts_with('_') && k != "id" && k != "created_at");
+        }
+        push["autonomy"] = json!("review");
+        push["updated_at"] = json!(crate::api::now_rfc3339());
+        let sent = self.careers_send(session, |t| {
+            self.remote
+                .upsert_member_row(t, Kind::AgentSettings.table(), "user_id", &push)
+        });
+        if !matches!(sent, Ok(None)) {
+            let id = row["id"].as_str().unwrap_or_default().to_owned();
+            let mut body = row.clone();
+            body["autonomy"] = json!("review");
+            self.db().careers_put(Kind::AgentSettings, &id, &body)?;
+        }
+        #[cfg(feature = "agent")]
+        self.agent_note(
+            "send",
+            crate::careers_more::CAREERS_AUTO_SUBMIT_RETIRED,
+            "careers.auto_submit_retired",
+        )?;
+        Ok(())
+    }
+
     pub(crate) fn careers_user(&self) -> Result<String> {
         load_session(&self.db())?
             .map(|s| s.user_id)
@@ -1085,7 +1113,22 @@ impl Core {
         for row in &mut settings {
             row["id"] = row["user_id"].clone();
         }
+        // Applying on the candidate's behalf is retired (ADR-0034, amended
+        // 2026-11-27: sending never runs alone): a row still saying
+        // `auto_submit`, written before or by another client, is set back
+        // to `review` here and on the server at once, and the log says so.
+        let retire = settings
+            .iter()
+            .any(|r| r["autonomy"] == json!("auto_submit"));
+        for row in &mut settings {
+            if row["autonomy"] == json!("auto_submit") {
+                row["autonomy"] = json!("review");
+            }
+        }
         self.db().careers_apply(Kind::AgentSettings, &settings)?;
+        if retire {
+            self.careers_retire_auto_submit(session, &settings[0])?;
+        }
         let packages = self.careers_read(
             session,
             &format!(
@@ -1674,5 +1717,94 @@ mod tests {
         assert_eq!(decimal_text(&json!("65000.50")).as_deref(), Some("65000.5"));
         assert_eq!(decimal_text(&json!(72000)).as_deref(), Some("72000"));
         assert_eq!(decimal_text(&Value::Null), None);
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn auto_submit_is_retired_on_the_server_and_noted_in_the_log() {
+        use crate::careers_more::{CAREERS_AUTO_SUBMIT_RETIRED, CareersAgentSettings};
+        let fake = Fake::default();
+        let core = core(&fake);
+        // Refused here.
+        assert!(matches!(
+            core.careers_save_agent_settings(&CareersAgentSettings {
+                autonomy: "auto_submit".into(),
+                ..Default::default()
+            }),
+            Err(CoreError::InvalidCareers(c)) if c == "bad_autonomy"
+        ));
+        // Set by another client before: back to review, there and here.
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_agent_settings".into())
+            .or_default()
+            .insert(
+                USER.into(),
+                json!({"user_id": USER, "enabled": true, "autonomy": "auto_submit",
+                       "boards": [], "daily_apply_cap": 5}),
+            );
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_agent_settings"][USER]["autonomy"],
+            json!("review")
+        );
+        let s = core.careers_agent_settings().unwrap();
+        assert_eq!(s.autonomy, "review");
+        assert!(s.enabled);
+        let log = core.agent_log(10).unwrap();
+        assert_eq!(log.len(), 1);
+        assert_eq!(
+            (log[0].action.as_str(), log[0].decided_by.as_deref()),
+            (CAREERS_AUTO_SUBMIT_RETIRED, Some("rule"))
+        );
+        // Once.
+        core.sync().unwrap();
+        assert_eq!(core.agent_log(10).unwrap().len(), 1);
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn a_package_waiting_is_a_suggestion_sent_or_skipped_by_the_candidate() {
+        use crate::careers_more::CAREERS_SEND_PACKAGE;
+        let fake = Fake::default();
+        let core = core(&fake);
+        for (id, title) in [
+            ("6f1c1f9e-0000-4000-8000-0000000000aa", "Baker"),
+            ("6f1c1f9e-0000-4000-8000-0000000000bb", "Pastry chef"),
+        ] {
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .entry("candidate_external_applications".into())
+                .or_default()
+                .insert(
+                    id.into(),
+                    json!({"id": id, "status": "needs_review", "match_score": 81,
+                           "created_at": "2026-11-23T00:00:00Z",
+                           "candidate_discovered_jobs": {"company": "Maple", "title": title}}),
+                );
+        }
+        core.sync().unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 2);
+        // `send` never runs alone.
+        assert!(core.agent_set_act("send", true).is_err());
+        let ps = core.agent_proposals().unwrap();
+        assert!(
+            ps.iter()
+                .all(|p| p.kind == "send" && p.action == CAREERS_SEND_PACKAGE)
+        );
+        let baker = ps.iter().find(|p| p.args[0] == "Baker").unwrap();
+        assert_eq!(baker.args, ["Baker", "Maple", "81"]);
+        assert_eq!(core.agent_approve(&baker.id).unwrap().state, "done");
+        let chef = ps.iter().find(|p| p.args[0] == "Pastry chef").unwrap();
+        core.agent_decline(&chef.id).unwrap();
+        let pkg = core.careers_agent_applications().unwrap();
+        let status = |t: &str| pkg.iter().find(|a| a.title == t).unwrap().status.clone();
+        assert_eq!(status("Baker"), "manual_required");
+        assert_eq!(status("Pastry chef"), "skipped");
     }
 }

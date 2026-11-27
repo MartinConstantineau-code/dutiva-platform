@@ -28,6 +28,7 @@ part 'src/invest/status.dart';
 part 'src/invest/tally.dart';
 part 'src/invest/trades.dart';
 part 'src/invest/vocabulary.dart';
+part 'src/invest/agent.dart';
 
 /// Synonyms folded onto one message: the web app's own, then the codes the
 /// native core receives straight from GoTrue (the web app matches those by

@@ -188,3 +188,30 @@ chooses their own level, and since every HR kind is capped at `prepare`,
 no member can let the Advisor act alone. It needs a server column and an
 admin setting, and comes with the first HR kind that may act.
 
+## Amended 2026-11-27: Careers, Invest and Sentinel (step 5)
+
+**Careers.** The job-search agent's `auto_submit` (ADR-0026, decision 9)
+is retired: it let the server apply on the candidate's behalf, which
+decision 2 never allows for `send`. The core refuses it when saved, and a
+row still saying it (set before, or by another client) goes back to
+`review` on the next sync, with a note in the candidate's log. Each
+package waiting is a `send` proposal: approving sends it, declining skips
+it. The server's own check still accepts `auto_submit`; closing that
+needs a migration on HR's project and the web portal's setting removed.
+
+**Invest.** Tally prepares from the device's copy: reminders for the
+check-up questions due and the decisions to look back on (`remind`, done
+by opening them), cancelling a draft about to end (`money`), and, when
+the server reads the Charter in breach on one holding above its limit, a
+draft sale back to the limit (`money`). A draft is never a trade: the
+holder approves it and makes it at their broker. A breach on a sleeve or
+a theme is left to the holder: no single sale answers it.
+
+**Sentinel.** Vigil prepares the renewal of an attestation (`record`) and,
+only when asked, accepting a lapsing risk again or acknowledging a finding
+untouched for a week (`verdict`). The server's review queue shows in the
+same card, by what accepting each item changes; declining dismisses it
+there. To make `verdict` reachable at all, "Look now" proposes every kind
+up to its ceiling, `verdict` included; a run nobody asked for still
+proposes only at `prepare`.
+

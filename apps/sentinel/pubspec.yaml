@@ -13,6 +13,9 @@ dependencies:
   # Sensory and access settings, every app's (ADR-0017, decision 4).
   dutiva_access:
     path: ../../packages/dutiva_access
+  # How much Vigil may do, the screens every app shares (ADR-0034).
+  dutiva_assistant:
+    path: ../../packages/dutiva_assistant
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   # The models on this device for Vigil's `device` (ADR-0018).

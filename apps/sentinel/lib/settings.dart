@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -402,6 +403,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   AccessSetting.focusMode: SentinelSettings.focusModeHint,
                 },
                 onChanged: prefs.setAccess,
+              ),
+            ],
+          ),
+          SentinelCard(
+            title: sentinelLook.fill(context, AgentText.heading),
+            children: [
+              AgentSettingsSection(
+                host: w,
+                look: sentinelLook,
+                heading: false,
+                about: SentinelAgent.what,
               ),
             ],
           ),

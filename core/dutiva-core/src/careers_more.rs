@@ -5,9 +5,9 @@
 //! prepared, approves or skips a package, and asks for a search now.
 //!
 //! Everything the agent decides (what it found, the match, what it sends)
-//! is the server's (rule 3): the device only reads it. `auto_submit` is
-//! the candidate's choice, made in words that say it applies on their
-//! behalf up to their cap; the core never sets it on its own.
+//! is the server's (rule 3): the device only reads it. Applying on the
+//! candidate's behalf (`auto_submit`) is retired (ADR-0034): every
+//! application waits for their tap, here or in the suggestions.
 
 use serde_json::{Value, json};
 
@@ -24,8 +24,10 @@ pub const AGENT_STATUSES: [&str; 6] = [
     "skipped",
     "failed",
 ];
-/// How freely the agent applies.
-pub const AGENT_AUTONOMIES: [&str; 2] = ["review", "auto_submit"];
+/// How freely the agent applies: only `review` now. Applying on the
+/// candidate's behalf (`auto_submit`) is retired (ADR-0034, amended
+/// 2026-11-27): every application waits for the candidate's tap.
+pub const AGENT_AUTONOMIES: [&str; 1] = ["review"];
 /// The job boards the agent can watch.
 pub const AGENT_BOARDS: [&str; 2] = ["greenhouse", "lever"];
 /// The most the agent may send in a day (`daily_apply_cap`).
@@ -43,7 +45,8 @@ pub const CAREERS_TOOLS: [&str; 4] = [
 pub struct CareersAgentSettings {
     /// The agent watches the boards.
     pub enabled: bool,
-    /// `review` (packages wait for the candidate) or `auto_submit`.
+    /// `review`: packages wait for the candidate (`auto_submit`, retired,
+    /// is refused and set back to `review` when the server still says it).
     pub autonomy: String,
     /// Words a role must match.
     pub keywords: Vec<String>,
@@ -537,6 +540,69 @@ impl Core {
             return Err(CoreError::Rejected(code.to_owned()));
         }
         Ok(tool_result(tool, &v))
+    }
+}
+
+// ── Claire's suggestions (ADR-0034) ──────────────────────────────────
+
+/// Careers: send a package the agent prepared (the candidate's tap).
+pub const CAREERS_SEND_PACKAGE: &str = "careers.send_package";
+/// Careers: the log's note that applying on the candidate's behalf was
+/// turned off.
+pub const CAREERS_AUTO_SUBMIT_RETIRED: &str = "careers.auto_submit_retired";
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Claire's proposals: each package the server's agent prepared that
+    /// waits for the candidate, as one suggestion (`send`, so never alone).
+    /// Approving sends it (online); declining skips it.
+    pub(crate) fn careers_agent_candidates(&self) -> Result<Vec<crate::agent::Candidate>> {
+        if self.careers_user().is_err() {
+            return Ok(Vec::new());
+        }
+        Ok(self
+            .careers_agent_applications()?
+            .into_iter()
+            .filter(|a| a.awaiting)
+            .map(|a| crate::agent::Candidate {
+                kind: "send",
+                action: CAREERS_SEND_PACKAGE,
+                dedupe: format!("careers.package:{}", a.id),
+                subject: vec![a.id.clone()],
+                args: vec![
+                    a.title.clone(),
+                    a.company.clone(),
+                    a.match_score.map_or_else(String::new, |s| s.to_string()),
+                ],
+                payload: json!({ "package": a.id }),
+                sources: vec![a.id],
+            })
+            .collect())
+    }
+
+    pub(crate) fn careers_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        match action {
+            CAREERS_SEND_PACKAGE => {
+                let status =
+                    self.careers_agent_submit(payload["package"].as_str().unwrap_or_default())?;
+                Ok(json!({ "status": status }))
+            }
+            _ => Err(crate::error::CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn careers_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        if action == CAREERS_SEND_PACKAGE {
+            let id = payload["package"].as_str().unwrap_or_default();
+            if self
+                .careers_agent_applications()?
+                .iter()
+                .any(|a| a.id == id && a.awaiting)
+            {
+                self.careers_agent_skip(id)?;
+            }
+        }
+        Ok(())
     }
 }
 

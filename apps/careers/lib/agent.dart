@@ -1,8 +1,8 @@
 // The job-search agent (ADR-0026, decision 9). It runs on Dutiva's server:
-// here the candidate turns it on, names the boards it watches, says how far
-// it may go (review each package, or apply on their behalf up to a daily
-// limit, said in those words), asks for a search now, and reads what it
-// prepared: approve and send, skip, or open the posting to apply by hand.
+// here the candidate turns it on, names the boards it watches, asks for a
+// search now, and reads what it prepared: approve and send, skip, or open
+// the posting to apply by hand. Every package waits for their tap:
+// applying on their behalf is retired (ADR-0034, amended 2026-11-27).
 
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -31,7 +31,6 @@ class _AgentScreenState extends State<AgentScreen> {
   final _cap = TextEditingController();
   bool _enabled = false;
   bool _remote = true;
-  String _autonomy = 'review';
   Msg? _error;
   String? _scanned;
 
@@ -60,7 +59,6 @@ class _AgentScreenState extends State<AgentScreen> {
       _log = log;
       _enabled = s.enabled;
       _remote = s.remoteOk;
-      _autonomy = s.autonomy;
       _keywords.text = s.keywords.join(', ');
       _locations.text = s.locations.join(', ');
       _boards.text = s.boards.join(', ');
@@ -74,7 +72,7 @@ class _AgentScreenState extends State<AgentScreen> {
       await _core.saveAgentSettings(
         CareersAgentSettings(
           enabled: _enabled,
-          autonomy: _autonomy,
+          autonomy: 'review',
           keywords: words(_keywords.text),
           locations: words(_locations.text),
           remoteOk: _remote,
@@ -138,14 +136,16 @@ class _AgentScreenState extends State<AgentScreen> {
             Toggle('agent-enabled', CareersAgent.enabled, _enabled, (v) {
               setState(() => _enabled = v);
             }),
-            Choice<String>('agent-autonomy', CareersAgent.autonomy, _autonomy, const {
-              'review': CareersAgent.review,
-              'auto_submit': CareersAgent.autoSubmit,
-            }, (v) => setState(() => _autonomy = v ?? _autonomy)),
-            if (_autonomy == 'auto_submit') ...[
-              Quiet(context.t(CareersAgent.autoSubmitNote)),
-              const SizedBox(height: 12),
+            Text(context.t(CareersAgent.autonomy), style: Theme.of(context).textTheme.titleSmall),
+            Quiet(context.t(CareersAgent.review)),
+            if (widget.workspace.autoSubmitRetired) ...[
+              const SizedBox(height: 4),
+              Quiet(
+                context.t(CareersAssistant.retired),
+                key: const ValueKey('auto-submit-retired'),
+              ),
             ],
+            const SizedBox(height: 12),
             Field('agent-boards', CareersAgent.boards, _boards, help: CareersAgent.boardsHint),
             Field(
               'agent-keywords',

@@ -357,10 +357,11 @@ impl Core {
         }
         for c in self.agent_candidates(now)? {
             let effective = self.agent_effective(c.kind)?;
-            // Asked, a kind may be proposed up to its ceiling; unasked,
-            // only where the person's level reaches `prepare`.
+            // Asked, any kind may be proposed, a `verdict` too (its ceiling
+            // is a suggestion the person asked for); unasked, only where
+            // the person's level reaches `prepare`.
             let proposes = if asked {
-                ceiling(c.kind).is_some_and(|k| k >= Level::Prepare)
+                ceiling(c.kind).is_some()
             } else {
                 effective >= Level::Prepare
             };
@@ -418,6 +419,15 @@ impl Core {
     /// `Rejected`: `not_found`, `not_pending`.
     pub fn agent_decline(&self, id: &str) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
+        let (action, payload): (String, String) = self.db().conn.query_row(
+            "SELECT action, payload FROM agent_proposals WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        self.agent_declined(
+            &action,
+            &serde_json::from_str(&payload).unwrap_or(Value::Null),
+        )?;
         self.db().conn.execute(
             "UPDATE agent_proposals SET state = 'declined', decided_by = 'person', \
              decided_at = ?2 WHERE id = ?1",
@@ -446,6 +456,23 @@ impl Core {
             params![id, crate::api::now_rfc3339()],
         )?;
         self.agent_one(id)
+    }
+
+    /// Notes in the log something the product's own rule did (never a
+    /// proposal): done by the rule, nothing to undo. Once per `dedupe`.
+    #[cfg_attr(not(feature = "careers"), allow(dead_code))]
+    pub(crate) fn agent_note(&self, kind: &str, action: &str, dedupe: &str) -> Result<()> {
+        if self.agent_known(dedupe)? {
+            return Ok(());
+        }
+        let now = rfc(OffsetDateTime::now_utc());
+        self.db().conn.execute(
+            "INSERT INTO agent_proposals (id, kind, action, dedupe, subject, args, payload, \
+             sources, state, decided_by, created_at, expires_at, decided_at) \
+             VALUES (?1, ?2, ?3, ?4, '[]', '[]', 'null', '[]', 'done', 'rule', ?5, ?5, ?5)",
+            params![Uuid::new_v4().to_string(), kind, action, dedupe, now],
+        )?;
+        Ok(())
     }
 
     // ── the record ────────────────────────────────────────────────────
@@ -535,9 +562,15 @@ impl Core {
         let payload: Value = serde_json::from_str(&payload).unwrap_or(Value::Null);
         let (state, undo, error) = match self.agent_do(&action, &payload) {
             Ok(undo) => ("done", Some(undo.to_string()), None),
-            Err(CoreError::Rejected(code) | CoreError::InvalidShelf(code)) => {
-                ("failed", None, Some(code))
-            }
+            // The product's own rules refused it: kept, with the reason.
+            // Anything else (offline, a store failure) leaves it pending.
+            Err(
+                CoreError::Rejected(code)
+                | CoreError::InvalidShelf(code)
+                | CoreError::InvalidHr(code)
+                | CoreError::InvalidSentinel(code)
+                | CoreError::InvalidCareers(code),
+            ) => ("failed", None, Some(code)),
             Err(e) => return Err(e),
         };
         self.db().conn.execute(
@@ -624,7 +657,13 @@ impl Core {
     /// organization's (below); the other products propose nothing yet
     /// (ADR-0034, build order).
     #[cfg_attr(
-        not(any(feature = "shelf", feature = "hr_workspace")),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
@@ -636,13 +675,31 @@ impl Core {
         if self.hr_product().is_ok() {
             return self.hr_agent_candidates(now.date());
         }
+        #[cfg(feature = "sentinel_workspace")]
+        if self.sentinel_product().is_ok() {
+            return self.sentinel_agent_candidates(now);
+        }
+        #[cfg(feature = "careers")]
+        if self.careers_product().is_ok() {
+            return self.careers_agent_candidates();
+        }
+        #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+        if self.remote.domain() == "invest" {
+            return self.invest_agent_candidates(now);
+        }
         let _ = now;
         Ok(Vec::new())
     }
 
     /// Applies an action; returns how to take it back.
     #[cfg_attr(
-        not(any(feature = "shelf", feature = "hr_workspace")),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
@@ -651,6 +708,12 @@ impl Core {
             a if a.starts_with("shelf.") => self.shelf_agent_do(a, payload),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
+            #[cfg(feature = "careers")]
+            a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
             _ => {
                 let _ = payload;
                 Err(rejected("unknown_action"))
@@ -659,7 +722,13 @@ impl Core {
     }
 
     #[cfg_attr(
-        not(any(feature = "shelf", feature = "hr_workspace")),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
@@ -668,6 +737,10 @@ impl Core {
             a if a.starts_with("shelf.") => self.shelf_agent_can_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
                 let _ = undo;
                 Ok(false)
@@ -675,8 +748,34 @@ impl Core {
         }
     }
 
+    /// What a product does when the person says no: most do nothing; one
+    /// whose proposal mirrors a server's (Sentinel's review queue)
+    /// dismisses it there too.
     #[cfg_attr(
-        not(any(feature = "shelf", feature = "hr_workspace")),
+        not(any(feature = "sentinel_workspace", feature = "careers")),
+        allow(clippy::unused_self, clippy::unnecessary_wraps)
+    )]
+    fn agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        match action {
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
+            #[cfg(feature = "careers")]
+            a if a.starts_with("careers.") => self.careers_agent_declined(a, payload),
+            _ => {
+                let _ = payload;
+                Ok(())
+            }
+        }
+    }
+
+    #[cfg_attr(
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_take_back(&self, action: &str, undo: &Value) -> Result<()> {
@@ -685,6 +784,10 @@ impl Core {
             a if a.starts_with("shelf.") => self.shelf_agent_undo(a, undo),
             #[cfg(feature = "hr_workspace")]
             a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {
                 let _ = undo;
                 Err(rejected("cannot_undo"))

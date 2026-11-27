@@ -12,6 +12,9 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentProposal,
+        AgentRun,
+        AgentSettings,
         Failure,
         FailureKind,
         SentinelAddressProof,
@@ -111,6 +114,18 @@ abstract interface class CorePort {
   Future<List<SentinelProbeRun>> probeRuns({String? assetId});
   Future<List<SentinelImport>> imports();
   Future<SentinelWatchSummary> watchSummary(String now);
+  // How much Vigil may do (ADR-0034; the core's `agent.rs`).
+  Future<AgentSettings> agentSettings();
+  Future<AgentSettings> agentSetLevel(String level);
+  Future<AgentSettings> agentSetPaused(bool paused);
+  Future<AgentRun> agentRun();
+  Future<AgentRun> agentAsk();
+  Future<List<AgentProposal>> agentProposals();
+  Future<List<AgentProposal>> agentLog(int limit);
+  Future<AgentProposal> agentApprove(String id);
+  Future<AgentProposal> agentDecline(String id);
+  Future<AgentProposal> agentUndo(String id);
+
   Future<List<SentinelSuggestion>> suggestions();
   Future<void> dismissSuggestion(String id);
   Future<String?> acceptSuggestion(String id);
@@ -283,6 +298,26 @@ class BridgeCore implements CorePort {
   Future<List<SentinelImport>> imports() => _core.sentinelImports();
   @override
   Future<SentinelWatchSummary> watchSummary(String now) => _core.sentinelWatchSummary(now: now);
+  @override
+  Future<AgentSettings> agentSettings() => _core.agentSettings();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) => _core.agentSetLevel(level: level);
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
+  @override
+  Future<AgentRun> agentRun() => _core.agentRun();
+  @override
+  Future<AgentRun> agentAsk() => _core.agentAsk();
+  @override
+  Future<List<AgentProposal>> agentProposals() => _core.agentProposals();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) => _core.agentLog(limit: limit);
+  @override
+  Future<AgentProposal> agentApprove(String id) => _core.agentApprove(id: id);
+  @override
+  Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<List<SentinelSuggestion>> suggestions() => _core.sentinelSuggestions();
   @override

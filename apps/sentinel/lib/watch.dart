@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'findings.dart';
 import 'settings.dart';
@@ -112,6 +113,18 @@ class _WatchScreenState extends State<WatchScreen> {
           ),
         ],
         const SizedBox(height: Space.md),
+        // Vigil's help (ADR-0034): asked once the estate has something in
+        // it (not in focus), then what it prepared, waiting for the member.
+        if ((w.assets.isNotEmpty || w.findings.isNotEmpty) &&
+            !access.focusMode &&
+            w.agent?.chosen == false) ...[
+          AgentQuestion(host: w, look: sentinelLook),
+          const SizedBox(height: Space.md),
+        ],
+        if (w.proposals.isNotEmpty) ...[
+          AgentSuggestions(host: w, look: sentinelLook),
+          const SizedBox(height: Space.md),
+        ],
         SentinelCard(
           title: context.t(SentinelFindings.posture),
           trailing: mark == null
@@ -204,10 +217,16 @@ class _WatchScreenState extends State<WatchScreen> {
           SentinelCard(
             title: context.t(SentinelFindings.review),
             children: [
-              if (w.suggestions.isEmpty)
-                Quiet(context.t(SentinelFindings.reviewEmpty))
+              if (w.reviewQueue.isEmpty)
+                Quiet(
+                  context.t(
+                    w.suggestions.isEmpty
+                        ? SentinelFindings.reviewEmpty
+                        : SentinelFindings.reviewInSuggestions,
+                  ),
+                )
               else
-                for (final sg in w.suggestions) _Suggestion(workspace: w, suggestion: sg),
+                for (final sg in w.reviewQueue) _Suggestion(workspace: w, suggestion: sg),
             ],
           ),
         Quiet(context.t(SentinelCommon.disclaimer)),

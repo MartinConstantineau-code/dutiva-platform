@@ -3,13 +3,14 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
 
-class Book extends ChangeNotifier {
+class Book extends ChangeNotifier implements AssistantHost {
   Book(
     this._core, {
     this.preview = false,
@@ -58,6 +59,12 @@ class Book extends ChangeNotifier {
   }
 
   bool get signedIn => preview || email != null;
+
+  /// How much Tally may do (ADR-0034), and what it prepared.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
 
   /// Today as the steadying rules see it (ADR-0013), from the core.
   Steady? steady;
@@ -609,7 +616,73 @@ class Book extends ChangeNotifier {
     }
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');
+    await _readAgent();
     revision++;
     notifyListeners();
   }
+
+  // ── Tally's suggestions (ADR-0034) ────────────────────────────────
+
+  /// A look the holder didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. Never blocks the book.
+  Future<void> _readAgent() async {
+    if (!signedIn) return;
+    try {
+      await _core.agentRun();
+      agent = await _core.agentSettings();
+      proposals = await _core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await _core.agentSetLevel(level);
+    await _reload();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await _core.agentSetPaused(paused);
+    await _reload();
+  }
+
+  /// Nothing Tally prepares runs alone, so the switch is never shown.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await _core.agentAsk();
+    await _reload();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    try {
+      return await _core.agentApprove(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await _core.agentDecline(id);
+    await _reload();
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    try {
+      return await _core.agentUndo(id);
+    } finally {
+      await _reload();
+    }
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => _core.agentLog(200);
 }

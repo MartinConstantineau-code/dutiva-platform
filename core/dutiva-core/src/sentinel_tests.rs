@@ -1520,3 +1520,182 @@ What is open?"
     assert_eq!(out.kind, "crisis");
     assert_eq!(fake.0.lock().unwrap().calls.len(), before);
 }
+
+// ── Vigil's suggestions (ADR-0034) ────────────────────────────────────
+
+#[cfg(feature = "agent")]
+mod assistant {
+    use super::*;
+    use crate::sentinel_book::{
+        SENTINEL_ACKNOWLEDGE, SENTINEL_RENEW_ATTESTATION, SENTINEL_RENEW_RISK,
+    };
+
+    fn old_finding(fake: &Fake, core: &Core, org: &str, days: i64) -> String {
+        let id = Uuid::new_v4().to_string();
+        server_row(
+            fake,
+            core,
+            "sentinel_findings",
+            json!({
+                "id": id, "organization_id": org, "kind": "dns_record", "severity": "high",
+                "status": "new", "signature": "dmarc_missing", "dedupe_key": format!("k-{id}"),
+                "title_en": "DMARC is missing", "title_fr": "DMARC est absent",
+                "first_seen_at": rfc3339(OffsetDateTime::now_utc() - Duration::days(days)),
+                "last_seen_at": rfc3339(OffsetDateTime::now_utc()),
+            }),
+        );
+        id
+    }
+
+    fn actions(core: &Core) -> Vec<String> {
+        let mut a: Vec<String> = core
+            .agent_proposals()
+            .unwrap()
+            .into_iter()
+            .map(|p| p.action)
+            .collect();
+        a.sort();
+        a
+    }
+
+    #[test]
+    fn an_untriaged_finding_is_only_ever_suggested_when_asked() {
+        let (fake, core, org) = member("member");
+        let old = old_finding(&fake, &core, &org, 9);
+        old_finding(&fake, &core, &org, 2);
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        assert_eq!(core.agent_ask().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(
+            (p.kind.as_str(), p.action.as_str()),
+            ("verdict", SENTINEL_ACKNOWLEDGE)
+        );
+        assert_eq!(
+            p.args,
+            ["DMARC is missing", "DMARC est absent", "high", "9"]
+        );
+        let done = core.agent_approve(&p.id).unwrap();
+        assert_eq!(done.state, "done");
+        assert!(!done.undoable);
+        assert_eq!(core.sentinel_finding(&old).unwrap().status, "acknowledged");
+    }
+
+    #[test]
+    fn an_attestation_lapsing_is_prepared_again_and_undone_by_removing_it() {
+        let (_fake, core, _org) = member("member");
+        let in_days = |d: i64| rfc3339(OffsetDateTime::now_utc() + Duration::days(d));
+        core.sentinel_save_attestation(&SentinelAttestation {
+            subject: "Google Workspace".into(),
+            claim: "mfa".into(),
+            attested_until: Some(in_days(5)),
+            ..SentinelAttestation::default()
+        })
+        .unwrap();
+        // Far off: nothing.
+        core.sentinel_save_attestation(&SentinelAttestation {
+            subject: "Laptops".into(),
+            claim: "disk_encrypted".into(),
+            attested_until: Some(in_days(60)),
+            ..SentinelAttestation::default()
+        })
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(p.action, SENTINEL_RENEW_ATTESTATION);
+        assert_eq!(p.args[..2], ["mfa", "Google Workspace"]);
+        let done = core.agent_approve(&p.id).unwrap();
+        assert!(done.undoable);
+        assert_eq!(core.sentinel_attestations().unwrap().len(), 3);
+        // The renewal covers it: nothing new to propose.
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        core.agent_undo(&p.id).unwrap();
+        assert_eq!(core.sentinel_attestations().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_risk_accept_lapsing_is_an_admins_and_only_when_asked() {
+        let in_days = |d: i64| rfc3339(OffsetDateTime::now_utc() + Duration::days(d));
+        let (fake, core, org) = member("owner");
+        let f = finding(&fake, &core, &org, "new", "high");
+        core.sentinel_accept_risk(&f, "Isolated VLAN", &in_days(5))
+            .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        core.agent_ask().unwrap();
+        assert_eq!(actions(&core), [SENTINEL_RENEW_RISK]);
+        let p = core.agent_proposals().unwrap().remove(0);
+        core.agent_approve(&p.id).unwrap();
+        let accepts = core.sentinel_risk_accepts().unwrap();
+        assert_eq!(accepts.len(), 2);
+        assert!(accepts.iter().all(|r| r.reason == "Isolated VLAN"));
+
+        // A member never sees it.
+        let (fake, core, org) = member("member");
+        let f = finding(&fake, &core, &org, "new", "high");
+        fake.0.lock().unwrap().orgs[0].2 = "owner".into();
+        core.sentinel_door().unwrap();
+        core.sentinel_accept_risk(&f, "x", &in_days(5)).unwrap();
+        fake.0.lock().unwrap().orgs[0].2 = "member".into();
+        core.sentinel_door().unwrap();
+        core.agent_ask().unwrap();
+        assert!(actions(&core).iter().all(|a| a != SENTINEL_RENEW_RISK));
+    }
+
+    #[test]
+    fn the_servers_suggestions_are_approved_or_dismissed_from_the_same_card() {
+        let (fake, core, org) = member("member");
+        let suggestion = |kind: &str| {
+            let id = Uuid::new_v4().to_string();
+            server_row(
+                &fake,
+                &core,
+                "sentinel_suggestions",
+                json!({"id": id, "organization_id": org, "kind": kind, "status": "pending",
+                       "title_en": "Watch the certificate", "title_fr": "Surveiller le certificat",
+                       "payload": {}, "filed_by": "sweep", "dedupe_key": id}),
+            );
+            id
+        };
+        let check = suggestion("check_add");
+        let risk = suggestion("risk_accept");
+        core.agent_set_level("prepare").unwrap();
+        // Unasked, the check (a record); the risk-accept is a verdict.
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(p.subject, std::slice::from_ref(&check));
+        assert_eq!(
+            p.args,
+            [
+                "Watch the certificate",
+                "Surveiller le certificat",
+                "check_add"
+            ]
+        );
+        core.agent_ask().unwrap();
+        let q = core
+            .agent_proposals()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.subject == [risk.clone()])
+            .unwrap();
+        assert_eq!(q.kind, "verdict");
+        // Declined here: dismissed in Sentinel's own queue too.
+        core.agent_decline(&q.id).unwrap();
+        assert!(
+            core.sentinel_suggestions()
+                .unwrap()
+                .iter()
+                .all(|s| s.id != risk)
+        );
+        // Approved: accepted on the server.
+        assert_eq!(core.agent_approve(&p.id).unwrap().state, "done");
+        let calls = &fake.0.lock().unwrap().calls;
+        assert!(
+            calls
+                .iter()
+                .any(|(n, b)| n == "sentinel-ai" && b["suggestion_id"] == json!(check))
+        );
+    }
+}

@@ -13,6 +13,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -136,6 +137,20 @@ class SettingsScreen extends StatelessWidget {
               onChanged: prefs.setAccess,
             ),
           ],
+        ),
+        ListenableBuilder(
+          listenable: workspace,
+          builder: (context, _) => CareersCard(
+            title: careersLook.fill(context, AgentText.heading),
+            children: [
+              AgentSettingsSection(
+                host: workspace,
+                look: careersLook,
+                heading: false,
+                about: CareersAssistant.what,
+              ),
+            ],
+          ),
         ),
         CareersCard(
           title: context.t(CareersCommon.yourData),

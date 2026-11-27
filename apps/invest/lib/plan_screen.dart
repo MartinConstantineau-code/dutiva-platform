@@ -5,12 +5,14 @@
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/invest.dart' show InvestAgent;
 import 'package:dutiva_web/install_offer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'assistant.dart';
 import 'book.dart';
 import 'charter_screen.dart' show CharterCard;
 import 'headlines.dart';
@@ -74,6 +76,21 @@ class PlanScreen extends StatelessWidget {
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),
                     if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
+                    // How much Tally may do (ADR-0034).
+                    if (!book.preview) ...[
+                      const SizedBox(height: Space.md),
+                      Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                          child: AgentSettingsSection(
+                            host: book,
+                            look: investLook(book),
+                            about: InvestAgent.what,
+                          ),
+                        ),
+                      ),
+                    ],
                     // Headlines: muted sources and the paywall choice.
                     const SizedBox(height: Space.md),
                     Card(

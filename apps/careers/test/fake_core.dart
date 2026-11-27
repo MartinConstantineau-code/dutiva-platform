@@ -419,4 +419,122 @@ class FakeCore implements CorePort {
 
   @override
   Future<void> forgetClaireThread(String threadId) async => threads.remove(threadId);
+
+  // ── Claire's suggestions (ADR-0034): each package awaiting the
+  // candidate is proposed at `prepare` (or when asked); approving sends
+  // it, declining skips it. Answered already by default, so the board is
+  // the screen the other tests read.
+
+  String assistantLevel = 'suggest';
+  bool assistantChosen = true;
+  bool assistantPaused = false;
+
+  /// The core's note that applying on the candidate's behalf was retired.
+  bool retiredNote = false;
+  final _proposals = <String, AgentProposal>{};
+
+  AgentSettings _assistant() => AgentSettings(
+    level: assistantLevel,
+    chosen: assistantChosen,
+    paused: assistantPaused,
+    act: const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _as(AgentProposal p, String state) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: 'person',
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: '2026-11-23T12:00:00Z',
+    undoable: false,
+  );
+
+  @override
+  Future<AgentSettings> assistantSettings() async => _assistant();
+  @override
+  Future<AgentSettings> assistantSetLevel(String level) async {
+    assistantLevel = level;
+    assistantChosen = true;
+    return _assistant();
+  }
+
+  @override
+  Future<AgentSettings> assistantSetPaused(bool paused) async {
+    assistantPaused = paused;
+    return _assistant();
+  }
+
+  Future<AgentRun> _look({required bool asked}) async {
+    final looks = asked ? assistantLevel != 'off' : !assistantPaused && assistantLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    var n = 0;
+    for (final a in packages.where((a) => a.awaiting)) {
+      final id = 'p-${a.id}';
+      if (_proposals.containsKey(id)) continue;
+      _proposals[id] = AgentProposal(
+        id: id,
+        kind: 'send',
+        action: 'careers.send_package',
+        subject: [a.id],
+        args: [a.title, a.company, a.matchScore?.toString() ?? ''],
+        sources: [a.id],
+        state: 'pending',
+        createdAt: '2026-11-23T12:00:00Z',
+        expiresAt: '2026-11-30T12:00:00Z',
+        undoable: false,
+      );
+      n++;
+    }
+    return AgentRun(proposed: n, done: 0, expired: 0);
+  }
+
+  @override
+  Future<AgentRun> assistantRun() => _look(asked: false);
+  @override
+  Future<AgentRun> assistantAsk() => _look(asked: true);
+  @override
+  Future<List<AgentProposal>> assistantProposals() async =>
+      _proposals.values.where((p) => p.state == 'pending').toList();
+  @override
+  Future<List<AgentProposal>> assistantLog(int limit) async => [
+    ..._proposals.values.where((p) => p.state != 'pending'),
+    if (retiredNote)
+      const AgentProposal(
+        id: 'note',
+        kind: 'send',
+        action: 'careers.auto_submit_retired',
+        subject: [],
+        args: [],
+        sources: [],
+        state: 'done',
+        decidedBy: 'rule',
+        createdAt: '2026-11-23T12:00:00Z',
+        expiresAt: '2026-11-23T12:00:00Z',
+        undoable: false,
+      ),
+  ];
+  @override
+  Future<AgentProposal> assistantApprove(String id) async {
+    final p = _proposals[id]!;
+    await agentSubmit(p.subject.first);
+    return _proposals[id] = _as(p, 'done');
+  }
+
+  @override
+  Future<AgentProposal> assistantDecline(String id) async {
+    final p = _proposals[id]!;
+    await agentSkip(p.subject.first);
+    return _proposals[id] = _as(p, 'declined');
+  }
+
+  @override
+  Future<AgentProposal> assistantUndo(String id) async =>
+      throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
 }

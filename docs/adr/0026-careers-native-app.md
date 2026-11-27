@@ -144,6 +144,8 @@ portal stays on the web until its own app").
    settings, Run a search now, the log, and approving or skipping a
    package. `auto_submit` is offered only after the candidate opts in,
    in words that say it applies on their behalf up to their cap.
+   (Amended 2026-11-27 by [ADR-0034](0034-assistant-autonomy.md):
+   `auto_submit` is retired; every package waits for the candidate.)
    Nothing about the agent runs on the device.
 10. **Self-serve, closed.** Sign-up is open, by email code or link,
     with no invite. The app adds an export of everything the candidate

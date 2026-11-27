@@ -10,6 +10,9 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentProposal,
+        AgentRun,
+        AgentSettings,
         CareersAgentApplication,
         CareersAgentScan,
         CareersAgentSettings,
@@ -66,6 +69,19 @@ abstract interface class CorePort {
   Future<void> agentSkip(String id);
   Future<CareersAgentScan> agentScan();
   Future<String> agentSubmit(String id);
+
+  // How much Claire may do (ADR-0034; the core's `agent.rs`). Named
+  // `assistant…` here: `agent…` above is the job-search agent's.
+  Future<AgentSettings> assistantSettings();
+  Future<AgentSettings> assistantSetLevel(String level);
+  Future<AgentSettings> assistantSetPaused(bool paused);
+  Future<AgentRun> assistantRun();
+  Future<AgentRun> assistantAsk();
+  Future<List<AgentProposal>> assistantProposals();
+  Future<List<AgentProposal>> assistantLog(int limit);
+  Future<AgentProposal> assistantApprove(String id);
+  Future<AgentProposal> assistantDecline(String id);
+  Future<AgentProposal> assistantUndo(String id);
 
   // The four tools.
   Future<CareersToolResult> tool(
@@ -143,6 +159,26 @@ class BridgeCore implements CorePort {
 
   @override
   Future<CareersAgentSettings> agentSettings() => _core.careersAgentSettings();
+  @override
+  Future<AgentSettings> assistantSettings() => _core.agentSettings();
+  @override
+  Future<AgentSettings> assistantSetLevel(String level) => _core.agentSetLevel(level: level);
+  @override
+  Future<AgentSettings> assistantSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
+  @override
+  Future<AgentRun> assistantRun() => _core.agentRun();
+  @override
+  Future<AgentRun> assistantAsk() => _core.agentAsk();
+  @override
+  Future<List<AgentProposal>> assistantProposals() => _core.agentProposals();
+  @override
+  Future<List<AgentProposal>> assistantLog(int limit) => _core.agentLog(limit: limit);
+  @override
+  Future<AgentProposal> assistantApprove(String id) => _core.agentApprove(id: id);
+  @override
+  Future<AgentProposal> assistantDecline(String id) => _core.agentDecline(id: id);
+  @override
+  Future<AgentProposal> assistantUndo(String id) => _core.agentUndo(id: id);
   @override
   Future<void> saveAgentSettings(CareersAgentSettings settings) =>
       _core.careersSaveAgentSettings(settings: settings);

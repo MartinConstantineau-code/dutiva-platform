@@ -46,6 +46,7 @@ class AssistantLook {
     required this.failure,
     this.actKind,
     this.actWhat,
+    this.onDone,
   });
 
   /// The assistant's name (`{assistant}`), or the app's where it has none.
@@ -64,6 +65,10 @@ class AssistantLook {
 
   /// What that switch covers, in a line.
   final Msg? actWhat;
+
+  /// After a suggestion the person approved is done: where the app goes
+  /// next (a reminder opens what it is about). Nothing when null.
+  final void Function(BuildContext context, AgentProposal done)? onDone;
 
   /// Fills `{assistant}`, then the rest.
   String fill(BuildContext context, Msg m, [Map<String, String> more = const {}]) =>
@@ -207,8 +212,11 @@ class AgentSuggestions extends StatelessWidget {
                     HapticFeedback.mediumImpact();
                     try {
                       final done = await host.approve(p.id);
-                      if (context.mounted && done.state != 'done') {
+                      if (!context.mounted) return;
+                      if (done.state != 'done') {
                         _say(context, context.t(agentStateWords(done)));
+                      } else {
+                        look.onDone?.call(context, done);
                       }
                     } on Object catch (e) {
                       if (context.mounted) _say(context, context.t(look.failure(e)));
@@ -269,7 +277,12 @@ class AgentSettingsSection extends StatelessWidget {
           ),
         if (about != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
+            padding: EdgeInsets.fromLTRB(
+              heading ? Space.lg : 0,
+              0,
+              heading ? Space.lg : 0,
+              Space.sm,
+            ),
             child: _quiet(context, context.t(about!)),
           ),
         RadioGroup<String>(

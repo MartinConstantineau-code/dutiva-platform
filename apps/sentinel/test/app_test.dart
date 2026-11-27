@@ -25,11 +25,15 @@ Future<FakeCore> pumpApp(
   bool french = false,
   ThemeMode theme = ThemeMode.light,
   FakeCore? core,
+  // Vigil's first-use question (ADR-0034) answered already, so Watch is
+  // the one every other test reads.
+  bool agentAsked = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+  if (agentAsked) fake.agentChosen = true;
   final workspace = Workspace(
     fake,
     now: () => DateTime.utc(2026, 11, 23, 12),
@@ -497,6 +501,62 @@ void main() {
       await enter(tester, 'attest-subject', 'Google Workspace');
       await tap(tester, 'attest-save');
       expect(core.attestationList.single.claim, 'mfa');
+    });
+  });
+
+  group('Vigil’s suggestions (ADR-0034)', () {
+    testWidgets('asked once on Watch, then the review queue is approved from one card', (
+      tester,
+    ) async {
+      final core = busy();
+      await pumpApp(tester, core: core, agentAsked: false);
+      expect(find.text('How much should Vigil do for you?'), findsOneWidget);
+      await tap(tester, 'agent-choose-prepare');
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsOneWidget);
+      expect(find.text('From the review queue: Watch maple.ca’s certificate'), findsOneWidget);
+      // Not twice: the queue says where it went.
+      expect(find.byKey(const ValueKey('accept-s1')), findsNothing);
+      await tap(tester, 'approve-p-1');
+      expect(core.calls, contains('accept:s1'));
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+    });
+
+    testWidgets('declined here, dismissed in the queue too, in French and dark', (tester) async {
+      final core = busy()..agentLevel = 'prepare';
+      await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
+      expect(
+        find.text('De la file de révision : Surveiller le certificat de maple.ca'),
+        findsOneWidget,
+      );
+      await tap(tester, 'decline-p-1');
+      expect(core.suggestionList, isEmpty);
+      expect((await core.agentLog(10)).single.state, 'declined');
+    });
+
+    testWidgets('a risk-accept from the queue is a verdict: only on Look now', (tester) async {
+      final core = busy()..agentLevel = 'prepare';
+      core.suggestionList
+        ..clear()
+        ..add(
+          const SentinelSuggestion(
+            id: 's2',
+            kind: 'risk_accept',
+            titleEn: 'Accept the risk on the old printer',
+            titleFr: 'Accepter le risque sur la vieille imprimante',
+            payloadJson: '{}',
+            filedBy: 'sweep',
+            pendingSync: false,
+          ),
+        );
+      await pumpApp(tester, core: core, size: laptop);
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(SentinelAgent.what.en));
+      expect(find.text(SentinelAgent.what.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
+      await tap(tester, 'agent-look');
+      expect(find.text(AgentText.lookedOne.en), findsOneWidget);
+      expect((await core.agentProposals()).single.kind, 'verdict');
     });
   });
 

@@ -1750,4 +1750,121 @@ class FakeCore implements CorePort {
     erased = true;
     email = null;
   }
+
+  // ── Tally's suggestions (ADR-0034): what the tests seed is proposed at
+  // `prepare` (or when asked); approving a draft sale drafts it, as the
+  // core does, and a reminder is simply done. Answered already by default,
+  // so Today is the screen the other tests read.
+
+  String agentLevel = 'suggest';
+  bool agentChosen = true;
+  bool agentPaused = false;
+
+  /// What the core would find: (action, kind, args).
+  final agentSeed = <(String, String, List<String>)>[];
+  final _proposals = <String, AgentProposal>{};
+
+  AgentSettings _agent() => AgentSettings(
+    level: agentLevel,
+    chosen: agentChosen,
+    paused: agentPaused,
+    act: const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _as(AgentProposal p, String state, {String? by}) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: by ?? p.decidedBy,
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: state == 'pending' ? null : '2026-11-20T12:00:00Z',
+    undoable: state == 'done' && p.action == 'invest.rebalance_draft',
+  );
+
+  @override
+  Future<AgentSettings> agentSettings() async => _agent();
+
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async {
+    agentLevel = level;
+    agentChosen = true;
+    return _agent();
+  }
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async {
+    agentPaused = paused;
+    return _agent();
+  }
+
+  Future<AgentRun> _look({required bool asked}) async {
+    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    var n = 0;
+    for (final (i, (action, kind, args)) in agentSeed.indexed) {
+      final id = 'p-${i + 1}';
+      if (_proposals.containsKey(id)) continue;
+      _proposals[id] = AgentProposal(
+        id: id,
+        kind: kind,
+        action: action,
+        subject: const ['x'],
+        args: args,
+        sources: const ['x'],
+        state: 'pending',
+        createdAt: '2026-11-20T12:00:00Z',
+        expiresAt: '2026-11-27T12:00:00Z',
+        undoable: false,
+      );
+      n++;
+    }
+    return AgentRun(proposed: n, done: 0, expired: 0);
+  }
+
+  @override
+  Future<AgentRun> agentRun() => _look(asked: false);
+
+  @override
+  Future<AgentRun> agentAsk() => _look(asked: true);
+
+  @override
+  Future<List<AgentProposal>> agentProposals() async =>
+      _proposals.values.where((p) => p.state == 'pending').toList();
+
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async =>
+      _proposals.values.where((p) => p.state != 'pending').toList().reversed.take(limit).toList();
+
+  @override
+  Future<AgentProposal> agentApprove(String id) async {
+    final p = _proposals[id]!;
+    if (p.action == 'invest.rebalance_draft') {
+      await draftTrade(
+        NewTrade(
+          accountId: 'a2',
+          symbol: p.args[0],
+          assetClass: 'equity',
+          side: 'sell',
+          quantity: p.args[1],
+          mode: p.args[5],
+          orderType: 'market',
+        ),
+      );
+    }
+    return _proposals[id] = _as(p, 'done', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentDecline(String id) async =>
+      _proposals[id] = _as(_proposals[id]!, 'declined', by: 'person');
+
+  @override
+  Future<AgentProposal> agentUndo(String id) async =>
+      _proposals[id] = _as(_proposals[id]!, 'undone');
 }

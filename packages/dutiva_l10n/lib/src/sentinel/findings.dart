@@ -56,6 +56,10 @@ abstract final class SentinelFindings {
     'Les vérifications ont été lancées.',
   ); // [FR self-authored]
   static const review = Msg('To review', 'À examiner'); // [FR self-authored]
+  static const reviewInSuggestions = Msg(
+    'Everything here waits in Vigil’s suggestions, above.',
+    'Tout ce qui est ici attend dans les suggestions de Vigil, plus haut.',
+  ); // [FR self-authored]
   static const reviewEmpty = Msg('Nothing to review.', 'Rien à examiner.'); // [FR self-authored]
   static const accept = Msg('Accept', 'Accepter'); // [FR self-authored]
   static const dismiss = Msg('Dismiss', 'Écarter'); // [FR self-authored]

@@ -19,6 +19,7 @@ memories and sync.
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
 | `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder. |
+| `lib/assistant.dart` | Tally's suggestions in Invest's words (`investLook`) for the shared screens of `dutiva_assistant` (ADR-0034): an approved reminder opens Check-ups or the Charter, an approved draft sale opens Trades. |
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
@@ -639,6 +640,22 @@ Preferences are stored in plain platform preferences
 in the encrypted book. They hold nothing personal, and they must apply
 before the book opens and after sign-out. Values the app does not
 understand fall back to the system's.
+
+## Tally's suggestions
+
+[ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
+`trades.rs` (see [Core](Core.md#the-assistants-autonomy)). Once there is
+a portfolio, Today asks once how much Tally should do (never in drop
+mode, nor in the preview). At "Do the legwork for me" Tally prepares, on
+Today: a reminder to answer a check-up's questions (Do it opens
+Check-ups), a reminder to look back on a decision (opens the Charter),
+cancelling a draft about to end, and, when the Charter is in breach on
+one holding, a draft sale back to the limit (Do it drafts it and opens
+Trades, where it waits for the holder's OK). Tally never places a trade.
+The You tab holds the level, what Tally looks at, pause, Look now and
+"What Tally did". `test/assistant_test.dart` drives it, in English and
+French, phone and laptop, light and dark, and checks the words against
+`bannedIn`.
 
 ## The app lock
 
