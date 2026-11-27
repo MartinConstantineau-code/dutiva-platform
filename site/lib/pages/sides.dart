@@ -33,8 +33,8 @@ final youPage = Page(
       ), // [FR self-authored]
       lead: const [
         Msg(
-          'Each one is in English and French, has its own account, and keeps what you put in '
-              'it to itself.',
+          'Each one works in English and French, has its own account, and keeps what you put '
+              'in it to itself.',
           // [FR self-authored]
           'Chacune est en français et en anglais, a son propre compte et garde pour elle ce '
               'que vous y mettez.',
@@ -56,35 +56,35 @@ final youPage = Page(
     ),
     section(
       l,
-      const Msg('Yours, and only yours', 'À vous, et à vous seul'), // [FR self-authored]
+      const Msg('What stays private', 'Ce qui reste privé'), // [FR self-authored]
       cards(l, const [
         Card(
           Msg('One account per app', 'Un compte par application'),
           Msg(
-            'Each app has its own sign-in. Nothing you put in one is read by another.',
+            'Each app has its own sign-in, and nothing you put in one is read by another.',
             // [FR self-authored]
-            'Chaque application a sa propre connexion. Aucune ne lit ce que vous mettez dans '
+            'Chaque application a sa propre connexion, et aucune ne lit ce que vous mettez dans '
                 'une autre.',
           ),
         ),
         Card(
           Msg('If your employer offers Wellness', 'Si votre employeur offre Mieux-être'),
           Msg(
-            'An organization can offer you Dutiva Wellness. It never sees your check-ins, '
+            'Your employer can offer you Dutiva Wellness, but it never sees your check-ins, '
                 'habits or journal entries.',
             // [FR self-authored]
-            'Une organisation peut vous offrir Dutiva Mieux-être. Elle ne voit jamais vos '
+            'Votre employeur peut vous offrir Dutiva Mieux-être, mais il ne voit jamais vos '
                 'bilans, vos habitudes ni vos entrées de journal.',
           ),
         ),
         Card(
-          Msg('The assistant drafts. You decide.', 'L’assistant rédige. Vous décidez.'),
+          Msg('You make the decisions', 'C’est vous qui décidez'),
           Msg(
-            'Mira in Wellness and Tally in Invest draft and point things out. The decisions '
-                'stay yours.',
+            'Mira in Wellness and Tally in Invest can write drafts and point things out, but '
+                'what you do with them is up to you.',
             // [FR self-authored]
-            'Mira dans Mieux-être et Tally dans Invest rédigent et signalent. Les décisions '
-                'vous reviennent.',
+            'Mira dans Mieux-être et Tally dans Invest peuvent rédiger et vous signaler des '
+                'choses, mais ce que vous en faites ne dépend que de vous.',
           ),
         ),
       ]),
@@ -111,34 +111,36 @@ final organizationsPage = Page(
   ), // [FR self-authored]
   description: const Msg(
     'Canadian apps for organizations, in English and French: HR compliance support for '
-        'employers today, and a press desk, operations records and security posture in '
-        'development.',
+        'employers today, and apps for press, operations and security checks in development.',
     // [FR self-authored]
     'Des applications canadiennes pour les organisations : la conformité RH pour les '
-        'employeurs, et un bureau de presse, des dossiers opérationnels et la posture de '
-        'sécurité en développement.',
+        'employeurs, et des applications pour la presse, les opérations et les vérifications '
+        'de sécurité en développement.',
   ),
   body: (l) {
     final from = const Msg(
-      'Paid plans start at {p} a month.',
-      'Les forfaits payants commencent à {p} par mois.',
+      'Paid plans will start at {p} a month. They’re an early preview, so they aren’t on sale '
+          'yet.',
+      'Les forfaits payants commenceront à {p} par mois. C’est un aperçu : ils ne sont pas '
+          'encore en vente.',
     ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french));
     return [
       hero(
         l: l,
         title: const Msg(
-          'HR compliance today. Press, operations and security on the way.',
-          'La conformité RH aujourd’hui. Presse, opérations et sécurité en chemin.',
+          'Start with HR today. Press, operations and security checks are coming.',
+          'Commencez par les RH dès aujourd’hui. Presse, opérations et vérifications de '
+              'sécurité suivront.',
         ), // [FR self-authored]
         lead: const [
           Msg(
             'Dutiva makes apps for Canadian organizations, in English and French. Each one '
-                'stands on its own, with its own sign-in for your team: start with what you '
-                'need today.',
+                'has its own sign-in for your team, so you can start with the one you need now '
+                'and add others later.',
             // [FR self-authored]
             'Dutiva conçoit des applications pour les organisations canadiennes, en français '
-                'et en anglais. Chacune est autonome, avec sa propre connexion pour votre '
-                'équipe : commencez par ce dont vous avez besoin aujourd’hui.',
+                'et en anglais. Chacune a sa propre connexion pour votre équipe : commencez par '
+                'celle dont vous avez besoin maintenant, et ajoutez les autres plus tard.',
           ),
         ],
         actions: [
@@ -200,13 +202,14 @@ ${notice(l, hrDisclaimer)}
         const Msg('In development', 'En développement'), // [FR self-authored]
         appGrid(l, [press, ops, sentinel]),
         intro: const Msg(
-          'These aren’t open yet, and there are no dates to share. You can try each one’s early '
-              'testing build now; when they open, any organization will be able to sign up and '
-              'set up without talking to anyone.',
+          'These aren’t open yet, and we don’t have dates to share. You can try an early '
+              'testing build of each one now. Once they open, any organization will be able to '
+              'sign up and get set up on its own, without having to talk to anyone.',
           // [FR self-authored]
-          'Elles ne sont pas encore ouvertes, et aucune date n’est fixée. Vous pouvez essayer '
-              'la version d’essai de chacune dès maintenant; à leur ouverture, toute '
-              'organisation pourra s’inscrire et se configurer sans parler à qui que ce soit.',
+          'Elles ne sont pas encore ouvertes, et nous n’avons pas de date à annoncer. Vous '
+              'pouvez déjà essayer une version d’essai de chacune. À leur ouverture, toute '
+              'organisation pourra s’inscrire et se configurer seule, sans avoir à parler à qui '
+              'que ce soit.',
         ),
         tint: true,
       ),
@@ -215,7 +218,7 @@ ${notice(l, hrDisclaimer)}
         const Msg('For your people', 'Pour votre personnel'), // [FR self-authored]
         '''<ul class="cards">
 <li class="card"><h3>${esc(const Msg('Offer Dutiva Wellness', 'Offrir Dutiva Mieux-être').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="more"><a href="${wellness.path.of(l)}">${esc(navLabel(wellness).of(l))}</a></p></li>
-<li class="card"><h3>${esc(const Msg('Hiring, from both sides', 'Le recrutement, des deux côtés').of(l))}</h3><p>${esc(const Msg('Hire in the same workspace as the rest of your HR work. Candidates browse roles from employers hiring through Dutiva on Dutiva Careers.', 'Recrutez dans le même espace que le reste de votre travail RH. Les candidats parcourent les postes des employeurs qui recrutent avec Dutiva sur Dutiva Carrières.').of(l))}</p><p class="more"><a href="$careersApp" rel="noopener">${esc(careers.name.of(l))}</a></p></li>
+<li class="card"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="more"><a href="$careersApp" rel="noopener">${esc(careers.name.of(l))}</a></p></li>
 </ul>''', // [FR self-authored]
       ),
       _closing(
@@ -232,7 +235,7 @@ String _closing(Lang l, Msg question, Side other) =>
     '''<section class="band closing">
 <div class="wrap">
 <h2>${esc(question.of(l))}</h2>
-<p>${esc(const Msg('Dutiva has apps for both. Questions? Write to support@dutiva.ca.', 'Dutiva a des applications pour les deux. Des questions? Écrivez à support@dutiva.ca.').of(l))}</p>
+<p>${esc(const Msg('Dutiva makes apps for both. If you have a question, write to support@dutiva.ca.', 'Dutiva conçoit des applications pour les deux. Pour toute question, écrivez à support@dutiva.ca.').of(l))}</p>
 <div class="actions">${button(other.path.of(l), other.label.of(l), primary: true)}${button('mailto:support@dutiva.ca', const Msg('Write to us', 'Nous écrire').of(l))}</div>
 </div>
 </section>'''; // [FR self-authored]

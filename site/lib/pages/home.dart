@@ -24,13 +24,13 @@ Page homePage(Map<String, String> assets) => Page(
     'Dutiva — des applications canadiennes pour les personnes et les organisations',
   ), // [FR self-authored]
   description: const Msg(
-    'Dutiva Canada Inc. makes bilingual apps. For organizations: HR compliance support, with a '
-        'press desk, operations records and security posture in development. For you: '
-        'wellbeing, your portfolio and open roles.',
+    'Dutiva Canada Inc. makes apps in English and French. For organizations: HR compliance '
+        'support today, with apps for press, operations and security checks in development. '
+        'For you: wellbeing, your portfolio, your files and open roles.',
     // [FR self-authored]
-    'Dutiva Canada Inc. conçoit des applications bilingues. Pour les organisations : la '
-        'conformité RH, et d’autres outils en développement. Pour vous : mieux-être, '
-        'portefeuille et emplois.',
+    'Dutiva Canada Inc. conçoit des applications en français et en anglais. Pour les '
+        'organisations : la conformité RH dès aujourd’hui, et d’autres outils en développement. '
+        'Pour vous : mieux-être, portefeuille, fichiers et emplois.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
@@ -52,32 +52,32 @@ Page homePage(Map<String, String> assets) => Page(
     '''<section class="doors-band">
 <div class="wrap">
 <ul class="doors">
-${_door(l, Side.you, const Msg('Keep track of how you’re doing, know why you own your investments, keep your own files, and find your next job.', 'Suivez comment vous allez, sachez pourquoi vous détenez vos placements, gardez vos propres fichiers et trouvez votre prochain emploi.'))}
-${_door(l, Side.organizations, const Msg('Handle HR questions and documents today. A press desk, operations records and security posture are being built, and you can try each one early.', 'Réglez vos questions et documents RH dès aujourd’hui. Un bureau de presse, des dossiers opérationnels et la posture de sécurité sont en construction, et vous pouvez déjà les essayer.'))}
+${_door(l, Side.you, const Msg('Keep a private record of how you’re doing, write down why you own your investments, keep your own files, and look for your next job.', 'Gardez une trace privée de comment vous allez, notez pourquoi vous détenez vos placements, gardez vos propres fichiers et cherchez votre prochain emploi.'))}
+${_door(l, Side.organizations, const Msg('HR is open today: ask your questions and get the documents that go with them. Apps for press, operations and security checks are still being built, and you can try an early version of each.', 'Les RH sont ouvertes dès aujourd’hui : posez vos questions et obtenez les documents qui vont avec. Des applications pour la presse, les opérations et les vérifications de sécurité sont encore en construction, et vous pouvez essayer une première version de chacune.'))}
 </ul>
 </div>
 </section>''', // [FR self-authored]
     section(
       l,
-      const Msg('Where the two sides meet', 'Là où les deux côtés se rejoignent'),
+      const Msg('How the two sides fit together', 'Comment les deux côtés s’accordent'),
       cards(l, const [
         Card(
-          Msg('Hiring, from both sides', 'Le recrutement, des deux côtés'),
+          Msg('Hiring and job hunting', 'Recruter et chercher un emploi'),
           Msg(
-            'Employers hire in Dutiva’s HR workspace. Candidates browse their open roles on '
-                'Dutiva Careers.',
+            'Employers post their roles from Dutiva’s HR workspace, and people looking for work '
+                'find them on Dutiva Careers.',
             // [FR self-authored]
-            'Les employeurs recrutent dans l’espace RH de Dutiva. Les candidats parcourent '
-                'leurs postes ouverts sur Dutiva Carrières.',
+            'Les employeurs publient leurs postes depuis l’espace RH de Dutiva, et les gens qui '
+                'cherchent un emploi les trouvent sur Dutiva Carrières.',
           ),
         ),
         Card(
-          Msg('Wellbeing an employer can offer', 'Un mieux-être qu’un employeur peut offrir'),
+          Msg('Wellness, through your employer', 'Mieux-être, offert par votre employeur'),
           Msg(
-            'An organization can offer its people Dutiva Wellness. It never sees their '
+            'An organization can offer Dutiva Wellness to its people, but it never sees their '
                 'check-ins, habits or journal entries.',
             // [FR self-authored]
-            'Une organisation peut offrir Dutiva Mieux-être à son personnel. Elle ne voit '
+            'Une organisation peut offrir Dutiva Mieux-être à son personnel, mais elle ne voit '
                 'jamais ses bilans, ses habitudes ni ses entrées de journal.',
           ),
         ),
@@ -85,33 +85,36 @@ ${_door(l, Side.organizations, const Msg('Handle HR questions and documents toda
     ), // [FR self-authored]
     section(
       l,
-      const Msg('What every Dutiva app shares', 'Ce que toutes les applications Dutiva partagent'),
+      const Msg('True of every Dutiva app', 'Vrai pour chaque application Dutiva'),
       cards(l, const [
         Card(
-          Msg('English and French, all the way through', 'En français et en anglais, partout'),
+          Msg('English and French, everywhere', 'En français et en anglais, partout'),
           Msg(
-            'Every screen and every message comes in both languages, with the same care in each.',
+            'Every screen and every message is written in both languages, so you can use the '
+                'app in whichever you prefer.',
             // [FR self-authored]
-            'Chaque écran et chaque message existe dans les deux langues, avec le même soin.',
+            'Chaque écran et chaque message est rédigé dans les deux langues : utilisez '
+                'l’application dans celle que vous préférez.',
           ),
         ),
         Card(
-          Msg('Separate on purpose', 'Séparées à dessein'),
+          Msg('Each app keeps to itself', 'Chaque application à part'),
           Msg(
-            'Each app has its own sign-in and keeps its own data. One app never reads another’s.',
+            'Each app has its own sign-in and its own data, and no app reads another’s.',
             // [FR self-authored]
-            'Chaque application a sa propre connexion et garde ses propres données. Aucune ne '
-                'lit celles d’une autre.',
+            'Chaque application a sa propre connexion et ses propres données, et aucune ne lit '
+                'celles d’une autre.',
           ),
         ),
         Card(
           Msg('Made in Ottawa', 'Conçues à Ottawa'),
           Msg(
-            'Dutiva Canada Inc. builds every app for people and organizations in Canada. '
-                'Questions go to support@dutiva.ca.',
+            'Dutiva Canada Inc. is a small company in Ottawa that builds its apps for people and '
+                'organizations in Canada. If you have a question, write to support@dutiva.ca.',
             // [FR self-authored]
-            'Dutiva Canada Inc. conçoit chaque application pour les personnes et les '
-                'organisations au Canada. Les questions vont à support@dutiva.ca.',
+            'Dutiva Canada Inc. est une petite entreprise d’Ottawa qui conçoit ses applications '
+                'pour les personnes et les organisations au Canada. Pour toute question, écrivez '
+                'à support@dutiva.ca.',
           ),
         ),
       ]),
@@ -119,13 +122,14 @@ ${_door(l, Side.organizations, const Msg('Handle HR questions and documents toda
     ), // [FR self-authored]
     section(
       l,
-      const Msg('The assistant drafts. You decide.', 'L’assistant rédige. Vous décidez.'),
+      const Msg('An assistant in every app', 'Un assistant dans chaque application'),
       assistants(l),
       intro: const Msg(
-        'Each app has its own assistant. They draft and propose; the decisions stay yours.',
+        'Each app has its own assistant. It can write a draft or point something out, and you '
+            'decide what to do with it.',
         // [FR self-authored]
-        'Chaque application a son assistant. Ils rédigent et proposent; les décisions vous '
-            'reviennent.',
+        'Chaque application a son assistant. Il peut rédiger une ébauche ou vous signaler '
+            'quelque chose, et c’est vous qui décidez quoi en faire.',
       ),
     ),
     '''<section class="band closing">

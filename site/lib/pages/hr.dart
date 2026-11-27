@@ -24,8 +24,8 @@ String careersBand(Lang l) => section(
   '<p>${esc(const Msg('Browse open roles from Canadian employers hiring through Dutiva. Create a candidate profile and apply with optional AI-assisted resume and interview tools.', 'Parcourez les postes ouverts d’employeurs canadiens via Dutiva. Créez un profil et postulez avec des outils IA optionnels pour le CV et l’entretien.').of(l))}</p>'
   '<div class="actions">${button(careersApp, const Msg('Browse open roles', 'Parcourir les postes ouverts').of(l))}</div>', // [FR self-authored]
   intro: const Msg(
-    'The other side of hiring: where people looking for work find you.',
-    'L’autre côté du recrutement : là où les gens qui cherchent un emploi vous trouvent.',
+    'Where people looking for work find the roles you post.',
+    'Là où les gens qui cherchent un emploi trouvent les postes que vous publiez.',
   ), // [FR self-authored]
   id: 'careers',
 );
@@ -66,8 +66,10 @@ final hrPage = Page(
   ),
   body: (l) {
     final from = const Msg(
-      'Paid plans will start at {p} a month: an early preview, not on sale yet.',
-      'Les forfaits payants commenceront à {p} par mois : un aperçu, pas encore en vente.', // [FR self-authored]
+      'Paid plans will start at {p} a month. They’re an early preview, so they aren’t on sale '
+          'yet.',
+      'Les forfaits payants commenceront à {p} par mois. C’est un aperçu : ils ne sont pas '
+          'encore en vente.', // [FR self-authored]
     ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french));
     return [
       hero(
@@ -108,20 +110,21 @@ final hrPage = Page(
           Card(
             Msg('Ask', 'Demandez'),
             Msg(
-              'Put your question in plain words. The Advisor names the statute, not just the '
-                  'province.',
+              'Ask in your own words. The Advisor tells you which statute applies, not just '
+                  'which province.',
               // [FR self-authored]
-              'Posez votre question en mots simples. Le Conseiller nomme la loi, pas seulement '
-                  'la province.',
+              'Demandez dans vos propres mots. Le Conseiller vous dit quelle loi s’applique, pas '
+                  'seulement quelle province.',
             ),
           ),
           Card(
             Msg('Draft', 'Rédigez'),
             Msg(
-              'Pick a bilingual template. It fills from your records, ready for your review.',
+              'Pick a bilingual template. It fills itself in from your records, ready for you to '
+                  'review.',
               // [FR self-authored]
-              'Choisissez un modèle bilingue. Il se remplit à partir de vos dossiers, prêt à '
-                  'réviser.',
+              'Choisissez un modèle bilingue. Il se remplit à partir de vos dossiers, prêt pour '
+                  'votre révision.',
             ),
           ),
           Card(
@@ -157,7 +160,7 @@ final hrPage = Page(
       ),
       section(
         l,
-        const Msg('Everything in the workspace', 'Tout ce que contient l’espace de travail'),
+        const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
         cards(l, const [
           Card(
             Msg('AI Advisor', 'Conseiller IA'),
@@ -182,9 +185,9 @@ final hrPage = Page(
           Card(
             Msg('People & Case Files', 'Personnel et dossiers'),
             Msg(
-              'Each person’s record and each case, kept in one place.',
+              'Keep each person’s record and each case file in one place.',
               // [FR self-authored]
-              'Le dossier de chaque personne et chaque cas, au même endroit.',
+              'Gardez au même endroit le dossier de chaque personne et chaque cas.',
             ),
           ),
           Card(
@@ -199,9 +202,9 @@ final hrPage = Page(
           Card(
             Msg('Workflows', 'Processus'),
             Msg(
-              'Guided, step-by-step workflows for recurring HR processes.',
+              'Step-by-step guides for the HR tasks that keep coming back.',
               // [FR self-authored]
-              'Des processus guidés, étape par étape, pour les démarches RH récurrentes.',
+              'Des guides étape par étape pour les démarches RH qui reviennent.',
             ),
           ),
           Card(
@@ -217,33 +220,36 @@ final hrPage = Page(
           Card(
             Msg('Wellbeing', 'Bien-être'),
             Msg(
-              'A wellbeing register that holds no information about individuals.',
+              'A wellbeing register for your organization. It holds nothing about any one person.',
               // [FR self-authored]
-              'Un registre du bien-être qui ne contient aucune information sur les personnes.',
+              'Un registre du bien-être pour votre organisation. Il ne contient rien sur une '
+                  'personne en particulier.',
             ),
           ),
           Card(
             Msg('Hiring', 'Recrutement'),
             Msg(
-              'Hiring in the same workspace as the rest of your HR work.',
+              'Hire from the same workspace you use for the rest of your HR.',
               // [FR self-authored]
-              'Le recrutement dans le même espace que le reste de votre travail RH.',
+              'Recrutez depuis l’espace que vous utilisez pour le reste de vos RH.',
             ),
           ),
         ]),
         intro: const Msg(
-          'Also: tasks and calendar, knowledge and law changes, compensation and analytics.',
+          'Besides what’s below, there are tasks and a calendar, a knowledge base, updates on law '
+              'changes, and pages for compensation and analytics.',
           // [FR self-authored]
-          'Aussi : tâches et calendrier, connaissances et changements législatifs, '
-              'rémunération et analytique.',
+          'En plus de ce qui suit, vous y trouverez des tâches et un calendrier, une base de '
+              'connaissances, les changements législatifs, et des pages pour la rémunération et '
+              'l’analytique.',
         ),
         tint: true,
       ),
       section(
         l,
         const Msg(
-          'Plans that grow with your HR work',
-          'Des forfaits qui suivent vos RH', // [FR self-authored]
+          'Plans',
+          'Forfaits', // [FR self-authored]
         ),
         _plansHtml(l),
         intro: const Msg(

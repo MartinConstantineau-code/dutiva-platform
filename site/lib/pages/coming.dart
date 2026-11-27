@@ -9,23 +9,23 @@ import '../site.dart';
 import 'parts.dart';
 
 const _status = Msg(
-  'It is being built and is not open yet. There is no date to share.',
+  'We’re still building it, and it is not open yet. We don’t have a date to share.',
   // [FR self-authored]
-  'L’application est en cours de construction et n’est pas encore ouverte. Aucune date '
-      'n’est fixée.',
+  'Nous sommes encore en train de la construire, et elle n’est pas encore ouverte. Nous '
+      'n’avons pas de date à annoncer.',
 );
 
 const _selfServe = Msg(
-  'When it opens, any organization will be able to sign up, set up and invite its team '
-      'without talking to anyone at Dutiva.',
+  'Once it opens, any organization will be able to sign up, get set up and invite its team '
+      'on its own, without having to talk to anyone at Dutiva.',
   // [FR self-authored]
   'À son ouverture, toute organisation pourra s’inscrire, se configurer et inviter son équipe '
-      'sans parler à qui que ce soit chez Dutiva.',
+      'seule, sans avoir à parler à qui que ce soit chez Dutiva.',
 );
 
 String _contact(Lang l, Product p) {
   final subject = Uri.encodeComponent(p.name.of(l));
-  return '<p>${esc(const Msg('Questions? Write to ', 'Des questions ? Écrivez à ').of(l))}' // [FR self-authored]
+  return '<p>${esc(const Msg('If you have a question, write to ', 'Pour toute question, écrivez à ').of(l))}' // [FR self-authored]
       '<a href="mailto:support@dutiva.ca?subject=$subject">support@dutiva.ca</a>.</p>';
 }
 
@@ -95,13 +95,13 @@ final pressPage = Page(
       ),
       const [
         Msg(
-          'Plan campaigns, write releases in both languages, keep your media contacts and pitches, '
-              'and track the coverage that follows. Paige, the desk’s assistant, drafts alongside '
-              'you.',
+          'Plan your campaigns, write releases in both languages, keep track of your media '
+              'contacts and pitches, and follow the coverage that comes of it. Paige, the desk’s '
+              'assistant, helps you write.',
           // [FR self-authored]
-          'Planifiez vos campagnes, rédigez vos communiqués dans les deux langues, gardez vos '
-              'contacts médias et vos démarches, et suivez les retombées. Paige, l’assistante du '
-              'bureau, rédige avec vous.',
+          'Planifiez vos campagnes, rédigez vos communiqués dans les deux langues, gardez la '
+              'trace de vos contacts médias et de vos démarches, et suivez les retombées. Paige, '
+              'l’assistante du bureau, vous aide à rédiger.',
         ),
       ],
     ),
@@ -113,51 +113,54 @@ final pressPage = Page(
         Card(
           Msg('Plan', 'Plan'),
           Msg(
-            'Campaigns and the editorial calendar.',
-            'Les campagnes et le calendrier éditorial.',
+            'Plan your campaigns and keep an editorial calendar.',
+            'Planifiez vos campagnes et tenez un calendrier éditorial.',
           ), // [FR self-authored]
         ),
         Card(
           Msg('Studio', 'Studio'),
           Msg(
-            'Content, press releases and press-kit assets, in English and French.',
+            'Write content, press releases and press-kit material in English and French.',
             // [FR self-authored]
-            'Contenus, communiqués et éléments de dossier de presse, en français et en anglais.',
+            'Rédigez contenus, communiqués et éléments de dossier de presse, en français et en '
+                'anglais.',
           ),
         ),
         Card(
           Msg('Media', 'Médias'), // [FR self-authored]
           Msg(
-            'Contacts, outlets, lists and pitches.',
-            'Contacts, médias, listes et démarches.',
+            'Keep your contacts, outlets and media lists, and the pitches you make to them.',
+            'Gardez vos contacts, vos médias et vos listes, et les démarches que vous leur faites.',
           ), // [FR self-authored]
         ),
         Card(
           Msg('Signal', 'Signal'),
           Msg(
-            'Coverage and keywords you track, checks of what one configured AI model answers, '
-                'and a report for the period.',
+            'Track your coverage and the keywords you follow, check the answers one AI model '
+                'you’ve set up gives, and get a report for the period.',
             // [FR self-authored]
-            'Les retombées et les mots-clés que vous suivez, des vérifications de ce que répond '
-                'un modèle d’IA configuré, et un rapport pour la période.',
+            'Suivez vos retombées et les mots-clés qui vous intéressent, vérifiez les réponses '
+                'que donne un modèle d’IA que vous avez configuré, et obtenez un rapport pour la '
+                'période.',
           ),
         ),
         Card(
           Msg('Newsroom', 'Salle de presse'),
           Msg(
-            'One public newsroom per organization. A release appears there only when a person '
-                'marks it published.',
+            'Each organization gets one public newsroom. A release only shows up there once '
+                'someone on your team marks it as published.',
             // [FR self-authored]
-            'Une salle de presse publique par organisation. Un communiqué n’y paraît que '
-                'lorsqu’une personne le marque comme publié.',
+            'Chaque organisation a sa salle de presse publique. Un communiqué n’y paraît qu’une '
+                'fois qu’une personne de votre équipe l’a marqué comme publié.',
           ),
         ),
         Card(
           Msg('Paige', 'Paige'),
           Msg(
-            'Paige drafts and suggests. The decisions stay with you.',
+            'Paige writes drafts and makes suggestions. You decide what to use.',
             // [FR self-authored]
-            'Paige rédige et suggère. Les décisions vous reviennent.',
+            'Paige rédige des ébauches et fait des suggestions. Vous décidez de ce que vous '
+                'retenez.',
           ),
         ),
       ]),
@@ -205,12 +208,13 @@ final opsPage = Page(
       ),
       const [
         Msg(
-          'Contacts and opportunities, tasks and plans, documents and knowledge, entities, deals, '
-              'commitments and governance minutes. Bilingual, with a history of every change.',
+          'Contacts and opportunities, tasks and plans, documents and shared knowledge, '
+              'entities, deals, commitments and meeting minutes. In English and French, with a '
+              'history of every change.',
           // [FR self-authored]
-          'Contacts et occasions, tâches et plans, documents et connaissances, entités, '
-              'transactions, engagements et procès-verbaux. Bilingue, avec l’historique de chaque '
-              'changement.',
+          'Contacts et occasions, tâches et plans, documents et connaissances partagées, '
+              'entités, transactions, engagements et procès-verbaux. En français et en anglais, '
+              'avec l’historique de chaque changement.',
         ),
       ],
     ),
@@ -222,44 +226,46 @@ final opsPage = Page(
         Card(
           Msg('Relationships', 'Relations'), // [FR self-authored]
           Msg(
-            'Contacts, organizations and opportunities, and the correspondence you log. Helm '
-                'can draft a message; Dutiva Ops records it and never sends it.',
+            'Contacts, organizations and opportunities, plus the correspondence you log. Helm '
+                'can draft a message for you, but Dutiva Ops only records it. It never sends '
+                'anything.',
             // [FR self-authored]
-            'Contacts, organisations et occasions, et la correspondance que vous consignez. Helm '
-                'peut rédiger un message; Dutiva Ops le consigne et ne l’envoie jamais.',
+            'Contacts, organisations et occasions, ainsi que la correspondance que vous '
+                'consignez. Helm peut rédiger un message pour vous, mais Dutiva Ops ne fait que le '
+                'consigner. Il n’envoie jamais rien.',
           ),
         ),
         Card(
           Msg('Work', 'Travail'), // [FR self-authored]
           Msg(
-            'Tasks, plans and recurring work.',
-            'Tâches, plans et travail récurrent.',
+            'Keep track of tasks, plans and the work that comes around again.',
+            'Suivez les tâches, les plans et le travail qui revient.',
           ), // [FR self-authored]
         ),
         Card(
           Msg('Records', 'Documents'), // [FR self-authored]
           Msg(
-            'Documents and knowledge, with a history of every change.',
+            'Documents and shared knowledge, with a history of every change.',
             // [FR self-authored]
-            'Documents et connaissances, avec l’historique de chaque changement.',
+            'Documents et connaissances partagées, avec l’historique de chaque changement.',
           ),
         ),
         Card(
           Msg('Entities', 'Entités'), // [FR self-authored]
           Msg(
-            'Where finance and governance meet: each entity’s parties, accounts, deals and '
-                'commitments, its minute book, officers and shareholders.',
+            'Finance and governance for each entity: its parties, accounts, deals and '
+                'commitments, its minute book, and its officers and shareholders.',
             // [FR self-authored]
-            'Là où finances et gouvernance se rejoignent : les parties, comptes, transactions et '
-                'engagements de chaque entité, son registre des procès-verbaux, ses dirigeants '
-                'et ses actionnaires.',
+            'Les finances et la gouvernance de chaque entité : ses parties, comptes, transactions '
+                'et engagements, son registre des procès-verbaux, et ses dirigeants et '
+                'actionnaires.',
           ),
         ),
         Card(
           Msg('Helm', 'Helm'),
           Msg(
-            'Helm proposes the heading. You steer.',
-            'Helm propose le cap. Vous tenez la barre.',
+            'Helm suggests next steps. You decide which ones to take.',
+            'Helm suggère les prochaines étapes. Vous choisissez celles à suivre.',
           ), // [FR self-authored]
         ),
       ]),
@@ -286,17 +292,16 @@ final sentinelPage = Page(
   path: sentinel.path,
   side: Side.organizations,
   title: const Msg(
-    'Dutiva Sentinel — a security posture tool for your organization (in development)',
+    'Dutiva Sentinel — what your organization owns, and what the checks find (in development)',
     // [FR self-authored]
-    'Dutiva Sentinel — la posture de sécurité de votre organisation (en développement)',
+    'Dutiva Sentinel — vos actifs, et ce que les vérifications trouvent (en développement)',
   ),
   description: const Msg(
-    'A self-serve security posture tool: register what your organization owns, check it on a '
-        'schedule, and see what the checks find, with Vigil, its assistant. In development.',
+    'Register what your organization owns, have it checked on a schedule, and see what the '
+        'checks find, with Vigil, its assistant. In development.',
     // [FR self-authored]
-    'Un outil de posture de sécurité en libre-service : inscrivez ce que votre organisation '
-        'possède, vérifiez-le selon un horaire et voyez ce que les vérifications trouvent, avec '
-        'Vigil, son assistant. En développement.',
+    'Inscrivez ce que votre organisation possède, faites-le vérifier selon un horaire et '
+        'voyez ce que les vérifications trouvent, avec Vigil, son assistant. En développement.',
   ),
   body: (l) => [
     _hero(
@@ -309,11 +314,11 @@ final sentinelPage = Page(
       ),
       const [
         Msg(
-          'Dutiva Sentinel keeps the register of what your organization owns, checks it on a '
-              'schedule, and reports what it finds.',
+          'Dutiva Sentinel keeps a register of what your organization owns, checks it on a '
+              'schedule, and tells you what it finds.',
           // [FR self-authored]
-          'Dutiva Sentinel tient le registre de ce que votre organisation possède, le vérifie '
-              'selon un horaire et rapporte ce qu’il trouve.',
+          'Dutiva Sentinel tient un registre de ce que votre organisation possède, le vérifie '
+              'selon un horaire et vous dit ce qu’il trouve.',
         ),
       ],
     ),
@@ -325,58 +330,61 @@ final sentinelPage = Page(
         Card(
           Msg('Estate', 'Parc'), // [FR self-authored]
           Msg(
-            'Register your domains, hosts, services, repositories, cloud projects and devices, '
-                'and prove that you own them.',
+            'List your domains, hosts, services, repositories, cloud projects and devices, and '
+                'prove each one is yours.',
             // [FR self-authored]
             'Inscrivez vos domaines, hôtes, services, dépôts, projets infonuagiques et appareils, '
-                'et prouvez qu’ils vous appartiennent.',
+                'et prouvez que chacun vous appartient.',
           ),
         ),
         Card(
           Msg('Watch', 'Veille'), // [FR self-authored]
           Msg(
-            'A daily sweep and checks on request: what changed, and what needs a look.',
+            'A sweep every day, and checks whenever you ask, showing what changed and what '
+                'needs a look.',
             // [FR self-authored]
-            'Un balayage quotidien et des vérifications sur demande : ce qui a changé, et ce qui '
-                'demande votre attention.',
+            'Un balayage chaque jour, et des vérifications quand vous le demandez, pour voir ce '
+                'qui a changé et ce qui demande votre attention.',
           ),
         ),
         Card(
           Msg('Findings', 'Constats'), // [FR self-authored]
           Msg(
-            'Each finding with its evidence and its history. A finding is marked resolved only '
-                'when a check passes.',
+            'Every finding comes with its evidence and its history, and it’s only marked '
+                'resolved once a check passes.',
             // [FR self-authored]
-            'Chaque constat avec ses preuves et son historique. Un constat n’est marqué résolu '
-                'que lorsqu’une vérification réussit.',
+            'Chaque constat vient avec ses preuves et son historique, et il n’est marqué résolu '
+                'qu’une fois qu’une vérification réussit.',
           ),
         ),
         Card(
           Msg('Intel', 'Renseignements'), // [FR self-authored]
           Msg(
-            'Public advisories from NVD, CISA KEV and GitHub, matched to the stack you declare, '
-                'and the scan reports you import.',
+            'Public advisories from NVD, CISA KEV and GitHub, matched to the software you tell '
+                'it you use, plus any scan reports you import.',
             // [FR self-authored]
-            'Les avis publics de NVD, de CISA KEV et de GitHub, rapprochés de la pile que vous '
-                'déclarez, et les rapports d’analyse que vous importez.',
+            'Les avis publics de NVD, de CISA KEV et de GitHub, rapprochés des logiciels que '
+                'vous dites utiliser, ainsi que les rapports d’analyse que vous importez.',
           ),
         ),
         Card(
           Msg('Standing', 'Situation'), // [FR self-authored]
           Msg(
-            'A ledger of your controls against frameworks such as CyberSecure Canada, SOC 2, '
+            'Keep track of your controls against frameworks such as CyberSecure Canada, SOC 2, '
                 'ISO 27001 and the CIS Controls.',
             // [FR self-authored]
-            'Un registre de vos mesures au regard de cadres comme CyberSécuritaire Canada, '
-                'SOC 2, ISO 27001 et les contrôles CIS.',
+            'Suivez vos mesures au regard de cadres comme CyberSécuritaire Canada, SOC 2, '
+                'ISO 27001 et les contrôles CIS.',
           ),
         ),
         Card(
           Msg('Vigil', 'Vigil'),
           Msg(
-            'Vigil explains, drafts and proposes. A person decides.',
+            'Vigil explains what the checks found, writes drafts and suggests next steps. A '
+                'person makes the decision.',
             // [FR self-authored]
-            'Vigil explique, rédige et propose. Une personne décide.',
+            'Vigil explique ce que les vérifications ont trouvé, rédige des ébauches et suggère '
+                'les prochaines étapes. Une personne prend la décision.',
           ),
         ),
       ]),
@@ -386,13 +394,13 @@ final sentinelPage = Page(
       const Msg('How it checks', 'Comment il vérifie'), // [FR self-authored]
       lines(l, const [
         Msg(
-          'Checks are declared and read-only. An active probe, such as a port scan, runs only '
-              'against an asset you have verified, inside a policy you set, and every attempt is '
-              'recorded.',
+          'Every check is declared up front and only reads. An active probe, like a port scan, '
+              'only runs against an asset you’ve verified, within a policy you set, and every '
+              'attempt is logged.',
           // [FR self-authored]
-          'Les vérifications sont déclarées et en lecture seule. Une sonde active, comme un '
-              'balayage de ports, ne vise qu’un actif que vous avez vérifié, selon une politique '
-              'que vous fixez, et chaque tentative est consignée.',
+          'Chaque vérification est déclarée d’avance et ne fait que lire. Une sonde active, '
+              'comme un balayage de ports, ne vise qu’un actif que vous avez vérifié, selon une '
+              'politique que vous fixez, et chaque tentative est consignée.',
         ),
         Msg(
           'A clean board means nothing detected within the checks that ran.',
@@ -400,8 +408,8 @@ final sentinelPage = Page(
           'Un tableau vide signifie que rien n’a été détecté par les vérifications effectuées.',
         ),
         Msg(
-          'It detects and reports. It never changes what it checks, and it offers no incident '
-              'response.',
+          'It finds things and tells you about them. It never changes what it checks, and it '
+              'doesn’t offer incident response.',
           // [FR self-authored]
           'L’outil détecte et rapporte. Il ne modifie jamais ce qu’il vérifie et n’offre aucune '
               'intervention en cas d’incident.',
