@@ -94,6 +94,8 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/sentinel/rules.dart',
   'packages/dutiva_l10n/lib/src/sentinel/vigil.dart',
   'packages/dutiva_l10n/lib/src/sentinel/agent.dart',
+  'packages/dutiva_l10n/lib/src/ops/agent.dart',
+  'packages/dutiva_l10n/lib/src/press/agent.dart',
   'packages/dutiva_l10n/lib/src/careers/common.dart',
   'packages/dutiva_l10n/lib/src/careers/board.dart',
   'packages/dutiva_l10n/lib/src/careers/profile.dart',

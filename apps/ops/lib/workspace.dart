@@ -7,6 +7,7 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/foundation.dart';
 
@@ -56,7 +57,7 @@ String rfc3339(DateTime t) {
 String? dayPart(String? at) => at == null || at.length < 10 ? null : at.substring(0, 10);
 
 /// One person's view of the organization's records.
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
   Workspace(this.core, {this.models = const PlatformDeviceModels(), this.standIn = false});
 
   /// On the testing build's stand-in core: signing out opens a fresh,
@@ -107,6 +108,12 @@ class Workspace extends ChangeNotifier {
 
   /// Helm's proposals waiting for a person, as the last sync read them.
   List<OpsHelmProposal> inbox = const [];
+
+  /// How much Helm may do on the device (ADR-0034), and what it prepared.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
 
   /// The core's record kinds, with this member's reach on each.
   List<OpsRecordKind> kinds = const [];
@@ -215,7 +222,70 @@ class Workspace extends ChangeNotifier {
           k.table: await core.recordsOf(k.table),
     };
     balances = {for (final b in await core.accountBalances()) b.accountId: b.balance};
+    await _readAgent();
   }
+
+  // ── Helm's suggestions (ADR-0034) ─────────────────────────────────
+
+  /// A look the member didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. A failure here never
+  /// stops the records.
+  Future<void> _readAgent() async {
+    if (active == null) return;
+    try {
+      await core.agentRun();
+      agent = await core.agentSettings();
+      proposals = await core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await core.agentSetLevel(level);
+    await changed();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await core.agentSetPaused(paused);
+    await changed();
+  }
+
+  /// Nothing Helm prepares may run alone, so the switch is never shown.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await core.agentAsk();
+    await changed();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    final p = await core.agentApprove(id);
+    await changed();
+    return p;
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await core.agentDecline(id);
+    await changed();
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    final p = await core.agentUndo(id);
+    await changed();
+    return p;
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 
   /// Nothing of the organization stays in memory once signed out.
   void _clear() {
@@ -253,6 +323,8 @@ class Workspace extends ChangeNotifier {
     filings = const [];
     notifications = const [];
     inbox = const [];
+    agent = null;
+    proposals = const [];
     kinds = const [];
     refs = const {};
     balances = const {};

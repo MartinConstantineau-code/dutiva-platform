@@ -15,7 +15,7 @@ import 'book.dart';
 import 'charter_screen.dart' show openCharter;
 import 'checkups_screen.dart' show CheckupsScreen;
 import 'failures.dart';
-import 'trades_screen.dart' show openTrades;
+import 'trades_screen.dart' show openTrades, showWatchForm;
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
     show AgentQuestion, AgentSettingsSection, AgentSuggestions;
@@ -54,6 +54,10 @@ String investProposalWords(BuildContext context, AgentProposal p, {bool done = f
         'account': arg(4) + (arg(5) == 'paper' ? context.t(InvestAgent.practice) : ''),
       },
     ),
+    'chat.keep_memory' => context.tf(done ? InvestAgent.keepMemoryDone : InvestAgent.keepMemory, {
+      'value': arg(0),
+    }),
+    'chat.watch' => context.tf(done ? InvestAgent.watchDone : InvestAgent.watch, {'value': arg(0)}),
     _ => context.t(investGenericError),
   };
 }
@@ -71,6 +75,8 @@ AssistantLook investLook(Book book) => AssistantLook(
     ).push(MaterialPageRoute<void>(builder: (_) => CheckupsScreen(book: book))),
     'invest.look_back' => openCharter(context, book),
     'invest.rebalance_draft' => openTrades(context, book),
+    // Kept in the conversation; the watchlist is the holder's to fill in.
+    'chat.watch' => showWatchForm(context, book, symbol: p.args.firstOrNull ?? ''),
     _ => null,
   },
 );

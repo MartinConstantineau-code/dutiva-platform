@@ -38,6 +38,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (the "tell me when a suggestion
+        // waits" switch, ADR-0034) needs the Java library desugared.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -104,6 +107,7 @@ flutter {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Mira's bubble: NotificationCompat's bubble metadata and conversation
     // shortcuts. The version the plugins already resolve, so no second copy.
     implementation("androidx.core:core-ktx:1.18.0")

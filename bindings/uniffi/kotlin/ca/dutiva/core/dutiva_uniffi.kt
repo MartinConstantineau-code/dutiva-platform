@@ -1101,6 +1101,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_agent_ceiling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_applications(
@@ -1232,6 +1234,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_agent_ceiling(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status(
     ): Int
@@ -2654,6 +2658,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_analytics(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_applications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2786,6 +2792,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_send_for_signature(`ptr`: Long,`id`: RustBuffer.ByValue,`signers`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_application_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(`ptr`: Long,`memberId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -4625,6 +4633,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() and 0xFFFF) != 31108) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_agent_ceiling() and 0xFFFF) != 27444) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_analytics() and 0xFFFF) != 47653) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4821,6 +4832,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() and 0xFFFF) != 49441) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_agent_ceiling() and 0xFFFF) != 36121) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_application_status() and 0xFFFF) != 16604) {
@@ -8258,6 +8272,12 @@ public interface DutivaCoreInterface {
     fun `hrAdvisorThreads`(): List<HrAdvisorThread>
     
     /**
+     * HR: how far the organization lets its members' assistants go, kind
+     * by kind (only the kinds it lowers).
+     */
+    fun `hrAgentCeiling`(): List<AgentCap>
+    
+    /**
      * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
      */
     fun `hrAnalytics`(`today`: kotlin.String): HrAnalytics
@@ -8597,6 +8617,13 @@ public interface DutivaCoreInterface {
      * Sends an approved document for signature (online).
      */
     fun `hrSendForSignature`(`id`: kotlin.String, `signers`: List<HrSigner>, `lang`: kotlin.String)
+    
+    /**
+     * HR: sets the organization's ceiling (an admin's; queued with its
+     * settings). `rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
+     * (`not_allowed`).
+     */
+    fun `hrSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
     
     /**
      * Moves an application to `status`, sent at the next sync.
@@ -14366,6 +14393,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * HR: how far the organization lets its members' assistants go, kind
+     * by kind (only the kinds it lowers).
+     */
+    @Throws(DutivaException::class)override fun `hrAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_agent_ceiling(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Every analytics figure as of `today` (`YYYY-MM-DD`, offline).
      */
     @Throws(DutivaException::class)override fun `hrAnalytics`(`today`: kotlin.String): HrAnalytics {
@@ -15561,6 +15606,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * HR: sets the organization's ceiling (an admin's; queued with its
+     * settings). `rejected` (`unknown_kind`, `unknown_level`); `InvalidHr`
+     * (`not_allowed`).
+     */
+    @Throws(DutivaException::class)override fun `hrSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_agent_ceiling(
+        it,
+        
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -27866,6 +27931,53 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
 
 
 /**
+ * How far an organization lets one kind of action go for its members.
+ */
+data class AgentCap (
+    /**
+     * The kind of action (`record`, `send`, ...).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The most it may do: `off`, `suggest`, `prepare` or `act`.
+     */
+    var `level`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAgentCap: FfiConverterRustBuffer<AgentCap> {
+    override fun read(buf: ByteBuffer): AgentCap {
+        return AgentCap(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AgentCap) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`level`)
+    )
+
+    override fun write(value: AgentCap, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`level`, buf)
+    }
+}
+
+
+
+/**
  * One proposal, pending or decided (the log).
  */
 data class AgentProposal (
@@ -28084,6 +28196,11 @@ data class AgentSettings (
      * How many actions of one kind may run on their own in a day.
      */
     var `dailyMax`: kotlin.UInt
+    , 
+    /**
+     * The kinds the organization lowers (none outside one).
+     */
+    var `orgCaps`: List<AgentCap>
     
 ){
     
@@ -28105,6 +28222,7 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeAgentCap.read(buf),
         )
     }
 
@@ -28113,7 +28231,8 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterBoolean.allocationSize(value.`chosen`) +
             FfiConverterBoolean.allocationSize(value.`paused`) +
             FfiConverterSequenceString.allocationSize(value.`act`) +
-            FfiConverterUInt.allocationSize(value.`dailyMax`)
+            FfiConverterUInt.allocationSize(value.`dailyMax`) +
+            FfiConverterSequenceTypeAgentCap.allocationSize(value.`orgCaps`)
     )
 
     override fun write(value: AgentSettings, buf: ByteBuffer) {
@@ -28122,6 +28241,7 @@ public object FfiConverterTypeAgentSettings: FfiConverterRustBuffer<AgentSetting
             FfiConverterBoolean.write(value.`paused`, buf)
             FfiConverterSequenceString.write(value.`act`, buf)
             FfiConverterUInt.write(value.`dailyMax`, buf)
+            FfiConverterSequenceTypeAgentCap.write(value.`orgCaps`, buf)
     }
 }
 
@@ -61449,6 +61569,34 @@ public object FfiConverterSequenceTypeAccount: FfiConverterRustBuffer<List<Accou
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAccount.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeAgentCap: FfiConverterRustBuffer<List<AgentCap>> {
+    override fun read(buf: ByteBuffer): List<AgentCap> {
+        val len = buf.getInt()
+        return List<AgentCap>(len) {
+            FfiConverterTypeAgentCap.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AgentCap>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAgentCap.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AgentCap>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAgentCap.write(it, buf)
         }
     }
 }

@@ -13,6 +13,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentCap,
         AgentProposal,
         AgentRun,
         AgentSettings,
@@ -178,6 +179,12 @@ abstract interface class CorePort {
   Future<AgentProposal> agentApprove(String id);
   Future<AgentProposal> agentDecline(String id);
   Future<AgentProposal> agentUndo(String id);
+
+  /// The organization's ceiling (ADR-0034): only the kinds it lowers.
+  Future<List<AgentCap>> agentCeiling();
+
+  /// Sets it (an admin's; queued with the organization's settings).
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps);
 
   Future<List<HrTask>> tasks();
   Future<String> saveTask(HrTask task);
@@ -444,6 +451,11 @@ class BridgeCore implements CorePort {
 
   @override
   Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
+  @override
+  Future<List<AgentCap>> agentCeiling() => _core.hrAgentCeiling();
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) =>
+      _core.hrSetAgentCeiling(caps: caps);
 
   @override
   Future<List<HrTask>> tasks() => _core.hrTasks();

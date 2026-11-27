@@ -24,6 +24,11 @@
 //! - **The log** is every decided proposal, newest first: what was done,
 //!   by the person or by the rule, and undo while the change can still be
 //!   taken back.
+//! - **The organization's ceiling**, where the product has one (HR's,
+//!   set by an admin), lowers a kind for every member: the person's level
+//!   and the kind's own ceiling still hold, and the lowest wins
+//!   ([`AgentCap`]). A kind the organization turned off is not proposed,
+//!   its pending proposals are withdrawn, and none can be approved.
 //! - **Pausing** stops new runs and acting on its own until turned back on;
 //!   what is already proposed stays, for the person to decide.
 //!
@@ -90,6 +95,15 @@ impl Level {
         }
     }
 
+    /// A ceiling's level: the person's levels, and `act`.
+    fn parse_cap(s: &str) -> Option<Self> {
+        if s == "act" {
+            Some(Self::Act)
+        } else {
+            Self::parse(s)
+        }
+    }
+
     /// Its name, as stored and as the apps word it.
     #[must_use]
     pub fn as_str(self) -> &'static str {
@@ -120,6 +134,58 @@ fn checked_kind(kind: &str) -> Result<&str> {
         .ok_or_else(|| rejected("unknown_kind"))
 }
 
+/// How far an organization lets one kind of action go for its members:
+/// `off`, `suggest`, `prepare` or `act`. Only a kind it lowers below the
+/// kind's own [`ceiling`] is listed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentCap {
+    /// One of [`KINDS`].
+    pub kind: String,
+    /// The most it may do.
+    pub level: String,
+}
+
+/// The kinds an organization's stored ceiling lowers, in [`KINDS`] order:
+/// unknown kinds and levels are dropped, and so is a level at or above
+/// the kind's own ceiling (it changes nothing).
+#[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
+    KINDS
+        .iter()
+        .filter_map(|k| {
+            let level = Level::parse_cap(v.get(*k)?.as_str()?)?;
+            (level < ceiling(k)?).then(|| AgentCap {
+                kind: (*k).to_owned(),
+                level: level.as_str().to_owned(),
+            })
+        })
+        .collect()
+}
+
+/// The stored form of a ceiling: every kind it lowers, by name.
+///
+/// # Errors
+/// `Rejected`: `unknown_kind`, `unknown_level`.
+#[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+pub(crate) fn caps_value(caps: &[AgentCap]) -> Result<Value> {
+    let mut out = serde_json::Map::new();
+    for c in caps {
+        let kind = checked_kind(&c.kind)?;
+        let level = Level::parse_cap(&c.level).ok_or_else(|| rejected("unknown_level"))?;
+        if level < ceiling(kind).unwrap_or(Level::Suggest) {
+            out.insert(kind.to_owned(), Value::String(level.as_str().to_owned()));
+        }
+    }
+    Ok(Value::Object(out))
+}
+
+fn cap_of(caps: &[AgentCap], kind: &str) -> Level {
+    caps.iter()
+        .find(|c| c.kind == kind)
+        .and_then(|c| Level::parse_cap(&c.level))
+        .unwrap_or(Level::Act)
+}
+
 /// The person's choices, as the settings screen shows them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AgentSettings {
@@ -133,6 +199,9 @@ pub struct AgentSettings {
     pub act: Vec<String>,
     /// How many actions of one kind may run on their own in a day.
     pub daily_max: u32,
+    /// The kinds the organization lowers, for the screen to say so (none
+    /// outside an organization).
+    pub org_caps: Vec<AgentCap>,
 }
 
 /// One proposal, pending or decided.
@@ -193,6 +262,16 @@ pub(crate) struct Candidate {
     pub sources: Vec<String>,
 }
 
+/// Actions whose suggestion mirrors something kept elsewhere, withdrawn
+/// when it is settled there.
+fn mirrors(action: &str) -> bool {
+    action.starts_with("chat.")
+        || matches!(
+            action,
+            "sentinel.server_suggestion" | "press.server_suggestion" | "careers.send_package"
+        )
+}
+
 fn rfc(t: OffsetDateTime) -> String {
     t.format(&Rfc3339).unwrap_or_default()
 }
@@ -207,14 +286,19 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn agent_settings(&self) -> Result<AgentSettings> {
-        let db = self.db();
-        let level = db.meta_get(META_LEVEL)?;
-        let paused = db.meta_get(META_PAUSED)?.is_some_and(|v| v == "1");
-        let act: Vec<String> = db.meta_get(META_ACT)?.map_or_default(|v| list(&v));
-        let daily_max = db
-            .meta_get(META_DAILY)?
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(DAILY_MAX);
+        let (level, paused, act, daily_max) = {
+            let db = self.db();
+            let level = db.meta_get(META_LEVEL)?;
+            let paused = db.meta_get(META_PAUSED)?.is_some_and(|v| v == "1");
+            let act: Vec<String> = db.meta_get(META_ACT)?.map_or_default(|v| list(&v));
+            let daily_max = db
+                .meta_get(META_DAILY)?
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(DAILY_MAX);
+            (level, paused, act, daily_max)
+        };
+        // The store's lock is let go first: the organization's ceiling
+        // reads it again.
         Ok(AgentSettings {
             chosen: level.is_some(),
             level: level.unwrap_or_else(|| "suggest".into()),
@@ -225,7 +309,30 @@ impl Core {
                 .map(|k| (*k).to_owned())
                 .collect(),
             daily_max,
+            org_caps: self.agent_org_caps()?,
         })
+    }
+
+    /// The organization's ceiling, from the product that has one.
+    #[allow(clippy::unnecessary_wraps)]
+    fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
+        #[cfg(feature = "hr_workspace")]
+        if self.hr_product().is_ok() {
+            return self.hr_agent_ceiling();
+        }
+        Ok(Vec::new())
+    }
+
+    /// Withdraws what waits in a kind the organization turned off.
+    pub(crate) fn agent_withdraw_capped(&self, caps: &[AgentCap]) -> Result<()> {
+        for c in caps.iter().filter(|c| c.level == "off") {
+            self.db().conn.execute(
+                "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?2 \
+                 WHERE state = 'pending' AND kind = ?1",
+                params![c.kind, crate::api::now_rfc3339()],
+            )?;
+        }
+        Ok(())
     }
 
     /// Sets the level. Leaving `prepare` withdraws what is pending: the
@@ -264,13 +371,18 @@ impl Core {
     ///
     /// # Errors
     /// `Rejected`: `unknown_kind`; `above_ceiling` for a kind that may never
-    /// act (record, send, money, verdict).
+    /// act (record, send, money, verdict); `org_ceiling` for one the
+    /// organization keeps from acting.
     pub fn agent_set_act(&self, kind: &str, on: bool) -> Result<AgentSettings> {
         let kind = checked_kind(kind)?;
         if on && ceiling(kind) != Some(Level::Act) {
             return Err(rejected("above_ceiling"));
         }
-        let mut act = self.agent_settings()?.act;
+        let s = self.agent_settings()?;
+        if on && cap_of(&s.org_caps, kind) < Level::Act {
+            return Err(rejected("org_ceiling"));
+        }
+        let mut act = s.act;
         act.retain(|k| k != kind);
         if on {
             act.push(kind.to_owned());
@@ -295,8 +407,8 @@ impl Core {
     }
 
     /// How far a kind may go now: the person's level, `act` where they
-    /// allowed it, never above the kind's ceiling; `suggest` at most while
-    /// paused.
+    /// allowed it, never above the kind's ceiling or the organization's;
+    /// `suggest` at most while paused.
     ///
     /// # Errors
     /// `Rejected("unknown_kind")`; a store failure.
@@ -311,7 +423,9 @@ impl Core {
         } else {
             level
         };
-        Ok(wanted.min(ceiling(kind).unwrap_or(Level::Suggest)))
+        Ok(wanted
+            .min(ceiling(kind).unwrap_or(Level::Suggest))
+            .min(cap_of(&s.org_caps, kind)))
     }
 
     /// Works through what this product's assistant can prepare: expires
@@ -355,13 +469,16 @@ impl Core {
         if !looks {
             return Ok(run);
         }
-        for c in self.agent_candidates(now)? {
+        self.agent_withdraw_capped(&s.org_caps)?;
+        let candidates = self.agent_candidates(now)?;
+        self.agent_withdraw_gone(&candidates)?;
+        for c in candidates {
             let effective = self.agent_effective(c.kind)?;
             // Asked, any kind may be proposed, a `verdict` too (its ceiling
             // is a suggestion the person asked for); unasked, only where
             // the person's level reaches `prepare`.
             let proposes = if asked {
-                ceiling(c.kind).is_some()
+                ceiling(c.kind).is_some() && cap_of(&s.org_caps, c.kind) > Level::Off
             } else {
                 effective >= Level::Prepare
             };
@@ -407,9 +524,24 @@ impl Core {
     /// Applies a pending proposal, as the person.
     ///
     /// # Errors
-    /// `Rejected`: `not_found`, `not_pending` (decided or expired).
+    /// `Rejected`: `not_found`, `not_pending` (decided or expired);
+    /// `org_ceiling` for a kind the organization turned off.
     pub fn agent_approve(&self, id: &str) -> Result<AgentProposal> {
         self.agent_expire(OffsetDateTime::now_utc())?;
+        let kind: Option<String> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT kind FROM agent_proposals WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(kind) = kind
+            && cap_of(&self.agent_org_caps()?, &kind) == Level::Off
+        {
+            return Err(rejected("org_ceiling"));
+        }
         self.agent_apply(id, "person", OffsetDateTime::now_utc())
     }
 
@@ -485,6 +617,54 @@ impl Core {
                 now,
                 serde_json::to_string(args).unwrap_or_else(|_| "[]".into())
             ],
+        )?;
+        Ok(())
+    }
+
+    /// Pending suggestions that mirror something kept elsewhere (a
+    /// server's review queue, a package, a chat proposal) and that is no
+    /// longer there are withdrawn: it was settled where it lives.
+    fn agent_withdraw_gone(&self, candidates: &[Candidate]) -> Result<()> {
+        let live: std::collections::BTreeSet<&str> =
+            candidates.iter().map(|c| c.dedupe.as_str()).collect();
+        let pending: Vec<(String, String, String)> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(
+                "SELECT id, action, dedupe FROM agent_proposals WHERE state = 'pending'",
+            )?;
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        for (id, action, dedupe) in pending {
+            if mirrors(&action) && !live.contains(dedupe.as_str()) {
+                self.db().conn.execute(
+                    "UPDATE agent_proposals SET state = 'withdrawn', decided_at = ?2 WHERE id = ?1",
+                    params![id, crate::api::now_rfc3339()],
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Files a proposal that comes from a conversation (not from a look):
+    /// pending, once per key, whatever the run would make.
+    #[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+    pub(crate) fn agent_file(&self, c: &Candidate) -> Result<()> {
+        if self.agent_known(&c.dedupe)? {
+            return Ok(());
+        }
+        self.agent_keep(c, OffsetDateTime::now_utc())?;
+        Ok(())
+    }
+
+    /// What a proposal proposed was done another way (its card): the
+    /// pending suggestion with that key is done, by the person.
+    #[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
+    pub(crate) fn agent_settle_by_key(&self, dedupe: &str) -> Result<()> {
+        self.db().conn.execute(
+            "UPDATE agent_proposals SET state = 'done', decided_by = 'person', decided_at = ?2 \
+             WHERE dedupe = ?1 AND state = 'pending'",
+            params![dedupe, crate::api::now_rfc3339()],
         )?;
         Ok(())
     }
@@ -669,8 +849,21 @@ impl Core {
 
     /// This product's candidates: each product's own module says what it
     /// proposes (Library's shelf, HR's organization, Sentinel's estate,
-    /// Invest's book, Careers' packages, Wellness's week). Ops and Press
-    /// propose nothing yet.
+    /// Invest's book, Careers' packages, Wellness's week, Ops's work,
+    /// Press's desk).
+    fn agent_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
+        // The assistant's own proposals in its conversations, on the one
+        // queue too (Tally's, Mira's).
+        #[cfg(any(feature = "mira", feature = "tally"))]
+        {
+            let mut out = self.agent_product_candidates(now)?;
+            out.extend(self.chat_agent_candidates()?);
+            Ok(out)
+        }
+        #[cfg(not(any(feature = "mira", feature = "tally")))]
+        self.agent_product_candidates(now)
+    }
+
     #[cfg_attr(
         not(any(
             feature = "shelf",
@@ -678,11 +871,13 @@ impl Core {
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
             feature = "careers",
-            feature = "reminders"
+            feature = "reminders",
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
-    fn agent_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
+    fn agent_product_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
         #[cfg(feature = "shelf")]
         if self.shelf_product().is_ok() {
             return self.shelf_candidates();
@@ -703,6 +898,14 @@ impl Core {
         if self.remote.domain() == "wellness" {
             return self.wellness_agent_candidates(now);
         }
+        #[cfg(feature = "ops_workspace")]
+        if self.ops_product().is_ok() {
+            return self.ops_agent_candidates(now);
+        }
+        #[cfg(feature = "press_workspace")]
+        if self.remote.domain() == "press" {
+            return self.press_agent_candidates(now);
+        }
         #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
         if self.remote.domain() == "invest" {
             return self.invest_agent_candidates(now);
@@ -719,7 +922,9 @@ impl Core {
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
             feature = "careers",
-            feature = "reminders"
+            feature = "reminders",
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -735,6 +940,12 @@ impl Core {
             a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
             #[cfg(feature = "reminders")]
             a if a.starts_with("wellness.") => self.wellness_agent_do(a, payload),
+            #[cfg(feature = "ops_workspace")]
+            a if a.starts_with("ops.") => self.ops_agent_do(a, payload),
+            #[cfg(any(feature = "mira", feature = "tally"))]
+            a if a.starts_with("chat.") => self.chat_agent_do(a, payload),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_do(a, payload),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
             _ => {
@@ -750,8 +961,7 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers",
-            feature = "reminders"
+            feature = "ops_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -763,6 +973,8 @@ impl Core {
             a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
+            #[cfg(feature = "ops_workspace")]
+            a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
@@ -776,7 +988,11 @@ impl Core {
     /// whose proposal mirrors a server's (Sentinel's review queue)
     /// dismisses it there too.
     #[cfg_attr(
-        not(any(feature = "sentinel_workspace", feature = "careers")),
+        not(any(
+            feature = "sentinel_workspace",
+            feature = "careers",
+            feature = "press_workspace"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
@@ -785,6 +1001,10 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
             #[cfg(feature = "careers")]
             a if a.starts_with("careers.") => self.careers_agent_declined(a, payload),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_declined(a, payload),
+            #[cfg(any(feature = "mira", feature = "tally"))]
+            a if a.starts_with("chat.") => self.chat_agent_declined(a, payload),
             _ => {
                 let _ = payload;
                 Ok(())
@@ -798,8 +1018,7 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "careers",
-            feature = "reminders"
+            feature = "ops_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -811,6 +1030,8 @@ impl Core {
             a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
             #[cfg(feature = "sentinel_workspace")]
             a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
+            #[cfg(feature = "ops_workspace")]
+            a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {
@@ -1314,6 +1535,7 @@ impl Core {
                 })?;
                 Ok(json!({ "task": id }))
             }
+            crate::hr_actions::HR_ADVISOR_ACTION => self.hr_advisor_agent_do(payload),
             HR_MOVE_DUE => {
                 let (id, from, to) = (s("task"), s("from"), s("to"));
                 let mut t = self

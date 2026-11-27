@@ -57,6 +57,22 @@ abstract final class InvestAgent {
   );
   static const practice = Msg(' (practice)', ' (simulée)');
 
+  // `chat.keep_memory` and `chat.watch`: what Tally offered in a
+  // conversation on this device, {value}, waiting here too.
+  static const keepMemory = Msg(
+    'From a conversation: keep “{value}” in memory?',
+    'D’une conversation : garder « {value} » en mémoire ?',
+  );
+  static const keepMemoryDone = Msg('Kept “{value}” in memory', 'A gardé « {value} » en mémoire');
+  static const watch = Msg(
+    'From a conversation: add {value} to your watchlist?',
+    'D’une conversation : ajouter {value} à votre liste de suivi ?',
+  );
+  static const watchDone = Msg(
+    'Opened the watchlist to add {value}',
+    'A ouvert la liste de suivi pour ajouter {value}',
+  );
+
   /// Under the settings: what Tally looks at.
   static const what = Msg(
     'Tally looks at check-up questions waiting for you, decisions to look back on, drafts about to end, and your Charter’s limits on a single holding, on this device. It never places a trade, and every suggestion waits for you.',

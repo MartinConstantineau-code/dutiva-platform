@@ -10,6 +10,8 @@
 // The widget tests' fake extends it. Amounts are summed as exact cents,
 // never as doubles. The rules themselves are tested in Rust (`ops.rs`).
 
+import 'package:dutiva_assistant/stand_in.dart';
+
 import 'core_port.dart';
 import 'workspace.dart';
 
@@ -1914,4 +1916,93 @@ class LocalCore implements CorePort {
   Future<List<String>> deleteAccount() async => throw notInThisBuild;
   @override
   Future<List<OpsMembership>> deleteAccountBlockers() async => const [];
+
+  // ── Helm's suggestions (ADR-0034), as the core makes them
+  // (`ops_work.rs`): the member's own tasks past due, moved a week on;
+  // approvals a manager hasn't decided in a week, pointed at. Each waits
+  // for the member.
+
+  final agent = AgentStandIn();
+
+  Iterable<AgentCandidate> _agentFound() sync* {
+    final now = DateTime.now();
+    String day(DateTime d) => d.toIso8601String().substring(0, 10);
+    final to = day(now.add(const Duration(days: 7)));
+    if (readModules.contains('work')) {
+      for (final t in _tasksAt(now)) {
+        if (!t.overdue || !_open(t)) continue;
+        if (t.assigneeMemberId != null && t.assigneeMemberId != me) continue;
+        final from = t.dueAt ?? '';
+        yield AgentCandidate(
+          kind: 'record',
+          action: 'ops.move_due',
+          dedupe: 'ops.overdue:${t.id}:$from',
+          subject: [t.id],
+          args: [t.title, from.length >= 10 ? from.substring(0, 10) : from, to],
+        );
+      }
+    }
+    if (_r >= _rank['manager']!) {
+      final waited = day(now.subtract(const Duration(days: 7)));
+      for (final a in approvalList) {
+        final created = a.createdAt ?? '';
+        if (a.status != 'pending' ||
+            a.requestedByMemberId == me ||
+            created.isEmpty ||
+            created.substring(0, 10).compareTo(waited) > 0) {
+          continue;
+        }
+        yield AgentCandidate(
+          kind: 'remind',
+          action: 'ops.decide_approval',
+          dedupe: 'ops.approval:${a.id}',
+          subject: [a.id],
+          args: [a.subjectType, created.substring(0, 10)],
+        );
+      }
+    }
+  }
+
+  @override
+  Future<AgentSettings> agentSettings() async => agent.settings();
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async => agent.setLevel(level);
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async => agent.setPaused(paused);
+  @override
+  Future<AgentRun> agentRun() async => agent.look(_agentFound(), asked: false);
+  @override
+  Future<AgentRun> agentAsk() async => agent.look(_agentFound(), asked: true);
+  @override
+  Future<List<AgentProposal>> agentProposals() async => agent.pending();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async => agent.log(limit);
+  @override
+  Future<AgentProposal> agentApprove(String id) => agent.approve(id, (p) async {
+    if (p.action != 'ops.move_due') return;
+    final t = taskList.where((x) => x.id == p.subject.first).firstOrNull;
+    if (t == null) throw no('gone');
+    await saveTask(
+      OpsTask(
+        id: t.id,
+        title: t.title,
+        assigneeMemberId: t.assigneeMemberId,
+        dueAt: '${p.args[2]}T17:00:00Z',
+        status: t.status,
+        priority: t.priority,
+        sourceType: t.sourceType,
+        sourceId: t.sourceId,
+        recurrenceEvery: t.recurrenceEvery,
+        recurrenceUnit: t.recurrenceUnit,
+        recurrenceUntil: t.recurrenceUntil,
+        overdue: false,
+        createdAt: t.createdAt,
+        pendingSync: true,
+      ),
+    );
+  });
+  @override
+  Future<AgentProposal> agentDecline(String id) => agent.decline(id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => agent.undo(id);
 }

@@ -97,6 +97,20 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
   member who writes that kind; what he drafts lands as a draft, read back,
   and opens in its own form for the person to read, change, and act on.
 
+## Helm's suggestions on the device
+
+[ADR-0034](../adr/0034-assistant-autonomy.md), step 5; `assistant.dart`
+over the shared screens of `dutiva_assistant`, the core's `agent.rs` and
+`ops_work.rs` (see [Core](Core.md#the-assistants-autonomy)), apart from
+Helm's server inbox. Once the organization has a record, Home asks once
+how much Helm should do (not in focus). At "Do the legwork for me" he
+prepares, on Home: moving the member's own late task a week on (undoable
+from "What Helm did"), and, for a manager or above, pointing at an
+approval that has waited a week (Do it opens it; the decision stays
+theirs). Settings holds the level, what Helm looks at, pause, Look now
+and the log. The testing build's stand-in (`LocalCore`, with
+`AgentStandIn`) keeps the same rules.
+
 ## What it shows
 
 - **Sign-in with an emailed code**, then **the door**: a member in no

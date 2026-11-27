@@ -17,6 +17,9 @@ dependencies:
   # How much Mira may do, the screens every app shares (ADR-0034).
   dutiva_assistant:
     path: ../../packages/dutiva_assistant
+  # A quiet word when Mira's background look leaves a suggestion (ADR-0034).
+  dutiva_notice:
+    path: ../../packages/dutiva_notice
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:

@@ -66,11 +66,13 @@ Future<void> main() async {
   String? language;
   String? lock;
   String? background;
+  String? tellWaiting;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     background = await store.getString(backgroundKey);
+    tellWaiting = await store.getString(tellWaitingKey);
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
@@ -79,6 +81,7 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on',
     background: background == 'on',
+    tellWaiting: tellWaiting == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   try {

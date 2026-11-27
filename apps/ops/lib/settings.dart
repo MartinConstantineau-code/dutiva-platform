@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'leaving.dart';
 import 'ui.dart';
@@ -256,6 +257,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
             ),
+            if (w.agent != null)
+              OpsCard(
+                key: const ValueKey('agent-settings'),
+                title: helmLook(w).fill(context, AgentText.heading),
+                children: [
+                  AgentSettingsSection(
+                    host: w,
+                    look: helmLook(w),
+                    heading: false,
+                    about: OpsAgent.what,
+                  ),
+                ],
+              ),
             DeleteAccountCard(workspace: w),
           ],
         );

@@ -58,6 +58,29 @@ abstract final class HrAgent {
     'A reporté « {title} » du {from} au {to}',
   );
 
+  // `hr.advisor_action`: a change the Advisor proposed in a conversation,
+  // {summary} in its own words, waiting here too.
+  static const advisorAction = Msg(
+    'From a conversation with the Advisor: {summary}',
+    'D’une conversation avec le Conseiller : {summary}',
+  );
+  static const advisorActionDone = Msg(
+    'Done, from a conversation with the Advisor: {summary}',
+    'Fait, d’une conversation avec le Conseiller : {summary}',
+  );
+
+  // The organization's ceiling (admins): how far every member's Advisor
+  // may go, kind by kind, on the organization's screen.
+  static const orgTitle = Msg(
+    'How far the Advisor may go here',
+    'Jusqu’où le Conseiller peut aller ici',
+  );
+  static const orgNote = Msg(
+    'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
+    'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
+  );
+  static const capEach = Msg('As each person chooses', 'Selon le choix de chaque personne');
+
   /// Under the settings: what the Advisor looks at, and that every
   /// suggestion waits.
   static const what = Msg(

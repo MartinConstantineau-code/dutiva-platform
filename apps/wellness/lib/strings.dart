@@ -34,6 +34,22 @@ abstract final class S {
     'Environ une fois par heure, avec une connexion. Vos changements partent, et les nouveautés arrivent.',
   );
 
+  // Letting the member know when Mira left a suggestion, after a
+  // background sync (ADR-0034) [FR self-authored]. No count, no pressure,
+  // and never what it is.
+  static const tellWaiting = Msg(
+    'Let me know when Mira leaves a suggestion',
+    'Me le dire quand Mira laisse une suggestion',
+  );
+  static const tellWaitingHint = Msg(
+    'A quiet notification, only when the app syncs while closed and Mira has something new for you. It never shows what it is.',
+    'Une notification discrète, seulement quand l’app se synchronise fermée et que Mira a du nouveau pour vous. Elle ne montre jamais ce que c’est.',
+  );
+  static const waitingNotice = Msg(
+    'Mira left something for you, whenever you like.',
+    'Mira vous a laissé quelque chose, quand vous voulez.',
+  );
+
   // The app lock [FR self-authored].
   static const lockSwitch = Msg(
     'Lock with Face ID, fingerprint or passcode',

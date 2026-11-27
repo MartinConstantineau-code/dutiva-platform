@@ -23,7 +23,7 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(110)); // ADR-0010 adds fifty-one in all: Home, the five places, Journey, reading, Mira's corner, Circles and Listeners; then the vault open in another window and a plain share refusal
+    expect(pairs, hasLength(113)); // ADR-0010 adds fifty-one in all: Home, the five places, Journey, reading, Mira's corner, Circles and Listeners; then the vault open in another window and a plain share refusal; then ADR-0034's word when Mira leaves a suggestion (three)
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);

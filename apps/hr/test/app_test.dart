@@ -1538,6 +1538,33 @@ void main() {
       expect(core.asked, contains('save organization Maple Bakery Co. off=hiring'));
     });
 
+    testWidgets('the organization lowers the Advisor for everyone, said in each one’s settings', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      await openSetting(tester, 'open-organization');
+      final cap = find.byKey(const ValueKey('org-cap-record'));
+      await reach(tester, cap);
+      expect(find.text(HrAgent.orgNote.en), findsOneWidget);
+      await tester.tap(cap);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AgentText.caps['off']!.en).last);
+      await tester.pumpAndSettle();
+      await press(tester, 'save-organization');
+      expect(core.orgCaps.single.kind, 'record');
+      expect(core.orgCaps.single.level, 'off');
+      // Opened again, the ceiling reads as it was set.
+      await openSetting(tester, 'open-organization');
+      await reach(tester, find.byKey(const ValueKey('org-cap-record')));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('org-cap-record')),
+          matching: find.text(AgentText.caps['off']!.en),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('the team: invite, withdraw, change a role; offline says so', (tester) async {
       final core = await pumpApp(tester, size: laptop);
       await openSetting(tester, 'open-team');

@@ -1,5 +1,6 @@
 import 'package:dutiva_assistant/dutiva_assistant.dart';
-import 'package:dutiva_bridge/dutiva_bridge.dart' show AgentProposal, AgentRun, AgentSettings;
+import 'package:dutiva_bridge/dutiva_bridge.dart'
+    show AgentCap, AgentProposal, AgentRun, AgentSettings;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ class _Host implements AssistantHost {
     paused: false,
     act: [],
     dailyMax: 25,
+    orgCaps: [],
   );
   @override
   List<AgentProposal> proposals = const [];
@@ -69,5 +71,38 @@ void main() {
     expect(find.text('Aide de Aide'), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-act')), findsNothing);
     expect(find.byKey(const ValueKey('agent-pause')), findsOneWidget);
+  });
+
+  testWidgets('the organization’s ceiling is said, and keeps the switch still', (tester) async {
+    final host = _Host()
+      ..agent = const AgentSettings(
+        level: 'prepare',
+        chosen: true,
+        paused: false,
+        act: ['organize'],
+        dailyMax: 25,
+        orgCaps: [
+          AgentCap(kind: 'organize', level: 'prepare'),
+          AgentCap(kind: 'record', level: 'off'),
+        ],
+      );
+    const look = AssistantLook(
+      name: Msg('Helper', 'Aide'),
+      words: _words,
+      failure: _failure,
+      actKind: 'organize',
+    );
+    await tester.pumpWidget(_app(AgentSettingsSection(host: host, look: look)));
+    expect(
+      find.text(
+        'Your organization sets how far Helper may go: '
+        'organizing: prepared for approval; changing records: off.',
+      ),
+      findsOneWidget,
+    );
+    final act = tester.widget<SwitchListTile>(find.byKey(const ValueKey('agent-act')));
+    expect(act.value, isFalse);
+    expect(act.onChanged, isNull);
+    expect(find.text(AgentText.orgActLimited.en), findsOneWidget);
   });
 }

@@ -542,6 +542,7 @@ class FakeCore implements CorePort {
     paused: agentPaused,
     act: agentActs ? const ['organize'] : const [],
     dailyMax: 25,
+    orgCaps: const [],
   );
 
   AgentProposal _with(AgentProposal p, {required String state, String? by}) => AgentProposal(

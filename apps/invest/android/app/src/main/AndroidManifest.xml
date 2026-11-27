@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app lock: the device checks a fingerprint or face; the app never sees it. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- "Tell me when a suggestion waits" (ADR-0034): Android 13+ asks for
+         it, only when the member turns that on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Laptops (Googlebook OS, Chromebooks) and desktops have no
          touchscreen: never let Play filter the app out for lacking one. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

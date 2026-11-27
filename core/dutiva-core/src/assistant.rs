@@ -1238,6 +1238,79 @@ impl Core {
     }
 }
 
+// ── The assistant's chat proposals in the one queue (ADR-0034) ─────────
+
+/// A fact the assistant proposed in a conversation, to keep as a memory.
+pub const CHAT_KEEP_MEMORY: &str = "chat.keep_memory";
+/// A symbol Tally proposed in a conversation, to watch (the app adds it).
+pub const CHAT_WATCH: &str = "chat.watch";
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Every open proposal the assistant made in a conversation kept on
+    /// this device, as a suggestion in the one queue (`organize`): the
+    /// same say as on its card, which settles both.
+    pub(crate) fn chat_agent_candidates(&self) -> Result<Vec<crate::agent::Candidate>> {
+        if self.persona().is_err() {
+            return Ok(Vec::new());
+        }
+        let mut out = Vec::new();
+        let threads = self.db().assistant_threads()?;
+        for t in threads {
+            for p in self.db().assistant_proposals(&t.id)? {
+                if p.state != "open" {
+                    continue;
+                }
+                let action = match p.kind.as_str() {
+                    "memory" => CHAT_KEEP_MEMORY,
+                    "watch" => CHAT_WATCH,
+                    _ => continue,
+                };
+                out.push(crate::agent::Candidate {
+                    kind: "organize",
+                    action,
+                    dedupe: format!("chat.{}:{}:{}", p.kind, p.message_id, p.index),
+                    subject: vec![p.message_id.clone()],
+                    args: vec![p.value.clone(), t.title.clone().unwrap_or_default()],
+                    payload: json!({ "message": p.message_id, "index": p.index }),
+                    sources: vec![t.id.clone()],
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    fn chat_settle(&self, payload: &Value, keep: bool) -> Result<()> {
+        let message = payload["message"].as_str().unwrap_or_default();
+        let index = payload["index"]
+            .as_u64()
+            .and_then(|i| u32::try_from(i).ok())
+            .unwrap_or(u32::MAX);
+        self.settle_assistant_proposal(message, index, keep)
+    }
+
+    pub(crate) fn chat_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        match action {
+            CHAT_KEEP_MEMORY | CHAT_WATCH => {
+                self.chat_settle(payload, true)?;
+                Ok(Value::Null)
+            }
+            _ => Err(CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn chat_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        if matches!(action, CHAT_KEEP_MEMORY | CHAT_WATCH) {
+            // Settled on its card already: nothing more to say.
+            match self.chat_settle(payload, false) {
+                Err(CoreError::Rejected(c)) if c == "proposal_settled" => {}
+                other => other?,
+            }
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

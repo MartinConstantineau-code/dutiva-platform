@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'core_port.dart';
 import 'settings.dart';
 import 'paige.dart';
@@ -167,6 +168,18 @@ class _DeskScreenState extends State<DeskScreen> {
         if (empty)
           PressCard(
             children: [Text(context.t(PressDesk.emptyDesk), key: const ValueKey('empty-desk'))],
+          ),
+        // Paige on the device (ADR-0034): asked once the desk has something
+        // in it (not in focus), then what she prepared.
+        if (!empty && !access.focusMode && w.agent?.chosen == false)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.md),
+            child: AgentQuestion(host: w, look: paigeLook(w)),
+          ),
+        if (w.proposals.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.md),
+            child: AgentSuggestions(host: w, look: paigeLook(w)),
           ),
         ReviewCard(workspace: w),
         // An empty desk says so above; a card of zeros would add nothing.

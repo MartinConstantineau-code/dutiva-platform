@@ -1608,14 +1608,14 @@ action the core would not.
 
 | Method | What it does | Errors |
 |---|---|---|
-| `agent_settings()` | The level, whether the person has chosen (the first-use question is asked once), paused, the kinds allowed to act, and the day's limit for each (25 unless set). | — |
+| `agent_settings()` | The level, whether the person has chosen (the first-use question is asked once), paused, the kinds allowed to act, the day's limit for each (25 unless set), and the kinds the organization lowers (`org_caps`). | — |
 | `agent_set_level(level)` | `off`, `suggest` or `prepare`. Leaving `prepare` withdraws what is pending. | `Rejected` (`unknown_level`) |
 | `agent_set_paused(paused)` | Pausing stops runs and acting on its own; what is pending stays for the person. | — |
-| `agent_set_act(kind, on)` / `agent_set_daily_max(max)` | Lets a kind run on its own (applied as soon as it is proposed, logged, undoable), and how many a day (at most 200). | `Rejected` (`unknown_kind`, `above_ceiling`, `out_of_range`) |
-| `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
+| `agent_set_act(kind, on)` / `agent_set_daily_max(max)` | Lets a kind run on its own (applied as soon as it is proposed, logged, undoable), and how many a day (at most 200). | `Rejected` (`unknown_kind`, `above_ceiling`, `org_ceiling`, `out_of_range`) |
+| `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling or the organization's, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
 | `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
 | `agent_proposals()` / `agent_log(limit)` | What waits, oldest first; every decided proposal, newest first (`done` with `decided_by` `person` or `rule`, `declined`, `expired`, `withdrawn`, `undone`, `failed`), `undoable` while the change can still be taken back. | — |
-| `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes nothing. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`) |
+| `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes nothing. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`, `org_ceiling`) |
 
 Library's proposals, both `organize`: an exact copy (the same original
 BLAKE3 hash, `shelf@2`) that holds nothing of its own (no tags, notes,
@@ -1679,8 +1679,45 @@ in a week with two low-battery days (the day's mode `low`, or energy 2 or
 less), a low-battery version for each habit without one, once per habit
 (`organize`); with the check-in reminder on and no check-in on four of
 the last seven days it rang, a time that suits better (`remind`; the
-reminder is read from the server, so skipped quietly offline). Ops and
-Press propose nothing yet.
+reminder is read from the server, so skipped quietly offline).
+
+Ops's (Helm's, `ops_work.rs`): the member's own task past due (or one
+assigned to no one), moved seven days on (`record`; undone by putting the
+date back while the task still has the new one); and, for a manager or
+above, an approval someone else asked for that has waited seven days
+(`remind`: done is opening it; the decision stays the member's). Press's
+(Paige's, `press_desk.rs`): a pitch `sent` whose follow-up day has come
+(`remind`), a campaign `active` or `paused` past its end, marked done
+(`record`), and each pending item of the review queue (a memory
+`organize`, the rest `record`; accepted online or dismissed, as on its
+own screen). Nothing is sent or published.
+
+**The assistant's own proposals in a conversation** wait in the same
+queue: what Tally or Mira offered in a conversation kept on this device
+(`chat.keep_memory`, `chat.watch`, both `organize`), and each change the
+HR Advisor proposed in a conversation that the member may make
+(`hr.advisor_action`, `record`; not at `off`). Settled from either side:
+kept or confirmed on its card, it is done here too; approved here, it is
+kept in the conversation (a memory is kept by the core; a ticker to
+watch opens the app's form) or run through `hr_run_action`; declined
+here, it is dismissed there. A conversation's proposal no longer open is
+withdrawn.
+
+**The organization's ceiling** (HR, ADR-0034 amended): an admin lowers a
+kind for every member, `organizations.agent_ceiling` on the server
+(`{"record": "off"}`; HR migration 0253), synced with the organization's
+settings. The lowest of the person's level, the kind's own ceiling and
+the organization's holds (`agent_effective`); a kind turned off is not
+proposed, even when asked, what waits in it is withdrawn, and approving
+one is refused (`org_ceiling`), as is letting a kind act that the
+organization keeps below `act`. `agent_settings().org_caps` lists what it
+lowers, for the settings screen to say so. Ops, Press and Sentinel have
+no live backend yet: their organizations would carry the same column.
+
+| Method | What it does | Errors |
+|---|---|---|
+| `hr_agent_ceiling()` | The active organization's ceiling, as last synced: only the kinds it lowers, in kind order. None outside an organization. | — |
+| `hr_set_agent_ceiling(caps)` | Replaces it (an admin's: `hr_writer` on the organization), queued with its settings; a level at or above the kind's own ceiling is dropped. What waits in a kind turned off is withdrawn at once. | `Rejected` (`unknown_kind`, `unknown_level`); `InvalidHr` (`no_organization`, `not_allowed`) |
 
 ## The preview book
 

@@ -181,8 +181,14 @@ will see, waits on Home with "Do it" and "No, thanks"; there is no switch
 to let any of them run alone. All areas, under the organization, holds the
 level, what the Advisor looks at, "Pause Advisor", "Look now" and "What
 Advisor did" with Undo (a task made and not yet touched is cancelled, a
-moved date put back). Each member chooses for themselves; an
-organization-wide ceiling (decision 8) is not built yet.
+moved date put back). Each member chooses for themselves, under the
+organization's ceiling: on the organization's screen an admin sets how far
+the Advisor may go for everyone ("Changing records": as each person
+chooses, only when asked, or off), saved with the organization's settings;
+each member's section then says what the organization lowers, and the
+lower of the two holds. A change the Advisor proposes in a conversation
+also waits here (`hr.advisor_action`), done from either its card or the
+suggestions.
 
 ## The look
 

@@ -84,4 +84,43 @@ abstract final class AgentText {
     'Pas fait : les choses ont changé depuis la suggestion',
   );
   static const cannotUndo = Msg('This can no longer be undone.', 'Ceci ne peut plus être annulé.');
+
+  // The organization's ceiling (an admin's, in HR): how far every
+  // member's assistant may go, kind by kind. `{limits}` is a list of
+  // `kind: level` in these words.
+  static const orgLimits = Msg(
+    'Your organization sets how far {assistant} may go: {limits}.',
+    'Votre organisation fixe jusqu’où {assistant} peut aller : {limits}.',
+  );
+  static const orgActLimited = Msg(
+    'Your organization keeps this from running without asking.',
+    'Votre organisation ne permet pas que cela se fasse sans demander.',
+  );
+
+  /// The kinds of action, plainly.
+  static const kinds = {
+    'read': Msg('reading', 'lire'),
+    'organize': Msg('organizing', 'classer'),
+    'remind': Msg('reminders', 'rappels'),
+    'draft': Msg('drafts', 'brouillons'),
+    'record': Msg('changing records', 'modifier des dossiers'),
+    'send': Msg('reaching other people', 'joindre d’autres personnes'),
+    'money': Msg('anything about money', 'tout ce qui touche l’argent'),
+    'verdict': Msg('judgments', 'jugements'),
+  };
+
+  /// How far the organization lets a kind go.
+  static const caps = {
+    'off': Msg('off', 'désactivé'),
+    'suggest': Msg('only when asked', 'seulement sur demande'),
+    'prepare': Msg('prepared for approval', 'préparé pour approbation'),
+    'act': Msg('may run without asking', 'peut se faire sans demander'),
+  };
+
+  /// [kind] at [level], in a line: `changing records: off`.
+  static Msg cap(String kind, String level) {
+    final k = kinds[kind] ?? Msg(kind, kind);
+    final l = caps[level] ?? Msg(level, level);
+    return Msg('${k.en}: ${l.en}', '${k.fr} : ${l.fr}');
+  }
 }

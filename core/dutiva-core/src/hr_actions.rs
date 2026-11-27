@@ -439,11 +439,30 @@ impl Core {
         if !matches!(lang, "en" | "fr") {
             return Err(invalid("bad_language"));
         }
+        let raw = params;
         let tool = tool(tool_id).ok_or_else(|| invalid("unknown_tool"))?;
         let params = checked(tool, params)?;
         if !self.action_allowed(tool)? {
             return Err(invalid("not_allowed"));
         }
+        let out = self.hr_run_checked(tool, &params, lang, today)?;
+        #[cfg(feature = "agent")]
+        if tool.writes {
+            self.hr_advisor_ran(tool_id, raw)?;
+        }
+        #[cfg(not(feature = "agent"))]
+        let _ = raw;
+        Ok(out)
+    }
+
+    fn hr_run_checked(
+        &self,
+        tool: &Tool,
+        params: &Map<String, Value>,
+        lang: &str,
+        today: &str,
+    ) -> Result<HrActionOutcome> {
+        let params = params.clone();
         match tool.id {
             "tasks.list" => self.act_tasks(get(&params, "status").unwrap_or("open")),
             "tasks.create" => self.act_new_task(&params),
@@ -710,6 +729,113 @@ impl Core {
             Some(d.id),
             vec![item(d.reference, Some(format!("{name} <{email}>")))],
         ))
+    }
+}
+
+// ── The Advisor's proposed actions in the one queue (ADR-0034) ─────────
+
+/// HR: an action the Advisor proposed in a conversation.
+pub const HR_ADVISOR_ACTION: &str = "hr.advisor_action";
+
+/// The queue's key for one action: its tool and its params as sent, so the
+/// same action proposed twice is one suggestion, and running it from its
+/// card settles it in the queue too.
+#[cfg(feature = "agent")]
+fn advisor_key(tool: &str, params: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let params: Value = serde_json::from_str(params).unwrap_or(Value::Null);
+    let digest = Sha256::digest(format!("{tool}\n{params}").as_bytes());
+    let hex = digest.iter().take(12).fold(String::new(), |mut out, b| {
+        use std::fmt::Write;
+        let _ = write!(out, "{b:02x}");
+        out
+    });
+    format!("hr.advisor:{tool}:{hex}")
+}
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Files each action the Advisor proposed that writes and that this
+    /// member may run as a suggestion (`record`), once, unless their level
+    /// is `off`; the card in the conversation stays as it is.
+    pub(crate) fn hr_file_advisor_actions(
+        &self,
+        actions: &[HrProposedAction],
+        lang: &str,
+        today: &str,
+    ) -> Result<()> {
+        if self.agent_effective("record")? == crate::agent::Level::Off {
+            return Ok(());
+        }
+        for a in actions.iter().filter(|a| a.writes && a.allowed) {
+            self.agent_file(&crate::agent::Candidate {
+                kind: "record",
+                action: HR_ADVISOR_ACTION,
+                dedupe: advisor_key(&a.tool, &a.params),
+                subject: vec![a.tool.clone()],
+                args: vec![a.summary.clone()],
+                payload: serde_json::json!({
+                    "tool": a.tool, "params": a.params, "lang": lang, "today": today,
+                }),
+                sources: Vec::new(),
+            })?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn hr_advisor_agent_do(&self, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        let out = self.hr_run_action(&s("tool"), &s("params"), &s("lang"), &s("today"))?;
+        Ok(serde_json::json!({ "entity": out.entity_id }))
+    }
+
+    /// How far the organization lets its members' assistants go, kind by
+    /// kind (ADR-0034): only the kinds it lowers. None outside an
+    /// organization.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn hr_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+        let Some(m) = self.hr_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        let found = self
+            .db()
+            .records(Kind::Organization, &m.organization_id)?
+            .into_iter()
+            .next();
+        Ok(found.map_or_else(Vec::new, |(v, _)| {
+            crate::agent::caps_from(&v["agent_ceiling"])
+        }))
+    }
+
+    /// Sets the organization's ceiling (an admin's), replacing the one
+    /// before; synced with the organization's settings. What waits in a
+    /// kind turned off is withdrawn here at once.
+    ///
+    /// # Errors
+    /// `InvalidHr`: `no_organization`, `not_allowed`; `Rejected`:
+    /// `unknown_kind`, `unknown_level`.
+    pub fn hr_set_agent_ceiling(
+        &self,
+        caps: &[crate::agent::AgentCap],
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        let m = self.hr_writer(Kind::Organization)?;
+        let value = crate::agent::caps_value(caps)?;
+        self.hr_put(
+            Kind::Organization,
+            &m.organization_id,
+            &m.organization_id,
+            serde_json::json!({ "agent_ceiling": value }),
+        )?;
+        let now = self.hr_agent_ceiling()?;
+        self.agent_withdraw_capped(&now)?;
+        Ok(now)
+    }
+
+    /// The action ran from its card: its suggestion is done too.
+    fn hr_advisor_ran(&self, tool: &str, params: &str) -> Result<()> {
+        self.agent_settle_by_key(&advisor_key(tool, params))
     }
 }
 

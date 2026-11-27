@@ -4334,6 +4334,52 @@ mod tests {
         );
     }
 
+    #[cfg(all(feature = "tally", feature = "memory", feature = "agent"))]
+    #[test]
+    fn a_local_tallys_proposals_wait_in_the_queue_too_and_settle_from_either_side() {
+        use crate::assistant::{CHAT_KEEP_MEMORY, CHAT_WATCH};
+        let (core, _) = signed_in();
+        core.set_assistant_brain("device").unwrap();
+        let turn = core.assistant_turn(None, "Keep this", "en").unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        core.assistant_answer(
+            &thread,
+            turn.message_id.as_deref().unwrap(),
+            "Noted.\nREMEMBER: Saves for a house by 2030\nWATCH: vfv.to",
+        )
+        .unwrap();
+        // At `suggest`, asked.
+        core.agent_ask().unwrap();
+        let ps = core.agent_proposals().unwrap();
+        let memory = ps.iter().find(|p| p.action == CHAT_KEEP_MEMORY).unwrap();
+        let watch = ps.iter().find(|p| p.action == CHAT_WATCH).unwrap();
+        assert_eq!(memory.kind, "organize");
+        assert_eq!(memory.args[0], "Saves for a house by 2030");
+        // Kept from the queue: the same memory the card keeps.
+        let before = core.memories().unwrap().len();
+        assert_eq!(core.agent_approve(&memory.id).unwrap().state, "done");
+        assert_eq!(core.memories().unwrap().len(), before + 1);
+        // Dismissed on its card: withdrawn from the queue at the next look.
+        let message = core.assistant_proposals(&thread).unwrap()[1]
+            .message_id
+            .clone();
+        core.settle_assistant_proposal(&message, 1, false).unwrap();
+        core.agent_ask().unwrap();
+        assert!(
+            core.agent_proposals()
+                .unwrap()
+                .iter()
+                .all(|p| p.id != watch.id)
+        );
+        let states: Vec<String> = core
+            .assistant_proposals(&thread)
+            .unwrap()
+            .into_iter()
+            .map(|p| p.state)
+            .collect();
+        assert_eq!(states, ["kept", "dismissed"]);
+    }
+
     #[cfg(all(feature = "tally", feature = "memory"))]
     #[test]
     fn a_local_tallys_proposals_apply_only_on_the_holders_say() {

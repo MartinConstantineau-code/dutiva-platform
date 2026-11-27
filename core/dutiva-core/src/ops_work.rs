@@ -713,6 +713,135 @@ impl Core {
     }
 }
 
+// ── Helm's suggestions (ADR-0034) ────────────────────────────────────
+
+/// Ops: a new due date, a week on, for one of the member's tasks past its own.
+pub const OPS_MOVE_DUE: &str = "ops.move_due";
+/// Ops: an approval waiting on the member (a manager or above who didn't
+/// ask for it); approving opens it, the decision stays theirs.
+pub const OPS_DECIDE_APPROVAL: &str = "ops.decide_approval";
+/// How many days an approval waits before Helm brings it up.
+pub const OPS_APPROVAL_DAYS: i64 = 2;
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Helm's proposals, from the organization's work on the device at
+    /// `now`: each task of the member's (theirs, or no one's) open and past
+    /// its due date, a new date a week on (`record`, undone while the task
+    /// still has it); and each approval the member may decide that has
+    /// waited [`OPS_APPROVAL_DAYS`] (`remind`: the decision is never made
+    /// for them).
+    pub(crate) fn ops_agent_candidates(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<Vec<crate::agent::Candidate>> {
+        use crate::agent::Candidate;
+        let Some(m) = self.ops_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        let me = (!m.member_id.is_empty()).then(|| m.member_id.clone());
+        let fmt = |t: OffsetDateTime| {
+            t.format(&time::format_description::well_known::Rfc3339)
+                .unwrap_or_default()
+        };
+        let to = fmt(now + time::Duration::days(7));
+        let mut out = Vec::new();
+        for t in self.ops_tasks()? {
+            if !t.overdue || !t.is_open() {
+                continue;
+            }
+            if t.assignee_member_id.is_some() && t.assignee_member_id != me {
+                continue;
+            }
+            let from = t.due_at.clone().unwrap_or_default();
+            out.push(Candidate {
+                kind: "record",
+                action: OPS_MOVE_DUE,
+                dedupe: format!("ops.overdue:{}:{from}", t.id),
+                subject: vec![t.id.clone()],
+                args: vec![
+                    t.title.clone(),
+                    from.get(..10).unwrap_or_default().to_owned(),
+                    to.get(..10).unwrap_or_default().to_owned(),
+                ],
+                payload: json!({ "task": t.id, "from": from, "to": to }),
+                sources: vec![t.id.clone()],
+            });
+        }
+        if crate::ops::ops_role_rank(&m.role) >= crate::ops::ops_role_rank("manager") {
+            let waited = fmt(now - time::Duration::days(OPS_APPROVAL_DAYS));
+            for a in self.ops_approvals()? {
+                let created = a.created_at.clone().unwrap_or_default();
+                if a.status != "pending"
+                    || a.requested_by_member_id == me
+                    || created.is_empty()
+                    || created > waited
+                {
+                    continue;
+                }
+                out.push(Candidate {
+                    kind: "remind",
+                    action: OPS_DECIDE_APPROVAL,
+                    dedupe: format!("ops.approval:{}", a.id),
+                    subject: vec![a.id.clone()],
+                    args: vec![
+                        a.subject_type.clone(),
+                        created.get(..10).unwrap_or_default().to_owned(),
+                    ],
+                    payload: json!({ "approval": a.id }),
+                    sources: vec![a.id.clone()],
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    fn ops_task_by_id(&self, id: &str) -> Result<Option<OpsTask>> {
+        Ok(self.ops_tasks()?.into_iter().find(|t| t.id == id))
+    }
+
+    pub(crate) fn ops_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            OPS_MOVE_DUE => {
+                let mut t = self
+                    .ops_task_by_id(&s("task"))?
+                    .filter(OpsTask::is_open)
+                    .ok_or_else(|| crate::error::CoreError::Rejected("gone".into()))?;
+                if t.due_at.as_deref().unwrap_or_default() != s("from") {
+                    return Err(crate::error::CoreError::Rejected("changed".into()));
+                }
+                t.due_at = Some(s("to"));
+                self.ops_save_task(&t)?;
+                Ok(payload.clone())
+            }
+            OPS_DECIDE_APPROVAL => Ok(Value::Null),
+            _ => Err(crate::error::CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn ops_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        if action != OPS_MOVE_DUE {
+            return Ok(false);
+        }
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        Ok(self
+            .ops_task_by_id(&s("task"))?
+            .is_some_and(|t| t.is_open() && t.due_at.as_deref() == Some(s("to").as_str())))
+    }
+
+    pub(crate) fn ops_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        let mut t = self
+            .ops_task_by_id(&s("task"))?
+            .filter(|_| action == OPS_MOVE_DUE)
+            .ok_or_else(|| crate::error::CoreError::Rejected("cannot_undo".into()))?;
+        t.due_at = Some(s("from"));
+        self.ops_save_task(&t)?;
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1118,5 +1247,46 @@ mod tests {
             "not_allowed"
         );
         assert_eq!(fake.0.lock().unwrap().log.len(), before);
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn helm_moves_an_overdue_task_of_mine_and_takes_it_back() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let me = core.ops_my_member_id().unwrap();
+        core.ops_save_task(&OpsTask {
+            title: "Renew insurance".into(),
+            assignee_member_id: me,
+            due_at: Some("2020-01-01".into()),
+            ..Default::default()
+        })
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(
+            (p.kind.as_str(), p.action.as_str()),
+            ("record", OPS_MOVE_DUE)
+        );
+        assert_eq!(p.args[..2], ["Renew insurance", "2020-01-01"]);
+        assert!(core.agent_set_act("record", true).is_err());
+        let done = core.agent_approve(&p.id).unwrap();
+        assert!(done.undoable);
+        let t = core
+            .ops_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.title == "Renew insurance")
+            .unwrap();
+        assert!(!t.overdue);
+        core.agent_undo(&p.id).unwrap();
+        let t = core
+            .ops_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.title == "Renew insurance")
+            .unwrap();
+        assert_eq!(t.due_at.as_deref(), Some("2020-01-01T12:00:00Z"));
     }
 }

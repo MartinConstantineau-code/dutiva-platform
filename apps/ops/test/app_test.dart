@@ -34,6 +34,9 @@ Future<FakeCore> pumpApp(
   ThemeMode theme = ThemeMode.light,
   Prefs? prefs,
   FakeCore? core,
+  // Helm's first-use question (ADR-0034) answered already, so Home is the
+  // one every other test reads.
+  bool agentAsked = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -46,6 +49,7 @@ Future<FakeCore> pumpApp(
   shared.clear();
   ui.shareFiles = (files, subject) async => shared.addAll(files);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Works');
+  if (agentAsked) fake.agent.chosen = true;
   final workspace = Workspace(fake);
   await workspace.load();
   await tester.pumpWidget(
@@ -1160,6 +1164,84 @@ void main() {
       await tap(tester, 'delete-confirm');
       expect(core.deleted, ['contact:ct-1']);
       expect(key('contact-ct-1'), findsNothing);
+    });
+  });
+
+  group('Helm’s suggestions (ADR-0034)', () {
+    Future<FakeCore> late() async {
+      final core = await seeded();
+      final now = DateTime.now();
+      await core.saveTask(
+        OpsTask(
+          id: 't-late',
+          title: 'Send the quote',
+          assigneeMemberId: FakeCore.me,
+          dueAt: dayOf(now.subtract(const Duration(days: 3))),
+          status: 'open',
+          priority: 'high',
+          recurrenceUnit: 'week',
+          overdue: false,
+          pendingSync: false,
+        ),
+      );
+      core.approvalList.add(
+        OpsApproval(
+          id: 'ap-old',
+          subjectType: 'tasks',
+          subjectId: 't-late',
+          requestedByMemberId: 'm-2',
+          status: 'pending',
+          note: '',
+          createdAt: now.subtract(const Duration(days: 9)).toUtc().toIso8601String(),
+          pendingSync: false,
+        ),
+      );
+      return core;
+    }
+
+    testWidgets('asked once on Home, then a late task of mine is moved a week on', (tester) async {
+      final core = await late();
+      await pumpApp(tester, core: core, agentAsked: false);
+      expect(find.text('How much should Helm do for you?'), findsOneWidget);
+      await tap(tester, 'agent-choose-prepare');
+      await reach(tester, find.byKey(const ValueKey('agent-suggestions')));
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsOneWidget);
+      final moved = (await core.agentProposals()).firstWhere((p) => p.action == 'ops.move_due');
+      expect(find.textContaining('Move “Send the quote” from'), findsOneWidget);
+      expect(find.textContaining('An approval on “Task: Send the quote”'), findsOneWidget);
+      await tap(tester, 'approve-${moved.id}');
+      final t = core.taskList.firstWhere((t) => t.id == 't-late');
+      expect(t.dueAt!.substring(0, 10), moved.args[2]);
+      expect((await core.agentLog(10)).single.state, 'done');
+    });
+
+    testWidgets('a reminder declined is not made again, in French and dark', (tester) async {
+      final core = await late();
+      core.agent.setLevel('prepare');
+      await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
+      expect(find.textContaining('Une approbation sur « Tâche'), findsOneWidget);
+      final p = (await core.agentProposals()).firstWhere((p) => p.action == 'ops.decide_approval');
+      await tap(tester, 'decline-${p.id}');
+      await core.agentRun();
+      expect(
+        (await core.agentProposals()).where((p) => p.action == 'ops.decide_approval'),
+        isEmpty,
+      );
+    });
+
+    testWidgets('a member sees no approvals to decide; settings say what Helm looks at', (
+      tester,
+    ) async {
+      final core = await late();
+      core
+        ..role = 'member'
+        ..agent.setLevel('prepare');
+      await pumpApp(tester, core: core, size: laptop);
+      expect((await core.agentProposals()).map((p) => p.action), ['ops.move_due']);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.text(OpsAgent.what.en));
+      expect(find.text(OpsAgent.what.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
     });
   });
 

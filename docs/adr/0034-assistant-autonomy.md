@@ -238,3 +238,44 @@ when most of the week's check-ins came at another time (`remind`).
 Nothing is sent, nothing counts against anyone, and the words keep the
 field guide's rule (no "missed", no streaks).
 
+## Amended 2026-11-27 (last): the organization's ceiling, one queue, Ops and Press, a quiet word
+
+**The organization's ceiling (decision 8), on HR first.** An admin lowers
+a kind for every member on the organization's screen; it is kept on the
+organization's row on the server (`organizations.agent_ceiling`, HR
+project migration 0253, checked there to name only real kinds and
+levels) and synced with its other settings. On every member's device the
+lowest of three holds: the person's own level, the kind's ceiling, the
+organization's. A kind the organization turned off is not proposed even
+when asked, what waits in it is withdrawn, and approving one is refused;
+a kind kept below `act` cannot be let run alone. The settings section
+says what the organization lowers. Ops, Press and Sentinel have no live
+backend yet; their organizations will carry the same column when they
+do.
+
+**One queue for the assistant's own proposals in a conversation.**
+What Tally or Mira offered in a conversation kept on the device (a
+memory, a ticker to watch) and each change the HR Advisor proposed in a
+conversation wait in the same suggestions, settled from either side.
+Nothing new is proposed: the queue shows what the conversation already
+offered, under the same levels (none at `off` for the Advisor's).
+
+**Ops and Press (step 5).** Helm moves the member's own late task a week
+on (`record`, undoable) and points a manager at an approval that has
+waited a week (`remind`; the decision stays theirs). Paige reminds of a
+planned follow-up (`remind`), marks a campaign past its end done
+(`record`), and shows the review queue. Nothing is sent or published.
+The testing builds run the same rules on a stand-in.
+
+**The log stays on the device**, for now: it is the person's record of
+what their assistant did there, and syncing it would put it on a server
+no rule here needs it on.
+
+**Background looks and a quiet word.** Where the app already syncs while
+closed (Invest and Wellness, Android), the background sync is followed by
+the same unasked look the app makes when it opens (nothing below
+`prepare` or while paused). A per-app switch, off by default and only
+with the background sync on, lets a notification say that a suggestion
+waits, once per suggestion, never what it is (Wellness's: no count).
+Neither has run on a device yet.
+

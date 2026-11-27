@@ -73,6 +73,7 @@ Future<void> main() async {
   String? readingType;
   String? hideCounts;
   String? focusMode;
+  String? tellWaiting;
   String? serverUrl;
   String? serverKey;
   String? pendingCode;
@@ -81,6 +82,7 @@ Future<void> main() async {
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     background = await store.getString(backgroundKey);
+    tellWaiting = await store.getString(tellWaitingKey);
     letter = await store.getString(letterKey);
     voiceReplies = await store.getString(voiceRepliesKey);
     lowStimulation = await store.getString(lowStimulationKey);
@@ -100,6 +102,7 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on',
     background: background == 'on',
+    tellWaiting: tellWaiting == 'on',
     letter: letter == 'on',
     voiceReplies: voiceReplies == 'on',
     lowStimulation: lowStimulation == 'on',

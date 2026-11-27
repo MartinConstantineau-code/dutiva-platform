@@ -13,6 +13,9 @@ dependencies:
   # Sensory and access settings, every app's (ADR-0017, decision 4).
   dutiva_access:
     path: ../../packages/dutiva_access
+  # How much Helm may do, the screens every app shares (ADR-0034).
+  dutiva_assistant:
+    path: ../../packages/dutiva_assistant
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   # Helm on this device (ADR-0018, decision 3): the platform's own model or

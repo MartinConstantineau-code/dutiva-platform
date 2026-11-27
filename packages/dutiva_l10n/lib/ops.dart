@@ -22,3 +22,4 @@ part 'src/ops/records.dart';
 part 'src/ops/entities.dart';
 part 'src/ops/rules.dart';
 part 'src/ops/helm.dart';
+part 'src/ops/agent.dart';

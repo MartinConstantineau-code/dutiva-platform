@@ -1623,6 +1623,9 @@ class FakeCore implements CorePort {
   var agentLevel = 'suggest';
   var agentChosen = false;
   var agentPaused = false;
+
+  /// The organization's ceiling, as an admin last set it.
+  var orgCaps = <AgentCap>[];
   final _proposals = <String, AgentProposal>{};
   var _p = 0;
 
@@ -1632,6 +1635,7 @@ class FakeCore implements CorePort {
     paused: agentPaused,
     act: const [],
     dailyMax: 25,
+    orgCaps: orgCaps,
   );
 
   AgentProposal _withAgent(AgentProposal p, {required String state, String? by}) => AgentProposal(
@@ -1754,6 +1758,11 @@ class FakeCore implements CorePort {
     await _moveDue(p.subject.first, p.args[1]);
     return _proposals[id] = _withAgent(p, state: 'undone');
   }
+
+  @override
+  Future<List<AgentCap>> agentCeiling() async => orgCaps;
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async => orgCaps = caps;
 }
 
 const _noExpiries = HrExpiries(
