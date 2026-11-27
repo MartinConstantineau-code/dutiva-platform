@@ -409,29 +409,29 @@ void main() {
     expect(find.text(CareersClaire.resumeRequired.en), findsOneWidget);
   });
 
-  testWidgets('the agent is set up here, says what auto-submit means, and runs (laptop, dark)', (
-    tester,
-  ) async {
-    final c = await pumpApp(tester, size: laptop, theme: ThemeMode.dark);
-    // A rail on a wide window.
-    expect(find.byType(NavigationRail), findsOneWidget);
-    await goTo(tester, CareersCommon.profile);
-    await tap(tester, 'open-agent');
-    await tap(tester, 'agent-enabled');
-    await enter(tester, 'agent-boards', 'workday:maple');
-    await tap(tester, 'agent-save');
-    expect(find.text(CareersRules.codes['bad_board']!.en), findsOneWidget);
-    await enter(tester, 'agent-boards', 'greenhouse:maple');
-    await tap(tester, 'agent-autonomy');
-    await tester.tap(find.text(CareersAgent.autoSubmit.en).last);
-    await tester.pumpAndSettle();
-    expect(find.text(CareersAgent.autoSubmitNote.en), findsOneWidget);
-    await tap(tester, 'agent-save');
-    expect(c.asked, contains('agent true auto_submit greenhouse:maple'));
-    await tap(tester, 'agent-scan');
-    expect(find.textContaining('3'), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'the agent is set up here, every package waits for the candidate, and runs (laptop, dark)',
+    (tester) async {
+      final c = await pumpApp(tester, size: laptop, theme: ThemeMode.dark);
+      // A rail on a wide window.
+      expect(find.byType(NavigationRail), findsOneWidget);
+      await goTo(tester, CareersCommon.profile);
+      await tap(tester, 'open-agent');
+      await tap(tester, 'agent-enabled');
+      await enter(tester, 'agent-boards', 'workday:maple');
+      await tap(tester, 'agent-save');
+      expect(find.text(CareersRules.codes['bad_board']!.en), findsOneWidget);
+      await enter(tester, 'agent-boards', 'greenhouse:maple');
+      // No choice to apply on their behalf: every package waits.
+      expect(find.byKey(const ValueKey('agent-autonomy')), findsNothing);
+      expect(find.text(CareersAgent.review.en), findsOneWidget);
+      await tap(tester, 'agent-save');
+      expect(c.asked, contains('agent true review greenhouse:maple'));
+      await tap(tester, 'agent-scan');
+      expect(find.textContaining('3'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('settings: the data leaves as one file, the profile can go, sign out', (
     tester,
@@ -468,5 +468,64 @@ void main() {
       await goTo(tester, tab, french: true);
       expect(tester.takeException(), isNull);
     }
+  });
+
+  group('Claire’s suggestions (ADR-0034)', () {
+    FakeCore seeded() {
+      final c = FakeCore(signedIn: 'jane@example.com');
+      withProfile(c);
+      c.packages.add(
+        const CareersAgentApplication(
+          id: 'pk1',
+          status: 'needs_review',
+          company: 'Maple Bakery',
+          title: 'Head baker',
+          location: 'Ottawa',
+          url: 'https://example.com/pk1',
+          source: 'greenhouse',
+          tailoredResume: 'Ten years of bread.',
+          coverLetter: 'Dear Maple,',
+          matchScore: 82,
+          createdAt: '2026-11-23T00:00:00Z',
+          awaiting: true,
+          pendingSync: false,
+        ),
+      );
+      return c;
+    }
+
+    testWidgets('asked once on the board, then a package is sent only by the tap', (tester) async {
+      final c = seeded()..assistantChosen = false;
+      await pumpApp(tester, core: c);
+      expect(find.text('How much should Claire do for you?'), findsOneWidget);
+      await tap(tester, 'agent-choose-prepare');
+      expect(
+        find.text(
+          'Send your application for Head baker at Maple Bakery (82% match)? The agent prepared '
+          'a tailored résumé and cover letter; read them on the agent’s page first.',
+        ),
+        findsOneWidget,
+      );
+      expect(c.asked, isNot(contains('submit pk1')));
+      await tap(tester, 'approve-p-pk1');
+      expect(c.asked, contains('submit pk1'));
+    });
+
+    testWidgets('No, thanks skips the package, in French and dark', (tester) async {
+      final c = seeded()..assistantLevel = 'prepare';
+      await pumpApp(tester, core: c, french: true, theme: ThemeMode.dark);
+      await tap(tester, 'decline-p-pk1');
+      expect(c.asked, contains('skip pk1'));
+      expect(find.text(AgentText.declined.fr), findsOneWidget);
+    });
+
+    testWidgets('the agent’s page says applying on their behalf was turned off', (tester) async {
+      final c = seeded()..retiredNote = true;
+      await pumpApp(tester, core: c, size: laptop);
+      await goTo(tester, CareersCommon.profile);
+      await tap(tester, 'open-agent');
+      expect(find.byKey(const ValueKey('auto-submit-retired')), findsOneWidget);
+      expect(find.text(CareersAssistant.retired.en), findsOneWidget);
+    });
   });
 }

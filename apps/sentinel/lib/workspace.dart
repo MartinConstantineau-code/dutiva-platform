@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/sentinel.dart';
 import 'package:flutter/foundation.dart';
 
@@ -35,7 +36,7 @@ String dayOf([DateTime? now]) {
 }
 
 /// One person's view of the estate.
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
   Workspace(
     this.core, {
     this.now,
@@ -74,6 +75,22 @@ class Workspace extends ChangeNotifier {
   List<SentinelImport> imports = const [];
   List<SentinelMemory> memories = const [];
 
+  /// How much Vigil may do (ADR-0034), and what it prepared.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
+
+  /// The review queue's items not already waiting as one of Vigil's
+  /// suggestions (those are approved from the suggestions card).
+  List<SentinelSuggestion> get reviewQueue => [
+    for (final s in suggestions)
+      if (!proposals.any(
+        (p) => p.action == 'sentinel.server_suggestion' && p.subject.first == s.id,
+      ))
+        s,
+  ];
+
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -110,7 +127,89 @@ class Workspace extends ChangeNotifier {
     intel = await core.intel();
     imports = await core.imports();
     memories = await core.memories();
+    await _readAgent();
   }
+
+  // ── Vigil's suggestions (ADR-0034) ────────────────────────────────
+
+  /// A look the member didn't ask for (the core does nothing below
+  /// `prepare` or while paused), then what waits. A failure here never
+  /// stops the estate.
+  Future<void> _readAgent() async {
+    try {
+      await core.agentRun();
+      agent = await core.agentSettings();
+      proposals = await core.agentProposals();
+    } on Object {
+      // Kept for the next read.
+    }
+  }
+
+  Future<void> _afterAgent() async {
+    await _readLocalQuiet();
+    await _readAgent();
+    notifyListeners();
+  }
+
+  Future<void> _readLocalQuiet() async {
+    try {
+      findings = await core.findings();
+      riskAccepts = await core.riskAccepts();
+      attestations = await core.attestations();
+      suggestions = await core.suggestions();
+    } on Object {
+      // The device's copy stays as it was shown.
+    }
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await core.agentSetLevel(level);
+    await _afterAgent();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await core.agentSetPaused(paused);
+    await _afterAgent();
+  }
+
+  /// Nothing Vigil prepares may run alone, so the switch is never shown.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await core.agentAsk();
+    await _afterAgent();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    final p = await core.agentApprove(id);
+    await _afterAgent();
+    unawaited(sync());
+    return p;
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await core.agentDecline(id);
+    await _afterAgent();
+    unawaited(sync());
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    final p = await core.agentUndo(id);
+    await _afterAgent();
+    unawaited(sync());
+    return p;
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 
   /// The asset with [id], if it is here.
   SentinelAsset? asset(String? id) => assets.where((a) => a.id == id).firstOrNull;

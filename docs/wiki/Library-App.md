@@ -151,7 +151,7 @@ and on the French review list. Sizes read the person's way
 ## Help with tidying
 
 Library's assistant settings ([ADR-0034](../adr/0034-assistant-autonomy.md);
-`assistant.dart`; the core's `agent.rs`, see [Core](Core.md#the-assistants-autonomy)).
+`assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core.md#the-assistants-autonomy)).
 Once the key's notice is read and a first file is kept, the shelf asks
 once how much Library should do: "Just let me work" (`off`), "Help when I
 ask" (`suggest`, the default until answered) or "Do the legwork for me"

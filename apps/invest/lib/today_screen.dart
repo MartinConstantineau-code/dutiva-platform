@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'assistant.dart';
 import 'book.dart';
 import 'charter_screen.dart' show DropCard;
 import 'checkups_screen.dart' show HeldByStateCard;
@@ -87,6 +88,19 @@ class _TodayScreenState extends State<TodayScreen> {
                         onShow: book.showAmountsToday,
                         onChange: () => setState(() => _changing = true),
                       ),
+                    // Tally's help (ADR-0034): asked once there is a
+                    // portfolio, never in drop mode; then what it prepared.
+                    if (!book.preview &&
+                        book.accounts.isNotEmpty &&
+                        book.charter?.state != 'stress' &&
+                        book.agent?.chosen == false) ...[
+                      AgentQuestion(host: book, look: investLook(book)),
+                      const SizedBox(height: Space.md),
+                    ],
+                    if (book.proposals.isNotEmpty) ...[
+                      AgentSuggestions(host: book, look: investLook(book)),
+                      const SizedBox(height: Space.md),
+                    ],
                     TodayWorth(book: book),
                     HeldByStateCard(book: book, openCheckups: widget.openCheckups),
                     _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),

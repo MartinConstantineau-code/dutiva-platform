@@ -10,6 +10,9 @@ environment:
 
 dependencies:
   cupertino_ui: ^1.1.7
+  # How much Tally may do, the screens every app shares (ADR-0034).
+  dutiva_assistant:
+    path: ../../packages/dutiva_assistant
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:

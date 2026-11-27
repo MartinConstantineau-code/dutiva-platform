@@ -44,8 +44,17 @@ class ShelfScreen extends StatelessWidget {
           // Library's help (ADR-0034): asked once, after the key's notice
           // and the first file; then what it suggests, waiting for the person.
           if (prefs.keyNoticeRead && w.items.isNotEmpty && w.agent?.chosen == false)
-            SliverToBoxAdapter(child: AgentQuestion(workspace: w)),
-          if (w.proposals.isNotEmpty) SliverToBoxAdapter(child: AgentSuggestions(workspace: w)),
+            SliverToBoxAdapter(
+              child: ShelfAssistant(
+                child: AgentQuestion(host: w, look: libraryLook),
+              ),
+            ),
+          if (w.proposals.isNotEmpty)
+            SliverToBoxAdapter(
+              child: ShelfAssistant(
+                child: AgentSuggestions(host: w, look: libraryLook),
+              ),
+            ),
           SliverToBoxAdapter(child: _Kinds(workspace: w)),
           SliverToBoxAdapter(child: _Progress(workspace: w)),
           if (w.items.isEmpty)

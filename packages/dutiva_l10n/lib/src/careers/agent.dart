@@ -22,16 +22,6 @@ abstract final class CareersAgent {
     'Wait for me to approve each one',
     'Attendre que j’approuve chacune',
   );
-  static const autoSubmit = Msg(
-    // [FR self-authored]
-    'Apply on my behalf, up to my daily limit',
-    'Postuler en mon nom, jusqu’à ma limite quotidienne',
-  );
-  static const autoSubmitNote = Msg(
-    // [FR self-authored]
-    'It sends applications in your name without asking each time, only where a board takes them, and never more than your limit in a day.',
-    'Il envoie des candidatures en votre nom sans vous demander chaque fois, seulement là où un site les accepte, et jamais plus que votre limite par jour.',
-  );
   static const keywords = Msg('Roles to look for', 'Postes recherchés'); // [FR self-authored]
   static const keywordsHint = Msg(
     // [FR self-authored]

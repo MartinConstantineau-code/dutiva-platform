@@ -534,4 +534,130 @@ class LocalCore implements CorePort {
   ]) async => throw notInThisBuild;
   @override
   Future<void> forgetVigilThread(String threadId) async {}
+
+  // ── Vigil's suggestions (ADR-0034), as far as the stand-in goes: the
+  // review queue's items, each a proposal (a risk-accept a verdict, only
+  // when asked), approved by accepting it and declined by dismissing it.
+  // The core (`sentinel_book.rs`) also prepares renewals and
+  // acknowledgements; the stand-in leaves those to it.
+
+  String agentLevel = 'suggest';
+  bool agentChosen = false;
+  bool agentPaused = false;
+  final _agentProposals = <String, AgentProposal>{};
+  int _agentIds = 0;
+
+  AgentSettings _agentSettings() => AgentSettings(
+    level: agentLevel,
+    chosen: agentChosen,
+    paused: agentPaused,
+    act: const [],
+    dailyMax: 25,
+  );
+
+  AgentProposal _agentAs(AgentProposal p, String state, {String? by}) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: by ?? p.decidedBy,
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: state == 'pending' ? null : nowIso(),
+    undoable: false,
+  );
+
+  @override
+  Future<AgentSettings> agentSettings() async => _agentSettings();
+
+  @override
+  Future<AgentSettings> agentSetLevel(String level) async {
+    agentLevel = level;
+    agentChosen = true;
+    if (level != 'prepare') {
+      for (final p in _agentProposals.values.where((p) => p.state == 'pending').toList()) {
+        _agentProposals[p.id] = _agentAs(p, 'withdrawn');
+      }
+    }
+    return _agentSettings();
+  }
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) async {
+    agentPaused = paused;
+    return _agentSettings();
+  }
+
+  Future<AgentRun> _agentLook({required bool asked}) async {
+    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
+    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
+    var proposed = 0;
+    for (final s in suggestionList) {
+      final kind = s.kind == 'risk_accept' ? 'verdict' : 'record';
+      if (kind == 'verdict' && !asked) continue;
+      if (_agentProposals.values.any((p) => p.subject.first == s.id)) continue;
+      final id = 'p-${++_agentIds}';
+      _agentProposals[id] = AgentProposal(
+        id: id,
+        kind: kind,
+        action: 'sentinel.server_suggestion',
+        subject: [s.id],
+        args: [s.titleEn, s.titleFr, s.kind],
+        sources: [s.id],
+        state: 'pending',
+        createdAt: nowIso(),
+        expiresAt: nowIso(),
+        undoable: false,
+      );
+      proposed++;
+    }
+    return AgentRun(proposed: proposed, done: 0, expired: 0);
+  }
+
+  @override
+  Future<AgentRun> agentRun() => _agentLook(asked: false);
+
+  @override
+  Future<AgentRun> agentAsk() => _agentLook(asked: true);
+
+  @override
+  Future<List<AgentProposal>> agentProposals() async =>
+      _agentProposals.values.where((p) => p.state == 'pending').toList();
+
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async => _agentProposals.values
+      .where((p) => p.state != 'pending')
+      .toList()
+      .reversed
+      .take(limit)
+      .toList();
+
+  AgentProposal _agentPending(String id) {
+    final p = _agentProposals[id];
+    if (p == null || p.state != 'pending') {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
+    }
+    return p;
+  }
+
+  @override
+  Future<AgentProposal> agentApprove(String id) async {
+    final p = _agentPending(id);
+    await acceptSuggestion(p.subject.first);
+    return _agentProposals[id] = _agentAs(p, 'done', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentDecline(String id) async {
+    final p = _agentPending(id);
+    await dismissSuggestion(p.subject.first);
+    return _agentProposals[id] = _agentAs(p, 'declined', by: 'person');
+  }
+
+  @override
+  Future<AgentProposal> agentUndo(String id) async =>
+      throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
 }

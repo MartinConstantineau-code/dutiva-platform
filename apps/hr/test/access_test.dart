@@ -32,6 +32,7 @@ Future<(Prefs, List<String>)> pumpHr(
     write: (k, v) async => written.add('$k=$v'),
   );
   final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+    ..agentChosen = true
     ..notes.add(
       const HrNotification(
         id: 'n1',

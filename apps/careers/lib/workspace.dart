@@ -6,6 +6,7 @@
 
 import 'dart:async';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/foundation.dart';
 
@@ -43,7 +44,7 @@ String dayOf([DateTime? now]) {
 }
 
 /// One candidate's view of their records.
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
   Workspace(this.core, {this.now, this.models = const PlatformDeviceModels()});
 
   final CorePort core;
@@ -75,6 +76,16 @@ class Workspace extends ChangeNotifier {
   CareersProfile? profile;
   List<CareersApplication> applications = const [];
 
+  /// How much Claire may do (ADR-0034), and what waits for the candidate.
+  @override
+  AgentSettings? agent;
+  @override
+  List<AgentProposal> proposals = const [];
+
+  /// Applying on the candidate's behalf was turned off on this account
+  /// (the core's note in the log).
+  bool autoSubmitRetired = false;
+
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -100,7 +111,75 @@ class Workspace extends ChangeNotifier {
   Future<void> _readLocal() async {
     profile = await core.profile();
     applications = await core.applications();
+    try {
+      await core.assistantRun();
+      agent = await core.assistantSettings();
+      proposals = await core.assistantProposals();
+      autoSubmitRetired = (await core.assistantLog(200))
+          .any((p) => p.action == 'careers.auto_submit_retired');
+    } on Object {
+      // Kept for the next read.
+    }
   }
+
+  // ── Claire's suggestions (ADR-0034) ───────────────────────────────
+
+  Future<void> _afterAssistant() async {
+    await _readLocal();
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setAgentLevel(String level) async {
+    await core.assistantSetLevel(level);
+    await _afterAssistant();
+  }
+
+  @override
+  Future<void> setAgentPaused(bool paused) async {
+    await core.assistantSetPaused(paused);
+    await _afterAssistant();
+  }
+
+  /// Sending never runs alone, so the switch is never shown.
+  @override
+  Future<void> setAgentAct(bool on) async {}
+
+  @override
+  Future<AgentRun> agentAsk() async {
+    final run = await core.assistantAsk();
+    await _afterAssistant();
+    return run;
+  }
+
+  @override
+  Future<AgentProposal> approve(String id) async {
+    try {
+      return await core.assistantApprove(id);
+    } finally {
+      await _afterAssistant();
+      unawaited(sync());
+    }
+  }
+
+  @override
+  Future<void> decline(String id) async {
+    await core.assistantDecline(id);
+    await _afterAssistant();
+    unawaited(sync());
+  }
+
+  @override
+  Future<AgentProposal> undo(String id) async {
+    try {
+      return await core.assistantUndo(id);
+    } finally {
+      await _afterAssistant();
+    }
+  }
+
+  @override
+  Future<List<AgentProposal>> agentLog() => core.assistantLog(200);
 
   /// After the code is accepted.
   Future<void> signedIn(String signedInEmail) async {

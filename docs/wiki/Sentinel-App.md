@@ -85,6 +85,22 @@ is safe, and nothing in the app changes anything outside Sentinel.
   days on, taken back with Keep it), leaving (the last owner stays) and
   signing out.
 
+## Vigil's suggestions
+
+[ADR-0034](../adr/0034-assistant-autonomy.md); `lib/assistant.dart` over
+the shared screens of `dutiva_assistant`, the core's `agent.rs` and
+`sentinel_book.rs` (see [Core](Core.md#the-assistants-autonomy)). Once
+the estate has an asset or a finding, Watch asks once how much Vigil
+should do (not in focus). At "Do the legwork for me" Vigil prepares the
+renewal of an attestation about to lapse and shows the review queue's
+items in the same card ("Do it" accepts on the server, "No, thanks"
+dismisses); the queue below lists only what isn't there. Accepting a
+lapsing risk again (an owner's or admin's) and acknowledging a finding
+untouched for a week are verdicts: suggested only on Look now. Settings
+hold the level, what Vigil looks at, pause, Look now and "What Vigil did"
+with Undo (a renewal removed, a risk-accept revoked). The testing build's
+stand-in (`LocalCore`) proposes the review queue's items only.
+
 ## Native feel
 
 As every app (AGENTS.md rule 8): the platform's navigation, adaptive
@@ -112,7 +128,7 @@ once the app has those platforms.
 the shell at phone and laptop size, every destination in English and
 French, light and dark; the door; Watch's mark, queue, inbox and run;
 proving a domain; a member refused a wider probe policy and a probing
-check; triage that never offers `resolved`; risk-accepts; Intel's order;
+check; triage that never offers `resolved`; risk-accepts; Vigil's suggestions (asked once then the review queue approved from one card, declined in French and dark, a risk-accept only on Look now); Intel's order;
 the ledger and assessments; attestations; settings, the team, the scan
 ceiling, the last owner and deleting the organization; Vigil on every
 page, a crisis message reaching no model, a proposal waiting on Watch, a

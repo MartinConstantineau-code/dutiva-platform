@@ -118,7 +118,7 @@ class SettingsScreen extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => DeletedScreen(workspace: workspace)),
                 ),
               ),
-              AgentSettingsSection(workspace: workspace),
+              AgentSettingsSection(host: workspace, look: libraryLook, logScreen: libraryLogFrame),
               heading(LibraryCommon.aboutKey),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),

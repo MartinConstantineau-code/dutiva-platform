@@ -24,4 +24,5 @@ workspace:
   - packages/dutiva_mira
   - packages/dutiva_web
   - packages/dutiva_access
+  - packages/dutiva_assistant
   - site

@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'assistant.dart';
 import 'brand.dart';
 import 'core_port.dart';
 import 'profile.dart';
@@ -221,6 +222,16 @@ class _BoardScreenState extends State<BoardScreen> {
             ),
           ],
         ),
+        // Claire's help (ADR-0034): asked once the candidate has a
+        // profile, then what waits for their tap.
+        if (_w.profile != null && _w.agent?.chosen == false) ...[
+          const SizedBox(height: Space.md),
+          AgentQuestion(host: _w, look: careersLook),
+        ],
+        if (_w.proposals.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          AgentSuggestions(host: _w, look: careersLook),
+        ],
         const SizedBox(height: Space.xl),
       ],
       title: context.t(CareersBoard.title),

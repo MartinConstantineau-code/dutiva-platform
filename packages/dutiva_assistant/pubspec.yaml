@@ -1,0 +1,27 @@
+name: dutiva_assistant
+description: "How much an assistant may do (ADR-0034): the first-use question, the suggestions, the settings section and the log, the same in every app."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  dutiva_bridge:
+    path: ../dutiva_bridge
+  dutiva_design:
+    path: ../dutiva_design
+  dutiva_l10n:
+    path: ../dutiva_l10n
+  flutter:
+    sdk: flutter
+  lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

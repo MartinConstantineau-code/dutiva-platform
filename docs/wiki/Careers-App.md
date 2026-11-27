@@ -99,6 +99,19 @@ the banner's colours (`WellnessTokens.hero*`).
   data as one JSON file, delete the profile and its applications, help
   offered by email and never required, and sign out.
 
+## Claire's suggestions
+
+[ADR-0034](../adr/0034-assistant-autonomy.md); the core's `agent.rs` and
+`careers_more.rs` (see [Core](Core.md#the-assistants-autonomy)). Once the
+candidate has a profile, the board asks once how much Claire should do.
+At "Do the legwork for me" each package the job-search agent prepared
+waits on the board as a suggestion: "Do it" sends it, "No, thanks" skips
+it. Nothing is ever sent without that tap: applying on the candidate's
+behalf is retired, set back to waiting on the next sync where it was on,
+and the agent's page and the log say so. Settings hold the level, pause,
+Look now and "What Claire did". The `CorePort` calls are named
+`assistant…`, since `agent…` is the job-search agent's.
+
 ## Files
 
 | File | What it holds |
@@ -113,10 +126,11 @@ the banner's colours (`WellnessTokens.hero*`).
 | `lib/profile.dart` | `ProfileScreen`, `ProfileForm` (the résumé read from a file). |
 | `lib/claire.dart`, `lib/claire_settings.dart`, `lib/device_model.dart` | Claire, Where Claire thinks, the device's model. |
 | `lib/tools.dart` | `ToolsScreen`: the four tools. |
-| `lib/agent.dart` | `AgentScreen`: the agent's settings and log. |
+| `lib/agent.dart` | `AgentScreen`: the agent's settings and log; every package waits for the candidate (applying on their behalf is retired, ADR-0034), and the page says so where it was on. |
+| `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 18 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, auto-submit said, a search run) on a laptop in dark; settings (export, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 24 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, every package waiting, a search run) on a laptop in dark; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark, the agent's page saying applying on their behalf was turned off); settings (export, delete, sign out); offline in French and dark. |
 
 ## The web app
 

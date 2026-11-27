@@ -66,11 +66,15 @@ Future<FakeCore> pumpApp(
   FakeCore? core,
   FakeDeviceModels? models,
   String? signToken,
+  // The Advisor's first-use question (ADR-0034) answered already, so the
+  // home screen is the one every other test reads.
+  bool agentAsked = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+  if (agentAsked) fake.agentChosen = true;
   final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
   await workspace.load();
   await tester.pumpWidget(
@@ -664,6 +668,108 @@ void main() {
       await tester.pumpAndSettle();
       expect(core.asked, contains('read n1'));
       expect(find.byKey(const ValueKey('mark-all-read')), findsNothing);
+    });
+  });
+
+  group('the Advisor’s suggestions (ADR-0034)', () {
+    Future<FakeCore> seeded() async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      await core.savePerson(
+        const HrPerson(
+          id: '',
+          name: 'Ada Lovelace',
+          jurisdiction: 'Ontario',
+          status: 'active',
+          pendingSync: false,
+        ),
+      );
+      await core.saveTask(
+        const HrTask(
+          id: '',
+          title: 'Post the ESA poster',
+          category: 'general',
+          priority: 'medium',
+          status: 'open',
+          dueDate: '2026-11-15',
+          pendingSync: false,
+        ),
+      );
+      return core;
+    }
+
+    testWidgets('asked once on home, with the three levels worded alike', (tester) async {
+      final core = await pumpApp(tester, core: await seeded(), agentAsked: false);
+      expect(find.byKey(const ValueKey('agent-question')), findsOneWidget);
+      expect(find.text('How much should Advisor do for you?'), findsOneWidget);
+      await press(tester, 'agent-choose-off');
+      expect(core.agentLevel, 'off');
+      expect(find.byKey(const ValueKey('agent-question')), findsNothing);
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+    });
+
+    testWidgets('at prepare it suggests moving an overdue task, and nothing moves until approved', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, core: await seeded(), agentAsked: false);
+      await press(tester, 'agent-choose-prepare');
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsOneWidget);
+      expect(
+        find.text('Move “Post the ESA poster” to 2026-11-29? It was due 2026-11-15.'),
+        findsOneWidget,
+      );
+      expect((await core.tasks()).single.dueDate, '2026-11-15');
+      await press(tester, 'approve-p-1');
+      expect((await core.tasks()).single.dueDate, '2026-11-29');
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+    });
+
+    testWidgets('a declined suggestion stays declined, in French', (tester) async {
+      final core = await seeded()
+        ..agentLevel = 'prepare';
+      await pumpApp(tester, core: core, french: true);
+      expect(
+        find.text(
+          'Reporter « Post the ESA poster » au 2026-11-29 ? L’échéance était le 2026-11-15.',
+        ),
+        findsOneWidget,
+      );
+      await press(tester, 'decline-p-1');
+      expect(find.text(AgentText.declined.fr), findsOneWidget);
+      expect((await core.agentLog(10)).single.state, 'declined');
+      expect((await core.tasks()).single.dueDate, '2026-11-15');
+    });
+
+    testWidgets('settings show what it looks at, no switch to act alone, and Undo in the log', (
+      tester,
+    ) async {
+      final core = await seeded()
+        ..agentLevel = 'prepare';
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
+      await press(tester, 'approve-p-1');
+      await openTab(tester, HrCommon.allAreasTab);
+      await reach(tester, find.text(HrAgent.what.en));
+      expect(find.byKey(const ValueKey('agent-act')), findsNothing);
+      expect(find.byKey(const ValueKey('agent-pause')), findsOneWidget);
+      await press(tester, 'agent-log');
+      expect(
+        find.text('Moved “Post the ESA poster” from 2026-11-15 to 2026-11-29'),
+        findsOneWidget,
+      );
+      await press(tester, 'undo-p-1');
+      expect(find.text(AgentText.undone.en), findsOneWidget);
+      expect((await core.tasks()).single.dueDate, '2026-11-15');
+    });
+
+    testWidgets('Look now at suggest finds it, and pause stops the quiet look', (tester) async {
+      final core = await seeded();
+      await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+      await openTab(tester, HrCommon.allAreasTab);
+      await press(tester, 'agent-pause');
+      expect(core.agentPaused, isTrue);
+      await press(tester, 'agent-look');
+      expect(find.text(AgentText.lookedOne.en), findsOneWidget);
+      expect((await core.agentProposals()), hasLength(1));
     });
   });
 

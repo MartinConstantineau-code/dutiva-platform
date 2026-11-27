@@ -32,7 +32,7 @@
 
 use rusqlite::{OptionalExtension, params};
 use serde_json::Value;
-#[cfg(feature = "shelf")]
+#[cfg(any(feature = "shelf", feature = "hr_workspace"))]
 use serde_json::json;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
@@ -355,12 +355,13 @@ impl Core {
         if !looks {
             return Ok(run);
         }
-        for c in self.agent_candidates()? {
+        for c in self.agent_candidates(now)? {
             let effective = self.agent_effective(c.kind)?;
-            // Asked, a kind may be proposed up to its ceiling; unasked,
-            // only where the person's level reaches `prepare`.
+            // Asked, any kind may be proposed, a `verdict` too (its ceiling
+            // is a suggestion the person asked for); unasked, only where
+            // the person's level reaches `prepare`.
             let proposes = if asked {
-                ceiling(c.kind).is_some_and(|k| k >= Level::Prepare)
+                ceiling(c.kind).is_some()
             } else {
                 effective >= Level::Prepare
             };
@@ -418,6 +419,15 @@ impl Core {
     /// `Rejected`: `not_found`, `not_pending`.
     pub fn agent_decline(&self, id: &str) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
+        let (action, payload): (String, String) = self.db().conn.query_row(
+            "SELECT action, payload FROM agent_proposals WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        self.agent_declined(
+            &action,
+            &serde_json::from_str(&payload).unwrap_or(Value::Null),
+        )?;
         self.db().conn.execute(
             "UPDATE agent_proposals SET state = 'declined', decided_by = 'person', \
              decided_at = ?2 WHERE id = ?1",
@@ -446,6 +456,23 @@ impl Core {
             params![id, crate::api::now_rfc3339()],
         )?;
         self.agent_one(id)
+    }
+
+    /// Notes in the log something the product's own rule did (never a
+    /// proposal): done by the rule, nothing to undo. Once per `dedupe`.
+    #[cfg_attr(not(feature = "careers"), allow(dead_code))]
+    pub(crate) fn agent_note(&self, kind: &str, action: &str, dedupe: &str) -> Result<()> {
+        if self.agent_known(dedupe)? {
+            return Ok(());
+        }
+        let now = rfc(OffsetDateTime::now_utc());
+        self.db().conn.execute(
+            "INSERT INTO agent_proposals (id, kind, action, dedupe, subject, args, payload, \
+             sources, state, decided_by, created_at, expires_at, decided_at) \
+             VALUES (?1, ?2, ?3, ?4, '[]', '[]', 'null', '[]', 'done', 'rule', ?5, ?5, ?5)",
+            params![Uuid::new_v4().to_string(), kind, action, dedupe, now],
+        )?;
+        Ok(())
     }
 
     // ── the record ────────────────────────────────────────────────────
@@ -535,9 +562,15 @@ impl Core {
         let payload: Value = serde_json::from_str(&payload).unwrap_or(Value::Null);
         let (state, undo, error) = match self.agent_do(&action, &payload) {
             Ok(undo) => ("done", Some(undo.to_string()), None),
-            Err(CoreError::Rejected(code) | CoreError::InvalidShelf(code)) => {
-                ("failed", None, Some(code))
-            }
+            // The product's own rules refused it: kept, with the reason.
+            // Anything else (offline, a store failure) leaves it pending.
+            Err(
+                CoreError::Rejected(code)
+                | CoreError::InvalidShelf(code)
+                | CoreError::InvalidHr(code)
+                | CoreError::InvalidSentinel(code)
+                | CoreError::InvalidCareers(code),
+            ) => ("failed", None, Some(code)),
             Err(e) => return Err(e),
         };
         self.db().conn.execute(
@@ -620,29 +653,67 @@ impl Core {
 
     // ── what each product proposes ────────────────────────────────────
 
-    /// This product's candidates. Library's are its shelf's (below); the
-    /// other products propose nothing yet (ADR-0034, build order).
+    /// This product's candidates. Library's are its shelf's, HR's its
+    /// organization's (below); the other products propose nothing yet
+    /// (ADR-0034, build order).
     #[cfg_attr(
-        not(feature = "shelf"),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
-    fn agent_candidates(&self) -> Result<Vec<Candidate>> {
+    fn agent_candidates(&self, now: OffsetDateTime) -> Result<Vec<Candidate>> {
         #[cfg(feature = "shelf")]
         if self.shelf_product().is_ok() {
             return self.shelf_candidates();
         }
+        #[cfg(feature = "hr_workspace")]
+        if self.hr_product().is_ok() {
+            return self.hr_agent_candidates(now.date());
+        }
+        #[cfg(feature = "sentinel_workspace")]
+        if self.sentinel_product().is_ok() {
+            return self.sentinel_agent_candidates(now);
+        }
+        #[cfg(feature = "careers")]
+        if self.careers_product().is_ok() {
+            return self.careers_agent_candidates();
+        }
+        #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+        if self.remote.domain() == "invest" {
+            return self.invest_agent_candidates(now);
+        }
+        let _ = now;
         Ok(Vec::new())
     }
 
     /// Applies an action; returns how to take it back.
     #[cfg_attr(
-        not(feature = "shelf"),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
         match action {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.shelf_agent_do(a, payload),
+            #[cfg(feature = "hr_workspace")]
+            a if a.starts_with("hr.") => self.hr_agent_do(a, payload),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_do(a, payload),
+            #[cfg(feature = "careers")]
+            a if a.starts_with("careers.") => self.careers_agent_do(a, payload),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_do(a, payload),
             _ => {
                 let _ = payload;
                 Err(rejected("unknown_action"))
@@ -651,13 +722,25 @@ impl Core {
     }
 
     #[cfg_attr(
-        not(feature = "shelf"),
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
         match action {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.shelf_agent_can_undo(a, undo),
+            #[cfg(feature = "hr_workspace")]
+            a if a.starts_with("hr.") => self.hr_agent_can_undo(a, undo),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
                 let _ = undo;
                 Ok(false)
@@ -665,14 +748,46 @@ impl Core {
         }
     }
 
+    /// What a product does when the person says no: most do nothing; one
+    /// whose proposal mirrors a server's (Sentinel's review queue)
+    /// dismisses it there too.
     #[cfg_attr(
-        not(feature = "shelf"),
+        not(any(feature = "sentinel_workspace", feature = "careers")),
+        allow(clippy::unused_self, clippy::unnecessary_wraps)
+    )]
+    fn agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        match action {
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_declined(a, payload),
+            #[cfg(feature = "careers")]
+            a if a.starts_with("careers.") => self.careers_agent_declined(a, payload),
+            _ => {
+                let _ = payload;
+                Ok(())
+            }
+        }
+    }
+
+    #[cfg_attr(
+        not(any(
+            feature = "shelf",
+            feature = "hr_workspace",
+            feature = "sentinel_workspace",
+            all(feature = "trades", feature = "checkups", feature = "charter"),
+            feature = "careers"
+        )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
     fn agent_take_back(&self, action: &str, undo: &Value) -> Result<()> {
         match action {
             #[cfg(feature = "shelf")]
             a if a.starts_with("shelf.") => self.shelf_agent_undo(a, undo),
+            #[cfg(feature = "hr_workspace")]
+            a if a.starts_with("hr.") => self.hr_agent_undo(a, undo),
+            #[cfg(feature = "sentinel_workspace")]
+            a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
+            #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
+            a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {
                 let _ = undo;
                 Err(rejected("cannot_undo"))
@@ -861,6 +976,365 @@ impl Core {
             SHELF_COLLECT_AUTHOR => self.shelf_delete_collection(&s("collection")),
             _ => Err(rejected("cannot_undo")),
         }
+    }
+}
+
+// ── HR ───────────────────────────────────────────────────────────────
+
+/// HR: a task to renew a certification or document that expires soon.
+pub const HR_RENEWAL_TASK: &str = "hr.renewal_task";
+/// HR: a task to review a policy that is due for review.
+pub const HR_POLICY_TASK: &str = "hr.policy_task";
+/// HR: a task to hold a performance review that comes up soon.
+pub const HR_REVIEW_TASK: &str = "hr.review_task";
+/// HR: a new due date for a task past its own.
+pub const HR_MOVE_DUE: &str = "hr.move_due";
+/// How many days ahead an expiry makes HR propose its renewal.
+pub const HR_EXPIRY_DAYS: i64 = 30;
+/// How many days ahead a review's next date makes HR propose its task.
+pub const HR_REVIEW_DAYS: i64 = 14;
+/// How many days a policy's review task is given.
+pub const HR_POLICY_DUE_DAYS: i64 = 14;
+/// How many days from today an overdue task's new date is.
+pub const HR_MOVE_DAYS: i64 = 7;
+
+#[cfg(feature = "hr_workspace")]
+fn ymd(d: time::Date) -> String {
+    format!("{:04}-{:02}-{:02}", d.year(), u8::from(d.month()), d.day())
+}
+
+/// A task's words in the organization's language (`EN`, `FR` or `BOTH`):
+/// the task is a record the whole team reads, so it is written once, in
+/// their language, not the member's.
+#[cfg(feature = "hr_workspace")]
+fn hr_words(language: &str, en: &str, fr: &str) -> String {
+    match language {
+        "FR" => fr.to_owned(),
+        "BOTH" => format!("{en} / {fr}"),
+        _ => en.to_owned(),
+    }
+}
+
+#[cfg(feature = "hr_workspace")]
+fn hr_open(t: &crate::hr_compliance::HrTask) -> bool {
+    !matches!(t.status.as_str(), "completed" | "cancelled")
+}
+
+#[cfg(feature = "hr_workspace")]
+fn hr_field(r: &crate::hr_more::HrGenericRecord, k: &str) -> String {
+    r.values
+        .iter()
+        .find(|v| v.key == k)
+        .map_or_else(String::new, |v| v.value.clone())
+}
+
+/// What HR's look reads once: the organization's language, today, the
+/// people's names and the unfinished tasks' titles.
+#[cfg(feature = "hr_workspace")]
+struct HrSweep {
+    lang: String,
+    today: time::Date,
+    names: std::collections::BTreeMap<String, String>,
+    titles: std::collections::BTreeSet<String>,
+}
+
+#[cfg(feature = "hr_workspace")]
+impl HrSweep {
+    fn day(&self, n: i64) -> String {
+        ymd(self.today + time::Duration::days(n))
+    }
+
+    fn words(&self, en: &str, fr: &str) -> String {
+        hr_words(&self.lang, en, fr)
+    }
+
+    /// A task proposal, unless an unfinished task already has its title.
+    #[allow(clippy::too_many_arguments)]
+    fn task(
+        &self,
+        action: &'static str,
+        dedupe: String,
+        subject: &str,
+        args: Vec<String>,
+        title: &str,
+        fields: (&str, &str, String),
+        source: &str,
+    ) -> Option<Candidate> {
+        if self.titles.contains(&title.trim().to_lowercase()) {
+            return None;
+        }
+        let (category, priority, due) = fields;
+        Some(Candidate {
+            kind: "record",
+            action,
+            dedupe,
+            subject: vec![subject.to_owned()],
+            args,
+            payload: json!({
+                "title": title.trim(), "category": category,
+                "priority": priority, "due": due,
+            }),
+            sources: vec![source.to_owned()],
+        })
+    }
+
+    fn person(&self, id: Option<&String>) -> String {
+        id.and_then(|p| self.names.get(p))
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    fn expiries(&self, records: &[crate::hr_more::HrGenericRecord]) -> Vec<Candidate> {
+        let now = self.day(0);
+        records
+            .iter()
+            .filter_map(|r| {
+                let (name, ends) = (hr_field(r, "name"), hr_field(r, "expiry_date"));
+                if ends.is_empty() || ends > self.day(HR_EXPIRY_DAYS) {
+                    return None;
+                }
+                let person = self.person(r.person_id.as_ref());
+                let what = if person.is_empty() {
+                    name.clone()
+                } else {
+                    format!("{name} ({person})")
+                };
+                let title = self.words(&format!("Renew {what}"), &format!("Renouveler : {what}"));
+                let priority = if ends <= self.day(7) {
+                    "high"
+                } else {
+                    "medium"
+                };
+                let due = if ends < now {
+                    now.clone()
+                } else {
+                    ends.clone()
+                };
+                self.task(
+                    HR_RENEWAL_TASK,
+                    format!("hr.expiry:{}:{ends}", r.id),
+                    &r.id,
+                    vec![name, person, ends],
+                    &title,
+                    ("renewal", priority, due),
+                    &r.id,
+                )
+            })
+            .collect()
+    }
+
+    fn policies(&self, policies: &[crate::hr_compliance::HrPolicy], every: u32) -> Vec<Candidate> {
+        let every = i64::from(every.max(1));
+        policies
+            .iter()
+            .filter_map(|p| {
+                let last = p.last_reviewed.clone().unwrap_or_default();
+                let why = match p.status.as_str() {
+                    "needs_review" => "needs_review",
+                    "missing" => "missing",
+                    _ if last.is_empty() || last <= self.day(-every) => "overdue",
+                    _ => return None,
+                };
+                let title = self.words(
+                    &format!("Review the policy: {}", p.name),
+                    &format!("Réviser la politique : {}", p.name),
+                );
+                let priority = if why == "missing" { "high" } else { "medium" };
+                self.task(
+                    HR_POLICY_TASK,
+                    format!("hr.policy:{}:{why}:{last}", p.id),
+                    &p.id,
+                    vec![p.name.clone(), why.into(), last],
+                    &title,
+                    ("policy", priority, self.day(HR_POLICY_DUE_DAYS)),
+                    &p.id,
+                )
+            })
+            .collect()
+    }
+
+    /// Each person's latest review (records come newest first).
+    fn reviews(&self, records: &[crate::hr_more::HrGenericRecord]) -> Vec<Candidate> {
+        let now = self.day(0);
+        let mut seen = std::collections::BTreeSet::new();
+        records
+            .iter()
+            .filter_map(|r| {
+                let pid = r.person_id.clone()?;
+                if !seen.insert(pid.clone()) {
+                    return None;
+                }
+                let next = hr_field(r, "next_review_date");
+                if next.is_empty() || next > self.day(HR_REVIEW_DAYS) {
+                    return None;
+                }
+                let person = self.person(Some(&pid));
+                let title = self.words(
+                    &format!("Performance review: {person}"),
+                    &format!("Évaluation du rendement : {person}"),
+                );
+                let due = if next < now {
+                    now.clone()
+                } else {
+                    next.clone()
+                };
+                self.task(
+                    HR_REVIEW_TASK,
+                    format!("hr.review:{pid}:{next}"),
+                    &pid,
+                    vec![person, next],
+                    &title,
+                    ("review", "medium", due),
+                    &r.id,
+                )
+            })
+            .collect()
+    }
+
+    fn overdue(&self, tasks: &[crate::hr_compliance::HrTask]) -> Vec<Candidate> {
+        let now = self.day(0);
+        let to = self.day(HR_MOVE_DAYS);
+        tasks
+            .iter()
+            .filter(|t| hr_open(t))
+            .filter_map(|t| {
+                let due = t.due_date.clone().filter(|d| *d < now)?;
+                Some(Candidate {
+                    kind: "record",
+                    action: HR_MOVE_DUE,
+                    dedupe: format!("hr.overdue:{}:{due}", t.id),
+                    subject: vec![t.id.clone()],
+                    args: vec![t.title.clone(), due.clone(), to.clone()],
+                    payload: json!({ "task": t.id, "from": due, "to": to }),
+                    sources: vec![t.id.clone()],
+                })
+            })
+            .collect()
+    }
+}
+
+#[cfg(feature = "hr_workspace")]
+impl Core {
+    /// HR's proposals, all `record` (a task or a due date the team sees),
+    /// so none ever runs alone. From the organization's records on the
+    /// device, as of `today`:
+    ///
+    /// - **An expiry.** A certification or document that expires within
+    ///   [`HR_EXPIRY_DAYS`] (or has): a `renewal` task due that day.
+    /// - **A policy due for review.** Marked `needs_review` or `missing`,
+    ///   or last reviewed longer ago than the organization's
+    ///   `policy_review_days`: a `policy` task due in
+    ///   [`HR_POLICY_DUE_DAYS`].
+    /// - **A review coming up.** A person's latest review names a next date
+    ///   within [`HR_REVIEW_DAYS`]: a `review` task due that day.
+    /// - **An overdue task.** An unfinished task past its due date: a new
+    ///   date [`HR_MOVE_DAYS`] from today.
+    ///
+    /// Nothing is proposed that the member could not write, and no task is
+    /// proposed while an unfinished one of the same title exists.
+    pub(crate) fn hr_agent_candidates(&self, today: time::Date) -> Result<Vec<Candidate>> {
+        use crate::hr_work::Kind;
+        if self.hr_active_membership()?.is_none() || self.hr_writer(Kind::Task).is_err() {
+            return Ok(Vec::new());
+        }
+        let org = self.hr_organization()?;
+        let tasks = self.hr_tasks()?;
+        let sweep = HrSweep {
+            lang: org.default_language.clone(),
+            today,
+            names: self
+                .hr_people()?
+                .into_iter()
+                .map(|p| (p.id, p.name))
+                .collect(),
+            titles: tasks
+                .iter()
+                .filter(|t| hr_open(t))
+                .map(|t| t.title.trim().to_lowercase())
+                .collect(),
+        };
+        let mut out = Vec::new();
+        out.extend(sweep.expiries(&self.hr_records("expiry", None)?));
+        out.extend(sweep.policies(&self.hr_policies()?, org.policy_review_days));
+        out.extend(sweep.reviews(&self.hr_records("review", None)?));
+        out.extend(sweep.overdue(&tasks));
+        Ok(out)
+    }
+
+    fn hr_task_by_id(&self, id: &str) -> Result<Option<crate::hr_compliance::HrTask>> {
+        Ok(self.hr_tasks()?.into_iter().find(|t| t.id == id))
+    }
+
+    fn hr_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        use crate::hr_compliance::HrTask;
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            HR_RENEWAL_TASK | HR_POLICY_TASK | HR_REVIEW_TASK => {
+                let title = s("title");
+                // Checked again: no unfinished task of that title since.
+                if self
+                    .hr_tasks()?
+                    .iter()
+                    .any(|t| hr_open(t) && t.title.trim().eq_ignore_ascii_case(title.trim()))
+                {
+                    return Err(rejected("changed"));
+                }
+                let id = self.hr_save_task(HrTask {
+                    title,
+                    category: s("category"),
+                    priority: s("priority"),
+                    status: "open".into(),
+                    due_date: Some(s("due")),
+                    ..HrTask::default()
+                })?;
+                Ok(json!({ "task": id }))
+            }
+            HR_MOVE_DUE => {
+                let (id, from, to) = (s("task"), s("from"), s("to"));
+                let mut t = self
+                    .hr_task_by_id(&id)?
+                    .filter(|t| !matches!(t.status.as_str(), "completed" | "cancelled"))
+                    .ok_or_else(|| rejected("gone"))?;
+                if t.due_date.as_deref() != Some(from.as_str()) {
+                    return Err(rejected("changed"));
+                }
+                t.due_date = Some(to.clone());
+                self.hr_save_task(t)?;
+                Ok(json!({ "task": id, "from": from, "to": to }))
+            }
+            _ => Err(rejected("unknown_action")),
+        }
+    }
+
+    fn hr_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        let Some(t) = self.hr_task_by_id(&s("task"))? else {
+            return Ok(false);
+        };
+        Ok(match action {
+            // A task made and not yet touched: it is cancelled, never
+            // deleted (the team may have seen it).
+            HR_RENEWAL_TASK | HR_POLICY_TASK | HR_REVIEW_TASK => t.status == "open",
+            HR_MOVE_DUE => {
+                !matches!(t.status.as_str(), "completed" | "cancelled")
+                    && t.due_date.as_deref() == Some(s("to").as_str())
+            }
+            _ => false,
+        })
+    }
+
+    fn hr_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        let mut t = self
+            .hr_task_by_id(&s("task"))?
+            .ok_or_else(|| rejected("cannot_undo"))?;
+        match action {
+            HR_RENEWAL_TASK | HR_POLICY_TASK | HR_REVIEW_TASK => t.status = "cancelled".into(),
+            HR_MOVE_DUE => t.due_date = Some(s("from")),
+            _ => return Err(rejected("cannot_undo")),
+        }
+        self.hr_save_task(t)?;
+        Ok(())
     }
 }
 

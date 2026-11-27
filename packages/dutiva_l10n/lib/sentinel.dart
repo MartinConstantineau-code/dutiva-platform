@@ -18,3 +18,4 @@ part 'src/sentinel/findings.dart';
 part 'src/sentinel/standing.dart';
 part 'src/sentinel/rules.dart';
 part 'src/sentinel/vigil.dart';
+part 'src/sentinel/agent.dart';

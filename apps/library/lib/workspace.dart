@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AssistantHost;
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +39,10 @@ class AddResult {
 
 Future<bool?> _deviceKept() async => null;
 
-class Workspace extends ChangeNotifier {
+class Workspace extends ChangeNotifier implements AssistantHost {
+  /// The one kind Library lets run without asking: tidying.
+  static const agentActKind = 'organize';
+
   Workspace(
     this.core,
     this.files,
@@ -74,7 +78,9 @@ class Workspace extends ChangeNotifier {
   OwnSite? own;
 
   /// How much Library's help may do (ADR-0034), and what it suggests now.
+  @override
   AgentSettings? agent;
+  @override
   List<AgentProposal> proposals = const [];
 
   /// What the shelf shows: a kind (or all) and how it is sorted.
@@ -536,12 +542,14 @@ class Workspace extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> setAgentLevel(String level) async {
     agent = await core.agentSetLevel(level);
     await _agentQuiet();
     await refresh();
   }
 
+  @override
   Future<void> setAgentPaused(bool paused) async {
     agent = await core.agentSetPaused(paused);
     if (!paused) await _agentQuiet();
@@ -549,30 +557,35 @@ class Workspace extends ChangeNotifier {
   }
 
   /// Lets tidying (the core's `organize` kind) run without asking.
+  @override
   Future<void> setAgentAct(bool on) async {
-    agent = await core.agentSetAct('organize', on);
+    agent = await core.agentSetAct(agentActKind, on);
     if (on) await _agentQuiet();
     await refresh();
   }
 
   /// "Look now": suggestions only, never acting on its own.
+  @override
   Future<AgentRun> agentAsk() async {
     final run = await core.agentAsk();
     await refresh();
     return run;
   }
 
+  @override
   Future<AgentProposal> approve(String id) async {
     final p = await core.agentApprove(id);
     await refresh();
     return p;
   }
 
+  @override
   Future<void> decline(String id) async {
     await core.agentDecline(id);
     await refresh();
   }
 
+  @override
   Future<AgentProposal> undo(String id) async {
     final p = await core.agentUndo(id);
     await refresh();
@@ -580,5 +593,6 @@ class Workspace extends ChangeNotifier {
   }
 
   /// What became of each decided suggestion, newest first.
+  @override
   Future<List<AgentProposal>> agentLog() => core.agentLog(200);
 }

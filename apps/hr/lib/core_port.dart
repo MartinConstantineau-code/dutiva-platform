@@ -13,6 +13,9 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentProposal,
+        AgentRun,
+        AgentSettings,
         Failure,
         HrAdvisorMessage,
         HrAgedCase,
@@ -163,6 +166,18 @@ abstract interface class CorePort {
   Future<String> saveCase(HrCase c);
   Future<List<HrCaseNote>> caseNotes(String caseId);
   Future<String> addCaseNote(String caseId, String body);
+
+  // How much the Advisor may do (ADR-0034; the core's `agent.rs`).
+  Future<AgentSettings> agentSettings();
+  Future<AgentSettings> agentSetLevel(String level);
+  Future<AgentSettings> agentSetPaused(bool paused);
+  Future<AgentRun> agentRun();
+  Future<AgentRun> agentAsk();
+  Future<List<AgentProposal>> agentProposals();
+  Future<List<AgentProposal>> agentLog(int limit);
+  Future<AgentProposal> agentApprove(String id);
+  Future<AgentProposal> agentDecline(String id);
+  Future<AgentProposal> agentUndo(String id);
 
   Future<List<HrTask>> tasks();
   Future<String> saveTask(HrTask task);
@@ -399,6 +414,36 @@ class BridgeCore implements CorePort {
   @override
   Future<String> addCaseNote(String caseId, String body) =>
       _core.hrAddCaseNote(caseId: caseId, body: body);
+
+  @override
+  Future<AgentSettings> agentSettings() => _core.agentSettings();
+
+  @override
+  Future<AgentSettings> agentSetLevel(String level) => _core.agentSetLevel(level: level);
+
+  @override
+  Future<AgentSettings> agentSetPaused(bool paused) => _core.agentSetPaused(paused: paused);
+
+  @override
+  Future<AgentRun> agentRun() => _core.agentRun();
+
+  @override
+  Future<AgentRun> agentAsk() => _core.agentAsk();
+
+  @override
+  Future<List<AgentProposal>> agentProposals() => _core.agentProposals();
+
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) => _core.agentLog(limit: limit);
+
+  @override
+  Future<AgentProposal> agentApprove(String id) => _core.agentApprove(id: id);
+
+  @override
+  Future<AgentProposal> agentDecline(String id) => _core.agentDecline(id: id);
+
+  @override
+  Future<AgentProposal> agentUndo(String id) => _core.agentUndo(id: id);
 
   @override
   Future<List<HrTask>> tasks() => _core.hrTasks();

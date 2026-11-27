@@ -14,6 +14,7 @@ import 'src/msg.dart';
 export 'src/msg.dart';
 
 part 'src/hr/advisor.dart';
+part 'src/hr/agent.dart';
 part 'src/hr/calendar.dart';
 part 'src/hr/care.dart';
 part 'src/hr/close.dart';

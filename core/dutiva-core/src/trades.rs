@@ -1902,6 +1902,214 @@ pub(crate) fn stringify_numbers(mut v: Value) -> Value {
     v
 }
 
+// ── Tally's suggestions (ADR-0034) ───────────────────────────────────
+
+/// Invest: a reminder to answer a check-up's questions that are due.
+pub const INVEST_ANSWER_CHECKS: &str = "invest.answer_checks";
+/// Invest: a reminder to say how an out-of-plan decision went.
+pub const INVEST_LOOK_BACK: &str = "invest.look_back";
+/// Invest: cancel a draft order that is about to end.
+pub const INVEST_CANCEL_DRAFT: &str = "invest.cancel_draft";
+/// Invest: a draft sale that brings a holding back under the Charter's
+/// limit, for the holder to review.
+pub const INVEST_REBALANCE_DRAFT: &str = "invest.rebalance_draft";
+
+#[cfg(all(feature = "agent", feature = "checkups", feature = "charter"))]
+impl Core {
+    /// Tally's proposals (ADR-0034), from the book on the device at `now`.
+    /// Nothing here places a trade: a sale is only ever a draft order, which
+    /// the holder approves and makes at their broker.
+    ///
+    /// - **Questions due** on a check-up: a reminder to answer them
+    ///   (`remind`; approving opens Check-ups).
+    /// - **A decision to look back on** ("how did it go?"): a reminder
+    ///   (`remind`).
+    /// - **A draft ending** (older than seven days): cancel it (`money`).
+    /// - **The Charter in breach** on a position above its limit: a draft
+    ///   sale of what brings it back to the limit, from the account that
+    ///   holds the most of it (`money`). Whole units, but for crypto.
+    #[allow(clippy::too_many_lines)]
+    pub(crate) fn invest_agent_candidates(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<Vec<crate::agent::Candidate>> {
+        use crate::agent::Candidate;
+        self.trades_only()?;
+        let at = now.format(&Rfc3339).unwrap_or_default();
+        let mut out = Vec::new();
+
+        for c in self.checkups("en", &at)?.checkups {
+            let due: Vec<&crate::checkups::CheckView> = c.checks.iter().filter(|k| k.due).collect();
+            let Some(latest) = due.iter().map(|k| k.due_at.as_str()).max() else {
+                continue;
+            };
+            out.push(Candidate {
+                kind: "remind",
+                action: INVEST_ANSWER_CHECKS,
+                dedupe: format!("invest.checks:{}:{latest}", c.id),
+                subject: vec![c.id.clone()],
+                args: vec![c.symbol.clone(), due.len().to_string()],
+                payload: json!({ "checkup": c.id }),
+                sources: vec![c.id.clone()],
+            });
+        }
+
+        let charter = self.charter(&at)?;
+        for d in charter.decisions.iter().filter(|d| d.due) {
+            out.push(Candidate {
+                kind: "remind",
+                action: INVEST_LOOK_BACK,
+                dedupe: format!("invest.decision:{}", d.id),
+                subject: vec![d.id.clone()],
+                args: vec![d.what.clone(), d.check_at.clone().unwrap_or_default()],
+                payload: json!({ "decision": d.id }),
+                sources: vec![d.id.clone()],
+            });
+        }
+
+        let trades = self.trades(&at)?;
+        for o in trades.waiting.iter().filter(|o| o.ends_soon) {
+            out.push(Candidate {
+                kind: "money",
+                action: INVEST_CANCEL_DRAFT,
+                dedupe: format!("invest.draft:{}", o.id),
+                subject: vec![o.id.clone()],
+                args: vec![
+                    o.side.clone(),
+                    o.quantity.clone(),
+                    o.symbol.clone(),
+                    o.created_at.get(..10).unwrap_or_default().to_owned(),
+                ],
+                payload: json!({ "order": o.id }),
+                sources: vec![o.id.clone()],
+            });
+        }
+
+        if charter.state == "breach" {
+            let book = self.portfolio()?;
+            let mode = [
+                &trades.waiting,
+                &trades.approved,
+                &trades.done,
+                &trades.closed,
+            ]
+            .into_iter()
+            .flatten()
+            .max_by(|a, b| a.created_at.cmp(&b.created_at))
+            .map_or("paper", |o| o.mode.as_str())
+            .to_owned();
+            for m in charter
+                .monitors
+                .iter()
+                .filter(|m| m.key == "position" && m.status == "broken" && m.op == "above")
+            {
+                let Some(symbol) = m.subject.as_deref() else {
+                    continue;
+                };
+                let (Some(share), Ok(limit)) = (
+                    m.now.as_deref().and_then(|n| Decimal::from_str(n).ok()),
+                    Decimal::from_str(&m.limit),
+                ) else {
+                    continue;
+                };
+                if share <= limit || share.is_zero() {
+                    continue;
+                }
+                let Some(h) = book
+                    .holdings
+                    .iter()
+                    .filter(|h| h.symbol == symbol)
+                    .filter_map(|h| Some((h, Decimal::from_str(&h.quantity).ok()?)))
+                    .max_by(|a, b| a.1.cmp(&b.1))
+                else {
+                    continue;
+                };
+                let places = if h.0.asset_class == "crypto" { 4 } else { 0 };
+                let qty = (h.1 * (share - limit) / share)
+                    .round_dp_with_strategy(places, RoundingStrategy::ToZero)
+                    .min(h.1)
+                    .normalize();
+                if qty <= Decimal::ZERO {
+                    continue;
+                }
+                out.push(Candidate {
+                    kind: "money",
+                    action: INVEST_REBALANCE_DRAFT,
+                    dedupe: format!(
+                        "invest.rebalance:{symbol}:{}:{}",
+                        m.limit,
+                        charter.version.unwrap_or_default()
+                    ),
+                    subject: vec![h.0.id.clone()],
+                    args: vec![
+                        symbol.to_owned(),
+                        qty.to_string(),
+                        share.normalize().to_string(),
+                        limit.normalize().to_string(),
+                        h.0.account_name.clone(),
+                        mode.clone(),
+                    ],
+                    payload: json!({
+                        "account": h.0.account_id, "symbol": symbol,
+                        "class": h.0.asset_class, "quantity": qty.to_string(),
+                        "mode": mode,
+                        "note": format!(
+                            "Prepared by Tally: {symbol} was {}% of your portfolio, above your Charter's {}%.",
+                            share.normalize(),
+                            limit.normalize()
+                        ),
+                    }),
+                    sources: vec![h.0.id.clone()],
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn invest_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            // A reminder: the app opens what it is about.
+            INVEST_ANSWER_CHECKS | INVEST_LOOK_BACK => Ok(Value::Null),
+            INVEST_CANCEL_DRAFT => {
+                self.cancel_trade(&s("order"))?;
+                Ok(Value::Null)
+            }
+            INVEST_REBALANCE_DRAFT => {
+                let id = self.draft_trade(&NewTrade {
+                    account_id: s("account"),
+                    symbol: s("symbol"),
+                    asset_class: s("class"),
+                    side: "sell".into(),
+                    quantity: s("quantity"),
+                    mode: s("mode"),
+                    order_type: "market".into(),
+                    limit_price: None,
+                    requested_price: None,
+                    note: Some(s("note")),
+                })?;
+                Ok(json!({ "order": id }))
+            }
+            _ => Err(CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn invest_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        if action != INVEST_REBALANCE_DRAFT {
+            return Ok(false);
+        }
+        let id = undo["order"].as_str().unwrap_or_default();
+        Ok(self.trades("")?.waiting.iter().any(|o| o.id == id))
+    }
+
+    pub(crate) fn invest_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        if action != INVEST_REBALANCE_DRAFT {
+            return Err(CoreError::Rejected("cannot_undo".into()));
+        }
+        self.cancel_trade(undo["order"].as_str().unwrap_or_default())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2121,5 +2329,211 @@ mod tests {
         assert_eq!(typed_number("-3"), None);
         assert!(checked_symbol("shop.to").is_ok_and(|s| s == "SHOP.TO"));
         assert!(checked_symbol("<b>").is_err());
+    }
+}
+
+#[cfg(all(
+    test,
+    feature = "agent",
+    feature = "checkups",
+    feature = "charter",
+    any(feature = "shelf", feature = "preview")
+))]
+mod assistant {
+    use super::*;
+    use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+    use crate::checkups::{ServerCheckup, ServerCheckups};
+    use crate::ledger::ServerAccount;
+    use crate::portfolio::{ServerPortfolio, ServerPosition, ServerPriceMark};
+
+    fn order(id: &str, status: &str, created: &str) -> ServerOrder {
+        ServerOrder {
+            id: id.into(),
+            account_id: "acc".into(),
+            asset_class: "etf".into(),
+            symbol: "XEQT".into(),
+            side: "buy".into(),
+            quantity: "10".into(),
+            mode: "live".into(),
+            order_type: "market".into(),
+            limit_price: None,
+            status: status.into(),
+            signal_id: None,
+            strategy_id: None,
+            requested_price: None,
+            executed_price: None,
+            executed_at: None,
+            note: None,
+            error: None,
+            cooling_until: None,
+            override_reason: None,
+            created_at: created.into(),
+        }
+    }
+
+    /// A book on the device as of 2026-11-20: one check-up with a question
+    /// never answered, a decision due, a draft from the start of the month,
+    /// and a Charter in breach on SHOP.TO at 14.1 % against 10 %.
+    #[allow(clippy::too_many_lines)]
+    fn book(state: &str) -> Core {
+        let mut store = Store::open_in_memory(&[7; 32]).unwrap();
+        store
+            .replace_server_rows(
+                &[ServerAccount {
+                    id: "acc".into(),
+                    name: "TFSA".into(),
+                    kind: "external".into(),
+                    base_currency: "CAD".into(),
+                    cash_balance: "1000.00".into(),
+                    status: "active".into(),
+                }],
+                &[],
+            )
+            .unwrap();
+        store
+            .replace_portfolio(&ServerPortfolio {
+                positions: vec![ServerPosition {
+                    id: "h1".into(),
+                    account_id: "acc".into(),
+                    asset_class: "equity".into(),
+                    symbol: "SHOP.TO".into(),
+                    quantity: "37".into(),
+                    avg_cost: "100".into(),
+                    currency: "CAD".into(),
+                    target_weight_pct: None,
+                    last_price: None,
+                }],
+                prices: vec![ServerPriceMark {
+                    asset_class: "equity".into(),
+                    symbol: "SHOP.TO".into(),
+                    source: "yahoo".into(),
+                    price: "150".into(),
+                    currency: Some("CAD".into()),
+                    quote_name: Some("Shopify".into()),
+                    as_of: "2026-11-20T07:45:00Z".into(),
+                }],
+                ..ServerPortfolio::default()
+            })
+            .unwrap();
+        store
+            .replace_checkups(&ServerCheckups {
+                checkups: vec![ServerCheckup {
+                    id: "t1".into(),
+                    asset_class: "equity".into(),
+                    symbol: "SHOP.TO".into(),
+                    thesis: "Merchants keep choosing it.".into(),
+                    thesis_fr: None,
+                    intent: "growth".into(),
+                    checks: json!([{
+                        "id": "c1", "bucket": "break", "addedAt": "2026-11-01T00:00:00Z",
+                        "question": "Is merchant growth still positive?",
+                    }]),
+                    status: "unscanned".into(),
+                    eval_detail: None,
+                    last_evaluated_at: None,
+                    reaffirmed_at: None,
+                    broken_since: None,
+                    next_review: None,
+                }],
+                ..ServerCheckups::default()
+            })
+            .unwrap();
+        store
+            .replace_charters(&ServerCharters {
+                charters: vec![ServerCharter {
+                    id: "ch1".into(),
+                    version: 1,
+                    status: "signed".into(),
+                    body: json!({ "behaviour": { "coolingOffHours": 48 } }),
+                    change_reason: None,
+                    signed_at: Some("2026-01-10T10:00:00Z".into()),
+                    signed_name: Some("Sam".into()),
+                    stress_edit: false,
+                    effective_at: None,
+                    confirmed_at: None,
+                    eval_state: Some(state.into()),
+                    eval_detail: Some(json!({
+                        "state": state,
+                        "monitors": [
+                            { "key": "position", "ref": "SHOP.TO", "status": "broken",
+                              "op": "above", "limit": 10, "now": 14.1 },
+                        ],
+                    })),
+                    last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+                }],
+                decisions: vec![ServerDecision {
+                    id: "d1".into(),
+                    kind: "override".into(),
+                    what: "buy 10 SHOP.TO".into(),
+                    why: "Earnings".into(),
+                    expected: None,
+                    check_at: Some("2026-11-15".into()),
+                    outcome: None,
+                    outcome_note: None,
+                    created_at: "2026-08-17T10:00:00Z".into(),
+                }],
+            })
+            .unwrap();
+        store
+            .replace_trades(&ServerTrades {
+                orders: vec![order("o1", "draft", "2026-11-01T10:00:00Z")],
+                ..ServerTrades::default()
+            })
+            .unwrap();
+        Core::with_store(store, Box::new(crate::offline::Offline("invest")))
+    }
+
+    #[test]
+    fn tally_reminds_cancels_and_drafts_a_sale_but_never_trades() {
+        let core = book("breach");
+        core.agent_set_level("prepare").unwrap();
+        let run = core.agent_run().unwrap();
+        assert_eq!((run.proposed, run.done), (4, 0));
+        let ps = core.agent_proposals().unwrap();
+        let by = |a: &str| ps.iter().find(|p| p.action == a).unwrap();
+        assert_eq!(by(INVEST_ANSWER_CHECKS).args, ["SHOP.TO", "1"]);
+        assert_eq!(by(INVEST_ANSWER_CHECKS).kind, "remind");
+        assert_eq!(by(INVEST_LOOK_BACK).args, ["buy 10 SHOP.TO", "2026-11-15"]);
+        assert_eq!(
+            by(INVEST_CANCEL_DRAFT).args,
+            ["buy", "10", "XEQT", "2026-11-01"]
+        );
+        let sale = by(INVEST_REBALANCE_DRAFT);
+        assert_eq!(sale.kind, "money");
+        // 37 × (14.1 − 10) / 14.1 = 10.76…, whole units down: 10. The
+        // holder's own mode, from their last order.
+        assert_eq!(sale.args, ["SHOP.TO", "10", "14.1", "10", "TFSA", "live"]);
+        // `money` and `remind` here can't run alone: nothing was done.
+        assert!(core.agent_set_act("money", true).is_err());
+        // A reminder approved is done (the app opens Check-ups).
+        let r = core.agent_approve(&by(INVEST_ANSWER_CHECKS).id).unwrap();
+        assert_eq!(r.state, "done");
+        // A draft sale needs the server: offline, it stays waiting.
+        let r = core.agent_approve(&sale.id);
+        assert!(
+            matches!(r, Err(CoreError::Offline | CoreError::SignedOut)),
+            "{r:?}"
+        );
+        assert_eq!(
+            core.agent_proposals()
+                .unwrap()
+                .iter()
+                .filter(|p| p.id == sale.id)
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn no_sale_is_drafted_unless_the_charter_is_in_breach() {
+        let core = book("drifting");
+        core.agent_set_level("prepare").unwrap();
+        core.agent_run().unwrap();
+        assert!(
+            core.agent_proposals()
+                .unwrap()
+                .iter()
+                .all(|p| p.action != INVEST_REBALANCE_DRAFT)
+        );
     }
 }

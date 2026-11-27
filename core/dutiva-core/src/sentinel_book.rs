@@ -1864,3 +1864,238 @@ fn http_params(p: &SentinelCheckParams) -> Result<Value> {
             "noServerLeak": p.no_server_leak, "forbiddenPaths": paths }),
     )
 }
+
+// ------------------------------------------------- Vigil's suggestions
+
+/// Sentinel: accept an expiring risk again, for [`SENTINEL_AGENT_RENEW_DAYS`].
+pub const SENTINEL_RENEW_RISK: &str = "sentinel.renew_risk";
+/// Sentinel: attest an expiring attestation again (its 90 days).
+pub const SENTINEL_RENEW_ATTESTATION: &str = "sentinel.renew_attestation";
+/// Sentinel: acknowledge a finding no one has looked at.
+pub const SENTINEL_ACKNOWLEDGE: &str = "sentinel.acknowledge";
+/// Sentinel: one of the server's review queue, accepted or dismissed here.
+pub const SENTINEL_SERVER_SUGGESTION: &str = "sentinel.server_suggestion";
+/// How many days ahead a lapse makes Vigil propose its renewal.
+pub const SENTINEL_AGENT_LAPSE_DAYS: i64 = 14;
+/// How long a renewed risk-accept holds.
+pub const SENTINEL_AGENT_RENEW_DAYS: i64 = 90;
+/// How long a new or reopened finding waits untriaged before Vigil asks.
+pub const SENTINEL_AGENT_UNTRIAGED_DAYS: i64 = 7;
+
+/// The ADR-0034 kind of a server suggestion: what accepting it changes.
+#[cfg(feature = "agent")]
+fn suggestion_kind(kind: &str) -> &'static str {
+    match kind {
+        // Accepting a risk is a verdict on a finding.
+        "risk_accept" => "verdict",
+        "memory" => "organize",
+        // A check, a watch item, a control, an attestation, Vigil's own
+        // action: records the organization sees.
+        _ => "record",
+    }
+}
+
+#[cfg(feature = "agent")]
+impl Core {
+    /// Vigil's proposals (ADR-0034), from the estate on the device at `now`:
+    ///
+    /// - **A risk-accept lapsing** within [`SENTINEL_AGENT_LAPSE_DAYS`] (not
+    ///   revoked, its finding not resolved): accept it again for
+    ///   [`SENTINEL_AGENT_RENEW_DAYS`], the same reason (`verdict`, so only
+    ///   when asked, and only for an owner or admin).
+    /// - **An attestation lapsing** within the same days, with no later one
+    ///   for the same claim and subject: attest it again (`record`).
+    /// - **A finding untriaged** (`new` or `reopened`, never triaged) for
+    ///   [`SENTINEL_AGENT_UNTRIAGED_DAYS`]: acknowledge it (`verdict`).
+    /// - **The server's review queue**: each pending suggestion, by what
+    ///   accepting it changes; approving accepts it on the server,
+    ///   declining dismisses it.
+    #[allow(clippy::too_many_lines)]
+    pub(crate) fn sentinel_agent_candidates(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<Vec<crate::agent::Candidate>> {
+        use crate::agent::Candidate;
+        if self.sentinel_active_membership()?.is_none() {
+            return Ok(Vec::new());
+        }
+        let admin = self.sentinel_admin().is_ok();
+        let soon = now + Duration::days(SENTINEL_AGENT_LAPSE_DAYS);
+        let findings = self.sentinel_findings()?;
+        let finding = |id: &str| findings.iter().find(|f| f.id == id);
+        let day = |t: OffsetDateTime| rfc3339(t).get(..10).unwrap_or_default().to_owned();
+        let mut out = Vec::new();
+
+        if admin {
+            for r in self.sentinel_risk_accepts()? {
+                let Some(ends) = parse_time(r.expires_at.as_deref()) else {
+                    continue;
+                };
+                let Some(f) = finding(&r.finding_id) else {
+                    continue;
+                };
+                if r.revoked_at.is_some() || f.status == "resolved" || ends > soon || ends <= now {
+                    continue;
+                }
+                out.push(Candidate {
+                    kind: "verdict",
+                    action: SENTINEL_RENEW_RISK,
+                    dedupe: format!("sentinel.risk:{}", r.id),
+                    subject: vec![f.id.clone()],
+                    args: vec![f.title_en.clone(), f.title_fr.clone(), day(ends)],
+                    payload: json!({ "finding": f.id, "reason": r.reason, "accept": r.id }),
+                    sources: vec![r.id.clone(), f.id.clone()],
+                });
+            }
+        }
+
+        let attestations = self.sentinel_attestations()?;
+        let until = |a: &SentinelAttestation| parse_time(a.attested_until.as_deref());
+        for a in &attestations {
+            let Some(ends) = until(a) else { continue };
+            if ends > soon || ends <= now {
+                continue;
+            }
+            let newer = attestations.iter().any(|b| {
+                b.id != a.id
+                    && b.claim == a.claim
+                    && b.asset_id == a.asset_id
+                    && b.subject == a.subject
+                    && until(b).is_some_and(|t| t > ends)
+            });
+            if newer {
+                continue;
+            }
+            let what = match a.asset_id.as_deref() {
+                Some(id) => self
+                    .sentinel_asset(id)
+                    .map_or_else(|_| String::new(), |x| x.identifier),
+                None => a.subject.clone(),
+            };
+            out.push(Candidate {
+                kind: "record",
+                action: SENTINEL_RENEW_ATTESTATION,
+                dedupe: format!("sentinel.attest:{}", a.id),
+                subject: vec![a.id.clone()],
+                args: vec![a.claim.clone(), what, day(ends)],
+                payload: json!({
+                    "asset": a.asset_id, "subject": a.subject,
+                    "claim": a.claim, "note": a.note,
+                }),
+                sources: vec![a.id.clone()],
+            });
+        }
+
+        let waited = now - Duration::days(SENTINEL_AGENT_UNTRIAGED_DAYS);
+        for f in &findings {
+            let first = parse_time(f.first_seen_at.as_deref());
+            if !matches!(f.status.as_str(), "new" | "reopened")
+                || f.triaged_at.is_some()
+                || first.is_none_or(|t| t > waited)
+            {
+                continue;
+            }
+            let days = first.map_or(0, |t| (now - t).whole_days());
+            out.push(Candidate {
+                kind: "verdict",
+                action: SENTINEL_ACKNOWLEDGE,
+                dedupe: format!("sentinel.ack:{}:{}", f.id, f.status),
+                subject: vec![f.id.clone()],
+                args: vec![
+                    f.title_en.clone(),
+                    f.title_fr.clone(),
+                    f.severity.clone(),
+                    days.to_string(),
+                ],
+                payload: json!({ "finding": f.id }),
+                sources: vec![f.id.clone()],
+            });
+        }
+
+        for s in self.sentinel_suggestions()? {
+            out.push(Candidate {
+                kind: suggestion_kind(&s.kind),
+                action: SENTINEL_SERVER_SUGGESTION,
+                dedupe: format!("sentinel.suggestion:{}", s.id),
+                subject: vec![s.id.clone()],
+                args: vec![s.title_en.clone(), s.title_fr.clone(), s.kind.clone()],
+                payload: json!({ "suggestion": s.id }),
+                sources: vec![s.id.clone()],
+            });
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn sentinel_agent_do(&self, action: &str, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            SENTINEL_RENEW_RISK => {
+                let until = OffsetDateTime::now_utc() + Duration::days(SENTINEL_AGENT_RENEW_DAYS);
+                let id = self.sentinel_accept_risk(&s("finding"), &s("reason"), &rfc3339(until))?;
+                Ok(json!({ "accept": id }))
+            }
+            SENTINEL_RENEW_ATTESTATION => {
+                let id = self.sentinel_save_attestation(&SentinelAttestation {
+                    asset_id: payload["asset"].as_str().map(str::to_owned),
+                    subject: s("subject"),
+                    claim: s("claim"),
+                    note: s("note"),
+                    ..SentinelAttestation::default()
+                })?;
+                Ok(json!({ "attestation": id }))
+            }
+            SENTINEL_ACKNOWLEDGE => {
+                self.sentinel_triage(&s("finding"), "acknowledged", "")?;
+                Ok(Value::Null)
+            }
+            SENTINEL_SERVER_SUGGESTION => {
+                let id = s("suggestion");
+                if !self.sentinel_suggestions()?.iter().any(|x| x.id == id) {
+                    return Err(invalid("not_found"));
+                }
+                let made = self.sentinel_accept_suggestion(&id)?;
+                Ok(json!({ "made": made }))
+            }
+            _ => Err(crate::error::CoreError::Rejected("unknown_action".into())),
+        }
+    }
+
+    pub(crate) fn sentinel_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        Ok(match action {
+            // A renewed accept can be revoked (online, an admin's).
+            SENTINEL_RENEW_RISK => {
+                self.sentinel_admin().is_ok()
+                    && self
+                        .sentinel_risk_accepts()?
+                        .iter()
+                        .any(|r| r.id == s("accept") && r.revoked_at.is_none())
+            }
+            SENTINEL_RENEW_ATTESTATION => self
+                .sentinel_attestations()?
+                .iter()
+                .any(|a| a.id == s("attestation")),
+            // A triage can't go back to `new`; the server's writes are its.
+            _ => false,
+        })
+    }
+
+    pub(crate) fn sentinel_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
+        match action {
+            SENTINEL_RENEW_RISK => self.sentinel_revoke_risk_accept(&s("accept")),
+            SENTINEL_RENEW_ATTESTATION => self.sentinel_delete_attestation(&s("attestation")),
+            _ => Err(crate::error::CoreError::Rejected("cannot_undo".into())),
+        }
+    }
+
+    pub(crate) fn sentinel_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        if action == SENTINEL_SERVER_SUGGESTION {
+            let id = payload["suggestion"].as_str().unwrap_or_default();
+            if self.sentinel_suggestions()?.iter().any(|x| x.id == id) {
+                self.sentinel_dismiss_suggestion(id)?;
+            }
+        }
+        Ok(())
+    }
+}

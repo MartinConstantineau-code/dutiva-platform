@@ -16,4 +16,5 @@ part 'src/careers/board.dart';
 part 'src/careers/profile.dart';
 part 'src/careers/claire.dart';
 part 'src/careers/agent.dart';
+part 'src/careers/assistant.dart';
 part 'src/careers/rules.dart';
