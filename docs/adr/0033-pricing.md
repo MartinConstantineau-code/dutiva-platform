@@ -100,6 +100,22 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
      Canada's CPI, capped at 3%, with 60 days' notice. Personal plans never
      do.
 
+8. **Agents: outcomes and standing agents, a hidden budget, proposed.**
+   As the apps' assistants become agents, plans count what an agent
+   delivers (documents drafted, cases prepared, sweeps, jobs reviewed) and
+   how many standing agents run in the background (proposed: Free 1;
+   Starter 3, Growth 10, Professional 25, HR Scale 50; personal Plus 5),
+   never model calls or credits. Each plan has a monthly compute budget on
+   the server, sized so a full allowance stays above the margin guard's
+   20%. Every task is estimated and capped before it runs; one that would
+   pass the remaining budget asks first, and none stops mid-task without
+   saying why. Drafts sit inside the budget; consequential actions (a
+   submitted application, a filed record, a sent pitch) are the counted
+   limits, and each still waits for a person (AGENTS.md rule 3). Larger
+   models are a separate option. Device and own-model agents are never
+   counted. No agent works across products on the server (ADR-0002), so no
+   plan or bundle sells one. Safety is outside every meter.
+
 ## Consequences
 
 - **HR's repo and Stripe must match before the site deploys:** an open Free
@@ -120,3 +136,7 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
 - The thinnest margins (the pricing proposal, Price stability): Team
   Personal Pass, Library 1 TB, Wellness Plus yearly. They are the first
   watched.
+- Before any agent ships: the per-task estimate and cap, the standing-agent
+  count and the compute budget as server data in each product's project,
+  per-task cost logging, and the outcome units on the plan screens. Personal
+  plans do not ship agents without them.
