@@ -1,0 +1,377 @@
+// A model in this browser for an app's assistant (ADR-0018 amended,
+// 2026-11-22; the dutiva_device_ai package's web side calls
+// `self.dutivaDeviceAi`). Copied into each app's web/ as device_ai.js;
+// tool/check_pwa.dart keeps the copies the same as this one.
+//
+// - Built in: Chrome's own model (the Prompt API, `LanguageModel`), on a
+//   desktop Chrome that has it. Chrome fetches it the first time.
+// - Gemma: Gemma 4 E2B's web build, run by Google's LiteRT-LM on WebGPU in
+//   a worker (mind/worker.js, installed with its runtime by
+//   tool/fetch_web_gemma.sh): downloaded once into this site's private
+//   storage, resumed where it stopped, checked by SHA-256. The worker
+//   starts only when Gemma is asked about.
+//
+// A hand-off, never a server: the app's core builds every turn (after its
+// crisis check) and files the whole reply; this runs the model and hands
+// its words on as they come. Nothing here holds a rule.
+//
+// One copy per browser (ADR-0030): `self.dutivaModels` reaches the shared
+// store on models.dutiva.ca through a hidden frame, so a model fetched by
+// one Dutiva app is used by the others without a second download. The
+// person's switch ("Share downloaded models with my other Dutiva apps")
+// lives in this origin's own storage; off means the frame is never asked.
+(function () {
+  'use strict';
+
+  function builtIn() {
+    return typeof self.LanguageModel === 'undefined' ? null : self.LanguageModel;
+  }
+
+  function langOptions(lang) {
+    return {
+      expectedInputs: [{ type: 'text', languages: ['en', lang] }],
+      expectedOutputs: [{ type: 'text', languages: [lang] }],
+    };
+  }
+
+  /** `available`, `downloadable`, `downloading` or `unavailable`. */
+  async function builtInStatus() {
+    var lm = builtIn();
+    if (!lm) return 'unavailable';
+    try {
+      var a = await lm.availability(langOptions('en'));
+      return a === 'available' || a === 'downloadable' || a === 'downloading' ? a : 'unavailable';
+    } catch (e) {
+      return 'unavailable';
+    }
+  }
+
+  /** Has Chrome fetch its model (it needs a click to start). */
+  async function prepareBuiltIn() {
+    var lm = builtIn();
+    if (!lm) throw new Error('unavailable');
+    var s = await lm.create(langOptions('en'));
+    s.destroy();
+  }
+
+  /**
+   * Chrome's model's reply to one prompt, piece by piece: each piece to
+   * `onPiece` as it comes. Returns {done, cancel}: `done` settles when the
+   * reply is whole (or fails); `cancel` stops it there.
+   */
+  function streamBuiltIn(system, prompt, lang, onPiece) {
+    var abort = new AbortController();
+    var done = (async function () {
+      var lm = builtIn();
+      if (!lm) throw new Error('unavailable');
+      var opts = langOptions(lang);
+      opts.initialPrompts = [{ role: 'system', content: system }];
+      opts.signal = abort.signal;
+      var s = await lm.create(opts);
+      try {
+        var stream = s.promptStreaming(prompt, { signal: abort.signal });
+        for await (var piece of stream) {
+          if (piece) onPiece(String(piece));
+        }
+      } catch (e) {
+        if (!abort.signal.aborted) throw e;
+      } finally {
+        s.destroy();
+      }
+    })();
+    return { done: done, cancel: function () { abort.abort(); } };
+  }
+
+  // ── The shared store: models.dutiva.ca, framed (ADR-0030) ─────────
+  //
+  // The store origin keeps one copy of each pinned model file in its own
+  // private storage. This page talks to it through a hidden frame; each
+  // worker that wants it gets a MessagePort of its own, so bytes move
+  // frame-to-worker without crossing the page. Ports handed out stay in
+  // `modelsPorts` so the off switch can still reach their owners.
+  var MODELS_ORIGIN = 'https://models.dutiva.ca';
+  var modelsFrame = null;
+  var modelsReady = null;
+  var modelsSeq = 0;
+  var modelsCalls = new Map();
+  var modelsPorts = new Set();
+
+  /** The switch, kept in this origin's own storage; on unless set off. */
+  function modelsOn() {
+    try {
+      return localStorage.getItem('dutiva_models_sharing') !== '0';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  /** Where the frame is (a local deploy may be named in storage). */
+  function modelsOrigin() {
+    try {
+      var o = localStorage.getItem('dutiva_models_origin');
+      if (o && /^https?:\/\/[a-z0-9.-]+(:\d+)?$/.test(o)) return o;
+    } catch (e) {
+      // The default.
+    }
+    return MODELS_ORIGIN;
+  }
+
+  function onModelsMessage(event) {
+    if (!modelsFrame || event.source !== modelsFrame.contentWindow) return;
+    if (event.origin !== modelsOrigin()) return;
+    var m = event.data || {};
+    var done = modelsCalls.get(m.id);
+    if (done) {
+      modelsCalls.delete(m.id);
+      done(m);
+    }
+  }
+
+  /** The frame answered `hello`: messages may be sent to it. */
+  function modelsFrameUp() {
+    if (!modelsReady) {
+      modelsReady = new Promise(function (resolve) {
+        window.addEventListener('message', onModelsMessage);
+        modelsFrame = document.createElement('iframe');
+        modelsFrame.style.display = 'none';
+        modelsFrame.setAttribute('aria-hidden', 'true');
+        modelsFrame.tabIndex = -1;
+        modelsFrame.src = modelsOrigin() + '/frame.html';
+        (document.body || document.documentElement).appendChild(modelsFrame);
+        var tries = 0;
+        (function hello() {
+          var id = ++modelsSeq;
+          modelsCalls.set(id, function (m) {
+            resolve(m && m.ok === true);
+          });
+          modelsFrame.contentWindow.postMessage({ id: id, type: 'hello' }, modelsOrigin());
+          setTimeout(function () {
+            if (modelsCalls.delete(id)) {
+              if (++tries < 10) hello();
+              else resolve(false);
+            }
+          }, 500);
+        })();
+      });
+      modelsReady.then(function (ok) {
+        if (!ok) modelsReady = null;
+      });
+    }
+    return modelsReady;
+  }
+
+  /** A request to the frame over the window; null when it won't answer. */
+  function modelsAsk(msg) {
+    if (!modelsOn()) return Promise.resolve(null);
+    return modelsFrameUp().then(function (ok) {
+      if (!ok) return null;
+      var id = ++modelsSeq;
+      return new Promise(function (resolve) {
+        modelsCalls.set(id, resolve);
+        modelsFrame.contentWindow.postMessage(Object.assign({ id: id }, msg), modelsOrigin());
+        setTimeout(function () {
+          if (modelsCalls.delete(id)) resolve(null);
+        }, 120000);
+      });
+    });
+  }
+
+  /** A MessagePort for a worker to own; null while sharing is off. */
+  function modelsPort() {
+    if (!modelsOn()) return Promise.resolve(null);
+    return modelsFrameUp().then(function (ok) {
+      if (!ok) return null;
+      var channel = new MessageChannel();
+      modelsPorts.add(channel.port2);
+      modelsFrame.contentWindow.postMessage({ type: 'connect' }, modelsOrigin(), [channel.port1]);
+      return channel.port2;
+    });
+  }
+
+  function modelsSet(on) {
+    try {
+      localStorage.setItem('dutiva_models_sharing', on ? '1' : '0');
+    } catch (e) {
+      // Kept in memory for this page only.
+    }
+    if (!on) {
+      for (var p of modelsPorts) {
+        try {
+          p.postMessage({ type: 'off' });
+        } catch (e) {
+          // Its worker is gone.
+        }
+      }
+      modelsPorts.clear();
+      if (modelsFrame) modelsFrame.remove();
+      modelsFrame = null;
+      modelsReady = null;
+    }
+  }
+
+  self.dutivaModels = { on: modelsOn, set: modelsSet, ask: modelsAsk, port: modelsPort };
+
+  // ── Gemma: the worker (mind/worker.js) ────────────────────────────
+
+  var worker = null;
+  var next = 0;
+  var waiting = new Map();
+  var pieces = new Map();
+  var listeners = new Set();
+
+  function gemma() {
+    if (!worker) {
+      worker = new Worker('mind/worker.js', { name: 'gemma' });
+      worker.onmessage = function (event) {
+        var m = event.data || {};
+        if (m.type === 'update') {
+          listeners.forEach(function (f) { f(m.state); });
+          return;
+        }
+        if (m.type === 'piece') {
+          var on = pieces.get(m.id);
+          if (on) on(m.text);
+          return;
+        }
+        var done = waiting.get(m.id);
+        waiting.delete(m.id);
+        pieces.delete(m.id);
+        if (done) done(m.result);
+      };
+      worker.onerror = function () {
+        // A worker that can't start answers nothing: every call waiting
+        // hears that, and the next call starts a fresh one.
+        waiting.forEach(function (done) { done(null); });
+        waiting.clear();
+        pieces.clear();
+        worker = null;
+      };
+      // The shared store (ADR-0030): its own port to the frame.
+      modelsPort().then(function (p) {
+        worker.postMessage({ type: 'store', port: p }, p ? [p] : []);
+      });
+    }
+    return worker;
+  }
+
+  function ask(type, extra, onPiece) {
+    var id = ++next;
+    var answer = new Promise(function (resolve) {
+      waiting.set(id, resolve);
+      if (onPiece) pieces.set(id, onPiece);
+      gemma().postMessage(Object.assign({}, extra, { type: type, id: id }));
+    });
+    return { id: id, answer: answer };
+  }
+
+  var unsupported = { state: 'unsupported', why: 'webgpu', done: 0, total: 0 };
+
+  function gemmaSupported() {
+    return !!(typeof Worker !== 'undefined' && navigator.gpu && navigator.storage && navigator.storage.getDirectory);
+  }
+
+  /** Gemma's state: `unsupported`, `absent`, `downloading`, `checking`, `failed` or `ready`. */
+  async function gemmaState() {
+    if (!gemmaSupported()) return Object.assign({}, unsupported, { sharing: modelsOn() });
+    var s = (await ask('state').answer) || unsupported;
+    return Object.assign({}, s, { sharing: modelsOn() });
+  }
+
+  /**
+   * Starts the download into this site's private storage; resolves with
+   * its state at once (its progress comes to `onGemmaUpdate`). [url]:
+   * where the file comes from (Hugging Face, or the app's mirror).
+   * [token]: the person's own Hugging Face token, sent only to Hugging
+   * Face.
+   */
+  async function downloadGemma(url, token) {
+    if (!gemmaSupported()) return unsupported;
+    return (await ask('download', { url: url, token: token || null }).answer) || unsupported;
+  }
+
+  async function removeGemma() {
+    if (!gemmaSupported()) return unsupported;
+    return (await ask('remove').answer) || unsupported;
+  }
+
+  function onGemmaUpdate(f) {
+    listeners.add(f);
+  }
+
+  /** The person's shared-store switch (ADR-0030), on by default. */
+  async function modelsSharing() {
+    return modelsOn();
+  }
+
+  async function setModelsSharing(on) {
+    modelsSet(on);
+    if (worker) {
+      if (on) {
+        modelsPort().then(function (p) {
+          if (p) worker.postMessage({ type: 'store', port: p }, [p]);
+        });
+      } else {
+        worker.postMessage({ type: 'store', port: null });
+      }
+    }
+    return gemmaState();
+  }
+
+  /**
+   * Gemma's reply to a turn, piece by piece (the worker applies the
+   * model's own chat format). [lines]: the turn as JSON, `system` first,
+   * the person's words last. Returns {done, cancel} as `streamBuiltIn`.
+   */
+  function streamGemma(lines, temperature, onPiece) {
+    var call = ask('stream', { body: JSON.stringify({ messages: JSON.parse(lines), temperature: temperature }) }, onPiece);
+    var done = call.answer.then(function (r) {
+      if (!r) throw new Error('cant_start');
+      if (r.status !== 200) throw new Error(JSON.parse(r.body).error || 'model');
+    });
+    return {
+      done: done,
+      cancel: function () {
+        if (worker) worker.postMessage({ type: 'cancel', id: call.id });
+      },
+    };
+  }
+
+  /**
+   * Readies whichever model answers here before the first turn: Chrome's
+   * own (a session made and dropped loads it), else Gemma when its file
+   * is here. Resolves with `builtIn`, `gemma` or null; never throws.
+   */
+  async function warmUp() {
+    try {
+      if ((await builtInStatus()) === 'available') {
+        var s = await builtIn().create(langOptions('en'));
+        s.destroy();
+        return 'builtIn';
+      }
+    } catch (e) {
+      // Gemma, then.
+    }
+    if (!gemmaSupported()) return null;
+    try {
+      var r = await ask('warm').answer;
+      return r && r.warm ? 'gemma' : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  self.dutivaDeviceAi = {
+    warmUp: warmUp,
+    builtInStatus: builtInStatus,
+    prepareBuiltIn: prepareBuiltIn,
+    streamBuiltIn: streamBuiltIn,
+    gemmaSupported: gemmaSupported,
+    gemmaState: gemmaState,
+    downloadGemma: downloadGemma,
+    removeGemma: removeGemma,
+    onGemmaUpdate: onGemmaUpdate,
+    streamGemma: streamGemma,
+    modelsSharing: modelsSharing,
+    setModelsSharing: setModelsSharing,
+  };
+})();

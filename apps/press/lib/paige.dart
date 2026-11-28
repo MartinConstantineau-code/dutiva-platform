@@ -9,6 +9,7 @@
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -328,6 +329,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.all(Space.lg),
                     children: [
+                      DeviceSetupGate(
+                        brain: widget.workspace.core.paigeBrain,
+                        port: widget.workspace.models,
+                        assistant: const Msg('Paige', 'Paige'),
+                        warmUp: warmUpOf(widget.workspace.models),
+                      ),
                       if (_messages.isEmpty && _crisis == null) Quiet(context.t(PressPaige.intro)),
                       for (final m in _messages) _Bubble(message: m, onUndo: local ? null : _undo),
                       if (_sources.isNotEmpty)

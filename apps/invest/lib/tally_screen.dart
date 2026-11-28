@@ -7,6 +7,8 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart'
+    show DeviceAiSetup, DeviceAiWarmUp, DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -421,6 +423,15 @@ class _ChatScreenState extends State<ChatScreen> {
                     controller: _scroll,
                     padding: const EdgeInsets.all(Space.lg),
                     children: [
+                      // Tally thinks on this device while Dutiva's cloud AI
+                      // is off: until a model here can answer, the way to
+                      // get one (ADR-0018, amended).
+                      DeviceSetupGate(
+                        brain: () async => book.tallyBrain,
+                        port: DeviceAiSetup(book.deviceAi),
+                        assistant: const Msg('Tally', 'Tally'),
+                        warmUp: () => book.deviceAi.warmUp(),
+                      ),
                       if (_messages.isEmpty && _crises.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: Space.xl),

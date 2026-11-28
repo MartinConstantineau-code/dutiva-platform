@@ -61,10 +61,13 @@ Future<List<String>> _brokenStagedPngs() async {
   // One `git cat-file --batch` for every blob: `<sha> blob <size>\n`,
   // the bytes, then `\n`, in the order asked.
   final git = await Process.start('git', ['cat-file', '--batch']);
+  // Read while writing: git answers as it goes, and a full pipe would
+  // otherwise wait on us forever.
+  final out = BytesBuilder(copy: false);
+  final reading = git.stdout.forEach(out.add);
   git.stdin.write(entries.map((e) => '${e.sha}\n').join());
   await git.stdin.close();
-  final out = BytesBuilder(copy: false);
-  await git.stdout.forEach(out.add);
+  await reading;
   await git.exitCode;
   final bytes = out.takeBytes();
   final broken = <String>[];

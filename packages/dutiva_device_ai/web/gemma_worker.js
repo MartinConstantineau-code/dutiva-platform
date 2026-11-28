@@ -453,6 +453,10 @@ self.onmessage = async (event) => {
     else if (type === 'download') result = await download(event.data.url, event.data.token);
     else if (type === 'remove') result = await remove();
     else if (type === 'stream') result = await stream(id, body);
+    else if (type === 'warm') {
+      // Loads the model ahead of the first turn when its file is here.
+      result = { warm: !!(await checked()) && !!(await load()) };
+    }
     else if (type === 'cancel') {
       const c = turns.get(id);
       turns.delete(id);

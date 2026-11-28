@@ -64,6 +64,18 @@ Future<DeviceAiStatus> deviceAiStatus() async {
 /// Has the platform fetch its own model (Gemini Nano); done when ready.
 Future<void> prepareBuiltIn() => _channel.invokeMethod<void>('prepareBuiltIn');
 
+/// Readies the platform's model before the first turn (Android: AICore's
+/// `warmup`; iOS: Apple's `prewarm`); quiet when there is none.
+Future<void> warmUp() async {
+  try {
+    await _channel.invokeMethod<void>('warmUp');
+  } on MissingPluginException {
+    // A desktop build: no model to warm.
+  } on PlatformException {
+    // Nothing to warm.
+  }
+}
+
 /// Gemma's download and its check, as they move.
 Stream<GemmaState> get gemmaUpdates {
   if (!_listening) {

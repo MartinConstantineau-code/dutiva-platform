@@ -336,7 +336,32 @@
     };
   }
 
+  /**
+   * Readies whichever model answers here before the first turn: Chrome's
+   * own (a session made and dropped loads it), else Gemma when its file
+   * is here. Resolves with `builtIn`, `gemma` or null; never throws.
+   */
+  async function warmUp() {
+    try {
+      if ((await builtInStatus()) === 'available') {
+        var s = await builtIn().create(langOptions('en'));
+        s.destroy();
+        return 'builtIn';
+      }
+    } catch (e) {
+      // Gemma, then.
+    }
+    if (!gemmaSupported()) return null;
+    try {
+      var r = await ask('warm').answer;
+      return r && r.warm ? 'gemma' : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   self.dutivaDeviceAi = {
+    warmUp: warmUp,
     builtInStatus: builtInStatus,
     prepareBuiltIn: prepareBuiltIn,
     streamBuiltIn: streamBuiltIn,

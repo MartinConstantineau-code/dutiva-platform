@@ -13,6 +13,7 @@
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
 import 'package:file_selector/file_selector.dart';
@@ -510,6 +511,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.all(Space.lg),
                     children: [
+                      DeviceSetupGate(
+                        brain: widget.workspace.core.helmBrain,
+                        port: widget.workspace.models,
+                        assistant: const Msg('Helm', 'Helm'),
+                        warmUp: warmUpOf(widget.workspace.models),
+                      ),
                       if (_messages.isEmpty && _crisis == null) Quiet(context.t(OpsHelm.intro)),
                       for (final (i, m) in _messages.indexed)
                         _Bubble(

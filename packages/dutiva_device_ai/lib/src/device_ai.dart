@@ -5,6 +5,8 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show PlatformException;
+
 import 'device_ai_io.dart' if (dart.library.js_interop) 'device_ai_web.dart' as platform;
 import 'device_ai_types.dart';
 
@@ -89,6 +91,10 @@ class PlatformDeviceAi implements DeviceAi {
   @override
   Future<bool> ready() async => await _engine() != null;
 
+  /// Readies the model that will answer, before the first turn: on
+  /// opening an assistant and on coming back to the app.
+  Future<void> warmUp() => platform.warmUp();
+
   @override
   Stream<String> reply(
     List<DeviceLine> lines, {
@@ -97,12 +103,40 @@ class PlatformDeviceAi implements DeviceAi {
   }) async* {
     switch (await _engine()) {
       case 'builtIn':
-        yield* platform.streamBuiltIn(lines, lang: lang);
+        var said = false;
+        try {
+          await for (final piece in platform.streamBuiltIn(lines, lang: lang)) {
+            said = true;
+            yield piece;
+          }
+        } on PlatformException catch (e) {
+          // The platform's model ran out of its daily share (AICore's
+          // quota): Gemma answers instead when its file is here.
+          if (!said && e.code == 'quota' && (await gemmaState()).ready) {
+            yield* platform.streamGemma(lines, temperature: temperature);
+            return;
+          }
+          throw StateError(switch (e.code) {
+            'background' => 'device_background',
+            'quota' => 'device_quota',
+            'busy' => 'device_busy',
+            _ => 'device_unavailable',
+          });
+        }
       case 'gemma':
         yield* platform.streamGemma(lines, temperature: temperature);
       default:
         throw StateError('device_unavailable');
     }
+  }
+}
+
+/// Readies a device's model when it is the platform's; a stand-in in
+/// tests has nothing to warm.
+extension DeviceAiWarmUp on DeviceAi {
+  Future<void> warmUp() async {
+    final self = this;
+    if (self is PlatformDeviceAi) await self.warmUp();
   }
 }
 

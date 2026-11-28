@@ -232,3 +232,31 @@ written once. Turning the cloud back on is one constant, `CLOUD_AI`,
 and a new release; the core's own tests run with it on, so the server
 paths stay covered, and `pick_brain` is tested both ways.
 
+**Ready on the device, not an error.** With the default on the device,
+an assistant whose device has no model yet failed with a generic
+message. Now every assistant (Mira, Tally, the Advisor, Claire, Paige,
+Helm, Vigil) shows one shared card where it talks, from
+`dutiva_device_ai` (`DeviceSetupGate`, `DeviceSetupCard`) in the words of
+`DeviceSetupText`: while it thinks on this device and no model there can
+answer, it offers the platform's own model to turn on, Gemma to
+download (its size shown first), or says plainly that this browser or
+device can't run one. Once a model can answer, the card steps aside.
+
+**Warm, on opening and on coming back.** `DeviceAi.warmUp` readies the
+model that will answer before the first turn: AICore's `warmup()` for
+Gemini Nano on Android, Apple's `prewarm()` on iOS, and in the browser
+Chrome's model (a session made and dropped) or Gemma's engine loaded in
+its worker. The card calls it on opening and again whenever the app
+comes back to the foreground, after checking the device again.
+
+**AICore's limits, each answered.** Gemini Nano through AICore answers
+only while the app is the top foreground app; a background call, a
+foreground service's included, is refused (`BACKGROUND_USE_BLOCKED`).
+So no closed-app work runs Gemini Nano: the background look stays rules
+in the core, and anything a model must write there waits for the app to
+open, or uses Gemma (not AICore). The plugin retries `BUSY` up to three
+times with backoff (AICore's own delay when it gives one) while nothing
+has been said; a spent daily share (`PER_APP_BATTERY_USE_QUOTA_EXCEEDED`)
+falls back to Gemma when its file is here; each refusal reaches the app
+by name (`busy`, `background`, `quota`).
+

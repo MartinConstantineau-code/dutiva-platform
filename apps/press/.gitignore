@@ -53,3 +53,6 @@ web/pkg/
 # The browser's Gemma runtime and its worker (tool/fetch_web_gemma.sh;
 # about 120 MB)
 web/mind/
+# The runtime of the assistant's model in the browser (tool/fetch_web_gemma.sh).
+web/mind/vendor/
+web/mind/worker.js

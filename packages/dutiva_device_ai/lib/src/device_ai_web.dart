@@ -14,6 +14,7 @@ external _Ai? get _ai;
 
 extension type _Ai(JSObject _) implements JSObject {
   external JSPromise<JSString> builtInStatus();
+  external JSPromise<JSAny?> warmUp();
   external JSPromise<JSAny?> prepareBuiltIn();
   external _Turn streamBuiltIn(JSString system, JSString prompt, JSString lang, JSFunction onPiece);
   external JSBoolean gemmaSupported();
@@ -59,6 +60,18 @@ Future<DeviceAiStatus> deviceAiStatus() async {
     builtInName: builtIn == 'unavailable' ? '' : 'Chrome',
     gemma: ai.gemmaSupported().toDart,
   );
+}
+
+/// Readies the model that answers here before the first turn; quiet when
+/// there is none.
+Future<void> warmUp() async {
+  final ai = _ai;
+  if (ai == null) return;
+  try {
+    await ai.warmUp().toDart;
+  } on Object {
+    // Nothing to warm.
+  }
 }
 
 /// Has Chrome fetch its model.

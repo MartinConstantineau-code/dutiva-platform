@@ -15,6 +15,7 @@ import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.Generation
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
@@ -110,6 +111,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
                 when (call.method) {
                     "status" -> status()
                     "prepareBuiltIn" -> prepareBuiltIn()
+                    "warmUp" -> warmUp()
                     "gemmaState" -> gemma?.state()
                     "downloadGemma" -> gemma?.let {
                         it.download(
@@ -161,6 +163,19 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         )
     }
 
+    /**
+     * Loads Gemini Nano into memory ahead of the first turn (AICore's
+     * `warmup`), only when it is on the phone; quiet otherwise. The app
+     * calls this on opening an assistant and on coming back.
+     */
+    private suspend fun warmUp(): Any? {
+        runCatching {
+            val client = Generation.getClient()
+            if (client.checkStatus() == FeatureStatus.AVAILABLE) client.warmup()
+        }
+        return null
+    }
+
     private suspend fun prepareBuiltIn() {
         var failed: Throwable? = null
         Generation.getClient().download().collect { s ->
@@ -185,7 +200,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
             main.post {
                 done.fold(
                     onSuccess = { sink.endOfStream() },
-                    onFailure = { sink.error("device_ai", it.message ?: it.javaClass.simpleName, null) },
+                    onFailure = { sink.error(codeOf(it), it.message ?: it.javaClass.simpleName, null) },
                 )
             }
         }
@@ -198,14 +213,41 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         turn = null
     }
 
-    /** Gemini Nano takes one string: the app gives it the turn flattened. */
+    /**
+     * Gemini Nano takes one string: the app gives it the turn flattened.
+     * AICore asks a busy caller to retry with backoff: up to three tries,
+     * waiting what it says (or 1, 2, 4 s), while nothing has been said yet.
+     */
     private suspend fun builtInTurn(args: Map<*, *>, send: (String) -> Unit) {
         val system = args["system"] as? String ?: ""
         val prompt = args["prompt"] as? String ?: ""
-        Generation.getClient().generateContentStream("$system\n\n$prompt").collect { chunk ->
-            val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
-            if (piece.isNotEmpty()) send(piece)
+        var said = false
+        var attempt = 0
+        while (true) {
+            try {
+                Generation.getClient().generateContentStream("$system\n\n$prompt").collect { chunk ->
+                    val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        said = true
+                        send(piece)
+                    }
+                }
+                return
+            } catch (x: GenAiException) {
+                if (said || x.errorCode != GenAiException.ErrorCode.BUSY || attempt >= 3) throw x
+                val hinted = runCatching { x.retryDelay.toMillis() }.getOrDefault(0L)
+                delay(if (hinted > 0) hinted else 1000L shl attempt)
+                attempt++
+            }
         }
+    }
+
+    /** AICore's refusals by name, so the app can answer each one. */
+    private fun codeOf(x: Throwable): String = when ((x as? GenAiException)?.errorCode) {
+        GenAiException.ErrorCode.BUSY -> "busy"
+        GenAiException.ErrorCode.BACKGROUND_USE_BLOCKED -> "background"
+        GenAiException.ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED -> "quota"
+        else -> "device_ai"
     }
 
     private suspend fun gemmaTurn(args: Map<*, *>, send: (String) -> Unit) {

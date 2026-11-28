@@ -41,15 +41,20 @@ class DeviceAiEngine implements DeviceEngine {
 }
 
 /// What this device can do, for the settings screen and the conversation.
-abstract interface class DeviceModels {
+abstract interface class DeviceModels implements ai.DeviceSetupPort {
   /// The first engine that can answer here, if any.
   Future<DeviceEngine?> ready();
+  @override
   Future<ai.DeviceAiStatus> status();
+  @override
   ai.GemmaModel get gemma;
+  @override
   Future<bool> gemmaReady();
+  @override
   Future<void> prepareBuiltIn();
 
   /// Progress 0 to 1.
+  @override
   Stream<double> downloadGemma();
   Future<void> removeGemma();
 }
@@ -92,4 +97,11 @@ class PlatformDeviceModels implements DeviceModels {
 
   @override
   Future<void> removeGemma() => _ai.removeGemma();
+
+  /// Readies the model that will answer (the setup card calls it on
+  /// opening and on coming back).
+  Future<void> warmUp() => _ai.warmUp();
 }
+
+/// The warm-up for [m] when it is this device's own (none in tests).
+Future<void> Function()? warmUpOf(DeviceModels m) => m is PlatformDeviceModels ? m.warmUp : null;

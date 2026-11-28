@@ -8,6 +8,7 @@
 import 'dart:typed_data';
 
 import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:file_selector/file_selector.dart';
@@ -503,6 +504,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.all(Space.lg),
                     children: [
+                      DeviceSetupGate(
+                        brain: widget.core.advisorBrain,
+                        port: widget.models,
+                        assistant: const Msg('The Advisor', 'Le Conseiller'),
+                        warmUp: warmUpOf(widget.models),
+                      ),
                       for (final m in _earlier) _bubble(context, m.role, m.content),
                       for (final x in _exchanges) ...[
                         if (x.words.isNotEmpty) _bubble(context, 'user', x.words),

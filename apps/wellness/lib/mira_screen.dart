@@ -27,6 +27,8 @@ import 'dart:math' as math;
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart'
+    show DeviceAiSetup, DeviceAiWarmUp, DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
@@ -547,6 +549,15 @@ class _MiraScreenState extends State<MiraScreen> {
     }
     final latestReply = mira.messages.where((x) => x.role != 'member').lastOrNull;
     final children = <Widget>[
+      // Mira thinks on this device while Dutiva's cloud AI is off: until
+      // a model here can answer, the way to get one (ADR-0018, amended).
+      if (!mira.preview)
+        DeviceSetupGate(
+          brain: widget.vault.core.assistantBrain,
+          port: DeviceAiSetup(mira.device),
+          assistant: const Msg('Mira', 'Mira'),
+          warmUp: () => mira.device.warmUp(),
+        ),
       if (mira.hasMore)
         Center(
           child: TextButton(

@@ -6,6 +6,7 @@
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/careers.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -256,6 +257,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.all(Space.lg),
                     children: [
+                      DeviceSetupGate(
+                        brain: widget.workspace.core.claireBrain,
+                        port: widget.workspace.models,
+                        assistant: const Msg('Claire', 'Claire'),
+                        warmUp: warmUpOf(widget.workspace.models),
+                      ),
                       if (_messages.isEmpty && _crisis == null)
                         Quiet(context.t(CareersClaire.intro)),
                       for (final m in _messages) _Bubble(message: m),

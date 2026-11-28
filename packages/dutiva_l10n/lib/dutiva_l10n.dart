@@ -15,6 +15,7 @@ import 'src/msg.dart';
 export 'src/access.dart';
 export 'src/agent.dart';
 export 'src/carry.dart';
+export 'src/device_setup.dart';
 export 'src/door.dart';
 export 'src/format.dart';
 export 'src/msg.dart';

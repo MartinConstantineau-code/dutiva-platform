@@ -24,7 +24,7 @@ LITERTLM=0.19.0
 WASM_UTILS=2.6.0
 ESBUILD=0.28.2
 
-app="${1:?usage: tool/fetch_web_gemma.sh <wellness|invest>}"
+app="${1:?usage: tool/fetch_web_gemma.sh <app>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="$root/apps/$app/web/mind/vendor"
 work="$(mktemp -d)"

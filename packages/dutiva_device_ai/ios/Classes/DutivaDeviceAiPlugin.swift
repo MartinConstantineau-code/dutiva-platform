@@ -32,6 +32,14 @@ public class DutivaDeviceAiPlugin: NSObject, FlutterPlugin, FlutterStreamHandler
     case "prepareBuiltIn":
       // The system keeps Apple's model ready; there is nothing to fetch.
       result(nil)
+    case "warmUp":
+      // Loads Apple's model ahead of the first turn, when it is ready.
+      #if canImport(FoundationModels)
+        if #available(iOS 26.0, *), SystemLanguageModel.default.availability == .available {
+          LanguageModelSession().prewarm()
+        }
+      #endif
+      result(nil)
     case "gemmaState", "downloadGemma", "removeGemma":
       result(["state": "unsupported", "why": "platform", "done": 0, "total": 0])
     default:
