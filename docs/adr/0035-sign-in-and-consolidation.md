@@ -39,7 +39,13 @@ current published prices, in USD before tax and metered usage:
   about $20 a month;
 - a fully consolidated six-product project could be cheaper still, but
   would concentrate every product's member data, availability, backups
-  and breach impact in one place.
+  and breach impact in one place;
+- a two-backend split — one business-product project and one
+  personal-product project — could cost about $35 a month in one Pro
+  organization once everything was migrated. Compared with six separate
+  product projects in that organization (about $75 a month), the saving
+  is about $40 a month. That saving comes with a large migration and a
+  much larger breach/correlation boundary.
 
 The founder asked whether multiple products could share one Supabase
 project if it is well built. The crucial distinction is:
@@ -148,15 +154,64 @@ This ADR does **not** approve that redefinition. It remains inferior for
 launch because it saves only about $20/month while creating the hardest
 part of the ecosystem before the privacy and product model is settled.
 
+## Business-suite and personal-suite consolidation
+
+The two-backend version of the idea separates the products by audience:
+
+- **Business backend:** HR, Press, Ops and Sentinel, or a narrower
+  operations suite of Press, Ops and Sentinel.
+- **Personal backend:** Wellness, Invest, Careers and Library.
+
+This is meaningfully better than one monolith because it limits the
+blast radius and roughly matches how the products are sold. It is still
+not one neutral infrastructure decision.
+
+A **personal suite** is rejected. Wellness holds health-adjacent records,
+Invest holds financial records, Careers holds job-search and employment
+intentions, and Library can reveal private media, documents and reading.
+Putting them behind one auth pool and one database creates exactly the
+correlation graph ADR-0002 exists to prevent, even if every table has
+correct RLS. A person may deliberately carry an item between products;
+Dutiva should not hold one standing server-side map of those parts of
+their life. Encryption would need a separate end-to-end design before it
+could change this conclusion, because metadata and backups still matter.
+
+A **business suite** is the only plausible consolidation. Press, Ops and
+Sentinel all organize work around an organization's estate, reputation,
+operations and risk. A member may reasonably expect one organization
+workspace there, and a Business Suite bundle already points that way.
+Even then, HR is different: its records concern employees as data
+subjects, not only the customer organization, and it is already live.
+The plausible first suite is therefore **Press + Ops + Sentinel only**,
+with HR separate. That suite would have to be designed as one product
+with modules, not three independent products quietly sharing a project.
+The conditions are at least:
+
+- one organization and membership model, visible as such to members;
+- schema-per-module data separation, with no cross-module reads except
+  through explicitly reviewed interfaces;
+- module-level export, erasure, audit, plan and consent semantics that
+  still work when one organization uses only one module;
+- proof that shared edge-function secrets, logs, cron jobs, database
+  roles and backups do not let one module act outside its declared reach;
+- legal/privacy review of the shared business graph; and
+- a migration/rollback plan written before the first real organization
+  uses it.
+
+This ADR does not approve that suite. It says only that business-suite
+consolidation is a legitimate product-boundary question, while personal
+suite consolidation is not. Cost alone does not justify either one.
+
 ## Options considered
 
 | Option | Monthly shape, current prices | Privacy/security | Build cost | Assessment |
 |---|---:|---|---|---|
 | A. Separate auth and data everywhere (today) | Highest Supabase compute cost | Strongest isolation | None new | Correct for launch |
-| B. Press/Ops/Sentinel share one project | Saves about $20 versus three projects | Shared auth graph and blast radius | High rewrite before launch | Rejected as a cost shortcut |
+| B. Press/Ops/Sentinel share one business-suite project | Saves about $20 versus three new projects | Shared organization/auth graph; narrower blast radius than a monolith | High product redesign before launch | Plausible only as a deliberate suite ADR |
 | C. Central identity, product data separate | Adds an identity service/project; product compute unchanged | Strong product isolation; provider holds a controlled link graph | High but aligned with long-term direction | Proposed target |
 | D. One monolith project for all products | Cheapest Supabase compute | Weakest: correlation graph plus all content in one blast radius | Very high migration and assurance cost | Rejected |
-| E. Self-host Supabase/Postgres components | Lower infrastructure bill possible | Security/operations burden moves to one developer | Very high ongoing cost | Rejected for launch |
+| E. One business backend plus one personal backend | About $35/month after migration versus about $75 separate | Business side conceivable; personal side unacceptably correlates sensitive life domains | Very high migration and assurance cost | Personal half rejected; business half needs its own ADR |
+| F. Self-host Supabase/Postgres components | Lower infrastructure bill possible | Security/operations burden moves to one developer | Very high ongoing cost | Rejected for launch |
 
 ## Proposed implementation order, if accepted
 
@@ -196,6 +251,10 @@ part of the ecosystem before the privacy and product model is settled.
 7. Should a future Press/Ops/Sentinel "business suite" ever be treated
    as one product with modules? If yes, that is a separate product ADR,
    not an implication of this one.
+8. If that suite is ever pursued, does HR remain permanently separate,
+   join only after an employee-data legal review, or form a second
+   business backend? The draft recommendation is permanent separation
+   until a later ADR says otherwise.
 
 ## Consequences if accepted
 

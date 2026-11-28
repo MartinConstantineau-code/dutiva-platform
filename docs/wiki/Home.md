@@ -182,9 +182,10 @@ code in this repository. Read it alongside:
   verdicts stay suggestions); organizations set a ceiling for members.
 - [ADR-0035](../adr/0035-sign-in-and-consolidation.md) (proposed
   2026-11-28): one opt-in Dutiva sign-in as an identity layer, not a
-  data merge; product records stay in per-product projects, Press/Ops/
-  Sentinel do not consolidate as a cost shortcut, and pairwise product
-  identifiers plus privacy/legal review gate any implementation.
+  data merge; product records stay in per-product projects, a personal
+  suite is rejected, a Press/Ops/Sentinel business suite is left as a
+  separate product-boundary question, and pairwise product identifiers
+  plus privacy/legal review gate any implementation.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
