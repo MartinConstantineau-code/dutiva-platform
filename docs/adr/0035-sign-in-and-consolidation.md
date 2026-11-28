@@ -234,6 +234,24 @@ suite consolidation is not. Cost alone does not justify either one.
 6. **No feature may require linking.** A product works the same with its
    local account, apart from the convenience of using the shared sign-in.
 
+## Provider candidates to rehearse
+
+The next decision is not "which brand", but which candidate can prove the
+privacy properties in a disposable rehearsal. Current published material
+leaves three visible candidates:
+
+| Candidate | Pairwise `sub` | Cost/operations | Initial assessment |
+|---|---|---|---|
+| Supabase OAuth/OIDC server | Not documented; examples use one stable user UUID | Operationally easiest and already in Supabase; third-party-product MAU can be metered | Fails decision 4 unless pairwise support or a standards-correct mechanism is proven |
+| Ory OAuth2/OpenID Connect | Documents public and pairwise subject identifier algorithms | Managed Production is listed at US$770/year before usage/plan details; self-hosting moves security and availability operations to Dutiva | Leading managed candidate if data residency, Quebec/Law 25 terms and total cost pass review |
+| Keycloak | Documents a salted SHA-256 pairwise subject mapper | Open source and controllable; production needs high availability, patching, backups, monitoring and operational time | Leading self-hosted candidate, but not the cheap shortcut once operations are counted |
+
+No provider is chosen here. The rehearsal must prove: pairwise subject
+per product, OIDC discovery/JWKS compatibility with Supabase third-party
+auth, Canadian data residency or an approved alternative, local sign-in
+coexistence, unlinking, erasure, key rotation, incident response, and the
+true monthly cost at Dutiva's expected launch volume.
+
 ## Open questions for the founder/legal review
 
 1. Is HR inside the first single-sign-in rollout, outside it permanently,
