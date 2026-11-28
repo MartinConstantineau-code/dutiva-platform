@@ -1714,8 +1714,9 @@ above, an approval someone else asked for that has waited seven days
 `organize`, the rest `record`; accepted online or dismissed, as on its
 own screen). Nothing is sent or published. A memory from the review queue
 is `organize`, so the person may let Paige keep those without asking;
-accepted on the server, a kept memory can't yet be taken back from the
-device (Press's server has no forget for it).
+accepted on the server, its id stays in the proposal's undo record, and
+undoing asks `press-ai` to forget that memory (online, RLS-checked as the
+member's own).
 
 **The assistant's own proposals in a conversation** wait in the same
 queue: what Tally or Mira offered in a conversation kept on this device

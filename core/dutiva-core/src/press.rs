@@ -1987,8 +1987,36 @@ mod tests {
                     "press-ai",
                     Some("pitch" | "media-list" | "prep-brief" | "crisis-draft" | "prompts"),
                 ) => Ok(json!({"suggestion_id": "s"})),
-                ("press-ai", Some("chat_undo" | "accept-suggestion" | "dismiss-suggestion"))
-                | ("press-desk", _) => Ok(json!({"ok": true})),
+                ("press-ai", Some("accept-suggestion")) => {
+                    let sid = body["suggestion_id"].as_str().unwrap_or_default();
+                    let org = s
+                        .tables
+                        .get("press_suggestions")
+                        .and_then(|rows| rows.get(sid))
+                        .filter(|row| row["kind"] == json!("memory"))
+                        .map(|row| row["org_id"].clone());
+                    let memory = org.map(|org| {
+                        let id = Uuid::new_v4().to_string();
+                        s.tables
+                            .entry("press_memories".into())
+                            .or_default()
+                            .insert(id.clone(), json!({"id": id, "org_id": org, "kind": "note"}));
+                        id
+                    });
+                    Ok(
+                        json!({"result": memory.map_or_else(|| json!({}), |id| json!({"memory_id": id}))}),
+                    )
+                }
+                ("press-ai", Some("forget-memory")) => {
+                    let id = body["memory_id"].as_str().unwrap_or_default();
+                    if let Some(rows) = s.tables.get_mut("press_memories") {
+                        rows.remove(id);
+                    }
+                    Ok(json!({"forgotten": true}))
+                }
+                ("press-ai", Some("chat_undo" | "dismiss-suggestion")) | ("press-desk", _) => {
+                    Ok(json!({"ok": true}))
+                }
                 _ => Err(CoreError::Rejected("unknown".into())),
             }
         }
@@ -3077,6 +3105,36 @@ mod tests {
         // A follow-up approved only opens the pitch: nothing is sent.
         assert_eq!(core.agent_approve(&follow.id).unwrap().state, "done");
         assert_eq!(core.press_pitches().unwrap()[0].status, "sent");
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn a_memory_paige_kept_can_be_undone() {
+        use crate::press_desk::PRESS_SERVER_SUGGESTION;
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let sid = Uuid::new_v4().to_string();
+        fake.0.lock().unwrap().tables.entry("press_suggestions".into()).or_default().insert(
+            sid.clone(),
+            json!({"id": sid, "org_id": org, "kind": "memory", "title_en": "Remember the embargo",
+                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending"}),
+        );
+        core.sync().unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(
+            (p.kind.as_str(), p.action.as_str()),
+            ("organize", PRESS_SERVER_SUGGESTION)
+        );
+        let done = core.agent_approve(&p.id).unwrap();
+        assert!(done.undoable);
+        assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 1);
+        let back = core.agent_undo(&done.id).unwrap();
+        assert_eq!(back.state, "undone");
+        assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 0);
+        let calls = fake.0.lock().unwrap().calls.clone();
+        assert_eq!(calls.last().unwrap().1["kind"], json!("forget-memory"));
     }
 
     #[test]

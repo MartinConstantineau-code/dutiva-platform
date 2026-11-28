@@ -1,8 +1,10 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_assistant/dutiva_assistant.dart' show AgentLogScreen;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:dutiva_press/app.dart';
+import 'package:dutiva_press/assistant.dart';
 import 'package:dutiva_press/core_port.dart';
 import 'package:dutiva_press/media.dart' as media;
 import 'package:dutiva_press/paige.dart' as paige;
@@ -907,6 +909,40 @@ void main() {
       await tap(tester, 'later-${group.id}');
       expect(await core.agentProposals(), isEmpty);
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
+    });
+
+    testWidgets('a memory accepted from the review queue shows Undo in the log', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.suggestionList.add(
+        const PressSuggestion(
+          id: 's-memory',
+          kind: 'memory',
+          titleEn: 'Remember the embargo',
+          titleFr: 'Retenir l’embargo',
+          payload: '{}',
+          source: 'model',
+        ),
+      );
+      await core.agentSetLevel('prepare');
+      await core.agentRun();
+      final proposal = (await core.agentProposals()).single;
+      await core.agentApprove(proposal.id);
+      final workspace = Workspace(core, models: FakeDeviceModels());
+      await workspace.load();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AgentLogScreen(host: workspace, look: paigeLook(workspace)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(PressAgent.serverDone.en.replaceAll('{title}', 'Remember the embargo')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('undo-p-1')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('undo-p-1')));
+      await tester.pumpAndSettle();
+      expect(find.text(AgentText.undone.en), findsOneWidget);
     });
 
     testWidgets('the settings say what Paige looks at, and her memories may be kept alone', (

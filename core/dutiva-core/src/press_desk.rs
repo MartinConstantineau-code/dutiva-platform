@@ -1157,11 +1157,31 @@ impl Core {
                 if !self.press_suggestions()?.iter().any(|x| x.id == id) {
                     return Err(crate::error::CoreError::Rejected("gone".into()));
                 }
-                let made = self.press_resolve_suggestion(&id, true)?;
-                Ok(json!({ "made": made }))
+                let made = self.press_resolve_suggestion_result(&id, true)?;
+                Ok(made["memory_id"].as_str().map_or(Value::Null, |id| {
+                    json!({
+                        "memory": id,
+                    })
+                }))
             }
             _ => Err(crate::error::CoreError::Rejected("unknown_action".into())),
         }
+    }
+
+    #[allow(clippy::unused_self, clippy::unnecessary_wraps)]
+    pub(crate) fn press_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        Ok(action == PRESS_SERVER_SUGGESTION && undo["memory"].as_str().is_some())
+    }
+
+    pub(crate) fn press_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        if action == PRESS_SERVER_SUGGESTION {
+            let id = undo["memory"]
+                .as_str()
+                .ok_or_else(|| crate::error::CoreError::Rejected("cannot_undo".into()))?;
+            self.press_forget_memory(id)?;
+            return Ok(());
+        }
+        Err(crate::error::CoreError::Rejected("cannot_undo".into()))
     }
 
     pub(crate) fn press_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {

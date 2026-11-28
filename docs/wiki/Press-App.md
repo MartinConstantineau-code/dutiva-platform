@@ -120,10 +120,9 @@ screen). Nothing is sent or published. Two or more follow-ups of one
 campaign are one suggestion, each pitch listed under it. "Why this?" and
 "Later" are on each. Settings holds the level, what Paige looks at, a
 switch to let her keep the review queue's memories without asking (a
-kept memory can't yet be taken back from here), pause, Look now and the
-log. The testing build's
-stand-in keeps the same rules, without the review queue (it needs the
-server).
+kept memory can be taken back from the log while it is on the server),
+pause, Look now and the log. The testing build's stand-in keeps the same
+rules, including the review queue rows a test gives it.
 
 ## Web
 

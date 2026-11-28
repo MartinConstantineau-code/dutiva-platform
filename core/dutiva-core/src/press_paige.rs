@@ -888,6 +888,15 @@ impl Core {
     /// # Errors
     /// `Rejected` (the server's code); `Offline`; `InvalidPress("no_organization")`.
     pub fn press_resolve_suggestion(&self, id: &str, accept: bool) -> Result<Option<String>> {
+        let result = self.press_resolve_suggestion_result(id, accept)?;
+        Ok((result["handoff"].as_str() == Some("confirm_publish"))
+            .then(|| result["release_id"].as_str().map(str::to_owned))
+            .flatten())
+    }
+
+    /// The review queue's whole materialization result, for the caller that
+    /// needs what accepting made (a memory's id for undo).
+    pub(crate) fn press_resolve_suggestion_result(&self, id: &str, accept: bool) -> Result<Value> {
         let id = Uuid::parse_str(id.trim())
             .map_err(|_| invalid("not_found"))?
             .to_string();
@@ -898,11 +907,16 @@ impl Core {
         };
         let answer = self.press_ai(json!({ "kind": kind, "suggestion_id": id }))?;
         self.db().press_forget(Kind::Suggestion, &id)?;
-        Ok(
-            (answer["result"]["handoff"].as_str() == Some("confirm_publish"))
-                .then(|| answer["result"]["release_id"].as_str().map(str::to_owned))
-                .flatten(),
-        )
+        Ok(answer["result"].clone())
+    }
+
+    /// Forgets one memory Paige kept for the member (online, `press-ai`).
+    pub(crate) fn press_forget_memory(&self, id: &str) -> Result<()> {
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_found"))?
+            .to_string();
+        self.press_ai(json!({ "kind": "forget-memory", "memory_id": id }))?;
+        Ok(())
     }
 
     /// Asks the sweep to run now for the active organization (online,

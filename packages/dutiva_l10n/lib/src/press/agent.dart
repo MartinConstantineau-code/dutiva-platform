@@ -28,10 +28,10 @@ abstract final class PressAgent {
   );
 
   /// What the switch to run without asking covers: the review queue's
-  /// memories, kept on the server (not yet taken back from here).
+  /// memories, kept on the server and undoable while they are there.
   static const actWhat = Msg(
-    'Keeps what the review queue offers Paige to remember. A kept memory can’t be taken back from here yet.',
-    'Garde ce que la file de révision propose à Paige de retenir. Un souvenir gardé ne peut pas encore être retiré d’ici.',
+    'Keeps what the review queue offers Paige to remember.',
+    'Garde ce que la file de révision propose à Paige de retenir.',
   );
 
   // `press.close_campaign`: {name} ended {date} and is still open.

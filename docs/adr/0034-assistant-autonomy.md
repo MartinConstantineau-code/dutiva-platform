@@ -300,9 +300,10 @@ yet worked on. The group's kind is its steps' kind, so its ceiling is
 theirs.
 
 **Paige may keep the review queue's memories without asking**, at "Do
-the legwork for me" with the switch (`organize`), logged. Undo needs
-Press's server to forget a memory, which it can't yet; the switch says
-so.
+the legwork for me" with the switch (`organize`), logged. A kept memory
+carries its server id in the proposal's undo record, and Undo asks
+Press's server to forget it (`press-ai`'s `forget-memory`, RLS-checked as
+the member's own) while it is there.
 
 **Background looks for HR, Ops, Press, Sentinel, Careers and Library.**
 They get Android projects (store IDs `ca.dutiva.hr`, `.ops`, `.press`,

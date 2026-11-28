@@ -3317,7 +3317,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `PressAgent.followUpDone` | Opened “{subject}” to follow up | A ouvert « {subject} » pour le suivi | _not shown yet_ |
 | `PressAgent.followUps` | Follow up on {n} pitches for “{campaign}”? Their days have come: | Faire le suivi de {n} propositions pour « {campaign} » ? Le moment prévu est arrivé : | _not shown yet_ |
 | `PressAgent.followUpsDone` | Opened the follow-ups for “{campaign}” | A ouvert les suivis de « {campaign} » | _not shown yet_ |
-| `PressAgent.actWhat` | Keeps what the review queue offers Paige to remember. A kept memory can’t be taken back from here yet. | Garde ce que la file de révision propose à Paige de retenir. Un souvenir gardé ne peut pas encore être retiré d’ici. | _not shown yet_ |
+| `PressAgent.actWhat` | Keeps what the review queue offers Paige to remember. | Garde ce que la file de révision propose à Paige de retenir. | _not shown yet_ |
 | `PressAgent.closeCampaign` | Mark “{name}” as done? It ended {date}. | Marquer « {name} » comme terminée ? Elle a pris fin le {date}. | _not shown yet_ |
 | `PressAgent.closeCampaignDone` | Marked “{name}” as done | A marqué « {name} » comme terminée | _not shown yet_ |
 | `PressAgent.server` | From the review queue: {title} | De la file de révision : {title} | _not shown yet_ |
