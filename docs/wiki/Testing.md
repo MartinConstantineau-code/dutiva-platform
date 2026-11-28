@@ -259,6 +259,15 @@ Device results:
   Supabase rate-limited ordinary email sending. No notification was posted:
   the account had no awaiting generated application package, and producing
   one needs profile, job and agent seeding. Write replication was not proven.
+- **2026-11-27, iPhone 17 simulator, iOS 26.5, HR and Library debug:** HR
+  installed and launched, rendering the build's truthful “no Dutiva HR server
+  set” notice. Library's normally signed simulator build opened its encrypted
+  store to the empty shelf and key notice; an unsigned (`--no-codesign`)
+  simulator build could not use the keychain (`errSecMissingEntitlement`,
+  -34018). All eight apps' debug iOS device builds completed without code
+  signing. Neither a BGTaskScheduler run nor the notification-permission flow
+  was observed; this build has no server account to sign in to, and iOS
+  chooses when refresh tasks run.
 - **2026-11-27, Android 17 emulator, HR, Ops, Press, Sentinel, Careers and
   Library release icons:** each app installed and showed its own launcher icon
   in light and dark system modes (maple leaf, helm, page, lantern, briefcase

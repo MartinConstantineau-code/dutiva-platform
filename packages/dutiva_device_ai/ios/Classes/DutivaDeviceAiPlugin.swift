@@ -1,4 +1,4 @@
-import Flutter
+@preconcurrency import Flutter
 import UIKit
 #if canImport(FoundationModels)
 import FoundationModels

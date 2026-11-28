@@ -1,5 +1,7 @@
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_notice/background.dart';
+import 'package:dutiva_notice/dutiva_notice.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workmanager/workmanager.dart';
@@ -12,6 +14,21 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  test('android and ios support the closed look and its quiet word', () {
+    try {
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        debugDefaultTargetPlatformOverride = platform;
+        expect(backgroundLookSupported, isTrue);
+        expect(waitingNoticeSupported, isTrue);
+      }
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      expect(backgroundLookSupported, isFalse);
+      expect(waitingNoticeSupported, isFalse);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   test('only a syncing look needs the network', () {
     expect(backgroundLookConstraints(syncs: true)?.networkType, NetworkType.connected);
     expect(backgroundLookConstraints(syncs: false), isNull);

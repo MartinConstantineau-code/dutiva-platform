@@ -16,7 +16,8 @@ table, not this page, when a version moves.
 | The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
-| iOS, watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
+| iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
+| watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
 
 ## Setting up a machine
 

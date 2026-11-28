@@ -9,11 +9,11 @@ are for Android before 8.0 and for iOS, which takes no vectors for its icon.
 
     python tool/brand_icons.py wellness
     python tool/brand_icons.py invest
-    python tool/brand_icons.py sentinel   # the lantern; web icons only, so far
-    python tool/brand_icons.py library    # the shelf; web icons only, so far
-    python tool/brand_icons.py careers    # the briefcase; web icons only, so far
-    python tool/brand_icons.py press      # the page; web icons only, so far
-    python tool/brand_icons.py ops        # the helm; web icons only, so far
+    python tool/brand_icons.py sentinel   # the lantern
+    python tool/brand_icons.py library    # the shelf
+    python tool/brand_icons.py careers    # the briefcase
+    python tool/brand_icons.py press      # the page
+    python tool/brand_icons.py ops        # the helm
     python tool/brand_icons.py careers --site   # also the site's 128 px mark
 
 Writes into the app's `android/app/src/main/res/mipmap-*`,
@@ -270,6 +270,35 @@ def draw(name, size, *, rounded, mark_scale=1.0):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def finish_ios_from_web(name, app):
+    """iOS bitmaps from an app's existing web icons, for a mark that predates
+    the geometry in this file (HR's maple leaf). iOS masks the icon itself,
+    so the maskable tile is enlarged until its safe zone fills the square."""
+    ios = os.path.join(app, 'ios', 'Runner', 'Assets.xcassets')
+    web = os.path.join(app, 'web', 'icons')
+    maskable = os.path.join(web, 'Icon-maskable-512.png')
+    rounded_file = os.path.join(web, 'Icon-512.png')
+    if not (os.path.isdir(ios) and os.path.exists(maskable) and os.path.exists(rounded_file)):
+        return
+
+    tile = Image.open(maskable).convert('RGB')
+    grown = tile.resize((640, 640), Image.LANCZOS).crop((64, 64, 576, 576))
+    icons = os.path.join(ios, 'AppIcon.appiconset')
+    contents = json.load(open(os.path.join(icons, 'Contents.json'), encoding='utf-8'))
+    for entry in contents['images']:
+        base = float(entry['size'].split('x')[0])
+        scale = int(entry['scale'].rstrip('x'))
+        size = round(base * scale)
+        grown.resize((size, size), Image.LANCZOS).save(os.path.join(icons, entry['filename']))
+
+    rounded = Image.open(rounded_file).convert('RGBA')
+    launch = os.path.join(ios, 'LaunchImage.imageset')
+    for suffix, scale in [('', 1), ('@2x', 2), ('@3x', 3)]:
+        rounded.resize((96 * scale, 96 * scale), Image.LANCZOS).save(
+            os.path.join(launch, f'LaunchImage{suffix}.png')
+        )
+
+
 def finish_android(name, app, res):
     """Android's adaptive layers and launch mark from the web icons already
     drawn here. The maskable tile is scaled down onto its own ground, so the
@@ -318,6 +347,7 @@ def main(name, site=False):
         # HR's maple leaf predates the geometry below: its web icons are the
         # source, and Android's generated layers still come from them.
         finish_android(name, app, res)
+        finish_ios_from_web(name, app)
         print('ok')
         return
     # Only the platforms the app has (Sentinel is a web app so far).

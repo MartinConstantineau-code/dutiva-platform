@@ -1,0 +1,28 @@
+PODS:
+  - dutiva_bridge (0.1.0):
+    - Flutter
+  - dutiva_device_ai (0.0.1):
+    - Flutter
+  - Flutter (1.0.0)
+
+DEPENDENCIES:
+  - dutiva_bridge (from `.symlinks/plugins/dutiva_bridge/ios`)
+  - dutiva_device_ai (from `.symlinks/plugins/dutiva_device_ai/ios`)
+  - Flutter (from `Flutter`)
+
+EXTERNAL SOURCES:
+  dutiva_bridge:
+    :path: ".symlinks/plugins/dutiva_bridge/ios"
+  dutiva_device_ai:
+    :path: ".symlinks/plugins/dutiva_device_ai/ios"
+  Flutter:
+    :path: Flutter
+
+SPEC CHECKSUMS:
+  dutiva_bridge: 4925f5a8ae09cfdcddbb2ca94257d4f7b674e0e7
+  dutiva_device_ai: 642180b3b10200a7dfc88b1ab335a364e5b56f5d
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+
+PODFILE CHECKSUM: 53a6aebc29ccee84c41f92f409fc20cd4ca011f1
+
+COCOAPODS: 1.17.0

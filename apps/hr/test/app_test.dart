@@ -747,14 +747,8 @@ void main() {
         find.text('From a conversation with the Advisor: run these 2 changes together?'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('Mark payroll preparation done'),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining("Add Bea's welcome task"),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Mark payroll preparation done'), findsOneWidget);
+      expect(find.textContaining("Add Bea's welcome task"), findsOneWidget);
       await press(tester, 'approve-p-1');
       final ran = core.asked.where((a) => a.startsWith('action ')).toList();
       expect(ran, hasLength(2));

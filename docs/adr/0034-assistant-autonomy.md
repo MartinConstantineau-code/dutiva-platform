@@ -403,3 +403,28 @@ lowest of the person's choice, the kind's own ceiling and the
 organization's applies, a kind turned off is not proposed even when
 asked, what waited in it is withdrawn, and nothing the organization
 keeps below `act` may run alone.
+
+## Amended 2026-11-27 (late night): the same two switches on iOS
+
+HR, Ops, Press, Sentinel, Careers and Library now have iOS projects, and
+all eight apps use the same two switches there. `dutiva_notice` treats
+iOS as a background-look platform; the workmanager plugin's
+BGTaskScheduler path submits each app's existing identifier as a
+`BGAppRefreshTask`, with the next hour as its earliest-begin hint. iOS
+still chooses when the task runs. The quiet word is a passive,
+badgeless, soundless notification and still says only that something
+waits.
+
+The UIScene lifecycle makes each app's AppDelegate re-register the
+persisted launch handlers before `application(_:didFinishLaunchingWithOptions:)`
+returns, as workmanager_apple requires. The Rust bridge's Apple static
+library now carries SQLCipher's objects (`static:+bundle`); without that
+the iOS linker saw SQLite's API as undefined. `dutiva_device_ai` builds
+in Swift 5 language mode because Flutter's platform-channel types are
+not yet Swift-6 concurrency-safe.
+
+Every app's debug iOS device build passed without code signing. Library's
+normally signed simulator build opened its encrypted store; the unsigned
+simulator build could not use the keychain. No closed BGTaskScheduler run,
+notification-permission flow, physical device, TestFlight build or App Store
+signing has been verified.

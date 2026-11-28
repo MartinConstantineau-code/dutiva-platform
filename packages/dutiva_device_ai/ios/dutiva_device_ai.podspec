@@ -13,5 +13,7 @@ Pod::Spec.new do |s|
   # Foundation Models is weak-linked: the code checks for iOS 26 itself.
   s.weak_frameworks  = 'FoundationModels'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
-  s.swift_version    = '6.0'
+  # Swift 5 language mode: the platform channel's non-Sendable closures predate
+  # Swift 6's complete concurrency checking.
+  s.swift_version    = '5.0'
 end

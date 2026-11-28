@@ -1,16 +1,17 @@
 // A quiet notification when an assistant's look in the background left a
-// suggestion the person hasn't been told of (ADR-0034). Off by default,
-// turned on per app; Android only for now, as the background sync is. The
-// notification never says what the suggestion is: only that one waits,
-// in the app's own words. Each suggestion is told of once.
+// suggestion the person hasn't been told of (ADR-0034). Off by default and
+// turned on per app. The notification never says what the suggestion is:
+// only that one waits, in the app's own words. Each suggestion is told of
+// once.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart' show AgentProposal;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Only Android tells for now, as only Android syncs in the background.
-bool get waitingNoticeSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+/// Android and iOS can both tell after a closed look.
+bool get waitingNoticeSupported =>
+    !kIsWeb && const [TargetPlatform.android, TargetPlatform.iOS].contains(defaultTargetPlatform);
 
 /// The ids of [waiting] not told of yet, given the ones [told] before.
 List<String> freshlyWaiting(List<AgentProposal> waiting, List<String> told) => [
@@ -25,6 +26,13 @@ Future<FlutterLocalNotificationsPlugin> _ready() async {
   await p.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+        defaultPresentSound: false,
+        defaultPresentBadge: false,
+      ),
     ),
   );
   return p;
@@ -35,7 +43,13 @@ Future<FlutterLocalNotificationsPlugin> _ready() async {
 Future<bool> askToTell() async {
   if (!waitingNoticeSupported) return false;
   try {
-    final android = (await _ready())
+    final plugin = await _ready();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      final ios = plugin
+          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      return await ios?.requestPermissions(alert: true) ?? false;
+    }
+    final android = plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     return await android?.requestNotificationsPermission() ?? false;
   } on Object {
@@ -82,6 +96,12 @@ Future<void> tellWhatWaits({
         priority: Priority.low,
         // Nothing of what waits on a locked screen.
         visibility: NotificationVisibility.private,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentSound: false,
+        presentBadge: false,
+        interruptionLevel: InterruptionLevel.passive,
+        threadIdentifier: '$app.waiting',
       ),
     ),
   );

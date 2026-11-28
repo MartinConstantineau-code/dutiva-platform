@@ -258,7 +258,7 @@ the French review list (`tool/fr_review.dart`).
 Everything else in ADR-0020, decision 1, in its build order: the web's on-device browser models (captioning, transcribing; never the Advisor), not brought over; the
 web's own screen for an organization's deletion (the server path is the native app's); seen on a device and the web build served (its host must send `/sign/*` and `/fr/sign/*` to the app's page, as the web's does; the invitation emails link there).
 
-## Android
+## Android and iOS
 
 `android/` (store ID `ca.dutiva.hr`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
@@ -266,8 +266,8 @@ build file follows Invest's: the NDK the Rust core is built with, Android
 `DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
 icons are the maple leaf (`tool/brand_icons.py hr`), with a themed monochrome
 variant; the launch screen is the shared light or dark page with the app's
-mark. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour (synced first), and "Tell me
+mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
+app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator with a synthetic organization:

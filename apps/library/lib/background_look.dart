@@ -2,7 +2,7 @@
 // system runs it about once an hour once the member turns it on in
 // Settings. It opens the same encrypted copy with the key the app made
 // (never a new one), lets the assistant look, and, if asked, says that
-// a suggestion waits. Android only for now; not yet run on a device.
+// a suggestion waits. Android and iOS use the system scheduler; no iOS closed task or physical-hardware run has been observed.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_notice/background.dart';
