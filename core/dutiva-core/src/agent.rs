@@ -1186,7 +1186,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "ops_workspace"
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -1200,6 +1201,8 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
@@ -1243,7 +1246,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "ops_workspace"
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -1257,6 +1261,8 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {

@@ -3288,7 +3288,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Press","PressAgent.followUpDone","Opened “{subject}” to follow up","A ouvert « {subject} » pour le suivi","",,
 "Dutiva Press","PressAgent.followUps","Follow up on {n} pitches for “{campaign}”? Their days have come:","Faire le suivi de {n} propositions pour « {campaign} » ? Le moment prévu est arrivé :","",,
 "Dutiva Press","PressAgent.followUpsDone","Opened the follow-ups for “{campaign}”","A ouvert les suivis de « {campaign} »","",,
-"Dutiva Press","PressAgent.actWhat","Keeps what the review queue offers Paige to remember. A kept memory can’t be taken back from here yet.","Garde ce que la file de révision propose à Paige de retenir. Un souvenir gardé ne peut pas encore être retiré d’ici.","",,
+"Dutiva Press","PressAgent.actWhat","Keeps what the review queue offers Paige to remember.","Garde ce que la file de révision propose à Paige de retenir.","",,
 "Dutiva Press","PressAgent.closeCampaign","Mark “{name}” as done? It ended {date}.","Marquer « {name} » comme terminée ? Elle a pris fin le {date}.","",,
 "Dutiva Press","PressAgent.closeCampaignDone","Marked “{name}” as done","A marqué « {name} » comme terminée","",,
 "Dutiva Press","PressAgent.server","From the review queue: {title}","De la file de révision : {title}","",,

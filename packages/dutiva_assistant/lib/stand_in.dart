@@ -69,6 +69,11 @@ class AgentStandIn {
   List<AgentStep> muted = const [];
   int? weeklyDay;
 
+  /// The app's own rule for whether what [p] did can still be taken back,
+  /// and what taking it back does. The core owns these rules in a real app.
+  bool Function(AgentProposal p)? canUndo;
+  Future<void> Function(AgentProposal p)? takeBack;
+
   final _proposals = <String, AgentProposal>{};
   final _keys = <String, String>{};
   int _ids = 0;
@@ -85,24 +90,29 @@ class AgentStandIn {
     weeklyFound: 0,
   );
 
-  AgentProposal _as(AgentProposal p, String state, {String? by, String? laterUntil}) =>
-      AgentProposal(
-        id: p.id,
-        kind: p.kind,
-        action: p.action,
-        subject: p.subject,
-        args: p.args,
-        sources: p.sources,
-        state: state,
-        decidedBy: by ?? p.decidedBy,
-        createdAt: p.createdAt,
-        expiresAt: p.expiresAt,
-        decidedAt: state == 'pending' ? null : _now(),
-        undoable: false,
-        origin: p.origin,
-        laterUntil: laterUntil ?? p.laterUntil,
-        steps: p.steps,
-      );
+  AgentProposal _as(
+    AgentProposal p,
+    String state, {
+    String? by,
+    String? laterUntil,
+    bool undoable = false,
+  }) => AgentProposal(
+    id: p.id,
+    kind: p.kind,
+    action: p.action,
+    subject: p.subject,
+    args: p.args,
+    sources: p.sources,
+    state: state,
+    decidedBy: by ?? p.decidedBy,
+    createdAt: p.createdAt,
+    expiresAt: p.expiresAt,
+    decidedAt: state == 'pending' ? null : _now(),
+    undoable: undoable,
+    origin: p.origin,
+    laterUntil: laterUntil ?? p.laterUntil,
+    steps: p.steps,
+  );
 
   void _withdraw(bool Function(AgentProposal p) which) {
     for (final p in _proposals.values.where((p) => p.state == 'pending' && which(p)).toList()) {
@@ -245,7 +255,7 @@ class AgentStandIn {
     } on Failure {
       return _proposals[id] = _as(p, 'failed', by: 'person');
     }
-    return _proposals[id] = _as(p, 'done', by: 'person');
+    return _proposals[id] = _as(p, 'done', by: 'person', undoable: canUndo?.call(p) ?? false);
   }
 
   /// Declines it: [hook] for what the app does on a no (a review-queue item
@@ -256,7 +266,13 @@ class AgentStandIn {
     return _proposals[id] = _as(p, 'declined', by: 'person');
   }
 
-  /// Nothing the stand-in applies can be taken back.
-  Future<AgentProposal> undo(String id) async =>
+  /// Takes it back through the app's own rule while that rule allows it.
+  Future<AgentProposal> undo(String id) async {
+    final p = _proposals[id];
+    if (p == null || p.state != 'done' || canUndo?.call(p) != true) {
       throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
+    }
+    await takeBack?.call(p);
+    return _proposals[id] = _as(p, 'undone', by: p.decidedBy);
+  }
 }
