@@ -1,0 +1,225 @@
+# ADR-0035: One opt-in Dutiva sign-in; product data does not consolidate
+
+**Status:** Proposed (2026-11-28). This is a design draft for founder
+review. Nothing here supersedes [ADR-0002](0002-identity-and-cross-domain-memory.md),
+authorizes a shared account, or authorizes moving any product's data
+until the founder accepts it and the legal/privacy gates in decision 7
+are complete.
+**Date:** 2026-11-28
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** every Dutiva product, its Supabase project, its auth
+configuration, Press/Ops/Sentinel's launch preparation, and the future
+Dutiva sign-in.
+**Builds on:** [ADR-0002](0002-identity-and-cross-domain-memory.md)
+(separate identities today; one opt-in sign-in is the amended long-term
+direction), [ADR-0001](0001-native-platform.md) (separate native apps),
+[ADR-0025](0025-one-marketing-site.md) (one site does not mean one account),
+and [ADR-0033](0033-pricing.md) (no agent or bundle works across products
+on the server under ADR-0002).
+
+## Context
+
+ADR-0002 chose one account per product, in that product's own Supabase
+project, with no shared session or server-side identity link. Its
+2026-11-27 amendment kept those rules binding but set the long-term
+direction: one opt-in Dutiva sign-in, designed under a superseding ADR.
+
+Preparing Press, Ops and Sentinel exposed the cost side of the current
+shape. Supabase bills by organization plan plus per-project compute. On
+current published prices, in USD before tax and metered usage:
+
+- one Pro organization is $25 a month and includes a $10 compute credit;
+- one Micro project is about $10 a month;
+- in a paid organization Nano is not cheaper than Micro;
+- putting Press, Ops and Sentinel into the existing Pro organization as
+  three separate projects brings that organization to about $55 a month
+  with Wellness included, while `dutiva` and INVEST remain free projects;
+- consolidating those three backends into one project would bring the
+  same organization to about $35 a month. The direct saving is only
+  about $20 a month;
+- a fully consolidated six-product project could be cheaper still, but
+  would concentrate every product's member data, availability, backups
+  and breach impact in one place.
+
+The founder asked whether multiple products could share one Supabase
+project if it is well built. The crucial distinction is:
+
+- **identity consolidation** — one way to prove who you are; and
+- **data consolidation** — one database/project holding several products'
+  records.
+
+They are separable. Single sign-in does not require a shared product
+database, and a shared product database is not required for single
+sign-in.
+
+Supabase now has two relevant capabilities, both needing proof before
+use here:
+
+1. A Supabase project can act as an OAuth 2.1/OIDC identity provider
+   (the OAuth server feature, currently beta). Published examples put the
+   same user UUID in `sub` across clients; pairwise subject identifiers
+   are not documented.
+2. A Supabase project can trust a custom OIDC provider as third-party
+   auth. That path uses the provider token directly; it does not by
+   itself create a different local subject per product. Third-party MAU
+   is separately metered beyond plan quotas.
+
+## Decision proposed
+
+1. **Do not consolidate product data to save money.** A product's records
+   stay in that product's own Supabase project. There is no shared schema,
+   foreign data wrapper, replication, service key, telemetry id or staff
+   query across products. This restates ADR-0002 rather than weakening it.
+2. **Press, Ops and Sentinel launch as three backends.** The roughly
+   $20/month saved by putting them in one project does not justify a new
+   auth and data boundary during launch. Their creation can be delayed
+   until deployment is ready because compute is billed hourly; timing is
+   the safe cost lever.
+3. **One sign-in is an identity layer, not a data merge.** The target is
+   an opt-in Dutiva identity provider. A person may link a product
+   account to it, sign in through it, or keep that product's local email
+   one-time-code account forever with no feature loss.
+4. **Products must not receive one stable cross-product subject.** Each
+   product sees a different pairwise identifier, or a local account id
+   that cannot be derived from another product's identifier. A product
+   database must not store the central subject, an email hash, a device
+   id or any other key that joins it to another product.
+5. **The identity provider is the only place that may know the link
+   graph.** It must store the minimum needed: the sign-in credential,
+   the products the person chose to link, product-specific pairwise ids,
+   audit times, and revocation state. It must not read product content,
+   receive product telemetry, or expose a list of a person's products to
+   any product.
+6. **HR and Wellness stay special.** Wellness is never federated with
+   the HR product. Whether HR participates in the first Dutiva sign-in
+   rollout is an open founder/legal question below; it is not assumed.
+   Personal and business products are never shown as one account graph.
+7. **Nothing ships before the legal and privacy gate.** The superseding
+   implementation needs a privacy impact assessment of the provider's
+   link graph, legal review under Law 25/PIPEDA, updated bilingual
+   privacy notices, a written breach/erasure model, and founder acceptance
+   of this ADR or its successor.
+8. **Provider choice is not yet settled.** Supabase's built-in OAuth/OIDC
+   server is attractive operationally, but its documented stable `sub`
+   does not satisfy decision 4 as written. It may be used only if a
+   pairwise-subject mode, a standards-correct custom claim flow that
+   products can enforce without seeing the central subject, or another
+   audited mechanism is proven in a rehearsal. Otherwise evaluate an
+   OIDC provider that supports pairwise subjects natively. Do not build
+   custom cryptography or a bespoke token service.
+9. **Local sign-in remains.** Email one-time codes inside each product
+   stay available. Linking is explicit per product, reversible, and never
+   silently merges accounts. If the identity provider is unavailable, an
+   already-signed-in product session is unaffected; new federated sign-in
+   may fail while local sign-in continues.
+10. **Erasure stays product-scoped.** Deleting a product account deletes
+    only that product's account and data. The identity provider deletes
+    that product's link and pairwise id after the product confirms
+    erasure. Deleting the whole Dutiva sign-in is a separate explicit act
+    and never itself deletes product records unless the person is told
+    and confirms each product consequence.
+
+## Why shared product databases are rejected
+
+A shared Supabase project has one Auth user pool. Even with separate
+schemas and careful RLS, Press, Ops and Sentinel would share the same
+account identity and session graph. Edge functions, cron jobs, logs,
+backups, connection pools, service keys and project staff access would
+sit in one blast radius. RLS can prevent many accidental reads, but it
+cannot make the shared auth graph disappear.
+
+That design can be made internally consistent only by redefining the
+products as one product with modules, not by calling it three separate
+products. Such a redefinition would need its own ADR, at minimum:
+
+- one organization/workspace model the member expects to be shared;
+- schema-per-module isolation and no cross-module queries except through
+  explicitly reviewed, product-owned interfaces;
+- separate export, erasure and audit behaviour per module, even where
+  rows share an organization;
+- legal/privacy review of the shared business graph;
+- backup/restore and incident rules for one blast radius;
+- proof that project-wide function secrets, logs and cron jobs do not
+  weaken module isolation; and
+- a migration plan that never mixes in Wellness, Invest, Careers or HR's
+  personal/employment data without separate legal analysis.
+
+This ADR does **not** approve that redefinition. It remains inferior for
+launch because it saves only about $20/month while creating the hardest
+part of the ecosystem before the privacy and product model is settled.
+
+## Options considered
+
+| Option | Monthly shape, current prices | Privacy/security | Build cost | Assessment |
+|---|---:|---|---|---|
+| A. Separate auth and data everywhere (today) | Highest Supabase compute cost | Strongest isolation | None new | Correct for launch |
+| B. Press/Ops/Sentinel share one project | Saves about $20 versus three projects | Shared auth graph and blast radius | High rewrite before launch | Rejected as a cost shortcut |
+| C. Central identity, product data separate | Adds an identity service/project; product compute unchanged | Strong product isolation; provider holds a controlled link graph | High but aligned with long-term direction | Proposed target |
+| D. One monolith project for all products | Cheapest Supabase compute | Weakest: correlation graph plus all content in one blast radius | Very high migration and assurance cost | Rejected |
+| E. Self-host Supabase/Postgres components | Lower infrastructure bill possible | Security/operations burden moves to one developer | Very high ongoing cost | Rejected for launch |
+
+## Proposed implementation order, if accepted
+
+1. **Paper rehearsal first:** a small non-production identity-provider
+   proof of pairwise subject issuance and product-side validation, with
+   no member data.
+2. **ADR acceptance and legal review:** complete decision 7 before any
+   production auth configuration changes.
+3. **New products first:** Press, Ops or Sentinel may rehearse linking
+   only after their normal launch backends are stable. Existing live
+   products are not migrated first.
+4. **Opt-in linking:** each product gains "Use my Dutiva sign-in" in
+   settings. The product shows exactly what linking does, in English and
+   French, before any redirect.
+5. **Personal products last:** Wellness and Invest come only after the
+   business flow, erasure, incident response and provider audit are
+   proven. Wellness never federates with HR.
+6. **No feature may require linking.** A product works the same with its
+   local account, apart from the convenience of using the shared sign-in.
+
+## Open questions for the founder/legal review
+
+1. Is HR inside the first single-sign-in rollout, outside it permanently,
+   or inside only for people who opt in after a plain explanation that
+   their employer still receives no sign-in graph?
+2. Which provider can issue pairwise subject identifiers while meeting
+   Supabase's custom-OIDC requirements, data-residency needs and budget?
+3. Is Supabase's OAuth server acceptable if pairwise subjects cannot be
+   guaranteed, or does ADR-0002 condition 1 remain absolute?
+4. Where does the provider run, who can access its database and logs,
+   and how is that access audited?
+5. What exactly happens when the same email has separate product accounts
+   before linking: one at a time, proof per product, and no automatic
+   merge?
+6. What may the identity provider log for abuse prevention without
+   becoming a product-usage analytics system?
+7. Should a future Press/Ops/Sentinel "business suite" ever be treated
+   as one product with modules? If yes, that is a separate product ADR,
+   not an implication of this one.
+
+## Consequences if accepted
+
+**Easier**
+
+- The launch architecture stays simple and compliant while the identity
+  design is proven separately.
+- Cost decisions are honest: separate backends cost more because they
+  buy isolation; consolidation is not smuggled in as a schema detail.
+- A member can keep products unlinked while the ecosystem still gains a
+  path to one sign-in.
+
+**Harder**
+
+- Dutiva pays for separate product projects plus an identity provider.
+- Account linking, erasure and provider availability become critical
+  product surfaces.
+- Every product auth flow, privacy notice and support runbook must know
+  the difference between local and linked sign-in.
+
+**Binding until this or a successor is accepted**
+
+- ADR-0002's rules for code remain binding unchanged.
+- No Press/Ops/Sentinel consolidation or shared-auth implementation may
+  start from this draft alone.
+- Any rehearsal uses synthetic accounts only and no production project
+  with member data.
