@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
@@ -16,7 +17,11 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
+import com.google.mlkit.genai.prompt.Feature
 import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.PromptPrefix
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.generateContentRequest
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -48,6 +53,13 @@ import kotlinx.coroutines.withTimeoutOrNull
  *   takes seconds) and is freed after [IDLE_MS] without one, or when the
  *   OS asks for memory: the model is the phone's biggest guest.
  *
+ * Nearly instant when it can be (ADR-0018, amended 2026-11-28): most of a
+ * turn's wait is the model reading. Gemini Nano is given the instructions
+ * as a prompt prefix, which AICore keeps read between turns where the
+ * phone offers it; Gemma keeps the last reply's conversation open, and a
+ * next turn that starts with exactly what it has read sends only its new
+ * words.
+ *
  * Channels: `dutiva_device_ai` (`status`, `prepareBuiltIn`, `gemmaState`,
  * `downloadGemma` {wifiOnly, token, mirror}, `removeGemma`; it calls
  * `gemmaState` back while a download or its check runs), and the event
@@ -66,6 +78,15 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     private var engine: Engine? = null
     private var lastUse = 0L
     private var turn: Job? = null
+
+    /** The last reply's conversation, kept for the next turn ([Kept]). */
+    private var kept: Kept? = null
+
+    /** The conversation answering now, so a stop can stop it. */
+    @Volatile private var answering: Conversation? = null
+
+    /** Whether Gemini Nano here keeps a prompt prefix read (asked once). */
+    private var prefixCache: Boolean? = null
     private var watching = false
 
     private val trim = object : ComponentCallbacks2 {
@@ -100,6 +121,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         channel = null
         events = null
         scope.cancel()
+        dropKept()
         runCatching { engine?.close() }
         engine = null
         context = null
@@ -207,25 +229,37 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     }
 
     override fun onCancel(arguments: Any?) {
-        // Stop: what arrived is the reply. Gemma's engine finishes its
-        // reply unheard (LiteRT-LM has no cancel mid-turn).
+        // Stop: what arrived is the reply; Gemma stops writing too.
+        runCatching { answering?.cancelProcess() }
         turn?.cancel()
         turn = null
     }
 
     /**
      * Gemini Nano takes one string: the app gives it the turn flattened.
-     * AICore asks a busy caller to retry with backoff: up to three tries,
-     * waiting what it says (or 1, 2, 4 s), while nothing has been said yet.
+     * The instructions go first, as a prompt prefix where the phone keeps
+     * one read between calls (ML Kit's implicit prefix cache), so a turn
+     * reads only the conversation and the words; the text is the same
+     * either way. AICore asks a busy caller to retry with backoff: up to
+     * three tries, waiting what it says (or 1, 2, 4 s), while nothing has
+     * been said yet.
      */
     private suspend fun builtInTurn(args: Map<*, *>, send: (String) -> Unit) {
         val system = args["system"] as? String ?: ""
         val prompt = args["prompt"] as? String ?: ""
+        val client = Generation.getClient()
+        val cached = system.isNotEmpty() && (prefixCache
+            ?: runCatching { Feature.PREFIX_CACHING in client.getAvailableFeatures() }.getOrDefault(false).also { prefixCache = it })
+        val request = if (cached) {
+            generateContentRequest(TextPart(prompt)) { promptPrefix = PromptPrefix("$system\n\n") }
+        } else {
+            generateContentRequest(TextPart("$system\n\n$prompt")) {}
+        }
         var said = false
         var attempt = 0
         while (true) {
             try {
-                Generation.getClient().generateContentStream("$system\n\n$prompt").collect { chunk ->
+                client.generateContentStream(request).collect { chunk ->
                     val piece = chunk.candidates.firstOrNull()?.text.orEmpty()
                     if (piece.isNotEmpty()) {
                         said = true
@@ -250,45 +284,116 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         else -> "device_ai"
     }
 
+    /**
+     * The conversation of the last reply: [key] its instructions and
+     * temperature, [talk] what it has read and said, line by line.
+     */
+    private class Kept(val key: String, val talk: List<Pair<String, String>>, val conversation: Conversation)
+
+    private fun dropKept() {
+        kept?.let { runCatching { it.conversation.close() } }
+        kept = null
+    }
+
+    private fun sameTalk(a: List<Pair<String, String>>, b: List<Pair<String, String>>) =
+        a.size == b.size && a.indices.all { a[it].first == b[it].first && a[it].second.trim() == b[it].second.trim() }
+
+    /**
+     * Gemma's reply: the kept conversation when it has read all but the
+     * words, else one of the turn's own. A kept one past [KEEP_TOKENS], a
+     * stopped reply or a failed one is closed; a kept one that fails
+     * before a word is said is tried once more from the start.
+     */
     private suspend fun gemmaTurn(args: Map<*, *>, send: (String) -> Unit) {
         val file = gemma ?: throw IllegalStateException("missing")
         val path = file.modelPath() ?: throw IllegalStateException("missing")
-        val history = (args["history"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.map { m ->
-            val text = m["content"] as? String ?: ""
-            if (m["role"] == "user") Message.user(text) else Message.model(text)
+        val system = args["system"] as? String ?: ""
+        val prompt = args["prompt"] as? String ?: ""
+        val earlier = (args["history"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.map { m ->
+            (if (m["role"] == "user") "user" else "assistant") to (m["content"] as? String ?: "")
         }
         val temperature = (args["temperature"] as? Number)?.toDouble() ?: 0.7
+        val key = "$temperature\u0000$system"
         gemmaLock.withLock {
             lastUse = System.currentTimeMillis()
             val e = engine ?: load(path).also { engine = it }
-            val config = ConversationConfig(
-                systemInstruction = Contents.of(args["system"] as? String ?: ""),
-                initialMessages = history,
-                samplerConfig = SamplerConfig(topK = 64, topP = 0.95, temperature = temperature),
-            )
-            e.createConversation(config).use { conversation ->
+            var attempt = 0
+            while (true) {
+                val reuse = kept?.takeIf { it.key == key && sameTalk(it.talk, earlier) && it.conversation.isAlive }
+                val conversation = if (reuse != null) {
+                    kept = null
+                    reuse.conversation
+                } else {
+                    dropKept()
+                    e.createConversation(
+                        ConversationConfig(
+                            systemInstruction = Contents.of(system),
+                            initialMessages = earlier.map { (role, text) ->
+                                if (role == "user") Message.user(text) else Message.model(text)
+                            },
+                            samplerConfig = SamplerConfig(topK = 64, topP = 0.95, temperature = temperature),
+                        ),
+                    )
+                }
+                val said = StringBuilder()
                 val finished = CompletableDeferred<Throwable?>()
-                conversation.sendMessageAsync(
-                    Contents.of(args["prompt"] as? String ?: ""),
-                    object : MessageCallback {
-                        override fun onMessage(message: Message) {
-                            val piece = message.toString()
-                            if (piece.isNotEmpty()) send(piece)
-                        }
+                answering = conversation
+                val outcome = try {
+                    conversation.sendMessageAsync(
+                        Contents.of(prompt),
+                        object : MessageCallback {
+                            override fun onMessage(message: Message) {
+                                val piece = message.toString()
+                                if (piece.isNotEmpty()) {
+                                    said.append(piece)
+                                    send(piece)
+                                }
+                            }
 
-                        override fun onDone() {
-                            finished.complete(null)
-                        }
+                            override fun onDone() {
+                                finished.complete(null)
+                            }
 
-                        override fun onError(throwable: Throwable) {
-                            finished.complete(throwable)
+                            override fun onError(throwable: Throwable) {
+                                finished.complete(throwable)
+                            }
+                        },
+                    )
+                    withTimeoutOrNull(TURN_MS) { finished.await() ?: DONE }
+                } catch (x: Throwable) {
+                    // Stopped (the coroutine cancelled) or refused: not kept.
+                    answering = null
+                    runCatching { conversation.cancelProcess() }
+                    runCatching { conversation.close() }
+                    throw x
+                }
+                answering = null
+                lastUse = System.currentTimeMillis()
+                when {
+                    outcome === DONE -> {
+                        if (runCatching { conversation.getTokenCount() }.getOrDefault(0) < KEEP_TOKENS) {
+                            kept = Kept(key, earlier + ("user" to prompt) + ("assistant" to said.toString()), conversation)
+                        } else {
+                            runCatching { conversation.close() }
                         }
-                    },
-                )
-                val failed = withTimeoutOrNull(TURN_MS) { finished.await() }
-                failed?.let { throw it }
+                        return
+                    }
+                    outcome == null -> {
+                        // Out of time: what arrived is the reply.
+                        runCatching { conversation.cancelProcess() }
+                        runCatching { conversation.close() }
+                        return
+                    }
+                    else -> {
+                        runCatching { conversation.close() }
+                        if (reuse != null && said.isEmpty() && attempt == 0) {
+                            attempt++
+                            continue
+                        }
+                        throw outcome as Throwable
+                    }
+                }
             }
-            lastUse = System.currentTimeMillis()
         }
     }
 
@@ -320,6 +425,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     }
 
     private fun closeEngine() {
+        dropKept()
         runCatching { engine?.close() }
         engine = null
     }
@@ -343,6 +449,10 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
         const val CHANNEL = "dutiva_device_ai"
         const val IDLE_MS = 5 * 60 * 1000L
         const val TURN_MS = 5 * 60 * 1000L
+
+        /** A kept conversation longer than this is closed, well short of the model's room. */
+        const val KEEP_TOKENS = 3000
+        val DONE = Any()
         val NOT_IMPLEMENTED = Any()
     }
 }

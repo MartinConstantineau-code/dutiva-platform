@@ -260,3 +260,36 @@ has been said; a spent daily share (`PER_APP_BATTERY_USE_QUOTA_EXCEEDED`)
 falls back to Gemma when its file is here; each refusal reaches the app
 by name (`busy`, `background`, `quota`).
 
+
+**Nearly instant when nothing needs thinking.** Most of a device turn's
+wait is the model reading the instructions and the conversation before
+its first word, so in the browser what it has read is kept
+(`web/device_ai.js`, `web/gemma_worker.js`). The last reply's session
+stays open: a next turn that starts with exactly what that session has
+read sends only its new words. Chrome's model also keeps one session
+per set of instructions (the last two) that has read them alone, and
+copies it for any other turn, so a new conversation or a slid history
+window doesn't read the instructions again. A session past three
+quarters of its room, a cancelled reply, or a failed one is dropped; a
+kept session that fails before a word is said is tried once more from
+the start. Nothing is answered from a conversation other than the one
+asked: the match is on every line.
+
+On phones the same. Gemma on Android (LiteRT-LM) keeps the last reply's
+conversation open the same way (closed past 3,000 tokens, and with the
+engine), and a stop now stops it mid-reply (`cancelProcess`) instead of
+letting it finish unheard. Gemini Nano gets the instructions as a prompt
+prefix (ML Kit's implicit prefix cache, where the phone offers
+`PREFIX_CACHING`), so AICore keeps them read between calls; the text it
+reads is the same either way. Apple's model on iOS keeps the last reply's
+session (`LanguageModelSession`) and sends only the new words when the
+next turn matches; the turn's lines now reach the phone as well as its
+flattened text. The Android code is compiled; the iOS code is not (it
+needs a Mac).
+
+And a message that is only a greeting, a thank-you or a goodbye, in
+English or French (`quickReply`, the words in `QuickReplyText`), is
+answered at once with no model, in `DeviceAi.reply`, after the core's
+crisis check and filed by the core like any reply. Anything more
+("thanks, and one more thing", "ok", "yes") goes to the model. It is
+the package's one rule.

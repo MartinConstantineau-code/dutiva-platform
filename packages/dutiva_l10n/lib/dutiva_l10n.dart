@@ -19,6 +19,7 @@ export 'src/device_setup.dart';
 export 'src/door.dart';
 export 'src/format.dart';
 export 'src/msg.dart';
+export 'src/quick_reply.dart';
 
 /// A [Msg] read in a Flutter locale.
 extension MsgLocale on Msg {

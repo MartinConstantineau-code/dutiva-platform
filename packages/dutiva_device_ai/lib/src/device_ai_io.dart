@@ -130,10 +130,23 @@ Future<GemmaState> setModelsSharing(bool on) async {
 Stream<String> _turn(Map<String, Object?> args) =>
     _generate.receiveBroadcastStream(args).map((e) => e as String);
 
-/// The platform's own model's reply, as it comes.
+/// The platform's own model's reply, as it comes: the turn flattened
+/// (`system`, `prompt`) for a model that takes one string, and its lines
+/// (`history`, `words`) for one that keeps a session between turns.
 Stream<String> streamBuiltIn(List<DeviceLine> lines, {required String lang}) {
   final f = flatten(lines);
-  return _turn({'engine': 'builtIn', 'system': f.system, 'prompt': f.prompt, 'lang': lang});
+  final talk = lines.where((l) => l.role != 'system').toList();
+  return _turn({
+    'engine': 'builtIn',
+    'system': f.system,
+    'prompt': f.prompt,
+    'history': [
+      for (final l in talk.take(talk.isEmpty ? 0 : talk.length - 1))
+        {'role': l.role, 'content': l.content},
+    ],
+    'words': talk.isEmpty ? '' : talk.last.content,
+    'lang': lang,
+  });
 }
 
 /// Gemma's reply, as it comes: the earlier turns go as the conversation,

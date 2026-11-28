@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show PlatformException;
 
 import 'device_ai_io.dart' if (dart.library.js_interop) 'device_ai_web.dart' as platform;
 import 'device_ai_types.dart';
+import 'quick_reply.dart';
 
 /// An address the app names for Gemma's files instead of Hugging Face
 /// (none: Hugging Face). The file is checked by its hash either way.
@@ -101,6 +102,13 @@ class PlatformDeviceAi implements DeviceAi {
     required String lang,
     double temperature = 0.7,
   }) async* {
+    // A greeting, a thank-you or a goodbye needs no model: answered at
+    // once, and filed by the core like any reply.
+    final quick = quickReply(lines, lang);
+    if (quick != null) {
+      yield quick;
+      return;
+    }
     switch (await _engine()) {
       case 'builtIn':
         var said = false;

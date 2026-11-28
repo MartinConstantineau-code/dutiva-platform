@@ -331,6 +331,7 @@ async function remove() {
     while (downloading) await new Promise((r) => setTimeout(r, 50));
   }
   failed = null;
+  dropKept();
   if (engine) {
     try {
       await (await engine).delete();
@@ -377,7 +378,7 @@ function load() {
 const turns = new Map();
 
 /** The text of a reply or a piece of one (a string, or text parts). */
-function said(m) {
+function said_(m) {
   const c = m && m.content;
   if (typeof c === 'string') return c;
   if (!Array.isArray(c)) return '';
@@ -385,6 +386,26 @@ function said(m) {
     .filter((p) => p && p.type === 'text')
     .map((p) => p.text)
     .join('');
+}
+
+/**
+ * The conversation of the last reply, kept: the next turn that starts
+ * with exactly what it has read (the same instructions, the same talk)
+ * sends only its new words, instead of the model reading it all again.
+ * Any other turn starts a conversation of its own.
+ */
+let kept = null; // {key, talk, conversation}
+
+function dropKept() {
+  if (kept) {
+    kept.conversation.delete().catch(() => {});
+    kept = null;
+  }
+}
+
+function sameTalk(a, b) {
+  if (a.length !== b.length) return false;
+  return a.every((m, i) => m.role === b[i].role && m.content.trim() === b[i].content.trim());
 }
 
 /** One turn, as the core built it: its words go out as they come. */
@@ -406,35 +427,70 @@ async function stream(id, body) {
     return { status: 503, body: '{"error":"cant_start"}' };
   }
   const text = (m) => (typeof m.content === 'string' ? m.content : '');
-  const preface = messages.slice(0, -1).map((m) => ({
-    role: m.role === 'assistant' ? 'model' : m.role === 'system' ? 'system' : 'user',
-    content: text(m),
-  }));
+  const system = messages.filter((m) => m.role === 'system').map(text).join('\n\n');
+  const earlier = messages
+    .slice(0, -1)
+    .filter((m) => m.role !== 'system')
+    .map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: text(m) }));
   const temperature = typeof req.temperature === 'number' ? req.temperature : 0.7;
-  const conversation = await eng.createConversation({
-    preface: { messages: preface },
-    sessionConfig: {
-      samplerParams: { type: LiteRTLM.SamplerType.TOP_P, k: 64, p: 0.95, temperature },
-    },
-  });
-  turns.set(id, conversation);
-  const timer = setTimeout(() => conversation.cancel(), TURN_MS);
-  try {
-    const reader = conversation.sendMessageStreaming({ role: 'user', content: text(last) }).getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const piece = said(value);
-      if (piece) post({ type: 'piece', id, text: piece });
+  const key = `${temperature}\u0000${system}`;
+  for (let attempt = 0; ; attempt++) {
+    let conversation;
+    let reused = false;
+    if (kept && kept.key === key && sameTalk(kept.talk, earlier)) {
+      conversation = kept.conversation;
+      kept = null;
+      reused = true;
+    } else {
+      dropKept();
+      const preface = [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        ...earlier.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', content: m.content })),
+      ];
+      conversation = await eng.createConversation({
+        preface: { messages: preface },
+        sessionConfig: {
+          samplerParams: { type: LiteRTLM.SamplerType.TOP_P, k: 64, p: 0.95, temperature },
+        },
+      });
+    }
+    turns.set(id, conversation);
+    const timer = setTimeout(() => conversation.cancel(), TURN_MS);
+    let said = '';
+    try {
+      const reader = conversation.sendMessageStreaming({ role: 'user', content: text(last) }).getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const piece = said_(value);
+        if (piece) {
+          said += piece;
+          post({ type: 'piece', id, text: piece });
+        }
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      conversation.delete().catch(() => {});
+      // Cancelled on the page's word: what arrived is the reply.
+      if (!turns.has(id)) return { status: 200, body: '{}' };
+      turns.delete(id);
+      // A kept conversation that is full: once more, from the start.
+      if (reused && !said && attempt === 0) continue;
+      return { status: 500, body: '{"error":"model"}' };
+    }
+    clearTimeout(timer);
+    const whole = turns.has(id);
+    turns.delete(id);
+    if (whole) {
+      kept = {
+        key,
+        talk: [...earlier, { role: 'user', content: text(last) }, { role: 'assistant', content: said }],
+        conversation,
+      };
+    } else {
+      conversation.delete().catch(() => {});
     }
     return { status: 200, body: '{}' };
-  } catch (e) {
-    // Cancelled on the page's word: what arrived is the reply.
-    return turns.has(id) ? { status: 500, body: '{"error":"model"}' } : { status: 200, body: '{}' };
-  } finally {
-    clearTimeout(timer);
-    turns.delete(id);
-    conversation.delete().catch(() => {});
   }
 }
 

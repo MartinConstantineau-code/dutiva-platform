@@ -16,11 +16,14 @@
 /// context, history, after its crisis check), [DeviceAi.reply] streams the
 /// engine's words as it writes them, and the core files the whole reply.
 /// [WhereItThinks] is the one "Where [assistant] thinks" screen, in each
-/// product's words. The package holds no rule.
+/// product's words. The package holds no rule but one: a message that is
+/// only a greeting, a thank-you or a goodbye gets [quickReply]'s words at
+/// once, with no model (the core has made its crisis check by then).
 library;
 
 export 'src/device_ai.dart';
 export 'src/device_ai_types.dart';
 export 'src/device_setup.dart';
 export 'src/model_store.dart';
+export 'src/quick_reply.dart';
 export 'src/where_it_thinks.dart';

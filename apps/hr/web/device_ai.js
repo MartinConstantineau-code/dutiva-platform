@@ -54,29 +54,144 @@
     s.destroy();
   }
 
+  // ── Sessions kept between turns ────────────────────────────────
+  //
+  // Most of a turn's wait on a device is the model reading: the
+  // assistant's instructions, then the conversation. So what it has read
+  // is kept. One session per instructions (and language) that has read
+  // only them, copied for each new conversation; and the session of the
+  // last reply, which the next turn takes when it starts with exactly what
+  // that session has read, sending only its new words. Any other turn
+  // starts from the instructions' copy; nothing is ever answered from a
+  // conversation that isn't the one asked.
+
+  var BASES = 2;
+  var bases = new Map(); // key -> Promise of a session that read the instructions
+  var kept = null; // {key, talk, session}: the last reply's session
+
+  /** The turn's lines as the core built them: instructions, earlier talk, the words. */
+  function split(lines) {
+    var system = lines.filter(function (l) { return l.role === 'system'; })
+      .map(function (l) { return l.content; }).join('\n\n');
+    var talk = lines.filter(function (l) { return l.role !== 'system'; });
+    var last = talk.pop();
+    return { system: system, earlier: talk, words: last && last.role === 'user' ? last.content : '' };
+  }
+
+  function sameTalk(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].role !== b[i].role || String(a[i].content).trim() !== String(b[i].content).trim()) return false;
+    }
+    return true;
+  }
+
+  function asPrompt(l) {
+    return { role: l.role === 'assistant' ? 'assistant' : 'user', content: l.content };
+  }
+
+  function dropKept() {
+    if (kept) {
+      try { kept.session.destroy(); } catch (e) { /* gone */ }
+      kept = null;
+    }
+  }
+
+  /** A session that has read [system] only, made once and kept (the last two). */
+  function baseFor(lm, lang, system) {
+    var key = lang + '\u0000' + system;
+    var b = bases.get(key);
+    if (b) {
+      bases.delete(key);
+    } else {
+      var opts = langOptions(lang);
+      if (system) opts.initialPrompts = [{ role: 'system', content: system }];
+      b = lm.create(opts);
+      b.catch(function () { if (bases.get(key) === b) bases.delete(key); });
+    }
+    bases.set(key, b); // the newest last
+    while (bases.size > BASES) {
+      var oldest = bases.keys().next().value;
+      var o = bases.get(oldest);
+      bases.delete(oldest);
+      o.then(function (x) { x.destroy(); }, function () {});
+    }
+    return b;
+  }
+
+  /** The session for a turn: the kept one when it has read all but the words. */
+  async function sessionFor(lm, lang, turn, signal) {
+    var key = lang + '\u0000' + turn.system;
+    if (kept && kept.key === key && sameTalk(kept.talk, turn.earlier)) {
+      var s = kept.session;
+      kept = null;
+      return { session: s, reused: true };
+    }
+    dropKept();
+    var base = await baseFor(lm, lang, turn.system);
+    var copy = await base.clone({ signal: signal });
+    if (!turn.earlier.length) return { session: copy, reused: false };
+    if (typeof copy.append === 'function') {
+      await copy.append(turn.earlier.map(asPrompt), { signal: signal });
+      return { session: copy, reused: false };
+    }
+    copy.destroy();
+    var opts = langOptions(lang);
+    opts.initialPrompts = (turn.system ? [{ role: 'system', content: turn.system }] : [])
+      .concat(turn.earlier.map(asPrompt));
+    opts.signal = signal;
+    return { session: await lm.create(opts), reused: false };
+  }
+
+  /** Whether a session has room left for another turn. */
+  function roomy(s) {
+    var used = s.contextUsage !== undefined ? s.contextUsage : s.inputUsage;
+    var room = s.contextWindow !== undefined ? s.contextWindow : s.inputQuota;
+    return !(used > 0 && room > 0 && used > room * 0.75);
+  }
+
   /**
-   * Chrome's model's reply to one prompt, piece by piece: each piece to
-   * `onPiece` as it comes. Returns {done, cancel}: `done` settles when the
+   * Chrome's model's reply to a turn, piece by piece: each piece to
+   * `onPiece` as it comes. [lines]: the turn as JSON, `system` first, the
+   * person's words last. Returns {done, cancel}: `done` settles when the
    * reply is whole (or fails); `cancel` stops it there.
    */
-  function streamBuiltIn(system, prompt, lang, onPiece) {
+  function streamBuiltIn(lines, lang, onPiece) {
     var abort = new AbortController();
     var done = (async function () {
       var lm = builtIn();
       if (!lm) throw new Error('unavailable');
-      var opts = langOptions(lang);
-      opts.initialPrompts = [{ role: 'system', content: system }];
-      opts.signal = abort.signal;
-      var s = await lm.create(opts);
-      try {
-        var stream = s.promptStreaming(prompt, { signal: abort.signal });
-        for await (var piece of stream) {
-          if (piece) onPiece(String(piece));
+      var turn = split(JSON.parse(lines));
+      var key = lang + '\u0000' + turn.system;
+      for (var attempt = 0; ; attempt++) {
+        var got = await sessionFor(lm, lang, turn, abort.signal);
+        var s = got.session;
+        var said = '';
+        try {
+          var stream = s.promptStreaming(turn.words, { signal: abort.signal });
+          for await (var piece of stream) {
+            if (piece) {
+              said += piece;
+              onPiece(String(piece));
+            }
+          }
+        } catch (e) {
+          s.destroy();
+          if (abort.signal.aborted) return;
+          // A kept session that is full: once more, from the instructions.
+          if (got.reused && !said && attempt === 0) continue;
+          throw e;
         }
-      } catch (e) {
-        if (!abort.signal.aborted) throw e;
-      } finally {
-        s.destroy();
+        if (abort.signal.aborted || !roomy(s)) {
+          s.destroy();
+        } else {
+          kept = {
+            key: key,
+            talk: turn.earlier.concat([{ role: 'user', content: turn.words }, { role: 'assistant', content: said }]),
+            session: s,
+          };
+        }
+        return;
       }
     })();
     return { done: done, cancel: function () { abort.abort(); } };

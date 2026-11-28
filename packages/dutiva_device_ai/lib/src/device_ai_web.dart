@@ -16,7 +16,7 @@ extension type _Ai(JSObject _) implements JSObject {
   external JSPromise<JSString> builtInStatus();
   external JSPromise<JSAny?> warmUp();
   external JSPromise<JSAny?> prepareBuiltIn();
-  external _Turn streamBuiltIn(JSString system, JSString prompt, JSString lang, JSFunction onPiece);
+  external _Turn streamBuiltIn(JSString lines, JSString lang, JSFunction onPiece);
   external JSBoolean gemmaSupported();
   external JSPromise<JSAny?> gemmaState();
   external JSPromise<JSAny?> downloadGemma(JSString url, JSString? token);
@@ -143,16 +143,17 @@ Stream<String> _stream(_Turn Function(JSFunction onPiece) start) {
   return out.stream;
 }
 
+/// A turn's lines as JSON, `system` first, the person's words last: the
+/// page keeps the session that read them and, next turn, sends only what
+/// is new.
+String _json(List<DeviceLine> lines) => jsonEncode([
+  for (final l in lines) {'role': l.role, 'content': l.content},
+]);
+
 /// Chrome's model's reply, as it comes.
-Stream<String> streamBuiltIn(List<DeviceLine> lines, {required String lang}) {
-  final f = flatten(lines);
-  return _stream((on) => _need().streamBuiltIn(f.system.toJS, f.prompt.toJS, lang.toJS, on));
-}
+Stream<String> streamBuiltIn(List<DeviceLine> lines, {required String lang}) =>
+    _stream((on) => _need().streamBuiltIn(_json(lines).toJS, lang.toJS, on));
 
 /// Gemma's reply, as it comes.
-Stream<String> streamGemma(List<DeviceLine> lines, {double temperature = 0.7}) {
-  final json = jsonEncode([
-    for (final l in lines) {'role': l.role, 'content': l.content},
-  ]);
-  return _stream((on) => _need().streamGemma(json.toJS, temperature.toJS, on));
-}
+Stream<String> streamGemma(List<DeviceLine> lines, {double temperature = 0.7}) =>
+    _stream((on) => _need().streamGemma(_json(lines).toJS, temperature.toJS, on));
