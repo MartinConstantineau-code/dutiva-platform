@@ -686,4 +686,77 @@ class CoreFromKotlinTest {
         assertEquals("wrong_key", e.code)
         dir.deleteRecursively()
     }
+
+    private fun keepLibraryText(core: DutivaCore, name: String, words: ByteArray) {
+        val im = core.shelfImportBegin(name, words.size.toLong(), words)
+        core.shelfImportChunk(im.id, 0u, words)
+        core.shelfImportFlush(im.id)
+        core.shelfImportFinish(im.id)
+    }
+
+    private fun withCopyProposal(body: (DutivaCore, AgentProposal) -> Unit) {
+        val dir = Files.createTempDirectory("dutiva-agent").toFile()
+        try {
+            DutivaCore.openLibrary(
+                File(dir, "library.db").path,
+                ByteArray(32) { 1 }, ByteArray(32) { 9 },
+            ).use { core ->
+                core.agentSetLevel("prepare")
+                val words = "Notes, page.\n".repeat(40).toByteArray()
+                keepLibraryText(core, "report.txt", words)
+                keepLibraryText(core, "report (1).txt", words)
+                core.agentRun()
+                body(core, core.agentProposals().single())
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `later puts a suggestion out of sight`() = withCopyProposal { core, proposal ->
+        val e = assertFailsWith<DutivaException.Rejected> { core.agentLater(proposal.id, 31u) }
+        assertEquals("out_of_range", e.code)
+        val later = core.agentLater(proposal.id, 0u)
+        assertTrue(later.laterUntil != null)
+        assertTrue(core.agentProposals().none { it.id == proposal.id })
+    }
+
+    @Test
+    fun `fewer like this mutes that suggestion`() = withCopyProposal { core, proposal ->
+        val settings = core.agentMute(proposal.id)
+        assertEquals(1, settings.muted.size)
+        assertEquals(proposal.action, settings.muted.single().action)
+        assertEquals("declined", core.agentLog(10u).first().state)
+    }
+
+    @Test
+    fun `asking again unmutes that suggestion`() = withCopyProposal { core, proposal ->
+        core.agentMute(proposal.id)
+        assertTrue(core.agentUnmute(proposal.action).muted.isEmpty())
+    }
+
+    @Test
+    fun `the weekly look's day is one through seven, or none`() {
+        DutivaCore.preview().use { core ->
+            val e = assertFailsWith<DutivaException.Rejected> { core.agentSetWeekly(8u) }
+            assertEquals("out_of_range", e.code)
+            assertEquals(2u, core.agentSetWeekly(2u).weeklyDay)
+            assertNull(core.agentSetWeekly(null).weeklyDay)
+        }
+    }
+
+    @Test
+    fun `HR's ceiling is empty before any organization`() {
+        val dir = Files.createTempDirectory("dutiva-hr").toFile()
+        try {
+            DutivaCore.openHr(
+                File(dir, "hr.db").path,
+                ByteArray(32) { 2 }, "http://localhost", "anon",
+            ).use { core -> assertTrue(core.hrAgentCeiling().isEmpty()) }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
 }
