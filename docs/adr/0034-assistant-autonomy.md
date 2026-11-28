@@ -352,3 +352,26 @@ for them to decide; nothing acts that wouldn't otherwise. The card and
 "Why this?" say it came from the weekly look; with the look while closed
 on, the quiet word tells them it's there.
 
+## Amended 2026-11-27 (late): the direction is acting on their own, once approved
+
+The founder set the direction: the assistants move toward acting on their
+own wherever the person has approved it, and, in an organization, its
+admin's limit allows it (decision 8). The levels already allow this for
+`read`, `organize`, `remind` and `draft` at `act`.
+
+What this changes today: no ceiling moves. `record`, `send` and `money`
+stay at `prepare`, and `verdict` at `suggest`, until an amendment lifts
+one kind at a time. Each such amendment says:
+
+- the kind, and which apps' actions it covers;
+- who must approve it: the person, and the organization's admin where
+  there is one;
+- the limits the person sets (amounts, recipients, how often);
+- how an action is taken back, or, where it can't be (a message sent, a
+  payment made), how the person is told before and after;
+- the tests that hold it.
+
+Open: which kinds come first. Until then, what the site and the
+marketing say matches what's built: the assistants act on their own only
+for the kinds and the limits the person has allowed.
+

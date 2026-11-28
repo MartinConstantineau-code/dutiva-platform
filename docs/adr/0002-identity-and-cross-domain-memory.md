@@ -1,6 +1,6 @@
 # ADR-0002: Separate identities per product; memory crosses only when the member carries it
 
-**Status:** Accepted (2026-11-10)
+**Status:** Accepted (2026-11-10); direction amended 2026-11-27 (below)
 **Date:** 2026-11-10
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness, Dutiva Invest, Dutiva Web (the HR
@@ -313,3 +313,35 @@ Decided 2026-11-10 by the founder.
    in building the share action; the founder may revisit). The member
    was told it never leaves the device, and the share sheet can send it
    anywhere. To carry it, they first move it off "this device only".
+
+## Amended 2026-11-27: the direction is one opt-in Dutiva sign-in
+
+The founder set the long-term direction: the apps become one ecosystem,
+and a person will be able to use a single, opt-in Dutiva sign-in to enter
+every app. Option D is now the target, not a deferred maybe.
+
+What this changes today: nothing in the code. Each app still keeps its
+own account and its own data, and the rules for code above stay binding.
+The single sign-in is built only once a new ADR supersedes decisions 1
+and 2, and that ADR meets the five conditions in "What would have to be
+true to move to Option D", or says plainly which one it replaces and why.
+
+What stays fixed in the direction itself:
+
+- **Opt-in, per app.** A person can keep any app's account unlinked
+  forever, and the app works the same either way (condition 4).
+- **Each app's data stays its own.** One sign-in opens the apps; it
+  does not pool what they hold. Anything that crosses between apps is a
+  separate decision, the person's to make, under this ADR's rules.
+
+Open, for the superseding ADR:
+
+1. **Is HR inside the single sign-in?** Condition 2 keeps Wellness from
+   ever being federated with the HR product, because HR is the employer's
+   tool. "Every app" and condition 2 can't both hold as written.
+2. **Where the provider runs,** and who at Dutiva can reach its graph of
+   who uses which app.
+3. **The privacy impact assessment and notices** (condition 3), before
+   anything ships.
+4. **Account linking** for people who already have separate accounts.
+
