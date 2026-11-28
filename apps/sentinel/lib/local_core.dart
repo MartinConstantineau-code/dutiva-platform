@@ -12,6 +12,8 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_assistant/stand_in.dart';
+
 import 'core_port.dart';
 import 'workspace.dart';
 
@@ -535,172 +537,61 @@ class LocalCore implements CorePort {
   @override
   Future<void> forgetVigilThread(String threadId) async {}
 
-  // ── Vigil's suggestions (ADR-0034), as far as the stand-in goes: the
-  // review queue's items, each a proposal (a risk-accept a verdict, only
-  // when asked), approved by accepting it and declined by dismissing it.
-  // The core (`sentinel_book.rs`) also prepares renewals and
+  // ── Vigil's suggestions (ADR-0034): the shared stand-in's queue holds
+  // the review queue's items, each a proposal (a risk-accept a verdict,
+  // only when asked), approved by accepting it and declined by dismissing
+  // it. The core (`sentinel_book.rs`) also prepares renewals and
   // acknowledgements; the stand-in leaves those to it.
 
-  String agentLevel = 'suggest';
-  bool agentChosen = false;
-  bool agentPaused = false;
-  final _agentProposals = <String, AgentProposal>{};
-  int _agentIds = 0;
+  late final _agent = AgentStandIn(now: nowIso);
 
-  AgentSettings _agentSettings() => AgentSettings(
-    level: agentLevel,
-    chosen: agentChosen,
-    paused: agentPaused,
-    act: const [],
-    dailyMax: 25,
-    orgCaps: const [],
-    muted: List.of(_agentMuted),
-    weeklyDay: _agentWeekly,
-    weeklyFound: 0,
-  );
+  String get agentLevel => _agent.level;
+  set agentLevel(String value) => _agent.level = value;
+  bool get agentChosen => _agent.chosen;
+  set agentChosen(bool value) => _agent.chosen = value;
+  bool get agentPaused => _agent.paused;
+  set agentPaused(bool value) => _agent.paused = value;
 
-  AgentProposal _agentAs(AgentProposal p, String state, {String? by}) => AgentProposal(
-    id: p.id,
-    kind: p.kind,
-    action: p.action,
-    subject: p.subject,
-    args: p.args,
-    sources: p.sources,
-    state: state,
-    decidedBy: by ?? p.decidedBy,
-    createdAt: p.createdAt,
-    expiresAt: p.expiresAt,
-    decidedAt: state == 'pending' ? null : nowIso(),
-    undoable: false,
-    origin: 'look',
-    steps: const [],
-  );
-
-  @override
-  Future<AgentSettings> agentSettings() async => _agentSettings();
-
-  @override
-  Future<AgentSettings> agentSetLevel(String level) async {
-    agentLevel = level;
-    agentChosen = true;
-    if (level != 'prepare') {
-      for (final p in _agentProposals.values.where((p) => p.state == 'pending').toList()) {
-        _agentProposals[p.id] = _agentAs(p, 'withdrawn');
-      }
-    }
-    return _agentSettings();
-  }
-
-  @override
-  Future<AgentSettings> agentSetPaused(bool paused) async {
-    agentPaused = paused;
-    return _agentSettings();
-  }
-
-  Future<AgentRun> _agentLook({required bool asked}) async {
-    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
-    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
-    var proposed = 0;
+  Iterable<AgentCandidate> _agentFound() sync* {
     for (final s in suggestionList) {
-      final kind = s.kind == 'risk_accept' ? 'verdict' : 'record';
-      if (kind == 'verdict' && !asked) continue;
-      if (_agentLater.contains(s.id)) continue;
-      if (_agentMuted.any((m) => m.action == 'sentinel.server_suggestion')) continue;
-      if (_agentProposals.values.any((p) => p.subject.first == s.id)) continue;
-      final id = 'p-${++_agentIds}';
-      _agentProposals[id] = AgentProposal(
-        id: id,
-        kind: kind,
+      yield AgentCandidate(
+        kind: s.kind == 'risk_accept' ? 'verdict' : 'record',
         action: 'sentinel.server_suggestion',
+        dedupe: s.id,
         subject: [s.id],
         args: [s.titleEn, s.titleFr, s.kind],
-        sources: [s.id],
-        state: 'pending',
-        createdAt: nowIso(),
-        expiresAt: nowIso(),
-        undoable: false,
-        origin: 'look',
-        steps: const [],
       );
-      proposed++;
     }
-    return AgentRun(proposed: proposed, done: 0, expired: 0);
   }
 
   @override
-  Future<AgentRun> agentRun() => _agentLook(asked: false);
-
+  Future<AgentSettings> agentSettings() async => _agent.settings();
   @override
-  Future<AgentRun> agentAsk() => _agentLook(asked: true);
-
+  Future<AgentSettings> agentSetLevel(String level) async => _agent.setLevel(level);
   @override
-  Future<List<AgentProposal>> agentProposals() async =>
-      _agentProposals.values.where((p) => p.state == 'pending').toList();
-
+  Future<AgentSettings> agentSetPaused(bool paused) async => _agent.setPaused(paused);
   @override
-  Future<List<AgentProposal>> agentLog(int limit) async => _agentProposals.values
-      .where((p) => p.state != 'pending')
-      .toList()
-      .reversed
-      .take(limit)
-      .toList();
-
-  AgentProposal _agentPending(String id) {
-    final p = _agentProposals[id];
-    if (p == null || p.state != 'pending') {
-      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
-    }
-    return p;
-  }
-
+  Future<AgentRun> agentRun() async => _agent.look(_agentFound(), asked: false);
   @override
-  Future<AgentProposal> agentApprove(String id) async {
-    final p = _agentPending(id);
-    await acceptSuggestion(p.subject.first);
-    return _agentProposals[id] = _agentAs(p, 'done', by: 'person');
-  }
-
+  Future<AgentRun> agentAsk() async => _agent.look(_agentFound(), asked: true);
   @override
-  Future<AgentProposal> agentDecline(String id) async {
-    final p = _agentPending(id);
-    await dismissSuggestion(p.subject.first);
-    return _agentProposals[id] = _agentAs(p, 'declined', by: 'person');
-  }
-
-  /// "Later", as far as the stand-in goes: set aside and not made again
-  /// this session (the core brings it back on its day).
-  final _agentLater = <String>{};
-
-  final _agentMuted = <AgentStep>[];
-  int? _agentWeekly;
-
+  Future<List<AgentProposal>> agentProposals() async => _agent.pending();
   @override
-  Future<AgentSettings> agentMute(String id) async {
-    final p = await agentDecline(id);
-    _agentMuted.add(AgentStep(action: p.action, args: p.args));
-    return _agentSettings();
-  }
-
+  Future<List<AgentProposal>> agentLog(int limit) async => _agent.log(limit);
   @override
-  Future<AgentSettings> agentUnmute(String action) async {
-    _agentMuted.removeWhere((m) => m.action == action);
-    return _agentSettings();
-  }
-
+  Future<AgentProposal> agentApprove(String id) =>
+      _agent.approve(id, (p) => acceptSuggestion(p.subject.first));
   @override
-  Future<AgentSettings> agentSetWeekly(int? day) async {
-    _agentWeekly = day;
-    return _agentSettings();
-  }
-
+  Future<AgentProposal> agentDecline(String id) =>
+      _agent.decline(id, (p) => dismissSuggestion(p.subject.first));
   @override
-  Future<AgentProposal> agentLater(String id) async {
-    final p = _agentPending(id);
-    _agentLater.add(p.subject.first);
-    return _agentProposals.remove(id)!;
-  }
-
+  Future<AgentSettings> agentMute(String id) => _agent.mute(id);
   @override
-  Future<AgentProposal> agentUndo(String id) async =>
-      throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
+  Future<AgentSettings> agentUnmute(String action) async => _agent.unmute(action);
+  @override
+  Future<AgentSettings> agentSetWeekly(int? day) async => _agent.setWeekly(day);
+  @override
+  Future<AgentProposal> agentLater(String id) async => _agent.later(id);
+  @override
+  Future<AgentProposal> agentUndo(String id) => _agent.undo(id);
 }

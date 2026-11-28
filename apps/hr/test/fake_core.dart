@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dutiva_assistant/stand_in.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_hr/core_port.dart';
 import 'package:dutiva_hr/device_model.dart';
@@ -1616,142 +1617,58 @@ class FakeCore implements CorePort {
     pendingSync: false,
   );
 
-  // ── The Advisor's suggestions (ADR-0034): the core's scheme, as far as
-  // the tests need it. Only overdue tasks are proposed (today is
-  // 2026-11-22), each moved a week on; nothing may run alone (`record`).
+  // ── The Advisor's suggestions (ADR-0034): the queue is the shared
+  // stand-in; overdue tasks are what the core would have found (today is
+  // 2026-11-22), each moved a week on.
 
-  var agentLevel = 'suggest';
-  var agentChosen = false;
-  var agentPaused = false;
+  final _agent = AgentStandIn(now: () => '2026-11-22T12:00:00Z');
 
-  /// The organization's ceiling, as an admin last set it.
-  var orgCaps = <AgentCap>[];
-  final _proposals = <String, AgentProposal>{};
+  String get agentLevel => _agent.level;
+  set agentLevel(String value) => _agent.level = value;
+  bool get agentChosen => _agent.chosen;
+  set agentChosen(bool value) => _agent.chosen = value;
+  bool get agentPaused => _agent.paused;
+  set agentPaused(bool value) => _agent.paused = value;
+  List<AgentCap> get orgCaps => _agent.orgCaps;
+  set orgCaps(List<AgentCap> value) => _agent.orgCaps = value;
 
-  /// Set aside with "Later": out of the list, as the core keeps it out of
-  /// sight until its day.
-  final setAside = <String, AgentProposal>{};
-
-  @override
-  Future<AgentProposal> agentLater(String id) async => setAside[id] = _proposals.remove(id)!;
-
-  /// "Fewer like this", as far as the tests need it: the kinds asked for
-  /// fewer of, and the weekly day.
-  final mutedActions = <String>[];
-  int? weeklyDay;
-
-  @override
-  Future<AgentSettings> agentMute(String id) async {
-    final p = _proposals.remove(id)!;
-    mutedActions.add(p.action);
-    return agentSettings();
-  }
-
-  @override
-  Future<AgentSettings> agentUnmute(String action) async {
-    mutedActions.remove(action);
-    return agentSettings();
-  }
-
-  @override
-  Future<AgentSettings> agentSetWeekly(int? day) async {
-    weeklyDay = day;
-    return agentSettings();
-  }
-
-  var _p = 0;
-
-  AgentSettings _agent() => AgentSettings(
-    level: agentLevel,
-    chosen: agentChosen,
-    paused: agentPaused,
-    act: const [],
-    dailyMax: 25,
-    orgCaps: orgCaps,
-    muted: const [],
-    weeklyFound: 0,
-  );
-
-  AgentProposal _withAgent(AgentProposal p, {required String state, String? by}) => AgentProposal(
-    id: p.id,
-    kind: p.kind,
-    action: p.action,
-    subject: p.subject,
-    args: p.args,
-    sources: p.sources,
-    state: state,
-    decidedBy: by ?? p.decidedBy,
-    createdAt: p.createdAt,
-    expiresAt: p.expiresAt,
-    decidedAt: state == 'pending' ? null : '2026-11-22T12:00:00Z',
-    undoable: state == 'done',
-    origin: 'look',
-    steps: const [],
-  );
-
-  @override
-  Future<AgentSettings> agentSettings() async => _agent();
-
-  @override
-  Future<AgentSettings> agentSetLevel(String level) async {
-    agentLevel = level;
-    agentChosen = true;
-    if (level != 'prepare') {
-      for (final p in _proposals.values.where((p) => p.state == 'pending').toList()) {
-        _proposals[p.id] = _withAgent(p, state: 'withdrawn');
-      }
-    }
-    return _agent();
-  }
-
-  @override
-  Future<AgentSettings> agentSetPaused(bool paused) async {
-    agentPaused = paused;
-    return _agent();
-  }
-
-  Future<AgentRun> _look({required bool asked}) async {
-    final looks = asked ? agentLevel != 'off' : !agentPaused && agentLevel == 'prepare';
-    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
-    var proposed = 0;
-    for (final t in _tasks.values.toList()) {
+  Iterable<AgentCandidate> _found() sync* {
+    for (final t in _tasks.values) {
       final due = t.dueDate;
       if (due == null || due.compareTo('2026-11-22') >= 0) continue;
       if (t.status == 'completed' || t.status == 'cancelled') continue;
-      if (_proposals.values.any((p) => p.subject.first == t.id && p.args[1] == due)) continue;
-      final id = 'p-${++_p}';
-      _proposals[id] = AgentProposal(
-        id: id,
+      yield AgentCandidate(
         kind: 'record',
         action: 'hr.move_due',
+        dedupe: '${t.id}:$due',
         subject: [t.id],
         args: [t.title, due, '2026-11-29'],
-        sources: [t.id],
-        state: 'pending',
-        createdAt: '2026-11-22T12:00:00Z',
-        expiresAt: '2026-11-29T12:00:00Z',
-        undoable: false,
-        origin: 'look',
-        steps: const [],
       );
-      proposed++;
     }
-    return AgentRun(proposed: proposed, done: 0, expired: 0);
   }
 
   @override
-  Future<AgentRun> agentRun() => _look(asked: false);
-
+  Future<AgentSettings> agentSettings() async => _agent.settings();
   @override
-  Future<AgentRun> agentAsk() => _look(asked: true);
-
+  Future<AgentSettings> agentSetLevel(String level) async => _agent.setLevel(level);
   @override
-  Future<List<AgentProposal>> agentProposals() async =>
-      _proposals.values.where((p) => p.state == 'pending').toList();
-
+  Future<AgentSettings> agentSetPaused(bool paused) async => _agent.setPaused(paused);
   @override
-  Future<List<AgentProposal>> agentLog(int limit) async =>
-      _proposals.values.where((p) => p.state != 'pending').toList().reversed.take(limit).toList();
+  Future<AgentProposal> agentLater(String id) async => _agent.later(id);
+  @override
+  Future<AgentSettings> agentMute(String id) => _agent.mute(id);
+  @override
+  Future<AgentSettings> agentUnmute(String action) async => _agent.unmute(action);
+  @override
+  Future<AgentSettings> agentSetWeekly(int? day) async => _agent.setWeekly(day);
+  @override
+  Future<AgentRun> agentRun() async => _agent.look(_found(), asked: false);
+  @override
+  Future<AgentRun> agentAsk() async => _agent.look(_found(), asked: true);
+  @override
+  Future<List<AgentProposal>> agentProposals() async => _agent.pending();
+  @override
+  Future<List<AgentProposal>> agentLog(int limit) async => _agent.log(limit);
 
   Future<void> _moveDue(String taskId, String to) async {
     final t = _tasks[taskId]!;
@@ -1769,38 +1686,20 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<AgentProposal> agentApprove(String id) async {
-    final p = _proposals[id];
-    if (p == null || p.state != 'pending') {
-      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
-    }
-    await _moveDue(p.subject.first, p.args[2]);
-    return _proposals[id] = _withAgent(p, state: 'done', by: 'person');
-  }
+  Future<AgentProposal> agentApprove(String id) => _agent.approve(
+    id,
+    (p) => _moveDue(p.subject.first, p.args[2]),
+    undo: (p) => _moveDue(p.subject.first, p.args[1]),
+  );
 
   @override
-  Future<AgentProposal> agentDecline(String id) async {
-    final p = _proposals[id];
-    if (p == null || p.state != 'pending') {
-      throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
-    }
-    return _proposals[id] = _withAgent(p, state: 'declined', by: 'person');
-  }
-
+  Future<AgentProposal> agentDecline(String id) => _agent.decline(id);
   @override
-  Future<AgentProposal> agentUndo(String id) async {
-    final p = _proposals[id];
-    if (p == null || p.state != 'done') {
-      throw const Failure(kind: FailureKind.rejected, code: 'not_done');
-    }
-    await _moveDue(p.subject.first, p.args[1]);
-    return _proposals[id] = _withAgent(p, state: 'undone');
-  }
-
+  Future<AgentProposal> agentUndo(String id) => _agent.undo(id);
   @override
-  Future<List<AgentCap>> agentCeiling() async => orgCaps;
+  Future<List<AgentCap>> agentCeiling() async => _agent.orgCaps;
   @override
-  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async => orgCaps = caps;
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async => _agent.orgCaps = caps;
 }
 
 const _noExpiries = HrExpiries(
