@@ -42,6 +42,9 @@
 //   time (tag-collapsed), silent; a tap opens or focuses the app.
 'use strict';
 
+/** The app's folder (`/app/`): the scope may be the page itself (`/app`, boot.js). */
+const BASE = self.registration.scope.replace(/\/?$/, '/');
+
 const VERSION = 'dev';
 const RENDERER_VERSION = 'dev';
 const PRECACHE = [];
@@ -55,7 +58,7 @@ const CARRY = 'dutiva-carry';
 
 /** The renderer's files, under the app's scope. */
 function isRenderer(url) {
-  return url.href.startsWith(new URL('canvaskit/', self.registration.scope).href);
+  return url.href.startsWith(new URL('canvaskit/', BASE).href);
 }
 
 /**
@@ -67,7 +70,7 @@ function isRenderer(url) {
  */
 function isOnDevice(url) {
   return ['ear/', 'mind/', 'june/'].some((dir) =>
-    url.href.startsWith(new URL(dir, self.registration.scope).href),
+    url.href.startsWith(new URL(dir, BASE).href),
   );
 }
 
@@ -115,7 +118,7 @@ self.addEventListener('fetch', (event) => {
           if (text) {
             const box = await caches.open(CARRY);
             await box.put(
-              new URL('carried', self.registration.scope).href,
+              new URL('carried', BASE).href,
               new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } }),
             );
           }

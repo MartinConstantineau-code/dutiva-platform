@@ -6,10 +6,15 @@
  * 1. www.dutiva.ca -> dutiva.ca, with the site's HSTS (a host redirect in
  *    vercel.json answers with Vercel's default HSTS, without
  *    includeSubDomains).
- * 2. invest. and wellness.dutiva.ca: every path proxied to their old
- *    projects, unchanged (landing, invite request, staff console, privacy,
- *    /app). A rewrite in vercel.json comes after the filesystem, so the
- *    site's own files would answer those hosts' `/`.
+ * 2. invest. and wellness.dutiva.ca: every path answered from this
+ *    deployment (ADR-0027, amended 2026-11-28; they had projects of their
+ *    own until then): `/app` from the Flutter app's build (`/_<app>/`),
+ *    every other path from the product's React site (`/_<app>_site/`),
+ *    its pages from its one `index.html`; Wellness's retired addresses
+ *    redirect to `/app/` as its project did. A rewrite in vercel.json comes
+ *    after the filesystem, so the site's own files would answer those
+ *    hosts' `/`: the routing is here, before it. Their headers are
+ *    vercel.json's (deploy/hosted/), by host.
  * 3. 404 for the private prefixes each app's build sits under (reached
  *    only through /app on the app's own host, by a rewrite that runs after
  *    this) and for directory indexes (Directory Listing is on for the
@@ -25,12 +30,22 @@ const TEST_HOSTS = false
 /** Keep in sync with vercel.json's Strict-Transport-Security. */
 const HSTS = 'max-age=63072000; includeSubDomains'
 
-const PROXIED = {
-  'invest.dutiva.ca': 'https://invest-swart-sigma.vercel.app',
-  'wellness.dutiva.ca': 'https://dutiva-wellness.vercel.app',
+/** The hosts this deployment answers whole, and the app each one is. */
+const HOSTED = {
+  'invest.dutiva.ca': 'invest',
+  'wellness.dutiva.ca': 'wellness',
 }
 
-const PRIVATE = /^\/_(?:hr|careers|press|ops|sentinel|library|web)(?:\/|$)/
+/** Wellness's retired addresses (its old project's redirects): its app now. */
+const RETIRED = {
+  wellness: /^\/(?:fr\/app(?:\/.*)?|community(?:\/(?:s|p)\/.+|\/notes(?:\/.*)?)?|fr\/communaute(?:\/(?:s|p)\/.+|\/notes(?:\/.*)?)?)$/,
+}
+
+const PRIVATE =
+  /^\/_(?:hr|careers|press|ops|sentinel|library|web|wellness|invest|wellness_site|invest_site)(?:\/|$)/
+
+/** A path that names a file (its last part has an extension). */
+const FILE = /\/[^/]*\.[A-Za-z0-9]+$/
 
 /** Folders with no index of their own: the file folders (any path in them
     without a file name) and the tools' parent. */
@@ -39,6 +54,14 @@ const DIRECTORY_INDEX = /^\/(?:(?:assets|brand|\.well-known)(?:\/[^.]*)?|tools|f
 export const config = {
   runtime: 'nodejs',
   matcher: '/:path*',
+}
+
+/** Where a hosted app's path is answered in this deployment. */
+function hostedPath(app, path) {
+  if (path === '/app' || path === '/app/') return `/_${app}`
+  if (path.startsWith('/app/')) return FILE.test(path) ? `/_${app}${path.slice(4)}` : `/_${app}`
+  if (FILE.test(path) || path.startsWith('/.well-known/')) return `/_${app}_site${path}`
+  return `/_${app}_site`
 }
 
 function notFound() {
@@ -60,11 +83,15 @@ export default function middleware(request) {
     })
   }
 
-  const origin = PROXIED[host]
-  if (origin) {
-    return new Response(null, {
-      headers: { 'x-middleware-rewrite': origin + url.pathname + url.search },
-    })
+  const app = HOSTED[host]
+  if (app) {
+    // The project's functions (Invest's sweep) answer as they are.
+    if (url.pathname.startsWith('/api/')) return undefined
+    if (RETIRED[app]?.test(url.pathname)) {
+      return new Response(null, { status: 307, headers: { Location: '/app/' } })
+    }
+    const to = new URL(hostedPath(app, url.pathname) + url.search, url)
+    return new Response(null, { headers: { 'x-middleware-rewrite': to.toString() } })
   }
 
   if (PRIVATE.test(url.pathname)) return notFound()

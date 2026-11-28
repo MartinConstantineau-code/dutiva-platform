@@ -1,0 +1,74 @@
+{
+  "_comment": "The headers wellness.dutiva.ca has had on its own Vercel project, kept as they were when it moved into the one project (ADR-0027, amended 2026-11-28). deploy/vercel.dart applies them on that host only, in this order (a later rule wins for the same key); deploy/middleware.js routes its paths.",
+  "headers": [
+    {
+      "source": "/((?!app/|app$).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-VsbyVxLmueGH0XmIxKISWSikfMuelbrQdj6upWTqO1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://oxvlggxlovwcdrzfgmcm.supabase.co; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://oxvlggxlovwcdrzfgmcm.supabase.co wss://oxvlggxlovwcdrzfgmcm.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/app(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://oxvlggxlovwcdrzfgmcm.supabase.co https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://oxvlggxlovwcdrzfgmcm.supabase.co wss://oxvlggxlovwcdrzfgmcm.supabase.co http://localhost:* http://127.0.0.1:* http://[::1]:* https: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        }
+      ]
+    },
+    {
+      "source": "/app/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

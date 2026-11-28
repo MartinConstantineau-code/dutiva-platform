@@ -290,6 +290,18 @@ Future<void> main() async {
 
     // The offline shell.
     _must(_read('$web/boot.js').contains("register('sw.js')"), app, 'boot.js registers no sw.js');
+    // The page is `/app`, outside the worker's folder: the worker must take
+    // the page as its scope, or nothing opens offline (2026-11-28).
+    _must(
+      _read('$web/boot.js').contains("register('sw.js', { scope: scope })"),
+      app,
+      'boot.js registers sw.js at its folder only: the page at /app would be outside its scope',
+    );
+    _must(
+      _read('$web/sw.js').contains('const BASE = self.registration.scope'),
+      app,
+      'sw.js resolves its files against the scope: with the page as its scope they land outside /app/',
+    );
     final sw = _read('$web/sw.js');
     _must(
       sw.contains("const VERSION = 'dev';"),

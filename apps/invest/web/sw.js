@@ -33,6 +33,9 @@
 //   does (alerts), the handler is Wellness's: no payload, fixed words.
 'use strict';
 
+/** The app's folder (`/app/`): the scope may be the page itself (`/app`, boot.js). */
+const BASE = self.registration.scope.replace(/\/?$/, '/');
+
 const VERSION = 'dev';
 const RENDERER_VERSION = 'dev';
 const PRECACHE = [];
@@ -46,7 +49,7 @@ const CARRY = 'dutiva-carry';
 
 /** The renderer's files, under the app's scope. */
 function isRenderer(url) {
-  return url.href.startsWith(new URL('canvaskit/', self.registration.scope).href);
+  return url.href.startsWith(new URL('canvaskit/', BASE).href);
 }
 
 self.addEventListener('install', (event) => {
@@ -81,7 +84,7 @@ self.addEventListener('activate', (event) => {
  * The model itself is in the worker's own storage.
  */
 function isOnDevice(url) {
-  return url.href.startsWith(new URL('mind/', self.registration.scope).href);
+  return url.href.startsWith(new URL('mind/', BASE).href);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -104,7 +107,7 @@ self.addEventListener('fetch', (event) => {
           if (text) {
             const box = await caches.open(CARRY);
             await box.put(
-              new URL('carried', self.registration.scope).href,
+              new URL('carried', BASE).href,
               new Response(text, { headers: { 'content-type': 'text/plain; charset=utf-8' } }),
             );
           }

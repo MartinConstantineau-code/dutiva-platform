@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Assembles and deploys every web surface from the one Vercel project
 # (ADR-0027): the site on dutiva.ca, HR's React build for the routes it
-# keeps there, and each Flutter web app on its own subdomain at /app.
+# keeps there, each Flutter web app on its own subdomain at /app, and
+# wellness. and invest.dutiva.ca whole: their app at /app and their
+# product's React site everywhere else (amended 2026-11-28; they had
+# projects of their own until then), with Invest's daily sweep.
 # deploy/vercel.dart writes the routing; deploy/middleware.js and
 # deploy/sw.js ship beside it.
 #
-#   tool/deploy_web.sh [--build hr,careers,press,ops,sentinel,library|all]
+#   tool/deploy_web.sh [--build hr,careers,press,ops,sentinel,library,wellness,invest|all]
 #                      [--react <HR React repo>] [--no-react-build] [--no-react]
+#                      [--sites wellness,invest|all] [--wellness-site <repo>]
+#                      [--invest-site <repo>]
 #                      [--site <dir>] [--test-hosts] [--no-deploy] [--prod]
 #
 # --build       the Flutter apps to build first (base /app/). Every app with
@@ -15,6 +20,10 @@
 # --react       HR's React repo (default ../dutiva-hr), built with
 #               `npm run build` unless --no-react-build; --no-react leaves
 #               its routes out.
+# --sites       the products' React sites to build first (`npm run build`
+#               in their repos, default ../wellness and ../invest beside this
+#               one). A hosted app's site ships from its repo's dist/ either
+#               way, its app's old copy (dist/app) left out.
 # --site        the static site's directory, with public/ and vercel.json
 #               (default site/).
 # --test-hosts  a preview whose host rules answer the `x-dutiva-host`
@@ -31,15 +40,21 @@
 # Needs: Flutter, Node (for the React build), the Vercel CLI signed in,
 # and for each server-backed app its public Supabase address and
 # publishable key in <APP>_SUPABASE_URL and <APP>_SUPABASE_ANON_KEY
-# (HR uses HR_*; Press, Ops and Sentinel use their own names). A publishable
-# key is public; never a service or secret key. Library has no backend yet,
+# (HR uses HR_*; Press, Ops, Sentinel, Wellness and Invest use their own
+# names). Invest's React site may take its public key in its JWT form,
+# INVEST_SITE_ANON_KEY (it falls back to INVEST_SUPABASE_ANON_KEY). A
+# publishable key is public; never a service or secret key. Library has no backend yet,
 # but its testing build runs the real core and keeps files on the device
 # (ADR-0028, decision 1), so it ships its core.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-all_apps=(hr careers press ops sentinel library)
+all_apps=(hr careers press ops sentinel library wellness invest)
+hosted_apps=(wellness invest)
 build=()
+sites=()
+wellness_site="$root/../wellness"
+invest_site="$root/../invest"
 react="$root/../dutiva-hr"
 react_build=1
 site="$root/site"
@@ -53,6 +68,11 @@ while (($#)); do
       [[ "$2" == all ]] && build=("${all_apps[@]}") || IFS=, read -ra build <<<"$2"
       shift 2 ;;
     --react) react="$2"; shift 2 ;;
+    --sites)
+      [[ "$2" == all ]] && sites=("${hosted_apps[@]}") || IFS=, read -ra sites <<<"$2"
+      shift 2 ;;
+    --wellness-site) wellness_site="$2"; shift 2 ;;
+    --invest-site) invest_site="$2"; shift 2 ;;
     --no-react-build) react_build=; shift ;;
     --no-react) react=; shift ;;
     --site) site="$2"; shift 2 ;;
@@ -96,6 +116,8 @@ for app in "${build[@]}"; do
     press) app_defines PRESS ;;
     ops) app_defines OPS ;;
     sentinel) app_defines SENTINEL ;;
+    wellness) app_defines WELLNESS ;;
+    invest) app_defines INVEST ;;
   esac
   # The base path is /app/; Git Bash would rewrite it into a Windows path.
   (cd "$root/apps/$app" && MSYS_NO_PATHCONV=1 flutter build web --release --wasm \
@@ -115,6 +137,25 @@ if [[ -n "$react" ]]; then
   fi
   [[ -f "$react/dist/index.html" ]] || { echo "deploy_web: no React build in $react/dist" >&2; exit 1; }
 fi
+
+# 2b. The products' React sites asked for, from their own repos.
+site_repo() { case "$1" in wellness) echo "$wellness_site" ;; invest) echo "$invest_site" ;; esac; }
+for app in "${sites[@]}"; do
+  [[ " ${hosted_apps[*]} " == *" $app "* ]] || { echo "deploy_web: $app has no React site here" >&2; exit 64; }
+  repo="$(site_repo "$app")"
+  [[ -f "$repo/package.json" ]] || { echo "deploy_web: $repo is not $app's repo" >&2; exit 1; }
+  case "$app" in
+    wellness)
+      needs_project WELLNESS
+      (cd "$repo" && VITE_SUPABASE_URL="$WELLNESS_SUPABASE_URL" \
+        VITE_SUPABASE_ANON_KEY="$WELLNESS_SUPABASE_ANON_KEY" \
+        VITE_SITE_URL=https://wellness.dutiva.ca npm run build) ;;
+    invest)
+      needs_project INVEST
+      (cd "$repo" && VITE_SUPABASE_URL="$INVEST_SUPABASE_URL" \
+        VITE_SUPABASE_ANON_KEY="${INVEST_SITE_ANON_KEY:-$INVEST_SUPABASE_ANON_KEY}" npm run build) ;;
+  esac
+done
 
 # 3. The output: build/deploy (ignored by Git), linked to the project.
 stage="$root/build/deploy"
@@ -152,10 +193,19 @@ for app in "${all_apps[@]}"; do
   cp -r "$web" "$pub/_$app"
   # Never shipped: source maps and type declarations.
   rm -f "$pub/_$app/flutter.js.map" "$pub/_$app/pkg/"*.d.ts
+  if [[ " ${hosted_apps[*]} " == *" $app "* ]]; then
+    d="$(site_repo "$app")/dist"
+    [[ -f "$d/index.html" ]] || {
+      echo "deploy_web: no React site for $app in $d; build it (--sites $app)" >&2; exit 1; }
+    cp -r "$d" "$pub/_${app}_site"
+    rm -rf "$pub/_${app}_site/app" # the app's old copy; /app is the build above
+  fi
   apps+=("$app")
 done
 
 cp "$root/deploy/middleware.js" "$stage/middleware.js"
+# The project's functions: Invest's daily sweep (its cron is in vercel.json).
+cp -r "$root/deploy/api" "$stage/api"
 # middleware.js is an ES module: said so, Vercel bundles it as one instead
 # of compiling it to CommonJS. No dependencies, no install, no build.
 printf '{\n  "private": true,\n  "type": "module"\n}\n' >"$stage/package.json"

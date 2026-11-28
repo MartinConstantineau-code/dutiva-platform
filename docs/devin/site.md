@@ -33,7 +33,7 @@ ADR-0017 (one shared look), ADR-0019 decision 5 (no demo in an app),
 
 The generator, the pages and HR's carried pages are built; dutiva.ca's
 cutover waits on its list. Each app lives at `https://<product>.dutiva.ca/app`.
-Invest and Wellness hosts are proxied to their old projects for now.
+Invest and Wellness are served whole by the same project since 2026-11-28 (app at `/app`, their React sites elsewhere).
 Press, Ops and Sentinel run testing builds the site never links; their
 pages say "in development", future tense, no date, no price. Library
 (ADR-0028) is not built and is not on the site.

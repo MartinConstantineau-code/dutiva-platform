@@ -54,6 +54,7 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
 4. **Invest and Wellness are proxied for now.** Their hosts point at
    this project, which passes every path through to their old projects
    until their landing pages, invite request and staff console move.
+   (Amended 2026-11-28: they moved; see the amendment below.)
 5. **A build without a backend is a testing build.** When an app is
    built with no `SUPABASE_URL` (Press, Ops and Sentinel today), it
    skips sign-in and opens on an in-memory stand-in, empty, with a
@@ -91,3 +92,48 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
   auth redirect allow-list.
 - When Press, Ops or Sentinel gets its Supabase project, its build
   passes the project's address and the testing build ends.
+
+## Amended 2026-11-28: Invest and Wellness move in
+
+The proxy let the two apps' sites fall behind: their old projects were
+deployed by hand, apart from this one, and wellness.dutiva.ca served a
+week-old app (one without the browser's model) while every other app had
+moved on. So the one project now answers both hosts whole, and their old
+projects retire.
+
+- **The app at `/app`** is built with the others (`tool/deploy_web.sh
+  --build wellness,invest`, each with its own `WELLNESS_` or `INVEST_`
+  public Supabase address and key) and kept under `/_wellness/` and
+  `/_invest/`.
+- **Every other path is the product's React site** (landing, invite
+  request, privacy, Wellness's community review, Invest's legal pages and
+  `.well-known` app links), built from its own repo (`--sites
+  wellness,invest`) into `/_wellness_site/` and `/_invest_site/`, its
+  pages from its one `index.html`. Wellness's retired addresses
+  (`/fr/app`, the community's old paths) redirect to `/app/` as before.
+- **The routing is the middleware's** (`deploy/middleware.js`), as the
+  proxy was: it runs before the filesystem, so the site's own `/`,
+  `/privacy` and `/fr` never answer on those hosts.
+- **The headers stay what each host had** on its own project
+  (`deploy/hosted/<app>.json`: its policies, Wellness's microphone for
+  Mira's voice, Invest's `noindex`), applied by host. Moving them to the
+  shared app headers is a later change, made on purpose.
+- **The same addresses**, so each browser keeps what it holds there: the
+  sign-in, the passkeys, the vault and a downloaded model.
+- **Invest's daily sweep is this project's cron** (`/api/cron/invest-sweep`,
+  07:45 UTC, `deploy/api/`). It calls `invest-bot` with the sweep secret
+  only, the one credential that call takes; no service key is kept here
+  (Invest's settings take `INVEST_` names beside HR's). The sweep secret
+  was replaced at the move, so the old project's cron can never run a
+  second sweep.
+
+**The offline shell now covers the page.** Each app's page is `/app` (the
+site drops trailing slashes) and its worker `/app/sw.js`, whose default
+scope is `/app/`: the page itself fell outside it, so no app opened
+offline (checked on ops.dutiva.ca, 2026-11-28: worker active, page not
+controlled). `boot.js` now registers the worker with the page as its
+scope (`/app`), the site sends `Service-Worker-Allowed: /app` with each
+`/app/sw.js`, and each `sw.js` resolves its files against the app's
+folder (`BASE`), not the scope. The old `/app/` registration is let go.
+`tool/check_pwa.dart` checks both.
+

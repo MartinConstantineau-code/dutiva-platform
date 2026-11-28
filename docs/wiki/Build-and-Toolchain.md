@@ -71,8 +71,10 @@ table, not this page, when a version moves.
   jurisdiction tool and the job board's front page are the site's own
   since 2026-11-26), and each
   Flutter app on its own subdomain at `/app` (`hr.`, `careers.`,
-  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.` are
-  proxied to their old projects for now). `tool/deploy_web.sh [--build
+  `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.dutiva.ca` whole since
+  2026-11-28: their app at `/app`, their React sites (`--sites
+  wellness,invest`, from their repos) everywhere else, Invest's daily
+  sweep as the project's cron). `tool/deploy_web.sh [--build
   hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
   (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`;
   Press, Ops and Sentinel with their own `PRESS_`, `OPS_` or

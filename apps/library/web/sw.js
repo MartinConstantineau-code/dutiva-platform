@@ -32,6 +32,9 @@
 // - Push: none yet.
 'use strict';
 
+/** The app's folder (`/app/`): the scope may be the page itself (`/app`, boot.js). */
+const BASE = self.registration.scope.replace(/\/?$/, '/');
+
 const VERSION = 'dev';
 const RENDERER_VERSION = 'dev';
 const PRECACHE = [];
@@ -42,7 +45,7 @@ const RENDERER = 'dutiva-library-renderer-' + RENDERER_VERSION;
 const APP_WAIT = 4000;
 /** The renderer's files, under the app's scope. */
 function isRenderer(url) {
-  return url.href.startsWith(new URL('canvaskit/', self.registration.scope).href);
+  return url.href.startsWith(new URL('canvaskit/', BASE).href);
 }
 
 self.addEventListener('install', (event) => {

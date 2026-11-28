@@ -2,7 +2,8 @@
 // that `tool/deploy_web.sh` deploys with the assembled output.
 //
 //   dart run deploy/vercel.dart --site <dir> --out <file>
-//       [--apps hr,careers,press,ops,sentinel,library] [--react <HR React repo>]
+//       [--apps hr,careers,press,ops,sentinel,library,wellness,invest]
+//       [--react <HR React repo>]
 //       [--test-hosts]
 //
 // What each host gets:
@@ -18,10 +19,14 @@
 //   the app's page; `/app/<file.ext>` is that file of its build, kept
 //   under the private prefix `/_<app>/`; every other path redirects to the
 //   product's page on dutiva.ca.
-// - invest. and wellness.dutiva.ca: every path proxied to their old
-//   projects, by `middleware.js` (it runs before the filesystem, so none
-//   of the site's files can answer on those hosts). It also redirects
-//   www, and answers 404 for the private prefixes and directory indexes.
+// - invest. and wellness.dutiva.ca: every path from this deployment
+//   (ADR-0027, amended 2026-11-28): `/app` from the app's build, the rest
+//   from the product's React site, routed by `middleware.js` (it runs
+//   before the filesystem, so none of the site's files can answer on
+//   those hosts), with the headers each host had on its own project
+//   (`deploy/hosted/<app>.json`). Invest's daily sweep is this project's
+//   cron (`/api/cron/invest-sweep`). The middleware also redirects www,
+//   and answers 404 for the private prefixes and directory indexes.
 //
 // Vercel applies `headers` and `redirects` before the filesystem and
 // `rewrites` after it; when several header rules match, the later one
@@ -47,8 +52,13 @@ const apps = {
   'library': 'https://dutiva.ca',
 };
 
-/// The hosts proxied whole to their old projects (middleware.js).
-const proxied = ['invest', 'wellness'];
+/// The hosts answered whole by this deployment, routed by middleware.js:
+/// the Flutter app at /app, the product's React site everywhere else.
+/// Their headers: `deploy/hosted/<app>.json`.
+const hosted = ['wellness', 'invest'];
+
+/// Invest's daily sweep (its project's cron until 2026-11-28): 07:45 UTC.
+const investSweep = {'path': '/api/cron/invest-sweep', 'schedule': '45 7 * * *'};
 
 /// The shared model store's host (ADR-0030): models.dutiva.ca keeps one
 /// copy of each pinned model file in a browser's private storage and
@@ -129,7 +139,7 @@ Map<String, Object> onHost(String name) => testHosts
 /// A rule for dutiva.ca (and preview addresses): any host but the apps',
 /// the proxied ones and the model store's.
 List<Map<String, String>> notOnAppHosts() {
-  final names = [...apps.keys, ...proxied, modelHost].join('|');
+  final names = [...apps.keys, ...hosted, modelHost].join('|');
   return [
     {'type': 'host', 'value': '^(?:$names)\\.dutiva\\.ca\$'},
     if (testHosts) {'type': 'header', 'key': 'x-dutiva-host'},
@@ -247,10 +257,23 @@ void main(List<String> args) {
   final site = opt('site') ?? fail('--site <dir> is required');
   final out = opt('out') ?? fail('--out <file> is required');
   final react = opt('react');
-  final present = (opt('apps') ?? '').split(',').where((a) => a.isNotEmpty).toList();
-  for (final a in present) {
-    if (!apps.containsKey(a)) fail('unknown app $a (${apps.keys.join(', ')})');
+  final asked = (opt('apps') ?? '').split(',').where((a) => a.isNotEmpty).toList();
+  for (final a in asked) {
+    if (!apps.containsKey(a) && !hosted.contains(a)) {
+      fail('unknown app $a (${[...apps.keys, ...hosted].join(', ')})');
+    }
   }
+  // The apps on a subdomain of their own at /app, and the hosted ones.
+  final present = asked.where(apps.containsKey).toList();
+  final hostedPresent = asked.where(hosted.contains).toList();
+  final hostedHeaders = {
+    for (final a in hostedPresent)
+      a:
+          ((readJson('deploy/hosted/$a.json') as Map<String, dynamic>? ??
+                      fail('no deploy/hosted/$a.json'))['headers']
+                  as List)
+              .cast<Map<String, dynamic>>(),
+  };
   testHosts = args.contains('--test-hosts');
 
   final siteConfig =
@@ -375,6 +398,18 @@ void main(List<String> args) {
         'headers': hdrs({'Cache-Control': 'no-store'}),
       },
     ],
+    // The hosted apps: each host's own rules, in its old project's order.
+    for (final a in hostedPresent)
+      for (final h in hostedHeaders[a]!) {...h.cast<String, Object>(), ...onHost(a)},
+    // Every app's offline worker may take the page itself (`/app`) as its
+    // scope, not only its folder (`/app/`): the site drops trailing
+    // slashes, so the page is `/app` (boot.js).
+    for (final a in [...present, ...hostedPresent])
+      {
+        'source': '/app/sw.js',
+        ...onHost(a),
+        'headers': hdrs({'Service-Worker-Allowed': '/app'}),
+      },
     // The model store's host (the page's rule last: it wins on "/").
     {'source': '/(.*)', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: false))},
     {'source': '/', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: true))},
@@ -416,6 +451,7 @@ void main(List<String> args) {
     'redirects': redirects,
     'headers': headers,
     'rewrites': rewrites,
+    if (hostedPresent.contains('invest')) 'crons': [investSweep],
   };
   for (final k in [redirects, rewrites]) {
     if (k.length > 2048) fail('more than 2048 rules');
@@ -423,7 +459,7 @@ void main(List<String> args) {
   File(out).writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(config)}\n');
   stdout.writeln(
     'vercel.dart: ${redirects.length} redirects, ${headers.length} header rules, '
-    '${rewrites.length} rewrites (apps: ${present.isEmpty ? 'none' : present.join(', ')}'
+    '${rewrites.length} rewrites (apps: ${asked.isEmpty ? 'none' : asked.join(', ')}'
     '${react == null ? '' : ', React routes'}${testHosts ? ', TEST HOSTS' : ''}) -> $out',
   );
 }
