@@ -211,3 +211,24 @@ and both bindings where the core's API changes, in the same commit.
   model and Gemma are tested once, not per product.
 - Two copies of a 2 GB model sit on a phone that has both apps; that is
   the price of keeping products apart.
+
+## Amended 2026-11-28: one brain for every assistant, and the cloud off
+
+**The cloud AI is off.** The founder turned Dutiva's cloud AI off on
+2026-11-28 until he turns it back on: every assistant thinks on the device
+(the browser, the phone, the computer) or with the person's own model.
+The providers are switched off on the servers (`dutiva`'s
+`digitalocean_gradient`; `INVEST`'s OpenRouter and Puter routes), and the
+core's default follows: with the cloud off, an assistant whose person
+never chose, or who chose `dutiva`, thinks on the `device`.
+
+**One brain in the core.** The choice of where an assistant thinks, the
+person's own model and its key, and the cloud switch now live in one
+module, `brain.rs`, for all six assistants: Mira and Tally (`assistant`),
+HR's Advisor, Careers' Claire, Press's Paige, Ops's Helm and Sentinel's
+Vigil. Each assistant keeps its public functions and its own stored
+names (a `BrainSlot`); the rule (`pick_brain`) and the storage are
+written once. Turning the cloud back on is one constant, `CLOUD_AI`,
+and a new release; the core's own tests run with it on, so the server
+paths stay covered, and `pick_brain` is tested both ways.
+

@@ -159,7 +159,10 @@ new product's assistant does too.
 
 - **Three places to think,** the same names everywhere, this device's
   choice and never synced (`assistant_brain`, meta `assistant_brain`):
-  - `dutiva`, the product's server-side gateway, the default;
+  - `dutiva`, the product's server-side gateway: the default while
+    Dutiva's cloud AI is on, and off since 2026-11-28, when `device` is
+    the default ([ADR-0018](../adr/0018-one-ai-pattern.md), amended;
+    one rule for every assistant in `brain.rs`);
   - `device`, a model on this phone, computer or browser;
   - `own`, the person's own model: at a private address over `http`
     (an optional token), or a cloud provider at an `https` address with

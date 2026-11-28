@@ -44,6 +44,17 @@ pub mod api;
 pub mod application_status;
 #[cfg(any(feature = "mira", feature = "tally"))]
 pub mod assistant;
+#[cfg(any(
+    feature = "mira",
+    feature = "tally",
+    feature = "voice",
+    feature = "hr_workspace",
+    feature = "press_workspace",
+    feature = "ops_workspace",
+    feature = "sentinel_workspace",
+    feature = "careers"
+))]
+pub(crate) mod brain;
 #[cfg(feature = "careers")]
 pub mod careers;
 #[cfg(feature = "careers")]

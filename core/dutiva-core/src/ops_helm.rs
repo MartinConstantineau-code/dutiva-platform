@@ -33,6 +33,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::api::{Core, now_rfc3339};
+use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
@@ -42,6 +43,14 @@ const BRAIN_KEY: &str = "ops_helm_brain";
 const URL_KEY: &str = "ops_helm_own_url";
 const MODEL_KEY: &str = "ops_helm_own_model";
 const KEY_KEY: &str = "ops_helm_own_key";
+
+/// Where this assistant thinks, kept in the shared brain's rules.
+const SLOT: BrainSlot = BrainSlot {
+    brain: BRAIN_KEY,
+    url: URL_KEY,
+    model: MODEL_KEY,
+    key: KEY_KEY,
+};
 
 /// Where Helm may think.
 pub const OPS_HELM_BRAINS: &[&str] = &["dutiva", "device", "own"];
@@ -748,11 +757,7 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn ops_helm_brain(&self) -> Result<String> {
-        Ok(self
-            .db()
-            .meta_get(BRAIN_KEY)?
-            .filter(|b| matches!(b.as_str(), "device" | "own"))
-            .unwrap_or_else(|| "dutiva".to_owned()))
+        self.brain_of(&SLOT)
     }
 
     /// Chooses where Helm thinks on this device; never synced. `own` needs
@@ -761,13 +766,7 @@ impl Core {
     /// # Errors
     /// `Rejected` (`unknown_brain`, `no_own_model`); a store failure.
     pub fn set_ops_helm_brain(&self, brain: &str) -> Result<()> {
-        if !OPS_HELM_BRAINS.contains(&brain) {
-            return Err(CoreError::Rejected("unknown_brain".into()));
-        }
-        if brain == "own" && self.ops_helm_own_model()?.is_none() {
-            return Err(CoreError::Rejected("no_own_model".into()));
-        }
-        self.db().meta_set(BRAIN_KEY, Some(brain))
+        self.set_brain_of(&SLOT, brain)
     }
 
     /// The member's own model, if set.
@@ -775,15 +774,11 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn ops_helm_own_model(&self) -> Result<Option<OpsOwnModel>> {
-        let db = self.db();
-        let (Some(url), Some(model)) = (db.meta_get(URL_KEY)?, db.meta_get(MODEL_KEY)?) else {
-            return Ok(None);
-        };
-        Ok(Some(OpsOwnModel {
-            cloud: chat_base(&url).is_ok_and(|(_, c)| c),
-            url,
-            model,
-            has_key: db.meta_get(KEY_KEY)?.is_some_and(|k| !k.is_empty()),
+        Ok(self.own_model_of(&SLOT)?.map(|m| OpsOwnModel {
+            url: m.url,
+            model: m.model,
+            has_key: m.has_key,
+            cloud: m.cloud,
         }))
     }
 
@@ -801,23 +796,7 @@ impl Core {
         model: &str,
         key: Option<String>,
     ) -> Result<()> {
-        let (base, _) = chat_base(url)?;
-        let model = model.trim();
-        if model.is_empty() || model.chars().count() > 200 {
-            return Err(invalid("blank_name"));
-        }
-        let db = self.db();
-        let same = db.meta_get(URL_KEY)?.as_deref() == Some(base.as_str());
-        match key {
-            Some(k) => {
-                let k = k.trim().to_owned();
-                db.meta_set(KEY_KEY, (!k.is_empty()).then_some(k.as_str()))?;
-            }
-            None if !same => db.meta_set(KEY_KEY, None)?,
-            None => {}
-        }
-        db.meta_set(URL_KEY, Some(&base))?;
-        db.meta_set(MODEL_KEY, Some(model))
+        self.set_own_model_of(&SLOT, url, model, key, || invalid("blank_name"))
     }
 
     /// Forgets the member's own model and its key; Helm goes back to
@@ -826,14 +805,7 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn clear_ops_helm_own_model(&self) -> Result<()> {
-        let db = self.db();
-        for k in [URL_KEY, MODEL_KEY, KEY_KEY] {
-            db.meta_set(k, None)?;
-        }
-        if db.meta_get(BRAIN_KEY)?.as_deref() == Some("own") {
-            db.meta_set(BRAIN_KEY, None)?;
-        }
-        Ok(())
+        self.clear_own_model_of(&SLOT)
     }
 
     /// The models an own address offers (for "Find it for me").

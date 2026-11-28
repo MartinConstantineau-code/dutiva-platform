@@ -45,6 +45,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::api::{Core, now_rfc3339};
+use crate::brain::BrainSlot;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 pub use crate::model_api::{chat_base, private_endpoint};
@@ -52,8 +53,8 @@ use crate::model_api::{model_names, read_stream, strip_thinking, turn_signal};
 use crate::safety::CrisisSignal;
 use crate::store::Store;
 
-/// Where an assistant may think.
-pub const BRAINS: &[&str] = &["dutiva", "device", "own"];
+/// Where an assistant may think (the shared brain's list).
+pub use crate::brain::BRAINS;
 
 /// Where a person's own model usually listens: Ollama, then LM Studio,
 /// then the common llama.cpp / vLLM / Jan port. "Find it for me" tries
@@ -72,6 +73,14 @@ const BRAIN_KEY: &str = "assistant_brain";
 const URL_KEY: &str = "own_model_url";
 const MODEL_KEY: &str = "own_model_name";
 const KEY_KEY: &str = "own_model_key";
+
+/// Where this assistant thinks, kept in the shared brain's rules.
+const SLOT: BrainSlot = BrainSlot {
+    brain: BRAIN_KEY,
+    url: URL_KEY,
+    model: MODEL_KEY,
+    key: KEY_KEY,
+};
 
 /// How long the person's own model may take (a laptop's CPU is slow).
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(180);
@@ -607,10 +616,7 @@ impl Core {
     /// a vault read.
     pub fn assistant_brain(&self) -> Result<String> {
         self.persona()?;
-        let kept = self.db().meta_get(BRAIN_KEY)?;
-        Ok(kept
-            .filter(|b| matches!(b.as_str(), "device" | "own"))
-            .unwrap_or_else(|| "dutiva".to_owned()))
+        self.brain_of(&SLOT)
     }
 
     /// Whether the assistant thinks on this device or the person's own
@@ -628,14 +634,7 @@ impl Core {
     /// `own` without one; a vault write.
     pub fn set_assistant_brain(&self, brain: &str) -> Result<()> {
         self.persona()?;
-        if !BRAINS.contains(&brain) {
-            return Err(CoreError::Rejected("unknown_brain".into()));
-        }
-        if brain == "own" && self.own_model()?.is_none() {
-            return Err(CoreError::Rejected("no_own_model".into()));
-        }
-        self.db()
-            .meta_set(BRAIN_KEY, (brain != "dutiva").then_some(brain))
+        self.set_brain_of(&SLOT, brain)
     }
 
     /// The person's own model, if one is kept.
@@ -645,16 +644,11 @@ impl Core {
     /// a vault read.
     pub fn own_model(&self) -> Result<Option<OwnModel>> {
         self.persona()?;
-        let db = self.db();
-        let (Some(url), Some(model)) = (db.meta_get(URL_KEY)?, db.meta_get(MODEL_KEY)?) else {
-            return Ok(None);
-        };
-        let cloud = chat_base(&url).is_ok_and(|(_, c)| c);
-        Ok(Some(OwnModel {
-            url,
-            model,
-            has_key: db.meta_get(KEY_KEY)?.is_some_and(|k| !k.is_empty()),
-            cloud,
+        Ok(self.own_model_of(&SLOT)?.map(|m| OwnModel {
+            url: m.url,
+            model: m.model,
+            has_key: m.has_key,
+            cloud: m.cloud,
         }))
     }
 
@@ -668,23 +662,7 @@ impl Core {
     /// or overlong model name; a vault write.
     pub fn set_own_model(&self, url: &str, model: &str, key: Option<String>) -> Result<()> {
         self.persona()?;
-        let (base, _) = chat_base(url)?;
-        let model = model.trim();
-        if model.is_empty() || model.chars().count() > 200 {
-            return Err(CoreError::InvalidMessage);
-        }
-        let db = self.db();
-        let same = db.meta_get(URL_KEY)?.as_deref() == Some(base.as_str());
-        match key {
-            Some(k) => {
-                let k = k.trim().to_owned();
-                db.meta_set(KEY_KEY, (!k.is_empty()).then_some(k.as_str()))?;
-            }
-            None if !same => db.meta_set(KEY_KEY, None)?,
-            None => {}
-        }
-        db.meta_set(URL_KEY, Some(&base))?;
-        db.meta_set(MODEL_KEY, Some(model))
+        self.set_own_model_of(&SLOT, url, model, key, || CoreError::InvalidMessage)
     }
 
     /// Forgets the person's own model and its key; the assistant goes back
@@ -695,15 +673,9 @@ impl Core {
     /// A vault write.
     pub fn clear_own_model(&self, forget_talks: bool) -> Result<()> {
         self.persona()?;
-        let db = self.db();
-        for k in [URL_KEY, MODEL_KEY, KEY_KEY] {
-            db.meta_set(k, None)?;
-        }
-        if db.meta_get(BRAIN_KEY)?.as_deref() == Some("own") {
-            db.meta_set(BRAIN_KEY, None)?;
-        }
+        self.clear_own_model_of(&SLOT)?;
         if forget_talks {
-            db.assistant_forget_all()?;
+            self.db().assistant_forget_all()?;
         }
         Ok(())
     }
