@@ -56,8 +56,16 @@ const proxied = ['invest', 'wellness'];
 /// `/_models` by tool/deploy_web.sh.
 const modelHost = 'models';
 
-/// HR's Supabase project: HR and Careers (ADR-0026, decision 2).
-const hrSupabase = 'khtwpxnvziiyplaflwru.supabase.co';
+/// Each server-backed app's Supabase project. HR and Careers share HR's
+/// (ADR-0026, decision 2); Press, Ops and Sentinel stay separate
+/// (ADR-0002). These are public project hosts, never keys.
+const supabaseHosts = {
+  'hr': 'khtwpxnvziiyplaflwru.supabase.co',
+  'careers': 'khtwpxnvziiyplaflwru.supabase.co',
+  'press': 'eaiznmniqpqajmxjipnm.supabase.co',
+  'ops': 'gihgqwxcrpvnlabnhfdx.supabase.co',
+  'sentinel': 'jtvclevrecfdfsszodyl.supabase.co',
+};
 
 /// Where an app's own model may come from (ADR-0021, ADR-0026): the
 /// device's model files, from Hugging Face (its downloads redirect to
@@ -72,8 +80,8 @@ const modelHosts = 'https://huggingface.co https://*.huggingface.co https://*.hf
 const modelApps = {'hr', 'careers', 'press', 'ops', 'sentinel'};
 
 /// The apps whose page runs the core in WebAssembly (tool/build_web_core.sh;
-/// web/pkg/). Press, Ops and Sentinel's testing builds have no core.
-const coreApps = {'hr', 'careers', 'library'};
+/// web/pkg/).
+const coreApps = {'hr', 'careers', 'press', 'ops', 'sentinel', 'library'};
 
 /// The routes HR's React build still answers on dutiva.ca, from its shell.
 /// Its prerendered pages (contact, status, the jurisdiction tool, the job
@@ -143,9 +151,8 @@ List<Map<String, String>> hdrs(Map<String, String> m) => [
 
 /// The headers HR's web app has had at dutiva.ca/app, for any app.
 Map<String, String> appHeaders(String app, {required bool page}) {
-  final supabase = (app == 'hr' || app == 'careers')
-      ? ' https://$hrSupabase wss://$hrSupabase'
-      : '';
+  final supabaseHost = supabaseHosts[app];
+  final supabase = supabaseHost == null ? '' : ' https://$supabaseHost wss://$supabaseHost';
   // A file the person picks is read through its `blob:` address
   // (file_selector in the browser): HR's attachments, Careers' résumé,
   // Library's files. Library also plays and shows decrypted copies from
@@ -163,8 +170,7 @@ Map<String, String> appHeaders(String app, {required bool page}) {
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
         // 'unsafe-eval' only where the core runs in the page ([coreApps]):
         // its browser glue needs it (checked 2026-11-26: without it the
-        // vault never opens). The testing builds with no core go without.
-        // A model worker under web/mind/ gets its own policy
+        // vault never opens). A model worker under web/mind/ gets its own policy
         // ([workerHeaders]).
         "form-action 'self'; script-src 'self' 'wasm-unsafe-eval'$eval; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
