@@ -1,7 +1,9 @@
 # ADR-0035: One opt-in Dutiva sign-in; product data does not consolidate
 
-**Status:** Proposed (2026-11-28). This is a design draft for founder
-review. Nothing here supersedes [ADR-0002](0002-identity-and-cross-domain-memory.md),
+**Status:** Proposed (2026-11-28). Founder direction the same day:
+Option C — central identity, product data separate — is the preferred
+target. This remains a design draft for founder review. Nothing here
+supersedes [ADR-0002](0002-identity-and-cross-domain-memory.md),
 authorizes a shared account, or authorizes moving any product's data
 until the founder accepts it and the legal/privacy gates in decision 7
 are complete.
@@ -208,7 +210,7 @@ suite consolidation is not. Cost alone does not justify either one.
 |---|---:|---|---|---|
 | A. Separate auth and data everywhere (today) | Highest Supabase compute cost | Strongest isolation | None new | Correct for launch |
 | B. Press/Ops/Sentinel share one business-suite project | Saves about $20 versus three new projects | Shared organization/auth graph; narrower blast radius than a monolith | High product redesign before launch | Plausible only as a deliberate suite ADR |
-| C. Central identity, product data separate | Adds an identity service/project; product compute unchanged | Strong product isolation; provider holds a controlled link graph | High but aligned with long-term direction | Proposed target |
+| C. Central identity, product data separate | Adds an identity service/project; product compute unchanged | Strong product isolation; provider holds a controlled link graph | High and aligned with long-term direction | **Preferred target** |
 | D. One monolith project for all products | Cheapest Supabase compute | Weakest: correlation graph plus all content in one blast radius | Very high migration and assurance cost | Rejected |
 | E. One business backend plus one personal backend | About $35/month after migration versus about $75 separate | Business side conceivable; personal side unacceptably correlates sensitive life domains | Very high migration and assurance cost | Personal half rejected; business half needs its own ADR |
 | F. Self-host Supabase/Postgres components | Lower infrastructure bill possible | Security/operations burden moves to one developer | Very high ongoing cost | Rejected for launch |
