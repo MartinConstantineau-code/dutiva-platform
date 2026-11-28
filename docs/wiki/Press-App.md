@@ -94,7 +94,9 @@ project exists, the app is built and tested over the in-memory fake
   (owners and admins set it; others read it). A release in the
   newsroom offers "Open it in the newsroom". The newsroom itself is
   rendered from Press's repo (ADR-0022, decision 6).
-- **Settings**: switch organization, sync now, leave (refused for the
+- **Settings**: switch organization, how far Paige may go for everyone
+  here for owners and admins (`press_agent_ceiling`, `remind`, `record`
+  and `organize`), sync now, leave (refused for the
   only owner, said why), sign out (which erases the device's copy),
   language, theme, and the shared sensory and access settings.
 

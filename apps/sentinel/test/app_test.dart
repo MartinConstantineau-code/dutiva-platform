@@ -769,4 +769,18 @@ void main() {
       expect(find.text('Lookalike of a domain'), findsNothing);
     });
   });
+
+  testWidgets('an owner lowers Vigil for the organization', (tester) async {
+    final core = await pumpApp(tester, french: true, theme: ThemeMode.dark, size: laptop);
+    await tap(tester, 'open-settings');
+    expect(find.byKey(const ValueKey('org-agent')), findsOneWidget);
+    for (final kind in ['record', 'organize', 'verdict']) {
+      expect(find.byKey(ValueKey('org-cap-$kind')), findsOneWidget);
+    }
+    await tap(tester, 'org-cap-record');
+    await tester.tap(find.text(AgentText.caps['suggest']!.fr).last);
+    await tester.pumpAndSettle();
+    expect(core.agentCaps.single.kind, 'record');
+    expect(core.agentCaps.single.level, 'suggest');
+  });
 }

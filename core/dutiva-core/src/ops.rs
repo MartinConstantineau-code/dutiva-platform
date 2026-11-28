@@ -1559,6 +1559,20 @@ impl Core {
                 })
                 .collect()
         });
+        if !memberships.is_empty() {
+            let ids = memberships
+                .iter()
+                .map(|m| m.organization_id.as_str())
+                .collect::<Vec<_>>()
+                .join(",");
+            let path = format!("/rest/v1/organizations?select=id,agent_ceiling&id=in.({ids})");
+            let ceiling_rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
+            for r in ceiling_rows.as_array().into_iter().flatten() {
+                if let Some(org) = r.get("id").and_then(Value::as_str) {
+                    self.agent_store_org_ceiling(org, &r["agent_ceiling"])?;
+                }
+            }
+        }
         self.db().ops_replace_memberships(&memberships)?;
         for m in &memberships {
             self.ops_read_team(session, m)?;
@@ -1844,6 +1858,44 @@ impl Core {
             encode_mailto(&subject),
             encode_mailto(&body),
         ))
+    }
+
+    /// How far the organization lets Helm go, kind by kind (ADR-0034).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn ops_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+        let Some(m) = self.ops_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        self.agent_stored_org_ceiling(&m.organization_id)
+    }
+
+    /// Sets the organization's ceiling (an admin's), replacing the one
+    /// before. What waits in a kind turned off is withdrawn here at once.
+    ///
+    /// # Errors
+    /// `InvalidOps`: `no_organization`, `not_allowed`; `Rejected`:
+    /// `unknown_kind`, `unknown_level`; the remote's errors.
+    pub fn ops_set_agent_ceiling(
+        &self,
+        caps: &[crate::agent::AgentCap],
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        let m = self.ops_active()?;
+        if !m.manages() {
+            return Err(invalid("not_allowed"));
+        }
+        let value = crate::agent::caps_value(caps)?;
+        let mut session = self.fresh_session()?;
+        let path = format!("/rest/v1/organizations?id=eq.{}", m.organization_id);
+        self.ops_call(&mut session, |t| {
+            self.remote
+                .patch_rows(t, &path, &json!({ "agent_ceiling": value }))
+        })?;
+        self.agent_store_org_ceiling(&m.organization_id, &value)?;
+        let now = self.ops_agent_ceiling()?;
+        self.agent_withdraw_capped(&now)?;
+        Ok(now)
     }
 
     /// Edits the active organization's profile (online; owners and admins;
@@ -3731,6 +3783,18 @@ pub(crate) mod testkit {
             let mut s = self.0.lock().unwrap();
             let table = table_of(path);
             s.log.push(format!("get {table}"));
+            if table == "organizations" {
+                let ids = path
+                    .split("id=in.(")
+                    .nth(1)
+                    .and_then(|rest| rest.split(')').next())
+                    .unwrap_or_default()
+                    .split(',')
+                    .filter(|id| !id.is_empty())
+                    .map(|id| json!({"id": id, "agent_ceiling": {}}))
+                    .collect();
+                return Ok(Value::Array(ids));
+            }
             let org = param(path, "organization_id").unwrap().to_owned();
             Ok(Value::Array(s.tables.get(&table).map_or_else(
                 Vec::new,

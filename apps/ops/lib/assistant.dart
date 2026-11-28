@@ -16,7 +16,7 @@ import 'work.dart';
 import 'workspace.dart';
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
-    show AgentQuestion, AgentSettingsSection, AgentSuggestions;
+    show AgentCeilingEditor, AgentQuestion, AgentSettingsSection, AgentSuggestions;
 
 /// A suggestion in Ops's words: what Helm would do, or what it did.
 String opsProposalWords(Workspace w, BuildContext context, AgentProposal p, {bool done = false}) {

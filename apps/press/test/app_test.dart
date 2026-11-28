@@ -1243,4 +1243,18 @@ void main() {
       expect(find.text('Spring launch'), findsWidgets);
     });
   });
+
+  testWidgets('an owner lowers Paige for the organization', (tester) async {
+    final core = await pumpApp(tester);
+    await tap(tester, 'open-settings');
+    expect(find.byKey(const ValueKey('org-agent')), findsOneWidget);
+    for (final kind in ['remind', 'record', 'organize']) {
+      expect(find.byKey(ValueKey('org-cap-$kind')), findsOneWidget);
+    }
+    await tap(tester, 'org-cap-record');
+    await tester.tap(find.text(AgentText.caps['suggest']!.en).last);
+    await tester.pumpAndSettle();
+    expect(core.agent.orgCaps.single.kind, 'record');
+    expect(core.agent.orgCaps.single.level, 'suggest');
+  });
 }

@@ -14,7 +14,7 @@ import 'core_port.dart';
 import 'ui.dart';
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
-    show AgentQuestion, AgentSettingsSection, AgentSuggestions;
+    show AgentCeilingEditor, AgentQuestion, AgentSettingsSection, AgentSuggestions;
 
 /// A suggestion in Sentinel's words: what Vigil would do, or what it did.
 String sentinelProposalWords(BuildContext context, AgentProposal p, {bool done = false}) {

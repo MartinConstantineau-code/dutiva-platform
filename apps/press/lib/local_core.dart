@@ -858,6 +858,27 @@ class LocalCore implements CorePort {
     }
   }
 
+  final _agentCeilingOrder = ['off', 'suggest', 'prepare', 'act'];
+
+  @override
+  Future<List<AgentCap>> agentCeiling() async => agent.orgCaps;
+
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async {
+    for (final c in caps) {
+      final ceiling = agentCeilings[c.kind];
+      if (ceiling == null) throw no('unknown_kind');
+      if (!_agentCeilingOrder.contains(c.level)) throw no('unknown_level');
+    }
+    agent.orgCaps = [
+      for (final c in caps)
+        if (_agentCeilingOrder.indexOf(c.level) <
+            _agentCeilingOrder.indexOf(agentCeilings[c.kind]!))
+          c,
+    ];
+    return agent.orgCaps;
+  }
+
   @override
   Future<AgentSettings> agentSettings() async => agent.settings();
   @override

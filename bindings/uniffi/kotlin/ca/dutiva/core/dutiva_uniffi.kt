@@ -1359,6 +1359,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_agent_ceiling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_audit_events(
@@ -1583,6 +1585,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_agent_ceiling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role(
@@ -1630,6 +1634,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets(
     ): Int
@@ -1755,6 +1761,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email(
@@ -1845,6 +1853,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_agent_ceiling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_assess_control(
@@ -1932,6 +1942,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_agent_ceiling(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role(
     ): Int
@@ -2924,6 +2936,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_add_document_version(`ptr`: Long,`documentId`: RustBuffer.ByValue,`storagePath`: RustBuffer.ByValue,`content`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_approvals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_audit_events(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3148,6 +3162,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_workflow(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3195,6 +3211,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_add_to_list(`ptr`: Long,`listId`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_assets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3320,6 +3338,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(`ptr`: Long,`release`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_asset_visible(`ptr`: Long,`id`: RustBuffer.ByValue,`visible`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3410,6 +3430,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_address_proofs(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_agent_ceiling(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_archive_asset(`ptr`: Long,`id`: RustBuffer.ByValue,`archived`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_assess_control(`ptr`: Long,`controlId`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3497,6 +3519,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_memory(`ptr`: Long,`m`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_agent_ceiling(`ptr`: Long,`caps`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5036,6 +5060,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() and 0xFFFF) != 19470) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_agent_ceiling() and 0xFFFF) != 46156) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() and 0xFFFF) != 42150) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5372,6 +5399,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() and 0xFFFF) != 19621) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_agent_ceiling() and 0xFFFF) != 50148) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name() and 0xFFFF) != 31950) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5442,6 +5472,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list() and 0xFFFF) != 33852) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling() and 0xFFFF) != 60506) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets() and 0xFFFF) != 7399) {
@@ -5630,6 +5663,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() and 0xFFFF) != 19918) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling() and 0xFFFF) != 29445) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() and 0xFFFF) != 60417) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5765,6 +5801,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs() and 0xFFFF) != 14458) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_agent_ceiling() and 0xFFFF) != 24164) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset() and 0xFFFF) != 54843) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5895,6 +5934,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item() and 0xFFFF) != 18447) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_agent_ceiling() and 0xFFFF) != 62957) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role() and 0xFFFF) != 14615) {
@@ -9092,6 +9134,12 @@ public interface DutivaCoreInterface {
     fun `opsAddDocumentVersion`(`documentId`: kotlin.String, `storagePath`: kotlin.String, `content`: kotlin.String): kotlin.String
     
     /**
+     * OPS: how far the organization lets Helm go, kind by kind
+     * (only the kinds it lowers).
+     */
+    fun `opsAgentCeiling`(): List<AgentCap>
+    
+    /**
      * The approvals, pending first, then newest (offline).
      */
     fun `opsApprovals`(): List<OpsApproval>
@@ -9652,6 +9700,12 @@ public interface DutivaCoreInterface {
     fun `opsSaveWorkflow`(`w`: OpsWorkflow): kotlin.String
     
     /**
+     * OPS: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    fun `opsSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
+    
+    /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
     fun `opsSetDisplayName`(`name`: kotlin.String)
@@ -9801,6 +9855,12 @@ public interface DutivaCoreInterface {
      * Puts a contact on a list, once (offline, queued).
      */
     fun `pressAddToList`(`listId`: kotlin.String, `contactId`: kotlin.String): kotlin.String
+    
+    /**
+     * Press: how far the organization lets Paige go, kind by kind
+     * (only the kinds it lowers).
+     */
+    fun `pressAgentCeiling`(): List<AgentCap>
     
     /**
      * The desk's assets (offline).
@@ -10114,6 +10174,12 @@ public interface DutivaCoreInterface {
      * Saves one (offline, queued); its id.
      */
     fun `pressSaveRelease`(`release`: PressRelease): kotlin.String
+    
+    /**
+     * Press: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
     
     /**
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
@@ -10457,6 +10523,12 @@ public interface DutivaCoreInterface {
     fun `sentinelAddressProofs`(`assetId`: kotlin.String): List<SentinelAddressProof>
     
     /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    fun `sentinelAgentCeiling`(): List<AgentCap>
+    
+    /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
     fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
@@ -10675,6 +10747,12 @@ public interface DutivaCoreInterface {
      * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
      */
     fun `sentinelSaveWatchItem`(`w`: SentinelWatchItem): kotlin.String
+    
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    fun `sentinelSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap>
     
     /**
      * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
@@ -16929,6 +17007,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * OPS: how far the organization lets Helm go, kind by kind
+     * (only the kinds it lowers).
+     */
+    @Throws(DutivaException::class)override fun `opsAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_agent_ceiling(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The approvals, pending first, then newest (offline).
      */
     @Throws(DutivaException::class)override fun `opsApprovals`(): List<OpsApproval> {
@@ -18934,6 +19030,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * OPS: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    @Throws(DutivaException::class)override fun `opsSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_agent_ceiling(
+        it,
+        
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
     @Throws(DutivaException::class)override fun `opsSetDisplayName`(`name`: kotlin.String)
@@ -19388,6 +19503,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`listId`),
         FfiConverterString.lower(`contactId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Press: how far the organization lets Paige go, kind by kind
+     * (only the kinds it lowers).
+     */
+    @Throws(DutivaException::class)override fun `pressAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(
+        it,
+        _status)
 }
     }
     )
@@ -20518,6 +20651,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Press: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    @Throws(DutivaException::class)override fun `pressSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(
+        it,
+        
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
      */
     @Throws(DutivaException::class)override fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
@@ -21451,6 +21603,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    @Throws(DutivaException::class)override fun `sentinelAgentCeiling`(): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_agent_ceiling(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
     @Throws(DutivaException::class)override fun `sentinelArchiveAsset`(`id`: kotlin.String, `archived`: kotlin.Boolean)
@@ -22211,6 +22381,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterTypeSentinelWatchItem.lower(`w`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    @Throws(DutivaException::class)override fun `sentinelSetAgentCeiling`(`caps`: List<AgentCap>): List<AgentCap> {
+            return FfiConverterSequenceTypeAgentCap.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_agent_ceiling(
+        it,
+        
+        FfiConverterSequenceTypeAgentCap.lower(`caps`),_status)
 }
     }
     )

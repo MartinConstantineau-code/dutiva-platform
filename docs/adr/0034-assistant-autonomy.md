@@ -352,3 +352,17 @@ for them to decide; nothing acts that wouldn't otherwise. The card and
 "Why this?" say it came from the weekly look; with the look while closed
 on, the quiet word tells them it's there.
 
+## Amended 2026-11-28: the ceiling reaches Ops, Press and Sentinel
+
+The organization ceiling of the 2026-11-27 amendment is no longer HR's
+alone. Ops, Press and Sentinel carry the same `agent_ceiling` object on
+their organization rows (migration 0007 in each backend repository,
+committed there but not applied by the client); the core reads it with
+the organization record, and an owner or admin sets it from the app's
+organization settings. Ops lists Helm's `record` and `remind`; Press
+lists Paige's `remind`, `record` and `organize`; Sentinel lists Vigil's
+`record`, `organize` and `verdict`. The same rule holds everywhere: the
+lowest of the person's choice, the kind's own ceiling and the
+organization's applies, a kind turned off is not proposed even when
+asked, what waited in it is withdrawn, and nothing the organization
+keeps below `act` may run alone.

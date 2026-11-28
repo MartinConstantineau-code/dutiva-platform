@@ -174,7 +174,9 @@ and the log. The testing build's stand-in (`LocalCore`, with
   member who reads that module. The standing lines: Ops keeps the
   record and your books stay where they are; a minute records what was
   decided and certifies nothing.
-- **Settings**: the organization (its legal name and country), **Edit
+- **Settings**: the organization (its legal name and country), how far
+  Helm may go for everyone here for owners and admins (`ops_agent_ceiling`,
+  `record` and `remind`), **Edit
   the organization** for owners and admins (name, legal name, country,
   the language it works in; `ops_update_organization`), **your name on
   the team** (`ops_set_display_name`), the member's role, modules and

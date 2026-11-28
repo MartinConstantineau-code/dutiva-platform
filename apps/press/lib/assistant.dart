@@ -16,7 +16,7 @@ import 'ui.dart';
 import 'workspace.dart';
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
-    show AgentQuestion, AgentSettingsSection, AgentSuggestions;
+    show AgentCeilingEditor, AgentQuestion, AgentSettingsSection, AgentSuggestions;
 
 /// A suggestion in Press's words: what Paige would do, or what it did.
 String pressProposalWords(BuildContext context, AgentProposal p, {bool done = false}) {
