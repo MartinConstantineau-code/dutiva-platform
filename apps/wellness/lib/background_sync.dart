@@ -1,5 +1,5 @@
 // The look while the app is closed (ADR-0034; `dutiva_notice`), as every
-// Dutiva app on Android has it: about once an hour once the member turns
+// Dutiva app on Android and iOS has it: about once an hour once the member turns
 // it on, the system opens the same encrypted vault with the key the app
 // made (never a new one), on the member's own server when they chose one
 // (ADR-0012), syncs it, lets Mira look, and, if asked, says gently that

@@ -79,6 +79,11 @@ fn main() {
     }
 
     println!("cargo:rustc-link-search=native={}", out.display());
+    // Apple static libraries otherwise name SQLCipher without carrying its
+    // objects: the Flutter plugin links `libdutiva_bridge.a` alone.
+    if target.contains("apple") {
+        println!("cargo:rustc-link-lib=static:+bundle=sqlcipher");
+    }
     if target.ends_with("windows-gnu") {
         // libtomcrypt's Windows random source (CryptGenRandom) lives in
         // advapi32, and GNU ld resolves left to right: rustc places any

@@ -57,11 +57,11 @@ each app's and backend's work.
 
 ## Toolchain
 
-Always the latest stable release of each tool. Verified 2026-11-09; Flutter and Dart 2026-11-19:
+Always the latest stable release of each tool. Verified 2026-11-27:
 
 | Tool | Version |
 |---|---|
-| Rust | 1.99.1 (edition 2024) |
+| Rust | 1.100.1 (edition 2024) |
 | Flutter / Dart | 3.50.1 / 3.14.0 |
 | flutter_rust_bridge (crate, Dart, codegen) | 2.13.0, pinned together |
 | Android SDK (`C:\Users\Marti\src\android-sdk`) | platform 37.2, build-tools 37.0.0, platform-tools 37.0.1, command-line tools 23.0 |
@@ -73,6 +73,7 @@ Always the latest stable release of each tool. Verified 2026-11-09; Flutter and 
 | Gradle / Android Gradle plugin / Kotlin | 9.9.0 / 9.5.1 / 2.4.21 |
 | Compose for Wear OS / JNA | 1.7.1 / 5.19.1 |
 | Swift (Linux checks; Apple builds use Xcode's) | 6.4.2 |
+| Xcode / CocoaPods (iOS) | 26.6 / 1.17.0 |
 
 ## Machine setup
 
@@ -89,7 +90,9 @@ Always the latest stable release of each tool. Verified 2026-11-09; Flutter and 
   login collection (`gnome-keyring-daemon --login`), as a desktop session
   provides; without one the app waits at "Waiting for this device's key
   store".
-- **iOS, watchOS, visionOS:** macOS (a hosted runner).
+- **iOS:** macOS with Xcode and CocoaPods. The full gates also use
+  Homebrew's LLVM (Apple clang has no wasm target) and cargo-deny. watchOS
+  and visionOS still need their own checks.
 
 ## Configuration
 

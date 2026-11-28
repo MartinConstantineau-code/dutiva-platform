@@ -656,7 +656,7 @@ The You tab holds the level, what Tally looks at, pause, Look now and
 "What Tally did". What Tally offered in a conversation kept on this
 device (a memory to keep, a ticker to watch) waits there too; a watch
 approved opens the watchlist's form. With "Sync while the app is closed"
-on (Android), the sync is followed by Tally's look, and "Tell me when a
+on (Android and iOS), the sync is followed by Tally's look, and "Tell me when a
 suggestion waits" (off by default; the system asks first) sends a quiet
 notification once per new suggestion, never what it is
 (`dutiva_notice`). On an Android 17 emulator the closed worker's live sync

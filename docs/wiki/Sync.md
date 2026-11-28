@@ -270,15 +270,17 @@ part of the sync: they are online only, held by the server
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.
-- **Background sync on iOS, and a check on physical hardware.** The apps
+- **A check on physical hardware, and an observed iOS closed task.** The apps
   sync on start, after a change, when they return to the foreground, every
-  15 minutes while open, and on request. On Android the member may turn on
-  "Sync while the app is closed" (You): WorkManager runs a sync about once
-  an hour on a network, opening the same encrypted database with the key
-  the app already made (it never makes one) and closing it again
-  (`lib/background_sync.dart`, off by default). Invest's, Wellness's, HR's
-  and Careers' closed workers completed live server reads on an Android 17
-  emulator, and HR also proved an offline-created task reaching the server.
-  None has run on physical hardware. iOS needs its BGTaskScheduler
-  wiring, built and checked on a Mac.
+  15 minutes while open, and on request. On Android and iOS the member may
+  turn on "Sync while the app is closed" (You): Android's WorkManager or
+  iOS's BGTaskScheduler starts a sync about once an hour when the system
+  allows (iOS chooses the time), opening the same encrypted database with
+  the key the app already made (it never makes one) and closing it again
+  (`lib/background_sync.dart` or `lib/background_look.dart`, off by
+  default). Invest's, Wellness's, HR's and Careers' closed workers completed
+  live server reads on an Android 17 emulator, and HR also proved an
+  offline-created task reaching the server. None has run on physical
+  hardware. The iOS wiring has compiled for every app, but the system has
+  not yet been observed starting a closed task, even in a simulator.
 - **Watch sync through the paired phone** ([Wear OS](Wear-OS.md)).

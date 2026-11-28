@@ -18,9 +18,9 @@ import 'package:workmanager/workmanager.dart';
 
 import 'dutiva_notice.dart';
 
-/// Only Android schedules it for now (iOS needs its BGTaskScheduler wiring,
-/// which needs a Mac).
-bool get backgroundLookSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+/// Android schedules it with WorkManager, iOS with BGTaskScheduler.
+bool get backgroundLookSupported =>
+    !kIsWeb && const [TargetPlatform.android, TargetPlatform.iOS].contains(defaultTargetPlatform);
 
 /// The key the app made, as 32 bytes; null when it never made one.
 Future<Uint8List?> storedKey(String name) async {
@@ -86,9 +86,9 @@ Future<bool> backgroundLook({
 Constraints? backgroundLookConstraints({required bool syncs}) =>
     syncs ? Constraints(networkType: NetworkType.connected) : null;
 
-/// Starts the system's schedule at launch (Android only). When the build
-/// can't look (a testing build without its server), any stale schedule a
-/// previous build kept is cancelled instead.
+/// Starts the system's schedule at launch. When the build can't look (a
+/// testing build without its server), any stale schedule a previous build
+/// kept is cancelled instead.
 Future<void> initBackgroundLook(
   Function dispatcher, {
   bool looks = true,
@@ -156,6 +156,11 @@ class BackgroundLook extends ChangeNotifier {
             task,
             task,
             frequency: const Duration(hours: 1),
+            // iOS ignores `frequency`: its earliest-begin hint comes from
+            // the initial delay, and the system still chooses when to run it.
+            initialDelay: defaultTargetPlatform == TargetPlatform.iOS
+                ? const Duration(hours: 1)
+                : null,
             constraints: backgroundLookConstraints(syncs: syncs),
             existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
           );

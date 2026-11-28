@@ -227,8 +227,7 @@ ran short of space: the site's storage was not persistent. The key's
 notice and Settings now say so; installing the app is what makes Chrome
 keep it.
 
-Not yet seen: an Android or iOS build (the emulator image here restarts
-its framework, ADR-0028's status), the system share sheet (Android's
+Not yet seen: physical hardware, the system share sheet (Android's
 intent filter, iOS's share extension, and the web's share target are
 not built), the offline shell in control, installing, Safari, Firefox,
 a film over a few hundred megabytes, and WebM or HEVC films (they play
@@ -256,16 +255,17 @@ rules are tested in Rust (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs`
 live SigV4 round-trip against a real server, `shelf_s3.rs`'s ignored
 `live_round_trip`) and from Kotlin and Swift through UniFFI.
 
-## Android
+## Android and iOS
 
 `android/` (store ID `ca.dutiva.library`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
 `DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive icons are the shelf
 (`tool/brand_icons.py library`), with a themed monochrome variant; the launch screen
-is the shared light or dark page with the app's mark. Under the assistant's settings, "Look while the
-app is closed" schedules the look about once an hour (no server: it only
-looks, with no network constraint), and "Tell me when a suggestion waits" a
+is the shared light or dark page with the app's mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Look while the
+app is closed" schedules the look about once an hour on Android and through BGTaskScheduler
+on iOS, which chooses when it runs (no server: it only looks, with no network
+constraint), and "Tell me when a suggestion waits" a
 low-importance notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator: the closed look opened the

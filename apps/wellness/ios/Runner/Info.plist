@@ -6,6 +6,14 @@
 	<string>To unlock the app with Face ID when you turn on the app lock.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>To attach a photo you choose to a post or a private note in the community.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>wellness.sync</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

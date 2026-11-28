@@ -1,5 +1,5 @@
 // The look while the app is closed (ADR-0034; `dutiva_notice`), as every
-// Dutiva app on Android has it: about once an hour once the member turns
+// Dutiva app on Android and iOS has it: about once an hour once the member turns
 // it on, the system opens the same encrypted book with the key the app
 // made (never a new one), syncs it, lets Tally look, and, if asked, says
 // that a suggestion waits, never what. Its system name stays

@@ -147,7 +147,7 @@ posting's Apply link still opens at the posting (`portalLink` reads
 `tool/check_pwa.dart` keeps `apps/careers/web` an installable, offline web
 app.
 
-## Android
+## Android and iOS
 
 `android/` (store ID `ca.dutiva.careers`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
@@ -155,8 +155,8 @@ build file follows Invest's: the NDK the Rust core is built with, Android
 `DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
 icons are the briefcase (`tool/brand_icons.py careers`), with a themed monochrome
 variant; the launch screen is the shared light or dark page with the app's
-mark. Under the assistant's settings, "Sync while the
-app is closed" schedules the look about once an hour (synced first), and "Tell me
+mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
+app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).
 Off by default. Checked on an Android 17 emulator with a synthetic candidate:

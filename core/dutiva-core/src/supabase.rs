@@ -20,11 +20,17 @@ use crate::remote::{Remote, Session};
 const ACCOUNTS_SELECT: &str =
     "select=id,name,kind,base_currency,cash_balance::text,status&order=created_at.asc";
 const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,balance_after::text,note,created_at&order=created_at.desc";
+#[cfg(feature = "trades")]
 const ORDERS_SELECT: &str = "select=id,account_id,asset_class,symbol,side,quantity::text,mode,order_type,limit_price::text,status,signal_id,strategy_id,requested_price::text,executed_price::text,executed_at,note,error,cooling_until,override_reason,created_at";
+#[cfg(feature = "trades")]
 const FILLS_SELECT: &str = "select=id,order_id,account_id,asset_class,symbol,side,quantity::text,price::text,avg_cost_at_fill::text,filled_at";
+#[cfg(feature = "trades")]
 const WATCHLIST_SELECT: &str = "select=id,asset_class,symbol,created_at";
+#[cfg(feature = "trades")]
 const RECURRING_SELECT: &str = "select=id,account_id,amount::text,cadence,next_run_on,enabled";
+#[cfg(feature = "portfolio")]
 const MARKET_PRICE_SELECT: &str = "select=asset_class,symbol,source,price::text,currency:fundamentals-%3E%3Ecurrency,quote_name,as_of";
+#[cfg(feature = "checkups")]
 const GOALS_SELECT: &str = "select=id,title,metric,op,target::text,deadline,status,observed:eval_detail-%3E%3Eobserved,last_evaluated_at";
 
 /// Server error codes that mean "try again later", not "this entry is wrong".

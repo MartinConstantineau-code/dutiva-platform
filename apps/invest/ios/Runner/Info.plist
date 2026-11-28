@@ -4,6 +4,14 @@
 <dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>To unlock the app with Face ID when you turn on the app lock.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>invest.sync</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
