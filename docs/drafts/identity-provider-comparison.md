@@ -17,6 +17,22 @@ does not establish true pairwise subject identifiers per product client, so
 they fail the same privacy screen as Supabase's current OAuth server until
 proof says otherwise.
 
+
+Neon and Turso answer different questions:
+
+- **Neon** now has Managed Better Auth and an OAuth/OIDC provider plugin,
+  so it is a real identity-provider candidate in principle. Better Auth
+  has merged opt-in pairwise subject identifiers. Neon's documented AWS
+  regions do not include Canada, so it fails the strict Canada-residency
+  screen even though the technical auth fit is promising. It also does not
+  replace Supabase Auth/PostgREST/Storage/Edge Functions in the product
+  backends.
+- **Turso** is a database service, not a human customer identity provider.
+  It has a Canada region, but its AgentID/OIDC work is for AI agents, not
+  member sign-in. It therefore cannot be the central Dutiva sign-in
+  provider. Using it for product data would be a major database/platform
+  migration away from PostgreSQL/Supabase services, not a cost-only swap.
+
 Prices are the providers' published list prices checked 2026-11-28, in
 USD unless marked otherwise, before tax, exchange-rate movement, metered
 usage and any negotiated terms. They are not quotes. The cost examples
@@ -43,6 +59,38 @@ Two Supabase integration paths must not be confused:
 | **Ory Network** | **Yes** — documented public/pairwise subject identifier algorithms | **No Canada region documented** — current regions are EU, Japan, US East and US West; operational data is globally replicated | **$770/year** base Production plan (about **$64/month**) plus any applicable usage terms | Strong technical fit, weak residency and cost fit |
 | **Keycloak self-hosted** | **Yes** — documented salted SHA-256 pairwise subject mapper | **Yes, if Dutiva deploys it that way** — compute, database, backups, logs and email must all stay in Canada | planning estimate **US$60–150/month** for a minimally resilient production setup, plus operational time; a single-node rehearsal can be **US$10–25/month** | Best strict-Canada/privacy fit, highest operational responsibility |
 | **Managed Keycloak** | **Yes** — same Keycloak capability | **Possibly** — providers advertise cloud/region choice, but Canada-only storage, support access and subprocessors must be contractual | Cloud-IAM's published Starter comparison is **€99/month** for up to 250 users; alternatives around **$149/month** | Lower operational burden, high fixed cost, contracts need review |
+
+## Neon and Turso assessment
+
+**Neon as central identity:** technically credible but residency-blocked
+for Dutiva's strict Canadian posture. Managed Better Auth stores users and
+sessions in the Neon database and can act as an OAuth 2.1/OIDC provider.
+Better Auth now has opt-in pairwise subjects using a server-side HMAC key
+and per-client `subject_type: "pairwise"` registration. However, Neon's
+documented AWS regions are Virginia, Ohio, Oregon, Frankfurt, London,
+Singapore, Sydney and São Paulo — no Canada region. If cross-border
+identity processing ever becomes acceptable, Neon deserves a synthetic
+rehearsal beside Microsoft; until then it cannot satisfy the strict screen.
+It is included in auth pricing up to 60,000 MAU per project on Free and
+1 million MAU on paid plans, but Postgres compute/storage still apply and
+the exact small-production total needs a Neon quote/calculator pass.
+
+**Turso as central identity:** not applicable. Turso Cloud has a Canada
+region (`aws-ca-central-1`) and low entry pricing, but it is a database
+platform. Its OIDC-related AgentID is explicitly for AI agents approving
+sign-ins with keys and inboxes, not a human member identity provider with
+Dutiva-controlled enrollment, recovery, consent, unlinking and erasure
+flows. Turso can consume external auth-provider JWTs; it does not replace
+the provider.
+
+**Neon or Turso as product backends:** out of scope for the sign-in ADR
+and not a cheap substitution. The existing backends use Supabase Auth,
+`auth.users`-keyed RLS, PostgREST, Storage, edge functions, Vault, pg_cron
+and pg_net. Neon is PostgreSQL-compatible but would still require replacing
+those Supabase services. Turso is SQLite-first (with experimental Postgres
+compatibility) and would require a much larger migration plus replacement
+scheduling/auth/API layers. Neither should be considered as a cost-only
+alternative during launch preparation.
 
 ## Cost detail
 
@@ -265,4 +313,10 @@ Before any production migration or member-facing copy:
 - Ory personal-data location: <https://www.ory.com/docs/security-compliance/personal-data-location>
 - Keycloak pairwise mapper: <https://www.keycloak.org/admin-api/protocol-mappers>
 - Managed Keycloak market comparison: <https://www.cloud-iam.com/alternatives/managed-keycloak-providers>
+- Better Auth pairwise subjects: <https://github.com/better-auth/better-auth/pull/8292>
+- Neon Managed Better Auth/OAuth provider: <https://neon.com/docs/auth/about> and
+  <https://neon.com/docs/auth/guides/plugins/oauth-provider>
+- Neon regions/pricing: <https://neon.com/docs/introduction/regions> and <https://neon.com/pricing>
+- Turso regions/pricing/auth scope: <https://turso.tech/blog/turso-cloud-new-regions>,
+  <https://turso.tech/pricing.md> and <https://docs.turso.tech/sdk/authorization>
 - Quebec private-sector act, section 17: <https://www.legisquebec.gouv.qc.ca/fr/document/lc/p-39.1?code=se%3A17&langCont=en>
