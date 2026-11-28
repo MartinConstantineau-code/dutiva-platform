@@ -654,4 +654,75 @@ import Testing
             try DutivaCore.openLibrary(dbPath: db, key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 8, count: 32))
         }
     }
+
+    private func keepLibraryText(core: DutivaCore, name: String, words: Data) throws {
+        let im = try core.shelfImportBegin(fileName: name, size: Int64(words.count), head: words)
+        _ = try core.shelfImportChunk(id: im.id, index: 0, plain: words)
+        _ = try core.shelfImportFlush(id: im.id)
+        _ = try core.shelfImportFinish(id: im.id)
+    }
+
+    private func withCopyProposal(_ body: (DutivaCore, AgentProposal) throws -> Void) throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-agent-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let core = try DutivaCore.openLibrary(
+            dbPath: dir.appendingPathComponent("library.db").path,
+            key: Data(repeating: 1, count: 32), libraryKey: Data(repeating: 9, count: 32))
+        _ = try core.agentSetLevel(level: "prepare")
+        let words = Data(String(repeating: "Notes, page.\n", count: 40).utf8)
+        try keepLibraryText(core: core, name: "report.txt", words: words)
+        try keepLibraryText(core: core, name: "report (1).txt", words: words)
+        _ = try core.agentRun()
+        let proposal = try #require(try core.agentProposals().first)
+        try body(core, proposal)
+    }
+
+    @Test func laterPutsASuggestionOutOfSight() throws {
+        try withCopyProposal { core, proposal in
+            #expect(throws: DutivaError.Rejected(code: "out_of_range")) {
+                try core.agentLater(id: proposal.id, days: 31)
+            }
+            let later = try core.agentLater(id: proposal.id, days: 0)
+            #expect(later.laterUntil != nil)
+            #expect(try core.agentProposals().allSatisfy { $0.id != proposal.id })
+        }
+    }
+
+    @Test func fewerLikeThisMutesThatSuggestion() throws {
+        try withCopyProposal { core, proposal in
+            let settings = try core.agentMute(id: proposal.id)
+            #expect(settings.muted.count == 1)
+            #expect(settings.muted.first?.action == proposal.action)
+            #expect(try core.agentLog(limit: 10).first?.state == "declined")
+        }
+    }
+
+    @Test func askingAgainUnmutesThatSuggestion() throws {
+        try withCopyProposal { core, proposal in
+            _ = try core.agentMute(id: proposal.id)
+            let settings = try core.agentUnmute(action: proposal.action)
+            #expect(settings.muted.isEmpty)
+        }
+    }
+
+    @Test func theWeeklyLooksDayIsOneThroughSevenOrNone() throws {
+        let core = try DutivaCore.preview()
+        #expect(throws: DutivaError.Rejected(code: "out_of_range")) {
+            try core.agentSetWeekly(day: 8)
+        }
+        #expect(try core.agentSetWeekly(day: 2).weeklyDay == 2)
+        #expect(try core.agentSetWeekly(day: nil).weeklyDay == nil)
+    }
+
+    @Test func hrsCeilingIsEmptyBeforeAnyOrganization() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("dutiva-hr-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let core = try DutivaCore.openHr(
+            dbPath: dir.appendingPathComponent("hr.db").path,
+            key: Data(repeating: 2, count: 32), supabaseUrl: "http://localhost", anonKey: "anon")
+        #expect(try core.hrAgentCeiling().isEmpty)
+    }
+
 }

@@ -49,9 +49,13 @@ table, not this page, when a version moves.
   and `wasm-bindgen-cli` at the version `Cargo.lock` pins (`cargo install
   wasm-bindgen-cli --version <pinned> --locked`; the script checks). It
   builds the bridge with shared memory for flutter_rust_bridge's worker
-  pool: `+atomics`, and the linker told outright (`--shared-memory`,
+  pool: `+atomics`; the linker told outright (`--shared-memory`,
   `--import-memory`, the thread-local exports), since current Rust no
-  longer turns shared memory on from `+atomics` alone. It writes
+  longer turns shared memory on from `+atomics` alone; and the C side
+  built `-ftls-model=local-exec` (the only TLS model the bare wasm
+  target accepts). The release profile's symbol stripping is off for
+  this intermediate so wasm-bindgen can read the features section; where
+  Binaryen's `wasm-opt` is installed, it optimizes the output. It writes
   `apps/<app>/web/pkg/` (ignored by git), which `flutter build web`
   copies. Then `flutter build web --wasm --no-web-resources-cdn` (the
   renderer served from the app, never Google's CDN) and `dart run

@@ -5,8 +5,8 @@
 # share one Wasm memory), then wasm-bindgen into the app's web/pkg/, where
 # the bridge's Dart side loads `pkg/dutiva_bridge.js`.
 #
-#   tool/build_web_core.sh wellness            # release
-#   tool/build_web_core.sh wellness --dev      # debug, faster to build
+#   tool/build_web_core.sh hr                  # release
+#   tool/build_web_core.sh hr --dev            # debug, faster to build
 #
 # Runs on Linux (WSL here). Needs: rustup's nightly with rust-src and the
 # wasm32-unknown-unknown target, and wasm-bindgen-cli at the version
@@ -14,7 +14,7 @@
 # stable; only this build uses nightly.
 set -euo pipefail
 
-app="${1:?usage: tool/build_web_core.sh <wellness|invest> [--dev]}"
+app="${1:?usage: tool/build_web_core.sh <app> [--dev]}"
 profile=release
 [[ "${2:-}" == "--dev" ]] && profile=debug
 
@@ -44,7 +44,10 @@ link=(--shared-memory --import-memory --max-memory=4294967296
 RUSTFLAGS="-C target-feature=+atomics,+bulk-memory,+mutable-globals"
 for a in "${link[@]}"; do RUSTFLAGS+=" -C link-arg=$a"; done
 export RUSTFLAGS
-export CFLAGS_wasm32_unknown_unknown="-matomics -mbulk-memory"
+export CFLAGS_wasm32_unknown_unknown="-matomics -mbulk-memory -ftls-model=local-exec"
+# wasm-bindgen reads the features section; the release profile's `strip`
+# would drop it before the glue can tell which wasm conventions apply.
+export CARGO_PROFILE_RELEASE_STRIP=false
 (cd "$root" && cargo +nightly build "${flags[@]}")
 
 mkdir -p "$out"
