@@ -72,6 +72,14 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/sentinel"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/sentinel"/>
 </url>
+<url><loc>https://dutiva.ca/library</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/library"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/bibliotheque"/>
+</url>
+<url><loc>https://dutiva.ca/fr/bibliotheque</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/library"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/bibliotheque"/>
+</url>
 <url><loc>https://dutiva.ca/privacy</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/privacy"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/confidentialite"/>

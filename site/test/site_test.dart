@@ -13,6 +13,7 @@ import 'package:dutiva_website/pricing.dart';
 import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
+import 'package:dutiva_website/pages/library.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
@@ -305,6 +306,25 @@ void main() {
         'managed security', 'SOC(?! 2)', 'blocks?', 'fix(es)?', 'patch(es)?', 'remediates?',
         'breached', 'under attack', 'monitors?',
       ], 'Sentinel');
+    });
+
+    test('Library: says what encryption costs; claims nothing not built', () {
+      for (final l in Lang.values) {
+        expect(body(library, l), contains(libraryKeyNotice.of(l)));
+        expect(body(library, l), contains(library.previewNote!.of(l)));
+      }
+      banned(body(library, Lang.en, [libraryKeyNotice]), [
+        'back(ed)? ?ups?',
+        'sync(s|ed|ing)?',
+        'recover(y|ed)?',
+        'unbreakable',
+        'military-grade',
+        'App Store',
+        'Google Play',
+        'iPhone',
+        'Android',
+        'assistant',
+      ], 'Library');
     });
 
     test('a testing build says what it keeps, wherever it is listed', () {

@@ -217,12 +217,12 @@ const _emptyBuild = Msg(
 const products = [hr, invest, wellness, press, ops, sentinel];
 
 /// Dutiva Library (ADR-0028): a private vault for a person's own files. Its
-/// testing build keeps real files on the device; it has no fact sheet yet,
-/// so no page here: its card goes straight to the app.
+/// testing build keeps real files on the device. It has no fact sheet yet,
+/// so its page (pages/library.dart) claims only what is built.
 const library = Product(
   id: 'library',
   name: Msg('Dutiva Library', 'Bibliothèque Dutiva'),
-  path: Msg.same('https://library.dutiva.ca/app'),
+  path: Msg('/library', '/fr/bibliotheque'),
   area: Msg('Your files', 'Vos fichiers'), // [FR self-authored]
   oneLine: Msg(
     'A private place for your own documents, books, films, music and photos, encrypted on '

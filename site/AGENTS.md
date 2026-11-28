@@ -24,8 +24,9 @@ device. Their pages still say they are not open yet.
 The site has two sides, as a bank has personal and business: **For you**
 (`/for-you`: Wellness, Invest, Careers, Library) and **For organizations**
 (`/for-organizations`: HR, Press, Ops, Sentinel; Wellness too, which an
-organization can offer). Library has no page here (no fact sheet yet):
-its card goes straight to its app. Careers' page (`/careers`) carries HR's
+organization can offer). Library's page (`/library`) has no fact sheet
+behind it yet, so it claims only what `docs/wiki/Library-App.md` says is
+built (the founder asked for a page per product, 2026-11-27). Careers' page (`/careers`) carries HR's
 own words for its job board. Each
 product sets its `side` in
 `lib/products.dart`; the header marks the page's side, and every product

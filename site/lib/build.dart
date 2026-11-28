@@ -12,6 +12,7 @@ import 'pages/sides.dart';
 import 'pages/home.dart';
 import 'pages/hr.dart';
 import 'pages/invest.dart';
+import 'pages/library.dart';
 import 'pages/pricing.dart';
 import 'pages/security.dart';
 import 'pages/support.dart';
@@ -30,6 +31,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   pressPage,
   opsPage,
   sentinelPage,
+  libraryPage,
   privacyPage,
   securityPage,
   contactPage,
