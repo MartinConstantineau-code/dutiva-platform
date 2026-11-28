@@ -58,6 +58,18 @@ Vault-backed invocation was accepted). The web apps compile with their
 project URL and publishable key embedded; production deployment of the
 combined site still needs the full HR React build path.
 
+2026-11-28, round-2 confirmation — the three projects were checked
+against their merged backend repositories. Press, Ops and Sentinel each
+report migrations `0001`–`0008`; every expected function is deployed;
+`press-desk-daily`/`press-desk-feeds`, `ops-sweep` and
+`sentinel-bot-daily` are scheduled; email one-time-code auth points at
+each app's `/app` address; autoconfirm is off; and the security advisors
+return no warning or error findings. Sentinel still has one performance
+advisor warning (`multiple_permissive_policies` on `sentinel_watch`),
+carried into the round-2 advisor item. The required live sign-in check
+still waits for Martin's test account/inbox, so item 1 is confirmed
+operationally but not closed.
+
 ## The core
 
 The Rust tests are named for the rule they hold:
