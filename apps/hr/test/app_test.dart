@@ -723,6 +723,48 @@ void main() {
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
     });
 
+    testWidgets('one grouped Advisor plan is approved once', (tester) async {
+      final core = await seeded()
+        ..agentLevel = 'prepare'
+        ..addAdvisorPlan(const [
+          HrProposedAction(
+            tool: 'tasks.complete',
+            summary: 'Mark payroll preparation done',
+            params: '{"title":"Prepare payroll"}',
+            writes: true,
+            allowed: true,
+          ),
+          HrProposedAction(
+            tool: 'tasks.create',
+            summary: "Add Bea's welcome task",
+            params: '{"title":"Welcome Bea","dueDate":"2026-12-07"}',
+            writes: true,
+            allowed: true,
+          ),
+        ]);
+      await pumpApp(tester, core: core);
+      expect(
+        find.text('From a conversation with the Advisor: run these 2 changes together?'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Mark payroll preparation done'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining("Add Bea's welcome task"),
+        findsOneWidget,
+      );
+      await press(tester, 'approve-p-1');
+      final ran = core.asked.where((a) => a.startsWith('action ')).toList();
+      expect(ran, hasLength(2));
+      expect(ran[0], startsWith('action tasks.complete {"title":"Prepare payroll"}'));
+      expect(
+        ran[1],
+        startsWith('action tasks.create {"title":"Welcome Bea","dueDate":"2026-12-07"}'),
+      );
+    });
+
     testWidgets('a declined suggestion stays declined, in French', (tester) async {
       final core = await seeded()
         ..agentLevel = 'prepare';

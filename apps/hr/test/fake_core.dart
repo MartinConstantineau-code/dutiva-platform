@@ -1627,6 +1627,7 @@ class FakeCore implements CorePort {
   /// The organization's ceiling, as an admin last set it.
   var orgCaps = <AgentCap>[];
   final _proposals = <String, AgentProposal>{};
+  final _planWrites = <String, List<HrProposedAction>>{};
 
   /// Set aside with "Later": out of the list, as the core keeps it out of
   /// sight until its day.
@@ -1685,9 +1686,32 @@ class FakeCore implements CorePort {
     expiresAt: p.expiresAt,
     decidedAt: state == 'pending' ? null : '2026-11-22T12:00:00Z',
     undoable: state == 'done',
-    origin: 'look',
-    steps: const [],
+    origin: p.origin,
+    steps: p.steps,
   );
+
+  /// Files one grouped Advisor answer, as the core does when it holds two
+  /// or more writes this member may run.
+  void addAdvisorPlan(List<HrProposedAction> writes) {
+    final id = 'p-${++_p}';
+    _planWrites[id] = writes;
+    _proposals[id] = AgentProposal(
+      id: id,
+      kind: 'record',
+      action: 'hr.advisor_plan',
+      subject: [for (final a in writes) a.tool],
+      args: ['${writes.length}'],
+      sources: const [],
+      state: 'pending',
+      createdAt: '2026-11-22T12:00:00Z',
+      expiresAt: '2026-11-29T12:00:00Z',
+      undoable: false,
+      origin: 'chat',
+      steps: [
+        for (final a in writes) AgentStep(action: 'hr.advisor_action', args: [a.summary]),
+      ],
+    );
+  }
 
   @override
   Future<AgentSettings> agentSettings() async => _agent();
@@ -1774,7 +1798,13 @@ class FakeCore implements CorePort {
     if (p == null || p.state != 'pending') {
       throw const Failure(kind: FailureKind.rejected, code: 'not_pending');
     }
-    await _moveDue(p.subject.first, p.args[2]);
+    if (p.action == 'hr.advisor_plan') {
+      for (final a in _planWrites[id] ?? const <HrProposedAction>[]) {
+        await runAction(a.tool, a.params, 'en', '2026-11-22');
+      }
+    } else {
+      await _moveDue(p.subject.first, p.args[2]);
+    }
     return _proposals[id] = _withAgent(p, state: 'done', by: 'person');
   }
 

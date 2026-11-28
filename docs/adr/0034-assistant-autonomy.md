@@ -376,3 +376,15 @@ Open: which kinds come first. Until then, what the site and the
 marketing say matches what's built: the assistants act on their own only
 for the kinds and the limits the person has allowed.
 
+## Amended 2026-11-27 (late night): one answer, one plan
+
+**A conversation's writes are grouped.** When one answer of HR's Advisor
+proposes two or more writes the member may run, the core files one
+proposal, `hr.advisor_plan`, rather than one for each. Its steps are the
+answer's actions in order; one approval runs them through the same
+`hr_run_action` checks as a card. The run stops at the first refusal, and
+the undo record keeps what ran. Undo takes back the steps that still can
+be (a created task not yet touched is cancelled; a task the plan completed
+returns to its earlier status). Records that are attestations or external
+acts — a message logged or marked sent, a document approved or sent for
+signature — stay, as a person's own undo would.
