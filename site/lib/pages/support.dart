@@ -402,14 +402,15 @@ final careersPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Careers — open roles from Canadian employers',
-    'Dutiva Carrières — postes ouverts d’employeurs canadiens', // [FR self-authored]
+    'Dutiva Careers — job openings from Canadian employers',
+    // [FR self-authored]
+    'Dutiva Carrières — offres d’emploi d’employeurs canadiens',
   ),
   description: const Msg(
-    'Browse open positions from Canadian employers hiring through Dutiva. Create a free '
-        'candidate profile once and apply, in English or French.',
+    'Find jobs with Canadian employers hiring through Dutiva. Create a free candidate '
+        'profile once and apply, in English or French.',
     // [FR self-authored]
-    'Parcourez les postes ouverts d’employeurs canadiens qui recrutent avec Dutiva. Créez un '
+    'Trouvez un emploi chez des employeurs canadiens qui recrutent avec Dutiva. Créez un '
         'profil candidat gratuit une fois et postulez, en français ou en anglais.',
   ),
   body: (l) => [

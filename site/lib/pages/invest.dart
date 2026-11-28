@@ -24,16 +24,18 @@ final investPage = Page(
   path: invest.path,
   side: Side.you,
   title: const Msg(
-    'Dutiva Invest: know why you own it',
-    'Dutiva Invest : sachez pourquoi vous le détenez',
+    'Dutiva Invest — an investment journal: know why you own it',
+    // [FR self-authored]
+    'Dutiva Invest — un journal pour savoir pourquoi vous détenez vos placements',
   ),
   description: const Msg(
-    'Write down why you own each investment. Dutiva Invest checks in with you and shows, in '
-        'plain words, whether that reason still holds. Invite-only. Not investment advice.',
-    // [FR self-authored] (the landing's heroBody, then the access and advice lines)
-    'Notez pourquoi vous détenez chaque placement. Dutiva Invest fait le point avec vous et '
-        'montre, en mots simples, si cette raison tient toujours. Sur invitation. Ce n’est pas '
-        'un conseil en placement.',
+    'An investment journal: write down why you own each investment, and Dutiva Invest '
+        'shows in plain words whether that reason still holds. Invite-only. Not investment '
+        'advice.',
+    // [FR self-authored]
+    'Un journal de placements : notez pourquoi vous détenez chaque placement, et Dutiva '
+        'Invest montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
+        'n’est pas un conseil en placement.',
   ),
   body: (l) => [
     hero(

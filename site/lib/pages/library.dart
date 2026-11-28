@@ -36,17 +36,16 @@ final libraryPage = Page(
   path: library.path,
   side: Side.you,
   title: const Msg(
-    'Dutiva Library — a private, encrypted place for your own files (testing build)',
+    'Dutiva Library — private, encrypted storage for your own files',
     // [FR self-authored]
-    'Bibliothèque Dutiva — un espace privé et chiffré pour vos propres fichiers (version '
-        'd’essai)',
+    'Bibliothèque Dutiva — stockage privé et chiffré pour vos propres fichiers',
   ),
   description: const Msg(
     'Keep your own documents, books, films, music and photos in one private library, '
         'encrypted on your device. An early testing build: no sign-in yet.',
     // [FR self-authored]
-    'Gardez vos propres documents, livres, films, musique et photos dans une bibliothèque '
-        'privée, chiffrée sur votre appareil. Une version d’essai : pas encore de connexion.',
+    'Gardez vos propres documents, livres, films, musique et photos dans une bibliothèque'
+        ' privée, chiffrée sur votre appareil. Une version d’essai : pas encore de connexion.',
   ),
   body: (l) => [
     hero(

@@ -52,16 +52,17 @@ final hrPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva — HR compliance support for Canadian employers',
-    'Dutiva — Soutien à la conformité RH pour les employeurs canadiens',
+    'HR compliance software for Canadian employers | Dutiva',
+    // [FR self-authored]
+    'Logiciel de conformité RH pour employeurs canadiens | Dutiva',
   ),
   description: const Msg(
     'HR compliance software for employers in Ontario, Quebec and federally regulated '
         'workplaces: jurisdiction-specific guidance and review-ready documents, in English '
         'and French. Dutiva does not provide legal advice.',
     // [FR self-authored]
-    'Conformité RH pour les employeurs de l’Ontario, du Québec et des milieux sous '
-        'réglementation fédérale : des conseils propres à chaque juridiction et des documents '
+    'Logiciel de conformité RH pour les employeurs de l’Ontario, du Québec et de '
+        'compétence fédérale : des conseils propres à chaque juridiction et des documents '
         'prêts à réviser. Dutiva ne fournit pas de conseils juridiques.',
   ),
   body: (l) {

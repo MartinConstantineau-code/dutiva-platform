@@ -37,14 +37,18 @@ final wellnessPage = Page(
   side: Side.you,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Wellness — a private space to keep track of how you’re doing',
-    'Dutiva Mieux-être — un espace privé pour suivre comment vous allez',
+    'Dutiva Wellness — a private check-in, habit and journal app',
+    // [FR self-authored]
+    'Dutiva Mieux-être — une application privée de bilans, d’habitudes et de journal',
   ),
   description: const Msg(
-    'Daily check-ins, habits, a private journal, and gentle trends — with Mira, a companion '
-        'who keeps track alongside you. Non-clinical self-tracking.',
-    'Bilans quotidiens, habitudes, journal privé et tendances en douceur — avec Mira, un '
-        'compagnon qui fait le suivi avec vous. Autosurveillance non clinique.',
+    'Daily check-ins, a habit tracker, a private journal and gentle trends, with Mira, a '
+        'companion who keeps track alongside you. Non-clinical self-tracking, in English and '
+        'French.',
+    // [FR self-authored]
+    'Bilans quotidiens, suivi d’habitudes, journal privé et tendances en douceur, avec '
+        'Mira, un compagnon qui fait le suivi avec vous. Autosurveillance non clinique, en '
+        'français et en anglais.',
   ),
   body: (l) => [
     hero(

@@ -20,17 +20,18 @@ Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   serifTitles: true,
   title: const Msg(
-    'Dutiva — Canadian apps for people and organizations, in English and French',
-    'Dutiva — des applications canadiennes pour les personnes et les organisations',
-  ), // [FR self-authored]
-  description: const Msg(
-    'Dutiva Canada Inc. makes apps in English and French. For organizations: HR compliance '
-        'support today, with apps for press, operations and security checks in development. '
-        'For you: wellbeing, your portfolio, your files and open roles.',
+    'Dutiva — Canadian HR compliance software and personal apps',
     // [FR self-authored]
-    'Dutiva Canada Inc. conçoit des applications en français et en anglais. Pour les '
-        'organisations : la conformité RH dès aujourd’hui, et d’autres outils en développement. '
-        'Pour vous : mieux-être, portefeuille, fichiers et emplois.',
+    'Dutiva — conformité RH et applications canadiennes bilingues',
+  ),
+  description: const Msg(
+    'HR compliance software for Ontario, Quebec and federally regulated employers, plus '
+        'private apps for your wellbeing, investments, files and job search. In English and '
+        'French.',
+    // [FR self-authored]
+    'Conformité RH pour les employeurs de l’Ontario, du Québec et de compétence fédérale,'
+        ' et des applications privées pour votre mieux-être, vos placements, vos fichiers et '
+        'votre emploi.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',

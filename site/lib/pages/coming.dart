@@ -73,17 +73,18 @@ final pressPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Press — a press desk for your organization (in development)',
-    'Dutiva Press — un bureau de presse pour votre organisation (en développement)', // [FR self-authored]
+    'Dutiva Press — a bilingual press release and media relations desk',
+    // [FR self-authored]
+    'Dutiva Press — un bureau de presse bilingue : communiqués et relations médias',
   ),
   description: const Msg(
-    'A self-serve press desk: campaigns, an English and French release studio, media contacts '
-        'and pitches, coverage tracking, a public newsroom, and Paige, its assistant. In '
-        'development.',
+    'A bilingual press desk, in development: PR campaigns, press releases in English and '
+        'French, media contacts and pitches, coverage tracking, a public newsroom, and Paige,'
+        ' its assistant.',
     // [FR self-authored]
-    'Un bureau de presse en libre-service : campagnes, studio de communiqués en français et en '
-        'anglais, contacts médias et démarches, suivi des retombées, salle de presse publique, '
-        'et Paige, son assistante. En développement.',
+    'Un bureau de presse bilingue, en développement : campagnes de relations publiques, '
+        'communiqués en français et en anglais, contacts médias, suivi des retombées, salle '
+        'de presse publique et Paige, son assistante.',
   ),
   body: (l) => [
     _hero(
@@ -187,16 +188,18 @@ final opsPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva Ops — the records a business runs on (in development)',
-    'Dutiva Ops — les dossiers sur lesquels repose une entreprise (en développement)', // [FR self-authored]
+    'Dutiva Ops — records and operations software for organizations',
+    // [FR self-authored]
+    'Dutiva Ops — logiciel de dossiers et d’opérations pour les organisations',
   ),
   description: const Msg(
-    'A self-serve app where an organization keeps the records it runs on: relationships, '
-        'work, records, and finance and governance, with Helm, its assistant. In development.',
+    'Operations software, in development, where an organization will keep the records it '
+        'runs on: relationships, work, records, and finance and governance, with Helm, its '
+        'assistant.',
     // [FR self-authored]
-    'Une application en libre-service où une organisation garde les dossiers sur lesquels '
-        'elle repose : relations, travail, documents, finances et gouvernance, avec Helm, son '
-        'assistant. En développement.',
+    'Un logiciel d’opérations, en développement, où une organisation gardera les dossiers'
+        ' sur lesquels elle repose : relations, travail, documents, finances et gouvernance, '
+        'avec Helm, son assistant.',
   ),
   body: (l) => [
     _hero(
@@ -292,16 +295,18 @@ final sentinelPage = Page(
   path: sentinel.path,
   side: Side.organizations,
   title: const Msg(
-    'Dutiva Sentinel — what your organization owns, and what the checks find (in development)',
+    'Dutiva Sentinel — an asset register with scheduled security checks',
     // [FR self-authored]
-    'Dutiva Sentinel — vos actifs, et ce que les vérifications trouvent (en développement)',
+    'Dutiva Sentinel — registre d’actifs et vérifications de sécurité planifiées',
   ),
   description: const Msg(
-    'Register what your organization owns, have it checked on a schedule, and see what the '
-        'checks find, with Vigil, its assistant. In development.',
+    'In development: register what your organization owns, from domains and hosts to '
+        'devices, have it checked on a schedule, and see what the checks find, with Vigil, '
+        'its assistant.',
     // [FR self-authored]
-    'Inscrivez ce que votre organisation possède, faites-le vérifier selon un horaire et '
-        'voyez ce que les vérifications trouvent, avec Vigil, son assistant. En développement.',
+    'En développement : inscrivez ce que votre organisation possède, des domaines et '
+        'hôtes aux appareils, faites-le vérifier selon un horaire et voyez ce que les '
+        'vérifications trouvent, avec Vigil.',
   ),
   body: (l) => [
     _hero(
