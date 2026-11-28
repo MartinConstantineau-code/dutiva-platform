@@ -174,7 +174,6 @@ pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
 ///
 /// # Errors
 /// `Rejected`: `unknown_kind`, `unknown_level`.
-#[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
 pub(crate) fn caps_value(caps: &[AgentCap]) -> Result<Value> {
     let mut out = serde_json::Map::new();
     for c in caps {
@@ -457,13 +456,38 @@ impl Core {
         self.agent_settings()
     }
 
+    pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
+        self.db()
+            .meta_set(&format!("agent_ceiling:{org}"), Some(&value.to_string()))
+    }
+
+    pub(crate) fn agent_stored_org_ceiling(&self, org: &str) -> Result<Vec<AgentCap>> {
+        let value: Value = self
+            .db()
+            .meta_get(&format!("agent_ceiling:{org}"))?
+            .and_then(|v| serde_json::from_str(&v).ok())
+            .unwrap_or(Value::Null);
+        Ok(caps_from(&value))
+    }
+
     /// The organization's ceiling, from the product that has one.
     #[allow(clippy::unnecessary_wraps)]
-    #[cfg_attr(not(feature = "hr_workspace"), allow(clippy::unused_self))]
     fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
         #[cfg(feature = "hr_workspace")]
         if self.hr_product().is_ok() {
             return self.hr_agent_ceiling();
+        }
+        #[cfg(feature = "ops_workspace")]
+        if self.ops_product().is_ok() {
+            return self.ops_agent_ceiling();
+        }
+        #[cfg(feature = "press_workspace")]
+        if self.press_product().is_ok() {
+            return self.press_agent_ceiling();
+        }
+        #[cfg(feature = "sentinel_workspace")]
+        if self.sentinel_product().is_ok() {
+            return self.sentinel_agent_ceiling();
         }
         Ok(Vec::new())
     }

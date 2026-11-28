@@ -12,6 +12,8 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_assistant/stand_in.dart' show agentCeilings;
+
 import 'core_port.dart';
 import 'workspace.dart';
 
@@ -543,6 +545,7 @@ class LocalCore implements CorePort {
 
   String agentLevel = 'suggest';
   bool agentChosen = false;
+  List<AgentCap> agentCaps = const [];
   bool agentPaused = false;
   final _agentProposals = <String, AgentProposal>{};
   int _agentIds = 0;
@@ -553,7 +556,7 @@ class LocalCore implements CorePort {
     paused: agentPaused,
     act: const [],
     dailyMax: 25,
-    orgCaps: const [],
+    orgCaps: agentCaps,
     muted: List.of(_agentMuted),
     weeklyDay: _agentWeekly,
     weeklyFound: 0,
@@ -575,6 +578,26 @@ class LocalCore implements CorePort {
     origin: 'look',
     steps: const [],
   );
+
+  static const _ceilingOrder = ['off', 'suggest', 'prepare', 'act'];
+
+  @override
+  Future<List<AgentCap>> agentCeiling() async => agentCaps;
+
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async {
+    if (!manages) throw refuse('admin_only');
+    for (final c in caps) {
+      final ceiling = agentCeilings[c.kind];
+      if (ceiling == null) throw refuse('unknown_kind');
+      if (!_ceilingOrder.contains(c.level)) throw refuse('unknown_level');
+    }
+    agentCaps = [
+      for (final c in caps)
+        if (_ceilingOrder.indexOf(c.level) < _ceilingOrder.indexOf(agentCeilings[c.kind]!)) c,
+    ];
+    return agentCaps;
+  }
 
   @override
   Future<AgentSettings> agentSettings() async => _agentSettings();

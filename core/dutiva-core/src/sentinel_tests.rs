@@ -110,7 +110,8 @@ impl Remote for Fake {
                     .iter()
                     .map(|(id, name, role, tier)| {
                         json!({"organization_id": id, "name": name, "role": role,
-                               "scan_max_tier": tier, "deletion_requested_at": null})
+                               "scan_max_tier": tier, "deletion_requested_at": null,
+                               "agent_ceiling": {}})
                     })
                     .collect(),
             )),
@@ -157,6 +158,18 @@ impl Remote for Fake {
     fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
         let s = self.0.lock().unwrap();
         let table = table_of(path);
+        if table == "organizations" {
+            let ids = path
+                .split("id=in.(")
+                .nth(1)
+                .and_then(|rest| rest.split(')').next())
+                .unwrap_or_default()
+                .split(',')
+                .filter(|id| !id.is_empty())
+                .map(|id| json!({"id": id, "agent_ceiling": {}}))
+                .collect();
+            return Ok(Value::Array(ids));
+        }
         let org = param(path, "organization_id");
         Ok(Value::Array(s.tables.get(&table).map_or_else(
             Vec::new,
@@ -1696,6 +1709,56 @@ mod assistant {
             calls
                 .iter()
                 .any(|(n, b)| n == "sentinel-ai" && b["suggestion_id"] == json!(check))
+        );
+    }
+
+    #[test]
+    fn the_organizations_ceiling_lowers_vigil() {
+        use crate::agent::AgentCap;
+        let cap = |kind: &str, level: &str| AgentCap {
+            kind: kind.into(),
+            level: level.into(),
+        };
+        let (_fake, core, _org) = member("owner");
+        let in_five = rfc3339(OffsetDateTime::now_utc() + Duration::days(5));
+        core.sentinel_save_attestation(&SentinelAttestation {
+            subject: "Google Workspace".into(),
+            claim: "mfa".into(),
+            attested_until: Some(in_five),
+            ..SentinelAttestation::default()
+        })
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let waiting = core.agent_proposals().unwrap().remove(0);
+
+        assert!(
+            core.sentinel_set_agent_ceiling(&[cap("spend", "off")])
+                .is_err()
+        );
+        assert!(
+            core.sentinel_set_agent_ceiling(&[cap("send", "always")])
+                .is_err()
+        );
+        let set = core
+            .sentinel_set_agent_ceiling(&[cap("record", "off"), cap("verdict", "suggest")])
+            .unwrap();
+        assert_eq!(set, vec![cap("record", "off")]);
+        assert_eq!(core.agent_settings().unwrap().org_caps, set);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert!(matches!(
+            core.agent_approve(&waiting.id),
+            Err(CoreError::Rejected(c)) if c == "org_ceiling"
+        ));
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Off
+        );
+        core.sentinel_set_agent_ceiling(&[]).unwrap();
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Prepare
         );
     }
 }

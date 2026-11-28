@@ -122,6 +122,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(context.t(OpsProfile.edit)),
                     onTap: () => open(context, OrganizationScreen(workspace: w)),
                   ),
+                if (m != null && m.manages)
+                  AgentCeilingEditor(
+                    host: w,
+                    look: helmLook(w),
+                    kinds: const ['record', 'remind'],
+                    title: OpsAgent.orgTitle,
+                    note: OpsAgent.orgNote,
+                    each: OpsAgent.capEach,
+                    save: (caps) async {
+                      final kept = await w.core.setAgentCeiling(caps);
+                      await w.changed();
+                      return kept;
+                    },
+                  ),
                 if (m != null)
                   ListTile(
                     key: const ValueKey('my-name'),

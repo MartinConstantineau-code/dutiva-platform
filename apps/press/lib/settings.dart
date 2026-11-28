@@ -85,6 +85,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: Text(context.t(PressCommon.switchOrg)),
                     onTap: () => w.switchTo(m.organizationId),
                   ),
+              if (w.active?.manages ?? false)
+                AgentCeilingEditor(
+                  host: w,
+                  look: paigeLook(w),
+                  kinds: const ['remind', 'record', 'organize'],
+                  title: PressAgent.orgTitle,
+                  note: PressAgent.orgNote,
+                  each: PressAgent.capEach,
+                  save: (caps) async {
+                    final kept = await w.core.setAgentCeiling(caps);
+                    await w.changed();
+                    return kept;
+                  },
+                ),
               ListTile(
                 key: const ValueKey('sync-now'),
                 contentPadding: EdgeInsets.zero,

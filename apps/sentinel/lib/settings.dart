@@ -205,6 +205,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     if (v != null) w.switchTo(v);
                   },
                 ),
+              if (w.manages)
+                AgentCeilingEditor(
+                  host: w,
+                  look: sentinelLook,
+                  kinds: const ['record', 'organize', 'verdict'],
+                  title: SentinelAgent.orgTitle,
+                  note: SentinelAgent.orgNote,
+                  each: SentinelAgent.capEach,
+                  save: (caps) async {
+                    final kept = await w.core.setAgentCeiling(caps);
+                    await w.changed();
+                    return kept;
+                  },
+                ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(

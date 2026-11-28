@@ -95,6 +95,12 @@ abstract interface class CorePort {
   Future<List<OpsMembership>> memberships();
   Future<OpsMembership?> activeMembership();
   Future<void> setActiveOrganization(String organizationId);
+
+  /// The organization's ceiling (ADR-0034): only the kinds it lowers.
+  Future<List<AgentCap>> agentCeiling();
+
+  /// Sets it (an admin's; synced with the organization's settings).
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps);
   Future<String?> myMemberId();
 
   /// The organization's profile (owners and admins; online); a null keeps
@@ -370,6 +376,11 @@ class BridgeCore implements CorePort {
   @override
   Future<void> setActiveOrganization(String organizationId) =>
       _core.setOpsActiveOrganization(organizationId: organizationId);
+  @override
+  Future<List<AgentCap>> agentCeiling() => _core.opsAgentCeiling();
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) =>
+      _core.opsSetAgentCeiling(caps: caps);
   @override
   Future<String?> myMemberId() => _core.opsMyMemberId();
   @override

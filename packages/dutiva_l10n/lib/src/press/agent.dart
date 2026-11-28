@@ -51,6 +51,15 @@ abstract final class PressAgent {
     'Accepté de la file de révision : {title}',
   );
 
+  // The organization's ceiling (admins): how far every member's Paige
+  // may go, kind by kind, on the organization's screen.
+  static const orgTitle = Msg('How far Paige may go here', 'Jusqu’où Paige peut aller ici');
+  static const orgNote = Msg(
+    'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
+    'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
+  );
+  static const capEach = Msg('As each person chooses', 'Selon le choix de chaque personne');
+
   /// Under the settings: what Paige looks at.
   static const what = Msg(
     'Paige looks at follow-ups you planned, campaigns past their end and still open, and the review queue, on this device. Nothing is sent or published, and every suggestion waits for you.',

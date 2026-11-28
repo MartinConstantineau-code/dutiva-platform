@@ -1289,4 +1289,57 @@ mod tests {
             .unwrap();
         assert_eq!(t.due_at.as_deref(), Some("2020-01-01T12:00:00Z"));
     }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn the_organizations_ceiling_lowers_helm() {
+        use crate::agent::AgentCap;
+        let cap = |kind: &str, level: &str| AgentCap {
+            kind: kind.into(),
+            level: level.into(),
+        };
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let me = core.ops_my_member_id().unwrap();
+        core.ops_save_task(&OpsTask {
+            title: "Renew insurance".into(),
+            assignee_member_id: me,
+            due_at: Some("2020-01-01".into()),
+            ..Default::default()
+        })
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let waiting = core.agent_proposals().unwrap().remove(0);
+
+        assert!(core.ops_set_agent_ceiling(&[cap("spend", "off")]).is_err());
+        assert!(
+            core.ops_set_agent_ceiling(&[cap("send", "always")])
+                .is_err()
+        );
+        let set = core
+            .ops_set_agent_ceiling(&[cap("record", "off"), cap("remind", "prepare")])
+            .unwrap();
+        assert_eq!(set, vec![cap("remind", "prepare"), cap("record", "off")]);
+        assert_eq!(core.agent_settings().unwrap().org_caps, set);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert!(matches!(
+            core.agent_approve(&waiting.id),
+            Err(crate::CoreError::Rejected(c)) if c == "org_ceiling"
+        ));
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Off
+        );
+        assert_eq!(
+            fake.0.lock().unwrap().patches.last().unwrap().1,
+            json!({"agent_ceiling": {"record": "off", "remind": "prepare"}})
+        );
+        core.ops_set_agent_ceiling(&[]).unwrap();
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Prepare
+        );
+    }
 }

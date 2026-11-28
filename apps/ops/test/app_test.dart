@@ -1517,6 +1517,18 @@ void main() {
       }
     });
   });
+  testWidgets('an owner lowers Helm for the organization', (tester) async {
+    final core = await pumpApp(tester);
+    await tap(tester, 'open-settings');
+    expect(find.byKey(const ValueKey('org-agent')), findsOneWidget);
+    expect(find.byKey(const ValueKey('org-cap-record')), findsOneWidget);
+    expect(find.byKey(const ValueKey('org-cap-remind')), findsOneWidget);
+    await tap(tester, 'org-cap-record');
+    await tester.tap(find.text(AgentText.caps['suggest']!.en).last);
+    await tester.pumpAndSettle();
+    expect(core.agent.orgCaps.single.kind, 'record');
+    expect(core.agent.orgCaps.single.level, 'suggest');
+  });
 }
 
 String _offset(DateTime t) {
