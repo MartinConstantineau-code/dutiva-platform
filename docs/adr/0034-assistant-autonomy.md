@@ -300,9 +300,10 @@ yet worked on. The group's kind is its steps' kind, so its ceiling is
 theirs.
 
 **Paige may keep the review queue's memories without asking**, at "Do
-the legwork for me" with the switch (`organize`), logged. Undo needs
-Press's server to forget a memory, which it can't yet; the switch says
-so.
+the legwork for me" with the switch (`organize`), logged. A kept memory
+carries its server id in the proposal's undo record, and Undo asks
+Press's server to forget it (`press-ai`'s `forget-memory`, RLS-checked as
+the member's own) while it is there.
 
 **Background looks for HR, Ops, Press, Sentinel, Careers and Library.**
 They get Android projects (store IDs `ca.dutiva.hr`, `.ops`, `.press`,
@@ -374,6 +375,34 @@ one kind at a time. Each such amendment says:
 Open: which kinds come first. Until then, what the site and the
 marketing say matches what's built: the assistants act on their own only
 for the kinds and the limits the person has allowed.
+
+## Amended 2026-11-27 (late night): one answer, one plan
+
+**A conversation's writes are grouped.** When one answer of HR's Advisor
+proposes two or more writes the member may run, the core files one
+proposal, `hr.advisor_plan`, rather than one for each. Its steps are the
+answer's actions in order; one approval runs them through the same
+`hr_run_action` checks as a card. The run stops at the first refusal, and
+the undo record keeps what ran. Undo takes back the steps that still can
+be (a created task not yet touched is cancelled; a task the plan completed
+returns to its earlier status). Records that are attestations or external
+acts — a message logged or marked sent, a document approved or sent for
+signature — stay, as a person's own undo would.
+
+## Amended 2026-11-28: the ceiling reaches Ops, Press and Sentinel
+
+The organization ceiling of the 2026-11-27 amendment is no longer HR's
+alone. Ops, Press and Sentinel carry the same `agent_ceiling` object on
+their organization rows (migration 0007 in each backend repository,
+committed there but not applied by the client); the core reads it with
+the organization record, and an owner or admin sets it from the app's
+organization settings. Ops lists Helm's `record` and `remind`; Press
+lists Paige's `remind`, `record` and `organize`; Sentinel lists Vigil's
+`record`, `organize` and `verdict`. The same rule holds everywhere: the
+lowest of the person's choice, the kind's own ceiling and the
+organization's applies, a kind turned off is not proposed even when
+asked, what waited in it is withdrawn, and nothing the organization
+keeps below `act` may run alone.
 
 ## Amended 2026-11-27 (late night): the same two switches on iOS
 

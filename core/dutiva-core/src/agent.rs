@@ -174,7 +174,6 @@ pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
 ///
 /// # Errors
 /// `Rejected`: `unknown_kind`, `unknown_level`.
-#[cfg_attr(not(feature = "hr_workspace"), allow(dead_code))]
 pub(crate) fn caps_value(caps: &[AgentCap]) -> Result<Value> {
     let mut out = serde_json::Map::new();
     for c in caps {
@@ -457,13 +456,38 @@ impl Core {
         self.agent_settings()
     }
 
+    pub(crate) fn agent_store_org_ceiling(&self, org: &str, value: &Value) -> Result<()> {
+        self.db()
+            .meta_set(&format!("agent_ceiling:{org}"), Some(&value.to_string()))
+    }
+
+    pub(crate) fn agent_stored_org_ceiling(&self, org: &str) -> Result<Vec<AgentCap>> {
+        let value: Value = self
+            .db()
+            .meta_get(&format!("agent_ceiling:{org}"))?
+            .and_then(|v| serde_json::from_str(&v).ok())
+            .unwrap_or(Value::Null);
+        Ok(caps_from(&value))
+    }
+
     /// The organization's ceiling, from the product that has one.
     #[allow(clippy::unnecessary_wraps)]
-    #[cfg_attr(not(feature = "hr_workspace"), allow(clippy::unused_self))]
     fn agent_org_caps(&self) -> Result<Vec<AgentCap>> {
         #[cfg(feature = "hr_workspace")]
         if self.hr_product().is_ok() {
             return self.hr_agent_ceiling();
+        }
+        #[cfg(feature = "ops_workspace")]
+        if self.ops_product().is_ok() {
+            return self.ops_agent_ceiling();
+        }
+        #[cfg(feature = "press_workspace")]
+        if self.press_product().is_ok() {
+            return self.press_agent_ceiling();
+        }
+        #[cfg(feature = "sentinel_workspace")]
+        if self.sentinel_product().is_ok() {
+            return self.sentinel_agent_ceiling();
         }
         Ok(Vec::new())
     }
@@ -1186,7 +1210,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "ops_workspace"
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -1200,6 +1225,8 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_can_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_can_undo(a, undo),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_can_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_can_undo(a, undo),
             _ => {
@@ -1243,7 +1270,8 @@ impl Core {
             feature = "hr_workspace",
             feature = "sentinel_workspace",
             all(feature = "trades", feature = "checkups", feature = "charter"),
-            feature = "ops_workspace"
+            feature = "ops_workspace",
+            feature = "press_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -1257,6 +1285,8 @@ impl Core {
             a if a.starts_with("sentinel.") => self.sentinel_agent_undo(a, undo),
             #[cfg(feature = "ops_workspace")]
             a if a.starts_with("ops.") => self.ops_agent_undo(a, undo),
+            #[cfg(feature = "press_workspace")]
+            a if a.starts_with("press.") => self.press_agent_undo(a, undo),
             #[cfg(all(feature = "trades", feature = "checkups", feature = "charter"))]
             a if a.starts_with("invest.") => self.invest_agent_undo(a, undo),
             _ => {
@@ -1828,7 +1858,7 @@ impl Core {
         Ok(out)
     }
 
-    fn hr_task_by_id(&self, id: &str) -> Result<Option<crate::hr_compliance::HrTask>> {
+    pub(crate) fn hr_task_by_id(&self, id: &str) -> Result<Option<crate::hr_compliance::HrTask>> {
         Ok(self.hr_tasks()?.into_iter().find(|t| t.id == id))
     }
 
@@ -1857,6 +1887,7 @@ impl Core {
                 Ok(json!({ "task": id }))
             }
             crate::hr_actions::HR_ADVISOR_ACTION => self.hr_advisor_agent_do(payload),
+            crate::hr_actions::HR_ADVISOR_PLAN => self.hr_advisor_plan_do(payload),
             HR_ONBOARDING => {
                 // Each step a task, those whose title an unfinished task
                 // already has left out; all or nothing written here.
@@ -1914,6 +1945,9 @@ impl Core {
     }
 
     fn hr_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        if action == crate::hr_actions::HR_ADVISOR_PLAN {
+            return self.hr_advisor_plan_can_undo(undo);
+        }
         if action == HR_ONBOARDING {
             // While any of its tasks is still untouched.
             let tasks = self.hr_tasks()?;
@@ -1940,6 +1974,9 @@ impl Core {
     }
 
     fn hr_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        if action == crate::hr_actions::HR_ADVISOR_PLAN {
+            return self.hr_advisor_plan_undo(undo);
+        }
         if action == HR_ONBOARDING {
             // The untouched ones are cancelled; one already worked on stays.
             for id in undo["tasks"]

@@ -12,6 +12,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
+        AgentCap,
         AgentProposal,
         AgentRun,
         AgentSettings,
@@ -72,6 +73,12 @@ abstract interface class CorePort {
   Future<List<SentinelMembership>> memberships();
   Future<SentinelMembership?> activeMembership();
   Future<void> setActiveOrganization(String organizationId);
+
+  /// The organization's ceiling (ADR-0034): only the kinds it lowers.
+  Future<List<AgentCap>> agentCeiling();
+
+  /// Sets it (an admin's; synced with the organization's settings).
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps);
 
   // The estate (offline, queued).
   Future<List<SentinelAsset>> assets({bool includeArchived = false});
@@ -217,6 +224,11 @@ class BridgeCore implements CorePort {
   @override
   Future<void> setActiveOrganization(String organizationId) =>
       _core.setSentinelActiveOrganization(organizationId: organizationId);
+  @override
+  Future<List<AgentCap>> agentCeiling() => _core.sentinelAgentCeiling();
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) =>
+      _core.sentinelSetAgentCeiling(caps: caps);
 
   @override
   Future<List<SentinelAsset>> assets({bool includeArchived = false}) =>

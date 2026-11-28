@@ -19399,6 +19399,72 @@ impl DutivaCore {
             .collect())
     }
 
+    /// OPS: how far the organization lets Helm go, kind by kind
+    /// (only the kinds it lowers).
+    pub fn ops_agent_ceiling(&self) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .ops_agent_ceiling()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// OPS: sets the organization's ceiling (an admin's). `rejected`
+    /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+    pub fn ops_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .ops_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Press: how far the organization lets Paige go, kind by kind
+    /// (only the kinds it lowers).
+    pub fn press_agent_ceiling(&self) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .press_agent_ceiling()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Press: sets the organization's ceiling (an admin's). `rejected`
+    /// (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+    pub fn press_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .press_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Sentinel: how far the organization lets Vigil go, kind by kind
+    /// (only the kinds it lowers).
+    pub fn sentinel_agent_ceiling(&self) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .sentinel_agent_ceiling()?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
+    /// Sentinel: sets the organization's ceiling (an admin's). `rejected`
+    /// (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+    pub fn sentinel_set_agent_ceiling(&self, caps: Vec<AgentCap>) -> Result<Vec<AgentCap>> {
+        Ok(self
+            .0
+            .sentinel_set_agent_ceiling(&caps.into_iter().map(agent_cap_in).collect::<Vec<_>>())?
+            .into_iter()
+            .map(Into::into)
+            .collect())
+    }
+
     /// Works through what the assistant can prepare: expires what waited
     /// too long, makes proposals, applies those whose kind may act.
     pub fn agent_run(&self) -> Result<AgentRun> {

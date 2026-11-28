@@ -835,7 +835,7 @@ impl Store {
 // -------------------------------------------------------------------- core
 
 impl Core {
-    fn press_product(&self) -> Result<()> {
+    pub(crate) fn press_product(&self) -> Result<()> {
         if self.remote.domain() == "press" {
             Ok(())
         } else {
@@ -911,6 +911,44 @@ impl Core {
             .ok_or_else(|| invalid("no_organization"))
     }
 
+    /// How far the organization lets Paige go, kind by kind (ADR-0034).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn press_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+        let Some(m) = self.press_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        self.agent_stored_org_ceiling(&m.organization_id)
+    }
+
+    /// Sets the organization's ceiling (an admin's), replacing the one
+    /// before. What waits in a kind turned off is withdrawn here at once.
+    ///
+    /// # Errors
+    /// `InvalidPress`: `no_organization`, `not_allowed`; `Rejected`:
+    /// `unknown_kind`, `unknown_level`; the remote's errors.
+    pub fn press_set_agent_ceiling(
+        &self,
+        caps: &[crate::agent::AgentCap],
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        let m = self.press_active()?;
+        if !m.manages() {
+            return Err(invalid("not_allowed"));
+        }
+        let value = crate::agent::caps_value(caps)?;
+        let mut session = self.fresh_session()?;
+        let path = format!("/rest/v1/press_orgs?id=eq.{}", m.organization_id);
+        self.press_call(&mut session, |t| {
+            self.remote
+                .patch_rows(t, &path, &json!({ "agent_ceiling": value }))
+        })?;
+        self.agent_store_org_ceiling(&m.organization_id, &value)?;
+        let now = self.press_agent_ceiling()?;
+        self.agent_withdraw_capped(&now)?;
+        Ok(now)
+    }
+
     /// The door (online): claims any invitation waiting for this email,
     /// then reads the member's organizations.
     ///
@@ -931,7 +969,7 @@ impl Core {
         });
         let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
         let path = format!(
-            "/rest/v1/press_access?select=org_id,role,press_orgs!inner(name,slug,newsroom_email)&user_id=eq.{user}"
+            "/rest/v1/press_access?select=org_id,role,press_orgs!inner(name,slug,newsroom_email,agent_ceiling)&user_id=eq.{user}"
         );
         let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
         let memberships: Vec<PressMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
@@ -955,6 +993,7 @@ impl Core {
                     &format!("{NEWSROOM_EMAIL}{org}"),
                     (!email.is_empty()).then_some(email),
                 )?;
+                self.agent_store_org_ceiling(org, &r["press_orgs"]["agent_ceiling"])?;
             }
         }
         Ok(if memberships.is_empty() {
@@ -1820,6 +1859,8 @@ mod tests {
         calls: Vec<(String, Value)>,
         /// The newsroom contact email, by organization.
         newsroom_email: BTreeMap<String, String>,
+        /// Every patch: its table and fields.
+        patches: Vec<(String, Value)>,
     }
 
     #[derive(Clone, Default)]
@@ -1929,7 +1970,8 @@ mod tests {
                         .map(|(id, name, slug, role)| {
                             json!({"org_id": id, "role": role,
                                    "press_orgs": {"name": name, "slug": slug,
-                                    "newsroom_email": s.newsroom_email.get(id).cloned().unwrap_or_default()}})
+                                    "newsroom_email": s.newsroom_email.get(id).cloned().unwrap_or_default(),
+                                    "agent_ceiling": {}}})
                         })
                         .collect(),
                 ));
@@ -1987,8 +2029,36 @@ mod tests {
                     "press-ai",
                     Some("pitch" | "media-list" | "prep-brief" | "crisis-draft" | "prompts"),
                 ) => Ok(json!({"suggestion_id": "s"})),
-                ("press-ai", Some("chat_undo" | "accept-suggestion" | "dismiss-suggestion"))
-                | ("press-desk", _) => Ok(json!({"ok": true})),
+                ("press-ai", Some("accept-suggestion")) => {
+                    let sid = body["suggestion_id"].as_str().unwrap_or_default();
+                    let org = s
+                        .tables
+                        .get("press_suggestions")
+                        .and_then(|rows| rows.get(sid))
+                        .filter(|row| row["kind"] == json!("memory"))
+                        .map(|row| row["org_id"].clone());
+                    let memory = org.map(|org| {
+                        let id = Uuid::new_v4().to_string();
+                        s.tables
+                            .entry("press_memories".into())
+                            .or_default()
+                            .insert(id.clone(), json!({"id": id, "org_id": org, "kind": "note"}));
+                        id
+                    });
+                    Ok(
+                        json!({"result": memory.map_or_else(|| json!({}), |id| json!({"memory_id": id}))}),
+                    )
+                }
+                ("press-ai", Some("forget-memory")) => {
+                    let id = body["memory_id"].as_str().unwrap_or_default();
+                    if let Some(rows) = s.tables.get_mut("press_memories") {
+                        rows.remove(id);
+                    }
+                    Ok(json!({"forgotten": true}))
+                }
+                ("press-ai", Some("chat_undo" | "dismiss-suggestion")) | ("press-desk", _) => {
+                    Ok(json!({"ok": true}))
+                }
                 _ => Err(CoreError::Rejected("unknown".into())),
             }
         }
@@ -2017,6 +2087,18 @@ mod tests {
             }
             Ok(())
         }
+        fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap()
+                .to_owned();
+            s.patches.push((table, fields.clone()));
+            Ok(())
+        }
+
         fn upsert_member_row(&self, _: &str, table: &str, _: &str, row: &Value) -> Result<()> {
             let mut s = self.0.lock().unwrap();
             if let Some((t, code)) = &s.refuse
@@ -3080,6 +3162,36 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "agent")]
+    fn a_memory_paige_kept_can_be_undone() {
+        use crate::press_desk::PRESS_SERVER_SUGGESTION;
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        let sid = Uuid::new_v4().to_string();
+        fake.0.lock().unwrap().tables.entry("press_suggestions".into()).or_default().insert(
+            sid.clone(),
+            json!({"id": sid, "org_id": org, "kind": "memory", "title_en": "Remember the embargo",
+                   "title_fr": "Retenir l’embargo", "payload": {}, "source": "model", "status": "pending"}),
+        );
+        core.sync().unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!(
+            (p.kind.as_str(), p.action.as_str()),
+            ("organize", PRESS_SERVER_SUGGESTION)
+        );
+        let done = core.agent_approve(&p.id).unwrap();
+        assert!(done.undoable);
+        assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 1);
+        let back = core.agent_undo(&done.id).unwrap();
+        assert_eq!(back.state, "undone");
+        assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 0);
+        let calls = fake.0.lock().unwrap().calls.clone();
+        assert_eq!(calls.last().unwrap().1["kind"], json!("forget-memory"));
+    }
+
+    #[test]
     fn two_follow_ups_of_one_campaign_are_one_reminder() {
         use crate::press_desk::{PRESS_FOLLOW_UP, PRESS_FOLLOW_UPS};
         let fake = Fake::default();
@@ -3117,5 +3229,61 @@ mod tests {
         assert_eq!(one.args[0], "Hiring bakers");
         assert_eq!(one.steps.len(), 0);
         assert_eq!(core.agent_approve(&group.id).unwrap().state, "done");
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
+    fn the_organizations_ceiling_lowers_paige() {
+        use crate::agent::AgentCap;
+        let cap = |kind: &str, level: &str| AgentCap {
+            kind: kind.into(),
+            level: level.into(),
+        };
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        core.press_save_campaign(&PressCampaign {
+            name: "Spring launch".into(),
+            status: "active".into(),
+            starts_on: Some("2026-01-01".into()),
+            ends_on: Some("2026-02-01".into()),
+            ..PressCampaign::default()
+        })
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let waiting = core.agent_proposals().unwrap().remove(0);
+
+        assert!(
+            core.press_set_agent_ceiling(&[cap("spend", "off")])
+                .is_err()
+        );
+        assert!(
+            core.press_set_agent_ceiling(&[cap("send", "always")])
+                .is_err()
+        );
+        let set = core
+            .press_set_agent_ceiling(&[cap("record", "off"), cap("organize", "prepare")])
+            .unwrap();
+        assert_eq!(set, vec![cap("organize", "prepare"), cap("record", "off")]);
+        assert_eq!(core.agent_settings().unwrap().org_caps, set);
+        assert_eq!(core.agent_proposals().unwrap().len(), 0);
+        assert!(matches!(
+            core.agent_approve(&waiting.id),
+            Err(CoreError::Rejected(c)) if c == "org_ceiling"
+        ));
+        assert_eq!(core.agent_run().unwrap().proposed, 0);
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Off
+        );
+        assert_eq!(
+            fake.0.lock().unwrap().patches.last().unwrap().1,
+            json!({"agent_ceiling": {"organize": "prepare", "record": "off"}})
+        );
+        core.press_set_agent_ceiling(&[]).unwrap();
+        assert_eq!(
+            core.agent_effective("record").unwrap(),
+            crate::agent::Level::Prepare
+        );
     }
 }

@@ -4226,6 +4226,137 @@ Leave: two weeks.
         }
 
         #[test]
+        fn an_answers_writes_are_one_plan_run_in_order_and_undone() {
+            use crate::hr_actions::{HR_ADVISOR_ACTION, HR_ADVISOR_PLAN};
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr_create_organization("Maple", None).unwrap();
+            core.hr_save_task(HrTask {
+                title: "Prepare payroll".into(),
+                category: "general".into(),
+                priority: "medium".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "tasks.complete", "summary": "Mark payroll preparation done",
+                     "params": {"title": "Prepare payroll"}},
+                    {"toolId": "tasks.create", "summary": "Add Bea's welcome task",
+                     "params": {"title": "Welcome Bea", "dueDate": "2026-12-07"}}
+                ]
+            }));
+            core.agent_set_level("prepare").unwrap();
+            let r = core
+                .hr_advisor_send(None, "Onboard Bea next Monday", "en")
+                .unwrap();
+            assert_eq!(r.actions.len(), 2);
+            let ps = core.agent_proposals().unwrap();
+            assert_eq!(ps.len(), 1);
+            let plan = &ps[0];
+            assert_eq!(
+                (
+                    plan.kind.as_str(),
+                    plan.action.as_str(),
+                    plan.origin.as_str()
+                ),
+                ("record", HR_ADVISOR_PLAN, "chat")
+            );
+            assert_eq!(plan.args, ["2"]);
+            assert_eq!(plan.steps.len(), 2);
+            assert!(plan.steps.iter().all(|s| s.action == HR_ADVISOR_ACTION));
+            assert_eq!(plan.steps[1].args, ["Add Bea's welcome task"]);
+
+            let done = core.agent_approve(&plan.id).unwrap();
+            assert_eq!(done.state, "done");
+            assert!(done.undoable);
+            let tasks = core.hr_tasks().unwrap();
+            assert_eq!(
+                tasks
+                    .iter()
+                    .find(|t| t.title == "Prepare payroll")
+                    .unwrap()
+                    .status,
+                "completed"
+            );
+            let welcome = tasks.iter().find(|t| t.title == "Welcome Bea").unwrap();
+            assert_eq!(welcome.status, "open");
+            assert_eq!(welcome.due_date.as_deref(), Some("2026-12-07"));
+
+            let back = core.agent_undo(&done.id).unwrap();
+            assert_eq!(back.state, "undone");
+            let tasks = core.hr_tasks().unwrap();
+            assert_eq!(
+                tasks
+                    .iter()
+                    .find(|t| t.title == "Prepare payroll")
+                    .unwrap()
+                    .status,
+                "open"
+            );
+            assert_eq!(
+                tasks
+                    .iter()
+                    .find(|t| t.title == "Welcome Bea")
+                    .unwrap()
+                    .status,
+                "cancelled"
+            );
+        }
+
+        #[test]
+        fn a_plan_stops_at_the_first_refusal_and_undoes_only_what_ran() {
+            use crate::hr_actions::HR_ADVISOR_PLAN;
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr_create_organization("Maple", None).unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "tasks.create", "summary": "Add the first task",
+                     "params": {"title": "First task"}},
+                    {"toolId": "tasks.complete", "summary": "Finish a missing task",
+                     "params": {"title": "No such task"}},
+                    {"toolId": "tasks.create", "summary": "Add the third task",
+                     "params": {"title": "Third task"}}
+                ]
+            }));
+            core.agent_set_level("prepare").unwrap();
+            core.hr_advisor_send(None, "Do these together", "en")
+                .unwrap();
+            let plan = core.agent_proposals().unwrap().remove(0);
+            assert_eq!(plan.action, HR_ADVISOR_PLAN);
+            assert_eq!(plan.steps.len(), 3);
+
+            let done = core.agent_approve(&plan.id).unwrap();
+            assert_eq!(done.state, "done");
+            assert!(done.undoable);
+            let tasks = core.hr_tasks().unwrap();
+            assert_eq!(
+                tasks
+                    .iter()
+                    .find(|t| t.title == "First task")
+                    .unwrap()
+                    .status,
+                "open"
+            );
+            assert!(!tasks.iter().any(|t| t.title == "Third task"));
+
+            core.agent_undo(&done.id).unwrap();
+            assert_eq!(
+                core.hr_tasks()
+                    .unwrap()
+                    .iter()
+                    .find(|t| t.title == "First task")
+                    .unwrap()
+                    .status,
+                "cancelled"
+            );
+        }
+
+        #[test]
         fn the_organizations_ceiling_lowers_every_members_assistant() {
             use crate::agent::AgentCap;
             use crate::hr_actions::HR_ADVISOR_ACTION;

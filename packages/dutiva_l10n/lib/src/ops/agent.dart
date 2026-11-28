@@ -23,6 +23,15 @@ abstract final class OpsAgent {
     'A ouvert l’approbation sur « {what} »',
   );
 
+  // The organization's ceiling (admins): how far every member's Helm
+  // may go, kind by kind, on the organization's screen.
+  static const orgTitle = Msg('How far Helm may go here', 'Jusqu’où Helm peut aller ici');
+  static const orgNote = Msg(
+    'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
+    'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
+  );
+  static const capEach = Msg('As each person chooses', 'Selon le choix de chaque personne');
+
   /// Under the settings: what Helm looks at.
   static const what = Msg(
     'Helm looks at your own tasks that are past due and approvals that have waited a week for a manager, on this device. A moved task can be taken back; an approval is only pointed at, and you decide it. Every suggestion waits for you.',

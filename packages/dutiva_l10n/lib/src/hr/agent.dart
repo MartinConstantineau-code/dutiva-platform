@@ -69,6 +69,17 @@ abstract final class HrAgent {
     'Fait, d’une conversation avec le Conseiller : {summary}',
   );
 
+  // `hr.advisor_plan`: one answer's {n} allowed writes, approved once;
+  // each step is `hr.advisor_action`, its {summary} in the Advisor's words.
+  static const advisorPlan = Msg(
+    'From a conversation with the Advisor: run these {n} changes together?',
+    'D’une conversation avec le Conseiller : faire ces {n} changements ensemble ?',
+  );
+  static const advisorPlanDone = Msg(
+    'Ran {n} changes from a conversation with the Advisor',
+    'A fait {n} changements d’une conversation avec le Conseiller',
+  );
+
   // `hr.onboarding`: {name} starts {date}; {n} tasks, approved together,
   // each a `hr.task` step: {title}, due {date}.
   static const onboarding = Msg(

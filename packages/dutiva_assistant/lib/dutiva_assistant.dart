@@ -5,6 +5,8 @@
 // An app only gives its workspace (`AssistantHost`) and its words
 // (`AssistantLook`).
 
+export 'ceiling.dart';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart'
     show AgentProposal, AgentRun, AgentSettings, AgentStep, Failure;
 import 'package:dutiva_design/dutiva_design.dart';

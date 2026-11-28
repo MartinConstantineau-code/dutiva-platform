@@ -736,21 +736,40 @@ impl Core {
 
 /// HR: an action the Advisor proposed in a conversation.
 pub const HR_ADVISOR_ACTION: &str = "hr.advisor_action";
+/// HR: two or more actions of one answer, approved once in order.
+pub const HR_ADVISOR_PLAN: &str = "hr.advisor_plan";
 
 /// The queue's key for one action: its tool and its params as sent, so the
 /// same action proposed twice is one suggestion, and running it from its
 /// card settles it in the queue too.
 #[cfg(feature = "agent")]
-fn advisor_key(tool: &str, params: &str) -> String {
+fn advisor_hex(text: &str) -> String {
     use sha2::{Digest, Sha256};
-    let params: Value = serde_json::from_str(params).unwrap_or(Value::Null);
-    let digest = Sha256::digest(format!("{tool}\n{params}").as_bytes());
-    let hex = digest.iter().take(12).fold(String::new(), |mut out, b| {
+    let digest = Sha256::digest(text.as_bytes());
+    digest.iter().take(12).fold(String::new(), |mut out, b| {
         use std::fmt::Write;
         let _ = write!(out, "{b:02x}");
         out
-    });
-    format!("hr.advisor:{tool}:{hex}")
+    })
+}
+
+#[cfg(feature = "agent")]
+fn advisor_key(tool: &str, params: &str) -> String {
+    let params: Value = serde_json::from_str(params).unwrap_or(Value::Null);
+    format!(
+        "hr.advisor:{tool}:{}",
+        advisor_hex(&format!("{tool}\n{params}"))
+    )
+}
+
+#[cfg(feature = "agent")]
+fn advisor_plan_key(actions: &[&HrProposedAction]) -> String {
+    let text = actions
+        .iter()
+        .map(|a| format!("{}\n{}", a.tool, a.params))
+        .collect::<Vec<_>>()
+        .join("\n--\n");
+    format!("hr.advisor_plan:{}", advisor_hex(&text))
 }
 
 #[cfg(feature = "agent")]
@@ -767,7 +786,34 @@ impl Core {
         if self.agent_effective("record")? == crate::agent::Level::Off {
             return Ok(());
         }
-        for a in actions.iter().filter(|a| a.writes && a.allowed) {
+        let writes: Vec<&HrProposedAction> =
+            actions.iter().filter(|a| a.writes && a.allowed).collect();
+        if writes.len() > 1 {
+            let steps: Vec<Value> = writes
+                .iter()
+                .map(|a| {
+                    serde_json::json!({
+                        "action": HR_ADVISOR_ACTION,
+                        "args": [a.summary],
+                        "tool": a.tool,
+                        "params": a.params,
+                    })
+                })
+                .collect();
+            self.agent_file(&crate::agent::Candidate {
+                kind: "record",
+                action: HR_ADVISOR_PLAN,
+                dedupe: advisor_plan_key(&writes),
+                subject: writes.iter().map(|a| a.tool.clone()).collect(),
+                args: vec![writes.len().to_string()],
+                payload: serde_json::json!({
+                    "lang": lang, "today": today, "steps": steps,
+                }),
+                sources: Vec::new(),
+            })?;
+            return Ok(());
+        }
+        for a in writes {
             self.agent_file(&crate::agent::Candidate {
                 kind: "record",
                 action: HR_ADVISOR_ACTION,
@@ -787,6 +833,113 @@ impl Core {
         let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
         let out = self.hr_run_action(&s("tool"), &s("params"), &s("lang"), &s("today"))?;
         Ok(serde_json::json!({ "entity": out.entity_id }))
+    }
+
+    fn advisor_task_before(&self, tool: &str, params: &str) -> Result<Option<String>> {
+        if tool != "tasks.complete" {
+            return Ok(None);
+        }
+        let Ok(Value::Object(params)) = serde_json::from_str::<Value>(params) else {
+            return Ok(None);
+        };
+        let needle = params["title"].as_str().unwrap_or_default();
+        let tasks = self.hr_tasks()?;
+        Ok(find_by(&tasks, needle, |t| &t.title).map(|t| t.status.clone()))
+    }
+
+    /// Runs one answer's actions in order. A refusal stops the rest; what
+    /// already ran is kept in the undo record, so a partial run is still
+    /// honest and can be taken back where the write allows it.
+    pub(crate) fn hr_advisor_plan_do(&self, payload: &Value) -> Result<Value> {
+        let s = |k: &str| payload[k].as_str().unwrap_or_default().to_owned();
+        let (lang, today) = (s("lang"), s("today"));
+        let steps = payload["steps"].as_array().cloned().unwrap_or_default();
+        if steps.len() < 2 {
+            return Err(crate::error::CoreError::Rejected("bad_plan".into()));
+        }
+        let mut ran = Vec::new();
+        let mut stopped = Value::Null;
+        for (at, step) in steps.iter().enumerate() {
+            let tool = step["tool"].as_str().unwrap_or_default();
+            let params = step["params"].as_str().unwrap_or_default();
+            let before = self.advisor_task_before(tool, params)?;
+            match self.hr_run_action(tool, params, &lang, &today) {
+                Ok(out) => ran.push(serde_json::json!({
+                    "tool": tool,
+                    "params": params,
+                    "entity": out.entity_id,
+                    "status": out.status,
+                    "before": before,
+                })),
+                Err(
+                    e @ (crate::error::CoreError::InvalidHr(_)
+                    | crate::error::CoreError::Rejected(_)),
+                ) => {
+                    if ran.is_empty() {
+                        return Err(e);
+                    }
+                    let (crate::error::CoreError::InvalidHr(code)
+                    | crate::error::CoreError::Rejected(code)) = e
+                    else {
+                        unreachable!()
+                    };
+                    stopped = serde_json::json!({ "index": at, "code": code });
+                    break;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(serde_json::json!({ "ran": ran, "stopped": stopped }))
+    }
+
+    fn advisor_undoable_row(&self, row: &Value) -> Result<bool> {
+        if row["status"].as_str() != Some("done") {
+            return Ok(false);
+        }
+        let entity = row["entity"].as_str().unwrap_or_default();
+        let Some(t) = self.hr_task_by_id(entity)? else {
+            return Ok(false);
+        };
+        Ok(match row["tool"].as_str().unwrap_or_default() {
+            "tasks.create" => t.status == "open",
+            "tasks.complete" => t.status == "completed",
+            _ => false,
+        })
+    }
+
+    pub(crate) fn hr_advisor_plan_can_undo(&self, undo: &Value) -> Result<bool> {
+        for row in undo["ran"].as_array().into_iter().flatten() {
+            if self.advisor_undoable_row(row)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Takes back what still can be: a created task not yet touched is
+    /// cancelled, and a task the plan completed goes back to the status it
+    /// had. Messages, approvals and signature sends stay the record they are.
+    pub(crate) fn hr_advisor_plan_undo(&self, undo: &Value) -> Result<()> {
+        let mut rows: Vec<Value> = undo["ran"].as_array().cloned().unwrap_or_default();
+        rows.reverse();
+        for row in rows {
+            if !self.advisor_undoable_row(&row)? {
+                continue;
+            }
+            let entity = row["entity"].as_str().unwrap_or_default();
+            let Some(mut t) = self.hr_task_by_id(entity)? else {
+                continue;
+            };
+            match row["tool"].as_str().unwrap_or_default() {
+                "tasks.create" => t.status = "cancelled".into(),
+                "tasks.complete" => {
+                    t.status = row["before"].as_str().unwrap_or("open").into();
+                }
+                _ => continue,
+            }
+            self.hr_save_task(t)?;
+        }
+        Ok(())
     }
 
     /// How far the organization lets its members' assistants go, kind by

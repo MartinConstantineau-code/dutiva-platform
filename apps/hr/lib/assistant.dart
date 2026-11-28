@@ -50,6 +50,9 @@ String hrProposalWords(BuildContext context, AgentProposal p, {bool done = false
       'n': arg(2),
     }),
     'hr.task' => context.tf(HrAgent.taskStep, {'title': arg(0), 'date': arg(1)}),
+    'hr.advisor_plan' => context.tf(done ? HrAgent.advisorPlanDone : HrAgent.advisorPlan, {
+      'n': p.args.firstOrNull ?? '',
+    }),
     'hr.advisor_action' => context.tf(done ? HrAgent.advisorActionDone : HrAgent.advisorAction, {
       'summary': p.args.firstOrNull ?? '',
     }),

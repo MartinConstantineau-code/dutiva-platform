@@ -1596,6 +1596,44 @@ impl Core {
         }
     }
 
+    /// How far the organization lets Vigil go, kind by kind (ADR-0034).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sentinel_agent_ceiling(&self) -> Result<Vec<crate::agent::AgentCap>> {
+        let Some(m) = self.sentinel_active_membership()? else {
+            return Ok(Vec::new());
+        };
+        self.agent_stored_org_ceiling(&m.organization_id)
+    }
+
+    /// Sets the organization's ceiling (an admin's), replacing the one
+    /// before. What waits in a kind turned off is withdrawn here at once.
+    ///
+    /// # Errors
+    /// `InvalidSentinel`: `no_organization`, `admin_only`; `Rejected`:
+    /// `unknown_kind`, `unknown_level`; the remote's errors.
+    pub fn sentinel_set_agent_ceiling(
+        &self,
+        caps: &[crate::agent::AgentCap],
+    ) -> Result<Vec<crate::agent::AgentCap>> {
+        let m = self.sentinel_active()?;
+        if !m.manages() {
+            return Err(invalid("admin_only"));
+        }
+        let value = crate::agent::caps_value(caps)?;
+        let mut session = self.fresh_session()?;
+        let path = format!("/rest/v1/organizations?id=eq.{}", m.organization_id);
+        self.sentinel_call(&mut session, |t| {
+            self.remote
+                .patch_rows(t, &path, &json!({ "agent_ceiling": value }))
+        })?;
+        self.agent_store_org_ceiling(&m.organization_id, &value)?;
+        let now = self.sentinel_agent_ceiling()?;
+        self.agent_withdraw_capped(&now)?;
+        Ok(now)
+    }
+
     /// The door (online): claims any invitation waiting for this email,
     /// then reads the member's organizations.
     ///
@@ -1638,6 +1676,20 @@ impl Core {
                 })
                 .collect()
         });
+        if !memberships.is_empty() {
+            let ids = memberships
+                .iter()
+                .map(|m| m.organization_id.as_str())
+                .collect::<Vec<_>>()
+                .join(",");
+            let path = format!("/rest/v1/organizations?select=id,agent_ceiling&id=in.({ids})");
+            let ceiling_rows = self.sentinel_call(session, |t| self.remote.get_rows(t, &path))?;
+            for r in ceiling_rows.as_array().into_iter().flatten() {
+                if let Some(org) = r.get("id").and_then(Value::as_str) {
+                    self.agent_store_org_ceiling(org, &r["agent_ceiling"])?;
+                }
+            }
+        }
         self.db().sentinel_replace_memberships(&memberships)?;
         Ok(if memberships.is_empty() {
             SentinelDoor::NeedsOrganization

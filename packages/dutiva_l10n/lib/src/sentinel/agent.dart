@@ -44,6 +44,15 @@ abstract final class SentinelAgent {
     'Accepté de la file de révision : {title}',
   );
 
+  // The organization's ceiling (admins): how far every member's Vigil
+  // may go, kind by kind, on the organization's screen.
+  static const orgTitle = Msg('How far Vigil may go here', 'Jusqu’où Vigil peut aller ici');
+  static const orgNote = Msg(
+    'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
+    'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
+  );
+  static const capEach = Msg('As each person chooses', 'Selon le choix de chaque personne');
+
   /// Under the settings: what Vigil looks at.
   static const what = Msg(
     'Vigil looks at risk acceptances and attestations about to lapse, findings no one has looked at in a week, and the review queue, on this device. Acknowledging a finding or accepting a risk again is only suggested when you ask, and every suggestion waits for you.',

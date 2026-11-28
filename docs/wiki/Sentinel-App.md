@@ -78,7 +78,9 @@ is safe, and nothing in the app changes anything outside Sentinel.
   it is; an owner or admin assesses, a member reads. Attestations, at most
   90 days.
 - **Settings**: the organization and the member's role, switching
-  organization, how far probes may go (an owner's or admin's), the team
+  organization, how far Vigil may go for everyone here for owners and
+  admins (`sentinel_agent_ceiling`, `record`, `organize` and `verdict`),
+  how far probes may go (an owner's or admin's), the team
   and invitations, what Vigil remembers (the member's own; it never hides
   a finding), language, theme, sensory and access, export (the
   estate as JSON), deleting one's own account (not as a last owner), deleting the organization (an owner, by its name, 30

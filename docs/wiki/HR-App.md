@@ -188,7 +188,12 @@ chooses, only when asked, or off), saved with the organization's settings;
 each member's section then says what the organization lowers, and the
 lower of the two holds. A change the Advisor proposes in a conversation
 also waits here (`hr.advisor_action`), done from either its card or the
-suggestions. A person starting soon gets their first weeks as one
+suggestions. When one answer proposes two or more writes the member may
+run, they wait as one `hr.advisor_plan`: its steps are listed together,
+one approval runs them in order, the run stops at the first refusal, and
+Undo takes back the steps that still can be (a created task not yet
+touched, a completed task returned to its earlier status). A person
+starting soon gets their first weeks as one
 suggestion: each task listed under it, all written by one "Do it". Every
 suggestion has "Why this?" (how it came, from what, why it waits, when it
 goes) and "Later" (back in three days).

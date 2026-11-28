@@ -28,10 +28,10 @@ abstract final class PressAgent {
   );
 
   /// What the switch to run without asking covers: the review queue's
-  /// memories, kept on the server (not yet taken back from here).
+  /// memories, kept on the server and undoable while they are there.
   static const actWhat = Msg(
-    'Keeps what the review queue offers Paige to remember. A kept memory can’t be taken back from here yet.',
-    'Garde ce que la file de révision propose à Paige de retenir. Un souvenir gardé ne peut pas encore être retiré d’ici.',
+    'Keeps what the review queue offers Paige to remember.',
+    'Garde ce que la file de révision propose à Paige de retenir.',
   );
 
   // `press.close_campaign`: {name} ended {date} and is still open.
@@ -50,6 +50,15 @@ abstract final class PressAgent {
     'Accepted from the review queue: {title}',
     'Accepté de la file de révision : {title}',
   );
+
+  // The organization's ceiling (admins): how far every member's Paige
+  // may go, kind by kind, on the organization's screen.
+  static const orgTitle = Msg('How far Paige may go here', 'Jusqu’où Paige peut aller ici');
+  static const orgNote = Msg(
+    'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
+    'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
+  );
+  static const capEach = Msg('As each person chooses', 'Selon le choix de chaque personne');
 
   /// Under the settings: what Paige looks at.
   static const what = Msg(

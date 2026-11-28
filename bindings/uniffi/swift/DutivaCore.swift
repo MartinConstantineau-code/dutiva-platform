@@ -2609,6 +2609,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsAddDocumentVersion(documentId: String, storagePath: String, content: String) throws  -> String
     
     /**
+     * OPS: how far the organization lets Helm go, kind by kind
+     * (only the kinds it lowers).
+     */
+    func opsAgentCeiling() throws  -> [AgentCap]
+    
+    /**
      * The approvals, pending first, then newest (offline).
      */
     func opsApprovals() throws  -> [OpsApproval]
@@ -3169,6 +3175,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsSaveWorkflow(w: OpsWorkflow) throws  -> String
     
     /**
+     * OPS: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    func opsSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
+    
+    /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
     func opsSetDisplayName(name: String) throws 
@@ -3318,6 +3330,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Puts a contact on a list, once (offline, queued).
      */
     func pressAddToList(listId: String, contactId: String) throws  -> String
+    
+    /**
+     * Press: how far the organization lets Paige go, kind by kind
+     * (only the kinds it lowers).
+     */
+    func pressAgentCeiling() throws  -> [AgentCap]
     
     /**
      * The desk's assets (offline).
@@ -3631,6 +3649,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Saves one (offline, queued); its id.
      */
     func pressSaveRelease(release: PressRelease) throws  -> String
+    
+    /**
+     * Press: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+    func pressSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
     
     /**
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
@@ -3974,6 +3998,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func sentinelAddressProofs(assetId: String) throws  -> [SentinelAddressProof]
     
     /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+    func sentinelAgentCeiling() throws  -> [AgentCap]
+    
+    /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
     func sentinelArchiveAsset(id: String, archived: Bool) throws 
@@ -4192,6 +4222,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Adds or edits a watch item (offline, queued): a product, vendor or keyword, each value once per kind. A lookalike-domain watch waits for a source of newly seen names, so it is not offered yet (`bad_kind`).
      */
     func sentinelSaveWatchItem(w: SentinelWatchItem) throws  -> String
+    
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+    func sentinelSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
     
     /**
      * Changes a member's role (online). Only an owner names or demotes an owner; the last owner stays.
@@ -9230,6 +9266,19 @@ open func opsAddDocumentVersion(documentId: String, storagePath: String, content
 }
     
     /**
+     * OPS: how far the organization lets Helm go, kind by kind
+     * (only the kinds it lowers).
+     */
+open func opsAgentCeiling()throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_agent_ceiling(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The approvals, pending first, then newest (offline).
      */
 open func opsApprovals()throws  -> [OpsApproval]  {
@@ -10675,6 +10724,20 @@ open func opsSaveWorkflow(w: OpsWorkflow)throws  -> String  {
 }
     
     /**
+     * OPS: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+open func opsSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_agent_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
      */
 open func opsSetDisplayName(name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -11012,6 +11075,19 @@ open func pressAddToList(listId: String, contactId: String)throws  -> String  {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(listId),
         FfiConverterString.lower(contactId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Press: how far the organization lets Paige go, kind by kind
+     * (only the kinds it lowers).
+     */
+open func pressAgentCeiling()throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -11829,6 +11905,20 @@ open func pressSaveRelease(release: PressRelease)throws  -> String  {
 }
     
     /**
+     * Press: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
+     */
+open func pressSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
      */
 open func pressSetAssetVisible(id: String, visible: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -12538,6 +12628,19 @@ open func sentinelAddressProofs(assetId: String)throws  -> [SentinelAddressProof
 }
     
     /**
+     * Sentinel: how far the organization lets Vigil go, kind by kind
+     * (only the kinds it lowers).
+     */
+open func sentinelAgentCeiling()throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_agent_ceiling(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Archives an asset (or brings it back), offline: an archived asset leaves the checks' scope.
      */
 open func sentinelArchiveAsset(id: String, archived: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -13081,6 +13184,20 @@ open func sentinelSaveWatchItem(w: SentinelWatchItem)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_save_watch_item(
             self.uniffiCloneHandle(),
         FfiConverterTypeSentinelWatchItem_lower(w),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sentinel: sets the organization's ceiling (an admin's). `rejected`
+     * (`unknown_kind`, `unknown_level`); `InvalidSentinel` (`admin_only`).
+     */
+open func sentinelSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
+    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sentinel_set_agent_ceiling(
+            self.uniffiCloneHandle(),
+        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
     )
 })
 }
@@ -68520,6 +68637,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() != 19470) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_agent_ceiling() != 46156) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() != 42150) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68856,6 +68976,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() != 19621) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_agent_ceiling() != 50148) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name() != 31950) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68926,6 +69049,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list() != 33852) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling() != 60506) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets() != 7399) {
@@ -69114,6 +69240,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() != 19918) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling() != 29445) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() != 60417) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -69249,6 +69378,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_address_proofs() != 14458) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_agent_ceiling() != 24164) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_archive_asset() != 54843) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -69379,6 +69511,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_save_watch_item() != 18447) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_agent_ceiling() != 62957) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sentinel_set_role() != 14615) {

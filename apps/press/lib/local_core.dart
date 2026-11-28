@@ -797,10 +797,13 @@ class LocalCore implements CorePort {
 
   // ── Paige's suggestions (ADR-0034), as the core makes them
   // (`press_desk.rs`): follow-ups planned for today or before, and
-  // campaigns past their end still open. The review queue needs the
-  // server, so the stand-in leaves it out. Each waits for the member.
+  // campaigns past their end still open, and the review queue's rows the
+  // test has. Each waits for the member.
 
-  final agent = AgentStandIn();
+  final agent = AgentStandIn()
+    ..canUndo = ((p) =>
+        p.action == 'press.server_suggestion' && p.args.length > 2 && p.args[2] == 'memory')
+    ..takeBack = (_) async {};
 
   Iterable<AgentCandidate> _agentFound() sync* {
     if (organization == null) return;
@@ -841,6 +844,15 @@ class LocalCore implements CorePort {
         );
       }
     }
+    for (final s in suggestionList) {
+      yield AgentCandidate(
+        kind: s.kind == 'memory' ? 'organize' : 'record',
+        action: 'press.server_suggestion',
+        dedupe: 'press.suggestion:${s.id}',
+        subject: [s.id],
+        args: [s.titleEn, s.titleFr, s.kind],
+      );
+    }
     for (final c in campaignList) {
       final ends = c.endsOn;
       if (ends == null ||
@@ -856,6 +868,27 @@ class LocalCore implements CorePort {
         args: [c.name, ends],
       );
     }
+  }
+
+  final _agentCeilingOrder = ['off', 'suggest', 'prepare', 'act'];
+
+  @override
+  Future<List<AgentCap>> agentCeiling() async => agent.orgCaps;
+
+  @override
+  Future<List<AgentCap>> setAgentCeiling(List<AgentCap> caps) async {
+    for (final c in caps) {
+      final ceiling = agentCeilings[c.kind];
+      if (ceiling == null) throw no('unknown_kind');
+      if (!_agentCeilingOrder.contains(c.level)) throw no('unknown_level');
+    }
+    agent.orgCaps = [
+      for (final c in caps)
+        if (_agentCeilingOrder.indexOf(c.level) <
+            _agentCeilingOrder.indexOf(agentCeilings[c.kind]!))
+          c,
+    ];
+    return agent.orgCaps;
   }
 
   @override
@@ -876,6 +909,10 @@ class LocalCore implements CorePort {
   Future<List<AgentProposal>> agentLog(int limit) async => agent.log(limit);
   @override
   Future<AgentProposal> agentApprove(String id) => agent.approve(id, (p) async {
+    if (p.action == 'press.server_suggestion') {
+      suggestionList.removeWhere((s) => s.id == p.subject.first);
+      return;
+    }
     if (p.action != 'press.close_campaign') return;
     final c = campaignList.where((x) => x.id == p.subject.first).firstOrNull;
     if (c == null) throw no('gone');
