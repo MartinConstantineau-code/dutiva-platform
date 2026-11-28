@@ -1828,7 +1828,7 @@ impl Core {
         Ok(out)
     }
 
-    fn hr_task_by_id(&self, id: &str) -> Result<Option<crate::hr_compliance::HrTask>> {
+    pub(crate) fn hr_task_by_id(&self, id: &str) -> Result<Option<crate::hr_compliance::HrTask>> {
         Ok(self.hr_tasks()?.into_iter().find(|t| t.id == id))
     }
 
@@ -1857,6 +1857,7 @@ impl Core {
                 Ok(json!({ "task": id }))
             }
             crate::hr_actions::HR_ADVISOR_ACTION => self.hr_advisor_agent_do(payload),
+            crate::hr_actions::HR_ADVISOR_PLAN => self.hr_advisor_plan_do(payload),
             HR_ONBOARDING => {
                 // Each step a task, those whose title an unfinished task
                 // already has left out; all or nothing written here.
@@ -1914,6 +1915,9 @@ impl Core {
     }
 
     fn hr_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
+        if action == crate::hr_actions::HR_ADVISOR_PLAN {
+            return self.hr_advisor_plan_can_undo(undo);
+        }
         if action == HR_ONBOARDING {
             // While any of its tasks is still untouched.
             let tasks = self.hr_tasks()?;
@@ -1940,6 +1944,9 @@ impl Core {
     }
 
     fn hr_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
+        if action == crate::hr_actions::HR_ADVISOR_PLAN {
+            return self.hr_advisor_plan_undo(undo);
+        }
         if action == HR_ONBOARDING {
             // The untouched ones are cancelled; one already worked on stays.
             for id in undo["tasks"]

@@ -2215,6 +2215,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva HR","HrAgent.moveDueDone","Moved “{title}” from {from} to {to}","A reporté « {title} » du {from} au {to}","HR: assistant",,
 "Dutiva HR","HrAgent.advisorAction","From a conversation with the Advisor: {summary}","D’une conversation avec le Conseiller : {summary}","HR: assistant",,
 "Dutiva HR","HrAgent.advisorActionDone","Done, from a conversation with the Advisor: {summary}","Fait, d’une conversation avec le Conseiller : {summary}","HR: assistant",,
+"Dutiva HR","HrAgent.advisorPlan","From a conversation with the Advisor: run these {n} changes together?","D’une conversation avec le Conseiller : faire ces {n} changements ensemble ?","HR: assistant",,
+"Dutiva HR","HrAgent.advisorPlanDone","Ran {n} changes from a conversation with the Advisor","A fait {n} changements d’une conversation avec le Conseiller","HR: assistant",,
 "Dutiva HR","HrAgent.onboarding","Set up {name}’s first weeks? They start {date}. {n} tasks your team will see:","Préparer les premières semaines de {name} ? Cette personne commence le {date}. {n} tâches que votre équipe verra :","HR: assistant",,
 "Dutiva HR","HrAgent.onboardingDone","Set up {name}’s first weeks ({n} tasks)","A préparé les premières semaines de {name} ({n} tâches)","HR: assistant",,
 "Dutiva HR","HrAgent.taskStep","{title}, due {date}","{title}, pour le {date}","HR: assistant",,
