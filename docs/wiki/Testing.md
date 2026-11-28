@@ -34,6 +34,30 @@ languages that use them.
 | Crisis export | `tool/gen_crisis.dart --check` | The core's crisis data (`core/dutiva-core/src/data/crisis.json`) and the export the server will read (`core/dutiva-core/export/crisis.json`); the cases' answers come from the Rust rule itself (the `crisis_cases` example) and a Rust test reads the export back |
 | Exact speech fixtures | `speech::tests` in `dutiva-core` | `src/fixtures/speech_tracks.json` and `speech_stream.ndjson`: tracks and stream lines the server must produce and the core accepts, and lines the core refuses, each with its code; `speech_line.json`: the stream's two parts placed on one line of two sentences (each sentence's start, each part's words on the line, the caption revealed in order) |
 
+## Live backend launch checks
+
+2026-11-28 — Press, Ops and Sentinel each have a separate Supabase
+project in `ca-central-1`, migrations `0001`–`0008` applied in order,
+their edge functions deployed, email one-time-code auth pointed at the
+app's `/app` address, and scheduler secrets in Vault. The security
+advisors show no security findings. Two synthetic accounts per product
+signed up, created an organization, invited and claimed the second
+account, and saved the organization ceiling as an admin while a member's
+update changed no row. Press accepted a seeded pending memory suggestion
+through live `press-ai` and removed it through `forget-memory`; Ops's
+manual sweep returned `ok` and wrote run
+`d2e30ed0-0755-47b0-a0ab-e9ea593cb855`; Sentinel's probe gate refused an
+unverified asset with `not_verified` and wrote its audit rows. Every
+synthetic account, organization and row was removed afterwards.
+
+Still not proven live: a real model-provider round trip (the provider
+keys/routing are not configured), a feed/prompt-driven Press sweep row,
+a positive Sentinel probe against a publicly verifiable asset, and a
+complete Sentinel manual sweep (the direct smoke timed out after the
+Vault-backed invocation was accepted). The web apps compile with their
+project URL and publishable key embedded; production deployment of the
+combined site still needs the full HR React build path.
+
 ## The core
 
 The Rust tests are named for the rule they hold:

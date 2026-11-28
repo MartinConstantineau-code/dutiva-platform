@@ -36,9 +36,7 @@ void main() {
     expect(done, ['theme', 'language', 'site']);
   });
 
-  testWidgets('on a phone the name gives way to the mark; off the web, no way out', (
-    tester,
-  ) async {
+  testWidgets('on a phone the name gives way to the mark; off the web, no way out', (tester) async {
     await tester.pumpWidget(app(const Size(390, 844), did: (_) {}, site: false));
     expect(find.text('Dutiva Ops'), findsNothing);
     expect(find.byKey(const ValueKey('door-site')), findsNothing);

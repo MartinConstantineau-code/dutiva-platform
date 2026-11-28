@@ -29,12 +29,12 @@
 # reports this script's real exit code (PowerShell 5.1 counts the Vercel
 # CLI's progress on stderr as an error).
 # Needs: Flutter, Node (for the React build), the Vercel CLI signed in,
-# and for HR, Careers and the React build HR's public Supabase address and
-# anon key in HR_SUPABASE_URL and HR_SUPABASE_ANON_KEY (the anon key is
-# public; never a service key). Press, Ops and Sentinel are built without
-# a backend: testing builds (ADR-0027, decision 5). Library has no backend
-# yet either, but its testing build runs the real core and keeps files on
-# the device (ADR-0028, decision 1), so it ships its core.
+# and for each server-backed app its public Supabase address and
+# publishable key in <APP>_SUPABASE_URL and <APP>_SUPABASE_ANON_KEY
+# (HR uses HR_*; Press, Ops and Sentinel use their own names). A publishable
+# key is public; never a service or secret key. Library has no backend yet,
+# but its testing build runs the real core and keeps files on the device
+# (ADR-0028, decision 1), so it ships its core.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -66,8 +66,20 @@ done
 [[ -f "$site/public/index.html" && -f "$site/vercel.json" ]] || {
   echo "deploy_web: $site has no public/index.html and vercel.json" >&2; exit 1; }
 
+needs_project() {
+  local prefix="$1"
+  local url_var="${prefix}_SUPABASE_URL" key_var="${prefix}_SUPABASE_ANON_KEY"
+  : "${!url_var:?set $url_var}" "${!key_var:?set $key_var}"
+}
+
+app_defines() {
+  local prefix="$1" url_var="${1}_SUPABASE_URL" key_var="${1}_SUPABASE_ANON_KEY"
+  needs_project "$prefix"
+  defines=(--dart-define=SUPABASE_URL="${!url_var}" --dart-define=SUPABASE_ANON_KEY="${!key_var}")
+}
+
 needs_hr_project() {
-  : "${HR_SUPABASE_URL:?set HR_SUPABASE_URL}" "${HR_SUPABASE_ANON_KEY:?set HR_SUPABASE_ANON_KEY}"
+  needs_project HR
 }
 
 # 1. The Flutter apps asked for.
@@ -75,20 +87,16 @@ for app in "${build[@]}"; do
   [[ " ${all_apps[*]} " == *" $app "* ]] || { echo "deploy_web: unknown app $app" >&2; exit 64; }
   defines=()
   shell=()
-  if [[ "$app" == press || "$app" == ops || "$app" == sentinel ]]; then
-    # No backend yet: a testing build, with no core (ADR-0027, decision 5).
-    shell=(--testing)
-    rm -rf "$root/apps/$app/web/pkg"
-  else
-    [[ -f "$root/apps/$app/web/pkg/dutiva_bridge_bg.wasm" ]] || {
-      echo "deploy_web: no core for the browser in $app; run tool/build_web_core.sh $app first" >&2
-      exit 1
-    }
-  fi
-  if [[ "$app" == hr || "$app" == careers ]]; then
-    needs_hr_project
-    defines=(--dart-define=SUPABASE_URL="$HR_SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$HR_SUPABASE_ANON_KEY")
-  fi
+  [[ -f "$root/apps/$app/web/pkg/dutiva_bridge_bg.wasm" ]] || {
+    echo "deploy_web: no core for the browser in $app; run tool/build_web_core.sh $app first" >&2
+    exit 1
+  }
+  case "$app" in
+    hr|careers) app_defines HR ;;
+    press) app_defines PRESS ;;
+    ops) app_defines OPS ;;
+    sentinel) app_defines SENTINEL ;;
+  esac
   # The base path is /app/; Git Bash would rewrite it into a Windows path.
   (cd "$root/apps/$app" && MSYS_NO_PATHCONV=1 flutter build web --release --wasm \
     --no-web-resources-cdn --base-href /app/ "${defines[@]}")

@@ -73,18 +73,20 @@ table, not this page, when a version moves.
   `press.`, `ops.`, `sentinel.dutiva.ca`, and `library.dutiva.ca`; `invest.` and `wellness.` are
   proxied to their old projects for now). `tool/deploy_web.sh [--build
   hr,careers,…|all] [--prod]` builds what it is asked with base `/app/`
-  (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`, the
-  project's public address and anon key; Press, Ops and Sentinel with no
-  backend, as testing builds; Library with no backend but its core, a
-  testing build that keeps files on the device), assembles everything in `build/deploy`
+  (HR and Careers with `HR_SUPABASE_URL` and `HR_SUPABASE_ANON_KEY`;
+  Press, Ops and Sentinel with their own `PRESS_`, `OPS_` or
+  `SENTINEL_SUPABASE_URL` and `…_SUPABASE_ANON_KEY`, each project's
+  public address and publishable key; Library with no backend but its
+  core, a testing build that keeps files on the device), assembles everything in `build/deploy`
   (each app under a private prefix such as `/_hr/`) and deploys; without
   `--prod` it is a preview, and `--test-hosts` makes a preview's host
   rules answer an `x-dutiva-host` header. `deploy/vercel.dart` writes the
   routing and headers: the site's strict policy, the React CSP read from
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
-  security policy that allows the Wasm build's code evaluation, a
-  permissions policy that allows the core's synchronous requests and the
-  lock's passkey, noindex and an uncached page. HR, Careers and Library
+  security policy that allows the Wasm build's code evaluation and the
+  app's own Supabase host, a permissions policy that allows the core's
+  synchronous requests and the lock's passkey, noindex and an uncached
+  page. HR, Careers and Library
   may also read `blob:` addresses (a picked file is read through one);
   Library may play media and frame a PDF from them (ADR-0028).
   `deploy/middleware.js` proxies the invest and wellness hosts, sends
