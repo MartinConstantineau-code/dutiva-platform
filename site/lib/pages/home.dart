@@ -20,9 +20,10 @@ Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   serifTitles: true,
   title: const Msg(
-    'Dutiva — Canadian HR compliance software and personal apps',
+    'Dutiva — Bilingual apps for work and life, made in Canada',
     // [FR self-authored]
-    'Dutiva — conformité RH et applications canadiennes bilingues',
+    'Dutiva — Applications bilingues pour le travail et le quotidien, conçues au '
+        'Canada',
   ),
   description: const Msg(
     'HR compliance software for Ontario, Quebec and federally regulated employers, plus '
