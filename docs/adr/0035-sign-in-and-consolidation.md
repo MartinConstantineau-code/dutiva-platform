@@ -234,6 +234,15 @@ suite consolidation is not. Cost alone does not justify either one.
 6. **No feature may require linking.** A product works the same with its
    local account, apart from the convenience of using the shared sign-in.
 
+A detailed cost/legal comparison lives in
+[docs/drafts/identity-provider-comparison.md](../drafts/identity-provider-comparison.md).
+Its short conclusion: no candidate is simultaneously cheapest,
+Canada-only, managed and pairwise-correct today; the hard choice is
+between strict Canadian control (Keycloak), managed cost/pairwise fit
+(Microsoft, cross-border legal approval required), operational simplicity
+(Supabase, pairwise relaxation required), and Ory as a technically strong
+fallback with no documented Canada region.
+
 ## Provider candidates to rehearse
 
 The next decision is not "which brand", but which candidate can prove the
