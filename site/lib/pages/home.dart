@@ -26,13 +26,12 @@ Page homePage(Map<String, String> assets) => Page(
         'Canada',
   ),
   description: const Msg(
-    'HR compliance software for Ontario, Quebec and federally regulated employers, plus '
-        'private apps for your wellbeing, investments, files and job search. In English and '
-        'French.',
+    'Run your organization and look after yourself: HR compliance for Canadian '
+        'employers, and private apps for wellbeing, investing, your files and your next job.',
     // [FR self-authored]
-    'Conformité RH pour les employeurs de l’Ontario, du Québec et de compétence fédérale,'
-        ' et des applications privées pour votre mieux-être, vos placements, vos fichiers et '
-        'votre emploi.',
+    'Gérez votre organisation et prenez soin de vous : conformité RH pour les employeurs '
+        'canadiens, et applications privées pour le mieux-être, les placements, vos fichiers et '
+        'votre prochain emploi.',
   ),
   jsonLd: (l) => jsonEncode({
     '@context': 'https://schema.org',
