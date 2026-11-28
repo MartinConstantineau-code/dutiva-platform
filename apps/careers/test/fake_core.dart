@@ -5,6 +5,7 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_assistant/stand_in.dart';
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/device_model.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
@@ -471,143 +472,60 @@ class FakeCore implements CorePort {
   @override
   Future<void> forgetClaireThread(String threadId) async => threads.remove(threadId);
 
-  // ── Claire's suggestions (ADR-0034): each package awaiting the
-  // candidate is proposed at `prepare` (or when asked); approving sends
-  // it, declining skips it. Answered already by default, so the board is
-  // the screen the other tests read.
+  // ── Claire's suggestions (ADR-0034): the queue is the shared stand-in;
+  // each package awaiting the candidate is what the core would have found.
+  // Approving sends it, declining skips it.
 
-  String assistantLevel = 'suggest';
-  bool assistantChosen = true;
-  bool assistantPaused = false;
+  final _assistant = AgentStandIn(now: () => '2026-11-23T12:00:00Z')..chosen = true;
 
-  final _proposals = <String, AgentProposal>{};
+  String get assistantLevel => _assistant.level;
+  set assistantLevel(String value) => _assistant.level = value;
+  bool get assistantChosen => _assistant.chosen;
+  set assistantChosen(bool value) => _assistant.chosen = value;
+  bool get assistantPaused => _assistant.paused;
+  set assistantPaused(bool value) => _assistant.paused = value;
 
-  /// Set aside with "Later": out of the list, as the core keeps it out of
-  /// sight until its day.
-  final setAside = <String, AgentProposal>{};
-
-  @override
-  Future<AgentProposal> assistantLater(String id) async => setAside[id] = _proposals.remove(id)!;
-
-  /// "Fewer like this", as far as the tests need it: the kinds asked for
-  /// fewer of, and the weekly day.
-  final mutedActions = <String>[];
-  int? weeklyDay;
-
-  @override
-  Future<AgentSettings> assistantMute(String id) async {
-    final p = _proposals.remove(id)!;
-    mutedActions.add(p.action);
-    return assistantSettings();
-  }
-
-  @override
-  Future<AgentSettings> assistantUnmute(String action) async {
-    mutedActions.remove(action);
-    return assistantSettings();
-  }
-
-  @override
-  Future<AgentSettings> assistantSetWeekly(int? day) async {
-    weeklyDay = day;
-    return assistantSettings();
-  }
-
-  AgentSettings _assistant() => AgentSettings(
-    level: assistantLevel,
-    chosen: assistantChosen,
-    paused: assistantPaused,
-    act: const [],
-    dailyMax: 25,
-    orgCaps: const [],
-    muted: const [],
-    weeklyFound: 0,
-  );
-
-  AgentProposal _as(AgentProposal p, String state) => AgentProposal(
-    id: p.id,
-    kind: p.kind,
-    action: p.action,
-    subject: p.subject,
-    args: p.args,
-    sources: p.sources,
-    state: state,
-    decidedBy: 'person',
-    createdAt: p.createdAt,
-    expiresAt: p.expiresAt,
-    decidedAt: '2026-11-23T12:00:00Z',
-    undoable: false,
-    origin: 'look',
-    steps: const [],
-  );
-
-  @override
-  Future<AgentSettings> assistantSettings() async => _assistant();
-  @override
-  Future<AgentSettings> assistantSetLevel(String level) async {
-    assistantLevel = level;
-    assistantChosen = true;
-    return _assistant();
-  }
-
-  @override
-  Future<AgentSettings> assistantSetPaused(bool paused) async {
-    assistantPaused = paused;
-    return _assistant();
-  }
-
-  Future<AgentRun> _look({required bool asked}) async {
-    final looks = asked ? assistantLevel != 'off' : !assistantPaused && assistantLevel == 'prepare';
-    if (!looks) return const AgentRun(proposed: 0, done: 0, expired: 0);
-    var n = 0;
+  Iterable<AgentCandidate> _assistantFound() sync* {
     for (final a in packages.where((a) => a.awaiting)) {
-      final id = 'p-${a.id}';
-      if (_proposals.containsKey(id)) continue;
-      _proposals[id] = AgentProposal(
-        id: id,
+      yield AgentCandidate(
+        id: 'p-${a.id}',
         kind: 'send',
         action: 'careers.send_package',
+        dedupe: a.id,
         subject: [a.id],
         args: [a.title, a.company, a.matchScore?.toString() ?? ''],
-        sources: [a.id],
-        state: 'pending',
-        createdAt: '2026-11-23T12:00:00Z',
-        expiresAt: '2026-11-30T12:00:00Z',
-        undoable: false,
-        origin: 'look',
-        steps: const [],
       );
-      n++;
     }
-    return AgentRun(proposed: n, done: 0, expired: 0);
   }
 
   @override
-  Future<AgentRun> assistantRun() => _look(asked: false);
+  Future<AgentSettings> assistantSettings() async => _assistant.settings();
   @override
-  Future<AgentRun> assistantAsk() => _look(asked: true);
+  Future<AgentSettings> assistantSetLevel(String level) async => _assistant.setLevel(level);
   @override
-  Future<List<AgentProposal>> assistantProposals() async =>
-      _proposals.values.where((p) => p.state == 'pending').toList();
+  Future<AgentSettings> assistantSetPaused(bool paused) async => _assistant.setPaused(paused);
   @override
-  Future<List<AgentProposal>> assistantLog(int limit) async => [
-    ..._proposals.values.where((p) => p.state != 'pending'),
-  ];
+  Future<AgentProposal> assistantLater(String id) async => _assistant.later(id);
   @override
-  Future<AgentProposal> assistantApprove(String id) async {
-    final p = _proposals[id]!;
-    await agentSubmit(p.subject.first);
-    return _proposals[id] = _as(p, 'done');
-  }
-
+  Future<AgentSettings> assistantMute(String id) => _assistant.mute(id);
   @override
-  Future<AgentProposal> assistantDecline(String id) async {
-    final p = _proposals[id]!;
-    await agentSkip(p.subject.first);
-    return _proposals[id] = _as(p, 'declined');
-  }
-
+  Future<AgentSettings> assistantUnmute(String action) async => _assistant.unmute(action);
   @override
-  Future<AgentProposal> assistantUndo(String id) async =>
-      throw const Failure(kind: FailureKind.rejected, code: 'cannot_undo');
+  Future<AgentSettings> assistantSetWeekly(int? day) async => _assistant.setWeekly(day);
+  @override
+  Future<AgentRun> assistantRun() async => _assistant.look(_assistantFound(), asked: false);
+  @override
+  Future<AgentRun> assistantAsk() async => _assistant.look(_assistantFound(), asked: true);
+  @override
+  Future<List<AgentProposal>> assistantProposals() async => _assistant.pending();
+  @override
+  Future<List<AgentProposal>> assistantLog(int limit) async => _assistant.log(limit);
+  @override
+  Future<AgentProposal> assistantApprove(String id) =>
+      _assistant.approve(id, (p) => agentSubmit(p.subject.first));
+  @override
+  Future<AgentProposal> assistantDecline(String id) =>
+      _assistant.decline(id, (p) => agentSkip(p.subject.first));
+  @override
+  Future<AgentProposal> assistantUndo(String id) => _assistant.undo(id);
 }
