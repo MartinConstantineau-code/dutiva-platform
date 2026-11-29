@@ -5,6 +5,7 @@
 // this page promises that nothing can go wrong (site_test.dart holds it to
 // that).
 
+import '../products.dart';
 import '../site.dart';
 
 /// Where a report goes: the security address (the contact page's), with a subject a filter can
@@ -63,10 +64,6 @@ final securityPage = Page(
   body: (l) => [
     hero(
       l: l,
-      eyebrow: const Msg(
-        'Every Dutiva app is an early preview',
-        'Chaque application Dutiva est un aperçu', // [FR self-authored]
-      ),
       title: const Msg(
         'How Dutiva looks after your information',
         'Comment Dutiva prend soin de vos renseignements', // [FR self-authored]
@@ -280,6 +277,54 @@ final securityPage = Page(
     ),
     section(
       l,
+      const Msg('Where your data is kept', 'Où vos données sont conservées'), // [FR self-authored]
+      _guards(l, const [
+        _Guard(
+          Msg('In Canada', 'Au Canada'),
+          Msg(
+            'Every Dutiva app that keeps your data on a server keeps it in a database in Canada: '
+                'Dutiva HR and Careers, Wellness, Invest, Press, Ops and Sentinel. Library keeps '
+                'your files on your device.',
+            // [FR self-authored]
+            'Chaque application Dutiva qui conserve vos données sur un serveur les garde dans '
+                'une base de données au Canada : Dutiva RH et Carrières, Mieux-être, Placements, '
+                'Presse, Opérations et Sentinel. Bibliothèque garde vos fichiers sur votre '
+                'appareil.',
+          ),
+        ),
+        _Guard(
+          Msg('One app, everywhere', 'Une seule application, partout'),
+          Msg(
+            'Each app is the same app on phones, computers and the web, built on one shared '
+                'core, so the protections on this page aren’t rebuilt for each device.',
+            // [FR self-authored]
+            'Chaque application est la même sur les téléphones, les ordinateurs et le Web, '
+                'construite sur un seul noyau commun : les protections décrites ici ne sont pas '
+                'refaites pour chaque appareil.',
+          ),
+        ),
+      ]),
+    ),
+    section(
+      l,
+      const Msg('Laws and standards', 'Lois et normes'), // [FR self-authored]
+      '${lines(l, const [Msg(
+        'Every app, page and notice is written in English and French.',
+        // [FR self-authored]
+        'Chaque application, page et avis est rédigé en français et en anglais.',
+      ), Msg(
+        'Dutiva HR publishes how it meets Canada’s federal privacy law (PIPEDA) and Quebec’s '
+            'Law 25, who processes data for it, and how it makes the app accessible.',
+        // [FR self-authored]
+        'Dutiva RH publie comment elle respecte la loi fédérale sur la protection des '
+            'renseignements personnels (LPRPDE) et la Loi 25 du Québec, qui traite des données '
+            'pour elle, et comment elle rend l’application accessible.',
+      )])}\n'
+      '<ul class="link-row">${[(const Msg('/legal/pipeda-compliance', '/fr/juridique/conformite-lprpde'), const Msg('PIPEDA statement', 'Déclaration LPRPDE')), (const Msg('/legal/quebec-law-25', '/fr/juridique/loi-25-quebec'), const Msg('Quebec Law 25', 'Loi 25 du Québec')), (const Msg('/legal/subprocessors', '/fr/juridique/sous-traitants'), const Msg('Subprocessors', 'Sous-traitants')), (const Msg('/legal/accessibility', '/fr/juridique/declaration-accessibilite'), const Msg('Accessibility statement', 'Déclaration d’accessibilité'))].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}</ul>', // [FR self-authored]
+      tint: true,
+    ),
+    section(
+      l,
       const Msg('On the web', 'Sur le Web'), // [FR self-authored]
       '${lines(l, const [Msg(
         'Every connection to dutiva.ca and the apps uses HTTPS, and browsers are told never to '
@@ -308,16 +353,13 @@ final securityPage = Page(
     section(
       l,
       const Msg('What we haven’t done yet', 'Ce qui reste à faire'), // [FR self-authored]
-      '${lines(l, const [Msg(
+      '${lines(l, [const Msg(
         'No outside firm has audited or certified Dutiva’s security yet. When one has, it will '
             'be named here.',
         // [FR self-authored]
         'Aucune firme externe n’a encore audité ni certifié la sécurité de Dutiva. Quand ce '
             'sera fait, elle sera nommée ici.',
-      ), Msg(
-        'Every app is an early preview and still changing.',
-        'Chaque application est un aperçu et change encore.', // [FR self-authored]
-      ), Msg(
+      ), ?stageLine(Side.values.expand(listedFor).toSet()), const Msg(
         'In a browser, the app lock covers the app but doesn’t yet seal its data (above).',
         // [FR self-authored]
         'Dans un navigateur, le verrou couvre l’application mais ne scelle pas encore ses '

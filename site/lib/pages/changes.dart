@@ -1,0 +1,222 @@
+// What's new: what changed across every Dutiva app, newest first (the
+// founder, 2026-11-29: credibility from what is true and dated). Each entry
+// is something a person can see or use, in plain words, with the apps it
+// touches; the engineering record behind it is docs/wiki/Roadmap.md. HR's
+// own dated log stays at /changelog.
+
+import '../products.dart';
+import '../site.dart';
+
+class _Change {
+  const _Change(this.date, this.apps, this.title, this.body);
+
+  /// ISO date, as `<time datetime>` wants it.
+  final String date;
+
+  /// The apps it touches; empty for every app.
+  final List<Product> apps;
+  final Msg title;
+  final Msg body;
+}
+
+const _months = [
+  ('January', 'janvier'),
+  ('February', 'février'),
+  ('March', 'mars'),
+  ('April', 'avril'),
+  ('May', 'mai'),
+  ('June', 'juin'),
+  ('July', 'juillet'),
+  ('August', 'août'),
+  ('September', 'septembre'),
+  ('October', 'octobre'),
+  ('November', 'novembre'),
+  ('December', 'décembre'),
+];
+
+String _when(String iso, Lang l) {
+  final p = iso.split('-').map(int.parse).toList();
+  final m = _months[p[1] - 1];
+  return l.french ? '${p[2]} ${m.$2} ${p[0]}' : '${p[2]} ${m.$1} ${p[0]}';
+}
+
+/// Newest first. Add to the top; never rewrite an entry once published.
+const changes = [
+  _Change(
+    '2026-11-29',
+    [],
+    Msg('Official names in English and French', 'Des noms officiels en français et en anglais'),
+    Msg(
+      'Each app now has its final name in both languages: Dutiva HR is Dutiva RH, Wellness is '
+          'Mieux-être, Invest is Placements, Careers is Carrières, Library is Bibliothèque, Press '
+          'is Presse and Ops is Opérations. Sentinel keeps its name.',
+      'Chaque application porte désormais son nom définitif dans les deux langues : Dutiva RH, '
+          'Mieux-être, Placements, Carrières, Bibliothèque, Presse et Opérations. Sentinel garde '
+          'son nom.',
+    ),
+  ),
+  _Change(
+    '2026-11-28',
+    [press, ops, sentinel],
+    Msg('Sign in and keep your work', 'Connectez-vous et gardez votre travail'),
+    Msg(
+      'Press, Ops and Sentinel now sign you in with a code sent to your email, and save what '
+          'you enter to your organization’s account, on servers in Canada.',
+      'Presse, Opérations et Sentinel vous connectent maintenant avec un code envoyé par '
+          'courriel, et enregistrent ce que vous saisissez dans le compte de votre organisation, '
+          'sur des serveurs au Canada.',
+    ),
+  ),
+  _Change(
+    '2026-11-28',
+    [],
+    Msg('The assistants think on your device', 'Les assistants réfléchissent sur votre appareil'),
+    Msg(
+      'Cloud AI is switched off for every assistant. Where your device has a model that can '
+          'answer, the assistant uses it, and a short setup card explains what’s needed when it '
+          'doesn’t.',
+      'L’IA infonuagique est désactivée pour tous les assistants. Quand votre appareil a un '
+          'modèle capable de répondre, l’assistant l’utilise, et une courte carte explique ce '
+          'qu’il faut sinon.',
+    ),
+  ),
+  _Change(
+    '2026-11-28',
+    [],
+    Msg('Instant replies to the simple things', 'Des réponses instantanées aux choses simples'),
+    Msg(
+      'A greeting, a thank-you or a goodbye gets an answer at once, without waiting on a model. '
+          'Anything that sounds like a crisis is still checked first.',
+      'Une salutation, un merci ou un au revoir reçoit une réponse aussitôt, sans attendre un '
+          'modèle. Tout ce qui ressemble à une crise est toujours vérifié d’abord.',
+    ),
+  ),
+  _Change(
+    '2026-11-28',
+    [wellness, invest],
+    Msg('Opens without a connection', 'S’ouvre sans connexion'),
+    Msg(
+      'After your first visit, the Wellness and Invest web apps open even when you’re offline.',
+      'Après votre première visite, les applications Web Mieux-être et Placements s’ouvrent même '
+          'hors ligne.',
+    ),
+  ),
+  _Change(
+    '2026-11-27',
+    [],
+    Msg('You decide what the assistant may do', 'Vous décidez de ce que l’assistant peut faire'),
+    Msg(
+      'Choose how much each assistant may do on its own. Every suggestion says why it was made, '
+          'can wait until later, and can be undone. In Dutiva HR, an admin can set a limit for '
+          'the whole organization.',
+      'Choisissez ce que chaque assistant peut faire seul. Chaque suggestion dit pourquoi elle '
+          'est faite, peut attendre à plus tard et peut être annulée. Dans Dutiva RH, un '
+          'administrateur peut fixer une limite pour toute l’organisation.',
+    ),
+  ),
+  _Change(
+    '2026-11-26',
+    [],
+    Msg('Plans for every app', 'Des forfaits pour chaque application'),
+    Msg(
+      'The plans page lists the prices we plan for every app and the bundles. They’re an early '
+          'preview: none is on sale yet.',
+      'La page des forfaits présente les prix prévus pour chaque application et les ensembles. '
+          'C’est un aperçu : aucun n’est encore en vente.',
+    ),
+  ),
+  _Change(
+    '2026-11-25',
+    [library],
+    Msg('A private library on your device', 'Une bibliothèque privée sur votre appareil'),
+    Msg(
+      'Dutiva Library opens at library.dutiva.ca/app: your documents, books, films, music and '
+          'photos, each encrypted on your device before it’s kept.',
+      'Dutiva Bibliothèque s’ouvre à library.dutiva.ca/app : vos documents, livres, films, '
+          'musique et photos, chacun chiffré sur votre appareil avant d’être conservé.',
+    ),
+  ),
+  _Change(
+    '2026-11-24',
+    [],
+    Msg('Every app at its own address', 'Chaque application à sa propre adresse'),
+    Msg(
+      'Each app opens at /app on its own address: hr., careers., invest., wellness., press., '
+          'ops. and sentinel.dutiva.ca.',
+      'Chaque application s’ouvre à /app sur sa propre adresse : hr., careers., invest., '
+          'wellness., press., ops. et sentinel.dutiva.ca.',
+    ),
+  ),
+  _Change(
+    '2026-11-22',
+    [wellness],
+    Msg('Mira in your browser', 'Mira dans votre navigateur'),
+    Msg(
+      'On a computer that can run it, Mira now thinks inside your browser, with a model kept on '
+          'your device.',
+      'Sur un ordinateur qui le permet, Mira réfléchit maintenant dans votre navigateur, avec un '
+          'modèle gardé sur votre appareil.',
+    ),
+  ),
+  _Change(
+    '2026-11-21',
+    [invest],
+    Msg('Invest on the web', 'Placements sur le Web'),
+    Msg(
+      'Dutiva Invest opens as a web app at invest.dutiva.ca/app, with an app lock.',
+      'Dutiva Placements s’ouvre comme application Web à invest.dutiva.ca/app, avec un verrou.',
+    ),
+  ),
+  _Change(
+    '2026-11-18',
+    [wellness],
+    Msg('The new Wellness app', 'La nouvelle application Mieux-être'),
+    Msg(
+      'Dutiva Wellness opens at wellness.dutiva.ca/app. You can install it, lock it, and turn on '
+          'one quiet daily reminder.',
+      'Dutiva Mieux-être s’ouvre à wellness.dutiva.ca/app. Vous pouvez l’installer, la '
+          'verrouiller et activer un rappel quotidien discret.',
+    ),
+  ),
+];
+
+/// /whats-new: every change, newest first, with the apps it touches.
+final changesPage = Page(
+  path: const Msg('/whats-new', '/fr/nouveautes'),
+  title: const Msg('What’s new | Dutiva', 'Nouveautés | Dutiva'),
+  description: const Msg(
+    'What changed across Dutiva’s apps, newest first, with dates.',
+    'Ce qui a changé dans les applications Dutiva, du plus récent au plus ancien, avec les '
+        'dates.',
+  ),
+  body: (l) {
+    String apps(_Change c) => c.apps.isEmpty
+        ? const Msg('Every app', 'Toutes les applications').of(l)
+        : c.apps.map((p) => p.name.of(l)).join(', ');
+    final items = changes
+        .map(
+          (c) =>
+              '<li class="card"><p class="kicker"><time datetime="${c.date}">'
+              '${_when(c.date, l)}</time> · ${esc(apps(c))}</p>'
+              '<h2>${esc(c.title.of(l))}</h2><p>${esc(c.body.of(l))}</p></li>',
+        )
+        .join('\n');
+    return [
+      hero(
+        l: l,
+        title: const Msg('What’s new', 'Nouveautés'),
+        lead: [
+          const Msg(
+            'What changed across Dutiva’s apps, newest first.',
+            'Ce qui a changé dans les applications Dutiva, du plus récent au plus ancien.',
+          ),
+          ?stageLine(Side.values.expand(listedFor).toSet()),
+        ],
+      ),
+      '<section class="band"><div class="wrap narrow">\n<ol class="timeline">\n$items\n</ol>\n'
+          '<p class="fine">${esc(const Msg('Dutiva HR keeps its own detailed log:', 'Dutiva RH tient aussi son propre journal détaillé :').of(l))} '
+          '<a href="${const Msg('/changelog', '/fr/journal-des-modifications').of(l)}">${esc(const Msg('HR changelog', 'Journal des modifications RH').of(l))}</a>.</p>\n'
+          '</div></section>',
+    ].join('\n');
+  },
+); // [FR self-authored]

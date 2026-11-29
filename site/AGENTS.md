@@ -27,6 +27,8 @@ needs editing. Plans and bundles not on sale yet carry **Early preview**
 
 **Product pages are short** (the founder, 2026-11-29): what the app is, its key points, how to start and where it stands; the rest of the tour goes in one fold at the end, `everything(l, [...])` in `lib/site.dart` (a `<details>` that opens without a script). A link to something inside the fold points to a page of its own instead (HR's **See plans** goes to `/pricing`). **About** is the company's own page (`lib/pages/about.dart`), in the company's voice, with no personal presence.
 
+**What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
+
 ## Structure
 
 The site has two sides, as a bank has personal and business: **For you**

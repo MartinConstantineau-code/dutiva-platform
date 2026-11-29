@@ -32,6 +32,14 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
 </url>
+<url><loc>https://dutiva.ca/whats-new</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/whats-new"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/nouveautes"/>
+</url>
+<url><loc>https://dutiva.ca/fr/nouveautes</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/whats-new"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/nouveautes"/>
+</url>
 <url><loc>https://dutiva.ca/hr</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh"/>

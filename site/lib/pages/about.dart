@@ -135,7 +135,7 @@ final aboutPage = Page(
       section(
         l,
         const Msg('More about Dutiva', 'Plus sur Dutiva'), // [FR self-authored]
-        '<ul class="link-row">${[(Chrome.securityPath.of(l), Chrome.security.of(l)), (const Msg('/changelog', '/fr/journal-des-modifications').of(l), const Msg('What’s changed in Dutiva HR', 'Les changements dans Dutiva RH').of(l)), (const Msg('/contact', '/fr/contact').of(l), Chrome.contact.of(l)), for (final e in _elsewhere) (e.$2, l.french ? 'Dutiva sur ${e.$1}' : 'Dutiva on ${e.$1}')].map((e) => '<li><a href="${esc(e.$1)}"${e.$1.startsWith('http') ? ' rel="noopener"' : ''}>${esc(e.$2)}</a></li>').join()}</ul>',
+        '<ul class="link-row">${[(Chrome.securityPath.of(l), Chrome.security.of(l)), (const Msg('/whats-new', '/fr/nouveautes').of(l), const Msg('What’s new', 'Nouveautés').of(l)), (const Msg('/contact', '/fr/contact').of(l), Chrome.contact.of(l)), for (final e in _elsewhere) (e.$2, l.french ? 'Dutiva sur ${e.$1}' : 'Dutiva on ${e.$1}')].map((e) => '<li><a href="${esc(e.$1)}"${e.$1.startsWith('http') ? ' rel="noopener"' : ''}>${esc(e.$2)}</a></li>').join()}</ul>',
         tint: true,
       ), // [FR self-authored]
     ].join('\n');

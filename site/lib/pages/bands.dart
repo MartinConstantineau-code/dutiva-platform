@@ -21,7 +21,7 @@ class _Band {
   final Product product;
   final List<_Link> links;
 
-  /// A line under the links: what an app keeps, a crisis line.
+  /// A line under the links: what a testing build keeps, a crisis line.
   final Msg? note;
 }
 
@@ -98,7 +98,7 @@ final _bands = {
   for (final p in [press, ops, sentinel])
     p.id: _Band(p, [
       _Link(
-        const Msg('Open the app', 'Ouvrir l’application'),
+        const Msg('Try the testing build', 'Essayer la version d’essai'),
         Msg.same(p.app!),
         primary: true,
       ), // [FR self-authored]
@@ -117,7 +117,8 @@ String appBand(String? app, Lang l) {
   final name = p == hr ? navLabel(p) : p.name;
   final mark =
       '<img${p == hr ? ' class="tile"' : ''} src="{asset:${p.mark}}" alt="" width="32" height="32">';
-  final links = b.links.map((x) {
+  // Every app's band also points to how its data is looked after.
+  final links = [...b.links, const _Link(Chrome.security, Chrome.securityPath)].map((x) {
     final href = x.to.of(l);
     final external = href.startsWith('http');
     return '<li><a${x.primary ? ' class="btn primary"' : ''} href="${esc(href)}"'
@@ -188,7 +189,7 @@ final _help = <Product, (List<_Link>, Msg?)>{
     p: (
       [
         _Link(
-          const Msg('Open the app', 'Ouvrir l’application'),
+          const Msg('Open the testing build', 'Ouvrir la version d’essai'),
           Msg.same(p.app!),
         ), // [FR self-authored]
         _Link(

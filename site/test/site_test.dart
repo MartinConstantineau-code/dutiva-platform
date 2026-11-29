@@ -10,6 +10,7 @@ import 'package:dutiva_website/build.dart';
 import 'package:dutiva_website/hr_pages.dart';
 import 'package:dutiva_website/money.dart';
 import 'package:dutiva_website/pricing.dart';
+import 'package:dutiva_website/pages/changes.dart';
 import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
@@ -765,6 +766,36 @@ void main() {
           final h = html[fileFor(p.path.of(l))]!;
           expect(RegExp('<details class="everything">').allMatches(h).length, 1, reason: p.id);
         }
+      }
+    });
+  });
+
+  group('What’s new and trust (2026-11-29)', () {
+    test('What’s new is dated, newest first, in both languages, and linked from every page', () {
+      final dates = changes.map((c) => DateTime.parse(c.date)).toList();
+      for (var i = 1; i < dates.length; i++) {
+        expect(dates[i].isAfter(dates[i - 1]), isFalse, reason: changes[i].date);
+      }
+      for (final c in changes) {
+        expect(c.title.en, isNot(c.title.fr));
+        expect(c.body.en, isNot(c.body.fr));
+      }
+      for (final l in Lang.values) {
+        final path = l.french ? '/fr/nouveautes' : '/whats-new';
+        expect(html[fileFor(path)], contains('<ol class="timeline">'));
+        expect(
+          html[fileFor(l.french ? '/fr' : '/for-you')]!,
+          anyOf(contains('href="$path"'), isNot(contains('foot-grid'))),
+        );
+      }
+    });
+
+    test('every app band points to security and trust', () {
+      for (final p in [...products, careers, library]) {
+        final h = html[fileFor(p.path.en)];
+        if (h == null || !h.contains('class="app-band"')) continue;
+        final band = h.substring(h.indexOf('class="app-band"'));
+        expect(band, contains('href="${Chrome.securityPath.en}"'), reason: p.id);
       }
     });
   });
