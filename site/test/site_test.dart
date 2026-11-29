@@ -18,6 +18,7 @@ import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
 import 'package:dutiva_website/pages/library.dart';
 import 'package:dutiva_website/pages/mocks.dart';
+import 'package:dutiva_website/pages/plan_tables.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
@@ -220,7 +221,8 @@ void main() {
     final script = RegExp(r'<script src="([^"]+)"');
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
-        expect(e.value.length, lessThan(40 * 1024), reason: e.key);
+        final budget = e.key == 'plans.html' || e.key == 'fr/forfaits.html' ? 56 * 1024 : 40 * 1024;
+        expect(e.value.length, lessThan(budget), reason: e.key);
         final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
         expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
         for (final src in srcs) {
@@ -652,7 +654,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
+            .allMatches(h)
+            .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -702,6 +706,28 @@ void main() {
       }
     });
 
+    test('every non-HR product has a detailed comparison table in both languages', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        final groups = comparisonGroups(ladder.product.id);
+        expect(groups, isNotNull, reason: ladder.product.id);
+        final rowCount = groups!.fold<int>(0, (n, g) => n + g.rows.length);
+        expect(rowCount, greaterThanOrEqualTo(9), reason: ladder.product.id);
+        for (final l in Lang.values) {
+          final b = block(fileFor(plansPath.of(l)), ladder.product, l);
+          expect(
+            b,
+            contains(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l)),
+            reason: '${ladder.product.id} heading (${l.name})',
+          );
+          expect(
+            RegExp(r'<tr><th scope="row">').allMatches(b).length,
+            rowCount,
+            reason: '${ladder.product.id} rows (${l.name})',
+          );
+        }
+      }
+    });
+
     test('yearly is ten times monthly, exactly', () {
       expect(times10('7.99'), '79.90');
       expect(times10('24'), '240.00');
@@ -735,7 +761,7 @@ void main() {
               reason: b.name.en,
             );
           }
-          expect(utf8.encode(body).length, lessThan(36 * 1024), reason: 'plans page (${l.name})');
+          expect(utf8.encode(body).length, lessThan(48 * 1024), reason: 'plans page (${l.name})');
         }
       } finally {
         showAllPrices = false;

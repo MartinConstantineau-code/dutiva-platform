@@ -7,6 +7,7 @@ import '../pricing.dart';
 import '../products.dart';
 import '../money.dart';
 import '../site.dart';
+import 'plan_tables.dart';
 
 const pricingPath = Msg('/pricing', '/fr/tarifs');
 const plansPath = Msg('/plans', '/fr/forfaits');
@@ -28,8 +29,8 @@ const _notYet = Msg('Not available yet', 'Pas encore offert'); // [FR self-autho
 /// Under every app's plans: they are shown early and can't be bought or
 /// switched to yet (the founder, 2026-11-26).
 const previewNote = Msg(
-  'These are the prices we’re planning. It’s an early preview, so you can’t buy or switch to any of them just yet.',
-  'Ce sont les prix que nous prévoyons. C’est un aperçu : vous ne pouvez pas encore acheter ces forfaits ni y passer.',
+  'These plans and prices are what we’re planning. It’s an early preview, so you can’t buy or switch to any of them just yet.',
+  'Ces forfaits et ces prix sont ceux que nous prévoyons. C’est un aperçu : vous ne pouvez pas encore acheter ces forfaits ni y passer.',
 ); // [FR self-authored]
 
 // ------------------------------------------------------------- HR table --
@@ -484,8 +485,13 @@ String _appPlans(Lang l, Ladder ladder) {
       : ''; // [FR self-authored]
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
   final notYet = '<p class="fine">${esc(previewNote.of(l))}</p>\n';
+  final compare = comparisonGroups(p.id);
+  final table = compare == null
+      ? ''
+      : '<h4>${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</h4>\n'
+            '${comparisonTable(l, ladder, compare)}';
   return '$head\n$notYet${planCards(l, plans)}\n'
-      '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$more';
+      '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
 }
 
 String _cents(String amount) => amount.contains('.') ? amount : '$amount.00';
@@ -513,7 +519,7 @@ String _bundleTable(Lang l, List<Bundle> items) {
             : ((_toCents(b.separately!) - _toCents(b.yearly!)) * 100 / _toCents(b.separately!))
                   .round();
         final saving = '$pct${l.french ? '\u00a0%' : '%'}';
-        return '<tr><th scope="row">${esc(b.name.of(l))} ${chip(l, earlyPreview, 'early')}</th>'
+        return '<tr class="bundle-row"><th scope="row">${esc(b.name.of(l))} ${chip(l, earlyPreview, 'early')}</th>'
             '<td>${esc(b.includes.of(l))}</td>'
             '<td>$price</td><td>$apart</td><td>$saving</td></tr>';
       })
