@@ -47,6 +47,7 @@ class Page {
     required this.description,
     required this.body,
     this.serifTitles = false,
+    this.minimalFooter = false,
     this.jsonLd,
     this.side,
     this.app,
@@ -61,6 +62,10 @@ class Page {
   /// Lora for titles: the calm, person-facing products (ADR-0017, Amended,
   /// point 3). Invest and Sentinel keep the system font.
   final bool serifTitles;
+
+  /// Only the legal lines at the foot of the page (the home page); every
+  /// other page keeps the company's full footer.
+  final bool minimalFooter;
 
   /// Structured data for search engines, as a JSON string.
   final String Function(Lang)? jsonLd;
@@ -189,6 +194,19 @@ String renderPage(
     navItem(Chrome.about, Chrome.aboutPath, path == Chrome.aboutPath.of(l)),
   ].join();
   final theme = assets['theme.js']!;
+  final footerTop = page.minimalFooter
+      ? ''
+      : '''<div class="wrap foot-grid">
+<div class="foot-intro">
+<p class="foot-brand"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
+<p>${esc(Chrome.built.of(l))}</p>
+<p class="foot-mail">${esc(Chrome.questions.of(l))} <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
+</div>
+${footer.map((g) => _footerGroup(g, l)).join('\n')}
+</div>''';
+  final footerLanguage = page.minimalFooter
+      ? ''
+      : '<p class="copy"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
@@ -239,19 +257,12 @@ ${themeToggle(l)}
 <main id="main">
 ${page.body(l)}
 </main>
-${band?.call(page.app, l) ?? ''}<footer class="foot">
-<div class="wrap foot-grid">
-<div class="foot-intro">
-<p class="foot-brand"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="24" height="24"> Dutiva Canada Inc.</p>
-<p>${esc(Chrome.built.of(l))}</p>
-<p class="foot-mail">${esc(Chrome.questions.of(l))} <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
-</div>
-${footer.map((g) => _footerGroup(g, l)).join('\n')}
-</div>
+${band?.call(page.app, l) ?? ''}<footer class="foot${page.minimalFooter ? ' foot-minimal' : ''}">
+$footerTop
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
 <p class="copy">${esc(Chrome.siteNote.of(l))}</p>
-<p class="copy"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>
+$footerLanguage
 </div>
 </footer>
 </body>

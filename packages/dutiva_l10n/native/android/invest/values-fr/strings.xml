@@ -3,7 +3,7 @@
 <!-- Dutiva Invest on the watch (apps/invest-wear; a watchOS client later). -->
 <!-- [FR self-authored] where the catalogue says so: review before release. -->
 <resources>
-    <string name="app_name">Dutiva Invest</string>
+    <string name="app_name">Dutiva Placements</string>
     <string name="cash">Encaisse</string>
     <plurals name="accounts_count">
         <item quantity="one">%1$d compte</item>
