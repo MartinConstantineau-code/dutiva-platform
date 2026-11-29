@@ -71,7 +71,7 @@ final hrPage = Page(
           'yet.',
       'Les forfaits payants commenceront à {p} par mois. C’est un aperçu : ils ne sont pas '
           'encore en vente.', // [FR self-authored]
-    ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french));
+    ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french, wholeDollars: true));
     return [
       hero(
         l: l,

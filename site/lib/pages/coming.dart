@@ -9,18 +9,18 @@ import '../site.dart';
 import 'parts.dart';
 
 const _status = Msg(
-  'We’re still building it, and it is not open yet. We don’t have a date to share.',
+  'We’re still building it, so it isn’t finished, and we don’t have a date to share.',
   // [FR self-authored]
-  'Nous sommes encore en train de la construire, et elle n’est pas encore ouverte. Nous '
-      'n’avons pas de date à annoncer.',
+  'Nous sommes encore en train de la construire : elle n’est pas terminée, et nous n’avons pas '
+      'de date à annoncer.',
 );
 
 const _selfServe = Msg(
-  'Once it opens, any organization will be able to sign up, get set up and invite its team '
-      'on its own, without having to talk to anyone at Dutiva.',
+  'Any organization can sign up, get set up and invite its team on its own, without having '
+      'to talk to anyone at Dutiva.',
   // [FR self-authored]
-  'À son ouverture, toute organisation pourra s’inscrire, se configurer et inviter son équipe '
-      'seule, sans avoir à parler à qui que ce soit chez Dutiva.',
+  'Toute organisation peut s’inscrire, se configurer et inviter son équipe seule, sans avoir '
+      'à parler à qui que ce soit chez Dutiva.',
 );
 
 String _contact(Lang l, Product p) {
@@ -37,10 +37,10 @@ String _statusBlock(Lang l, Product p, Msg disclaimer) => section(
   '${notice(l, disclaimer)}${_contact(l, p)}',
 );
 
-/// The way into the product's early testing build (the founder, 2026-11-25).
+/// The way into the product's early build (the founder, 2026-11-25).
 String _tryButton(Lang l, Product p, {bool primary = true}) => button(
   p.app!,
-  const Msg('Try the testing build', 'Essayer la version d’essai').of(l), // [FR self-authored]
+  const Msg('Try the early build', 'Essayer la version préliminaire').of(l), // [FR self-authored]
   primary: primary,
 );
 

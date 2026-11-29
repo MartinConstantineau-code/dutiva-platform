@@ -6,8 +6,15 @@
 /// currency marker on the same line as its amount (as the platform does).
 const nbsp = ' ';
 
-/// `24` → en `CA$24.00`, fr `24,00 $ CA`.
-String formatMoney(String amount, String currency, {required bool french}) {
+/// `24` → en `CA$24.00`, fr `24,00 $ CA`. With [wholeDollars], an amount
+/// with no cents drops them: `CA$24`, `24 $ CA` (a "from" price in a
+/// sentence; price tables keep the cents).
+String formatMoney(
+  String amount,
+  String currency, {
+  required bool french,
+  bool wholeDollars = false,
+}) {
   final negative = amount.startsWith('-');
   final digits = negative ? amount.substring(1) : amount;
   final parts = digits.split('.');
@@ -20,7 +27,7 @@ String formatMoney(String amount, String currency, {required bool french}) {
     if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(sep);
     grouped.write(whole[i]);
   }
-  final number = '$grouped${french ? ',' : '.'}$frac';
+  final number = wholeDollars && frac == '00' ? '$grouped' : '$grouped${french ? ',' : '.'}$frac';
   final sign = negative ? '−' : '';
   if (french) {
     final marker = switch (currency) {

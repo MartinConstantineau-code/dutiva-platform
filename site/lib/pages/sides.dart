@@ -123,14 +123,14 @@ final organizationsPage = Page(
           'yet.',
       'Les forfaits payants commenceront à {p} par mois. C’est un aperçu : ils ne sont pas '
           'encore en vente.',
-    ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french));
+    ).of(l).replaceAll('{p}', formatMoney('24', 'CAD', french: l.french, wholeDollars: true));
     return [
       hero(
         l: l,
         title: const Msg(
-          'Start with HR today. Press, operations and security checks are coming.',
-          'Commencez par les RH dès aujourd’hui. Presse, opérations et vérifications de '
-              'sécurité suivront.',
+          'Start with HR today, and try press, operations and security checks early.',
+          'Commencez par les RH dès aujourd’hui, et essayez déjà la presse, les opérations et '
+              'les vérifications de sécurité.',
         ), // [FR self-authored]
         lead: const [
           Msg(
@@ -202,14 +202,13 @@ ${notice(l, hrDisclaimer)}
         const Msg('In development', 'En développement'), // [FR self-authored]
         appGrid(l, [press, ops, sentinel]),
         intro: const Msg(
-          'These aren’t open yet, and we don’t have dates to share. You can try an early '
-              'testing build of each one now. Once they open, any organization will be able to '
-              'sign up and get set up on its own, without having to talk to anyone.',
+          'These aren’t finished, and we don’t have dates to share. You can sign in and try '
+              'each one now: any organization can get set up on its own, without having to talk '
+              'to anyone.',
           // [FR self-authored]
-          'Elles ne sont pas encore ouvertes, et nous n’avons pas de date à annoncer. Vous '
-              'pouvez déjà essayer une version d’essai de chacune. À leur ouverture, toute '
-              'organisation pourra s’inscrire et se configurer seule, sans avoir à parler à qui '
-              'que ce soit.',
+          'Elles ne sont pas terminées, et nous n’avons pas de date à annoncer. Vous pouvez déjà '
+              'vous connecter et essayer chacune : toute organisation peut se configurer seule, '
+              'sans avoir à parler à qui que ce soit.',
         ),
         tint: true,
       ),
@@ -218,7 +217,7 @@ ${notice(l, hrDisclaimer)}
         const Msg('For your people', 'Pour votre personnel'), // [FR self-authored]
         '''<ul class="cards">
 <li class="card"><h3>${esc(const Msg('Offer Dutiva Wellness', 'Offrir Dutiva Mieux-être').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="more"><a href="${wellness.path.of(l)}">${esc(navLabel(wellness).of(l))}</a></p></li>
-<li class="card"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="more"><a href="$careersApp" rel="noopener">${esc(careers.name.of(l))}</a></p></li>
+<li class="card"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="more"><a href="${careers.path.of(l)}">${esc(careers.name.of(l))}</a></p></li>
 </ul>''', // [FR self-authored]
       ),
       _closing(
@@ -235,7 +234,7 @@ String _closing(Lang l, Msg question, Side other) =>
     '''<section class="band closing">
 <div class="wrap">
 <h2>${esc(question.of(l))}</h2>
-<p>${esc(const Msg('Dutiva makes apps for both. If you have a question, write to support@dutiva.ca.', 'Dutiva conçoit des applications pour les deux. Pour toute question, écrivez à support@dutiva.ca.').of(l))}</p>
+<p>${esc(Msg(other == Side.you ? 'Dutiva also makes apps for people. If you have a question, write to support@dutiva.ca.' : 'Dutiva also makes apps for organizations. If you have a question, write to support@dutiva.ca.', other == Side.you ? 'Dutiva conçoit aussi des applications pour les personnes. Pour toute question, écrivez à support@dutiva.ca.' : 'Dutiva conçoit aussi des applications pour les organisations. Pour toute question, écrivez à support@dutiva.ca.').of(l))}</p>
 <div class="actions">${button(other.path.of(l), other.label.of(l), primary: true)}${button('mailto:support@dutiva.ca', const Msg('Write to us', 'Nous écrire').of(l))}</div>
 </div>
 </section>'''; // [FR self-authored]

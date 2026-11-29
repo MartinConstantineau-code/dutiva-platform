@@ -400,7 +400,7 @@ void main() {
     test('products in development make no availability or price claim', () {
       for (final p in [press, ops, sentinel]) {
         final en = body(p, Lang.en);
-        expect(en, contains('is not open yet'));
+        expect(en, contains('isn’t finished'));
         banned(en, [
           'sign up now',
           'available now',

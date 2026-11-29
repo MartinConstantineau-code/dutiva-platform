@@ -24,7 +24,7 @@ enum Access {
   Msg get label => switch (this) {
     Access.open => const Msg('Open to sign up', 'Inscription ouverte'), // [FR self-authored]
     Access.invite => const Msg('By invitation', 'Sur invitation'),
-    Access.preview => const Msg('Testing build', 'Version d’essai'), // [FR self-authored]
+    Access.preview => const Msg('Early build', 'Version préliminaire'), // [FR self-authored]
     Access.inDevelopment => const Msg('In development', 'En développement'), // [FR self-authored]
   };
 
@@ -206,12 +206,14 @@ const sentinel = Product(
   mark: 'marks/sentinel.webp',
 );
 
-/// What Press, Ops and Sentinel's testing builds keep (ADR-0027, decision 5).
+/// What Press, Ops and Sentinel's early builds keep: since 2026-11-28 each
+/// runs on its own live backend, with email sign-in (docs/wiki/Roadmap.md).
 const _emptyBuild = Msg(
-  'An early testing build: it starts empty, and it doesn’t save or send anything you enter.',
+  'An early build: sign in with your email to try it. What you enter is saved to your '
+      'organization’s account.',
   // [FR self-authored]
-  'Une version d’essai : elle démarre vide, et elle n’enregistre ni n’envoie rien de ce que '
-      'vous saisissez.',
+  'Une version préliminaire : connectez-vous avec votre courriel pour l’essayer. Ce que vous '
+      'saisissez est enregistré dans le compte de votre organisation.',
 );
 
 const products = [hr, invest, wellness, press, ops, sentinel];
@@ -237,9 +239,10 @@ const library = Product(
   mark: 'marks/library.webp',
   app: 'https://library.dutiva.ca/app',
   previewNote: Msg(
-    'An early testing build: there’s no sign-in yet, and your files stay on this device.',
+    'An early build: there’s no sign-in yet, and your files stay on this device.',
     // [FR self-authored]
-    'Une version d’essai : pas encore de connexion, et vos fichiers restent sur cet appareil.',
+    'Une version préliminaire : pas encore de connexion, et vos fichiers restent sur cet '
+        'appareil.',
   ),
 );
 
