@@ -4,7 +4,6 @@
 import 'dart:convert';
 
 import '../site.dart';
-import 'parts.dart';
 
 /// One large door on the home page. The pictogram and chevron are SVG rather
 /// than type, keeping the site's no-emoji rule.
@@ -63,88 +62,6 @@ ${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisa
 ${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon)}
 </ul>
 <p class="home-proof">${esc(const Msg.same('Ottawa, Canada · English · Français').of(l))}<br>${esc(const Msg('Separate account and data per app', 'Chaque application a son propre compte et ses propres données').of(l))}</p>
-</div>
-</section>''', // [FR self-authored]
-    section(
-      l,
-      const Msg('How the two sides fit together', 'Comment les deux côtés s’accordent'),
-      cards(l, const [
-        Card(
-          Msg('Hiring and job hunting', 'Recruter et chercher un emploi'),
-          Msg(
-            'Employers post their roles from Dutiva’s HR workspace, and people looking for work '
-                'find them on Dutiva Careers.',
-            // [FR self-authored]
-            'Les employeurs publient leurs postes depuis l’espace RH de Dutiva, et les gens qui '
-                'cherchent un emploi les trouvent sur Dutiva Carrières.',
-          ),
-        ),
-        Card(
-          Msg('Wellness, through your employer', 'Mieux-être, offert par votre employeur'),
-          Msg(
-            'An organization can offer Dutiva Wellness to its people, but it never sees their '
-                'check-ins, habits or journal entries.',
-            // [FR self-authored]
-            'Une organisation peut offrir Dutiva Mieux-être à son personnel, mais elle ne voit '
-                'jamais ses bilans, ses habitudes ni ses entrées de journal.',
-          ),
-        ),
-      ]),
-    ), // [FR self-authored]
-    section(
-      l,
-      const Msg('True of every Dutiva app', 'Vrai pour chaque application Dutiva'),
-      cards(l, const [
-        Card(
-          Msg('English and French, everywhere', 'En français et en anglais, partout'),
-          Msg(
-            'Every screen and every message is written in both languages, so you can use the '
-                'app in whichever you prefer.',
-            // [FR self-authored]
-            'Chaque écran et chaque message est rédigé dans les deux langues : utilisez '
-                'l’application dans celle que vous préférez.',
-          ),
-        ),
-        Card(
-          Msg('Each app keeps to itself', 'Chaque application à part'),
-          Msg(
-            'Each app has its own sign-in and its own data, and no app reads another’s.',
-            // [FR self-authored]
-            'Chaque application a sa propre connexion et ses propres données, et aucune ne lit '
-                'celles d’une autre.',
-          ),
-        ),
-        Card(
-          Msg('Made in Ottawa', 'Conçues à Ottawa'),
-          Msg(
-            'Dutiva Canada Inc. is a small company in Ottawa that builds its apps for people and '
-                'organizations in Canada. If you have a question, write to support@dutiva.ca.',
-            // [FR self-authored]
-            'Dutiva Canada Inc. est une petite entreprise d’Ottawa qui conçoit ses applications '
-                'pour les personnes et les organisations au Canada. Pour toute question, écrivez '
-                'à support@dutiva.ca.',
-          ),
-        ),
-      ]),
-      tint: true,
-    ), // [FR self-authored]
-    section(
-      l,
-      const Msg('An assistant in every app', 'Un assistant dans chaque application'),
-      assistants(l),
-      intro: const Msg(
-        'Each app has its own assistant. It can write a draft or point something out, and you '
-            'decide what to do with it.',
-        // [FR self-authored]
-        'Chaque application a son assistant. Il peut rédiger une ébauche ou vous signaler '
-            'quelque chose, et c’est vous qui décidez quoi en faire.',
-      ),
-    ),
-    '''<section class="band closing">
-<div class="wrap">
-<h2>${esc(const Msg('Not sure where to start?', 'Vous ne savez pas par où commencer?').of(l))}</h2>
-<p>${esc(const Msg('Tell us what you’re trying to do, and we’ll point you to the right app.', 'Dites-nous ce que vous voulez faire, et nous vous indiquerons la bonne application.').of(l))}</p>
-<div class="actions">${button('mailto:support@dutiva.ca', const Msg('Write to support@dutiva.ca', 'Écrire à support@dutiva.ca').of(l), primary: true)}</div>
 </div>
 </section>''', // [FR self-authored]
   ].join('\n'),

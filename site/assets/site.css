@@ -369,13 +369,11 @@ img.tile {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .app-rows img:not(.tile),
   :root:not([data-theme="light"]) .product img:not(.tile) {
     box-shadow: 0 0 0 1px var(--line-strong);
   }
 }
 
-:root[data-theme="dark"] .app-rows img:not(.tile),
 :root[data-theme="dark"] .product img:not(.tile) {
   box-shadow: 0 0 0 1px var(--line-strong);
 }
@@ -617,11 +615,6 @@ img.tile {
   color: var(--gold);
 }
 
-.home-door a:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 3px;
-}
-
 .home-door.featured a {
   --door-bg: light-dark(var(--panel), var(--text1));
   --door-text: light-dark(var(--text1), var(--floor));
@@ -661,14 +654,12 @@ img.tile {
 }
 
 .door-copy small {
-  color: inherit;
   font-size: var(--size-body);
   line-height: 1.35;
   opacity: 0.78;
 }
 
 .door-chev {
-  color: inherit;
   opacity: 0.82;
 }
 
@@ -684,29 +675,12 @@ img.tile {
 }
 
 
+
 @media (min-width: 840px) {
   .home-doors {
     max-width: none;
     grid-template-columns: repeat(2, 1fr);
   }
-}
-
-.assistants .card {
-  padding: var(--space-lg) var(--space-xl);
-}
-
-.assistant .who {
-  margin-bottom: var(--space-xs);
-  color: var(--text1);
-}
-
-.assistant .who span {
-  color: var(--text3);
-  font-size: var(--size-body-small);
-}
-
-.assistant.soon {
-  background: transparent;
 }
 
 .closing {
