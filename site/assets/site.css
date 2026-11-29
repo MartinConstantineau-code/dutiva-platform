@@ -1460,30 +1460,30 @@ img.tile {
   color: var(--text1);
 }
 
+.foot-base .foot-lang a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: var(--space-sm);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+}
 .copy {
   margin-top: var(--space-xl);
   color: var(--text3);
 }
 
 @media (max-width: 599px) {
-  /* The footer on a phone: one group under another, its links side by
-     side, so it reads in a screen or two instead of a long single list. */
+  /* The footer on a phone: the groups two by two, each a short list, so
+     it reads at a glance; one line above the small print. */
   .foot {
     padding-top: var(--space-xl);
   }
 
   .foot-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .foot-intro {
-    padding-bottom: var(--space-md);
-  }
-
-  .foot-grid > div:not(.foot-intro) {
-    padding: var(--space-md) 0;
-    border-top: 1px solid var(--line);
+    gap: var(--space-lg) var(--space-md);
   }
 
   .foot h2 {
@@ -1495,22 +1495,20 @@ img.tile {
     letter-spacing: 0.06em;
   }
 
-  .foot ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-lg);
-  }
-
   .foot li a {
-    min-height: 36px;
+    min-height: 34px;
   }
 
   .foot-base {
     flex-direction: column;
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line);
+    font-size: var(--size-label);
   }
 
   .foot-base .copy {
-    margin-top: var(--space-md);
+    margin-top: var(--space-xs);
   }
 }
 @media (max-width: 839px) {

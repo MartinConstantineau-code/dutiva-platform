@@ -208,7 +208,7 @@ ${footer.map((g) => _footerGroup(g, l)).join('\n')}
 </div>''';
   final footerLanguage = page.minimalFooter
       ? ''
-      : '<p class="copy"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
+      : '<p class="copy foot-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
