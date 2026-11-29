@@ -3,6 +3,8 @@
 // Pages hold only words and structure; every look comes from site.css over
 // the generated tokens (ADR-0017).
 
+import 'icons.dart';
+
 /// The site's two languages. English has no prefix; French lives under /fr.
 enum Lang {
   en,
@@ -347,13 +349,19 @@ class Card {
   final Msg body;
 }
 
+/// A card's line drawing (icons.dart), if its title has one.
+String _icon(String title) {
+  final paths = cardIcons[title];
+  return paths == null ? '' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">$paths</svg>';
+}
+
 /// A grid of cards; [numbered] shows them as steps.
 String cards(Lang l, List<Card> items, {bool numbered = false}) {
   final tag = numbered ? 'ol' : 'ul';
   final li = items
       .map(
         (c) =>
-            '<li class="card"><h3>${esc(c.title.of(l))}</h3>'
+            '<li class="card">${_icon(c.title.en)}<h3>${esc(c.title.of(l))}</h3>'
             '<p>${esc(c.body.of(l))}</p></li>',
       )
       .join('\n');

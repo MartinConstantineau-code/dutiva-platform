@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:dutiva_website/build.dart';
 import 'package:dutiva_website/hr_pages.dart';
+import 'package:dutiva_website/icons.dart';
 import 'package:dutiva_website/money.dart';
 import 'package:dutiva_website/pricing.dart';
 import 'package:dutiva_website/pages/changes.dart';
@@ -815,6 +816,26 @@ void main() {
           }
         }
       }
+    });
+  });
+
+  group('line drawings (2026-11-29)', () {
+    test('every key card on an app page has its drawing, and every drawing is used', () {
+      final used = <String>{};
+      for (final p in [...products, careers, library]) {
+        final h = html[fileFor(p.path.en)];
+        if (h == null) continue;
+        for (final m in RegExp(
+          r'<li class="card">(<svg class="ic"[^>]*>.*?</svg>)?<h3>([^<]*)</h3>',
+        ).allMatches(h)) {
+          final title = m[2]!.replaceAll('&amp;', '&');
+          if (cardIcons.containsKey(title)) {
+            expect(m[1], isNotNull, reason: '${p.id}: $title');
+            used.add(title);
+          }
+        }
+      }
+      expect(cardIcons.keys.toSet().difference(used), isEmpty);
     });
   });
 

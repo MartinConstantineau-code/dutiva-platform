@@ -1780,3 +1780,19 @@ img.tile {
     margin-top: 0;
   }
 }
+
+/* A card's line drawing (icons.dart): the signal colour on a soft disc. */
+.ic {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-md);
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--signal-soft);
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
