@@ -53,8 +53,7 @@ List<FooterGroup> get footerGroups => [
   for (final side in Side.values)
     FooterGroup(side.label, [
       for (final p in listedFor(side))
-        if (side == Side.you || !p.offeredByOrganizations)
-          NavLink(footerName(p), p.path, mark: p.mark, tile: p.id == 'hr'),
+        if (side == Side.you || !p.offeredByOrganizations) NavLink(footerName(p), p.path),
     ]),
   ..._companyGroups,
 ];
@@ -67,7 +66,7 @@ Msg footerName(Product p) {
   return Msg(short(p.name.en), short(p.name.fr));
 }
 
-final _companyGroups = [
+const _companyGroups = [
   FooterGroup(Chrome.company, [
     NavLink(Msg('About', 'À propos'), Msg('/about', '/fr/a-propos')),
     NavLink(Msg('Plans and pricing', 'Forfaits et tarifs'), plansPath), // [FR self-authored]
@@ -78,23 +77,13 @@ final _companyGroups = [
   // the testing builds keep nothing, so have none yet.
   FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
     // [FR self-authored]
-    NavLink(
-      Msg('HR compliance', 'Conformité RH'),
-      Msg('/legal', '/fr/juridique'),
-      mark: hr.mark,
-      tile: true,
-    ),
-    NavLink(
-      Msg('Invest', 'Invest'),
-      Msg.same('https://invest.dutiva.ca/legal/privacy'),
-      mark: invest.mark,
-    ),
+    NavLink(Msg('HR compliance', 'Conformité RH'), Msg('/legal', '/fr/juridique')),
+    NavLink(Msg('Invest', 'Invest'), Msg.same('https://invest.dutiva.ca/legal/privacy')),
     NavLink(
       Msg('Wellness', 'Mieux-être'),
       Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
-      mark: wellness.mark,
     ),
-    NavLink(Msg('This site', 'Ce site'), Chrome.privacyPath, mark: hr.mark, tile: true),
+    NavLink(Msg('This site', 'Ce site'), Chrome.privacyPath),
   ]),
 ];
 
