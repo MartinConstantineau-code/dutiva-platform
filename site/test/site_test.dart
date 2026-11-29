@@ -69,7 +69,7 @@ Iterable<String> hrefs(String file) =>
 final allowedExternal = [
   RegExp(r'^https://(hr|careers|invest|wellness)\.dutiva\.ca/app$'),
   RegExp(r'^https://(press|ops|sentinel|library)\.dutiva\.ca/app$'),
-  RegExp(r'^https://invest\.dutiva\.ca/(legal/(privacy|terms|risk))?$'),
+  RegExp(r'^https://invest\.dutiva\.ca/(legal/(privacy|terms|risk))?(\?lang=fr)?$'),
   RegExp(r'^https://wellness\.dutiva\.ca/(fr/)?(privacy|confidentialite)$'),
   RegExp(
     r'^mailto:(support|legal|privacy|security|accessibility|sales)@dutiva\.ca(\?subject=[^&]+)?$',
@@ -713,6 +713,48 @@ void main() {
       } finally {
         showAllPrices = false;
       }
+    });
+  });
+
+  group('sharing, phones and readers (the 2026-11-28 audit)', () {
+    test('every page has a sharing picture that exists, with its alt text', () {
+      for (final p in pages(const {})) {
+        for (final l in Lang.values) {
+          final h = html[fileFor(p.path.of(l))]!;
+          final m = RegExp(r'<meta property="og:image" content="https://dutiva\.ca/([^"]+)">')
+              .firstMatch(h);
+          expect(m, isNotNull, reason: p.path.of(l));
+          expect(site.containsKey(m![1]), isTrue, reason: m[1]);
+          expect(h, contains('<meta property="og:image:alt" content="'));
+          expect(h, contains('<meta name="twitter:card" content="summary_large_image">'));
+        }
+      }
+    });
+
+    test('on a phone, the language switch is in the menu', () {
+      for (final l in Lang.values) {
+        final h = html[fileFor(l.french ? '/fr' : '/')]!;
+        final drawer = h.substring(h.indexOf('nav-drawer'), h.indexOf('</details>'));
+        expect(drawer, contains('class="drawer-lang"'));
+        expect(drawer, contains('hreflang="${l.other.htmlLang}"'));
+      }
+    });
+
+    test('llms.txt names every product in both languages', () {
+      final txt = utf8.decode(site['llms.txt']!);
+      expect(txt, startsWith('# Dutiva\n'));
+      for (final side in Side.values) {
+        for (final p in listedFor(side)) {
+          expect(txt, contains('${p.name.en} (${p.name.fr})'));
+        }
+      }
+    });
+
+    test('the 404 title is in both languages', () {
+      expect(
+        utf8.decode(site['404.html']!),
+        contains('<title>Page not found · Page introuvable | Dutiva</title>'),
+      );
     });
   });
 }

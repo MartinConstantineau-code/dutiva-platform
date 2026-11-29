@@ -28,7 +28,7 @@ String _p(Lang l, Msg text, [String after = '']) => '<p>${esc(text.of(l))}$after
 final contactPage = Page(
   path: const Msg('/contact', '/fr/contact'),
   serifTitles: true,
-  title: const Msg('Contact Dutiva | Dutiva', 'Joindre Dutiva | Dutiva'), // [FR self-authored]
+  title: const Msg('Contact | Dutiva', 'Nous joindre | Dutiva'), // [FR self-authored]
   description: const Msg(
     'Write to Dutiva support: no account needed, a written reply in English or French. '
         'Privacy, security and accessibility requests each have their own address.',
@@ -364,13 +364,13 @@ final jurisdictionPage = Page(
     ),
     '''<section class="band"><div class="wrap narrow tool">
 <ol class="tool-steps">
-${_step(l, 'q1', 1, const Msg('Is the employer a federally regulated undertaking — such as a bank, airline, railway, telecom, interprovincial or international trucking company, radio/TV broadcaster, or Crown corporation?', 'L’employeur est-il une entreprise sous réglementation fédérale — par exemple une banque, une compagnie aérienne, une entreprise ferroviaire, une entreprise de télécommunications, une entreprise de camionnage interprovincial ou international, un radiodiffuseur ou une société d’État ?'), [(const Msg('Yes, federally regulated', 'Oui, réglementation fédérale'), 'federal'), (const Msg('No, or not sure', 'Non, ou pas certain'), 'q2')])}
+${_step(l, 'q1', 1, const Msg('Is the employer a federally regulated undertaking — such as a bank, airline, railway, telecom, interprovincial or international trucking company, radio/TV broadcaster or Crown corporation?', 'L’employeur est-il une entreprise sous réglementation fédérale — par exemple une banque, une compagnie aérienne, une entreprise ferroviaire, une entreprise de télécommunications, une entreprise de camionnage interprovincial ou international, un radiodiffuseur ou une société d’État ?'), [(const Msg('Yes, federally regulated', 'Oui, réglementation fédérale'), 'federal'), (const Msg('No, or not sure', 'Non, ou pas certain'), 'q2')])}
 ${_step(l, 'q2', 2, const Msg('In which province does the employee primarily work?', 'Dans quelle province l’employé travaille-t-il principalement ?'), [(const Msg('Ontario', 'Ontario'), 'ontario'), (const Msg('Quebec', 'Québec'), 'quebec'), (const Msg('Another province or territory', 'Une autre province ou un territoire'), 'other')])}
 </ol>
 ${_results.map((r) => _result(l, r)).join('\n')}
 <section class="card tool-result" id="other" aria-labelledby="other-h">
 <h2 id="other-h">${esc(const Msg('Outside Dutiva’s current scope', 'Hors du champ actuel de Dutiva').of(l))}</h2>
-<p>${esc(const Msg('Dutiva currently supports Ontario, Quebec, and federally regulated workplaces. For other provinces or territories, consult the employment standards of the province where the employee primarily works.', 'Dutiva prend actuellement en charge l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. Pour les autres provinces ou territoires, consultez les normes d’emploi de la province où l’employé travaille principalement.').of(l))}</p>
+<p>${esc(const Msg('Dutiva currently supports Ontario, Quebec and federally regulated workplaces. For other provinces or territories, consult the employment standards of the province where the employee primarily works.', 'Dutiva prend actuellement en charge l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. Pour les autres provinces ou territoires, consultez les normes d’emploi de la province où l’employé travaille principalement.').of(l))}</p>
 ${_again(l)}
 </section>
 </div></section>''',
@@ -459,7 +459,7 @@ final careersPage = Page(
         Card(
           Msg('Apply', 'Postulez'), // [FR self-authored]
           Msg(
-            'Optional AI tools can tailor your resume, draft a cover letter, and help you prep '
+            'Optional AI tools can tailor your resume, draft a cover letter and help you prep '
                 'for interviews.',
             'Des outils IA optionnels peuvent adapter votre CV, rédiger une lettre de présentation '
                 'et vous aider à préparer vos entrevues.',

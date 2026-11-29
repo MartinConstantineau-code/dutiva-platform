@@ -549,7 +549,7 @@ final plansPage = Page(
         ),
         lead: const [
           Msg(
-            'Paid plans are for when you need more: more people, more storage, or more of the '
+            'Paid plans are for when you need more: more people, more storage or more of the '
                 'assistant running on our servers. Prices are in Canadian dollars, before tax, and '
                 'paying for a year gets you two months free.',
             'Les forfaits payants servent quand il vous en faut plus : plus de personnes, plus de '

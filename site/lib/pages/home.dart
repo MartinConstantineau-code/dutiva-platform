@@ -58,7 +58,7 @@ Page homePage(Map<String, String> assets) => Page(
 <h1><span>${esc(const Msg('Run your organization.', 'Gérez votre organisation.').of(l))}</span><span class="accent">${esc(const Msg('Look after yourself.', 'Prenez soin de vous.').of(l))}</span></h1>
 <p class="lead">${esc(const Msg('Canadian apps in English and French. Pick where to start.', 'Des applications canadiennes en français et en anglais. Choisissez où commencer.').of(l))}</p>
 <ul class="home-doors">
-${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('Stay compliant with Federal, Ontario, and Québec rules', 'Respectez les règles fédérales, ontariennes et québécoises'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
+${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules, and more to come', 'Conformité RH fédérale, ontarienne et québécoise, et plus à venir'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
 ${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon)}
 </ul>
 
@@ -70,8 +70,8 @@ ${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Pri
 final privacyPage = Page(
   path: const Msg('/privacy', '/fr/confidentialite'),
   title: const Msg(
-    'Privacy on this site — Dutiva',
-    'Confidentialité de ce site — Dutiva', // [FR self-authored]
+    'Privacy on this site | Dutiva',
+    'Confidentialité de ce site | Dutiva', // [FR self-authored]
   ),
   description: const Msg(
     'What dutiva.ca’s product pages collect: nothing. No forms, cookies or trackers.',

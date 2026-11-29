@@ -62,7 +62,7 @@ String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
 /// Press's standing disclaimer (FACTS.md), near every call to action.
 const pressDisclaimer = Msg(
   'Dutiva Press is a planning and tracking desk. It records what you intend to publish — it '
-      'never posts, sends, or publishes anything on its own.',
+      'never posts, sends or publishes anything on its own.',
   'Dutiva Presse est un bureau de planification et de suivi. Il consigne ce que vous comptez '
       'publier — il ne publie, n’envoie ni ne diffuse rien lui-même.',
 );
@@ -79,7 +79,7 @@ final pressPage = Page(
   ),
   description: const Msg(
     'A bilingual press desk, in development: PR campaigns, press releases in English and '
-        'French, media contacts and pitches, coverage tracking, a public newsroom, and Paige,'
+        'French, media contacts and pitches, coverage tracking, a public newsroom and Paige,'
         ' its assistant.',
     // [FR self-authored]
     'Un bureau de presse bilingue, en développement : campagnes de relations publiques, '

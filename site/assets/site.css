@@ -121,7 +121,7 @@ img {
 
 .top-row {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   align-items: center;
   gap: 0 var(--space-xl);
   min-height: 64px;
@@ -165,9 +165,26 @@ img {
   stroke-linejoin: round;
 }
 
-.theme-toggle[aria-pressed="true"] .i-moon,
-.theme-toggle[aria-pressed="false"] .i-sun {
+/* The icon follows the theme itself, not the button's state, so it is
+   right from the first paint, before theme.js has synced aria-pressed:
+   the moon offers dark on the light theme, the sun offers light on dark. */
+.theme-toggle .i-sun,
+:root[data-theme="dark"] .theme-toggle .i-moon {
   display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .i-sun {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .i-moon {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle .i-sun {
+    display: block;
+  }
 }
 
 .theme-toggle:hover {
@@ -341,6 +358,11 @@ img {
 }
 
 .nav-drawer a::after {
+  display: none;
+}
+
+/* The language switch moves into the menu on phones (see below). */
+.nav-drawer .drawer-lang {
   display: none;
 }
 
@@ -1538,13 +1560,25 @@ img.tile {
   }
 }
 
+/* Phones: the brand, the theme switch and the menu only. The language
+   switch lives in the menu, so the row never runs past the screen, even
+   at 320 px with the larger text setting. */
+@media (max-width: 599px) {
+  .tools > .lang {
+    display: none;
+  }
+
+  .nav-drawer .drawer-lang {
+    display: block;
+    margin-top: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--line);
+  }
+}
+
 @media (max-width: 379px) {
   .brand {
     font-size: var(--size-body-large);
-  }
-
-  .lang {
-    padding: 0 var(--space-sm);
   }
 }
 

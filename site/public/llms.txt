@@ -1,0 +1,35 @@
+# Dutiva
+
+> Dutiva Canada Inc. (Ottawa) makes bilingual apps, in English and French, for Canadian organizations and for people. Every page has a French version under /fr.
+
+Product names are official in both languages: see the table below. Each app has its own account and its own privacy notice.
+
+## For you
+
+- [Dutiva Wellness (Dutiva Mieux-être)](https://dutiva.ca/wellness): Check in each day, keep up your habits and write in a private journal, with Mira keeping track alongside you.
+- [Dutiva Careers (Dutiva Carrières)](https://dutiva.ca/careers): Open roles from Canadian employers hiring through Dutiva. Build your profile once and apply.
+- [Dutiva Invest (Dutiva Placements)](https://dutiva.ca/invest): Write down why you own each investment, and see in plain words whether that reason still holds.
+- [Dutiva Library (Dutiva Bibliothèque)](https://dutiva.ca/library): A private place for your own documents, books, films, music and photos, encrypted on your device.
+
+## For organizations
+
+- [Dutiva HR (Dutiva RH)](https://dutiva.ca/hr): Ask an HR question, get grounded guidance, and leave with a document ready for review.
+- [Dutiva Press (Dutiva Presse)](https://dutiva.ca/press): A press desk where you plan campaigns, write releases in English and French, keep your media contacts and track your coverage.
+- [Dutiva Ops (Dutiva Opérations)](https://dutiva.ca/ops): One place for the records your organization runs on: contacts, work, documents, finance and governance.
+- [Dutiva Sentinel (Dutiva Sentinel)](https://dutiva.ca/sentinel): Keep a register of what your organization owns, have it checked on a schedule, and read what the checks find.
+
+## Company
+
+- [Company: About](https://dutiva.ca/about)
+- [Company: Plans and pricing](https://dutiva.ca/plans)
+- [Company: Security and trust](https://dutiva.ca/security)
+- [Company: Contact](https://dutiva.ca/contact)
+- [Privacy and policies: HR](https://dutiva.ca/legal)
+- [Privacy and policies: Invest](https://invest.dutiva.ca/legal/privacy)
+- [Privacy and policies: Wellness](https://wellness.dutiva.ca/privacy)
+- [Privacy and policies: This site](https://dutiva.ca/privacy)
+- [Help with every app](https://dutiva.ca/support)
+
+## Optional
+
+- [Sitemap, every page in both languages](https://dutiva.ca/sitemap.xml)

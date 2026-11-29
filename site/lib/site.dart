@@ -116,6 +116,12 @@ class Chrome {
   static const security = Msg('Security and trust', 'Sécurité et confiance'); // [FR self-authored]
   static const securityPath = Msg('/security', '/fr/securite');
   static const primaryNav = Msg('Main', 'Principal');
+
+  /// What the sharing picture (assets/social.png) shows, for its alt text.
+  static const socialAlt = Msg(
+    'Dutiva: bilingual apps for work and life, made in Canada',
+    'Dutiva : des applications bilingues pour le travail et le quotidien, conçues au Canada',
+  ); // [FR self-authored]
   static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(
     '© 2026 Dutiva Canada Inc. All rights reserved.',
@@ -201,6 +207,12 @@ ${alt(Lang.fr)}
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="$origin$path">
 <meta property="og:locale" content="${l.french ? 'fr_CA' : 'en_CA'}">
+<meta property="og:locale:alternate" content="${l.french ? 'en_CA' : 'fr_CA'}">
+<meta property="og:image" content="$origin${assets['social.png']}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(Chrome.socialAlt.of(l))}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FDF8EC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="${assets['favicon.png']}" type="image/png">
@@ -219,7 +231,7 @@ ${themeToggle(l)}
 <a class="lang" href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.switchTo.of(l))}</a>
 <details class="menu">
 <summary aria-label="${esc(Chrome.menu.of(l))}"><span class="menu-lines" aria-hidden="true"><span></span><span></span><span></span></span></summary>
-<nav class="nav nav-drawer" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
+<nav class="nav nav-drawer" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav<li class="drawer-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.switchTo.of(l))}</a></li></ul></nav>
 </details>
 </div>
 </div>
@@ -238,7 +250,7 @@ ${footer.map((g) => _footerGroup(g, l)).join('\n')}
 </div>
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
-<p class="copy">${esc(Chrome.siteNote.of(l))} <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a></p>
+<p class="copy">${esc(Chrome.siteNote.of(l))}</p>
 <p class="copy"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>
 </div>
 </footer>

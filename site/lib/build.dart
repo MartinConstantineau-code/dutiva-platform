@@ -77,7 +77,13 @@ const _companyGroups = [
   FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
     // [FR self-authored]
     NavLink(Msg('HR', 'RH'), Msg('/legal', '/fr/juridique')),
-    NavLink(Msg('Invest', 'Placements'), Msg.same('https://invest.dutiva.ca/legal/privacy')),
+    NavLink(
+      Msg('Invest', 'Placements'),
+      Msg(
+        'https://invest.dutiva.ca/legal/privacy',
+        'https://invest.dutiva.ca/legal/privacy?lang=fr',
+      ),
+    ),
     NavLink(
       Msg('Wellness', 'Mieux-être'),
       Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
@@ -102,6 +108,7 @@ const assetSources = [
   'apple-touch-icon.png',
   'people/martin-constantineau.jpg',
   'theme.js',
+  'social.png',
 ];
 
 /// The stylesheet as served, on one line: its comments, indentation and
@@ -192,6 +199,7 @@ Map<String, List<int>> buildSite({String root = '.'}) {
   out['404.html'] = utf8.encode(_notFound(assets));
   out['sitemap.xml'] = utf8.encode(_sitemap(all));
   out['.well-known/security.txt'] = utf8.encode(securityTxt);
+  out['llms.txt'] = utf8.encode(llmsTxt(all));
   out['robots.txt'] = utf8.encode('User-agent: *\nAllow: /\n\nSitemap: $origin/sitemap.xml\n');
   return out;
 }
@@ -235,7 +243,7 @@ String _notFound(Map<String, String> assets) =>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found — Dutiva</title>
+<title>Page not found · Page introuvable | Dutiva</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="${assets['favicon.png']}" type="image/png">
 <link rel="stylesheet" href="${assets['site.css']}">
@@ -258,3 +266,48 @@ String _notFound(Map<String, String> assets) =>
 </body>
 </html>
 ''';
+
+/// /llms.txt (llmstxt.org): a short plain guide to the site for AI assistants
+/// and other readers that prefer Markdown. Built from the products and pages,
+/// so it never drifts from the site.
+String llmsTxt(List<Page> all) {
+  final out = StringBuffer()
+    ..writeln('# Dutiva')
+    ..writeln()
+    ..writeln(
+      '> Dutiva Canada Inc. (Ottawa) makes bilingual apps, in English and French, for '
+      'Canadian organizations and for people. Every page has a French version under /fr.',
+    )
+    ..writeln()
+    ..writeln(
+      'Product names are official in both languages: see the table below. Each app has '
+      'its own account and its own privacy notice.',
+    )
+    ..writeln();
+  for (final side in Side.values) {
+    out
+      ..writeln('## ${side.label.en}')
+      ..writeln();
+    for (final p in listedFor(side)) {
+      if (side == Side.organizations && p.offeredByOrganizations) continue;
+      out.writeln('- [${p.name.en} (${p.name.fr})]($origin${p.path.en}): ${p.oneLine.en}');
+    }
+    out.writeln();
+  }
+  out
+    ..writeln('## Company')
+    ..writeln();
+  for (final g in _companyGroups) {
+    for (final link in g.links) {
+      final to = link.path.en.startsWith('http') ? link.path.en : '$origin${link.path.en}';
+      out.writeln('- [${g.title.en}: ${link.label.en}]($to)');
+    }
+  }
+  out
+    ..writeln('- [Help with every app]($origin${Chrome.helpPath.en})')
+    ..writeln()
+    ..writeln('## Optional')
+    ..writeln()
+    ..writeln('- [Sitemap, every page in both languages]($origin/sitemap.xml)');
+  return out.toString();
+}

@@ -18,7 +18,7 @@ final youPage = Page(
   ), // [FR self-authored]
   description: const Msg(
     'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Invest for your '
-        'portfolio, Dutiva Careers for open roles, and Dutiva Library for your own files.',
+        'portfolio, Dutiva Careers for open roles and Dutiva Library for your own files.',
     // [FR self-authored]
     'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Placements, '
         'Dutiva Carrières et Dutiva Bibliothèque pour vos propres fichiers.',
@@ -33,7 +33,7 @@ final youPage = Page(
       ), // [FR self-authored]
       lead: const [
         Msg(
-          'Each one works in English and French, has its own account, and keeps what you put '
+          'Each one works in English and French, has its own account and keeps what you put '
               'in it to itself.',
           // [FR self-authored]
           'Chacune est en français et en anglais, a son propre compte et garde pour elle ce '
@@ -182,7 +182,7 @@ ${lines(l, const [Msg(
           'Le Conseiller nomme la loi, pas seulement la province, et rédige la prochaine '
               'étape pour que vous la révisiez.',
         ), Msg(
-          'Bilingual templates filled from your records, exported to Word or PDF, and signed '
+          'Bilingual templates filled from your records, exported to Word or PDF and signed '
               'in the app.',
           // [FR self-authored]
           'Des modèles bilingues remplis à partir de vos dossiers, exportés en Word ou en '

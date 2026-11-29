@@ -50,12 +50,12 @@ String _guards(Lang l, List<_Guard> items) {
 final securityPage = Page(
   path: const Msg('/security', '/fr/securite'),
   title: const Msg(
-    'Security and trust — Dutiva',
-    'Sécurité et confiance — Dutiva', // [FR self-authored]
+    'Security and trust | Dutiva',
+    'Sécurité et confiance | Dutiva', // [FR self-authored]
   ),
   description: const Msg(
     'How Dutiva’s apps look after your information: encrypted on your device, a separate '
-        'account for each app, an app lock, no AI keys in the apps, and what we haven’t done yet.',
+        'account for each app, an app lock, no AI keys in the apps and what we haven’t done yet.',
     // [FR self-authored]
     'Comment les applications Dutiva prennent soin de vos renseignements : chiffrés sur votre '
         'appareil, un compte distinct par application, un verrou, et ce qui reste à faire.',
