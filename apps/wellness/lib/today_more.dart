@@ -1,5 +1,5 @@
-// Home's end, after "You're caught up" (the web's PortalHomePage): the pause
-// row and a read from the library. Each is quiet: it fails silent, asks for
+// Home's end (the web's PortalHomePage): the pause row and a read from the
+// library. ("You're caught up" ends the grove, on Circles, since 2026-11-29.) Each is quiet: it fails silent, asks for
 // nothing, and leads somewhere the member chooses.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';

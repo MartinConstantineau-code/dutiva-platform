@@ -1,6 +1,7 @@
-// Home's community stream (ADR-0007; docs/specs/wellness-four-places.md,
-// Home): the member's joined rooms and the square, newest first, in
-// posting order. Never ranked, no counts, no autoplay, and a clear end:
+// The community stream, "Your grove" (ADR-0007; docs/specs/wellness-four-
+// places.md): the member's joined rooms and the square, newest first, in
+// posting order. It opens Circles since 2026-11-29 (it was Home's), above
+// the rooms directory; Home keeps today and the pauses. Never ranked, no counts, no autoplay, and a clear end:
 // "You're caught up". Room chips filter it; the composer card writes to
 // the chosen room (the square under "All"). Everything shown has been
 // through the server's moderation, as in the rooms themselves.
@@ -18,8 +19,20 @@ import 'strings.dart';
 import 'vault.dart';
 
 class CommunityStream extends StatefulWidget {
-  const CommunityStream({super.key, required this.vault});
+  const CommunityStream({
+    super.key,
+    required this.vault,
+    this.onRooms,
+    this.titleSize = WellnessTypeScale.titleLarge,
+  });
   final Vault vault;
+
+  /// "All rooms": where the rooms are. On Circles, the directory below
+  /// the stream; else the directory as a page of its own.
+  final VoidCallback? onRooms;
+
+  /// The grove's title size: a section's under a page's own title.
+  final double titleSize;
 
   /// How many posts the stream holds before its end.
   static const reach = 20;
@@ -232,7 +245,14 @@ class _CommunityStreamState extends State<CommunityStream> {
     await _load();
   }
 
-  void _openRooms() => _push(CommunityScreen(vault: widget.vault));
+  void _openRooms() {
+    final here = widget.onRooms;
+    if (here != null) {
+      here();
+    } else {
+      _push(CommunityScreen(vault: widget.vault));
+    }
+  }
 
   void _choose(String? room) {
     Feel.selection();
@@ -305,7 +325,7 @@ class _CommunityStreamState extends State<CommunityStream> {
                 header: true,
                 child: Text(
                   context.t(S.streamTitle),
-                  style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+                  style: wellnessDisplay(size: widget.titleSize, color: t.text),
                 ),
               ),
             ),
@@ -559,11 +579,11 @@ class _ComposeCard extends StatelessWidget {
   }
 }
 
-/// The end of Home: the member has seen what there is. One card saying
-/// so, and one way on, never more loading.
+/// The end of the grove: the member has seen what there is. One card
+/// saying so, and what comes after it, never more loading.
 class CaughtUp extends StatelessWidget {
-  const CaughtUp({super.key, required this.onward});
-  final Widget onward;
+  const CaughtUp({super.key, this.onward});
+  final Widget? onward;
 
   @override
   Widget build(BuildContext context) {
@@ -598,8 +618,7 @@ class CaughtUp extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: WellnessSpace.lg),
-        onward,
+        if (onward case final next?) ...[const SizedBox(height: WellnessSpace.lg), next],
       ],
     );
   }

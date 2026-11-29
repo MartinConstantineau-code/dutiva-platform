@@ -9,10 +9,11 @@
 // A room refreshes every 45 seconds while it is open (the web's fallback
 // to live updates) and offers search once it has eight threads.
 //
-// Since ADR-0007 this screen is the rooms directory ("All rooms", from
-// Home's stream): joining, the rooms' prompts, choosing a handle, and the
-// bot switch. The stream itself is Home's (`community_stream.dart`), and
-// private notes are Talk's. Posts and notes may carry a photo, reviewed by
+// Since ADR-0007 this screen is Circles: the stream first ("Your grove",
+// `community_stream.dart`, moved here from Home on 2026-11-29) to its end,
+// "You're caught up"; then the rooms directory ("All rooms" scrolls to
+// it): joining, the rooms' prompts, choosing a handle, and the bot
+// switch. Private notes are Talk's. Posts and notes may carry a photo, reviewed by
 // a person before anyone else sees it.
 
 import 'dart:async';
@@ -26,6 +27,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'community_stream.dart';
 import 'core_port.dart';
 import 'learn_links.dart';
 import 'live.dart';
@@ -54,6 +56,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Failure? _failure;
   bool _loading = false;
 
+  /// The rooms directory's heading, for "All rooms" in the stream above.
+  final _roomsKey = GlobalKey();
+
+  /// A new stream after each load, so a room joined or left (or a pull to
+  /// refresh) shows in it at once.
+  int _streamGen = 0;
+
+  void _toRooms() {
+    final here = _roomsKey.currentContext;
+    if (here == null) return;
+    Scrollable.ensureVisible(
+      here,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   CorePort get core => widget.vault.core;
 
   @override
@@ -72,6 +93,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         _me = me;
         _spaces = spaces;
         _failure = null;
+        _streamGen++;
       });
     } on Failure catch (f) {
       if (mounted) setState(() => _failure = f);
@@ -99,61 +121,86 @@ class _CommunityScreenState extends State<CommunityScreen> {
       );
     } else if (me == null || _loading && _spaces.isEmpty) {
       body = const Center(child: CircularProgressIndicator.adaptive());
-    } else if (me.handle == null || me.handleStatus != 'active') {
-      body = _HandleSetup(core: core, existing: me, onDone: _load);
     } else {
+      // Without an active name the member still reads the grove; the
+      // name's setup stands where the rooms will be, and the grove's
+      // "choose a name" leads down to it.
+      final named = me.handle != null && me.handleStatus == 'active';
+      // One column, built whole (a few dozen posts and the rooms), so
+      // "All rooms" and "Choose a name" always have somewhere to scroll.
       body = RefreshIndicator.adaptive(
         onRefresh: _load,
-        child: ListView(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(WellnessSpace.lg),
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                context.t(S.circlesTitle),
-                style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  context.t(S.circlesTitle),
+                  style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+                ),
               ),
-            ),
-            const SizedBox(height: WellnessSpace.sm),
-            Text(
-              context.t(WellnessCommunity.tagline),
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: WellnessSpace.xs),
-            Text(
-              context.t(WellnessCommunity.anonNote),
-              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
-            ),
-            const SizedBox(height: WellnessSpace.lg),
-            Text(
-              context.t(WellnessCommunity.waysTitle),
-              style: TextStyle(color: t.text3, fontWeight: FontWeight.w600),
-            ),
-            for (final (title, hint) in WellnessCommunity.ways)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.t(title)),
-                subtitle: Text(context.t(hint)),
+              const SizedBox(height: WellnessSpace.sm),
+              Text(
+                context.t(WellnessCommunity.tagline),
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
-            const SizedBox(height: WellnessSpace.md),
-            Text(
-              context.t(WellnessCommunity.rooms),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            for (final s in _spaces)
-              _RoomCard(
-                space: s,
-                me: me,
-                core: core,
-                onChange: _load,
-                onMira: () => widget.vault.mira.open(),
+              const SizedBox(height: WellnessSpace.xs),
+              Text(
+                context.t(WellnessCommunity.anonNote),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
               ),
-            const SizedBox(height: WellnessSpace.xl),
-            _BotsSwitch(core: core),
-            const SizedBox(height: WellnessSpace.lg),
-            LearnLinks(vault: widget.vault, id: 'circles-learn'),
-          ],
+              // The grove, to its end; the rooms (or the name) below it.
+              const SizedBox(height: WellnessSpace.xl),
+              CommunityStream(
+                key: ValueKey('circles-stream-$_streamGen'),
+                vault: widget.vault,
+                onRooms: _toRooms,
+                titleSize: WellnessTypeScale.title,
+              ),
+              const CaughtUp(),
+              const SizedBox(height: WellnessSpace.xxl),
+              if (!named)
+                KeyedSubtree(
+                  key: _roomsKey,
+                  child: _HandleSetup(core: core, existing: me, onDone: _load),
+                )
+              else ...[
+                Text(
+                  context.t(WellnessCommunity.waysTitle),
+                  style: TextStyle(color: t.text3, fontWeight: FontWeight.w600),
+                ),
+                for (final (title, hint) in WellnessCommunity.ways)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(context.t(title)),
+                    subtitle: Text(context.t(hint)),
+                  ),
+                const SizedBox(height: WellnessSpace.md),
+                Text(
+                  context.t(WellnessCommunity.rooms),
+                  key: _roomsKey,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final s in _spaces)
+                  _RoomCard(
+                    space: s,
+                    me: me,
+                    core: core,
+                    onChange: _load,
+                    onMira: () => widget.vault.mira.open(),
+                  ),
+                const SizedBox(height: WellnessSpace.xl),
+                _BotsSwitch(core: core),
+              ],
+              const SizedBox(height: WellnessSpace.lg),
+              LearnLinks(vault: widget.vault, id: 'circles-learn'),
+            ],
+          ),
         ),
       );
     }
@@ -320,8 +367,10 @@ class _HandleSetupState extends State<_HandleSetup> {
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
     final existing = widget.existing;
-    return ListView(
-      padding: const EdgeInsets.all(WellnessSpace.lg),
+    // A section of Circles, under the grove: where the rooms go once the
+    // member has a name.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(context.t(WellnessCommunity.joinTitle), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: WellnessSpace.sm),

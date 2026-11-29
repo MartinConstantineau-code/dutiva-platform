@@ -161,3 +161,20 @@ The founder sent the prototype's HTML and three paintings, and chose:
   app keeps ADR-0007's and ADR-0009's rules.
 - The four places spec's Home section is out of date on the greeting,
   the composer and the end; it is updated when this ADR is accepted.
+
+## Amended 2026-11-29: the grove moves to Circles
+
+The founder moved "Your grove" off Home (2026-11-29): from its title to
+"You're caught up", the stream now opens the Circles tab, above the rooms
+directory, at a section's size under Circles' own title. Home keeps
+today: the welcome, the check-in, habits, what waits, then the pauses, a
+read and the learn links, with no "caught up" card of its own.
+
+- **"All rooms"** scrolls Circles down to the directory instead of
+  opening it as a page.
+- **No name yet:** the grove stays readable, with its "Choose a name"
+  card; the name's setup stands where the rooms will be, and the card
+  scrolls to it.
+- **Unchanged:** the stream itself (order, chips, composer, live posts,
+  the end card), and everything decision 2 still waits on.
+

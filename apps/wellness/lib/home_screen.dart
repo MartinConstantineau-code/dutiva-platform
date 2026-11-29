@@ -1,8 +1,8 @@
-// Home (ADR-0007; docs/specs/wellness-four-places.md): today, then people.
-// The welcome and Mira's line, the day's check-in and small kindnesses
-// (every part skippable), what waits on the member said softly, then the
-// member's rooms and the square, and a clear end: "You're caught up", with
-// one way on. Nothing here counts at the member.
+// Home (ADR-0007; docs/specs/wellness-four-places.md): today. The welcome
+// and Mira's line, the day's check-in and small kindnesses (every part
+// skippable), what waits on the member said softly, then a pause, a read
+// and the way to learn more. The rooms' stream ("Your grove") is Circles'
+// since 2026-11-29. Nothing here counts at the member.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -14,7 +14,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'assistant.dart';
 import 'brand_header.dart';
 import 'checkin_card.dart';
-import 'community_stream.dart';
 import 'habits_card.dart';
 import 'hero_banner.dart';
 import 'learn_links.dart';
@@ -129,21 +128,12 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (!vault.preview && !focus) ...[
+                  if (!focus) ...[
                     const SizedBox(height: WellnessSpace.xxl),
-                    CommunityStream(vault: vault),
+                    PauseTiles(vault: vault),
+                    if (!vault.preview) LibraryFromCard(vault: vault),
+                    LearnLinks(vault: vault, id: 'home-learn'),
                   ],
-                  if (!focus)
-                    CaughtUp(
-                      onward: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          PauseTiles(vault: vault),
-                          if (!vault.preview) LibraryFromCard(vault: vault),
-                          LearnLinks(vault: vault, id: 'home-learn'),
-                        ],
-                      ),
-                    ),
                   const SizedBox(height: WellnessSpace.xxl),
                   Text(
                     context.t(WellnessCommon.disclaimer),

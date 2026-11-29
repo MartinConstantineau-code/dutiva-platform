@@ -63,6 +63,10 @@ From top to bottom, in one scroll:
 3. **What's waiting**, only when something is: a reply to the member's
    post, a note request, a "Still true?". One quiet line each, opening
    where it belongs.
+> **Moved 2026-11-29** ([ADR-0010](../adr/0010-wellness-home-grove.md),
+> amended): items 4 and 5, and the stream's states below, are Circles'
+> now, above its rooms directory. Home ends with the pauses and a read.
+
 4. **The community stream.** The member's rooms and the square, newest
    first, in posting order:
    - each post is a card with the handle, the room, the time and the

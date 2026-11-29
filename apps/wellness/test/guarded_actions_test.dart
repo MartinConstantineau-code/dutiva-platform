@@ -89,9 +89,13 @@ const offline = Failure(kind: FailureKind.offline, code: '');
 final dialog = find.byWidgetPredicate((w) => w is AlertDialog);
 
 void main() {
-  testWidgets('a crisis post from Home keeps the support card after it publishes', (tester) async {
+  testWidgets('a crisis post from Circles keeps the support card after it publishes', (
+    tester,
+  ) async {
     final core = _Core()..me = river;
     await pumpApp(tester, core);
+    await tester.tap(find.text(S.placeCircles.en).last);
+    await tester.pumpAndSettle();
     final compose = find.byKey(const ValueKey('stream-compose'));
     await scrollTo(tester, compose);
     await tester.tap(compose);
@@ -151,6 +155,9 @@ void main() {
       ..me = river
       ..posts.add(FakeCore.postOf('c0', 'First words.', mine: true));
     await pumpApp(tester, core);
+    // The posts are Circles' (the grove moved from Home, 2026-11-29).
+    await tester.tap(find.text(S.placeCircles.en).last);
+    await tester.pumpAndSettle();
     final delete = find.byKey(const ValueKey('delete-c0'));
     await scrollTo(tester, delete);
 

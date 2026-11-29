@@ -9,6 +9,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_wellness/carry_screens.dart';
+import 'package:dutiva_wellness/community_screen.dart' show CommunityScreen;
 import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
@@ -123,11 +124,24 @@ Future<void> openMemories(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// The rooms directory, from Home's stream.
+/// The rooms directory: Circles, under the grove ("All rooms" scrolls
+/// there).
 Future<void> openRooms(WidgetTester tester) async {
-  final rooms = find.byKey(const ValueKey('all-rooms'));
-  await scrollTo(tester, rooms);
-  await tester.tap(rooms);
+  await goTo(tester, S.placeCircles);
+  await scrollCircles(tester, find.byKey(const ValueKey('all-rooms')));
+  await tester.tap(find.byKey(const ValueKey('all-rooms')));
+  await tester.pumpAndSettle();
+}
+
+/// Circles' own list, never another place's kept in the stack.
+Finder circlesList() =>
+    find.descendant(of: find.byType(CommunityScreen), matching: find.byType(Scrollable)).first;
+
+/// Scrolls Circles until [finder] is built and on screen.
+Future<void> scrollCircles(WidgetTester tester, Finder finder) async {
+  if (finder.hitTestable().evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 200, scrollable: circlesList());
+  }
   await tester.pumpAndSettle();
 }
 
@@ -1660,21 +1674,25 @@ void main() {
       joined: [],
     );
 
-    testWidgets('Home: the welcome card says the date; the grove says what it is and ends', (
-      tester,
-    ) async {
-      final core = FakeCore()..me = river;
-      await pumpApp(tester, core: core);
-      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-date')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-mira')), findsOneWidget);
-      await scrollTo(tester, find.text(S.streamTitle.en));
-      expect(find.text(S.groveHint.en), findsOneWidget);
-      await scrollTo(tester, find.byKey(const ValueKey('stream-compose')));
-      expect(find.text(S.composeAction.en), findsOneWidget);
-      await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
-      expect(find.text(S.caughtUpBody.en), findsOneWidget);
-    });
+    testWidgets(
+      'Home: the welcome card says the date; Circles: the grove says what it is and ends',
+      (tester) async {
+        final core = FakeCore()..me = river;
+        await pumpApp(tester, core: core);
+        expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-date')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-mira')), findsOneWidget);
+        // The grove is Circles' now, never Home's.
+        expect(find.text(S.streamTitle.en), findsNothing);
+        await goTo(tester, S.placeCircles);
+        await scrollTo(tester, find.text(S.streamTitle.en));
+        expect(find.text(S.groveHint.en), findsOneWidget);
+        await scrollTo(tester, find.byKey(const ValueKey('stream-compose')));
+        expect(find.text(S.composeAction.en), findsOneWidget);
+        await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+        expect(find.text(S.caughtUpBody.en), findsOneWidget);
+      },
+    );
 
     testWidgets('9-8-8 under a pause is a link to the line, as under Mira', (tester) async {
       final launcher = _RecordingLauncher()..supportsLaunch = true;
@@ -1695,7 +1713,7 @@ void main() {
       expect(launcher.urls, ['tel:988']);
     });
 
-    testWidgets('Home: the rooms in posting order, then caught up, a pause and a read', (
+    testWidgets('Circles: the rooms in posting order, then caught up; Home: a pause and a read', (
       tester,
     ) async {
       final core = FakeCore()
@@ -1708,6 +1726,7 @@ void main() {
           FakeCore.postOf('c1', 'Tea on the porch.', createdAt: '2026-11-10T08:00:00Z'),
         ]);
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeCircles);
       await scrollTo(tester, find.byKey(const ValueKey('community-stream')));
       await scrollTo(tester, find.text('A long walk helped.'));
       expect(find.text('Tea on the porch.'), findsOneWidget);
@@ -1720,6 +1739,8 @@ void main() {
       expect(newer, lessThan(older));
       await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
       expect(find.text(S.caughtUp.en), findsOneWidget);
+      // Home ends with a pause and a read, no "caught up" of its own.
+      await goTo(tester, S.placeHome);
       for (final id in ['breathe', 'ground', 'soften']) {
         await scrollTo(tester, find.byKey(ValueKey('pause-tile-$id')));
       }
@@ -1732,9 +1753,10 @@ void main() {
       expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
     });
 
-    testWidgets('Home: sharing to a room from the stream, under the handle', (tester) async {
+    testWidgets('Circles: sharing to a room from the stream, under the handle', (tester) async {
       final core = FakeCore()..me = river;
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeCircles);
       final compose = find.byKey(const ValueKey('stream-compose'));
       await scrollTo(tester, compose);
       expect(find.text('Share in ${FakeCore.square.nameEn}'), findsOneWidget);
@@ -1751,23 +1773,31 @@ void main() {
       expect(find.text('A small win.'), findsOneWidget);
     });
 
-    testWidgets('Home: no handle yet reads the rooms and offers a name', (tester) async {
+    testWidgets('Circles: no handle yet reads the rooms and offers a name, below', (tester) async {
       final core = FakeCore()..posts.add(FakeCore.postOf('c0', 'A long walk helped.'));
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeCircles);
       await scrollTo(tester, find.byKey(const ValueKey('stream-handle')));
       expect(find.text(S.streamNoHandle.en), findsOneWidget);
       expect(find.byKey(const ValueKey('stream-compose')), findsNothing);
       await scrollTo(tester, find.text('A long walk helped.'));
+      // "Choose a name" leads down to the name's setup, on the same page.
+      await scrollTo(tester, find.byKey(const ValueKey('stream-handle')));
+      await tester.tap(find.byKey(const ValueKey('stream-handle')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('handle-field')).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('Home: the community out of reach is a quiet line', (tester) async {
+    testWidgets('the community out of reach: Home never waits on it, Circles offers a retry', (
+      tester,
+    ) async {
       final away = FakeCore()
         ..communityFailure = const Failure(kind: FailureKind.offline, code: '');
       await pumpApp(tester, core: away);
-      await scrollTo(tester, find.byKey(const ValueKey('stream-away')));
-      expect(find.text(S.streamAway.en), findsOneWidget);
       // Home's own part never waits on the community.
-      expect(find.byKey(const ValueKey('caught-up')), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-soften')));
+      await goTo(tester, S.placeCircles);
+      expect(find.text(WellnessCommon.tryAgain.en), findsOneWidget);
     });
 
     testWidgets('the glance says what was done; Your days go back in time', (tester) async {
@@ -2322,7 +2352,8 @@ void main() {
         } else {
           expect(find.byType(NavigationBar), findsOneWidget);
         }
-        // Home: today, then the rooms, then the end.
+        // Circles: the rooms, then the end.
+        await goTo(tester, S.placeCircles, french: fr);
         await scrollTo(tester, find.text('A long walk helped.'));
         await scrollTo(tester, find.text(say(S.caughtUp)));
         // Talk: Mira pinned first, the inbox under her.
@@ -2682,6 +2713,7 @@ void main() {
             ),
         ]);
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeCircles);
 
       // The stream's top on screen: the post comes in where it belongs.
       await scrollTo(tester, find.byKey(const ValueKey('community-stream')));
