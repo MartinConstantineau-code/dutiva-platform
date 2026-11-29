@@ -247,6 +247,103 @@ img {
   background: var(--line-strong);
 }
 
+.menu {
+  display: none;
+  position: relative;
+}
+
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-target);
+  height: var(--layout-target);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--text1);
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu summary:hover {
+  background: var(--raised);
+}
+
+.menu summary:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.menu-lines {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 18px;
+  height: 18px;
+}
+
+.menu-lines span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transition: transform var(--motion-fast) ease, opacity var(--motion-fast) ease;
+}
+
+.menu[open] .menu-lines span:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu[open] .menu-lines span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu[open] .menu-lines span:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.nav-drawer {
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  width: min(280px, calc(100vw - var(--space-xxl)));
+  padding: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: 0 16px 40px var(--scrim);
+  z-index: 20;
+}
+
+.nav-drawer ul {
+  display: grid;
+  gap: 0;
+  padding: 0;
+}
+
+.nav-drawer a {
+  display: flex;
+  width: 100%;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-control);
+  white-space: normal;
+}
+
+.nav-drawer a:hover,
+.nav-drawer a[aria-current="page"] {
+  background: var(--raised);
+}
+
+.nav-drawer a::after {
+  display: none;
+}
+
 /* The Dutiva leaf has no tile of its own: give it one, so it matches the
    other marks and its navy reads on the dark theme. */
 img.tile {
@@ -1376,20 +1473,36 @@ img.tile {
   .foot-base .copy {
     margin-top: var(--space-md);
   }
-
-  .nav ul {
+}
+@media (max-width: 839px) {
+  .top-row {
     gap: 0 var(--space-md);
   }
-  .nav a {
-    font-size: var(--size-data);
+
+  .tools {
+    gap: var(--space-xs);
+  }
+
+  .lang {
+    padding: 0 var(--space-md);
+  }
+
+  .nav-inline {
+    display: none;
+  }
+
+  .menu {
+    display: block;
   }
 }
+
 @media (max-width: 379px) {
-  .nav ul {
-    gap: 0 var(--space-sm);
+  .brand {
+    font-size: var(--size-body-large);
   }
-  .nav a {
-    font-size: var(--size-body-small);
+
+  .lang {
+    padding: 0 var(--space-sm);
   }
 }
 

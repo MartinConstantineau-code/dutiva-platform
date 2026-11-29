@@ -116,6 +116,7 @@ class Chrome {
   static const security = Msg('Security and trust', 'Sécurité et confiance'); // [FR self-authored]
   static const securityPath = Msg('/security', '/fr/securite');
   static const primaryNav = Msg('Main', 'Principal');
+  static const menu = Msg('Menu', 'Menu');
   static const copyright = Msg(
     '© 2026 Dutiva Canada Inc. All rights reserved.',
     '© 2026 Dutiva Canada Inc. Tous droits réservés.',
@@ -212,10 +213,14 @@ ${ld == null ? '' : '<script type="application/ld+json">$ld</script>\n'}</head>
 <header class="top">
 <div class="wrap top-row">
 <a class="brand" href="$homePath" aria-label="${esc(Chrome.home.of(l))}"><img class="tile" src="${assets['marks/dutiva.webp']}" alt="" width="32" height="32"><span>Dutiva</span></a>
-<nav class="nav" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
+<nav class="nav nav-inline" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
 <div class="tools">
 ${themeToggle(l)}
 <a class="lang" href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.switchTo.of(l))}</a>
+<details class="menu">
+<summary aria-label="${esc(Chrome.menu.of(l))}"><span class="menu-lines" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+<nav class="nav nav-drawer" aria-label="${esc(Chrome.primaryNav.of(l))}"><ul>$nav</ul></nav>
+</details>
 </div>
 </div>
 </header>
