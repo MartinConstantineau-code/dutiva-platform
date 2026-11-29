@@ -31,14 +31,15 @@ final youPage = Page(
         'Des applications pour votre mieux-être, votre argent, vos fichiers et votre prochain '
             'emploi.',
       ), // [FR self-authored]
-      lead: const [
-        Msg(
+      lead: [
+        const Msg(
           'Each one works in English and French, has its own account and keeps what you put '
               'in it to itself.',
           // [FR self-authored]
           'Chacune est en français et en anglais, a son propre compte et garde pour elle ce '
               'que vous y mettez.',
         ),
+        ?stageLine(listedFor(Side.you)),
       ],
       actions: [
         button('#apps', const Msg('See the apps', 'Voir les applications').of(l), primary: true),
@@ -106,16 +107,16 @@ final organizationsPage = Page(
   side: Side.organizations,
   serifTitles: true,
   title: const Msg(
-    'Dutiva for organizations — HR compliance today, more on the way',
-    'Dutiva pour les organisations — la conformité RH aujourd’hui, d’autres à venir',
+    'Dutiva for organizations — HR, press, operations and security checks',
+    'Dutiva pour les organisations — RH, presse, opérations et vérifications de sécurité',
   ), // [FR self-authored]
   description: const Msg(
     'Canadian apps for organizations, in English and French: HR compliance support for '
-        'employers today, and apps for press, operations and security checks in development.',
+        'employers, and apps for press, operations and security checks.',
     // [FR self-authored]
     'Des applications canadiennes pour les organisations : la conformité RH pour les '
         'employeurs, et des applications pour la presse, les opérations et les vérifications '
-        'de sécurité en développement.',
+        'de sécurité.',
   ),
   body: (l) {
     final from = const Msg(
@@ -128,12 +129,11 @@ final organizationsPage = Page(
       hero(
         l: l,
         title: const Msg(
-          'Start with HR today, and try press, operations and security checks early.',
-          'Commencez par les RH dès aujourd’hui, et essayez déjà la presse, les opérations et '
-              'les vérifications de sécurité.',
+          'Apps to run your organization, starting with HR.',
+          'Des applications pour gérer votre organisation, à commencer par les RH.',
         ), // [FR self-authored]
-        lead: const [
-          Msg(
+        lead: [
+          const Msg(
             'Dutiva makes apps for Canadian organizations, in English and French. Each one '
                 'has its own sign-in for your team, so you can start with the one you need now '
                 'and add others later.',
@@ -142,6 +142,7 @@ final organizationsPage = Page(
                 'et en anglais. Chacune a sa propre connexion pour votre équipe : commencez par '
                 'celle dont vous avez besoin maintenant, et ajoutez les autres plus tard.',
           ),
+          ?stageLine(listedFor(Side.organizations)),
         ],
         actions: [
           button(
@@ -157,7 +158,7 @@ final organizationsPage = Page(
       ),
       section(
         l,
-        const Msg('Open now', 'Ouverte maintenant'), // [FR self-authored]
+        const Msg('Start with HR', 'Commencez par les RH'), // [FR self-authored]
         '''<div class="feature card">
 <div class="feature-head">
 <img class="tile" src="{asset:${hr.mark}}" alt="" width="56" height="56">
@@ -165,7 +166,7 @@ final organizationsPage = Page(
 <p class="product-area">${esc(hr.area.of(l))}</p>
 <h3>${esc(navLabel(hr).of(l))}</h3>
 </div>
-${chips(l, earlyPreview, hr.access.label, hr.access.kind)}
+${productChips(l, hr)}
 </div>
 <div class="feature-cols">
 <div>
@@ -199,16 +200,14 @@ ${notice(l, hrDisclaimer)}
       ),
       section(
         l,
-        const Msg('In development', 'En développement'), // [FR self-authored]
+        const Msg('Add what you need', 'Ajoutez ce dont vous avez besoin'), // [FR self-authored]
         appGrid(l, [press, ops, sentinel]),
         intro: const Msg(
-          'These aren’t finished, and we don’t have dates to share. You can sign in and try '
-              'each one now: any organization can get set up on its own, without having to talk '
-              'to anyone.',
+          'Each has its own sign-in, and any organization can get set up on its own, without '
+              'having to talk to anyone.',
           // [FR self-authored]
-          'Elles ne sont pas terminées, et nous n’avons pas de date à annoncer. Vous pouvez déjà '
-              'vous connecter et essayer chacune : toute organisation peut se configurer seule, '
-              'sans avoir à parler à qui que ce soit.',
+          'Chacune a sa propre connexion, et toute organisation peut se configurer seule, sans '
+              'avoir à parler à qui que ce soit.',
         ),
         tint: true,
       ),

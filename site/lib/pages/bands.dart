@@ -21,7 +21,7 @@ class _Band {
   final Product product;
   final List<_Link> links;
 
-  /// A line under the links: what an early build keeps, a crisis line.
+  /// A line under the links: what an app keeps, a crisis line.
   final Msg? note;
 }
 
@@ -98,7 +98,7 @@ final _bands = {
   for (final p in [press, ops, sentinel])
     p.id: _Band(p, [
       _Link(
-        const Msg('Try the early build', 'Essayer la version préliminaire'),
+        const Msg('Open the app', 'Ouvrir l’application'),
         Msg.same(p.app!),
         primary: true,
       ), // [FR self-authored]
@@ -188,7 +188,7 @@ final _help = <Product, (List<_Link>, Msg?)>{
     p: (
       [
         _Link(
-          const Msg('Open the early build', 'Ouvrir la version préliminaire'),
+          const Msg('Open the app', 'Ouvrir l’application'),
           Msg.same(p.app!),
         ), // [FR self-authored]
         _Link(

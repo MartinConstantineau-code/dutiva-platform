@@ -363,8 +363,8 @@ void main() {
       ], 'Library');
     });
 
-    test('a testing build says what it keeps, wherever it is listed', () {
-      final previews = [...products, careers, library].where((p) => p.access == Access.preview);
+    test('an app that says what it keeps says it wherever it is listed', () {
+      final previews = [...products, careers, library].where((p) => p.previewNote != null);
       expect(previews.map((p) => p.id), containsAll(['press', 'ops', 'sentinel', 'library']));
       for (final p in previews) {
         expect(p.previewNote, isNotNull, reason: p.id);
@@ -381,18 +381,31 @@ void main() {
       }
     });
 
-    test('every app is labelled an early preview', () {
+    test('every app in development is labelled so, and the side pages say it once', () {
+      final dev = Stage.development.label!;
       for (final l in Lang.values) {
         for (final side in Side.values) {
           final t = mainText(fileFor(side.path.of(l)));
+          final inDev = listedFor(side).where((p) => p.stage == Stage.development);
           expect(
-            earlyPreview.of(l).allMatches(t).length,
-            greaterThanOrEqualTo(listedFor(side).length - (side == Side.organizations ? 1 : 0)),
+            dev.of(l).allMatches(t).length,
+            greaterThanOrEqualTo(inDev.length - (side == Side.organizations ? 1 : 0)),
             reason: side.name,
           );
+          final line = stageLine(listedFor(side));
+          if (line != null) expect(t, contains(line.of(l)), reason: side.name);
         }
-        for (final p in products) {
-          expect(body(p, l), contains(earlyPreview.of(l)), reason: p.id);
+        for (final p in products.where((p) => p.stage == Stage.development)) {
+          expect(body(p, l), contains(dev.of(l)), reason: p.id);
+        }
+      }
+    });
+
+    test('a product\'s status comes only from its switches', () {
+      for (final p in [...products, careers, library]) {
+        expect(sideAndStatus(p).en, contains(p.access.label.en), reason: p.id);
+        if (p.stage == Stage.live) {
+          expect(sideAndStatus(p).en, isNot(contains('In development')), reason: p.id);
         }
       }
     });

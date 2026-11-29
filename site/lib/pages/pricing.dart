@@ -469,7 +469,7 @@ String _appPlans(Lang l, Ladder ladder) {
   final p = ladder.product;
   final head =
       '<h3 class="group">${esc(navLabel(p).of(l))} '
-      '${chips(l, earlyPreview, p.access.label, p.access.kind)}</h3>';
+      '${productChips(l, p)}</h3>';
   if (!priceShown(p)) {
     final later = p.notOpenYet
         ? const Msg(

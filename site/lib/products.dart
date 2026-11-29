@@ -13,19 +13,17 @@ enum Access {
   /// People are let in by invitation.
   invite,
 
-  /// Not open yet, but an early testing build can be tried (the founder,
-  /// 2026-11-25, amending ADR-0027 decision 5 for the site): its card says
-  /// what the build keeps.
-  preview,
-
-  /// Being built; not open yet.
-  inDevelopment;
+  /// No sign-in yet: the app can be tried as it is (Library, on the
+  /// device); its card says what it keeps.
+  preview;
 
   Msg get label => switch (this) {
     Access.open => const Msg('Open to sign up', 'Inscription ouverte'), // [FR self-authored]
     Access.invite => const Msg('By invitation', 'Sur invitation'),
-    Access.preview => const Msg('Early build', 'Version préliminaire'), // [FR self-authored]
-    Access.inDevelopment => const Msg('In development', 'En développement'), // [FR self-authored]
+    Access.preview => const Msg(
+      'No sign-in yet',
+      'Sans connexion pour l’instant',
+    ), // [FR self-authored]
   };
 
   /// The chip's style in site.css.
@@ -33,7 +31,22 @@ enum Access {
     Access.open => 'open',
     Access.invite => 'invite',
     Access.preview => 'preview',
-    Access.inDevelopment => 'dev',
+  };
+}
+
+/// Where a product stands, apart from how to get in ([Access]). Every app
+/// is in development (the founder, 2026-11-29), and the pages are written to
+/// stay true when one launches: its status shows only through this switch
+/// (the chip, the eyebrow, the side pages' line and a page's "where it
+/// stands"). Flip a product to [live] and those go; nothing else changes.
+enum Stage {
+  development,
+  live;
+
+  /// The chip; none once live.
+  Msg? get label => switch (this) {
+    Stage.development => const Msg('In development', 'En développement'), // [FR self-authored]
+    Stage.live => null,
   };
 }
 
@@ -51,10 +64,14 @@ class Product {
     this.app,
     this.offeredByOrganizations = false,
     this.previewNote,
+    this.stage = Stage.development,
   });
 
-  /// Not open yet: in development or an early preview.
-  bool get notOpenYet => access == Access.preview || access == Access.inDevelopment;
+  /// No way to sign up yet (Library's on-device build).
+  bool get notOpenYet => access == Access.preview;
+
+  /// In development, or live (see [Stage]).
+  final Stage stage;
 
   final String id;
   final Msg name;
@@ -75,7 +92,8 @@ class Product {
   /// (Wellness): listed for organizations too.
   final bool offeredByOrganizations;
 
-  /// For an early preview: what its testing build keeps, in a line.
+  /// What the app keeps, in a line, where a reader should know before
+  /// trying it.
   final Msg? previewNote;
 
   /// The mark's source asset (assets/...), drawn by tool/brand_icons.py
@@ -158,7 +176,7 @@ const press = Product(
     'Un bureau de presse où planifier vos campagnes, rédiger vos communiqués en français et en '
         'anglais, garder vos contacts médias et suivre vos retombées.',
   ),
-  access: Access.preview,
+  access: Access.open,
   assistant: 'Paige',
   mark: 'marks/press.webp',
   app: 'https://press.dutiva.ca/app',
@@ -178,7 +196,7 @@ const ops = Product(
     'Un seul endroit pour les dossiers sur lesquels repose votre organisation : contacts, '
         'travail, documents, finances et gouvernance.',
   ),
-  access: Access.preview,
+  access: Access.open,
   assistant: 'Helm',
   mark: 'marks/ops.webp',
   app: 'https://ops.dutiva.ca/app',
@@ -198,7 +216,7 @@ const sentinel = Product(
     'Tenez un registre de ce que votre organisation possède, faites-le vérifier selon un '
         'horaire et lisez ce que les vérifications trouvent.',
   ),
-  access: Access.preview,
+  access: Access.open,
   assistant: 'Vigil',
   app: 'https://sentinel.dutiva.ca/app',
   previewNote: _emptyBuild,
@@ -206,14 +224,13 @@ const sentinel = Product(
   mark: 'marks/sentinel.webp',
 );
 
-/// What Press, Ops and Sentinel's early builds keep: since 2026-11-28 each
-/// runs on its own live backend, with email sign-in (docs/wiki/Roadmap.md).
+/// What Press, Ops and Sentinel keep: since 2026-11-28 each runs on its own
+/// live backend, with email sign-in (docs/wiki/Roadmap.md).
 const _emptyBuild = Msg(
-  'An early build: sign in with your email to try it. What you enter is saved to your '
-      'organization’s account.',
+  'Sign in with your email. What you enter is saved to your organization’s account.',
   // [FR self-authored]
-  'Une version préliminaire : connectez-vous avec votre courriel pour l’essayer. Ce que vous '
-      'saisissez est enregistré dans le compte de votre organisation.',
+  'Connectez-vous avec votre courriel. Ce que vous saisissez est enregistré dans le compte de '
+      'votre organisation.',
 );
 
 const products = [hr, invest, wellness, press, ops, sentinel];
@@ -239,10 +256,9 @@ const library = Product(
   mark: 'marks/library.webp',
   app: 'https://library.dutiva.ca/app',
   previewNote: Msg(
-    'An early build: there’s no sign-in yet, and your files stay on this device.',
+    'There’s no sign-in yet, and your files stay on this device.',
     // [FR self-authored]
-    'Une version préliminaire : pas encore de connexion, et vos fichiers restent sur cet '
-        'appareil.',
+    'Pas encore de connexion, et vos fichiers restent sur cet appareil.',
   ),
 );
 
@@ -277,16 +293,46 @@ List<Product> listedFor(Side side) => [
   if (side == Side.organizations) wellness,
 ]..sort((a, b) => a.access.index.compareTo(b.access.index));
 
-/// Every Dutiva app is new (the founder, 2026-11-25): each carries this
-/// beside how to get in.
+/// A plan or bundle not on sale yet (ADR-0033): the plans pages mark each
+/// with this.
 const earlyPreview = Msg('Early preview', 'Aperçu'); // [FR self-authored]
 
-/// "For organizations · Early preview · Open to sign up", as a product
-/// page's eyebrow says it.
-Msg sideAndStatus(Product p) => Msg(
-  '${p.side.label.en} · ${earlyPreview.en} · ${p.access.label.en}',
-  '${p.side.label.fr} · ${earlyPreview.fr} · ${p.access.label.fr}',
-);
+/// "For organizations · In development · Open to sign up", as a product
+/// page's eyebrow says it; once live, without the middle.
+Msg sideAndStatus(Product p) {
+  final s = p.stage.label;
+  return Msg(
+    [p.side.label.en, if (s != null) s.en, p.access.label.en].join(' · '),
+    [p.side.label.fr, if (s != null) s.fr, p.access.label.fr].join(' · '),
+  );
+}
+
+/// A product's chips: its stage (while in development), then how to get in.
+String productChips(Lang l, Product p) {
+  final s = p.stage.label;
+  return s == null
+      ? '<span class="chip-row">${chip(l, p.access.label, p.access.kind)}</span>'
+      : chips(l, s, p.access.label, p.access.kind);
+}
+
+/// The side pages' line about stage: said once for all of a page's apps,
+/// and gone when none of them is in development.
+Msg? stageLine(Iterable<Product> ps) {
+  final dev = ps.where((p) => p.stage == Stage.development).length;
+  if (dev == 0) return null;
+  return dev == ps.length
+      ? const Msg(
+          'Every app here is in development, so each will change as we build it.',
+          // [FR self-authored]
+          'Toutes les applications ici sont en développement : chacune changera au fil de notre '
+              'travail.',
+        )
+      : const Msg(
+          'Apps marked In development will change as we build them.',
+          // [FR self-authored]
+          'Les applications marquées En développement changeront au fil de notre travail.',
+        );
+}
 
 /// A product's name as the header and footer show it. The names are final
 /// (2026-11-29, docs/brand/product-names.md): "Dutiva" and one word, the

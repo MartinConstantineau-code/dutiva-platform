@@ -21,7 +21,7 @@ const libraryKeyNotice = Msg(
 
 String _try(Lang l, {bool primary = true}) => button(
   library.app!,
-  const Msg('Try the early build', 'Essayer la version préliminaire').of(l), // [FR self-authored]
+  const Msg('Open the app', 'Ouvrir l’application').of(l), // [FR self-authored]
   primary: primary,
 );
 
@@ -42,10 +42,10 @@ final libraryPage = Page(
   ),
   description: const Msg(
     'Keep your own documents, books, films, music and photos in one private library, '
-        'encrypted on your device. An early build: no sign-in yet.',
+        'encrypted on your device. No sign-in yet.',
     // [FR self-authored]
     'Gardez vos propres documents, livres, films, musique et photos dans une bibliothèque'
-        ' privée, chiffrée sur votre appareil. Une version préliminaire : pas encore de connexion.',
+        ' privée, chiffrée sur votre appareil. Pas encore de connexion.',
   ),
   body: (l) => [
     hero(
@@ -154,8 +154,8 @@ final libraryPage = Page(
       l,
       const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
       '${lines(l, [const Msg(
-        'It runs in your browser, as an early build.',
-        'Elle fonctionne dans votre navigateur, en version préliminaire.', // [FR self-authored]
+        'It runs in your browser.',
+        'Elle fonctionne dans votre navigateur.', // [FR self-authored]
       ), library.previewNote!, const Msg(
         'Sign-in isn’t built yet. We don’t have a date to share.',
         // [FR self-authored]

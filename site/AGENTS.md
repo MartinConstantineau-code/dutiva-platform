@@ -11,13 +11,19 @@ guides, blog, FAQ, about, pricing, templates, known limitations,
 changelog, comparisons), built by a small Dart generator into `public/`.
 Decided in the platform's ADR-0025, moved here by ADR-0027. Each app is on
 its own subdomain at `/app` (`hr.`, `careers.`, `invest.`, `wellness.`).
-Every app is new, so every app carries an **Early preview** chip beside
-how to get in (the founder, 2026-11-25). Press, Ops, Sentinel and Library
-run testing builds: the site links each one (amending ADR-0027 decision 5
-for the site), only at its `/app`, labelled **Testing build** and always
-with its `previewNote` saying what the build keeps: Press, Ops and
-Sentinel's start empty and save nothing; Library's keeps files on the
-device. Their pages still say they are not open yet.
+Every app is in development (the founder, 2026-11-29), and the pages are
+written to stay true when one launches: an app's status lives only in its
+switches in `lib/products.dart`. `stage` (`Stage.development` or
+`Stage.live`) gives the **In development** chip, the eyebrow's middle, the
+side pages' one line about stage (`stageLine`) and a product page's "where
+it stands" line; `access` says how to get in (**Open to sign up**, **By
+invitation**, **No sign-in yet**); `previewNote` says what an app keeps
+where a reader should know before trying it (Press, Ops and Sentinel save
+to the organization's account; Library keeps files on the device). Write
+the words around them so they read the same either way: no "today", "early
+build" or "coming" in prose; flip `stage` to `Stage.live` and nothing else
+needs editing. Plans and bundles not on sale yet carry **Early preview**
+(`earlyPreview`, ADR-0033), which is about the price, not the app.
 
 ## Structure
 

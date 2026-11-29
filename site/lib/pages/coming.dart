@@ -32,15 +32,15 @@ String _contact(Lang l, Product p) {
 String _statusBlock(Lang l, Product p, Msg disclaimer) => section(
   l,
   const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
-  '${lines(l, [_status, p.previewNote!, _selfServe])}'
+  '${lines(l, [if (p.stage == Stage.development) _status, if (p.previewNote != null) p.previewNote!, _selfServe])}'
   '<div class="actions">${_tryButton(l, p, primary: false)}</div>'
   '${notice(l, disclaimer)}${_contact(l, p)}',
 );
 
-/// The way into the product's early build (the founder, 2026-11-25).
+/// The way into the product's app (the founder, 2026-11-25).
 String _tryButton(Lang l, Product p, {bool primary = true}) => button(
   p.app!,
-  const Msg('Try the early build', 'Essayer la version préliminaire').of(l), // [FR self-authored]
+  const Msg('Open the app', 'Ouvrir l’application').of(l), // [FR self-authored]
   primary: primary,
 );
 

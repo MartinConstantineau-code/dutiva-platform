@@ -24,7 +24,7 @@ ${_mark(p)}
 <h3>${esc(navLabel(p).of(l))}</h3></div>
 </div>
 <p>${esc(p.oneLine.of(l))}</p>
-$note${chips(l, earlyPreview, p.access.label, p.access.kind)}
+$note${productChips(l, p)}
 </a>
 </li>''';
 }
