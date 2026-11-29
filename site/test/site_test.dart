@@ -438,7 +438,7 @@ void main() {
         expect(carried.where((p) => p.id.startsWith(kind)), isNotEmpty, reason: kind);
       }
       for (final id in [
-        'about', 'faq', 'templates', 'guides', 'templateUsage', 'blog', //
+        'faq', 'templates', 'guides', 'templateUsage', 'blog', //
         'knownLimitations', 'legal', 'help', 'changelog', 'vsHrdownloads', 'vsSixfifty',
       ]) {
         expect(carried.any((p) => p.id == id), isTrue, reason: id);
@@ -455,7 +455,7 @@ void main() {
         for (final p in carried) ...[p.page.path.en, p.page.path.fr],
       };
       for (final path in [
-        '/about', '/fr/a-propos', '/legal', '/fr/juridique', //
+        '/legal', '/fr/juridique', //
         '/legal/terms', '/fr/juridique/conditions-utilisation', '/help', '/fr/aide',
         '/guides/template-usage', '/fr/guides/utilisation-des-modeles', '/blog', '/fr/blogue',
         '/vs/hrdownloads', '/fr/vs/hrdownloads', '/known-limitations', '/fr/limites-connues',
@@ -735,6 +735,36 @@ void main() {
         }
       } finally {
         showAllPrices = false;
+      }
+    });
+  });
+
+  group('About (the company, 2026-11-29)', () {
+    test('About speaks as the company: no founder letter, photo or personal link', () {
+      for (final l in Lang.values) {
+        final h = html[fileFor(Chrome.aboutPath.of(l))]!;
+        expect(h, contains('Dutiva Canada Inc.'));
+        expect(h, contains('1780679-5'));
+        for (final gone in ['Martin', 'martin-constantineau', 'I’m ', 'Je suis ']) {
+          expect(h, isNot(contains(gone)), reason: gone);
+        }
+      }
+    });
+
+    test('no page promises a coming province or offers a plan for sale', () {
+      for (final e in html.entries) {
+        for (final stale in ['are coming soon', 'suivront bientôt', 'pick a paid plan']) {
+          expect(e.value, isNot(contains(stale)), reason: '${e.key}: $stale');
+        }
+      }
+    });
+
+    test('every product page except Careers folds its full tour under one line', () {
+      for (final p in [...products, library]) {
+        for (final l in Lang.values) {
+          final h = html[fileFor(p.path.of(l))]!;
+          expect(RegExp('<details class="everything">').allMatches(h).length, 1, reason: p.id);
+        }
       }
     });
   });

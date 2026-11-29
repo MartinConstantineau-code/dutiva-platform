@@ -40,9 +40,9 @@ final investPage = Page(
   body: (l) => [
     hero(
       l: l,
-      eyebrow: const Msg(
-        'For you · Early preview · Invite-only · English and French',
-        'Pour vous · Aperçu · Sur invitation · français et anglais',
+      eyebrow: sideAndStatus(
+        invest,
+        extra: const [Msg('English and French', 'français et anglais')],
       ),
       title: const Msg(
         'Know why you own it. Know when that stops being true.',
@@ -104,49 +104,6 @@ final investPage = Page(
     ),
     section(
       l,
-      const Msg('Built around your reasons', 'Conçu autour de vos raisons'),
-      cards(l, const [
-        Card(
-          Msg('A price move isn’t a reason', 'Un mouvement de cours n’est pas une raison'),
-          Msg(
-            'Price alerts live apart from your check-ups. A bad day doesn’t read as a failed '
-                'plan.',
-            'Les alertes de cours sont séparées de votre suivi. Une mauvaise journée ne se lit '
-                'pas comme un plan raté.',
-          ),
-        ),
-        Card(
-          Msg('Tally drafts. You decide.', 'Tally rédige. Vous décidez.'),
-          Msg(
-            'Tally is the built-in AI helper. Every chat reply names the model that wrote it '
-                'and where it ran.',
-            'Tally est l’assistant IA intégré. Chaque réponse de clavardage nomme le modèle qui '
-                'l’a écrite et l’endroit où il a tourné.',
-          ),
-        ),
-        Card(
-          Msg('Made for people new to this', 'Pensé pour les débutants'),
-          Msg(
-            'Plain words, one idea at a time, and nothing on a timer. Calm mode makes the text '
-                'larger and shows fewer numbers.',
-            'Des mots simples, une idée à la fois et aucune minuterie. Le mode calme agrandit '
-                'le texte et montre moins de chiffres.',
-          ),
-        ),
-        Card(
-          Msg('Your portfolio in one place', 'Votre portefeuille au même endroit'),
-          Msg(
-            'Track your accounts, cash, goals and watchlist. A daily check brings it all up to '
-                'date overnight.',
-            'Suivez vos comptes, vos liquidités, vos objectifs et votre liste de surveillance. '
-                'Une vérification quotidienne met tout à jour la nuit.',
-          ),
-        ),
-      ]),
-      tint: true,
-    ),
-    section(
-      l,
       const Msg('What it isn’t', 'Ce que ce n’est pas'),
       lines(l, const [
         Msg(
@@ -180,6 +137,51 @@ final investPage = Page(
       '<a href="$_site/legal/terms">${esc(const Msg('Terms', 'Conditions').of(l))}</a> · '
       '<a href="$_site/legal/risk">${esc(const Msg('Risk', 'Risques').of(l))}</a></p>',
     ),
+    everything(l, [
+      section(
+        l,
+        const Msg('Built around your reasons', 'Conçu autour de vos raisons'),
+        cards(l, const [
+          Card(
+            Msg('A price move isn’t a reason', 'Un mouvement de cours n’est pas une raison'),
+            Msg(
+              'Price alerts live apart from your check-ups. A bad day doesn’t read as a failed '
+                  'plan.',
+              'Les alertes de cours sont séparées de votre suivi. Une mauvaise journée ne se lit '
+                  'pas comme un plan raté.',
+            ),
+          ),
+          Card(
+            Msg('Tally drafts. You decide.', 'Tally rédige. Vous décidez.'),
+            Msg(
+              'Tally is the built-in AI helper. Every chat reply names the model that wrote it '
+                  'and where it ran.',
+              'Tally est l’assistant IA intégré. Chaque réponse de clavardage nomme le modèle qui '
+                  'l’a écrite et l’endroit où il a tourné.',
+            ),
+          ),
+          Card(
+            Msg('Made for people new to this', 'Pensé pour les débutants'),
+            Msg(
+              'Plain words, one idea at a time, and nothing on a timer. Calm mode makes the text '
+                  'larger and shows fewer numbers.',
+              'Des mots simples, une idée à la fois et aucune minuterie. Le mode calme agrandit '
+                  'le texte et montre moins de chiffres.',
+            ),
+          ),
+          Card(
+            Msg('Your portfolio in one place', 'Votre portefeuille au même endroit'),
+            Msg(
+              'Track your accounts, cash, goals and watchlist. A daily check brings it all up to '
+                  'date overnight.',
+              'Suivez vos comptes, vos liquidités, vos objectifs et votre liste de surveillance. '
+                  'Une vérification quotidienne met tout à jour la nuit.',
+            ),
+          ),
+        ]),
+        tint: true,
+      ),
+    ]),
     moreFrom(l, invest),
   ].join('\n'),
 );

@@ -374,3 +374,16 @@ String chip(Lang l, Msg text, String kind) => '<span class="chip $kind">${esc(te
 /// Two labels side by side: every app is an early preview, then how to get in.
 String chips(Lang l, Msg early, Msg access, String kind) =>
     '<span class="chip-row">${chip(l, early, 'early')}${chip(l, access, kind)}</span>';
+
+/// The rest of a product page, folded under one line: the full tour for a
+/// visitor who wants it (the founder, 2026-11-29: short pages, with the
+/// detail in one place). It opens without a script, and its words stay in
+/// the page for search and find-in-page.
+String everything(Lang l, List<String> sections) =>
+    '<details class="everything">\n'
+    '<summary><span class="wrap everything-row">'
+    '<span class="everything-title">${esc(const Msg('See everything it does', 'Voir tout ce qu’elle fait').of(l))}</span>'
+    '<span class="everything-hint">${esc(const Msg('The full tour, for when you want the detail.', 'La visite complète, quand vous voulez le détail.').of(l))}</span>'
+    '</span></summary>\n'
+    '${sections.join('\n')}\n'
+    '</details>'; // [FR self-authored]

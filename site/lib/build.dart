@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'hr_pages.dart';
+import 'pages/about.dart';
 import 'pages/bands.dart';
 import 'pages/coming.dart';
 import 'pages/sides.dart';
@@ -25,6 +26,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   homePage(assets),
   youPage,
   organizationsPage,
+  aboutPage,
   hrPage,
   investPage,
   wellnessPage,

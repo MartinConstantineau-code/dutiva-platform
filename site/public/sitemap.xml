@@ -24,6 +24,14 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/for-organizations"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/pour-les-organisations"/>
 </url>
+<url><loc>https://dutiva.ca/about</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
+</url>
+<url><loc>https://dutiva.ca/fr/a-propos</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
+</url>
 <url><loc>https://dutiva.ca/hr</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/hr"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/rh"/>
@@ -151,14 +159,6 @@
 <url><loc>https://dutiva.ca/fr/tarifs</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/pricing"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/tarifs"/>
-</url>
-<url><loc>https://dutiva.ca/about</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
-</url>
-<url><loc>https://dutiva.ca/fr/a-propos</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/about"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/a-propos"/>
 </url>
 <url><loc>https://dutiva.ca/faq</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/faq"/>

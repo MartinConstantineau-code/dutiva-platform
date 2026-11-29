@@ -53,9 +53,12 @@ final wellnessPage = Page(
   body: (l) => [
     hero(
       l: l,
-      eyebrow: const Msg(
-        'For you · Early preview · Open to adults 18 and over',
-        'Pour vous · Aperçu · Ouvert aux adultes de 18 ans et plus', // [FR self-authored]
+      eyebrow: sideAndStatus(
+        wellness,
+        access: const Msg(
+          'Open to adults 18 and over',
+          'Ouvert aux adultes de 18 ans et plus', // [FR self-authored]
+        ),
       ),
       title: const Msg(
         'A private space to keep track of how you’re doing',
@@ -133,27 +136,6 @@ final wellnessPage = Page(
     ),
     section(
       l,
-      const Msg(
-        'A companion that reads back, not a service that weighs in',
-        'Un compagnon qui relit, pas un service qui juge',
-      ),
-      lines(l, const [
-        Msg(
-          'Mira works from what you logged — check-ins, habits, journal entries — and points at '
-              'patterns you might not have noticed.',
-          'Mira travaille à partir de ce que vous avez noté — bilans, habitudes, entrées de '
-              'journal — et signale des patterns que vous n’auriez peut-être pas vus.',
-        ),
-        Msg(
-          'She doesn’t diagnose, treat or replace care. When something looks bigger than '
-              'self-tracking, she says so and points to real help.',
-          'Elle ne pose pas de diagnostic, ne traite pas et ne remplace pas les soins. Quand '
-              'quelque chose dépasse l’autosurveillance, elle le dit et indique de l’aide réelle.',
-        ),
-      ]),
-    ),
-    section(
-      l,
       const Msg('Getting started', 'Pour commencer'), // [FR self-authored]
       '${lines(l, const [Msg(
         'Anyone 18 or over can sign up with their email. There is no password: you get a '
@@ -174,6 +156,29 @@ final wellnessPage = Page(
       '${notice(l, wellnessDisclaimer)}'
       '<p class="links"><a href="${_privacy.of(l)}">${esc(const Msg('Privacy notice', 'Avis de confidentialité').of(l))}</a></p>',
     ),
+    everything(l, [
+      section(
+        l,
+        const Msg(
+          'A companion that reads back, not a service that weighs in',
+          'Un compagnon qui relit, pas un service qui juge',
+        ),
+        lines(l, const [
+          Msg(
+            'Mira works from what you logged — check-ins, habits, journal entries — and points at '
+                'patterns you might not have noticed.',
+            'Mira travaille à partir de ce que vous avez noté — bilans, habitudes, entrées de '
+                'journal — et signale des patterns que vous n’auriez peut-être pas vus.',
+          ),
+          Msg(
+            'She doesn’t diagnose, treat or replace care. When something looks bigger than '
+                'self-tracking, she says so and points to real help.',
+            'Elle ne pose pas de diagnostic, ne traite pas et ne remplace pas les soins. Quand '
+                'quelque chose dépasse l’autosurveillance, elle le dit et indique de l’aide réelle.',
+          ),
+        ]),
+      ),
+    ]),
     moreFrom(l, wellness),
   ].join('\n'),
 );

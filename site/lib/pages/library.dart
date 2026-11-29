@@ -132,26 +132,6 @@ final libraryPage = Page(
     ),
     section(
       l,
-      const Msg('How it keeps them private', 'Comment ils restent privés'), // [FR self-authored]
-      lines(l, const [
-        Msg(
-          'Each file is encrypted on your device, piece by piece, before it’s kept. Dutiva '
-              'never receives your files.',
-          // [FR self-authored]
-          'Chaque fichier est chiffré sur votre appareil, morceau par morceau, avant d’être '
-              'conservé. Dutiva ne reçoit jamais vos fichiers.',
-        ),
-        Msg(
-          'A video, a song or a PDF opens from a temporary copy that’s dropped when you close '
-              'it.',
-          // [FR self-authored]
-          'Une vidéo, une chanson ou un PDF s’ouvre à partir d’une copie temporaire, effacée '
-              'quand vous le fermez.',
-        ),
-      ]),
-    ),
-    section(
-      l,
       const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
       '${lines(l, [const Msg(
         'It runs in your browser.',
@@ -164,6 +144,28 @@ final libraryPage = Page(
       '<div class="actions">${_try(l, primary: false)}</div>'
       '${notice(l, libraryKeyNotice)}${_contact(l)}',
     ),
+    everything(l, [
+      section(
+        l,
+        const Msg('How it keeps them private', 'Comment ils restent privés'), // [FR self-authored]
+        lines(l, const [
+          Msg(
+            'Each file is encrypted on your device, piece by piece, before it’s kept. Dutiva '
+                'never receives your files.',
+            // [FR self-authored]
+            'Chaque fichier est chiffré sur votre appareil, morceau par morceau, avant d’être '
+                'conservé. Dutiva ne reçoit jamais vos fichiers.',
+          ),
+          Msg(
+            'A video, a song or a PDF opens from a temporary copy that’s dropped when you close '
+                'it.',
+            // [FR self-authored]
+            'Une vidéo, une chanson ou un PDF s’ouvre à partir d’une copie temporaire, effacée '
+                'quand vous le fermez.',
+          ),
+        ]),
+      ),
+    ]),
     moreFrom(l, library),
   ].join('\n'),
 );

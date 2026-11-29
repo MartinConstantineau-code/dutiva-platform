@@ -130,5 +130,41 @@
   "replace": "Ou commencez avec le forfait gratuit.",
   "why": "ADR-0033 (HR: open Free, yearly billing, Scale and Partner)",
   "hits": 2
+ },
+ {
+  "find": "Alberta and British Columbia are coming soon.",
+  "replace": "Alberta and British Columbia are not covered yet.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 2
+ },
+ {
+  "find": "L’Alberta et la Colombie-Britannique suivront bientôt.",
+  "replace": "L’Alberta et la Colombie-Britannique ne sont pas encore couvertes.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 2
+ },
+ {
+  "find": "Pick a paid plan on the pricing page when you need more users, employees or Advisor replies.",
+  "replace": "Paid plans with more users, employees and Advisor replies are on the pricing page.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 1
+ },
+ {
+  "find": "Choisissez un forfait payant sur la page des tarifs quand il vous faut plus d’utilisateurs, d’employés ou de réponses du Conseiller.",
+  "replace": "Les forfaits payants, avec plus d’utilisateurs, d’employés et de réponses du Conseiller, sont présentés sur la page des tarifs.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 1
+ },
+ {
+  "find": "start on the Free plan, with no time limit, or pick a paid plan at dutiva.ca/pricing for more room and founder-led support.",
+  "replace": "start on the Free plan, with no time limit. Paid plans with more room and founder-led support are at dutiva.ca/pricing.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 1
+ },
+ {
+  "find": "commencez avec le forfait gratuit, sans limite de durée, ou choisissez un forfait payant sur dutiva.ca/tarifs pour plus d’espace et un soutien mené par le fondateur.",
+  "replace": "commencez avec le forfait gratuit, sans limite de durée. Les forfaits payants, avec plus d’espace et un soutien mené par le fondateur, sont présentés sur dutiva.ca/tarifs.",
+  "why": "The founder, 2026-11-29: every app is in development, and the words stay true either way",
+  "hits": 1
  }
 ]

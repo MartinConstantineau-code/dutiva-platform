@@ -35,9 +35,10 @@ class HrPage {
 }
 
 /// Carried pages this site now builds itself: HR's pricing, in
-/// lib/pages/pricing.dart, since its plans changed (ADR-0033). The importer
-/// still writes them; they are left out here.
-const builtHere = {'pricing'};
+/// lib/pages/pricing.dart, since its plans changed (ADR-0033), and About, the
+/// company's own page in lib/pages/about.dart (the founder, 2026-11-29). The
+/// importer still writes them; they are left out here.
+const builtHere = {'pricing', 'about'};
 
 final _cache = <String, List<HrPage>>{};
 

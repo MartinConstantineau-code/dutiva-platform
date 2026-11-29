@@ -298,13 +298,17 @@ List<Product> listedFor(Side side) => [
 const earlyPreview = Msg('Early preview', 'Aperçu'); // [FR self-authored]
 
 /// "For organizations · In development · Open to sign up", as a product
-/// page's eyebrow says it; once live, without the middle.
-Msg sideAndStatus(Product p) {
+/// page's eyebrow says it; once live, without the middle. A page may say
+/// how to get in its own way ([access]) and add to the end ([extra]).
+Msg sideAndStatus(Product p, {Msg? access, List<Msg> extra = const []}) {
   final s = p.stage.label;
-  return Msg(
-    [p.side.label.en, if (s != null) s.en, p.access.label.en].join(' · '),
-    [p.side.label.fr, if (s != null) s.fr, p.access.label.fr].join(' · '),
-  );
+  List<String> parts(String Function(Msg) of) => [
+    of(p.side.label),
+    if (s != null) of(s),
+    of(access ?? p.access.label),
+    for (final m in extra) of(m),
+  ];
+  return Msg(parts((m) => m.en).join(' · '), parts((m) => m.fr).join(' · '));
 }
 
 /// A product's chips: its stage (while in development), then how to get in.

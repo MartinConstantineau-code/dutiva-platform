@@ -25,6 +25,8 @@ build" or "coming" in prose; flip `stage` to `Stage.live` and nothing else
 needs editing. Plans and bundles not on sale yet carry **Early preview**
 (`earlyPreview`, ADR-0033), which is about the price, not the app.
 
+**Product pages are short** (the founder, 2026-11-29): what the app is, its key points, how to start and where it stands; the rest of the tour goes in one fold at the end, `everything(l, [...])` in `lib/site.dart` (a `<details>` that opens without a script). A link to something inside the fold points to a page of its own instead (HR's **See plans** goes to `/pricing`). **About** is the company's own page (`lib/pages/about.dart`), in the company's voice, with no personal presence.
+
 ## Structure
 
 The site has two sides, as a bank has personal and business: **For you**

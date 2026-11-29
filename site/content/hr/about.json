@@ -436,7 +436,7 @@
        "items": [
         {
          "q": "Which jurisdictions does Dutiva cover?",
-         "a": "Ontario (Employment Standards Act, 2000), Quebec (Act respecting labour standards), and Federal (Canada Labour Code, Part III). Alberta and British Columbia are coming soon."
+         "a": "Ontario (Employment Standards Act, 2000), Quebec (Act respecting labour standards), and Federal (Canada Labour Code, Part III). Alberta and British Columbia are not covered yet."
         },
         {
          "q": "Does Dutiva give legal advice?",
@@ -486,7 +486,7 @@
         },
         {
          "q": "Is there a free trial?",
-         "a": "There’s no trial to run out: the Free plan is open to everyone and has no time limit. Pick a paid plan on the pricing page when you need more users, employees or Advisor replies."
+         "a": "There’s no trial to run out: the Free plan is open to everyone and has no time limit. Paid plans with more users, employees and Advisor replies are on the pricing page."
         },
         {
          "q": "What is your refund policy?",
@@ -525,7 +525,7 @@
         },
         {
          "q": "How do I get started with Dutiva?",
-         "a": "Sign up at hr.dutiva.ca/app and start on the Free plan, with no time limit, or pick a paid plan at dutiva.ca/pricing for more room and founder-led support. Dutiva provides compliance-oriented support. It does not provide legal advice."
+         "a": "Sign up at hr.dutiva.ca/app and start on the Free plan, with no time limit. Paid plans with more room and founder-led support are at dutiva.ca/pricing. Dutiva provides compliance-oriented support. It does not provide legal advice."
         },
         {
          "q": "How do I contact Dutiva support?",
@@ -586,7 +586,7 @@
        "items": [
         {
          "q": "Quelles compétences Dutiva couvre-t-il ?",
-         "a": "L’Ontario (Loi de 2000 sur les normes d’emploi), le Québec (Loi sur les normes du travail) et le fédéral (Code canadien du travail, Partie III). L’Alberta et la Colombie-Britannique suivront bientôt."
+         "a": "L’Ontario (Loi de 2000 sur les normes d’emploi), le Québec (Loi sur les normes du travail) et le fédéral (Code canadien du travail, Partie III). L’Alberta et la Colombie-Britannique ne sont pas encore couvertes."
         },
         {
          "q": "Dutiva donne-t-il des conseils juridiques ?",
@@ -636,7 +636,7 @@
         },
         {
          "q": "Y a-t-il un essai gratuit ?",
-         "a": "Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de durée. Choisissez un forfait payant sur la page des tarifs quand il vous faut plus d’utilisateurs, d’employés ou de réponses du Conseiller."
+         "a": "Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de durée. Les forfaits payants, avec plus d’utilisateurs, d’employés et de réponses du Conseiller, sont présentés sur la page des tarifs."
         },
         {
          "q": "Quelle est votre politique de remboursement ?",
@@ -675,7 +675,7 @@
         },
         {
          "q": "Comment puis-je commencer avec Dutiva ?",
-         "a": "Inscrivez-vous sur hr.dutiva.ca/app et commencez avec le forfait gratuit, sans limite de durée, ou choisissez un forfait payant sur dutiva.ca/tarifs pour plus d’espace et un soutien mené par le fondateur. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
+         "a": "Inscrivez-vous sur hr.dutiva.ca/app et commencez avec le forfait gratuit, sans limite de durée. Les forfaits payants, avec plus d’espace et un soutien mené par le fondateur, sont présentés sur dutiva.ca/tarifs. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
         },
         {
          "q": "Comment joindre le soutien Dutiva ?",
@@ -780,7 +780,7 @@
         {
          "t": "p",
          "lead": "Jurisdictions",
-         "text": " — Dutiva currently covers Ontario, Quebec, and federal workplaces. Alberta and British Columbia are coming soon."
+         "text": " — Dutiva currently covers Ontario, Quebec, and federal workplaces. Alberta and British Columbia are not covered yet."
         },
         {
          "t": "p",
@@ -873,7 +873,7 @@
         {
          "t": "p",
          "lead": "Compétences",
-         "text": " — Dutiva couvre actuellement l’Ontario, le Québec et les milieux fédéraux. L’Alberta et la Colombie-Britannique suivront bientôt."
+         "text": " — Dutiva couvre actuellement l’Ontario, le Québec et les milieux fédéraux. L’Alberta et la Colombie-Britannique ne sont pas encore couvertes."
         },
         {
          "t": "p",

@@ -48,7 +48,8 @@ h3 {
 }
 
 .serif h1,
-.serif h2 {
+.serif h2,
+.serif .everything-title {
   font-family: "Lora", Georgia, "Times New Roman", serif;
   font-weight: 600;
 }
@@ -866,10 +867,6 @@ img.tile {
   color: var(--text3) !important;
 }
 
-.chip.dev {
-  color: var(--text2);
-}
-
 /* Plans */
 
 .card .price {
@@ -952,36 +949,6 @@ img.tile {
 .group {
   margin-top: var(--space-xxl);
   font-size: var(--size-title);
-}
-
-.quote {
-  margin: var(--space-lg) 0 0;
-  padding: var(--space-xl);
-  border-left: 4px solid var(--gold);
-  background: var(--panel);
-  border-radius: var(--radius-control);
-  font-size: var(--size-title);
-  max-width: 48rem;
-}
-
-.quote p {
-  margin: 0;
-}
-
-.signature {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-lg);
-  margin-top: var(--space-xl);
-}
-
-.signature img {
-  border-radius: var(--radius-panel);
-}
-
-.signature p {
-  margin: 0 0 var(--space-xs);
 }
 
 .faq {
@@ -1691,4 +1658,51 @@ img.tile {
 
 .guard h3 {
   margin-top: var(--space-sm);
+}
+
+/* "See everything it does": the rest of a product page, folded
+   (site.dart, everything); the bands inside keep their look when open. */
+.everything {
+  border-top: 1px solid var(--line);
+}
+
+.everything > summary {
+  display: block;
+  cursor: pointer;
+  padding: var(--space-xl) 0;
+}
+
+.everything > summary::-webkit-details-marker {
+  display: none;
+}
+
+.everything-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--space-md);
+}
+
+.everything-row::after {
+  content: "";
+  grid-area: 1/2/3;
+  width: 10px;
+  height: 10px;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.everything[open] .everything-row::after {
+  transform: rotate(-135deg);
+}
+
+.everything-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.everything > summary:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: -3px;
 }

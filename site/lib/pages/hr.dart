@@ -100,7 +100,10 @@ final hrPage = Page(
             primary: true,
           ),
           button(hrApp, const Msg('Sign in', 'Se connecter').of(l)),
-          button('#plans', const Msg('See plans', 'Voir les forfaits').of(l)),
+          button(
+            const Msg('/pricing', '/fr/tarifs').of(l),
+            const Msg('See plans', 'Voir les forfaits').of(l),
+          ),
         ].join(),
       ),
       '<div class="wrap">${notice(l, hrDisclaimer)}</div>',
@@ -139,141 +142,143 @@ final hrPage = Page(
           ),
         ]),
       ),
-      section(
-        l,
-        const Msg('Who it’s for', 'Pour qui'),
-        lines(l, const [
-          Msg(
-            'Employers in Ontario (Employment Standards Act, 2000), Quebec (Act respecting '
-                'labour standards) and federally regulated workplaces (Canada Labour Code, '
-                'Part III).',
+      everything(l, [
+        section(
+          l,
+          const Msg(
+            'Plans',
+            'Forfaits', // [FR self-authored]
+          ),
+          _plansHtml(l),
+          intro: const Msg(
+            'No long-term contracts. No setup fees. Cancel anytime. Prices in CAD.',
+            'Aucun contrat à long terme. Aucuns frais d’installation. Annulez à tout moment. '
+                'Prix en CAD.',
+          ),
+          id: 'plans',
+        ),
+        section(
+          l,
+          const Msg('Who it’s for', 'Pour qui'),
+          lines(l, const [
+            Msg(
+              'Employers in Ontario (Employment Standards Act, 2000), Quebec (Act respecting '
+                  'labour standards) and federally regulated workplaces (Canada Labour Code, '
+                  'Part III).',
+              // [FR self-authored]
+              'Les employeurs de l’Ontario (Loi de 2000 sur les normes d’emploi), du Québec '
+                  '(Loi sur les normes du travail) et des milieux de travail sous réglementation '
+                  'fédérale (Code canadien du travail, partie III).',
+            ),
+            Msg(
+              'Not for US employers. Not a payroll processor. Not an enterprise HRIS replacement.',
+              'Pas pour les employeurs américains. Pas un processeur de paie. Pas un '
+                  'remplacement de SIRH d’entreprise.',
+            ),
+          ]),
+        ),
+        section(
+          l,
+          const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
+          cards(l, const [
+            Card(
+              Msg('AI Advisor', 'Conseiller IA'),
+              Msg(
+                'Ask an HR question. The Advisor names the statute, not just the province, and '
+                    'can draft the next step for your review.',
+                // [FR self-authored]
+                'Posez une question RH. Le Conseiller nomme la loi, pas seulement la province, '
+                    'et peut rédiger la prochaine étape pour que vous la révisiez.',
+              ),
+            ),
+            Card(
+              Msg('Documents', 'Documents'),
+              Msg(
+                'Bilingual templates filled from your records, exported to Word or PDF, and '
+                    'signed in the app.',
+                // [FR self-authored]
+                'Des modèles bilingues remplis à partir de vos dossiers, exportés en Word ou en '
+                    'PDF, et signés dans l’application.',
+              ),
+            ),
+            Card(
+              Msg('People & Case Files', 'Personnel et dossiers'),
+              Msg(
+                'Keep each person’s record and each case file in one place.',
+                // [FR self-authored]
+                'Gardez au même endroit le dossier de chaque personne et chaque cas.',
+              ),
+            ),
+            Card(
+              Msg('Policies and compliance', 'Politiques et conformité'), // [FR self-authored]
+              Msg(
+                'Keep your policies together and see a compliance score for your organization.',
+                // [FR self-authored]
+                'Gardez vos politiques ensemble et voyez un score de conformité pour votre '
+                    'organisation.',
+              ),
+            ),
+            Card(
+              Msg('Workflows', 'Processus'),
+              Msg(
+                'Step-by-step guides for the HR tasks that keep coming back.',
+                // [FR self-authored]
+                'Des guides étape par étape pour les démarches RH qui reviennent.',
+              ),
+            ),
+            Card(
+              Msg('Message log', 'Journal des messages'),
+              Msg(
+                'A record of what was said to whom, and when. Dutiva does not send messages for '
+                    'you.',
+                // [FR self-authored]
+                'Une trace de ce qui a été dit, à qui et quand. Dutiva n’envoie pas de messages '
+                    'à votre place.',
+              ),
+            ),
+            Card(
+              Msg('Wellbeing', 'Bien-être'),
+              Msg(
+                'A wellbeing register for your organization. It holds nothing about any one person.',
+                // [FR self-authored]
+                'Un registre du bien-être pour votre organisation. Il ne contient rien sur une '
+                    'personne en particulier.',
+              ),
+            ),
+            Card(
+              Msg('Hiring', 'Recrutement'),
+              Msg(
+                'Hire from the same workspace you use for the rest of your HR.',
+                // [FR self-authored]
+                'Recrutez depuis l’espace que vous utilisez pour le reste de vos RH.',
+              ),
+            ),
+          ]),
+          intro: const Msg(
+            'Besides what’s below, there are tasks and a calendar, a knowledge base, updates on law '
+                'changes, and pages for compensation and analytics.',
             // [FR self-authored]
-            'Les employeurs de l’Ontario (Loi de 2000 sur les normes d’emploi), du Québec '
-                '(Loi sur les normes du travail) et des milieux de travail sous réglementation '
-                'fédérale (Code canadien du travail, partie III).',
+            'En plus de ce qui suit, vous y trouverez des tâches et un calendrier, une base de '
+                'connaissances, les changements législatifs, et des pages pour la rémunération et '
+                'l’analytique.',
           ),
-          Msg(
-            'Not for US employers. Not a payroll processor. Not an enterprise HRIS replacement.',
-            'Pas pour les employeurs américains. Pas un processeur de paie. Pas un '
-                'remplacement de SIRH d’entreprise.',
-          ),
-        ]),
-      ),
-      section(
-        l,
-        const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
-        cards(l, const [
-          Card(
-            Msg('AI Advisor', 'Conseiller IA'),
-            Msg(
-              'Ask an HR question. The Advisor names the statute, not just the province, and '
-                  'can draft the next step for your review.',
-              // [FR self-authored]
-              'Posez une question RH. Le Conseiller nomme la loi, pas seulement la province, '
-                  'et peut rédiger la prochaine étape pour que vous la révisiez.',
-            ),
-          ),
-          Card(
-            Msg('Documents', 'Documents'),
-            Msg(
-              'Bilingual templates filled from your records, exported to Word or PDF, and '
-                  'signed in the app.',
-              // [FR self-authored]
-              'Des modèles bilingues remplis à partir de vos dossiers, exportés en Word ou en '
-                  'PDF, et signés dans l’application.',
-            ),
-          ),
-          Card(
-            Msg('People & Case Files', 'Personnel et dossiers'),
-            Msg(
-              'Keep each person’s record and each case file in one place.',
-              // [FR self-authored]
-              'Gardez au même endroit le dossier de chaque personne et chaque cas.',
-            ),
-          ),
-          Card(
-            Msg('Policies and compliance', 'Politiques et conformité'), // [FR self-authored]
-            Msg(
-              'Keep your policies together and see a compliance score for your organization.',
-              // [FR self-authored]
-              'Gardez vos politiques ensemble et voyez un score de conformité pour votre '
-                  'organisation.',
-            ),
-          ),
-          Card(
-            Msg('Workflows', 'Processus'),
-            Msg(
-              'Step-by-step guides for the HR tasks that keep coming back.',
-              // [FR self-authored]
-              'Des guides étape par étape pour les démarches RH qui reviennent.',
-            ),
-          ),
-          Card(
-            Msg('Message log', 'Journal des messages'),
-            Msg(
-              'A record of what was said to whom, and when. Dutiva does not send messages for '
-                  'you.',
-              // [FR self-authored]
-              'Une trace de ce qui a été dit, à qui et quand. Dutiva n’envoie pas de messages '
-                  'à votre place.',
-            ),
-          ),
-          Card(
-            Msg('Wellbeing', 'Bien-être'),
-            Msg(
-              'A wellbeing register for your organization. It holds nothing about any one person.',
-              // [FR self-authored]
-              'Un registre du bien-être pour votre organisation. Il ne contient rien sur une '
-                  'personne en particulier.',
-            ),
-          ),
-          Card(
-            Msg('Hiring', 'Recrutement'),
-            Msg(
-              'Hire from the same workspace you use for the rest of your HR.',
-              // [FR self-authored]
-              'Recrutez depuis l’espace que vous utilisez pour le reste de vos RH.',
-            ),
-          ),
-        ]),
-        intro: const Msg(
-          'Besides what’s below, there are tasks and a calendar, a knowledge base, updates on law '
-              'changes, and pages for compensation and analytics.',
-          // [FR self-authored]
-          'En plus de ce qui suit, vous y trouverez des tâches et un calendrier, une base de '
-              'connaissances, les changements législatifs, et des pages pour la rémunération et '
-              'l’analytique.',
+          tint: true,
         ),
-        tint: true,
-      ),
-      section(
-        l,
-        const Msg(
-          'Plans',
-          'Forfaits', // [FR self-authored]
+        careersBand(l),
+        section(
+          l,
+          const Msg('Good to know', 'Bon à savoir'), // [FR self-authored]
+          // The disclaimer stands under the hero; here, what the band below
+          // the page leaves out: the full legal hub, pricing and the comparisons.
+          '<ul class="link-row">${[
+            (hrLegal, const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions')), // [FR self-authored]
+            (const Msg('/pricing', '/fr/tarifs'), const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
+            (const Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'), const Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada')),
+            (const Msg('/vs/sixfifty', '/fr/vs/sixfifty'), const Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty')),
+          ].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}'
+          '</ul>',
         ),
-        _plansHtml(l),
-        intro: const Msg(
-          'No long-term contracts. No setup fees. Cancel anytime. Prices in CAD.',
-          'Aucun contrat à long terme. Aucuns frais d’installation. Annulez à tout moment. '
-              'Prix en CAD.',
-        ),
-        id: 'plans',
-      ),
-      careersBand(l),
-      section(
-        l,
-        const Msg('Good to know', 'Bon à savoir'), // [FR self-authored]
-        // The disclaimer stands under the hero; here, what the band below
-        // the page leaves out: the full legal hub, pricing and the comparisons.
-        '<ul class="link-row">${[
-          (hrLegal, const Msg('Legal policies, privacy and terms', 'Politiques juridiques, confidentialité et conditions')), // [FR self-authored]
-          (const Msg('/pricing', '/fr/tarifs'), const Msg('Full pricing and plan comparison', 'Tarifs complets et comparaison des forfaits')), // [FR self-authored]
-          (const Msg('/vs/hrdownloads', '/fr/vs/hrdownloads'), const Msg('Dutiva vs Citation Canada', 'Dutiva face à Citation Canada')),
-          (const Msg('/vs/sixfifty', '/fr/vs/sixfifty'), const Msg('Dutiva vs SixFifty', 'Dutiva face à SixFifty')),
-        ].map((e) => '<li><a href="${e.$1.of(l)}">${esc(e.$2.of(l))}</a></li>').join()}'
-        '</ul>',
-      ),
+      ]),
       moreFrom(l, hr),
     ].join('\n');
   },
