@@ -1443,6 +1443,31 @@ img.tile {
   text-decoration: none;
 }
 
+/* A link's mark or drawing (NavLink): the app's own mark, or a line in
+   the text's colour. */
+.foot li a {
+  gap: var(--space-sm);
+}
+
+.fi {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+img.fi.tile {
+  padding: 1px;
+}
+
+svg.fi {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .foot li a:hover {
   color: var(--text1);
   text-decoration: underline;

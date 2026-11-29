@@ -26,10 +26,10 @@ Each product is listed by its English name, then its French one. Each app has it
 - [Company: What’s new](https://dutiva.ca/whats-new)
 - [Company: Security and trust](https://dutiva.ca/security)
 - [Company: Contact](https://dutiva.ca/contact)
-- [Privacy and policies: HR](https://dutiva.ca/legal)
-- [Privacy and policies: Invest](https://invest.dutiva.ca/legal/privacy)
-- [Privacy and policies: Wellness](https://wellness.dutiva.ca/privacy)
-- [Privacy and policies: This site](https://dutiva.ca/privacy)
+- [Privacy and policies: HR policies](https://dutiva.ca/legal)
+- [Privacy and policies: Invest privacy](https://invest.dutiva.ca/legal/privacy)
+- [Privacy and policies: Wellness privacy](https://wellness.dutiva.ca/privacy)
+- [Privacy and policies: This site’s privacy](https://dutiva.ca/privacy)
 - [Help with every app](https://dutiva.ca/support)
 
 ## Optional

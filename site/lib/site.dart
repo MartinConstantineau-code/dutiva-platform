@@ -150,9 +150,14 @@ class Chrome {
 /// so this file does not depend on the pages. [path] is a page's path in
 /// each language, or an address.
 class NavLink {
-  const NavLink(this.label, this.path);
+  const NavLink(this.label, this.path, {this.mark, this.icon});
   final Msg label;
   final Msg path;
+
+  /// The footer's picture beside the link: an app's mark (an asset key),
+  /// or one of the site's line drawings (icons.dart).
+  final String? mark;
+  final String? icon;
 }
 
 /// A titled column of the footer.
@@ -204,7 +209,7 @@ String renderPage(
 <p>${esc(Chrome.built.of(l))}</p>
 <p class="foot-mail">${esc(Chrome.questions.of(l))} <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
 </div>
-${footer.map((g) => _footerGroup(g, l)).join('\n')}
+${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
 </div>''';
   final footerLanguage = page.minimalFooter
       ? ''
@@ -272,11 +277,22 @@ $footerLanguage
 ''';
 }
 
-String _footerGroup(FooterGroup g, Lang l) {
+String _footerGroup(FooterGroup g, Lang l, Map<String, String> assets) {
+  String pic(NavLink link) {
+    if (link.mark case final m?) {
+      final tile = m == 'marks/dutiva.webp' ? ' tile' : '';
+      return '<img class="fi$tile" src="${assets[m]}" alt="" width="20" height="20">';
+    }
+    if (link.icon case final i?) {
+      return '<svg class="fi" viewBox="0 0 24 24" aria-hidden="true">$i</svg>';
+    }
+    return '';
+  }
+
   final items = [
     if (g.mail) '<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>',
     for (final link in g.links)
-      '<li><a href="${esc(link.path.of(l))}">${esc(link.label.of(l))}</a></li>',
+      '<li><a href="${esc(link.path.of(l))}">${pic(link)}${esc(link.label.of(l))}</a></li>',
   ].join('\n');
   return '<div>\n<h2>${esc(g.title.of(l))}</h2>\n<ul>\n$items\n</ul>\n</div>';
 }

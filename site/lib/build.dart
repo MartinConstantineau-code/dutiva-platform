@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'hr_pages.dart';
+import 'icons.dart';
 import 'pages/about.dart';
 import 'pages/assistants.dart';
 import 'pages/changes.dart';
@@ -59,7 +60,8 @@ List<FooterGroup> get footerGroups => [
   for (final side in Side.values)
     FooterGroup(side.label, [
       for (final p in listedFor(side))
-        if (side == Side.you || !p.offeredByOrganizations) NavLink(footerName(p), p.path),
+        if (side == Side.you || !p.offeredByOrganizations)
+          NavLink(footerName(p), p.path, mark: p.mark),
     ]),
   ..._companyGroups,
 ];
@@ -71,32 +73,54 @@ Msg footerName(Product p) {
   return Msg(short(p.name.en), short(p.name.fr));
 }
 
-const _companyGroups = [
+final _companyGroups = [
   FooterGroup(Chrome.company, [
-    NavLink(Msg('About', 'À propos'), Msg('/about', '/fr/a-propos')),
-    NavLink(Msg('The assistants', 'Les assistants'), Msg('/assistants', '/fr/assistants')),
-    NavLink(Msg('Plans and pricing', 'Forfaits et tarifs'), plansPath), // [FR self-authored]
-    NavLink(Msg('What’s new', 'Nouveautés'), Msg('/whats-new', '/fr/nouveautes')),
-    NavLink(Chrome.security, Chrome.securityPath),
-    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact')),
+    NavLink(Msg('About', 'À propos'), Msg('/about', '/fr/a-propos'), icon: footerIcons.about),
+    NavLink(
+      Msg('The assistants', 'Les assistants'),
+      Msg('/assistants', '/fr/assistants'),
+      icon: footerIcons.assistants,
+    ),
+    NavLink(
+      Msg('Plans and pricing', 'Forfaits et tarifs'),
+      plansPath,
+      icon: footerIcons.pricing,
+    ), // [FR self-authored]
+    NavLink(
+      Msg('What’s new', 'Nouveautés'),
+      Msg('/whats-new', '/fr/nouveautes'),
+      icon: footerIcons.whatsNew,
+    ),
+    NavLink(Chrome.security, Chrome.securityPath, icon: footerIcons.security),
+    NavLink(Msg('Contact', 'Contact'), Msg('/contact', '/fr/contact'), icon: footerIcons.contact),
   ]),
   // Each app keeps its own policies (ADR-0002: one account per product);
   // the testing builds keep nothing, so have none yet.
   FooterGroup(Msg('Privacy and policies', 'Confidentialité et politiques'), [
     // [FR self-authored]
-    NavLink(Msg('HR', 'RH'), Msg('/legal', '/fr/juridique')),
     NavLink(
-      Msg('Invest', 'Placements'),
+      Msg('HR policies', 'Politiques RH'),
+      Msg('/legal', '/fr/juridique'),
+      mark: 'marks/dutiva.webp',
+    ),
+    NavLink(
+      Msg('Invest privacy', 'Confidentialité, Placements'),
       Msg(
         'https://invest.dutiva.ca/legal/privacy',
         'https://invest.dutiva.ca/legal/privacy?lang=fr',
       ),
+      mark: 'marks/invest.webp',
     ),
     NavLink(
-      Msg('Wellness', 'Mieux-être'),
+      Msg('Wellness privacy', 'Confidentialité, Mieux-être'),
       Msg('https://wellness.dutiva.ca/privacy', 'https://wellness.dutiva.ca/fr/confidentialite'),
+      mark: 'marks/wellness.webp',
     ),
-    NavLink(Msg('This site', 'Ce site'), Chrome.privacyPath),
+    NavLink(
+      Msg('This site’s privacy', 'Confidentialité du site'),
+      Chrome.privacyPath,
+      icon: footerIcons.privacy,
+    ),
   ]),
 ];
 

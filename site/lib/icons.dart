@@ -40,6 +40,23 @@ const _server =
 const _flag = '<path d="M5 21V4h12l-2 4 2 4H5"/>';
 const _shield = '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/>';
 
+const _tag = '<path d="M3 12V4h8l10 10-8 8zM7.5 8h0"/>';
+const _spark = '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>';
+const _mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>';
+const _lock =
+    '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+
+/// The footer's drawings, beside the company's own links (build.dart).
+const footerIcons = (
+  about: _building,
+  assistants: _chat,
+  pricing: _tag,
+  whatsNew: _spark,
+  security: _shield,
+  contact: _mail,
+  privacy: _lock,
+);
+
 /// A card's drawing, by its English title.
 const cardIcons = {
   // HR: how it works.
