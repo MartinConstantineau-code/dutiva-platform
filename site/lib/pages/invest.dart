@@ -5,6 +5,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'parts.dart';
 
 /// Invest's own site, where its invite request still lives (ADR-0027,
@@ -40,6 +41,7 @@ final investPage = Page(
   body: (l) => [
     hero(
       l: l,
+      aside: mockSvg(l, investMock),
       eyebrow: sideAndStatus(
         invest,
         extra: const [Msg('English and French', 'français et anglais')],

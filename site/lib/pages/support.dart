@@ -9,6 +9,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'bands.dart' show helpCards;
 import 'hr.dart' show hrApp, hrDisclaimer;
 import 'parts.dart';
@@ -416,6 +417,7 @@ final careersPage = Page(
   body: (l) => [
     hero(
       l: l,
+      aside: mockSvg(l, careersMock),
       eyebrow: sideAndStatus(careers),
       title: const Msg('Find your next role', 'Trouvez votre prochain poste'),
       lead: const [

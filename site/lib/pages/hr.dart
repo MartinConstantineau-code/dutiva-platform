@@ -6,6 +6,7 @@ import '../money.dart';
 import '../pricing.dart';
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'pricing.dart';
 import 'parts.dart';
 
@@ -75,6 +76,7 @@ final hrPage = Page(
     return [
       hero(
         l: l,
+        aside: mockSvg(l, hrMock),
         mark: null,
         eyebrow: sideAndStatus(hr),
         title: const Msg(

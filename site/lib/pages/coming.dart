@@ -6,6 +6,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'parts.dart';
 
 const _status = Msg(
@@ -46,6 +47,7 @@ String _tryButton(Lang l, Product p, {bool primary = true}) => button(
 
 String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
   l: l,
+  aside: mockSvg(l, mocks[p.id]!),
   eyebrow: sideAndStatus(p),
   title: title,
   lead: lead,

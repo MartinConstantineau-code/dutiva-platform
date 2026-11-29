@@ -6,6 +6,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'parts.dart';
 
 /// What end-to-end encryption costs (ADR-0028, decision 3), near every way in.
@@ -50,6 +51,7 @@ final libraryPage = Page(
   body: (l) => [
     hero(
       l: l,
+      aside: mockSvg(l, libraryMock),
       eyebrow: sideAndStatus(library),
       title: const Msg(
         'Your own files, in one private library.',

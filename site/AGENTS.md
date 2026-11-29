@@ -29,6 +29,8 @@ needs editing. Plans and bundles not on sale yet carry **Early preview**
 
 **What's new** (`/whats-new`, `lib/pages/changes.dart`) is every app's dated log for people: add each change a person can see or use at the top, in plain words, with the apps it touches, and never rewrite a published entry. The security and trust page says only what is so; each app's band links to it.
 
+**Screen drawings** (`lib/pages/mocks.dart`) open each product page: simplified, inline SVG in the site's colours, never a screenshot or real data, every word in both languages and checked to fit (the build fails if one doesn't). The stylesheet's budget is 28 KB (raised from 24 KB for them, 2026-11-29).
+
 ## Structure
 
 The site has two sides, as a bank has personal and business: **For you**

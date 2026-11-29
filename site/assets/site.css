@@ -1706,3 +1706,77 @@ img.tile {
   outline: 3px solid var(--signal);
   outline-offset: -3px;
 }
+
+/* A page's opening with a drawing beside it (site.dart, hero's aside), and
+   the drawings themselves (pages/mocks.dart): the site's own colours, so
+   they follow the theme. */
+.mock-fig {
+  margin: var(--space-xl) auto 0;
+  max-width: 230px;
+  text-align: center;
+}
+
+.mock {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mock .f {
+  fill: var(--line);
+}
+
+.mock .k {
+  fill: var(--floor);
+}
+
+.mock .s {
+  fill: var(--panel);
+  stroke: var(--line);
+}
+
+.mock .b {
+  fill: var(--line);
+}
+
+.mock .a {
+  fill: var(--signal);
+}
+
+.mock .c {
+  fill: var(--gold-soft);
+}
+
+.mock text {
+  font: 12px system-ui, sans-serif;
+  fill: var(--text2);
+}
+
+.mock .t {
+  font-weight: 600;
+  font-size: 13px;
+  fill: var(--text1);
+}
+
+.mock .w {
+  font-weight: 600;
+  fill: var(--floor);
+}
+
+.mock .v {
+  font-size: 11px;
+  fill: var(--gold);
+}
+
+@media (min-width: 840px) {
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    gap: var(--space-xxl);
+    align-items: center;
+  }
+
+  .hero-grid .mock-fig {
+    margin-top: 0;
+  }
+}

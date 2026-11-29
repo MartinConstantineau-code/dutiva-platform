@@ -6,6 +6,7 @@
 
 import '../products.dart';
 import '../site.dart';
+import 'mocks.dart';
 import 'parts.dart';
 
 final _app = Msg.same(wellness.app!);
@@ -53,6 +54,7 @@ final wellnessPage = Page(
   body: (l) => [
     hero(
       l: l,
+      aside: mockSvg(l, wellnessMock),
       eyebrow: sideAndStatus(
         wellness,
         access: const Msg(

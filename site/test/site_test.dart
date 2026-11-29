@@ -15,6 +15,7 @@ import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
 import 'package:dutiva_website/pages/library.dart';
+import 'package:dutiva_website/pages/mocks.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
@@ -224,7 +225,7 @@ void main() {
           expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
         }
       }
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(24 * 1024));
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(28 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -796,6 +797,23 @@ void main() {
         if (h == null || !h.contains('class="app-band"')) continue;
         final band = h.substring(h.indexOf('class="app-band"'));
         expect(band, contains('href="${Chrome.securityPath.en}"'), reason: p.id);
+      }
+    });
+  });
+
+  group('screen drawings (2026-11-29)', () {
+    test('every app page opens with its drawing, labelled and in both languages', () {
+      for (final p in [...products, careers, library]) {
+        expect(mocks[p.id], isNotNull, reason: p.id);
+        for (final l in Lang.values) {
+          final h = html[fileFor(p.path.of(l))];
+          if (h == null) continue;
+          expect(RegExp('<svg class="mock"').allMatches(h).length, 1, reason: p.id);
+          expect(h, contains(l.french ? 'Un dessin simplifié de' : 'A simplified drawing of'));
+          for (final w in mocks[p.id]!.words) {
+            expect(h, contains(esc(w.of(l))), reason: '${p.id}: ${w.of(l)}');
+          }
+        }
       }
     });
   });
