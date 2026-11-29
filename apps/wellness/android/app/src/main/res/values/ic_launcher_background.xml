@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The mark's ground, sage (the web's favicon). -->
+    <!-- The mark's ground, sage (packages/dutiva_design/marks/wellness.svg). -->
     <color name="ic_launcher_background">#5C7A57</color>
     <!-- The launch screen and the window behind the app (seen while a
          window or bubble resizes): the app's own page colour, `bg` in

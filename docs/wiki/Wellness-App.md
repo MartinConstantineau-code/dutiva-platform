@@ -601,8 +601,8 @@ from You:
 
 ## Icon and launch screen
 
-The launcher icon is the web's favicon, a leaf with its stem and veins
-on sage: an adaptive icon (`mipmap-anydpi-v26`, vector foreground) with a
+The launcher icon is a sprout before a low sun, on a hill, on sage
+(redrawn 2026-11-29; the master is `packages/dutiva_design/marks/wellness.svg`): an adaptive icon (`mipmap-anydpi-v26`, vector foreground) with a
 themed variant for Android 13's tinted icons, and bitmaps for Android 7
 and iOS drawn by `tool/brand_icons.py`. The launch screen is the app's
 own background (`#FDF8EC`, dark `#141A13`, the tokens' `bg`; the window behind the app uses it too, so a resize never flashes white) with the mark: the system

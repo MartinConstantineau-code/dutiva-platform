@@ -1,8 +1,8 @@
 """Draws an app's bitmap icons from its brand mark (Pillow).
 
 The mark is the product web app's favicon, redrawn here from the same
-geometry: Wellness's leaf with its stem and two veins on sage
-(`public/favicon.svg` in the Wellness repo, a 32-unit grid), Invest's three
+geometry: Wellness's sprout before a low sun, on a hill, on sage
+(`packages/dutiva_design/marks/wellness.svg`, a 32-unit grid), Invest's three
 rising bars on deep green (inlined in its `index.html`, a 24-unit grid). Android's launcher uses the
 vector drawables in `res/` (adaptive, with a themed variant); these bitmaps
 are for Android before 8.0 and for iOS, which takes no vectors for its icon.
@@ -30,26 +30,26 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 MARKS = {
+    # Wellness's sprout (the founder, 2026-11-29, redrawn from the ground
+    # up; it replaced a leaf whose veins read as a cactus): two leaves on a
+    # stem, in front of a low sun, on a hill. Growth and a calm morning, not
+    # a medical sign. The master is packages/dutiva_design/marks/wellness.svg;
+    # Android's vectors (res/drawable) carry the same paths.
     'wellness': {
         'grid': 32,
         'radius': 9,
-        'centre': (16, 14.5),
+        'centre': (16, 16),
         'ground': (0x5C, 0x7A, 0x57),
-        'leaf': (0xF7, 0xF4, 0xEC),
-        # The favicon's leaf: M16 24 c-4.4 0-8-3.6-8-8 c0-5 4-8.6 8-11
-        # c4 2.4 8 6 8 11 c0 4.4-3.6 8-8 8Z
-        'outline': [
-            ((16, 24), (11.6, 24), (8, 20.4), (8, 16)),
-            ((8, 16), (8, 11), (12, 7.4), (16, 5)),
-            ((16, 5), (20, 7.4), (24, 11), (24, 16)),
-            ((24, 16), (24, 20.4), (20.4, 24), (16, 24)),
+        'sun': ((16, 12.6), 7.2, (0xF2, 0xCB, 0x7C)),
+        'hill': ([((-6, 25.2), (7, 20.6), (25, 20.6), (38, 25.2))], (0x46, 0x63, 0x45)),
+        'stem': ([((16, 24.2), (16.1, 21), (16.1, 18), (16, 15.4))], 1.9),
+        'leaves': [
+            [((16, 18.6), (14.6, 14.6), (11.4, 13), (7.6, 13.4)),
+             ((7.6, 13.4), (8.4, 17.2), (11.6, 19.6), (16, 18.6))],
+            [((16, 16), (16.8, 11.4), (20, 8.4), (24.8, 8.2)),
+             ((24.8, 8.2), (25, 12.6), (21.4, 16.6), (16, 16))],
         ],
-        # Stem and veins, drawn in the ground colour.
-        'strokes': [
-            ([((16, 22), (16, 22), (16, 12), (16, 12))], 1.6),
-            ([((16, 16), (13.8, 16), (12, 14.2), (12, 12))], 1.4),
-            ([((16, 19), (18.6, 19), (20.6, 17), (20.6, 14.4))], 1.4),
-        ],
+        'ink': (0xF7, 0xF4, 0xEC),
     },
     # Invest's favicon (inlined in its index.html): three rising bars in
     # signal green on deep green, on a 24-unit grid.
@@ -188,6 +188,33 @@ def draw(name, size, *, rounded, mark_scale=1.0):
     def at(p):
         return (px / 2 + (p[0] - cx) * k, px / 2 + (p[1] - cy) * k)
 
+    if 'sprout' in m or 'leaves' in m:
+        # Drawn on a full square, then cut to the ground's shape, so the
+        # hill runs out to the edges and stops at the corners.
+        art = Image.new('RGBA', (px, px), m['ground'] + (255,))
+        a = ImageDraw.Draw(art)
+        (sx, sy), sr, sun = m['sun']
+        (x0, y0), (x1, y1) = at((sx - sr, sy - sr)), at((sx + sr, sy + sr))
+        a.ellipse([x0, y0, x1, y1], fill=sun + (255,))
+        segs, hill = m['hill']
+        edge = [at(p) for seg in segs for p in bezier(seg)]
+        far = px * 2
+        a.polygon(edge + [(edge[-1][0], far), (edge[0][0], far)], fill=hill + (255,))
+        segs, width = m['stem']
+        r = width * k / 2
+        for x, y in [at(p) for seg in segs for p in bezier(seg, steps=400)]:
+            a.ellipse([x - r, y - r, x + r, y + r], fill=m['ink'] + (255,))
+        for leaf in m['leaves']:
+            a.polygon([at(p) for seg in leaf for p in bezier(seg, steps=96)], fill=m['ink'] + (255,))
+        mask = Image.new('L', (px, px), 0)
+        cut = ImageDraw.Draw(mask)
+        if rounded:
+            cut.rounded_rectangle([0, 0, px - 1, px - 1], radius=m['radius'] * unit, fill=255)
+        else:
+            cut.rectangle([0, 0, px, px], fill=255)
+        art.putalpha(mask)
+        return art.resize((size, size), Image.LANCZOS)
+
     if 'bars' in m:
         for x, y, w, h in m['bars']:
             (x0, y0), (x1, y1) = at((x, y)), at((x + w, y + h))
@@ -309,6 +336,10 @@ def finish_android(name, app, res):
     maskable = os.path.join(web, 'Icon-maskable-512.png')
     rounded = os.path.join(web, 'Icon-512.png')
     if not (os.path.isdir(res) and os.path.exists(maskable) and os.path.exists(rounded)):
+        return
+    # An app with its own vector drawables (Wellness) keeps them: bitmaps of
+    # the same name in drawable-nodpi would be chosen over them.
+    if os.path.exists(os.path.join(res, 'drawable', 'ic_launcher_foreground.xml')):
         return
     from collections import Counter
 
