@@ -62,10 +62,10 @@ void main() {
     }
   });
 
-  test('every kind has its words, and the product keeps its name in French', () {
+  test('every kind has its words, and the product has its French name (docs/brand/product-names.md)', () {
     const kinds = ['document', 'book', 'video', 'audio', 'image', 'other'];
     expect(LibraryShelf.kinds.keys, kinds);
     expect(LibraryShelf.kindOne.keys, kinds);
-    expect(LibraryCommon.appName.fr, 'Bibliothèque Dutiva');
+    expect(LibraryCommon.appName.fr, 'Dutiva Bibliothèque');
   });
 }

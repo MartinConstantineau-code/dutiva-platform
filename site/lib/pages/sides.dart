@@ -20,8 +20,8 @@ final youPage = Page(
     'Canadian apps for people, in English and French: Dutiva Wellness, Dutiva Invest for your '
         'portfolio, Dutiva Careers for open roles, and Dutiva Library for your own files.',
     // [FR self-authored]
-    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Invest, '
-        'Dutiva Carrières et Bibliothèque Dutiva pour vos propres fichiers.',
+    'Des applications canadiennes pour les personnes : Dutiva Mieux-être, Dutiva Placements, '
+        'Dutiva Carrières et Dutiva Bibliothèque pour vos propres fichiers.',
   ),
   body: (l) => [
     hero(
@@ -83,7 +83,7 @@ final youPage = Page(
             'Mira in Wellness and Tally in Invest can write drafts and point things out, but '
                 'what you do with them is up to you.',
             // [FR self-authored]
-            'Mira dans Mieux-être et Tally dans Invest peuvent rédiger et vous signaler des '
+            'Mira dans Mieux-être et Tally dans Placements peuvent rédiger et vous signaler des '
                 'choses, mais ce que vous en faites ne dépend que de vous.',
           ),
         ),

@@ -7,7 +7,7 @@ part of '../../invest.dart';
 
 /// Invest's shared message catalogue (the web app's `common`).
 abstract final class InvestCommon {
-  static const appName = Msg('Dutiva Invest', 'Dutiva Invest');
+  static const appName = Msg('Dutiva Invest', 'Dutiva Placements');
   static const brief = Msg('Today', 'Aujourd\'hui');
   static const book = Msg('Portfolio', 'Portefeuille');
   static const intelligence = Msg('Check-ups', 'Suivi');

@@ -63,7 +63,7 @@ String _hero(Lang l, Product p, Msg title, List<Msg> lead) => hero(
 const pressDisclaimer = Msg(
   'Dutiva Press is a planning and tracking desk. It records what you intend to publish — it '
       'never posts, sends, or publishes anything on its own.',
-  'Dutiva Press est un bureau de planification et de suivi. Il consigne ce que vous comptez '
+  'Dutiva Presse est un bureau de planification et de suivi. Il consigne ce que vous comptez '
       'publier — il ne publie, n’envoie ni ne diffuse rien lui-même.',
 );
 
@@ -75,7 +75,7 @@ final pressPage = Page(
   title: const Msg(
     'Dutiva Press — a bilingual press release and media relations desk',
     // [FR self-authored]
-    'Dutiva Press — un bureau de presse bilingue : communiqués et relations médias',
+    'Dutiva Presse — un bureau de presse bilingue : communiqués et relations médias',
   ),
   description: const Msg(
     'A bilingual press desk, in development: PR campaigns, press releases in English and '
@@ -178,7 +178,7 @@ const opsDisclaimer = Msg(
   'Dutiva Ops is operational record-keeping and workflow tooling — not accounting, legal, or '
       'professional advice.',
   // [FR self-authored]
-  'Dutiva Ops est un outil de tenue de dossiers opérationnels et de gestion du travail — ce '
+  'Dutiva Opérations est un outil de tenue de dossiers opérationnels et de gestion du travail — ce '
       'n’est pas un conseil comptable, juridique ni professionnel.',
 );
 
@@ -190,7 +190,7 @@ final opsPage = Page(
   title: const Msg(
     'Dutiva Ops — records and operations software for organizations',
     // [FR self-authored]
-    'Dutiva Ops — logiciel de dossiers et d’opérations pour les organisations',
+    'Dutiva Opérations — logiciel de dossiers et d’opérations pour les organisations',
   ),
   description: const Msg(
     'Operations software, in development, where an organization will keep the records it '
@@ -234,7 +234,7 @@ final opsPage = Page(
                 'anything.',
             // [FR self-authored]
             'Contacts, organisations et occasions, ainsi que la correspondance que vous '
-                'consignez. Helm peut rédiger un message pour vous, mais Dutiva Ops ne fait que le '
+                'consignez. Helm peut rédiger un message pour vous, mais Dutiva Opérations ne fait que le '
                 'consigner. Il n’envoie jamais rien.',
           ),
         ),

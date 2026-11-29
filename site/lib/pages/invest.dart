@@ -26,7 +26,7 @@ final investPage = Page(
   title: const Msg(
     'Dutiva Invest — an investment journal: know why you own it',
     // [FR self-authored]
-    'Dutiva Invest — un journal pour savoir pourquoi vous détenez vos placements',
+    'Dutiva Placements — un journal pour savoir pourquoi vous détenez vos placements',
   ),
   description: const Msg(
     'An investment journal: write down why you own each investment, and Dutiva Invest '
@@ -34,7 +34,7 @@ final investPage = Page(
         'advice.',
     // [FR self-authored]
     'Un journal de placements : notez pourquoi vous détenez chaque placement, et Dutiva '
-        'Invest montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
+        'Placements montre en mots simples si cette raison tient toujours. Sur invitation. Ce '
         'n’est pas un conseil en placement.',
   ),
   body: (l) => [
@@ -52,7 +52,7 @@ final investPage = Page(
         Msg(
           'Write down why you own each investment. Dutiva Invest checks in with you and shows, '
               'in plain words, whether that reason still holds.',
-          'Notez pourquoi vous détenez chaque placement. Dutiva Invest fait le point avec vous '
+          'Notez pourquoi vous détenez chaque placement. Dutiva Placements fait le point avec vous '
               'et montre, en mots simples, si cette raison tient toujours.',
         ),
       ],
@@ -170,7 +170,7 @@ final investPage = Page(
       l,
       const Msg('Getting in', 'Pour y accéder'), // [FR self-authored]
       '${lines(l, const [Msg('Dutiva Invest is invite-only. For access, account issues or questions, write to '
-          'support@dutiva.ca.', 'Dutiva Invest est sur invitation seulement. Pour l’accès, les problèmes de compte '
+          'support@dutiva.ca.', 'Dutiva Placements est sur invitation seulement. Pour l’accès, les problèmes de compte '
           'ou les questions, écrivez à support@dutiva.ca.'), Msg('We let people in a few at a time, and a person reads each request. Asking doesn’t '
           'guarantee a spot.', 'Nous accueillons les gens quelques-uns à la fois, et une personne lit chaque '
           'demande. Demander ne garantit pas une place.')])}<div class="actions">${button('$_site/', const Msg('Ask for an invite', 'Demander une invitation').of(l), primary: true)}</div>'

@@ -1747,9 +1747,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `InvestAgent.what` | Tally looks at check-up questions waiting for you, decisions to look back on, drafts about to end, and your Charter’s limits on a single holding, on this device. It never places a trade, and every suggestion waits for you. | Tally regarde les questions de bilan qui vous attendent, les décisions sur lesquelles revenir, les opérations préparées sur le point de prendre fin et les limites de votre Charte pour un seul placement, sur cet appareil. Il ne fait jamais d’opération, et chaque suggestion attend votre accord. | Invest: plan_screen |
 | `S.lockSwitch` | Lock with Face ID, fingerprint or passcode | Verrouiller avec Face ID, l’empreinte ou le code | Invest: You: preferences |
 | `S.lockHint` | Asked when the app opens and when you come back to it. Your device checks it; the app never sees it. | Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais. | Invest: You: preferences |
-| `S.locked` | Dutiva Invest is locked | Dutiva Invest est verrouillée | Invest: Navigation |
+| `S.locked` | Dutiva Invest is locked | Dutiva Placements est verrouillée | Invest: Navigation |
 | `S.unlock` | Unlock | Déverrouiller | Invest: Navigation |
-| `S.unlockReason` | Unlock Dutiva Invest | Déverrouiller Dutiva Invest | Invest: Navigation; Invest: You: preferences |
+| `S.unlockReason` | Unlock Dutiva Invest | Déverrouiller Dutiva Placements | Invest: Navigation; Invest: You: preferences |
 | `S.youTab` | Your plan | Votre plan | Invest: Navigation; Invest: plan_screen |
 | `S.checkinKicker` | Before the numbers | Avant les chiffres | Invest: today_screen |
 | `S.checkinQuestion` | How do you feel about money today? | Comment vous sentez-vous face à l’argent aujourd’hui? | Invest: today_screen |
@@ -1842,7 +1842,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.errOwnUnreachable` | Your model didn’t answer. Check that it’s running and allows this app. | Votre modèle n’a pas répondu. Vérifiez qu’il fonctionne et qu’il autorise cette application. | Invest: tally_screen; Invest: tally_thinks |
 | `S.errOwnMissing` | Your model isn’t there under that name. | Votre modèle n’est pas là sous ce nom. | Invest: tally_screen |
 | `S.steadyTitle` | Steadying | Garder le cap | Invest: plan_screen |
-| `S.steadyHint` | Set these on a calm day; Invest follows them on a hard one. | Réglez-les un jour calme; Invest les suit les jours difficiles. | Invest: plan_screen |
+| `S.steadyHint` | Set these on a calm day; Invest follows them on a hard one. | Réglez-les un jour calme; Placements les suit les jours difficiles. | Invest: plan_screen |
 | `S.steadyCheckin` | Daily check-in on Today | Question du jour sur Aujourd’hui | Invest: plan_screen |
 | `S.steadyCheckinHint` | How do you feel about money today? One tap, and you can skip it. | Comment vous sentez-vous face à l’argent aujourd’hui? Un seul geste, et vous pouvez passer. | Invest: plan_screen |
 | `S.steadyHide` | Hide dollar amounts | Masquer les montants | Invest: plan_screen |
@@ -1853,9 +1853,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.forgetFeelingsDone` | Your check-ins are deleted. | Vos réponses sont supprimées. | Invest: plan_screen |
 | `S.delete` | Delete | Supprimer | Invest: plan_screen |
 | `S.yourData` | Your data | Vos données | Invest: your_data |
-| `S.exportHint` | A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally's conversations and what stays on this device. | Une copie de tout ce que Dutiva Invest garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil. | Invest: your_data |
+| `S.exportHint` | A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally's conversations and what stays on this device. | Une copie de tout ce que Dutiva Placements garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil. | Invest: your_data |
 | `S.exportAction` | Get a copy | Obtenir une copie | Invest: your_data |
-| `S.eraseHint` | Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps are not touched. | Effacer votre compte le supprime de Dutiva Invest, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées. | Invest: your_data |
+| `S.eraseHint` | Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps are not touched. | Effacer votre compte le supprime de Dutiva Placements, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées. | Invest: your_data |
 | `S.eraseTitle` | Erase my account | Effacer mon compte | Invest: your_data |
 | `S.eraseBody` | Your account, portfolio, trades, check-ups, Charter, conversations and memories are deleted for good, then this device forgets them. This cannot be undone. Get a copy first if you want one. | Votre compte, portefeuille, opérations, suivis, charte, conversations et mémos sont supprimés pour de bon, puis cet appareil les oublie. C'est irréversible. Obtenez d'abord une copie si vous en voulez une. | Invest: your_data |
 | `S.eraseConfirm` | Erase everything | Tout effacer | Invest: your_data |
@@ -1926,9 +1926,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.errServer` | The server did not answer as expected. Your entries are kept; try again shortly. | Le serveur n’a pas répondu comme prévu. Vos mouvements sont conservés; réessayez sous peu. | Invest: Error messages |
 | `S.errStore` | This device’s copy could not be opened. Sign out and in again to rebuild it. | La copie de cet appareil n’a pas pu être ouverte. Déconnectez-vous puis reconnectez-vous pour la reconstruire. | Invest: Error messages; Invest: Navigation |
 | `S.opening` | Waiting for this device’s key store. If your system asks to unlock it, do so to open your portfolio. | En attente du trousseau de cet appareil. Si votre système demande de le déverrouiller, faites-le pour ouvrir votre portefeuille. | Invest: Navigation |
-| `S.errOpenElsewhere` | Dutiva Invest is open in another window or tab. Use it here instead, and that one steps aside. | Dutiva Invest est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place. | Invest: Navigation |
+| `S.errOpenElsewhere` | Dutiva Invest is open in another window or tab. Use it here instead, and that one steps aside. | Dutiva Placements est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place. | Invest: Navigation |
 | `S.useHere` | Use it here | L’utiliser ici | Invest: Navigation |
-| `S.installTitle` | Install Dutiva Invest | Installer Dutiva Invest | Invest: plan_screen |
+| `S.installTitle` | Install Dutiva Invest | Installer Dutiva Placements | Invest: plan_screen |
 | `S.installHint` | Opens in its own window and works offline, like the phone app. | S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’app mobile. | Invest: plan_screen |
 | `S.installAction` | Install | Installer | Invest: plan_screen |
 | `S.installIos` | On iPhone or iPad: Share, then Add to Home Screen. | Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil. | Invest: plan_screen |
@@ -3360,13 +3360,13 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 
 | String | English | French | Where it shows |
 |---|---|---|---|
-| `OpsCommon.appName` | Dutiva Ops | Dutiva Ops | _not shown yet_ |
+| `OpsCommon.appName` | Dutiva Ops | Dutiva Opérations | _not shown yet_ |
 | `OpsCommon.home` | Home | Accueil | _not shown yet_ |
 | `OpsCommon.relationships` | Relationships | Relations | _not shown yet_ |
 | `OpsCommon.work` | Work | Travail | _not shown yet_ |
 | `OpsCommon.records` | Records | Dossiers | _not shown yet_ |
 | `OpsCommon.entities` | Entities | Entités | _not shown yet_ |
-| `OpsCommon.signInTitle` | Sign in to Dutiva Ops | Connexion à Dutiva Ops | _not shown yet_ |
+| `OpsCommon.signInTitle` | Sign in to Dutiva Ops | Connexion à Dutiva Opérations | _not shown yet_ |
 | `OpsCommon.signInIntro` | We will email you a 6-digit code. No password needed. | Nous vous enverrons un code à 6 chiffres par courriel. Aucun mot de passe. | _not shown yet_ |
 | `OpsCommon.email` | Work email | Courriel professionnel | _not shown yet_ |
 | `OpsCommon.sendCode` | Email me a code | M’envoyer un code | _not shown yet_ |
@@ -3381,7 +3381,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsCommon.offline` | You are offline. Connect, then try again. | Vous êtes hors ligne. Connectez-vous, puis réessayez. | _not shown yet_ |
 | `OpsCommon.serverError` | Something went wrong on our side. Try again in a moment. | Un problème est survenu de notre côté. Réessayez dans un moment. | _not shown yet_ |
 | `OpsCommon.notConfigured` | This build has no server set, so it cannot open an organization’s records. | Cette version n’a pas de serveur configuré : elle ne peut pas ouvrir les dossiers d’une organisation. | _not shown yet_ |
-| `OpsCommon.openElsewhere` | Dutiva Ops is open in another window or tab. Use it here instead, and that one steps aside. | Dutiva Ops est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place. | _not shown yet_ |
+| `OpsCommon.openElsewhere` | Dutiva Ops is open in another window or tab. Use it here instead, and that one steps aside. | Dutiva Opérations est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place. | _not shown yet_ |
 | `OpsCommon.useHere` | Use it here | L’utiliser ici | _not shown yet_ |
 | `OpsCommon.storeError` | This device’s copy could not be opened. | La copie de cet appareil n’a pas pu être ouverte. | _not shown yet_ |
 | `OpsCommon.testingNotice` | Testing build: there’s no server yet, so nothing you do here is saved or sent. | Version d’essai : il n’y a pas encore de serveur, donc rien de ce que vous faites ici n’est enregistré ni envoyé. | _not shown yet_ |
@@ -3438,7 +3438,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsCommon.currency` | Currency (CAD, USD…) | Devise (CAD, USD…) | _not shown yet_ |
 | `OpsCommon.someone` | A team member | Un membre de l’équipe | _not shown yet_ |
 | `OpsCommon.showMore` | Show all {n} | Afficher les {n} | _not shown yet_ |
-| `OpsCommon.recordsNote` | Ops keeps your organization’s records. It never sends, files or signs anything for you. | Ops tient les dossiers de votre organisation. Il n’envoie, ne dépose et ne signe jamais rien à votre place. | _not shown yet_ |
+| `OpsCommon.recordsNote` | Ops keeps your organization’s records. It never sends, files or signs anything for you. | Opérations tient les dossiers de votre organisation. Il n’envoie, ne dépose et ne signe jamais rien à votre place. | _not shown yet_ |
 | `OpsRoles.names['owner']` | Owner | Propriétaire | _not shown yet_ |
 | `OpsRoles.names['admin']` | Admin | Administrateur | _not shown yet_ |
 | `OpsRoles.names['manager']` | Manager | Gestionnaire | _not shown yet_ |
@@ -3469,7 +3469,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsTeam.invite` | Invite someone | Inviter quelqu’un | _not shown yet_ |
 | `OpsTeam.inviteEmail` | Their email | Son courriel | _not shown yet_ |
 | `OpsTeam.sendInvite` | Invite | Inviter | _not shown yet_ |
-| `OpsTeam.inviteNote` | Ops sends nothing: your own mail opens with a note for them. They sign in with this email and the invitation waits for them. | Ops n’envoie rien : votre propre messagerie s’ouvre avec un mot pour cette personne. Elle se connecte avec ce courriel et l’invitation l’attend. | _not shown yet_ |
+| `OpsTeam.inviteNote` | Ops sends nothing: your own mail opens with a note for them. They sign in with this email and the invitation waits for them. | Opérations n’envoie rien : votre propre messagerie s’ouvre avec un mot pour cette personne. Elle se connecte avec ce courriel et l’invitation l’attend. | _not shown yet_ |
 | `OpsTeam.invited` | Invited. Send them the note from your mail. | Invitation créée. Envoyez-lui le mot depuis votre messagerie. | _not shown yet_ |
 | `OpsTeam.writeAgain` | Write to them again | Lui écrire de nouveau | _not shown yet_ |
 | `OpsTeam.withdraw` | Withdraw | Retirer | _not shown yet_ |
@@ -3497,7 +3497,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsExport.note` | Take everything you reach in this organization, as this device holds it: one JSON file, or one CSV file per kind of record. The audit trail notes that you did. | Emportez tout ce que vous atteignez dans cette organisation, tel que cet appareil le garde : un fichier JSON, ou un fichier CSV par type de dossier. Le journal d’audit note que vous l’avez fait. | _not shown yet_ |
 | `OpsExport.json` | Export as JSON | Exporter en JSON | _not shown yet_ |
 | `OpsExport.csv` | Export as spreadsheets (CSV) | Exporter en tableurs (CSV) | _not shown yet_ |
-| `OpsExport.subject` | Dutiva Ops: {org} | Dutiva Ops : {org} | _not shown yet_ |
+| `OpsExport.subject` | Dutiva Ops: {org} | Dutiva Opérations : {org} | _not shown yet_ |
 | `OpsExport.nothing` | Nothing to export yet. | Rien à exporter pour l’instant. | _not shown yet_ |
 | `OpsDelete.action` | Delete | Supprimer | _not shown yet_ |
 | `OpsDelete.ask` | Delete this? | Supprimer ceci? | _not shown yet_ |
@@ -3613,9 +3613,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsComms.openMail` | Open in my mail | Ouvrir dans ma messagerie | _not shown yet_ |
 | `OpsComms.iSentIt` | I sent it | Je l’ai envoyé | _not shown yet_ |
 | `OpsComms.sentAsk` | Record that it went out? | Consigner son envoi? | _not shown yet_ |
-| `OpsComms.sentBody` | You are recording that you sent it yourself. Ops sends nothing; once recorded, the draft no longer changes. | Vous consignez que vous l’avez envoyé vous-même. Ops n’envoie rien; une fois consigné, le brouillon ne change plus. | _not shown yet_ |
+| `OpsComms.sentBody` | You are recording that you sent it yourself. Ops sends nothing; once recorded, the draft no longer changes. | Vous consignez que vous l’avez envoyé vous-même. Opérations n’envoie rien; une fois consigné, le brouillon ne change plus. | _not shown yet_ |
 | `OpsComms.sentOn` | Recorded as sent {when} | Consigné comme envoyé le {when} | _not shown yet_ |
-| `OpsComms.neverSends` | Ops drafts and logs; your own mail sends. | Ops rédige et consigne; c’est votre messagerie qui envoie. | _not shown yet_ |
+| `OpsComms.neverSends` | Ops drafts and logs; your own mail sends. | Opérations rédige et consigne; c’est votre messagerie qui envoie. | _not shown yet_ |
 | `OpsComms.direction` | Direction | Sens | _not shown yet_ |
 | `OpsComms.directions['inbound']` | Received | Reçue | _not shown yet_ |
 | `OpsComms.directions['outbound']` | Sent | Envoyée | _not shown yet_ |
@@ -3744,7 +3744,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsDocuments.current` | Current | Actuelle | _not shown yet_ |
 | `OpsDocuments.newVersion` | Add a version | Ajouter une version | _not shown yet_ |
 | `OpsDocuments.content` | Its text | Son texte | _not shown yet_ |
-| `OpsDocuments.path` | Where its file lives (blank: Ops’s place for it) | Emplacement du fichier (vide : celui d’Ops) | _not shown yet_ |
+| `OpsDocuments.path` | Where its file lives (blank: Ops’s place for it) | Emplacement du fichier (vide : celui d’Opérations) | _not shown yet_ |
 | `OpsDocuments.versionNote` | A version is never changed; a new one is added. | Une version ne change jamais; on en ajoute une nouvelle. | _not shown yet_ |
 | `OpsDocuments.versionAdded` | Version added. | Version ajoutée. | _not shown yet_ |
 | `OpsDocuments.duplicates` | Possible duplicate: the same text as {titles}. | Doublon possible : le même texte que {titles}. | _not shown yet_ |
@@ -3802,7 +3802,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsTables.names['gov_shareholders']` | Shareholder | Actionnaire | _not shown yet_ |
 | `OpsTables.names['gov_filings']` | Filing | Déclaration | _not shown yet_ |
 | `OpsEntities.title` | Registry | Registre | _not shown yet_ |
-| `OpsEntities.intro` | Each entity’s finance and governance records. Ops keeps the record; your books stay where they are. | Les dossiers de finances et de gouvernance de chaque entité. Ops tient le dossier; vos livres restent où ils sont. | _not shown yet_ |
+| `OpsEntities.intro` | Each entity’s finance and governance records. Ops keeps the record; your books stay where they are. | Les dossiers de finances et de gouvernance de chaque entité. Opérations tient le dossier; vos livres restent où ils sont. | _not shown yet_ |
 | `OpsEntities.newOne` | New entity | Nouvelle entité | _not shown yet_ |
 | `OpsEntities.empty` | No entity yet. | Aucune entité pour l’instant. | _not shown yet_ |
 | `OpsEntities.legalName` | Legal name | Dénomination | _not shown yet_ |
@@ -3990,7 +3990,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `OpsFilings.statuses['filed']` | Recorded as filed | Consignée comme déposée | _not shown yet_ |
 | `OpsFilings.markFiled` | Record it as filed | Consigner son dépôt | _not shown yet_ |
 | `OpsFilings.filedAsk` | On which day was it filed? | Quel jour a-t-elle été déposée? | _not shown yet_ |
-| `OpsFilings.filedBody` | You are recording that it was filed. Ops files nothing and checks nothing with the authority; a mark made by mistake can be taken back. | Vous consignez qu’elle a été déposée. Ops ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée. | _not shown yet_ |
+| `OpsFilings.filedBody` | You are recording that it was filed. Ops files nothing and checks nothing with the authority; a mark made by mistake can be taken back. | Vous consignez qu’elle a été déposée. Opérations ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée. | _not shown yet_ |
 | `OpsFilings.statusByDate` | {status}, by its due day | {status}, selon son échéance | _not shown yet_ |
 | `OpsFilings.unfile` | Take back the filed mark | Retirer la mention de dépôt | _not shown yet_ |
 | `OpsFilings.unfileAsk` | Take back the filed mark? | Retirer la mention de dépôt? | _not shown yet_ |
@@ -5009,7 +5009,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 
 | String | English | French | Where it shows |
 |---|---|---|---|
-| `LibraryCommon.appName` | Dutiva Library | Bibliothèque Dutiva | _not shown yet_ |
+| `LibraryCommon.appName` | Dutiva Library | Dutiva Bibliothèque | _not shown yet_ |
 | `LibraryCommon.tagline` | Your own files, encrypted | Vos propres fichiers, chiffrés | _not shown yet_ |
 | `LibraryCommon.library` | Library | Bibliothèque | _not shown yet_ |
 | `LibraryCommon.collections` | Collections | Collections | _not shown yet_ |

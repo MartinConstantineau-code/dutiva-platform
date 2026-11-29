@@ -6,7 +6,7 @@ abstract final class OpsEntities {
   static const intro = Msg(
     // [FR self-authored]
     'Each entity’s finance and governance records. Ops keeps the record; your books stay where they are.',
-    'Les dossiers de finances et de gouvernance de chaque entité. Ops tient le dossier; vos livres restent où ils sont.',
+    'Les dossiers de finances et de gouvernance de chaque entité. Opérations tient le dossier; vos livres restent où ils sont.',
   );
   static const newOne = Msg('New entity', 'Nouvelle entité'); // [FR self-authored]
   static const empty = Msg('No entity yet.', 'Aucune entité pour l’instant.'); // [FR self-authored]
@@ -383,7 +383,7 @@ abstract final class OpsFilings {
   static const filedBody = Msg(
     // [FR self-authored]
     'You are recording that it was filed. Ops files nothing and checks nothing with the authority; a mark made by mistake can be taken back.',
-    'Vous consignez qu’elle a été déposée. Ops ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée.',
+    'Vous consignez qu’elle a été déposée. Opérations ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée.',
   );
   static const statusByDate = Msg(
     '{status}, by its due day',

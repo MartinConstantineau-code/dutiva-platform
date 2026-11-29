@@ -39,7 +39,7 @@ abstract final class OpsDocuments {
   static const content = Msg('Its text', 'Son texte'); // [FR self-authored]
   static const path = Msg(
     'Where its file lives (blank: Ops’s place for it)',
-    'Emplacement du fichier (vide : celui d’Ops)',
+    'Emplacement du fichier (vide : celui d’Opérations)',
   ); // [FR self-authored]
   static const versionNote = Msg(
     'A version is never changed; a new one is added.',

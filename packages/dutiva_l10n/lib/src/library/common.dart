@@ -3,7 +3,7 @@ part of '../../library.dart';
 /// The app, its shell, its notices and settings.
 abstract final class LibraryCommon {
   // The product's name in each language (ADR-0028, open question 2).
-  static const appName = Msg('Dutiva Library', 'Bibliothèque Dutiva');
+  static const appName = Msg('Dutiva Library', 'Dutiva Bibliothèque');
   static const tagline = Msg(
     // [FR self-authored]
     'Your own files, encrypted',

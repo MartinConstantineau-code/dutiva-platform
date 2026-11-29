@@ -93,7 +93,7 @@ const careersApp = 'https://careers.dutiva.ca/app';
 
 const hr = Product(
   id: 'hr',
-  name: Msg.same('Dutiva'),
+  name: Msg('Dutiva HR', 'Dutiva RH'),
   path: Msg('/hr', '/fr/rh'),
   area: Msg('People and policies', 'Personnel et politiques'), // [FR self-authored]
   oneLine: Msg(
@@ -110,7 +110,7 @@ const hr = Product(
 
 const invest = Product(
   id: 'invest',
-  name: Msg.same('Dutiva Invest'),
+  name: Msg('Dutiva Invest', 'Dutiva Placements'),
   path: Msg('/invest', '/fr/invest'),
   area: Msg('Your portfolio', 'Votre portefeuille'), // [FR self-authored]
   oneLine: Msg(
@@ -148,7 +148,7 @@ const wellness = Product(
 
 const press = Product(
   id: 'press',
-  name: Msg.same('Dutiva Press'),
+  name: Msg('Dutiva Press', 'Dutiva Presse'),
   path: Msg('/press', '/fr/presse'),
   area: Msg('Press and communications', 'Presse et communications'), // [FR self-authored]
   oneLine: Msg(
@@ -168,7 +168,7 @@ const press = Product(
 
 const ops = Product(
   id: 'ops',
-  name: Msg.same('Dutiva Ops'),
+  name: Msg('Dutiva Ops', 'Dutiva Opérations'),
   path: Msg('/ops', '/fr/ops'),
   area: Msg('Business operations', 'Opérations'), // [FR self-authored]
   oneLine: Msg(
@@ -216,12 +216,12 @@ const _emptyBuild = Msg(
 
 const products = [hr, invest, wellness, press, ops, sentinel];
 
-/// Dutiva Library (ADR-0028): a private vault for a person's own files. Its
+/// Dutiva Library (Dutiva Bibliothèque, ADR-0028): a private vault for a person's own files. Its
 /// testing build keeps real files on the device. It has no fact sheet yet,
 /// so its page (pages/library.dart) claims only what is built.
 const library = Product(
   id: 'library',
-  name: Msg('Dutiva Library', 'Bibliothèque Dutiva'),
+  name: Msg('Dutiva Library', 'Dutiva Bibliothèque'),
   path: Msg('/library', '/fr/bibliotheque'),
   area: Msg('Your files', 'Vos fichiers'), // [FR self-authored]
   oneLine: Msg(
@@ -285,7 +285,7 @@ Msg sideAndStatus(Product p) => Msg(
   '${p.side.label.fr} · ${earlyPreview.fr} · ${p.access.label.fr}',
 );
 
-/// A product's name as the header and footer show it: HR's is "Dutiva",
-/// the company's name, so it carries its area (Wellness's footer wording).
-Msg navLabel(Product p) =>
-    p == hr ? const Msg('Dutiva — HR compliance', 'Dutiva — conformité RH') : p.name;
+/// A product's name as the header and footer show it. The names are final
+/// (2026-11-29, docs/brand/product-names.md): "Dutiva" and one word, the
+/// word in French where it describes the product (Quebec's Charter).
+Msg navLabel(Product p) => p.name;

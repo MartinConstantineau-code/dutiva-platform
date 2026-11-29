@@ -1,4 +1,4 @@
-// Dutiva Library (Bibliothèque Dutiva, ADR-0028): a private vault for a
+// Dutiva Library (Dutiva Bibliothèque, ADR-0028): a private vault for a
 // person's own files. It has no fact sheet yet, so its claims follow what
 // is built, as docs/wiki/Library-App.md describes it: a testing build with
 // no sign-in that keeps real files, encrypted, on the device. Never claim
@@ -38,7 +38,7 @@ final libraryPage = Page(
   title: const Msg(
     'Dutiva Library — private, encrypted storage for your own files',
     // [FR self-authored]
-    'Bibliothèque Dutiva — stockage privé et chiffré pour vos propres fichiers',
+    'Dutiva Bibliothèque — stockage privé et chiffré pour vos propres fichiers',
   ),
   description: const Msg(
     'Keep your own documents, books, films, music and photos in one private library, '
@@ -60,7 +60,7 @@ final libraryPage = Page(
           'Dutiva Library keeps your documents, books, films, music and photos in one place, '
               'and encrypts each one on your device before it’s kept.',
           // [FR self-authored]
-          'Bibliothèque Dutiva garde vos documents, livres, films, musique et photos au même '
+          'Dutiva Bibliothèque garde vos documents, livres, films, musique et photos au même '
               'endroit, et chiffre chacun sur votre appareil avant de le conserver.',
         ),
       ],

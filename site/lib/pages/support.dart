@@ -117,10 +117,10 @@ final helpHubPage = Page(
     'Aide pour chaque application Dutiva | Dutiva',
   ), // [FR self-authored]
   description: const Msg(
-    'Where to get help with each Dutiva app — HR compliance, Wellness, Invest, Careers, Library, '
+    'Where to get help with each Dutiva app — HR, Wellness, Invest, Careers, Library, '
         'Press, Ops and Sentinel — and how to reach a person when you need one.',
-    'Où trouver de l’aide pour chaque application Dutiva — Conformité RH, Mieux-être, Invest, '
-        'Carrières, Bibliothèque, Presse, Ops et Sentinel — et comment joindre une personne.',
+    'Où trouver de l’aide pour chaque application Dutiva — RH, Mieux-être, Placements, '
+        'Carrières, Bibliothèque, Presse, Opérations et Sentinel — et comment joindre une personne.',
   ), // [FR self-authored]
   body: (l) => [
     hero(
@@ -212,7 +212,7 @@ $rows
 </ul>
 <p class="fine">${esc(asOf.of(l))}</p>
 </div>
-<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers HR (Dutiva); the testing builds of Press, Ops, Sentinel and Library aren’t covered.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre les RH (Dutiva); les versions d’essai de Presse, Ops, Sentinel et Bibliothèque n’y figurent pas.').of(l))}</p>
+<p class="fine">${esc(const Msg('This page doesn’t check our services itself: we update it by hand when something changes. It covers Dutiva HR; the testing builds of Press, Ops, Sentinel and Library aren’t covered.', 'Cette page ne vérifie pas elle-même nos services : nous la mettons à jour à la main lorsque quelque chose change. Elle couvre Dutiva RH; les versions d’essai de Presse, Opérations, Sentinel et Bibliothèque n’y figurent pas.').of(l))}</p>
 <div class="actions">${button(const Msg('/contact', '/fr/contact').of(l), const Msg('Contact Dutiva support', 'Joindre le soutien de Dutiva').of(l))}</div>
 </div></section>''', // [FR self-authored] (the note and the date)
     ].join('\n');

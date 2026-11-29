@@ -2,7 +2,7 @@ part of '../../ops.dart';
 
 /// The app, its shell, signing in, the door and settings.
 abstract final class OpsCommon {
-  static const appName = Msg('Dutiva Ops', 'Dutiva Ops'); // [FR self-authored]
+  static const appName = Msg('Dutiva Ops', 'Dutiva Opérations'); // [FR self-authored]
 
   // The five destinations (ADR-0023, decision 3).
   static const home = Msg('Home', 'Accueil'); // [FR self-authored]
@@ -14,7 +14,7 @@ abstract final class OpsCommon {
   // Signing in.
   static const signInTitle = Msg(
     'Sign in to Dutiva Ops',
-    'Connexion à Dutiva Ops',
+    'Connexion à Dutiva Opérations',
   ); // [FR self-authored]
   static const signInIntro = Msg(
     // [FR self-authored]
@@ -60,7 +60,7 @@ abstract final class OpsCommon {
   ); // [FR self-authored]
   static const openElsewhere = Msg(
     'Dutiva Ops is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Ops est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Opérations est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
   static const storeError = Msg(
@@ -209,7 +209,7 @@ abstract final class OpsCommon {
   static const recordsNote = Msg(
     // [FR self-authored]
     'Ops keeps your organization’s records. It never sends, files or signs anything for you.',
-    'Ops tient les dossiers de votre organisation. Il n’envoie, ne dépose et ne signe jamais rien à votre place.',
+    'Opérations tient les dossiers de votre organisation. Il n’envoie, ne dépose et ne signe jamais rien à votre place.',
   );
 }
 
@@ -283,7 +283,7 @@ abstract final class OpsTeam {
   static const inviteNote = Msg(
     // [FR self-authored]
     'Ops sends nothing: your own mail opens with a note for them. They sign in with this email and the invitation waits for them.',
-    'Ops n’envoie rien : votre propre messagerie s’ouvre avec un mot pour cette personne. Elle se connecte avec ce courriel et l’invitation l’attend.',
+    'Opérations n’envoie rien : votre propre messagerie s’ouvre avec un mot pour cette personne. Elle se connecte avec ce courriel et l’invitation l’attend.',
   );
   static const invited = Msg(
     'Invited. Send them the note from your mail.',
@@ -356,7 +356,7 @@ abstract final class OpsExport {
     'Export as spreadsheets (CSV)',
     'Exporter en tableurs (CSV)',
   ); // [FR self-authored]
-  static const subject = Msg('Dutiva Ops: {org}', 'Dutiva Ops : {org}'); // [FR self-authored]
+  static const subject = Msg('Dutiva Ops: {org}', 'Dutiva Opérations : {org}'); // [FR self-authored]
   static const nothing = Msg(
     'Nothing to export yet.',
     'Rien à exporter pour l’instant.',

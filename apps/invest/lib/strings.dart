@@ -23,9 +23,9 @@ abstract final class S {
     'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
     'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
   );
-  static const locked = Msg('Dutiva Invest is locked', 'Dutiva Invest est verrouillée');
+  static const locked = Msg('Dutiva Invest is locked', 'Dutiva Placements est verrouillée');
   static const unlock = Msg('Unlock', 'Déverrouiller');
-  static const unlockReason = Msg('Unlock Dutiva Invest', 'Déverrouiller Dutiva Invest');
+  static const unlockReason = Msg('Unlock Dutiva Invest', 'Déverrouiller Dutiva Placements');
 
   static const appName = InvestCommon.appName;
 
@@ -282,7 +282,7 @@ abstract final class S {
   static const steadyTitle = Msg('Steadying', 'Garder le cap');
   static const steadyHint = Msg(
     'Set these on a calm day; Invest follows them on a hard one.',
-    'Réglez-les un jour calme; Invest les suit les jours difficiles.',
+    'Réglez-les un jour calme; Placements les suit les jours difficiles.',
   );
   static const steadyCheckin = Msg('Daily check-in on Today', 'Question du jour sur Aujourd’hui');
   static const steadyCheckinHint = Msg(
@@ -311,12 +311,12 @@ abstract final class S {
   static const yourData = Msg('Your data', 'Vos données'); // [FR self-authored]
   static const exportHint = Msg(
     'A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally\'s conversations and what stays on this device.',
-    'Une copie de tout ce que Dutiva Invest garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil.',
+    'Une copie de tout ce que Dutiva Placements garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil.',
   ); // [FR self-authored]
   static const exportAction = Msg('Get a copy', 'Obtenir une copie'); // [FR self-authored]
   static const eraseHint = Msg(
     'Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps are not touched.',
-    'Effacer votre compte le supprime de Dutiva Invest, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées.',
+    'Effacer votre compte le supprime de Dutiva Placements, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées.',
   ); // [FR self-authored]
   static const eraseTitle = Msg('Erase my account', 'Effacer mon compte'); // [FR self-authored]
   static const eraseBody = Msg(
@@ -548,14 +548,14 @@ abstract final class S {
   );
   static const errOpenElsewhere = Msg(
     'Dutiva Invest is open in another window or tab. Use it here instead, and that one steps aside.',
-    'Dutiva Invest est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
+    'Dutiva Placements est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
   ); // [FR self-authored]
   static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
 
   /// Installing the web app (ADR-0008), offered on Your plan.
   static const installTitle = Msg(
     'Install Dutiva Invest',
-    'Installer Dutiva Invest',
+    'Installer Dutiva Placements',
   ); // [FR self-authored]
   static const installHint = Msg(
     'Opens in its own window and works offline, like the phone app.',

@@ -668,7 +668,7 @@ const bundles = [
     name: Msg('Personal Pass', 'Laissez-passer personnel'),
     includes: Msg(
       'Wellness Plus, Invest Plus, Library 200 GB and Careers Plus.',
-      'Mieux-être Plus, Invest Plus, Bibliothèque 200 Go et Carrières Plus.',
+      'Mieux-être Plus, Placements Plus, Bibliothèque 200 Go et Carrières Plus.',
     ),
     needs: _personal,
     yearly: '219',
@@ -678,7 +678,7 @@ const bundles = [
     name: Msg('Business Suite Starter', 'Suite Affaires Starter'),
     includes: Msg(
       'HR, Press, Ops and Sentinel, all at Starter.',
-      'RH, Presse, Ops et Sentinel, tous à Starter.',
+      'RH, Presse, Opérations et Sentinel, tous à Starter.',
     ),
     needs: _business,
     yearly: '690',

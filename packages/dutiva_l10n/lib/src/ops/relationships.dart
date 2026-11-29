@@ -175,7 +175,7 @@ abstract final class OpsComms {
   static const sentBody = Msg(
     // [FR self-authored]
     'You are recording that you sent it yourself. Ops sends nothing; once recorded, the draft no longer changes.',
-    'Vous consignez que vous l’avez envoyé vous-même. Ops n’envoie rien; une fois consigné, le brouillon ne change plus.',
+    'Vous consignez que vous l’avez envoyé vous-même. Opérations n’envoie rien; une fois consigné, le brouillon ne change plus.',
   );
   static const sentOn = Msg(
     'Recorded as sent {when}',
@@ -183,7 +183,7 @@ abstract final class OpsComms {
   ); // [FR self-authored]
   static const neverSends = Msg(
     'Ops drafts and logs; your own mail sends.',
-    'Ops rédige et consigne; c’est votre messagerie qui envoie.',
+    'Opérations rédige et consigne; c’est votre messagerie qui envoie.',
   ); // [FR self-authored]
   static const direction = Msg('Direction', 'Sens'); // [FR self-authored]
   static const directions = {
