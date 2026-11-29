@@ -3,18 +3,29 @@
 
 import 'dart:convert';
 
-import '../products.dart';
 import '../site.dart';
 import 'parts.dart';
 
-/// One side's door on the home page: what it is for, its apps, the way in.
-String _door(Lang l, Side side, Msg line) =>
-    '''<li class="door">
-<h2>${esc(side.label.of(l))}</h2>
-<p class="door-line">${esc(line.of(l))}</p>
-${appRows(l, listedFor(side).where((p) => side == Side.you || !p.offeredByOrganizations))}
-<div class="actions">${button(side.path.of(l), Msg('Explore apps ${side.label.en.toLowerCase()}', 'Explorer les applications ${side.label.fr.toLowerCase()}').of(l), primary: true)}</div>
-</li>'''; // [FR self-authored]
+/// One large door on the home page. The pictogram and chevron are SVG rather
+/// than type, keeping the site's no-emoji rule.
+String _homeDoor({
+  required Lang l,
+  required Msg label,
+  required Msg line,
+  required Msg to,
+  required String icon,
+  bool featured = false,
+}) =>
+    '''<li class="home-door${featured ? ' featured' : ''}"><a href="${to.of(l)}">
+<span class="door-icon" aria-hidden="true">$icon</span>
+<span class="door-copy"><strong>${esc(label.of(l))}</strong><small>${esc(line.of(l))}</small></span>
+<svg class="door-chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</a></li>''';
+
+const _briefcaseIcon =
+    '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/></svg>';
+const _heartIcon =
+    '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>';
 
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
@@ -45,17 +56,13 @@ Page homePage(Map<String, String> assets) => Page(
   body: (l) => [
     '''<section class="hero hero-home">
 <div class="wrap">
-<p class="eyebrow">${esc(const Msg('Dutiva Canada Inc. · Ottawa · English and French', 'Dutiva Canada Inc. · Ottawa · français et anglais').of(l))}</p>
-<h1>${esc(const Msg('Run your organization. Look after yourself.', 'Gérez votre organisation. Prenez soin de vous.').of(l))}</h1>
-<p class="lead">${esc(const Msg('Dutiva makes Canadian apps in English and French: some for the organizations you run, some for you. Each app keeps its own account and its own data.', 'Dutiva conçoit des applications canadiennes en français et en anglais : certaines pour les organisations que vous dirigez, d’autres pour vous. Chaque application garde son propre compte et ses propres données.').of(l))}</p>
-</div>
-</section>''', // [FR self-authored]
-    '''<section class="doors-band">
-<div class="wrap">
-<ul class="doors">
-${_door(l, Side.you, const Msg('Keep a private record of how you’re doing, write down why you own your investments, keep your own files, and look for your next job.', 'Gardez une trace privée de comment vous allez, notez pourquoi vous détenez vos placements, gardez vos propres fichiers et cherchez votre prochain emploi.'))}
-${_door(l, Side.organizations, const Msg('HR is open today: ask your questions and get the documents that go with them. Apps for press, operations and security checks are still being built, and you can try an early version of each.', 'Les RH sont ouvertes dès aujourd’hui : posez vos questions et obtenez les documents qui vont avec. Des applications pour la presse, les opérations et les vérifications de sécurité sont encore en construction, et vous pouvez essayer une première version de chacune.'))}
+<h1><span>${esc(const Msg('Run your organization.', 'Gérez votre organisation.').of(l))}</span><span class="accent">${esc(const Msg('Look after yourself.', 'Prenez soin de vous.').of(l))}</span></h1>
+<p class="lead">${esc(const Msg('Canadian apps in English and French. Pick where to start.', 'Des applications canadiennes en français et en anglais. Choisissez où commencer.').of(l))}</p>
+<ul class="home-doors">
+${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules', 'La conformité RH selon les règles fédérales, ontariennes et québécoises'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
+${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Wellness, Invest and Library, kept private', 'Mieux-être, Invest et Bibliothèque, en toute confidentialité'), to: Side.you.path, icon: _heartIcon)}
 </ul>
+<p class="home-proof">${esc(const Msg.same('Ottawa, Canada · English · Français').of(l))}<br>${esc(const Msg('Separate account and data per app', 'Chaque application a son propre compte et ses propres données').of(l))}</p>
 </div>
 </section>''', // [FR self-authored]
     section(
