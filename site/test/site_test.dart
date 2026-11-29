@@ -153,6 +153,20 @@ void main() {
     }
   });
 
+  test('the header keeps desktop links and a no-script mobile menu', () {
+    for (final file in html.keys) {
+      if (file == '404.html') continue;
+      final h = html[file]!;
+      expect(RegExp('<nav class="nav nav-inline"').allMatches(h).length, 1, reason: file);
+      expect(RegExp('<details class="menu">').allMatches(h).length, 1, reason: file);
+      expect(RegExp('<summary aria-label="(?:Menu)">').allMatches(h).length, 1, reason: file);
+      expect(RegExp('<nav class="nav nav-drawer"').allMatches(h).length, 1, reason: file);
+    }
+    final css = utf8.decode(site.entries.firstWhere((e) => e.key.endsWith('.css')).value);
+    expect(css, contains('.nav-inline{display:none}'));
+    expect(css, contains('.menu{display:block}'));
+  });
+
   test('money is never a bare \$, and French amounts use formatMoney', () {
     for (final file in html.keys) {
       final text = allText(file);
