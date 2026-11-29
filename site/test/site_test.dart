@@ -134,7 +134,6 @@ void main() {
       final h = html[file]!;
       expect(h, contains('<ul class="home-doors">'), reason: file);
       expect(RegExp('<li class="home-door').allMatches(h).length, 2, reason: file);
-      expect(h, contains('class="home-proof"'), reason: file);
     }
     expect(html['index.html']!, contains('href="/for-organizations"'));
     expect(html['index.html']!, contains('href="/for-you"'));

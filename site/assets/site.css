@@ -663,16 +663,7 @@ img.tile {
   opacity: 0.82;
 }
 
-.home-proof {
-  max-width: 680px;
-  margin: var(--space-xl) 0 0;
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--line);
-  color: var(--text2);
-  font-size: var(--size-body-large);
-  line-height: 1.55;
-  text-align: center;
-}
+
 
 
 

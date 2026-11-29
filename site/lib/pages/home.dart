@@ -61,7 +61,7 @@ Page homePage(Map<String, String> assets) => Page(
 ${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('Stay compliant with Federal, Ontario, and Québec rules', 'Respectez les règles fédérales, ontariennes et québécoises'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
 ${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon)}
 </ul>
-<p class="home-proof">${esc(const Msg.same('Ottawa, Canada · English · Français').of(l))}<br>${esc(const Msg('Separate account and data per app', 'Chaque application a son propre compte et ses propres données').of(l))}</p>
+
 </div>
 </section>''', // [FR self-authored]
   ].join('\n'),
