@@ -137,9 +137,13 @@ class Chrome {
 /// so this file does not depend on the pages. [path] is a page's path in
 /// each language, or an address.
 class NavLink {
-  const NavLink(this.label, this.path);
+  const NavLink(this.label, this.path, {this.mark, this.tile = false});
   final Msg label;
   final Msg path;
+
+  /// A product mark in assets/.
+  final String? mark;
+  final bool tile;
 }
 
 /// A titled column of the footer.
@@ -234,7 +238,7 @@ ${band?.call(page.app, l) ?? ''}<footer class="foot">
 <p>${esc(Chrome.built.of(l))}</p>
 <p class="foot-mail">${esc(Chrome.questions.of(l))} <a href="mailto:support@dutiva.ca">support@dutiva.ca</a></p>
 </div>
-${footer.map((g) => _footerGroup(g, l)).join('\n')}
+${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
 </div>
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
@@ -247,11 +251,20 @@ ${footer.map((g) => _footerGroup(g, l)).join('\n')}
 ''';
 }
 
-String _footerGroup(FooterGroup g, Lang l) {
+String _footerGroup(FooterGroup g, Lang l, Map<String, String> assets) {
+  String icon(NavLink link) {
+    if (link.mark != null) {
+      return '<img${link.tile ? ' class="tile"' : ''} src="${assets[link.mark]}" alt="" width="16" height="16">';
+    }
+    return '';
+  }
+
+  String item(String href, String label, [String icon = '']) =>
+      '<li><a href="$href">$icon<span>${esc(label)}</span></a></li>';
+
   final items = [
-    if (g.mail) '<li><a href="mailto:support@dutiva.ca">support@dutiva.ca</a></li>',
-    for (final link in g.links)
-      '<li><a href="${esc(link.path.of(l))}">${esc(link.label.of(l))}</a></li>',
+    if (g.mail) item('mailto:support@dutiva.ca', 'support@dutiva.ca'),
+    for (final link in g.links) item(esc(link.path.of(l)), link.label.of(l), icon(link)),
   ].join('\n');
   return '<div>\n<h2>${esc(g.title.of(l))}</h2>\n<ul>\n$items\n</ul>\n</div>';
 }
