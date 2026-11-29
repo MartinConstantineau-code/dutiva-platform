@@ -135,6 +135,14 @@ void main() {
       expect(h, contains('<ul class="home-doors">'), reason: file);
       expect(RegExp('<li class="home-door').allMatches(h).length, 2, reason: file);
       expect(h, isNot(contains('foot-grid')), reason: '$file keeps only the legal lines');
+      final lang = file.startsWith('fr/') ? Lang.fr : Lang.en;
+      expect(
+        h,
+        contains('<a href="${Chrome.privacyPath.of(lang)}">'),
+        reason:
+            '$file links to the site'
+            's privacy notice',
+      );
       expect(h, contains(Chrome.copyright.of(file.startsWith('fr/') ? Lang.fr : Lang.en)));
     }
     expect(html['index.html']!, contains('href="/for-organizations"'));

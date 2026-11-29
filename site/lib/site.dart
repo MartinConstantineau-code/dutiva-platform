@@ -261,7 +261,7 @@ ${band?.call(page.app, l) ?? ''}<footer class="foot${page.minimalFooter ? ' foot
 $footerTop
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
-<p class="copy">${esc(Chrome.siteNote.of(l))}</p>
+<p class="copy">${esc(Chrome.siteNote.of(l))}${page.minimalFooter ? ' <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a>' : ''}</p>
 $footerLanguage
 </div>
 </footer>
