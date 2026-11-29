@@ -78,7 +78,7 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
       })
       .join('\n');
   return '<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(caption.of(l))}">'
-      '<table><caption class="sr">${esc(caption.of(l))}</caption>'
+      '<table class="compare"><caption class="sr">${esc(caption.of(l))}</caption>'
       '<thead><tr>$head</tr></thead>\n$body\n</table></div>';
 }
 

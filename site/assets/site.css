@@ -1098,6 +1098,14 @@ img.tile {
   font-size: var(--size-body);
 }
 
+.table-wrap table.compare {
+  table-layout: fixed;
+}
+
+.table-wrap table.compare thead th:first-child {
+  width: 34%;
+}
+
 .table-wrap th,
 .table-wrap td {
   padding: var(--space-md) var(--space-lg);
