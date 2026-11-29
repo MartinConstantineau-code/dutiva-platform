@@ -136,6 +136,7 @@ void main() {
   test('the home page opens with two plain-language doors', () {
     for (final file in ['index.html', 'fr/index.html']) {
       final h = html[file]!;
+      expect(h, contains('<body class="serif page-fill">'), reason: file);
       expect(h, contains('<ul class="home-doors">'), reason: file);
       expect(RegExp('<li class="home-door').allMatches(h).length, 2, reason: file);
       expect(h, isNot(contains('foot-grid')), reason: '$file keeps only the legal lines');

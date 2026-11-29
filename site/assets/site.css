@@ -553,8 +553,28 @@ img.tile {
 
 /* The home page: one calm opening, then the two sides as doors */
 
+/* The home portal is one viewport when it fits. If the viewport is too
+   short, the page grows and scrolls: nothing is clipped. */
+body.page-fill {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+body.page-fill main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+body.page-fill .hero-home {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
 .hero-home {
-  padding: clamp(32px, 6vh, 64px) 0 clamp(28px, 5vh, 56px);
+  padding: clamp(24px, 4vh, 48px) 0 clamp(20px, 4vh, 40px);
   background:
     radial-gradient(42rem 22rem at 18% 0%, var(--signal-soft), transparent 70%),
     radial-gradient(42rem 22rem at 88% 12%, var(--gold-soft), transparent 72%);
@@ -564,7 +584,7 @@ img.tile {
 .hero-home h1 {
   max-width: 9em;
   margin: 0;
-  font-size: clamp(44px, 12vw, 76px);
+  font-size: clamp(40px, 11vw, 68px);
   line-height: 0.98;
   letter-spacing: -0.035em;
 }
@@ -575,7 +595,7 @@ img.tile {
 
 .hero-home h1 .accent {
   color: var(--gold);
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
 }
 
 .hero-home h1 .accent::before {
@@ -583,24 +603,24 @@ img.tile {
   display: block;
   width: 88px;
   height: 2px;
-  margin: 0 0 var(--space-lg);
+  margin: 0 0 var(--space-md);
   border-radius: var(--radius-pill);
   background: var(--gold);
 }
 
 .hero-home .lead {
   max-width: 28rem;
-  margin-top: var(--space-xl);
+  margin-top: var(--space-lg);
   font-size: clamp(var(--size-body-large), 4vw, var(--size-title));
   line-height: 1.35;
 }
 
 .home-doors {
   list-style: none;
-  margin: var(--space-xl) 0 0;
+  margin: var(--space-lg) 0 0;
   padding: 0;
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   max-width: 680px;
 }
 
@@ -609,8 +629,8 @@ img.tile {
   grid-template-columns: 56px 1fr 24px;
   align-items: center;
   gap: var(--space-lg);
-  min-height: 104px;
-  padding: var(--space-lg);
+  min-height: 88px;
+  padding: var(--space-md);
   border: 1px solid var(--line);
   border-radius: var(--radius-sheet);
   background: var(--panel);
