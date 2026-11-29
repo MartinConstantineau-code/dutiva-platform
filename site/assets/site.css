@@ -1796,3 +1796,13 @@ img.tile {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* The assistants page: a name badge stands in for each portrait. */
+.crew .badge {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+.crew .who-app {
+  margin-top: -0.25rem;
+  font-size: 0.9rem;
+}

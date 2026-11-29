@@ -125,3 +125,5 @@ dart run tool/gen_tokens.dart --check
 
 `public/` is generated: rebuild it with `dart run tool/build.dart` and
 commit it with the change that caused it.
+
+- **The assistants page** (`pages/assistants.dart`, `/assistants`): each assistant is shown with a name badge in its app's colour. The badge stands in for a portrait; the drawn set in `docs/design/assistants/` is a draft and stays off the site until the founder says it is ready. Each line repeats what the app's own page says.

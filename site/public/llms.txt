@@ -21,6 +21,7 @@ Each product is listed by its English name, then its French one. Each app has it
 ## Company
 
 - [Company: About](https://dutiva.ca/about)
+- [Company: The assistants](https://dutiva.ca/assistants)
 - [Company: Plans and pricing](https://dutiva.ca/plans)
 - [Company: What’s new](https://dutiva.ca/whats-new)
 - [Company: Security and trust](https://dutiva.ca/security)

@@ -11,6 +11,7 @@ import 'package:dutiva_website/hr_pages.dart';
 import 'package:dutiva_website/icons.dart';
 import 'package:dutiva_website/money.dart';
 import 'package:dutiva_website/pricing.dart';
+import 'package:dutiva_website/pages/assistants.dart';
 import 'package:dutiva_website/pages/changes.dart';
 import 'package:dutiva_website/pages/coming.dart';
 import 'package:dutiva_website/pages/hr.dart';
@@ -878,6 +879,22 @@ void main() {
         utf8.decode(site['404.html']!),
         contains('<title>Page not found · Page introuvable | Dutiva</title>'),
       );
+    });
+
+    test('the assistants page names every assistant, with a badge and no portrait', () {
+      final named = {for (final p in products) p.assistant, 'Claire'};
+      expect(assistants.map((a) => a.name).toSet(), named);
+      for (final l in Lang.values) {
+        final h = html[fileFor(assistantsPath.of(l))]!;
+        for (final a in assistants) {
+          expect(h, contains('<h3>${a.name}</h3>'), reason: a.name);
+          expect(h, contains('href="${a.product.path.of(l)}"'), reason: a.name);
+        }
+        expect(RegExp('<svg class="badge"').allMatches(h).length, assistants.length);
+        expect(h, isNot(contains('docs/design/assistants')));
+        expect(h, isNot(contains('<img class="portrait')));
+        expect(html[fileFor(Chrome.aboutPath.of(l))], contains('href="${assistantsPath.of(l)}"'));
+      }
     });
   });
 }

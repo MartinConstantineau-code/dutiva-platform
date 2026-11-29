@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'hr_pages.dart';
 import 'pages/about.dart';
+import 'pages/assistants.dart';
 import 'pages/changes.dart';
 import 'pages/bands.dart';
 import 'pages/coming.dart';
@@ -28,6 +29,7 @@ List<Page> pages(Map<String, String> assets, {String root = '.'}) => [
   youPage,
   organizationsPage,
   aboutPage,
+  assistantsPage,
   changesPage,
   hrPage,
   investPage,
@@ -72,6 +74,7 @@ Msg footerName(Product p) {
 const _companyGroups = [
   FooterGroup(Chrome.company, [
     NavLink(Msg('About', 'À propos'), Msg('/about', '/fr/a-propos')),
+    NavLink(Msg('The assistants', 'Les assistants'), Msg('/assistants', '/fr/assistants')),
     NavLink(Msg('Plans and pricing', 'Forfaits et tarifs'), plansPath), // [FR self-authored]
     NavLink(Msg('What’s new', 'Nouveautés'), Msg('/whats-new', '/fr/nouveautes')),
     NavLink(Chrome.security, Chrome.securityPath),
