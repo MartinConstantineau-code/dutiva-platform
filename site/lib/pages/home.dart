@@ -59,7 +59,7 @@ Page homePage(Map<String, String> assets) => Page(
 <h1><span>${esc(const Msg('Run your organization.', 'Gérez votre organisation.').of(l))}</span><span class="accent">${esc(const Msg('Look after yourself.', 'Prenez soin de vous.').of(l))}</span></h1>
 <p class="lead">${esc(const Msg('Canadian apps in English and French. Pick where to start.', 'Des applications canadiennes en français et en anglais. Choisissez où commencer.').of(l))}</p>
 <ul class="home-doors">
-${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules', 'La conformité RH selon les règles fédérales, ontariennes et québécoises'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
+${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('Stay compliant with Federal, Ontario, and Québec rules', 'Respectez les règles fédérales, ontariennes et québécoises'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
 ${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Wellness, Invest and Library, kept private', 'Mieux-être, Invest et Bibliothèque, en toute confidentialité'), to: Side.you.path, icon: _heartIcon)}
 </ul>
 <p class="home-proof">${esc(const Msg.same('Ottawa, Canada · English · Français').of(l))}<br>${esc(const Msg('Separate account and data per app', 'Chaque application a son propre compte et ses propres données').of(l))}</p>
