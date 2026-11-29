@@ -29,6 +29,7 @@ const _heartIcon =
 Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   serifTitles: true,
+  minimalFooter: true,
   title: const Msg(
     'Dutiva — Bilingual apps for work and life, made in Canada',
     // [FR self-authored]

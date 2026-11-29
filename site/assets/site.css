@@ -1425,6 +1425,14 @@ img.tile {
   color: var(--text2);
 }
 
+.foot-minimal {
+  padding: var(--space-lg) 0;
+}
+
+.foot-minimal .copy {
+  margin-top: 0;
+}
+
 .foot-grid {
   display: grid;
   gap: var(--space-xl) var(--space-lg);

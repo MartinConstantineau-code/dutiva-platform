@@ -134,6 +134,8 @@ void main() {
       final h = html[file]!;
       expect(h, contains('<ul class="home-doors">'), reason: file);
       expect(RegExp('<li class="home-door').allMatches(h).length, 2, reason: file);
+      expect(h, isNot(contains('foot-grid')), reason: '$file keeps only the legal lines');
+      expect(h, contains(Chrome.copyright.of(file.startsWith('fr/') ? Lang.fr : Lang.en)));
     }
     expect(html['index.html']!, contains('href="/for-organizations"'));
     expect(html['index.html']!, contains('href="/for-you"'));
@@ -553,8 +555,8 @@ void main() {
       }
     });
 
-    test('every page links to it from the footer', () {
-      for (final p in pages(const {})) {
+    test('every page except the home portal links to it from the footer', () {
+      for (final p in pages(const {}).where((p) => !p.minimalFooter)) {
         for (final l in Lang.values) {
           expect(
             html[fileFor(p.path.of(l))],
