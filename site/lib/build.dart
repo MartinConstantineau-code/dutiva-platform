@@ -280,7 +280,7 @@ String llmsTxt(List<Page> all) {
     )
     ..writeln()
     ..writeln(
-      'Product names are official in both languages: see the table below. Each app has '
+      'Each product is listed by its English name, then its French one. Each app has '
       'its own account and its own privacy notice.',
     )
     ..writeln();

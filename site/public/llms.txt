@@ -2,7 +2,7 @@
 
 > Dutiva Canada Inc. (Ottawa) makes bilingual apps, in English and French, for Canadian organizations and for people. Every page has a French version under /fr.
 
-Product names are official in both languages: see the table below. Each app has its own account and its own privacy notice.
+Each product is listed by its English name, then its French one. Each app has its own account and its own privacy notice.
 
 ## For you
 
