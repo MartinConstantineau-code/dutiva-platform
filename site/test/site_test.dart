@@ -18,6 +18,7 @@ import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
 import 'package:dutiva_website/pages/library.dart';
 import 'package:dutiva_website/pages/mocks.dart';
+import 'package:dutiva_website/pages/plan_tables.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
@@ -82,6 +83,8 @@ final allowedExternal = [
   RegExp(r'^https://www\.facebook\.com/dutivacanada$'),
   RegExp(r'^https://www\.reddit\.com/user/Dutiva$'),
   RegExp(r'^https://www\.google\.com/maps/place/Dutiva\+Canada/'),
+  // The company's public record at Corporations Canada (pages/about.dart).
+  RegExp(r'^https://ised-isde\.canada\.ca/cc/lgcy/fdrlCrpDtls\.html\?corpId=17806795$'),
   // The statutes the jurisdiction tool names (pages/support.dart): the
   // Canada Labour Code, Ontario's Employment Standards Act, Québec's Act
   // respecting labour standards, at their official publishers.
@@ -221,14 +224,26 @@ void main() {
     final script = RegExp(r'<script src="([^"]+)"');
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
-        expect(e.value.length, lessThan(40 * 1024), reason: e.key);
+        // The plans pages carry every app's folded comparison, and they and
+        // HR's pricing page a box explaining each feature (about 21 KB and
+        // 12 KB compressed); every other page keeps the 40 KB budget.
+        const budgets = {
+          'plans.html': 168 * 1024,
+          'fr/forfaits.html': 168 * 1024,
+          'pricing.html': 72 * 1024,
+          'fr/tarifs.html': 72 * 1024,
+        };
+        final budget = budgets[e.key] ?? 40 * 1024;
+        expect(e.value.length, lessThan(budget), reason: e.key);
         final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
         expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
         for (final src in srcs) {
           expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
         }
       }
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(28 * 1024));
+      // The one stylesheet, cached for every page: 32 KB since the plan
+      // comparisons gained their ⓘ boxes and the apps' quick views.
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(32 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -653,7 +668,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
+            .allMatches(h)
+            .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -703,6 +720,133 @@ void main() {
       }
     });
 
+    test('every non-HR product has a detailed comparison table in both languages', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        final groups = comparisonGroups(ladder.product.id);
+        expect(groups, isNotNull, reason: ladder.product.id);
+        final rowCount = groups!.fold<int>(0, (n, g) => n + g.rows.length);
+        expect(rowCount, greaterThanOrEqualTo(9), reason: ladder.product.id);
+        for (final l in Lang.values) {
+          final b = block(fileFor(plansPath.of(l)), ladder.product, l);
+          expect(
+            b,
+            contains(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l)),
+            reason: '${ladder.product.id} heading (${l.name})',
+          );
+          expect(
+            RegExp(r'<tr><th scope="row">').allMatches(b).length,
+            rowCount,
+            reason: '${ladder.product.id} rows (${l.name})',
+          );
+          // A quick view: a card over the page, the whole table under See
+          // all details, closed until the reader opens it.
+          final id = 'plans-${ladder.product.id}';
+          expect(b, contains('popovertarget="$id"'), reason: '${ladder.product.id} opener');
+          expect(
+            b,
+            contains('id="$id" popover class="quick"'),
+            reason: '${ladder.product.id} card',
+          );
+          expect(
+            b,
+            contains(ladder.product.oneLine.of(l)),
+            reason: '${ladder.product.id} in short',
+          );
+          expect(
+            RegExp(r'<details class="quick-all"><summary>').hasMatch(b),
+            isTrue,
+            reason: '${ladder.product.id} see all (${l.name})',
+          );
+          expect(b, isNot(contains('<details class="quick-all" open')));
+        }
+      }
+    });
+
+    test('a comparison table never states a limit its plan card does not', () {
+      // Every figure in a table cell must appear in that plan's own card
+      // (name, who it's for, features), or in the plan its card says it has
+      // everything of, so the table and the cards can't drift apart.
+      String text(Plan p) => [p.name.en, p.forWhom.en, ...p.features.map((m) => m.en)].join(' · ');
+      final number = RegExp(r'\d+');
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        String card(int i) {
+          final own = text(ladder.plans[i]);
+          final inherits = RegExp(r'Everything in (\w+)').firstMatch(own)?[1];
+          final parent = ladder.plans.where((p) => p.name.en == inherits);
+          return [own, ...parent.map(text)].join(' · ');
+        }
+
+        for (final g in comparisonGroups(ladder.product.id)!) {
+          for (final r in g.rows) {
+            for (var i = 0; i < r.cells.length; i++) {
+              final c = r.cells[i];
+              if (c is! Msg) continue;
+              for (final n in number.allMatches(c.en).map((m) => m[0]!)) {
+                if (n == '9' || n == '8') continue; // the 9-8-8 card's name
+                expect(
+                  RegExp('(^|[^0-9])$n([^0-9]|\$)').hasMatch(card(i)),
+                  isTrue,
+                  reason:
+                      '${ladder.product.id}: “${r.label.en}” says $n on '
+                      '${ladder.plans[i].name.en}, and its card does not',
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('every feature in a plan comparison explains itself', () {
+      // Each row's ⓘ opens one box, by the browser's own popover: no script.
+      for (final l in Lang.values) {
+        for (final file in [fileFor(plansPath.of(l)), fileFor(pricingPath.of(l))]) {
+          final h = html[file]!;
+          final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+          expect(rows, isNotEmpty, reason: file);
+          for (final r in rows) {
+            expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
+            expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
+          }
+          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
+              .allMatches(h)
+              .map((m) => m[1]!)
+              .toList();
+          expect(targets.length, rows.length, reason: file);
+          expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
+          for (final id in targets) {
+            expect(RegExp('id="$id" popover').allMatches(h).length, 1, reason: '$file: $id');
+          }
+        }
+      }
+    });
+
+    test('every quick-view chip stands for a real comparison row', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        final hs = highlights(ladder.product.id);
+        expect(hs, isNotEmpty, reason: ladder.product.id);
+        for (final h in hs) {
+          expect(
+            highlightRow(ladder.product.id, h),
+            isNotNull,
+            reason: '${ladder.product.id}: ${h.row}',
+          );
+        }
+      }
+    });
+
+    test('French comparison cells use French units', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        for (final g in comparisonGroups(ladder.product.id)!) {
+          for (final r in g.rows) {
+            for (final c in r.cells.whereType<Msg>()) {
+              expect(c.fr, isNot(matches(RegExp(r'\d\s*[GT]B\b'))), reason: c.fr);
+            }
+          }
+        }
+      }
+    });
+
     test('yearly is ten times monthly, exactly', () {
       expect(times10('7.99'), '79.90');
       expect(times10('24'), '240.00');
@@ -736,7 +880,7 @@ void main() {
               reason: b.name.en,
             );
           }
-          expect(utf8.encode(body).length, lessThan(36 * 1024), reason: 'plans page (${l.name})');
+          expect(utf8.encode(body).length, lessThan(160 * 1024), reason: 'plans page (${l.name})');
         }
       } finally {
         showAllPrices = false;

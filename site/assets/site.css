@@ -1118,6 +1118,47 @@ body.page-fill .hero-home {
   font-size: var(--size-body);
 }
 
+.table-wrap table.compare {
+  table-layout: fixed;
+  /* One surface under the sticky feature column, whatever band it sits on. */
+  background: var(--floor);
+}
+
+.table-wrap table.compare thead th:first-child {
+  width: 34%;
+}
+
+/* A long French word ("Hebdomadaire") breaks inside its column instead of
+   running into the next one on a phone. */
+.table-wrap table.compare th,
+.table-wrap table.compare td {
+  overflow-wrap: anywhere;
+}
+
+:lang(fr) .table-wrap table.compare th,
+:lang(fr) .table-wrap table.compare td {
+  hyphens: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* The feature names stay in view while the plans scroll sideways. */
+.table-wrap table.compare thead th:first-child,
+.table-wrap table.compare tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--floor);
+}
+
+/* A group's heading spans the row; its words stay at the left edge too. */
+.table-wrap table.compare .group th > span {
+  position: sticky;
+  left: var(--space-lg);
+}
+
 .table-wrap th,
 .table-wrap td {
   padding: var(--space-md) var(--space-lg);
@@ -1750,6 +1791,289 @@ svg.fi {
   outline-offset: -3px;
 }
 
+/* An app's quick view on /plans (pages/pricing.dart, _quickView): the row
+   that opens it, then the card, the browser's own popover. */
+.quick-open {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-md);
+  align-items: center;
+  width: 100%;
+  margin-top: var(--space-lg);
+  padding: var(--space-md) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quick-open::after {
+  content: "";
+  grid-area: 1/2/3;
+  width: 9px;
+  height: 9px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.quick-open:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.quick-open-title {
+  font-weight: 700;
+}
+
+.quick-open-hint {
+  color: var(--text2);
+  font-size: var(--size-body-small);
+}
+
+.quick {
+  width: min(34rem, calc(100vw - 2 * var(--space-md)));
+  max-height: calc(100dvh - 2 * var(--space-md));
+  margin: auto;
+  padding: var(--space-xl);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+  color: var(--text1);
+  box-shadow: 0 16px 40px var(--scrim);
+}
+
+/* Room for the whole table once See all details is open. */
+.quick:has(.quick-all[open]) {
+  width: min(64rem, calc(100vw - 2 * var(--space-md)));
+}
+
+.quick::backdrop {
+  background: var(--scrim);
+}
+
+.quick p {
+  margin: 0;
+}
+
+.quick-head {
+  display: flex;
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.quick-head img {
+  flex: none;
+  border-radius: var(--radius-control);
+}
+
+.quick-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.quick-price {
+  margin-top: var(--space-xs);
+  color: var(--text2);
+}
+
+.quick-panel {
+  padding: var(--space-lg);
+  border-radius: var(--radius-panel);
+  background: var(--signal-soft);
+}
+
+.quick-panel > p + p {
+  margin-top: var(--space-sm);
+}
+
+.quick-label {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.quick-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-chips li,
+.quick-legend span {
+  position: relative;
+  padding-left: 24px;
+}
+
+/* ✓ on every plan, the table's own check; ◐ on some plans. */
+.q-all::before,
+.q-some::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+}
+
+.q-all::before {
+  left: 5px;
+  top: 0.2em;
+  width: 6px;
+  height: 12px;
+  border: solid var(--signal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.q-some::before {
+  border: 2px solid var(--text2);
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--text2) 50%, transparent 50%);
+}
+
+.quick-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-md) !important;
+  color: var(--text2);
+  font-size: var(--size-body-small);
+}
+
+.quick-all {
+  margin-top: var(--space-lg);
+}
+
+.quick-all > summary {
+  display: block;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-all > summary::-webkit-details-marker {
+  display: none;
+}
+
+.quick-all > summary:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.quick-all[open] > summary {
+  border-color: var(--line);
+  color: var(--text2);
+}
+
+.quick .about-close {
+  width: 100%;
+}
+
+/* A feature's ⓘ and the box it opens (pages/plan_abouts.dart): the
+   browser's own popover, no script. The mark is small; its target is not. */
+.about-btn {
+  position: relative;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: var(--space-xs);
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: var(--text3);
+  font: italic 700 0.75em/1 "Lora", Georgia, "Times New Roman", serif;
+  text-align: center;
+  vertical-align: 0.1em;
+  cursor: pointer;
+}
+
+.about-btn::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+}
+
+.about-btn:hover {
+  color: var(--signal);
+}
+
+.about-btn:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.about {
+  width: min(30rem, calc(100vw - 2 * var(--space-lg)));
+  margin: auto;
+  max-height: calc(100dvh - 2 * var(--space-lg));
+  overflow: auto;
+  padding: var(--space-xl);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text1);
+  box-shadow: 0 16px 40px var(--scrim);
+  font-size: var(--size-body);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.about::backdrop {
+  background: var(--scrim);
+}
+
+.about p {
+  margin: 0 0 var(--space-md);
+}
+
+.about .about-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.about-close {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.about-close:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* A browser without popovers shows neither the mark nor its words. */
+@supports not selector(:popover-open) {
+  .about-btn,
+  .about,
+  .quick-open,
+  .quick {
+    display: none;
+  }
+}
+
 /* A page's opening with a drawing beside it (site.dart, hero's aside), and
    the drawings themselves (pages/mocks.dart): the site's own colours, so
    they follow the theme. */
@@ -1848,4 +2172,81 @@ svg.fi {
 .crew .who-app {
   margin-top: -0.25rem;
   font-size: 0.9rem;
+}
+
+/* About (pages/about.dart): the apps' marks beside the opening, the two
+   families, how it's built and how to reach us. */
+.mark-cluster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  max-width: 250px;
+  margin-top: var(--space-xl);
+}
+
+.mark-cluster img,
+.family img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+.families,
+.built,
+.touch {
+  display: grid;
+  gap: var(--space-lg) var(--space-xxl);
+  margin: var(--space-lg) 0 0;
+}
+
+.family ul {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family li a {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.family img {
+  flex: none;
+  width: 40px;
+}
+
+.family li a span span,
+.built dd,
+.touch p {
+  display: block;
+  margin: var(--space-xs) 0 0;
+  color: var(--text2);
+}
+
+.family li a:hover strong {
+  text-decoration: underline;
+}
+
+.built dt {
+  font-weight: 700;
+}
+
+@media (min-width: 840px) {
+  .mark-cluster {
+    margin-top: 0;
+  }
+
+  .families,
+  .built {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .touch {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
