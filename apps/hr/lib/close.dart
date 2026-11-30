@@ -3,6 +3,7 @@
 // closes to every member at once and is purged after 30 days unless an
 // owner keeps it. Online only; the core checks the role and the name first.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -83,80 +84,70 @@ class _CloseOrganizationScreenState extends State<CloseOrganizationScreen> {
     final ready = !_busy && _name.text.trim().isNotEmpty;
     void open(Widget Function() page) =>
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page()));
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(HrClose.title))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
-              children: [
-                Quiet(context.t(HrClose.intro)),
-                const SizedBox(height: Space.md),
-                HrCard(
-                  title: context.t(HrClose.whatHappens),
-                  children: [
-                    for (final m in [HrClose.closesNow, HrClose.purgedLater, HrClose.kept])
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: Text(context.t(m)),
-                      ),
-                  ],
-                ),
-                Quiet(context.t(HrClose.exportFirst)),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const ValueKey('close-export'),
-                    icon: const Icon(LucideIcons.download),
-                    label: Text(context.t(HrClose.exportLink)),
-                    onPressed: () => open(() => ExportScreen(workspace: widget.workspace)),
-                  ),
-                ),
-                const SizedBox(height: Space.md),
-                // The name to type, in full above the field: a label would
-                // be cut short on a phone, the name with it.
-                Text(context.tf(HrClose.confirmLabel, {'name': name})),
-                const SizedBox(height: Space.sm),
-                TextField(
-                  key: const ValueKey('close-name'),
-                  controller: _name,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  decoration: InputDecoration(labelText: context.t(HrAccess.orgName)),
-                  onChanged: (_) => setState(() => _error = null),
-                ),
-                if (_error != null) FormError(context.t(_error!)),
-                if (_error == HrClose.billingActive)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      key: const ValueKey('close-billing'),
-                      onPressed: () => open(() => BillingScreen(workspace: widget.workspace)),
-                      child: Text(context.t(HrClose.billingLink)),
-                    ),
-                  ),
-                const SizedBox(height: Space.lg),
-                // The error colour as text and edge: its contrast on the
-                // page is the one the theme already holds for error lines.
-                OutlinedButton.icon(
-                  key: const ValueKey('close-submit'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: t.neg,
-                    // Red only when it can be pressed.
-                    side: BorderSide(color: ready ? t.neg : t.line),
-                  ),
-                  icon: const Icon(LucideIcons.trash2),
-                  label: Text(context.t(HrClose.submit)),
-                  onPressed: ready ? _close : null,
-                ),
-              ],
-            ),
+    return DutivaPage(
+      title: context.t(HrClose.title),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(HrClose.intro)),
+        const SizedBox(height: Space.md),
+        HrCard(
+          title: context.t(HrClose.whatHappens),
+          children: [
+            for (final m in [HrClose.closesNow, HrClose.purgedLater, HrClose.kept])
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: Text(context.t(m)),
+              ),
+          ],
+        ),
+        Quiet(context.t(HrClose.exportFirst)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('close-export'),
+            icon: const Icon(LucideIcons.download),
+            label: Text(context.t(HrClose.exportLink)),
+            onPressed: () => open(() => ExportScreen(workspace: widget.workspace)),
           ),
         ),
-      ),
+        const SizedBox(height: Space.md),
+        // The name to type, in full above the field: a label would
+        // be cut short on a phone, the name with it.
+        Text(context.tf(HrClose.confirmLabel, {'name': name})),
+        const SizedBox(height: Space.sm),
+        TextField(
+          key: const ValueKey('close-name'),
+          controller: _name,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(labelText: context.t(HrAccess.orgName)),
+          onChanged: (_) => setState(() => _error = null),
+        ),
+        if (_error != null) FormError(context.t(_error!)),
+        if (_error == HrClose.billingActive)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const ValueKey('close-billing'),
+              onPressed: () => open(() => BillingScreen(workspace: widget.workspace)),
+              child: Text(context.t(HrClose.billingLink)),
+            ),
+          ),
+        const SizedBox(height: Space.lg),
+        // The error colour as text and edge: its contrast on the
+        // page is the one the theme already holds for error lines.
+        OutlinedButton.icon(
+          key: const ValueKey('close-submit'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: t.neg,
+            // Red only when it can be pressed.
+            side: BorderSide(color: ready ? t.neg : t.line),
+          ),
+          icon: const Icon(LucideIcons.trash2),
+          label: Text(context.t(HrClose.submit)),
+          onPressed: ready ? _close : null,
+        ),
+      ],
     );
   }
 }

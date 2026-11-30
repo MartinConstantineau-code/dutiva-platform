@@ -173,6 +173,16 @@ public enum DutivaTokens {
         public static let wideBreakpoint: Double = 840.0
         /// Smallest touch target on narrative surfaces.
         public static let minTarget: Double = 44.0
+        /// The one reading column: the widest a page of prose grows.
+        public static let readingColumn: Double = 720.0
+        /// The paper column: the widest a document drawn as its page grows.
+        public static let paperColumn: Double = 820.0
+        /// The working column: the widest a page of grids, tables or a list and its detail grows.
+        public static let workingColumn: Double = 1200.0
+        /// Width at which a list and what it opens sit side by side (a desktop window).
+        public static let twoPanes: Double = 1200.0
+        /// Width at which the navigation rail shows its labels beside the icons.
+        public static let railExtended: Double = 1280.0
     }
 
     /// Type faces, by family name.

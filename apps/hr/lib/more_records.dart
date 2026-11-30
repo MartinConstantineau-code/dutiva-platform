@@ -5,6 +5,7 @@
 // save against the schema; the app draws what it is told, with labels from
 // the catalogue (`HrFields`).
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -16,7 +17,7 @@ import 'applications.dart';
 import 'assessment.dart';
 import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
-import 'records.dart' show ChoiceField, DateField, SyncLine;
+import 'records.dart' show ChoiceField, DateField, SaveBar, SyncLine;
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
@@ -96,73 +97,64 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final second = spec.fields.where(
       (f) => f.key != spec.title && (f.kind == 'date' || f.kind == 'choice' || f.kind == 'money'),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(person == null ? title : '$title · ${person.name}')),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(Space.lg),
-              children: [
-                if (w.writes && (!spec.ofPerson || widget.personId != null))
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: ValueKey('add-${spec.kind}'),
-                      onPressed: () => _open(spec, null),
-                      icon: const Icon(LucideIcons.plus),
-                      label: Text(context.t(HrFields.label('${spec.kind}.add'))),
+    return DutivaPage(
+      title: person == null ? title : '$title · ${person.name}',
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        if (w.writes && (!spec.ofPerson || widget.personId != null))
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: ValueKey('add-${spec.kind}'),
+              onPressed: () => _open(spec, null),
+              icon: const Icon(LucideIcons.plus),
+              label: Text(context.t(HrFields.label('${spec.kind}.add'))),
+            ),
+          )
+        else if (!w.writes)
+          Quiet(context.t(HrAccess.readOnly)),
+        const SizedBox(height: Space.md),
+        if (_records.isEmpty)
+          HrCard(children: [Quiet(context.t(HrFields.empty))])
+        else
+          HrCard(
+            children: [
+              for (final r in _records)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    shownValue(
+                      context,
+                      w,
+                      spec,
+                      spec.fields.firstWhere((f) => f.key == spec.title),
+                      _value(r, spec.title),
                     ),
-                  )
-                else if (!w.writes)
-                  Quiet(context.t(HrAccess.readOnly)),
-                const SizedBox(height: Space.md),
-                if (_records.isEmpty)
-                  HrCard(children: [Quiet(context.t(HrFields.empty))])
-                else
-                  HrCard(
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final r in _records)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            shownValue(
-                              context,
-                              w,
-                              spec,
-                              spec.fields.firstWhere((f) => f.key == spec.title),
-                              _value(r, spec.title),
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                [
-                                  if (widget.personId == null)
-                                    if (w.person(r.personId) case final p?) p.name,
-                                  for (final f in second.take(2))
-                                    if (_value(r, f.key).isNotEmpty)
-                                      shownValue(context, w, spec, f, _value(r, f.key)),
-                                ].join(' · '),
-                                style: TextStyle(color: t.text2),
-                              ),
-                              SyncLine(pending: r.pendingSync, error: r.syncError),
-                            ],
-                          ),
-                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                          onTap: () => _open(spec, r),
-                        ),
+                      Text(
+                        [
+                          if (widget.personId == null)
+                            if (w.person(r.personId) case final p?) p.name,
+                          for (final f in second.take(2))
+                            if (_value(r, f.key).isNotEmpty)
+                              shownValue(context, w, spec, f, _value(r, f.key)),
+                        ].join(' · '),
+                        style: TextStyle(color: t.text2),
+                      ),
+                      SyncLine(pending: r.pendingSync, error: r.syncError),
                     ],
                   ),
-              ],
-            ),
+                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                  onTap: () => _open(spec, r),
+                ),
+            ],
           ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -297,56 +289,49 @@ class _RecordFormState extends State<RecordForm> {
   Widget build(BuildContext context) {
     final spec = widget.spec;
     final r = widget.record;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(HrFields.label(r == null ? '${spec.kind}.add' : spec.kind))),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
-              children: [
-                if (r != null) SyncLine(pending: r.pendingSync, error: r.syncError),
-                if (!widget.workspace.writes)
-                  Quiet(context.t(HrAccess.readOnly))
-                else if (spec.insertOnly && r != null)
-                  Quiet(context.t(HrFields.fixed)),
-                const SizedBox(height: Space.sm),
-                for (final f in spec.fields) _field(context, f),
-                if (spec.kind == 'candidate' && r != null && widget.workspace.writes)
-                  ListTile(
-                    key: const ValueKey('open-assessment'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(LucideIcons.scanSearch),
-                    title: Text(context.t(HrHiring.assessment)),
-                    trailing: Icon(LucideIcons.chevronRight, color: DutivaTokens.of(context).text3),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => AssessmentScreen(
-                          workspace: widget.workspace,
-                          candidateId: r.id,
-                          name: _values[spec.title] ?? '',
-                        ),
-                      ),
-                    ),
-                  ),
-                if (_error != null) FormError(context.t(_error!)),
-                if (!_locked) ...[
-                  const SizedBox(height: Space.md),
-                  FilledButton(
-                    key: const ValueKey('save-record'),
-                    onPressed: _save,
-                    child: Text(context.t(HrAccess.save)),
-                  ),
-                ],
-              ],
+    // On a wide window, Save stays in view under a long form.
+    final wide = isWideWindow(context);
+    return DutivaPage(
+      title: context.t(HrFields.label(r == null ? '${spec.kind}.add' : spec.kind)),
+      padding: const EdgeInsets.all(Space.lg),
+      footer: wide && !_locked
+          ? SaveBar(saveKey: const ValueKey('save-record'), onSave: _save)
+          : null,
+      children: [
+        if (r != null) SyncLine(pending: r.pendingSync, error: r.syncError),
+        if (!widget.workspace.writes)
+          Quiet(context.t(HrAccess.readOnly))
+        else if (spec.insertOnly && r != null)
+          Quiet(context.t(HrFields.fixed)),
+        const SizedBox(height: Space.sm),
+        for (final f in spec.fields) _field(context, f),
+        if (spec.kind == 'candidate' && r != null && widget.workspace.writes)
+          ListTile(
+            key: const ValueKey('open-assessment'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.scanSearch),
+            title: Text(context.t(HrHiring.assessment)),
+            trailing: Icon(LucideIcons.chevronRight, color: DutivaTokens.of(context).text3),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AssessmentScreen(
+                  workspace: widget.workspace,
+                  candidateId: r.id,
+                  name: _values[spec.title] ?? '',
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        if (_error != null) FormError(context.t(_error!)),
+        if (!_locked && !wide) ...[
+          const SizedBox(height: Space.md),
+          FilledButton(
+            key: const ValueKey('save-record'),
+            onPressed: _save,
+            child: Text(context.t(HrAccess.save)),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -372,33 +357,27 @@ class HiringScreen extends StatelessWidget {
         ),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(HrCommon.hiring))),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: context.t(HrCommon.hiring),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        HrCard(
           children: [
-            HrCard(
-              children: [
-                tile('job_posting', HrFields.postings, LucideIcons.megaphone),
-                tile('candidate', HrFields.candidates, LucideIcons.userSearch),
-                ListTile(
-                  key: const ValueKey('open-applications'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.inbox),
-                  title: Text(context.t(HrHiring.applications)),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ApplicationsScreen(workspace: workspace),
-                    ),
-                  ),
-                ),
-              ],
+            tile('job_posting', HrFields.postings, LucideIcons.megaphone),
+            tile('candidate', HrFields.candidates, LucideIcons.userSearch),
+            ListTile(
+              key: const ValueKey('open-applications'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(LucideIcons.inbox),
+              title: Text(context.t(HrHiring.applications)),
+              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ApplicationsScreen(workspace: workspace)),
+              ),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

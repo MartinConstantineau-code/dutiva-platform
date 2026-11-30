@@ -4,6 +4,7 @@
 // browser). The core holds the rules: nobody changes their own access here,
 // only an owner touches an owner, and the plan is the server's.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -13,13 +14,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
-import 'care.dart';
 import 'close.dart';
 import 'core_port.dart';
 import 'models.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
+import 'hr_places.dart';
 import 'workspace.dart';
 
 const _jurisdictions = [
@@ -72,21 +73,8 @@ Msg _online(Failure f) => switch (f) {
   _ => ruleMessage(f),
 };
 
-Widget _sheet(BuildContext context, String title, List<Widget> children) => Scaffold(
-  appBar: AppBar(title: Text(title)),
-  body: SafeArea(
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(Space.lg),
-          children: children,
-        ),
-      ),
-    ),
-  ),
-);
+Widget _sheet(BuildContext context, String title, List<Widget> children) =>
+    DutivaPage(title: title, padding: const EdgeInsets.all(Space.lg), children: children);
 
 /// The settings links in All areas.
 class SettingsLinks extends StatelessWidget {
@@ -96,13 +84,14 @@ class SettingsLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    Widget link(String key, Msg name, IconData icon, Widget Function() page) => ListTile(
+    // Each opens with its own address (`/settings/…`).
+    Widget link(String key, Msg name, IconData icon, String path) => ListTile(
       key: ValueKey(key),
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(context.t(name)),
       trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
+      onTap: () => Navigator.of(context).push(settingsPageRoute(path, workspace)!),
     );
     return Column(
       children: [
@@ -111,52 +100,22 @@ class SettingsLinks extends StatelessWidget {
           'open-organization',
           HrSettings.organization,
           LucideIcons.building2,
-          () => OrganizationScreen(workspace: workspace),
+          HrSettingsPaths.organization,
         ),
         if (workspace.opens('advisor'))
-          link(
-            'open-memory',
-            HrCare.memory,
-            LucideIcons.brain,
-            () => MemoryScreen(workspace: workspace),
-          ),
-        link(
-          'open-export',
-          HrCare.export,
-          LucideIcons.download,
-          () => ExportScreen(workspace: workspace),
-        ),
-        link(
-          'open-help',
-          HrCare.help,
-          LucideIcons.lifeBuoy,
-          () => HelpScreen(workspace: workspace),
-        ),
+          link('open-memory', HrCare.memory, LucideIcons.brain, HrSettingsPaths.memory),
+        link('open-export', HrCare.export, LucideIcons.download, HrSettingsPaths.export),
+        link('open-help', HrCare.help, LucideIcons.lifeBuoy, HrSettingsPaths.help),
         // Dutiva staff only, once the server says so.
         ModelsLink(workspace: workspace),
         if (workspace.writes) ...[
-          link(
-            'open-team',
-            HrSettings.team,
-            LucideIcons.usersRound,
-            () => TeamScreen(workspace: workspace),
-          ),
-          link(
-            'open-billing',
-            HrSettings.billing,
-            LucideIcons.creditCard,
-            () => BillingScreen(workspace: workspace),
-          ),
+          link('open-team', HrSettings.team, LucideIcons.usersRound, HrSettingsPaths.team),
+          link('open-billing', HrSettings.billing, LucideIcons.creditCard, HrSettingsPaths.billing),
         ],
         if (workspace.active != null) LeaveLink(workspace: workspace),
         // Its owner only: the server says the same.
         if (workspace.active?.role == 'owner')
-          link(
-            'open-close-organization',
-            HrClose.link,
-            LucideIcons.trash2,
-            () => CloseOrganizationScreen(workspace: workspace),
-          ),
+          link('open-close-organization', HrClose.link, LucideIcons.trash2, HrSettingsPaths.close),
       ],
     );
   }

@@ -158,8 +158,8 @@ abstract final class OpsCommon {
 
   // What each sensory and access setting does in Ops.
   static const lowStimulationHint = Msg(
-    'Taps leave no ripple and nothing casts a shadow.',
-    'Les touches ne laissent aucune onde et rien ne projette d’ombre.',
+    'Taps and clicks leave no ripple, and nothing casts a shadow.',
+    'Les touches et les clics ne laissent aucune onde, et rien ne projette d’ombre.',
   ); // [FR self-authored]
   static const reduceMotionHint = Msg(
     'Screens change at once, with no movement.',
@@ -356,7 +356,10 @@ abstract final class OpsExport {
     'Export as spreadsheets (CSV)',
     'Exporter en tableurs (CSV)',
   ); // [FR self-authored]
-  static const subject = Msg('Dutiva Ops: {org}', 'Dutiva Opérations : {org}'); // [FR self-authored]
+  static const subject = Msg(
+    'Dutiva Ops: {org}',
+    'Dutiva Opérations : {org}',
+  ); // [FR self-authored]
   static const nothing = Msg(
     'Nothing to export yet.',
     'Rien à exporter pour l’instant.',

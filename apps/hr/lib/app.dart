@@ -4,6 +4,8 @@
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
 import 'package:dutiva_design/door_bar.dart';
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -148,8 +150,8 @@ class NotConfigured implements Exception {
   const NotConfigured();
 }
 
-class HrApp extends StatelessWidget {
-  const HrApp({super.key, required this.boot, required this.prefs, this.signToken});
+class HrApp extends StatefulWidget {
+  const HrApp({super.key, required this.boot, required this.prefs, this.signToken, this.places});
 
   /// The workspace, once the core is open.
   final Future<Workspace> boot;
@@ -158,6 +160,28 @@ class HrApp extends StatelessWidget {
   /// A signing link's token: the page opens the public signing page
   /// instead, whoever is signed in on this device, or no one.
   final String? signToken;
+
+  /// Where the person is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
+
+  @override
+  State<HrApp> createState() => _HrAppState();
+}
+
+class _HrAppState extends State<HrApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Future<Workspace> get boot => widget.boot;
+  Prefs get prefs => widget.prefs;
+  String? get signToken => widget.signToken;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   /// The doors' bar (sign-in, naming the organization): this app's mark
   /// and name, the light-or-dark and language switches, and on the web the
@@ -187,77 +211,110 @@ class HrApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
-    builder: (context, _) => MaterialApp(
-      onGenerateTitle: (c) => c.t(HrCommon.appName),
-      debugShowCheckedModeBanner: false,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
-      themeMode: prefs.themeMode,
-      locale: prefs.locale,
-      supportedLocales: supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      localeResolutionCallback: (locale, supported) =>
-          locale?.languageCode == 'fr' ? supported.last : supported.first,
-      // The system bars' icons follow the theme, light on dark, dark on light.
-      // Sensory and access at the root, so every screen reads them the
-      // same way: larger text on top of the device's, reduce motion joined
-      // to the device's own.
-      builder: (context, child) => DoorBarScope(
-        bar: _doorBar,
-        child: MediaQuery(
-          data: applyAccess(MediaQuery.of(context), prefs.access),
-          child: AccessScope(
-            settings: prefs.access,
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: systemBarsFor(Theme.of(context).brightness),
-              // The lock covers the whole navigator, sheets and dialogs
-              // included; never the public signing page, which no one signs
-              // in to.
-              child: signToken != null
-                  ? child!
-                  : _LockGate(boot: boot, prefs: prefs, child: child!),
-            ),
+    builder: (context, _) {
+      final light = _theme(Brightness.light);
+      _places.color = light.primaryColor;
+      String title(BuildContext c) {
+        _places.fallbackTitle = c.t(HrCommon.appName);
+        return _places.title;
+      }
+
+      // The public signing page has no addresses of its own; the app does
+      // (places.dart).
+      if (signToken != null) {
+        return MaterialApp(
+          onGenerateTitle: (c) => c.t(HrCommon.appName),
+          debugShowCheckedModeBanner: false,
+          theme: light,
+          darkTheme: _theme(Brightness.dark),
+          themeMode: prefs.themeMode,
+          locale: prefs.locale,
+          supportedLocales: supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localeResolutionCallback: _resolve,
+          builder: _frame,
+          home: Builder(builder: _home),
+        );
+      }
+      return MaterialApp.router(
+        onGenerateTitle: title,
+        debugShowCheckedModeBanner: false,
+        theme: light,
+        darkTheme: _theme(Brightness.dark),
+        themeMode: prefs.themeMode,
+        locale: prefs.locale,
+        supportedLocales: supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localeResolutionCallback: _resolve,
+        routerDelegate: _delegate,
+        routeInformationParser: const PlacesParser(),
+        builder: _frame,
+      );
+    },
+  );
+
+  static Locale _resolve(Locale? locale, Iterable<Locale> supported) =>
+      locale?.languageCode == 'fr' ? supported.last : supported.first;
+
+  // The system bars' icons follow the theme, light on dark, dark on light.
+  // Sensory and access at the root, so every screen reads them the same
+  // way: larger text on top of the device's, reduce motion joined to the
+  // device's own. The keyboard's ring over everything, dialogs included.
+  Widget _frame(BuildContext context, Widget? child) => FocusRingLayer(
+    child: DoorBarScope(
+      bar: _doorBar,
+      child: MediaQuery(
+        data: applyAccess(MediaQuery.of(context), prefs.access),
+        child: AccessScope(
+          settings: prefs.access,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemBarsFor(Theme.of(context).brightness),
+            // The lock covers the whole navigator, sheets and dialogs
+            // included; never the public signing page, which no one signs
+            // in to.
+            child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
           ),
         ),
       ),
-      home: FutureBuilder<Workspace>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return switch (snap.error) {
-              NotConfigured() => const _Message(HrAccess.notConfigured),
-              // Another window has the copy: say so, and offer to take it.
-              VaultOpenElsewhere() => const _Message(
-                HrAccess.openElsewhere,
-                action: HrAccess.useHere,
-                onAction: _useHere,
-              ),
-              _ => const _Message(HrAccess.storeError),
-            };
-          }
-          final w = snap.data;
-          if (w == null) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-          }
-          if (signToken case final token?) return SigningPage(core: w.core, token: token);
-          return ListenableBuilder(
-            listenable: w,
-            builder: (context, _) => switch (w.stage) {
-              Stage.opening => const Scaffold(
-                body: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-              Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
-              Stage.needsOrganization => OrganizationDoor(workspace: w),
-              Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w),
-            },
-          );
-        },
-      ),
     ),
+  );
+
+  Widget _home(BuildContext context) => FutureBuilder<Workspace>(
+    future: boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return switch (snap.error) {
+          NotConfigured() => const _Message(HrAccess.notConfigured),
+          // Another window has the copy: say so, and offer to take it.
+          VaultOpenElsewhere() => const _Message(
+            HrAccess.openElsewhere,
+            action: HrAccess.useHere,
+            onAction: _useHere,
+          ),
+          _ => const _Message(HrAccess.storeError),
+        };
+      }
+      final w = snap.data;
+      if (w == null) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      }
+      if (signToken case final token?) return SigningPage(core: w.core, token: token);
+      return ListenableBuilder(
+        listenable: w,
+        builder: (context, _) => switch (w.stage) {
+          Stage.opening => const Scaffold(
+            body: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+          Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
+          Stage.needsOrganization => OrganizationDoor(workspace: w),
+          Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w, places: _places),
+        },
+      );
+    },
   );
 }
 
-extension on HrApp {
+extension on _HrAppState {
   /// HR's look, with reading-friendly type when it is on, and quieter
   /// under low stimulation: no ripple on a tap, no shadow under anything.
   ThemeData _theme(Brightness b) {

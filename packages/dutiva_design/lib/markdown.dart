@@ -1,0 +1,214 @@
+/// An assistant's words as they were meant to read (the desktop audit,
+/// 2026-11-30): the small part of Markdown the assistants write, drawn
+/// instead of shown as asterisks. Paragraphs, `#` headings, `-` and `1.`
+/// lists, `**bold**`, `*italic*`, `` `code` `` and `[links](https://…)`;
+/// anything else is plain text. The text can be selected and copied.
+library;
+
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'dutiva_design.dart';
+
+/// One block of a reply.
+sealed class MdBlock {
+  const MdBlock();
+}
+
+class MdParagraph extends MdBlock {
+  const MdParagraph(this.text);
+  final String text;
+}
+
+class MdHeading extends MdBlock {
+  const MdHeading(this.text);
+  final String text;
+}
+
+class MdItem extends MdBlock {
+  const MdItem(this.text, {this.number});
+  final String text;
+
+  /// Its number in an ordered list; null for a bullet.
+  final int? number;
+}
+
+/// Splits [source] into blocks.
+List<MdBlock> parseMarkdownBlocks(String source) {
+  final blocks = <MdBlock>[];
+  final para = <String>[];
+  void flush() {
+    if (para.isNotEmpty) blocks.add(MdParagraph(para.join(' ')));
+    para.clear();
+  }
+
+  final bullet = RegExp(r'^\s*[-*•]\s+(.*)$');
+  final numbered = RegExp(r'^\s*(\d{1,3})[.)]\s+(.*)$');
+  final heading = RegExp(r'^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$');
+  for (final line in source.replaceAll('\r\n', '\n').split('\n')) {
+    if (line.trim().isEmpty) {
+      flush();
+    } else if (heading.firstMatch(line) case final m?) {
+      flush();
+      blocks.add(MdHeading(m.group(1)!));
+    } else if (bullet.firstMatch(line) case final m? when !line.trimLeft().startsWith('**')) {
+      flush();
+      blocks.add(MdItem(m.group(1)!));
+    } else if (numbered.firstMatch(line) case final m?) {
+      flush();
+      blocks.add(MdItem(m.group(2)!, number: int.parse(m.group(1)!)));
+    } else if (blocks.isNotEmpty &&
+        para.isEmpty &&
+        blocks.last is MdItem &&
+        line.startsWith('  ')) {
+      // A list item carried on the next line.
+      final last = blocks.removeLast() as MdItem;
+      blocks.add(MdItem('${last.text} ${line.trim()}', number: last.number));
+    } else {
+      para.add(line.trim());
+    }
+  }
+  flush();
+  return blocks;
+}
+
+/// One run of inline text.
+class MdRun {
+  const MdRun(this.text, {this.bold = false, this.italic = false, this.code = false, this.link});
+  final String text;
+  final bool bold;
+  final bool italic;
+  final bool code;
+
+  /// Where a link goes.
+  final String? link;
+}
+
+/// Splits a line into runs: `**bold**`, `*italic*` or `_italic_`, `` `code` ``
+/// and `[words](url)`. Unpaired marks stay as they are.
+List<MdRun> parseMarkdownInline(String text) {
+  final runs = <MdRun>[];
+  final pattern = RegExp(
+    r'(\*\*|__)(.+?)\1' // bold
+    r'|`([^`]+)`' // code
+    r'|\[([^\]]+)\]\(([^)\s]+)\)' // link
+    r'|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])' // *italic*
+    r'|(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])', // _italic_
+  );
+  var at = 0;
+  for (final m in pattern.allMatches(text)) {
+    if (m.start > at) runs.add(MdRun(text.substring(at, m.start)));
+    if (m.group(2) != null) {
+      for (final inner in parseMarkdownInline(m.group(2)!)) {
+        runs.add(
+          MdRun(inner.text, bold: true, italic: inner.italic, code: inner.code, link: inner.link),
+        );
+      }
+    } else if (m.group(3) != null) {
+      runs.add(MdRun(m.group(3)!, code: true));
+    } else if (m.group(4) != null) {
+      runs.add(MdRun(m.group(4)!, link: m.group(5)));
+    } else {
+      runs.add(MdRun(m.group(6) ?? m.group(7)!, italic: true));
+    }
+    at = m.end;
+  }
+  if (at < text.length) runs.add(MdRun(text.substring(at)));
+  return runs;
+}
+
+/// [text] drawn from its Markdown. Inside a [SelectionArea] it selects with
+/// the rest of the page; elsewhere it brings its own.
+class MarkdownText extends StatefulWidget {
+  const MarkdownText(this.text, {super.key, this.style, this.onLink});
+
+  final String text;
+  final TextStyle? style;
+
+  /// Opens a link; without it, links read as text.
+  final ValueChanged<String>? onLink;
+
+  @override
+  State<MarkdownText> createState() => _MarkdownTextState();
+}
+
+class _MarkdownTextState extends State<MarkdownText> {
+  final _taps = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    for (final r in _taps) {
+      r.dispose();
+    }
+    super.dispose();
+  }
+
+  TextSpan _line(String text, TextStyle base, DutivaTokens t) => TextSpan(
+    children: [
+      for (final run in parseMarkdownInline(text))
+        TextSpan(
+          text: run.text,
+          style: TextStyle(
+            fontWeight: run.bold ? FontWeight.w600 : null,
+            fontStyle: run.italic ? FontStyle.italic : null,
+            fontFamily: run.code ? 'monospace' : null,
+            fontFamilyFallback: run.code ? const ['Courier New', 'Menlo'] : null,
+            backgroundColor: run.code ? t.raised : null,
+            color: run.link != null && widget.onLink != null ? t.signal : null,
+            decoration: run.link != null && widget.onLink != null ? TextDecoration.underline : null,
+          ),
+          recognizer: run.link != null && widget.onLink != null ? _tap(run.link!) : null,
+          mouseCursor: run.link != null && widget.onLink != null ? SystemMouseCursors.click : null,
+        ),
+    ],
+  );
+
+  TapGestureRecognizer _tap(String url) {
+    final r = TapGestureRecognizer()..onTap = () => widget.onLink?.call(url);
+    _taps.add(r);
+    return r;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    for (final r in _taps) {
+      r.dispose();
+    }
+    _taps.clear();
+    final t = DutivaTokens.of(context);
+    final base = widget.style ?? DefaultTextStyle.of(context).style;
+    final blocks = parseMarkdownBlocks(widget.text);
+    final children = <Widget>[];
+    for (var i = 0; i < blocks.length; i++) {
+      final b = blocks[i];
+      final gap = i == 0 ? 0.0 : (b is MdItem && blocks[i - 1] is MdItem ? Space.xs : Space.sm);
+      if (gap > 0) children.add(SizedBox(height: gap));
+      switch (b) {
+        case MdParagraph(:final text):
+          children.add(Text.rich(_line(text, base, t), style: base));
+        case MdHeading(:final text):
+          children.add(
+            Text.rich(
+              _line(text, base, t),
+              style: base.copyWith(fontWeight: FontWeight.w600, fontSize: TypeScale.bodyLarge),
+            ),
+          );
+        case MdItem(:final text, :final number):
+          children.add(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: number == null ? 18 : 26,
+                  child: Text(number == null ? '•' : '$number.', style: base),
+                ),
+                Expanded(child: Text.rich(_line(text, base, t), style: base)),
+              ],
+            ),
+          );
+      }
+    }
+    final column = Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    return SelectionContainer.maybeOf(context) == null ? SelectionArea(child: column) : column;
+  }
+}

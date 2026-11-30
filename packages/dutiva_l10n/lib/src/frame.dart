@@ -1,0 +1,67 @@
+import 'msg.dart';
+
+/// Every app's words for a window of any size (the desktop audit,
+/// 2026-11-30): the find box, a typed date, the rail's settings.
+abstract final class FrameText {
+  // [FR self-authored]
+  static const find = Msg('Find', 'Trouver');
+  // [FR self-authored]
+  static const findBox = Msg('Find and go', 'Trouver et y aller');
+  // [FR self-authored]
+  static const findEmpty = Msg('Nothing matches.', 'Rien ne correspond.');
+  // [FR self-authored]
+  static const findPlace = Msg('Place', 'Endroit');
+
+  // A date typed or picked.
+  // [FR self-authored]
+  static const dateHint = Msg('YYYY-MM-DD', 'AAAA-MM-JJ');
+  // [FR self-authored]
+  static const datePick = Msg('Pick a date', 'Choisir une date');
+  // [FR self-authored]
+  static const dateClear = Msg('Clear the date', 'Effacer la date');
+  static const dateInvalid = Msg(
+    // [FR self-authored]
+    'Not a date. Type it as YYYY-MM-DD.',
+    'Ce n’est pas une date. Tapez-la sous la forme AAAA-MM-JJ.',
+  );
+
+  // [FR self-authored]
+  static const settings = Msg('Settings', 'Paramètres');
+}
+
+/// The app lock in every app, worded for the device it runs on: a phone's
+/// Face ID, fingerprint or passcode, or a computer's own sign-in (Windows
+/// Hello, Touch ID, a passkey) through the browser.
+abstract final class LockText {
+  static const switchPhone = Msg(
+    // [FR self-authored]
+    'Lock with Face ID, fingerprint or passcode',
+    'Verrouiller avec Face ID, l’empreinte ou le code',
+  );
+  static const switchComputer = Msg(
+    // [FR self-authored]
+    'Lock with this device’s sign-in',
+    'Verrouiller avec la connexion de cet appareil',
+  );
+  static const hintComputer = Msg(
+    // [FR self-authored]
+    'Windows Hello, Touch ID or a passkey, asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
+    'Windows Hello, Touch ID ou une clé d’accès, demandés à l’ouverture et à votre retour dans l’app. Votre appareil les vérifie; l’app ne les voit jamais.',
+  );
+
+  /// Before the browser asks: what it will ask, so its window is no surprise.
+  static const beforeTitle = Msg(
+    // [FR self-authored]
+    'Lock the app on this device?',
+    'Verrouiller l’app sur cet appareil?',
+  );
+  static const beforeBody = Msg(
+    // [FR self-authored]
+    'Your browser will ask to save a passkey for this app on this device, then to confirm it is you with Windows Hello, Touch ID or your phone. After that the app asks the same way each time it opens. You can turn the lock off here at any time.',
+    'Votre navigateur vous demandera d’enregistrer une clé d’accès pour cette app sur cet appareil, puis de confirmer que c’est bien vous avec Windows Hello, Touch ID ou votre téléphone. Ensuite, l’app le demande de la même façon à chaque ouverture. Vous pouvez désactiver le verrou ici en tout temps.',
+  );
+  // [FR self-authored]
+  static const beforeGo = Msg('Continue', 'Continuer');
+  // [FR self-authored]
+  static const beforeNot = Msg('Not now', 'Pas maintenant');
+}

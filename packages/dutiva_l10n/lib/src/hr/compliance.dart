@@ -6,7 +6,7 @@ part of '../../hr.dart';
 /// never a certification.
 abstract final class HrCompliance {
   static const tasks = Msg('Tasks', 'Tâches');
-  static const tasksTitle = Msg('What to do next.', 'Ce qu’il reste à faire.');
+  static const tasksTitle = Msg('What to do next', 'Ce qu’il reste à faire');
   static const tasksEmpty = Msg(
     'No tasks yet. Tasks you add, and the ones your policies and documents make, show up here.',
     'Aucune tâche pour l’instant. Les tâches que vous ajoutez, et celles que créent vos politiques et documents, paraissent ici.',
@@ -43,7 +43,7 @@ abstract final class HrCompliance {
   static const statusCompleted = Msg('Done', 'Faite');
   static const statusCancelled = Msg('Cancelled', 'Annulée');
 
-  static const policiesTitle = Msg('Your policies.', 'Vos politiques.');
+  static const policiesTitle = Msg('Your policies', 'Vos politiques');
   static const policiesEmpty = Msg(
     'No policies yet. Add the ones your organization has, and mark what needs a review.',
     'Aucune politique pour l’instant. Ajoutez celles de votre organisation et indiquez celles à réviser.',
@@ -55,7 +55,7 @@ abstract final class HrCompliance {
   static const missing = Msg('Missing', 'Manquante');
   static const lastReviewed = Msg('Last reviewed', 'Dernière révision');
 
-  static const complianceTitle = Msg('Where things stand.', 'Où en sont les choses.');
+  static const complianceTitle = Msg('Where things stand', 'Où en sont les choses');
   static const score = Msg('HR compliance score', 'Indice de conformité RH');
   static const scoreNone = Msg(
     'No score yet: add policies, tasks, findings or obligations and it starts from them.',

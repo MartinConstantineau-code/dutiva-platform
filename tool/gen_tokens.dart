@@ -339,6 +339,18 @@ String num2(num n) => n is int || n == n.roundToDouble() ? '${n.toInt()}.0' : '$
     'twoPanes',
     'Width at which a list and what it opens sit side by side (a desktop window).',
   ),
+  'paperColumn' => (
+    'paperColumn',
+    'The paper column: the widest a document drawn as its page grows.',
+  ),
+  'workingColumn' => (
+    'workingColumn',
+    'The working column: the widest a page of grids, tables or a list and its detail grows.',
+  ),
+  'railExtended' => (
+    'railExtended',
+    'Width at which the navigation rail shows its labels beside the icons.',
+  ),
   _ => (key, 'Layout: $key (logical pixels).'),
 };
 

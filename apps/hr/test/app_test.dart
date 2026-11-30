@@ -104,6 +104,18 @@ Future<void> openTab(WidgetTester tester, Msg tab, {bool french = false}) async 
   await tester.pumpAndSettle();
 }
 
+/// The settings: on a wide window their own page, from the rail's gear;
+/// on a phone the end of All areas.
+Future<void> openSettings(WidgetTester tester, {bool french = false}) async {
+  final gear = find.byKey(const ValueKey('open-settings'));
+  if (gear.evaluate().isEmpty) {
+    await openTab(tester, HrCommon.allAreasTab, french: french);
+    return;
+  }
+  await tester.tap(gear);
+  await tester.pumpAndSettle();
+}
+
 Future<void> openEstimates(WidgetTester tester, {bool french = false}) async {
   await openTab(tester, HrCommon.advisor, french: french);
   await press(tester, 'open-estimates');
@@ -457,7 +469,7 @@ void main() {
 
     testWidgets('signing out erases the device copy and returns to sign-in', (tester) async {
       final core = await pumpApp(tester);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       final out = find.byKey(const ValueKey('sign-out'));
       await reach(tester, out);
       await tester.tap(out);
@@ -782,7 +794,7 @@ void main() {
         ..agentLevel = 'prepare';
       await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
       await press(tester, 'approve-p-1');
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await reach(tester, find.text(HrAgent.what.en));
       expect(find.byKey(const ValueKey('agent-act')), findsNothing);
       expect(find.byKey(const ValueKey('agent-pause')), findsOneWidget);
@@ -800,7 +812,7 @@ void main() {
       final core = await seeded();
       await pumpApp(tester, core: core);
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await press(tester, 'agent-pause');
       expect(core.agentPaused, isTrue);
       await press(tester, 'agent-look');
@@ -811,14 +823,14 @@ void main() {
 
   group('where the Advisor runs (Dutiva staff)', () {
     Future<void> openModels(WidgetTester tester) async {
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-models')));
       await press(tester, 'open-models');
     }
 
     testWidgets('an owner who is not staff never sees it', (tester) async {
       await pumpApp(tester);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-export')));
       expect(find.byKey(const ValueKey('open-models')), findsNothing);
     });
@@ -859,7 +871,7 @@ void main() {
       final core = FakeCore(signedIn: 'staff@dutiva.ca', organization: 'Maple Bakery')
         ..staff = true;
       await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
-      await openTab(tester, HrCommon.allAreasTab, french: true);
+      await openSettings(tester, french: true);
       await reach(tester, find.byKey(const ValueKey('open-models')));
       await press(tester, 'open-models');
       expect(find.text(HrModels.staffNote.fr), findsOneWidget);
@@ -980,7 +992,7 @@ void main() {
     testWidgets('a member leaves, asked first', (tester) async {
       final core = FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'member');
       await pumpApp(tester, core: core);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-leave-organization')));
       await press(tester, 'open-leave-organization');
       expect(find.text('Leave Maple Bakery?'), findsOneWidget);
@@ -995,7 +1007,7 @@ void main() {
     testWidgets('the only owner is told how, in French', (tester) async {
       final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
       await pumpApp(tester, core: core, french: true, size: laptop);
-      await openTab(tester, HrCommon.allAreasTab, french: true);
+      await openSettings(tester, french: true);
       await reach(tester, find.byKey(const ValueKey('open-leave-organization')));
       await press(tester, 'open-leave-organization');
       await press(tester, 'leave-confirm');
@@ -1007,7 +1019,7 @@ void main() {
 
   group('an organization deleted by its owner', () {
     Future<void> openClose(WidgetTester tester, {bool french = false}) async {
-      await openTab(tester, HrCommon.allAreasTab, french: french);
+      await openSettings(tester, french: french);
       await reach(tester, find.byKey(const ValueKey('open-close-organization')));
       await press(tester, 'open-close-organization');
     }
@@ -1053,7 +1065,7 @@ void main() {
         tester,
         core: FakeCore(signedIn: 'admin@example.ca', organization: 'Maple Bakery', role: 'admin'),
       );
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-billing')));
       expect(find.byKey(const ValueKey('open-close-organization')), findsNothing);
     });
@@ -1553,7 +1565,7 @@ void main() {
 
   group('settings', () {
     Future<void> openSetting(WidgetTester tester, String key, {bool french = false}) async {
-      await openTab(tester, HrCommon.allAreasTab, french: french);
+      await openSettings(tester, french: french);
       final link = find.byKey(ValueKey(key));
       await reach(tester, link);
       await tester.tap(link);
@@ -1637,7 +1649,7 @@ void main() {
         tester,
         core: FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'manager'),
       );
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       final link = find.byKey(const ValueKey('open-organization'));
       await reach(tester, link);
       expect(find.byKey(const ValueKey('open-team')), findsNothing);
@@ -1670,7 +1682,7 @@ void main() {
 
     testWidgets('help sends and shows its reference; offline keeps the words', (tester) async {
       final core = await pumpApp(tester, french: true);
-      await openTab(tester, HrCommon.allAreasTab, french: true);
+      await openSettings(tester, french: true);
       final link = find.byKey(const ValueKey('open-help'));
       await reach(tester, link);
       await tester.tap(link);
@@ -1715,7 +1727,7 @@ void main() {
           ),
         ]);
       await pumpApp(tester, core: core, size: laptop);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       final link = find.byKey(const ValueKey('open-memory'));
       await reach(tester, link);
       await tester.tap(link);
@@ -1831,6 +1843,16 @@ void main() {
         String figure(String key) => tester.widget<Text>(find.byKey(ValueKey(key))).data!;
         expect(figure('stat-score'), '78');
         expect(find.text(tx(HrStats.overdue)), findsOneWidget);
+        if (size == laptop) {
+          // Side by side, the score and what needs attention are one width,
+          // in one row (the desktop audit, 2026-11-30).
+          Rect card(Finder inside) =>
+              tester.getRect(find.ancestor(of: inside, matching: find.byType(Card)).first);
+          final score = card(find.byKey(const ValueKey('stat-score')));
+          final attention = card(find.text(tx(HrStats.overdue)));
+          expect(score.width, closeTo(attention.width, 1));
+          expect(score.top, closeTo(attention.top, 1));
+        }
         expect(find.text(french ? 'Échéance dans 3 jours' : 'Due in 3 days'), findsOneWidget);
         expect(find.text(french ? 'Et 5 de plus.' : 'And 5 more.'), findsOneWidget);
         await reach(tester, find.byKey(const ValueKey('stat-active')));
@@ -2177,7 +2199,7 @@ void main() {
     testWidgets('language and theme switch at once', (tester) async {
       final prefs = Prefs();
       await pumpApp(tester, prefs: prefs);
-      await openTab(tester, HrCommon.allAreasTab);
+      await openSettings(tester);
       final french = find.text('Français');
       await reach(tester, french);
       await tester.tap(french);

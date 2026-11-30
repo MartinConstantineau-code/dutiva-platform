@@ -3,6 +3,7 @@
 // wrong by code; the score is the core's (HR's part of formula v5), shown
 // as a working signal, never a certification.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -112,20 +113,11 @@ class _Sheet extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: children,
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    title: title,
+    actions: actions,
+    padding: const EdgeInsets.all(Space.lg),
+    children: children,
   );
 }
 

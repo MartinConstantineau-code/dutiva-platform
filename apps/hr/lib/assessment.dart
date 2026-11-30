@@ -3,6 +3,7 @@
 // web's candidate page shows them. They are the server's (rule 3): this
 // screen only reads them, and says that a person makes the decision.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -59,46 +60,39 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     ];
     return DefaultTabController(
       length: tabs.length,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text('${context.t(HrHiring.assessment)} · ${widget.name}'),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [for (final t in tabs) Tab(text: context.t(t))],
-          ),
+      child: DutivaPage(
+        title: '${context.t(HrHiring.assessment)} · ${widget.name}',
+        bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [for (final t in tabs) Tab(text: context.t(t))],
         ),
-        body: SafeArea(
-          child: a == null
-              ? const Center(child: CircularProgressIndicator.adaptive())
-              : !widget.workspace.writes
-              ? _page([
-                  HrCard(children: [Quiet(context.t(HrHiring.adminsOnly))]),
-                ])
-              : TabBarView(
-                  children: [
-                    _page(_screening(a.screening)),
-                    _page(_workSample(a.workSample)),
-                    _page(_interview(a.interview)),
-                    _page(_scores(a.scores)),
-                  ],
-                ),
-        ),
+        body: a == null
+            ? const Center(child: CircularProgressIndicator.adaptive())
+            : !widget.workspace.writes
+            ? _page([
+                HrCard(children: [Quiet(context.t(HrHiring.adminsOnly))]),
+              ])
+            : TabBarView(
+                children: [
+                  _page(_screening(a.screening)),
+                  _page(_workSample(a.workSample)),
+                  _page(_interview(a.interview)),
+                  _page(_scores(a.scores)),
+                ],
+              ),
       ),
     );
   }
 
-  Widget _page(List<Widget> children) => Center(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 720),
-      child: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          Quiet(context.t(HrHiring.assessmentNote)),
-          const SizedBox(height: Space.md),
-          ...children,
-        ],
-      ),
+  Widget _page(List<Widget> children) => SelectionArea(
+    child: ListView(
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(HrHiring.assessmentNote)),
+        const SizedBox(height: Space.md),
+        ...children,
+      ],
     ),
   );
 

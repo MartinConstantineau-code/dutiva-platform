@@ -4,6 +4,7 @@
 // for staff and the core asks the server again before every change. All
 // online; nothing is kept on the device.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -14,6 +15,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
+import 'hr_places.dart';
 import 'workspace.dart';
 
 /// The words for a refused change, by the core's code.
@@ -79,9 +81,9 @@ class _ModelsLinkState extends State<ModelsLink> {
             leading: const Icon(LucideIcons.cpu),
             title: Text(context.t(HrModels.title)),
             trailing: Icon(LucideIcons.chevronRight, color: DutivaTokens.of(context).text3),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => ModelsScreen(core: widget.workspace.core)),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(settingsPageRoute(HrSettingsPaths.models, widget.workspace)!),
           ),
   );
 }
@@ -184,148 +186,136 @@ class _ModelsScreenState extends State<ModelsScreen> {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final providers = _providers;
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(HrModels.title))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
-              children: [
-                Quiet(context.t(HrModels.staffNote)),
-                const SizedBox(height: Space.md),
-                _said(context, ''),
-                if (providers == null && _error == null)
-                  const Center(child: CircularProgressIndicator.adaptive()),
-                if (providers != null) ...[
-                  HrCard(
-                    title: context.t(HrModels.routes),
-                    children: [
-                      Quiet(context.t(HrModels.routesNote)),
-                      if (_routes.isEmpty) Quiet(context.t(HrModels.routesMissing)),
-                      for (final r in _routes) _route(context, r, providers),
-                    ],
+    return DutivaPage(
+      title: context.t(HrModels.title),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(HrModels.staffNote)),
+        const SizedBox(height: Space.md),
+        _said(context, ''),
+        if (providers == null && _error == null)
+          const Center(child: CircularProgressIndicator.adaptive()),
+        if (providers != null) ...[
+          HrCard(
+            title: context.t(HrModels.routes),
+            children: [
+              Quiet(context.t(HrModels.routesNote)),
+              if (_routes.isEmpty) Quiet(context.t(HrModels.routesMissing)),
+              for (final r in _routes) _route(context, r, providers),
+            ],
+          ),
+          HrCard(
+            title: context.t(HrModels.providers),
+            children: [
+              Quiet(context.t(HrModels.providersNote)),
+              if (providers.isEmpty) Quiet(context.t(HrModels.providersEmpty)),
+              _said(context, 'providers'),
+              for (final p in providers)
+                ListTile(
+                  key: ValueKey('provider-${p.name}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(p.name),
+                  subtitle: Text(
+                    [
+                      p.baseUrl ?? '—',
+                      context.t(p.secretName == null ? HrModels.keyless : HrModels.keyed),
+                      context.t(p.active ? HrModels.active : HrModels.inactive),
+                      if (_probed[p.id] case (final ok, final n))
+                        ok
+                            ? context.tf(HrModels.probeOk, {'count': '$n'})
+                            : context.t(HrModels.probeFail),
+                    ].join(' · '),
+                    style: TextStyle(color: t.text2),
                   ),
-                  HrCard(
-                    title: context.t(HrModels.providers),
+                  trailing: Wrap(
+                    spacing: Space.xs,
                     children: [
-                      Quiet(context.t(HrModels.providersNote)),
-                      if (providers.isEmpty) Quiet(context.t(HrModels.providersEmpty)),
-                      _said(context, 'providers'),
-                      for (final p in providers)
-                        ListTile(
-                          key: ValueKey('provider-${p.name}'),
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(p.name),
-                          subtitle: Text(
-                            [
-                              p.baseUrl ?? '—',
-                              context.t(p.secretName == null ? HrModels.keyless : HrModels.keyed),
-                              context.t(p.active ? HrModels.active : HrModels.inactive),
-                              if (_probed[p.id] case (final ok, final n))
-                                ok
-                                    ? context.tf(HrModels.probeOk, {'count': '$n'})
-                                    : context.t(HrModels.probeFail),
-                            ].join(' · '),
-                            style: TextStyle(color: t.text2),
-                          ),
-                          trailing: Wrap(
-                            spacing: Space.xs,
-                            children: [
-                              if (p.baseUrl != null)
-                                TextButton(
-                                  onPressed: _busy ? null : () => _probe(p),
-                                  child: Text(context.t(HrModels.probe)),
-                                ),
-                              TextButton(
-                                key: ValueKey('provider-toggle-${p.name}'),
-                                onPressed: _busy
-                                    ? null
-                                    : () => _run(
-                                        'providers',
-                                        () => widget.core.setModelProviderActive(p.id, !p.active),
-                                        p.active ? HrModels.inactive : HrModels.active,
-                                      ),
-                                child: Text(
-                                  context.t(p.active ? HrModels.deactivate : HrModels.activate),
-                                ),
-                              ),
-                            ],
-                          ),
+                      if (p.baseUrl != null)
+                        TextButton(
+                          onPressed: _busy ? null : () => _probe(p),
+                          child: Text(context.t(HrModels.probe)),
                         ),
-                    ],
-                  ),
-                  HrCard(
-                    title: context.t(HrModels.register),
-                    children: [
-                      TextField(
-                        key: const ValueKey('provider-name'),
-                        controller: _name,
-                        decoration: InputDecoration(
-                          labelText: context.t(HrModels.name),
-                          hintText: context.t(HrModels.namePlaceholder),
-                        ),
-                      ),
-                      const SizedBox(height: Space.md),
-                      TextField(
-                        key: const ValueKey('provider-url'),
-                        controller: _url,
-                        keyboardType: TextInputType.url,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: context.t(HrModels.url),
-                          hintText: context.t(HrModels.urlPlaceholder),
-                        ),
-                      ),
-                      const SizedBox(height: Space.md),
-                      TextField(
-                        key: const ValueKey('provider-secret'),
-                        controller: _secret,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          labelText: context.t(HrModels.secret),
-                          hintText: 'LOCAL_LLM_API_KEY',
-                          helperText: context.t(HrModels.secretNote),
-                          helperMaxLines: 3,
-                        ),
-                      ),
-                      const SizedBox(height: Space.md),
-                      Text(context.t(HrModels.accepts)),
-                      _Accepts(
-                        prefix: 'new-',
-                        value: _accepts,
-                        onChanged: (v) => setState(() => _accepts = v),
-                      ),
-                      const SizedBox(height: Space.md),
-                      FilledButton(
-                        key: const ValueKey('provider-register'),
+                      TextButton(
+                        key: ValueKey('provider-toggle-${p.name}'),
                         onPressed: _busy
                             ? null
-                            : () => _run('register', () async {
-                                await widget.core.registerModelProvider(
-                                  _name.text,
-                                  _url.text,
-                                  _secret.text.trim().isEmpty ? null : _secret.text,
-                                  _accepts.toList(),
-                                );
-                                _name.clear();
-                                _url.clear();
-                                _secret.clear();
-                                _accepts = const {};
-                              }, HrModels.registered),
-                        child: Text(context.t(HrModels.registerSubmit)),
+                            : () => _run(
+                                'providers',
+                                () => widget.core.setModelProviderActive(p.id, !p.active),
+                                p.active ? HrModels.inactive : HrModels.active,
+                              ),
+                        child: Text(context.t(p.active ? HrModels.deactivate : HrModels.activate)),
                       ),
-                      _said(context, 'register'),
                     ],
                   ),
-                ],
-              ],
-            ),
+                ),
+            ],
           ),
-        ),
-      ),
+          HrCard(
+            title: context.t(HrModels.register),
+            children: [
+              TextField(
+                key: const ValueKey('provider-name'),
+                controller: _name,
+                decoration: InputDecoration(
+                  labelText: context.t(HrModels.name),
+                  hintText: context.t(HrModels.namePlaceholder),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              TextField(
+                key: const ValueKey('provider-url'),
+                controller: _url,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: context.t(HrModels.url),
+                  hintText: context.t(HrModels.urlPlaceholder),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              TextField(
+                key: const ValueKey('provider-secret'),
+                controller: _secret,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: context.t(HrModels.secret),
+                  hintText: 'LOCAL_LLM_API_KEY',
+                  helperText: context.t(HrModels.secretNote),
+                  helperMaxLines: 3,
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              Text(context.t(HrModels.accepts)),
+              _Accepts(
+                prefix: 'new-',
+                value: _accepts,
+                onChanged: (v) => setState(() => _accepts = v),
+              ),
+              const SizedBox(height: Space.md),
+              FilledButton(
+                key: const ValueKey('provider-register'),
+                onPressed: _busy
+                    ? null
+                    : () => _run('register', () async {
+                        await widget.core.registerModelProvider(
+                          _name.text,
+                          _url.text,
+                          _secret.text.trim().isEmpty ? null : _secret.text,
+                          _accepts.toList(),
+                        );
+                        _name.clear();
+                        _url.clear();
+                        _secret.clear();
+                        _accepts = const {};
+                      }, HrModels.registered),
+                child: Text(context.t(HrModels.registerSubmit)),
+              ),
+              _said(context, 'register'),
+            ],
+          ),
+        ],
+      ],
     );
   }
 

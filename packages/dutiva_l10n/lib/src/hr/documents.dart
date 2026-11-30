@@ -4,9 +4,20 @@ part of '../../hr.dart';
 /// templates' own words come from the core's library, authored in both
 /// languages in the HR web app.
 abstract final class HrDocuments {
-  static const title = Msg('Your documents.', 'Vos documents.');
+  static const title = Msg('Your documents', 'Vos documents');
   static const yours = Msg('Documents', 'Documents');
   static const library = Msg('Library', 'Bibliothèque');
+  // Finding a template on a wide window (the desktop audit, 2026-11-30).
+  static const libraryFind = Msg('Find a template', 'Trouver un modèle'); // [FR self-authored]
+  static const libraryEverywhere = Msg(
+    'Every jurisdiction',
+    'Toutes les juridictions',
+  ); // [FR self-authored]
+  static const libraryNone = Msg(
+    // [FR self-authored]
+    'No template matches. Try fewer words or every jurisdiction.',
+    'Aucun modèle ne correspond. Essayez moins de mots ou toutes les juridictions.',
+  );
   static const empty = Msg(
     'No documents yet. Start from a template in the library.',
     'Aucun document pour l’instant. Partez d’un modèle de la bibliothèque.',

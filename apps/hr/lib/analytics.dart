@@ -3,15 +3,17 @@
 // one column on a phone, two on a wide window; a bar's length is its
 // figure, and every figure is also written out, for a screen reader too.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'compliance.dart' show ComplianceScreen, TasksScreen, today;
+import 'compliance.dart' show today;
 import 'core_port.dart';
-import 'records.dart' show CaseScreen, PersonForm;
+import 'records.dart' show CaseScreen;
 import 'screens.dart';
+import 'hr_places.dart';
 import 'workspace.dart';
 
 class AnalyticsScreen extends StatefulWidget {
@@ -51,12 +53,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     }
   }
 
-  void _open(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  void _open(Route<void> page) => Navigator.of(context).push(page);
 
   void _person(String? id) {
     final p = widget.workspace.people.where((p) => p.id == id).firstOrNull;
-    if (p != null) _open(PersonForm(workspace: widget.workspace, person: p));
+    if (p != null) _open(personRoute(widget.workspace, p));
+  }
+
+  void _case(String id) {
+    final w = widget.workspace;
+    final c = w.cases.where((c) => c.id == id).firstOrNull;
+    _open(
+      c == null
+          ? MaterialPageRoute<void>(
+              builder: (_) => CaseScreen(workspace: w, caseId: id),
+            )
+          : caseRoute(w, c),
+    );
   }
 
   bool get _fr => context.isFrench;
@@ -69,57 +82,67 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     final a = _a;
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(HrCommon.analytics))),
-      body: SafeArea(
-        child: _refused
-            ? Center(child: Quiet(context.t(HrStats.notAllowed)))
-            : a == null
-            ? const Center(child: CircularProgressIndicator.adaptive())
-            : _empty(a)
-            ? ListView(
-                padding: const EdgeInsets.all(Space.lg),
-                children: [
-                  HrCard(
-                    title: context.t(HrStats.emptyTitle),
-                    children: [Quiet(context.t(HrStats.emptyBody))],
-                  ),
-                ],
-              )
-            : LayoutBuilder(
-                builder: (context, box) {
-                  final cards = _cards(a);
-                  final wide = box.maxWidth >= 900;
-                  return ListView(
-                    key: const ValueKey('analytics'),
-                    padding: const EdgeInsets.all(Space.lg),
+    final title = context.t(HrCommon.analytics);
+    if (_refused) {
+      return DutivaPage(
+        title: title,
+        body: Center(child: Quiet(context.t(HrStats.notAllowed))),
+      );
+    }
+    if (a == null) {
+      return DutivaPage(
+        title: title,
+        body: const Center(child: CircularProgressIndicator.adaptive()),
+      );
+    }
+    if (_empty(a)) {
+      return DutivaPage(
+        title: title,
+        padding: const EdgeInsets.all(Space.lg),
+        children: [
+          HrCard(
+            title: context.t(HrStats.emptyTitle),
+            children: [Quiet(context.t(HrStats.emptyBody))],
+          ),
+        ],
+      );
+    }
+    // On a wide window the cards sit in rows, each as wide as its
+    // neighbours, in a set order: the score, what needs attention and the
+    // headcount first (the desktop audit, 2026-11-30).
+    return DutivaPage(
+      title: title,
+      width: PageWidth.working,
+      padding: const EdgeInsets.all(Space.lg),
+      listKey: const ValueKey('analytics'),
+      children: [
+        Quiet(context.t(HrStats.liveNote)),
+        const SizedBox(height: Space.md),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cards = _cards(a);
+            final across = box.maxWidth >= 1100 ? 3 : (box.maxWidth >= 900 ? 2 : 1);
+            if (across == 1) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: cards);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < cards.length; i += across)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Quiet(context.t(HrStats.liveNote)),
-                      const SizedBox(height: Space.md),
-                      if (!wide)
-                        ...cards
-                      else
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                children: [for (var i = 0; i < cards.length; i += 2) cards[i]],
-                              ),
-                            ),
-                            const SizedBox(width: Space.md),
-                            Expanded(
-                              child: Column(
-                                children: [for (var i = 1; i < cards.length; i += 2) cards[i]],
-                              ),
-                            ),
-                          ],
-                        ),
+                      for (var j = i; j < i + across; j++) ...[
+                        if (j > i) const SizedBox(width: Space.md),
+                        Expanded(child: j < cards.length ? cards[j] : const SizedBox.shrink()),
+                      ],
                     ],
-                  );
-                },
-              ),
-      ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -155,38 +178,44 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _bars(List<(String, int)> rows, {int? max}) {
     final t = DutivaTokens.of(context);
     final top = max ?? rows.fold<int>(1, (m, r) => r.$2 > m ? r.$2 : m);
-    return Column(
+    return Table(
+      columnWidths: const {
+        0: IntrinsicColumnWidth(),
+        1: FlexColumnWidth(),
+        2: FixedColumnWidth(48),
+      },
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         for (final (label, value) in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.xs),
-            child: Row(
-              children: [
-                SizedBox(width: 96, child: Text(label, overflow: TextOverflow.ellipsis)),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Radii.pill),
-                      child: LinearProgressIndicator(
-                        value: top == 0 ? 0 : value / top,
-                        minHeight: 8,
-                        color: t.signal,
-                        backgroundColor: t.signalSoft,
-                      ),
+          TableRow(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: Space.sm, bottom: Space.xs),
+                child: Text(label),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                    child: LinearProgressIndicator(
+                      value: top == 0 ? 0 : value / top,
+                      minHeight: 8,
+                      color: t.signal,
+                      backgroundColor: t.signalSoft,
                     ),
                   ),
                 ),
-                const SizedBox(width: Space.sm),
-                SizedBox(
-                  width: 40,
-                  child: Text(
-                    '$value',
-                    textAlign: TextAlign.end,
-                    style: dataStyle(color: t.text2),
-                  ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: Text(
+                  '$value',
+                  textAlign: TextAlign.end,
+                  style: dataStyle(color: t.text2),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
       ],
     );
@@ -223,7 +252,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ] else
           Quiet(context.t(HrStats.scoreEmpty)),
         TextButton(
-          onPressed: () => _open(ComplianceScreen(workspace: widget.workspace)),
+          onPressed: () => _open(hrAreaRoute(HrCommon.compliance, widget.workspace)),
           child: Text(context.t(HrCommon.compliance)),
         ),
       ],
@@ -265,9 +294,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ),
             onTap: () => switch (x.kind) {
-              'case' => _open(CaseScreen(workspace: widget.workspace, caseId: x.id)),
-              'task' => _open(TasksScreen(workspace: widget.workspace)),
-              'obligation' => _open(ComplianceScreen(workspace: widget.workspace)),
+              'case' => _case(x.id),
+              'task' => _open(hrAreaRoute(HrCompliance.tasks, widget.workspace)),
+              'obligation' => _open(hrAreaRoute(HrCommon.compliance, widget.workspace)),
               _ => _person(x.personId),
             },
           ),
@@ -329,7 +358,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ? context.t(HrStats.dayOne)
                     : context.tf(HrStats.days, {'n': '${x.days}'}),
               ),
-              onTap: () => _open(CaseScreen(workspace: widget.workspace, caseId: x.id)),
+              onTap: () => _case(x.id),
             ),
         ],
       ],

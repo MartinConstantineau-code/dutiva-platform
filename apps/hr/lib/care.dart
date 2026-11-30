@@ -8,6 +8,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -22,21 +23,8 @@ import 'screens.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
-Widget _page(BuildContext context, String title, List<Widget> children) => Scaffold(
-  appBar: AppBar(title: Text(title)),
-  body: SafeArea(
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(Space.lg),
-          children: children,
-        ),
-      ),
-    ),
-  ),
-);
+Widget _page(BuildContext context, String title, List<Widget> children) =>
+    DutivaPage(title: title, padding: const EdgeInsets.all(Space.lg), children: children);
 
 /// Shares a file the way the platform shares one; tests replace it.
 typedef ShareFile = Future<void> Function(String name, String text, String subject);

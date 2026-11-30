@@ -5,6 +5,7 @@
 // every rule: the gates, the merge, the frozen first version, the
 // signing sequence. The app draws the blocks it is given.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -16,6 +17,7 @@ import 'adaptive.dart';
 import 'care.dart' show ShareBytes, shareBytes;
 import 'compliance.dart' show today;
 import 'core_port.dart';
+import 'hr_places.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
@@ -171,8 +173,11 @@ class DocPaper extends StatelessWidget {
 }
 
 class DocumentsScreen extends StatefulWidget {
-  const DocumentsScreen({super.key, required this.workspace});
+  const DocumentsScreen({super.key, required this.workspace, this.library = false});
   final Workspace workspace;
+
+  /// Opens on the template library.
+  final bool library;
 
   @override
   State<DocumentsScreen> createState() => _DocumentsScreenState();
@@ -186,26 +191,32 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(HrCommon.documents)),
+  Widget build(BuildContext context) {
+    final wide = isWideWindow(context);
+    return DefaultTabController(
+      length: 2,
+      initialIndex: widget.library ? 1 : 0,
+      child: DutivaPage(
+        title: context.t(HrCommon.documents),
+        width: PageWidth.working,
         bottom: TabBar(
+          // On a wide window the tabs sit together at the left.
+          isScrollable: wide,
+          tabAlignment: wide ? TabAlignment.start : null,
           tabs: [
             Tab(text: context.t(HrDocuments.yours)),
             Tab(key: const ValueKey('library-tab'), text: context.t(HrDocuments.library)),
           ],
         ),
+        body: TabBarView(
+          children: [
+            _Yours(workspace: widget.workspace),
+            _Library(workspace: widget.workspace),
+          ],
+        ),
       ),
-      body: TabBarView(
-        children: [
-          _Yours(workspace: widget.workspace),
-          _Library(workspace: widget.workspace),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class _Yours extends StatelessWidget {
@@ -217,87 +228,144 @@ class _Yours extends StatelessWidget {
     listenable: workspace,
     builder: (context, _) {
       final t = DutivaTokens.of(context);
-      return ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          if (workspace.documents.isEmpty)
-            HrCard(children: [Quiet(context.t(HrDocuments.empty))])
-          else
-            HrCard(
-              children: [
-                for (final d in workspace.documents)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(d.title),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          [
-                            d.reference,
-                            context.t(docStatusName(d.status)),
-                            if (workspace.person(d.employeeId) case final p?) p.name,
-                          ].join(' · '),
-                          style: TextStyle(color: t.text2),
-                        ),
-                        SyncLine(pending: d.pendingSync, error: d.syncError),
-                      ],
-                    ),
-                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => DocumentScreen(workspace: workspace, id: d.id),
+      return SelectionArea(
+        child: ListView(
+          padding: const EdgeInsets.all(Space.lg),
+          children: [
+            if (workspace.documents.isEmpty)
+              HrCard(children: [Quiet(context.t(HrDocuments.empty))])
+            else
+              HrCard(
+                children: [
+                  for (final d in workspace.documents)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(d.title),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            [
+                              d.reference,
+                              context.t(docStatusName(d.status)),
+                              if (workspace.person(d.employeeId) case final p?) p.name,
+                            ].join(' · '),
+                            style: TextStyle(color: t.text2),
+                          ),
+                          SyncLine(pending: d.pendingSync, error: d.syncError),
+                        ],
                       ),
+                      trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                      onTap: () =>
+                          Navigator.of(context).push(documentRoute(workspace, d.id, d.title)),
                     ),
-                  ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       );
     },
   );
 }
 
-class _Library extends StatelessWidget {
+/// The template library: found by words and by jurisdiction, its
+/// categories side by side on a wide window.
+class _Library extends StatefulWidget {
   const _Library({required this.workspace});
   final Workspace workspace;
 
   @override
+  State<_Library> createState() => _LibraryState();
+}
+
+class _LibraryState extends State<_Library> {
+  String _query = '';
+
+  /// `ON`, `QC` or `FED`; null for every jurisdiction.
+  String? _where;
+
+  bool _matches(HrTemplateSummary x) {
+    if (_where case final j? when !x.jurisdictions.contains(j)) return false;
+    final words = foldForFind(_query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final hay = foldForFind('${x.name} ${x.tid} ${x.description}');
+    return words.every(hay.contains);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final workspace = widget.workspace;
     final lang = _lang(context);
     final t = DutivaTokens.of(context);
-    final all = workspace.core.templates(lang, workspace.headcount, false);
+    final all = workspace.core.templates(lang, workspace.headcount, false).where(_matches);
+    final cards = [
+      for (final c in workspace.core.templateCategories(lang))
+        if (all.where((x) => x.category == c.id).toList() case final items when items.isNotEmpty)
+          HrCard(
+            title: c.name,
+            children: [
+              Quiet(c.description),
+              for (final x in items)
+                ListTile(
+                  key: ValueKey('template-${x.tid}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(x.name),
+                  subtitle: Text(
+                    [
+                      x.tid,
+                      context.t(_applies(x.applicability)),
+                      x.jurisdictions.join(' / '),
+                    ].join(' · '),
+                    style: TextStyle(color: x.applicability == 'required' ? t.warn : t.text2),
+                  ),
+                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                  onTap: () => Navigator.of(context).push(templateRoute(workspace, x)),
+                ),
+            ],
+          ),
+    ];
     return ListView(
       padding: const EdgeInsets.all(Space.lg),
       children: [
-        for (final c in workspace.core.templateCategories(lang))
-          if (all.where((x) => x.category == c.id).toList() case final items when items.isNotEmpty)
-            HrCard(
-              title: c.name,
+        Wrap(
+          spacing: Space.md,
+          runSpacing: Space.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: TextField(
+                key: const ValueKey('library-find'),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(LucideIcons.search),
+                  labelText: context.t(HrDocuments.libraryFind),
+                ),
+                onChanged: (q) => setState(() => _query = q),
+              ),
+            ),
+            Wrap(
+              spacing: Space.sm,
               children: [
-                Quiet(c.description),
-                for (final x in items)
-                  ListTile(
-                    key: ValueKey('template-${x.tid}'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(x.name),
-                    subtitle: Text(
-                      [
-                        x.tid,
-                        context.t(_applies(x.applicability)),
-                        x.jurisdictions.join(' / '),
-                      ].join(' · '),
-                      style: TextStyle(color: x.applicability == 'required' ? t.warn : t.text2),
-                    ),
-                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => GenerateScreen(workspace: workspace, template: x),
-                      ),
-                    ),
+                for (final (code, name) in [
+                  (null, HrDocuments.libraryEverywhere),
+                  ('ON', _jurisdictionName('ON')),
+                  ('QC', _jurisdictionName('QC')),
+                  ('FED', _jurisdictionName('FED')),
+                ])
+                  ChoiceChip(
+                    key: ValueKey('library-where-${code ?? 'all'}'),
+                    label: Text(context.t(name)),
+                    selected: _where == code,
+                    onSelected: (_) => setState(() => _where = code),
                   ),
               ],
             ),
+          ],
+        ),
+        const SizedBox(height: Space.md),
+        if (cards.isEmpty)
+          HrCard(children: [Quiet(context.t(HrDocuments.libraryNone))])
+        else
+          CardGrid(children: cards),
       ],
     );
   }
@@ -365,11 +433,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
       );
       Feel.commit();
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => DocumentScreen(workspace: widget.workspace, id: id),
-        ),
-      );
+      await Navigator.of(context)
+          .pushReplacement(documentRoute(widget.workspace, id, widget.template.name));
     } on Failure catch (f) {
       setState(() => _error = f.code == 'missing_answers' ? HrDocuments.missing : ruleMessage(f));
     }
@@ -496,45 +561,50 @@ class _GenerateScreenState extends State<GenerateScreen> {
         Quiet(context.t(HrAccess.readOnly)),
     ];
     final paper = rendered == null ? const SizedBox.shrink() : DocPaper(blocks: rendered.blocks);
-    return Scaffold(
-      appBar: AppBar(title: Text(x.name)),
-      body: SafeArea(
-        child: wide
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ListView(padding: const EdgeInsets.all(Space.lg), children: form),
+    return DutivaPage(
+      title: x.name,
+      width: PageWidth.working,
+      body: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ListView(
+                    primary: true,
+                    padding: const EdgeInsets.all(Space.lg),
+                    children: form,
                   ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(Space.lg),
-                      children: [
-                        Text(
-                          context.t(HrDocuments.preview),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: Space.sm),
-                        paper,
-                      ],
-                    ),
+                ),
+                Expanded(
+                  child: ListView(
+                    primary: false,
+                    padding: const EdgeInsets.all(Space.lg),
+                    children: [
+                      Text(
+                        context.t(HrDocuments.preview),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: Space.sm),
+                      paper,
+                    ],
                   ),
-                ],
-              )
-            : ListView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.all(Space.lg),
-                children: [
-                  ...form,
-                  const SizedBox(height: Space.lg),
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    title: Text(context.t(HrDocuments.preview)),
-                    children: [paper],
-                  ),
-                ],
-              ),
-      ),
+                ),
+              ],
+            )
+          : ListView(
+              primary: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Space.lg),
+              children: [
+                ...form,
+                const SizedBox(height: Space.lg),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(context.t(HrDocuments.preview)),
+                  children: [paper],
+                ),
+              ],
+            ),
     );
   }
 }
@@ -637,178 +707,158 @@ class _DocumentScreenState extends State<DocumentScreen> {
     final doc = d.document;
     final w = widget.workspace;
     final out = doc.status == 'sent_for_signature' || doc.status == 'partially_signed';
-    return Scaffold(
-      appBar: AppBar(title: Text(doc.title)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: ListView(
-              padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: doc.title,
+      width: PageWidth.paper,
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Text(
+          [
+            doc.reference,
+            context.t(docStatusName(doc.status)),
+            context.t(_jurisdictionName(doc.jurisdiction)),
+          ].join(' · '),
+          key: const ValueKey('doc-status'),
+        ),
+        SyncLine(pending: doc.pendingSync, error: doc.syncError),
+        if (_error != null) FormError(context.t(_error!)),
+        const SizedBox(height: Space.md),
+        if (w.writes)
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              if (doc.status == 'draft')
+                FilledButton(
+                  key: const ValueKey('approve-document'),
+                  onPressed: () => _do(() => w.approveDocument(doc.id)),
+                  child: Text(context.t(HrDocuments.approve)),
+                ),
+              if (doc.status == 'approved' && doc.signatureStatus == 'not_sent')
+                FilledButton.icon(
+                  key: const ValueKey('send-document'),
+                  onPressed: _send,
+                  icon: const Icon(LucideIcons.penLine),
+                  label: Text(context.t(HrDocuments.send)),
+                ),
+              if (out)
+                OutlinedButton(
+                  key: const ValueKey('void-document'),
+                  onPressed: () => _do(() => w.voidSignature(doc.id)),
+                  child: Text(context.t(HrDocuments.voidIt)),
+                ),
+              if (doc.signatureStatus == 'signed')
+                FilledButton.icon(
+                  key: const ValueKey('export-pdf'),
+                  onPressed: () => _shareFile((lang) => w.core.exportDocumentPdf(doc.id, lang)),
+                  icon: const Icon(LucideIcons.fileDown),
+                  label: Text(context.t(HrDocuments.exportPdf)),
+                ),
+              if (!out && doc.status != 'archived')
+                TextButton(
+                  key: const ValueKey('archive-document'),
+                  onPressed: () => _do(() => w.archiveDocument(doc.id)),
+                  child: Text(context.t(HrDocuments.archive)),
+                ),
+            ],
+          ),
+        const SizedBox(height: Space.md),
+        DocPaper(blocks: d.blocks),
+        const SizedBox(height: Space.md),
+        // Any document, signed or not, as the web's document studio.
+        HrCard(
+          title: context.t(HrDocCopy.title),
+          children: [
+            Quiet(context.t(HrDocCopy.note)),
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               children: [
-                Text(
-                  [
-                    doc.reference,
-                    context.t(docStatusName(doc.status)),
-                    context.t(_jurisdictionName(doc.jurisdiction)),
-                  ].join(' · '),
-                  key: const ValueKey('doc-status'),
+                OutlinedButton.icon(
+                  key: const ValueKey('export-docx'),
+                  onPressed: () =>
+                      _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'docx')),
+                  icon: const Icon(LucideIcons.fileType),
+                  label: Text(context.t(HrDocCopy.word)),
                 ),
-                SyncLine(pending: doc.pendingSync, error: doc.syncError),
-                if (_error != null) FormError(context.t(_error!)),
-                const SizedBox(height: Space.md),
-                if (w.writes)
-                  Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.sm,
-                    children: [
-                      if (doc.status == 'draft')
-                        FilledButton(
-                          key: const ValueKey('approve-document'),
-                          onPressed: () => _do(() => w.approveDocument(doc.id)),
-                          child: Text(context.t(HrDocuments.approve)),
-                        ),
-                      if (doc.status == 'approved' && doc.signatureStatus == 'not_sent')
-                        FilledButton.icon(
-                          key: const ValueKey('send-document'),
-                          onPressed: _send,
-                          icon: const Icon(LucideIcons.penLine),
-                          label: Text(context.t(HrDocuments.send)),
-                        ),
-                      if (out)
-                        OutlinedButton(
-                          key: const ValueKey('void-document'),
-                          onPressed: () => _do(() => w.voidSignature(doc.id)),
-                          child: Text(context.t(HrDocuments.voidIt)),
-                        ),
-                      if (doc.signatureStatus == 'signed')
-                        FilledButton.icon(
-                          key: const ValueKey('export-pdf'),
-                          onPressed: () =>
-                              _shareFile((lang) => w.core.exportDocumentPdf(doc.id, lang)),
-                          icon: const Icon(LucideIcons.fileDown),
-                          label: Text(context.t(HrDocuments.exportPdf)),
-                        ),
-                      if (!out && doc.status != 'archived')
-                        TextButton(
-                          key: const ValueKey('archive-document'),
-                          onPressed: () => _do(() => w.archiveDocument(doc.id)),
-                          child: Text(context.t(HrDocuments.archive)),
-                        ),
-                    ],
-                  ),
-                const SizedBox(height: Space.md),
-                DocPaper(blocks: d.blocks),
-                const SizedBox(height: Space.md),
-                // Any document, signed or not, as the web's document studio.
-                HrCard(
-                  title: context.t(HrDocCopy.title),
-                  children: [
-                    Quiet(context.t(HrDocCopy.note)),
-                    const SizedBox(height: Space.sm),
-                    Wrap(
-                      spacing: Space.sm,
-                      runSpacing: Space.sm,
-                      children: [
-                        OutlinedButton.icon(
-                          key: const ValueKey('export-docx'),
-                          onPressed: () =>
-                              _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'docx')),
-                          icon: const Icon(LucideIcons.fileType),
-                          label: Text(context.t(HrDocCopy.word)),
-                        ),
-                        OutlinedButton.icon(
-                          key: const ValueKey('export-copy-pdf'),
-                          onPressed: () =>
-                              _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'pdf')),
-                          icon: const Icon(LucideIcons.fileDown),
-                          label: Text(context.t(HrDocCopy.pdf)),
-                        ),
-                      ],
-                    ),
-                  ],
+                OutlinedButton.icon(
+                  key: const ValueKey('export-copy-pdf'),
+                  onPressed: () => _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'pdf')),
+                  icon: const Icon(LucideIcons.fileDown),
+                  label: Text(context.t(HrDocCopy.pdf)),
                 ),
-                const SizedBox(height: Space.md),
-                if (d.signers.isNotEmpty)
-                  HrCard(
-                    title: context.t(HrDocuments.signers),
-                    children: [
-                      for (final s in d.signers)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Text('${s.order}'),
-                          title: Text(s.name),
-                          subtitle: Text(
-                            s.signedAt != null
-                                ? context.tf(HrDocuments.signed, {
-                                    'date': s.signedAt!.substring(0, 10),
-                                  })
-                                : '${s.email} · ${s.status}',
-                          ),
-                        ),
-                    ],
-                  ),
-                if (doc.signatureStatus == 'signed')
-                  HrCard(
-                    title: context.t(HrDocuments.completionRecord),
-                    children: [
-                      if (w.writes) Quiet(context.t(HrDocuments.exportNote)),
-                      TextButton.icon(
-                        key: const ValueKey('completion-record'),
-                        onPressed: () =>
-                            _shareFile((lang) => w.core.completionRecord(doc.id, lang)),
-                        icon: const Icon(LucideIcons.fileText),
-                        label: Text(context.t(HrDocuments.downloadRecord)),
-                      ),
-                    ],
-                  ),
-                if (_stored.isNotEmpty)
-                  HrCard(
-                    title: context.t(HrDocuments.storedExports),
-                    children: [
-                      for (final e in _stored)
-                        ListTile(
-                          key: ValueKey('stored-${e.id}'),
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(LucideIcons.fileDown),
-                          title: Text(
-                            context.tf(HrDocuments.exportVersion, {
-                              'n': '${e.version}',
-                              'date': e.createdAt == null
-                                  ? ''
-                                  : formatDay(
-                                      e.createdAt!.substring(0, 10),
-                                      french: context.isFrench,
-                                    ),
-                            }),
-                          ),
-                          onTap: () {
-                            final lang = _lang(context);
-                            _do(() async => widget.open(await w.core.storedExportLink(e.id, lang)));
-                          },
-                        ),
-                    ],
-                  ),
-                HrCard(
-                  title: context.t(HrDocuments.trail),
-                  children: [
-                    for (final e in d.events)
-                      Text(
-                        [
-                          e.at?.substring(0, 10) ?? '',
-                          e.event.replaceAll('_', ' '),
-                          e.actor,
-                        ].join(' · '),
-                        style: TextStyle(color: t.text2),
-                      ),
-                  ],
-                ),
-                Quiet(context.t(HrCommon.disclaimer)),
               ],
             ),
-          ),
+          ],
         ),
-      ),
+        const SizedBox(height: Space.md),
+        if (d.signers.isNotEmpty)
+          HrCard(
+            title: context.t(HrDocuments.signers),
+            children: [
+              for (final s in d.signers)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Text('${s.order}'),
+                  title: Text(s.name),
+                  subtitle: Text(
+                    s.signedAt != null
+                        ? context.tf(HrDocuments.signed, {'date': s.signedAt!.substring(0, 10)})
+                        : '${s.email} · ${s.status}',
+                  ),
+                ),
+            ],
+          ),
+        if (doc.signatureStatus == 'signed')
+          HrCard(
+            title: context.t(HrDocuments.completionRecord),
+            children: [
+              if (w.writes) Quiet(context.t(HrDocuments.exportNote)),
+              TextButton.icon(
+                key: const ValueKey('completion-record'),
+                onPressed: () => _shareFile((lang) => w.core.completionRecord(doc.id, lang)),
+                icon: const Icon(LucideIcons.fileText),
+                label: Text(context.t(HrDocuments.downloadRecord)),
+              ),
+            ],
+          ),
+        if (_stored.isNotEmpty)
+          HrCard(
+            title: context.t(HrDocuments.storedExports),
+            children: [
+              for (final e in _stored)
+                ListTile(
+                  key: ValueKey('stored-${e.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.fileDown),
+                  title: Text(
+                    context.tf(HrDocuments.exportVersion, {
+                      'n': '${e.version}',
+                      'date': e.createdAt == null
+                          ? ''
+                          : formatDay(e.createdAt!.substring(0, 10), french: context.isFrench),
+                    }),
+                  ),
+                  onTap: () {
+                    final lang = _lang(context);
+                    _do(() async => widget.open(await w.core.storedExportLink(e.id, lang)));
+                  },
+                ),
+            ],
+          ),
+        HrCard(
+          title: context.t(HrDocuments.trail),
+          children: [
+            for (final e in d.events)
+              Text(
+                [e.at?.substring(0, 10) ?? '', e.event.replaceAll('_', ' '), e.actor].join(' · '),
+                style: TextStyle(color: t.text2),
+              ),
+          ],
+        ),
+        Quiet(context.t(HrCommon.disclaimer)),
+      ],
     );
   }
 }

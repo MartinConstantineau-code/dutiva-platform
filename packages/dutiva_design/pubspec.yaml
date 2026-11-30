@@ -13,6 +13,10 @@ dependencies:
   cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
+  # Addresses without the `#` in the browser (places.dart, useAppPathUrls):
+  # Flutter's own, from the SDK.
+  flutter_web_plugins:
+    sdk: flutter
   material_ui: ^1.11.1
 
 dev_dependencies:

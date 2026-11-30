@@ -4,7 +4,7 @@ part of '../../hr.dart';
 /// flows' and guides' own words come from the core's library, authored in
 /// both languages in the HR web app.
 abstract final class HrFlows {
-  static const title = Msg('Decide it step by step.', 'Décider, étape par étape.');
+  static const title = Msg('Decide it step by step', 'Décider, étape par étape');
   static const intro = Msg(
     'Each workflow asks one thing at a time, shows what to watch, and ends with what to do and which document makes it official. Runs stay on this device.',
     'Chaque processus pose une question à la fois, signale ce qui demande de l’attention, puis indique quoi faire et quel document l’officialise. Les parcours restent sur cet appareil.',
@@ -29,7 +29,7 @@ abstract final class HrFlows {
   static const forget = Msg('Forget this run', 'Oublier ce parcours');
   static const complete = Msg('Finished', 'Terminé');
 
-  static const knowledgeTitle = Msg('Know where you stand.', 'Savoir où vous en êtes.');
+  static const knowledgeTitle = Msg('Know where you stand', 'Savoir où vous en êtes');
   static const guides = Msg('Guides', 'Guides');
   static const articles = Msg('In brief', 'En bref');
   static const lawChanges = Msg('Law changes', 'Changements de loi');

@@ -44,6 +44,14 @@ abstract final class AgentText {
     '{assistant} is part of Dutiva: the same help, working the same way, in every Dutiva app. What you choose here is for this app only, and what {assistant} sees stays here.',
     '{assistant} fait partie de Dutiva : la même aide, de la même façon, dans chaque app Dutiva. Ce que vous choisissez ici ne vaut que pour cette app, et ce que {assistant} voit y reste.',
   );
+
+  /// Over the levels before the person has picked one: the one in force,
+  /// marked, works until they do (the desktop audit, 2026-11-30).
+  static const notChosen = Msg(
+    // [FR self-authored]
+    'Not chosen yet: {assistant} works as marked below until you pick a level.',
+    'Pas encore choisi : {assistant} fonctionne comme indiqué ci-dessous jusqu’à ce que vous choisissiez un niveau.',
+  );
   static const act = Msg('Do it without asking', 'Le faire sans demander');
   static const actBody = Msg(
     'For changes that can be undone. Each one is listed in What {assistant} did, with Undo.',

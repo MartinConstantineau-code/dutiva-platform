@@ -8,8 +8,9 @@
 // - all of Wellness's catalogue: its French is self-authored on the web
 //   too (each file's header says so), and the native strings follow it;
 // - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
-// - the words every app shares for carrying a memory (`CarryText`) and
-//   for how much an assistant may do (`AgentText`, ADR-0034);
+// - the words every app shares for carrying a memory (`CarryText`), for
+//   how much an assistant may do (`AgentText`, ADR-0034) and for a window
+//   of any size (`FrameText`, `LockText`);
 // - Wellness's own `strings.dart`;
 // - all of HR's catalogue (`HrCommon`, `HrEstimates`, `HrAccess`,
 //   `HrRecords`, `HrCompliance`): it mixes strings
@@ -51,6 +52,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/device_setup.dart',
   'packages/dutiva_l10n/lib/src/quick_reply.dart',
   'packages/dutiva_l10n/lib/src/access.dart',
+  'packages/dutiva_l10n/lib/src/frame.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
   'packages/dutiva_l10n/lib/src/invest/checkups.dart',
   'packages/dutiva_l10n/lib/src/invest/trades.dart',

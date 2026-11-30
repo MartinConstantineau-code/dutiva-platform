@@ -7,7 +7,10 @@
 
 import 'dart:typed_data';
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_design/markdown.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -154,23 +157,65 @@ Future<HrAdvisorReply> askAdvisor(
   return core.advisorLocalAnswer(threadId, text, answer);
 }
 
-/// The Advisor's tab: ask, the conversations, the estimates.
-class AdvisorScreen extends StatefulWidget {
-  const AdvisorScreen({super.key, required this.core, required this.models});
+/// A conversation's page, with its address once it has one.
+Route<void> conversationRoute(
+  CorePort core,
+  DeviceModels models,
+  HrAdvisorThread? thread, {
+  bool instant = false,
+}) {
+  Widget page(BuildContext _) =>
+      ConversationScreen(core: core, models: models, threadId: thread?.id);
+  if (thread == null) return MaterialPageRoute<void>(builder: page);
+  return placeRoute(
+    path: '/advisor/${Uri.encodeComponent(thread.id)}',
+    label: PlaceLabel((_) => thread.title),
+    instant: instant,
+    builder: page,
+  );
+}
+
+/// The conversations, a new one, the estimates and where the Advisor
+/// thinks: the Advisor's tab on a phone, the list beside a conversation on
+/// a wide window.
+class AdvisorPane extends StatefulWidget {
+  const AdvisorPane({
+    super.key,
+    required this.core,
+    required this.models,
+    required this.onOpen,
+    this.selected,
+    this.heading = false,
+    this.scrolls = false,
+  });
+
   final CorePort core;
   final DeviceModels models;
 
+  /// Opens a conversation; null starts a new one. Resolves once it closes.
+  final Future<void> Function(HrAdvisorThread? thread) onOpen;
+  final String? selected;
+  final bool heading;
+  final bool scrolls;
+
   @override
-  State<AdvisorScreen> createState() => _AdvisorScreenState();
+  State<AdvisorPane> createState() => _AdvisorPaneState();
 }
 
-class _AdvisorScreenState extends State<AdvisorScreen> {
+class _AdvisorPaneState extends State<AdvisorPane> {
   List<HrAdvisorThread> _threads = const [];
 
   @override
   void initState() {
     super.initState();
     _reload();
+  }
+
+  @override
+  void didUpdateWidget(AdvisorPane old) {
+    super.didUpdateWidget(old);
+    // A new conversation got its thread: it joins the list.
+    if (old.selected != widget.selected) _reload();
   }
 
   Future<void> _reload() async {
@@ -182,73 +227,124 @@ class _AdvisorScreenState extends State<AdvisorScreen> {
     }
   }
 
-  Future<void> _open(String? threadId) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ConversationScreen(core: widget.core, models: widget.models, threadId: threadId),
-      ),
-    );
+  Future<void> _open(HrAdvisorThread? thread) async {
+    await widget.onOpen(thread);
     await _reload();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final wide = isWideWindow(context);
+    final start = FilledButton.icon(
+      key: const ValueKey('new-conversation'),
+      onPressed: () => _open(null),
+      icon: const Icon(LucideIcons.messageCirclePlus),
+      label: Text(context.t(HrAdvisor.newConversation)),
+    );
+    final children = <Widget>[
+      if (widget.heading) ...[
+        HrHeading(context.t(HrCommon.advisorTitle)),
+        const SizedBox(height: Space.md),
+      ],
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // A phone's button spans the row; a computer's keeps its size.
+          if (wide) Flexible(child: start) else Expanded(child: start),
+          const SizedBox(width: Space.sm),
+          IconButton(
+            key: const ValueKey('advisor-settings'),
+            tooltip: context.t(HrAdvisor.thinksTitle),
+            icon: const Icon(LucideIcons.cpu),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AdvisorSettings(core: widget.core, models: widget.models),
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: Space.md),
+      HrCard(
+        title: context.t(HrAdvisor.conversations),
+        children: [
+          if (_threads.isEmpty) Quiet(context.t(HrAdvisor.noConversations)),
+          for (final th in _threads)
+            ListTile(
+              // Beside a detail, the chosen row stands out on its own wash.
+              contentPadding: EdgeInsets.symmetric(horizontal: widget.scrolls ? Space.sm : 0),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+              selected: th.id == widget.selected,
+              selectedColor: t.text1,
+              selectedTileColor: t.signalSoft,
+              title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: th.local
+                  ? Text(context.t(HrAdvisor.onDevice), style: TextStyle(color: t.text3))
+                  : null,
+              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+              onTap: () => _open(th),
+            ),
+        ],
+      ),
+      ListTile(
+        key: const ValueKey('open-estimates'),
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(LucideIcons.calculator),
+        title: Text(context.t(HrAdvisor.estimates)),
+        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+        onTap: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => EstimatesScreen(core: widget.core))),
+      ),
+      const SizedBox(height: Space.md),
+      Quiet(context.t(HrCommon.disclaimer)),
+    ];
+    if (!widget.scrolls) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    }
+    return ListView(primary: false, padding: const EdgeInsets.all(Space.lg), children: children);
+  }
+}
+
+/// The Advisor's tab: ask, the conversations, the estimates.
+class AdvisorScreen extends StatelessWidget {
+  const AdvisorScreen({super.key, required this.core, required this.models});
+  final CorePort core;
+  final DeviceModels models;
+
+  @override
+  Widget build(BuildContext context) {
+    if (showsTwoPanes(context)) {
+      return DutivaPage(
+        appBar: false,
+        width: PageWidth.working,
+        body: TwoPanes(
+          list: AdvisorPane(
+            core: core,
+            models: models,
+            heading: true,
+            scrolls: true,
+            onOpen: (th) =>
+                Navigator.of(context).push(conversationRoute(core, models, th, instant: true)),
+          ),
+          detail: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.xl),
+              child: Quiet(context.t(HrAdvisor.pickConversation)),
+            ),
+          ),
+        ),
+      );
+    }
     return HrPage(
       title: context.t(HrCommon.advisorTitle),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                key: const ValueKey('new-conversation'),
-                onPressed: () => _open(null),
-                icon: const Icon(LucideIcons.messageCirclePlus),
-                label: Text(context.t(HrAdvisor.newConversation)),
-              ),
-            ),
-            const SizedBox(width: Space.sm),
-            IconButton(
-              key: const ValueKey('advisor-settings'),
-              tooltip: context.t(HrAdvisor.thinksTitle),
-              icon: const Icon(LucideIcons.cpu),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AdvisorSettings(core: widget.core, models: widget.models),
-                ),
-              ),
-            ),
-          ],
+        AdvisorPane(
+          core: core,
+          models: models,
+          onOpen: (th) => Navigator.of(context).push(conversationRoute(core, models, th)),
         ),
-        const SizedBox(height: Space.md),
-        HrCard(
-          title: context.t(HrAdvisor.conversations),
-          children: [
-            if (_threads.isEmpty) Quiet(context.t(HrAdvisor.noConversations)),
-            for (final th in _threads)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: th.local
-                    ? Text(context.t(HrAdvisor.onDevice), style: TextStyle(color: t.text3))
-                    : null,
-                trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                onTap: () => _open(th.id),
-              ),
-          ],
-        ),
-        ListTile(
-          key: const ValueKey('open-estimates'),
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(LucideIcons.calculator),
-          title: Text(context.t(HrAdvisor.estimates)),
-          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-          onTap: () => Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => EstimatesScreen(core: widget.core))),
-        ),
-        const SizedBox(height: Space.md),
-        Quiet(context.t(HrCommon.disclaimer)),
       ],
     );
   }
@@ -260,26 +356,16 @@ class EstimatesScreen extends StatelessWidget {
   final CorePort core;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.t(HrAdvisor.estimates))),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: [
-              Quiet(context.t(HrCommon.advisorIntro)),
-              const SizedBox(height: Space.md),
-              TerminationCard(core: core),
-              OvertimeCard(core: core),
-              Quiet(context.t(HrCommon.disclaimer)),
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    title: context.t(HrAdvisor.estimates),
+    padding: const EdgeInsets.all(Space.lg),
+    children: [
+      Quiet(context.t(HrCommon.advisorIntro)),
+      const SizedBox(height: Space.md),
+      TerminationCard(core: core),
+      OvertimeCard(core: core),
+      Quiet(context.t(HrCommon.disclaimer)),
+    ],
   );
 }
 
@@ -454,7 +540,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           borderRadius: BorderRadius.circular(Radii.panel),
           border: Border.all(color: t.line),
         ),
-        child: SelectableText(text),
+        child: mine ? Text(text) : MarkdownText(text, onLink: (url) => launchUrl(Uri.parse(url))),
       ),
     );
   }
@@ -481,131 +567,154 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   Widget build(BuildContext context) {
     final local = _thread?.startsWith('local-') ?? false;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(HrAdvisor.ask)),
-        actions: [
-          if (local)
-            IconButton(
-              tooltip: context.t(HrAdvisor.forget),
-              icon: const Icon(LucideIcons.trash2),
-              onPressed: _forget,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
+    final underWay = _earlier.isNotEmpty || _exchanges.isNotEmpty;
+    final talk = Column(
+      children: [
+        Expanded(
+          child: SelectionArea(
+            child: ListView(
+              primary: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Space.lg),
               children: [
-                Expanded(
-                  child: ListView(
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(Space.lg),
-                    children: [
-                      DeviceSetupGate(
-                        brain: widget.core.advisorBrain,
-                        port: widget.models,
-                        assistant: const Msg('The Advisor', 'Le Conseiller'),
-                        warmUp: warmUpOf(widget.models),
-                      ),
-                      for (final m in _earlier) _bubble(context, m.role, m.content),
-                      for (final x in _exchanges) ...[
-                        if (x.words.isNotEmpty) _bubble(context, 'user', x.words),
-                        for (final f in x.files)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: Space.sm),
-                              child: Chip(
-                                avatar: const Icon(LucideIcons.paperclip, size: 16),
-                                label: Text(f),
-                              ),
-                            ),
-                          ),
-                        if (x.crisis)
-                          CrisisCard(reply: x.reply?.reply ?? '', others: x.others)
-                        else if (x.reply case final r?)
-                          _reply(context, r),
-                      ],
-                      if (_busy) Quiet(context.t(HrAdvisor.thinking)),
-                      if (_error != null) FormError(context.t(_error!)),
-                      const SizedBox(height: Space.md),
-                      Quiet(context.t(HrCommon.disclaimer)),
-                    ],
-                  ),
+                DeviceSetupGate(
+                  brain: widget.core.advisorBrain,
+                  port: widget.models,
+                  assistant: const Msg('The Advisor', 'Le Conseiller'),
+                  warmUp: warmUpOf(widget.models),
+                  // Above a conversation under way, one line until opened.
+                  folded: underWay,
                 ),
-                if (_files.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Wrap(
-                        spacing: Space.sm,
-                        runSpacing: Space.sm,
-                        children: [
-                          for (final f in _files)
-                            InputChip(
-                              key: ValueKey('file-${f.name}'),
-                              avatar: Icon(
-                                f.kind == 'image' ? LucideIcons.image : LucideIcons.fileText,
-                                size: 16,
-                              ),
-                              label: Text(
-                                f.truncated
-                                    ? '${f.name} · ${context.t(HrAdvisor.attachTruncated)}'
-                                    : f.name,
-                              ),
-                              deleteButtonTooltipMessage: context.tf(HrAdvisor.attachRemove, {
-                                'name': f.name,
-                              }),
-                              onDeleted: () => _detach(f.id),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        key: const ValueKey('advisor-attach'),
-                        tooltip: context.t(HrAdvisor.attach),
-                        onPressed: _busy ? null : _attach,
-                        icon: const Icon(LucideIcons.paperclip),
-                      ),
-                      const SizedBox(width: Space.xs),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('advisor-input'),
-                          controller: _input,
-                          minLines: 1,
-                          maxLines: 6,
-                          textInputAction: TextInputAction.newline,
-                          decoration: InputDecoration(
-                            labelText: context.t(HrAdvisor.ask),
-                            helperText: context.t(HrAdvisor.askHint),
-                          ),
+                for (final m in _earlier) _bubble(context, m.role, m.content),
+                for (final x in _exchanges) ...[
+                  if (x.words.isNotEmpty) _bubble(context, 'user', x.words),
+                  for (final f in x.files)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: Space.sm),
+                        child: Chip(
+                          avatar: const Icon(LucideIcons.paperclip, size: 16),
+                          label: Text(f),
                         ),
                       ),
-                      const SizedBox(width: Space.sm),
-                      IconButton.filled(
-                        key: const ValueKey('advisor-send'),
-                        tooltip: context.t(HrAdvisor.send),
-                        onPressed: _busy ? null : _send,
-                        icon: const Icon(LucideIcons.send),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  if (x.crisis)
+                    CrisisCard(reply: x.reply?.reply ?? '', others: x.others)
+                  else if (x.reply case final r?)
+                    _reply(context, r),
+                ],
+                if (_busy) Quiet(context.t(HrAdvisor.thinking)),
+                if (_error != null) FormError(context.t(_error!)),
+                const SizedBox(height: Space.md),
+                Quiet(context.t(HrCommon.disclaimer)),
               ],
             ),
           ),
         ),
-      ),
+        if (_files.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.sm,
+                children: [
+                  for (final f in _files)
+                    InputChip(
+                      key: ValueKey('file-${f.name}'),
+                      avatar: Icon(
+                        f.kind == 'image' ? LucideIcons.image : LucideIcons.fileText,
+                        size: 16,
+                      ),
+                      label: Text(
+                        f.truncated
+                            ? '${f.name} · ${context.t(HrAdvisor.attachTruncated)}'
+                            : f.name,
+                      ),
+                      deleteButtonTooltipMessage: context.tf(HrAdvisor.attachRemove, {
+                        'name': f.name,
+                      }),
+                      onDeleted: () => _detach(f.id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              IconButton(
+                key: const ValueKey('advisor-attach'),
+                tooltip: context.t(HrAdvisor.attach),
+                onPressed: _busy ? null : _attach,
+                icon: const Icon(LucideIcons.paperclip),
+              ),
+              const SizedBox(width: Space.xs),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('advisor-input'),
+                  controller: _input,
+                  minLines: 1,
+                  maxLines: 6,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    labelText: context.t(HrAdvisor.ask),
+                    helperText: context.t(HrAdvisor.askHint),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              IconButton.filled(
+                key: const ValueKey('advisor-send'),
+                tooltip: context.t(HrAdvisor.send),
+                onPressed: _busy ? null : _send,
+                icon: const Icon(LucideIcons.send),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final actions = [
+      if (local)
+        IconButton(
+          tooltip: context.t(HrAdvisor.forget),
+          icon: const Icon(LucideIcons.trash2),
+          onPressed: _forget,
+        ),
+    ];
+    if (showsTwoPanes(context)) {
+      return DutivaPage(
+        title: context.t(HrAdvisor.ask),
+        actions: actions,
+        width: PageWidth.working,
+        selectable: false,
+        body: TwoPanes(
+          list: AdvisorPane(
+            core: widget.core,
+            models: widget.models,
+            scrolls: true,
+            selected: _thread,
+            onOpen: (th) async {
+              if (th != null && th.id == _thread) return;
+              await Navigator.of(
+                context,
+              ).pushReplacement(conversationRoute(widget.core, widget.models, th, instant: true));
+            },
+          ),
+          detail: talk,
+        ),
+      );
+    }
+    return DutivaPage(
+      title: context.t(HrAdvisor.ask),
+      actions: actions,
+      selectable: false,
+      body: talk,
     );
   }
 }

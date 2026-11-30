@@ -68,12 +68,17 @@ class DeviceSetupGate extends StatefulWidget {
     required this.port,
     required this.assistant,
     this.warmUp,
+    this.folded = false,
   });
 
   final Future<String> Function() brain;
   final DeviceSetupPort port;
   final Msg assistant;
   final Future<void> Function()? warmUp;
+
+  /// One line, opened on request: above a conversation already under way,
+  /// where the whole card would push it out of a laptop's window.
+  final bool folded;
 
   @override
   State<DeviceSetupGate> createState() => _DeviceSetupGateState();
@@ -107,17 +112,31 @@ class _DeviceSetupGateState extends State<DeviceSetupGate> {
 
   @override
   Widget build(BuildContext context) => _here
-      ? DeviceSetupCard(port: widget.port, assistant: widget.assistant, warmUp: widget.warmUp)
+      ? DeviceSetupCard(
+          port: widget.port,
+          assistant: widget.assistant,
+          warmUp: widget.warmUp,
+          folded: widget.folded,
+        )
       : const SizedBox.shrink();
 }
 
 /// The card itself: nothing while a model here can answer.
 class DeviceSetupCard extends StatefulWidget {
-  const DeviceSetupCard({super.key, required this.port, required this.assistant, this.warmUp});
+  const DeviceSetupCard({
+    super.key,
+    required this.port,
+    required this.assistant,
+    this.warmUp,
+    this.folded = false,
+  });
 
   final DeviceSetupPort port;
   final Msg assistant;
   final Future<void> Function()? warmUp;
+
+  /// Starts as one line with a way to open it.
+  final bool folded;
 
   @override
   State<DeviceSetupCard> createState() => _DeviceSetupCardState();
@@ -133,6 +152,9 @@ class _DeviceSetupCardState extends State<DeviceSetupCard> {
   late final AppLifecycleListener _life;
 
   bool get _ready => _status?.builtIn == 'available' || _gemmaReady;
+
+  /// Opened from its folded line.
+  bool _open = false;
 
   @override
   void initState() {
@@ -219,6 +241,26 @@ class _DeviceSetupCardState extends State<DeviceSetupCard> {
     final gemma = widget.port.gemma;
     final quiet = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final offerBuiltIn = s.builtIn == 'downloadable';
+    final title = context.tf(DeviceSetupText.title, {'assistant': context.t(widget.assistant)});
+    if (widget.folded && !_open && _progress == null) {
+      return Card(
+        key: const ValueKey('device-setup'),
+        margin: const EdgeInsets.only(bottom: Space.md),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+              TextButton(
+                key: const ValueKey('device-setup-open'),
+                onPressed: () => setState(() => _open = true),
+                child: Text(context.t(DeviceSetupText.show)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Card(
       key: const ValueKey('device-setup'),
       margin: const EdgeInsets.only(bottom: Space.md),
@@ -227,9 +269,15 @@ class _DeviceSetupCardState extends State<DeviceSetupCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              context.tf(DeviceSetupText.title, {'assistant': context.t(widget.assistant)}),
-              style: theme.textTheme.titleMedium,
+            Row(
+              children: [
+                Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                if (widget.folded)
+                  TextButton(
+                    onPressed: () => setState(() => _open = false),
+                    child: Text(context.t(DeviceSetupText.hide)),
+                  ),
+              ],
             ),
             const SizedBox(height: Space.sm),
             Text(context.t(DeviceSetupText.body), style: quiet),

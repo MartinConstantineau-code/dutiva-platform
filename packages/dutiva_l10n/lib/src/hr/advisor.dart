@@ -5,6 +5,11 @@ part of '../../hr.dart';
 abstract final class HrAdvisor {
   static const newConversation = Msg('New conversation', 'Nouvelle conversation');
   static const conversations = Msg('Conversations', 'Conversations');
+  static const pickConversation = Msg(
+    // [FR self-authored]
+    'Pick a conversation, or start a new one.',
+    'Choisissez une conversation ou commencez-en une nouvelle.',
+  );
   static const noConversations = Msg(
     'No conversations yet. Ask anything about HR at work in Canada.',
     'Aucune conversation pour l’instant. Posez toute question sur les RH au travail au Canada.',

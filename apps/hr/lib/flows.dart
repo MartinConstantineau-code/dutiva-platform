@@ -5,6 +5,7 @@
 // Documents. Knowledge: the guides, the short articles, and the law
 // changes Dutiva noticed, a machine's summary marked as one.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -14,28 +15,15 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
-import 'documents.dart' show GenerateScreen;
 import 'screens.dart';
 import 'sign_in.dart' show FormError;
+import 'hr_places.dart';
 import 'workspace.dart';
 
 String _lang(BuildContext context) => context.isFrench ? 'fr' : 'en';
 
-Widget _page(BuildContext context, String title, List<Widget> children) => Scaffold(
-  appBar: AppBar(title: Text(title)),
-  body: SafeArea(
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(Space.lg),
-          children: children,
-        ),
-      ),
-    ),
-  ),
-);
+Widget _page(BuildContext context, String title, List<Widget> children) =>
+    DutivaPage(title: title, padding: const EdgeInsets.all(Space.lg), children: children);
 
 class WorkflowsScreen extends StatefulWidget {
   const WorkflowsScreen({super.key, required this.workspace});
@@ -196,11 +184,7 @@ class _FlowRunScreenState extends State<FlowRunScreen> {
                 leading: const Icon(LucideIcons.fileText),
                 title: Text(x.name),
                 subtitle: Text(tid),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => GenerateScreen(workspace: widget.workspace, template: x),
-                  ),
-                ),
+                onTap: () => Navigator.of(context).push(templateRoute(widget.workspace, x)),
               ),
         ],
         if (s.noDocument != null) ...[const SizedBox(height: Space.md), Quiet(s.noDocument!)],

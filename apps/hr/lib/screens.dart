@@ -5,7 +5,10 @@
 // the app does not draw yet say so plainly.
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,51 +17,49 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
 import 'adaptive.dart';
-import 'analytics.dart';
 import 'app.dart';
 import 'assistant.dart';
-import 'calendar.dart';
 import 'compliance.dart';
 import 'documents.dart';
-import 'flows.dart';
-import 'more_records.dart';
 import 'settings.dart';
+import 'hr_places.dart';
 import 'workspace.dart';
 
-/// The widest a page of prose grows on a wide window.
-const _readingColumn = 720.0;
-
-/// One page: a Lora title, then its cards, in one reading column, scrolling
-/// clear of the system bars and the keyboard.
+/// A destination's first page: a Lora title, then its cards, in the reading
+/// column on a wide window (the shared frame, `frame.dart`: the page scrolls
+/// from anywhere in the window and its text can be selected).
 class HrPage extends StatelessWidget {
-  const HrPage({super.key, required this.title, required this.children});
+  const HrPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.width = PageWidth.reading,
+  });
 
   final String title;
   final List<Widget> children;
+  final PageWidth width;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _readingColumn),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              const SizedBox(height: Space.md),
-              ...children,
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    appBar: false,
+    width: width,
+    children: [
+      HrHeading(title),
+      const SizedBox(height: Space.md),
+      ...children,
+    ],
   );
+}
+
+/// A page's Lora title.
+class HrHeading extends StatelessWidget {
+  const HrHeading(this.title, {super.key});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall));
 }
 
 /// A card with an optional Lora title.
@@ -163,126 +164,199 @@ class HomeScreen extends StatelessWidget {
     final words = access.hideCounts;
     // Focus: only the tasks that are due; the rest waits in its tabs.
     final focus = access.focusMode;
-    return HrPage(
-      title: context.t(HrCommon.homeTitle),
-      children: [
-        Row(
+    final waiting = <Widget>[
+      Row(
+        children: [
+          if (workspace.active case final m?) Expanded(child: Quiet(m.organizationName)),
+          Badge(
+            label: words ? null : Text('$unread'),
+            isLabelVisible: unread > 0,
+            child: IconButton(
+              key: const ValueKey('open-notifications'),
+              tooltip: context.t(HrCompliance.notifications),
+              icon: const Icon(LucideIcons.bell),
+              onPressed: () => openArea(context, HrCompliance.notifications, workspace),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: Space.sm),
+      SyncNotice(workspace: workspace),
+      // The Advisor's help (ADR-0034): asked once the workspace has
+      // something in it (not in focus, which keeps Home to what is due),
+      // then what it prepared, waiting for the member.
+      if (!empty && !focus && workspace.agent?.chosen == false) ...[
+        AgentQuestion(host: workspace, look: hrLook),
+        const SizedBox(height: Space.md),
+      ],
+      if (workspace.proposals.isNotEmpty) ...[
+        AgentSuggestions(host: workspace, look: hrLook),
+        const SizedBox(height: Space.md),
+      ],
+      if (overdue > 0 || dueSoon > 0)
+        HrCard(
+          care: overdue > 0,
           children: [
-            if (workspace.active case final m?) Expanded(child: Quiet(m.organizationName)),
-            Badge(
-              label: words ? null : Text('$unread'),
-              isLabelVisible: unread > 0,
-              child: IconButton(
-                key: const ValueKey('open-notifications'),
-                tooltip: context.t(HrCompliance.notifications),
-                icon: const Icon(LucideIcons.bell),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => NotificationsScreen(workspace: workspace),
-                  ),
-                ),
+            if (overdue > 0)
+              Text(
+                words
+                    ? context.t(HrCommon.overdueWords)
+                    : context.tf(
+                        plural(overdue, HrCompliance.overdueCount, HrCompliance.overdueCountOther),
+                        {'n': '$overdue'},
+                      ),
               ),
+            if (dueSoon > 0)
+              Text(
+                words
+                    ? context.t(HrCommon.dueSoonWords)
+                    : context.tf(plural(dueSoon, HrCompliance.dueSoon, HrCompliance.dueSoonOther), {
+                        'n': '$dueSoon',
+                      }),
+              ),
+            TextButton(
+              onPressed: () => openArea(context, HrCompliance.tasks, workspace),
+              child: Text(context.t(HrCompliance.tasks)),
             ),
           ],
         ),
+      if (focus && overdue == 0 && dueSoon == 0)
+        HrCard(children: [Quiet(context.t(HrCommon.focusNothing))]),
+      if (!focus) ...[
+        if (workspace.score?.score != null) ScoreCard(score: workspace.score),
+        if (empty)
+          HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
+        else
+          HrCard(
+            children: [
+              ListTile(
+                key: const ValueKey('home-cases'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(LucideIcons.heartHandshake),
+                title: Text(
+                  words
+                      ? context.t(HrCommon.openCasesWords)
+                      : context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
+                          'n': '$open',
+                        }),
+                ),
+                onTap: openCases,
+              ),
+              ListTile(
+                key: const ValueKey('home-people'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(LucideIcons.users),
+                title: Text(
+                  words
+                      ? context.t(HrCommon.people)
+                      : context.tf(
+                          plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther),
+                          {'n': '$people'},
+                        ),
+                ),
+                onTap: openPeople,
+              ),
+            ],
+          ),
+      ],
+    ];
+    final setup = focus ? const <Widget>[] : [_SetUp(workspace: workspace, openPeople: openPeople)];
+    return HrPage(
+      title: context.t(HrCommon.homeTitle),
+      width: PageWidth.working,
+      children: [SideBySide(main: waiting, aside: setup)],
+    );
+  }
+}
+
+/// On a window wide enough, [main] with [aside] beside it; on a phone,
+/// one after the other.
+class SideBySide extends StatelessWidget {
+  const SideBySide({super.key, required this.main, required this.aside});
+  final List<Widget> main;
+  final List<Widget> aside;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth < 880 || aside.isEmpty) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [...main, ...aside],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: main),
+          ),
+          const SizedBox(width: Space.lg),
+          Expanded(
+            flex: 2,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: aside),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Getting set up: each step with its own way in, and a mark once the
+/// workspace shows it done.
+class _SetUp extends StatelessWidget {
+  const _SetUp({required this.workspace, required this.openPeople});
+  final Workspace workspace;
+  final VoidCallback openPeople;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final w = workspace;
+    final steps = <(Msg, bool, VoidCallback)>[
+      (
+        HrCommon.setupProfile,
+        false,
+        () => Navigator.of(context).push(settingsPageRoute(HrSettingsPaths.organization, w)!),
+      ),
+      (
+        HrCommon.setupDocuments,
+        w.documents.isNotEmpty,
+        () => Navigator.of(context).push(
+          placeRoute(
+            path: HrSettingsPaths.library,
+            label: hrLabel(HrCommon.documents),
+            builder: (_) => DocumentsScreen(workspace: w, library: true),
+          ),
+        ),
+      ),
+      (
+        HrCommon.setupPolicies,
+        w.policies.isNotEmpty,
+        () => openArea(context, HrCommon.policies, w),
+      ),
+      (HrCommon.setupProcess, false, () => openArea(context, HrCommon.workflows, w)),
+      (HrCommon.setupPeople, w.people.isNotEmpty, openPeople),
+    ];
+    return HrCard(
+      title: context.t(HrCommon.setupTitle),
+      children: [
+        Quiet(context.t(HrCommon.setupIntro)),
         const SizedBox(height: Space.sm),
-        SyncNotice(workspace: workspace),
-        // The Advisor's help (ADR-0034): asked once the workspace has
-        // something in it (not in focus, which keeps Home to what is due),
-        // then what it prepared, waiting for the member.
-        if (!empty && !focus && workspace.agent?.chosen == false) ...[
-          AgentQuestion(host: workspace, look: hrLook),
-          const SizedBox(height: Space.md),
-        ],
-        if (workspace.proposals.isNotEmpty) ...[
-          AgentSuggestions(host: workspace, look: hrLook),
-          const SizedBox(height: Space.md),
-        ],
-        if (overdue > 0 || dueSoon > 0)
-          HrCard(
-            care: overdue > 0,
-            children: [
-              if (overdue > 0)
-                Text(
-                  words
-                      ? context.t(HrCommon.overdueWords)
-                      : context.tf(
-                          plural(
-                            overdue,
-                            HrCompliance.overdueCount,
-                            HrCompliance.overdueCountOther,
-                          ),
-                          {'n': '$overdue'},
-                        ),
-                ),
-              if (dueSoon > 0)
-                Text(
-                  words
-                      ? context.t(HrCommon.dueSoonWords)
-                      : context.tf(
-                          plural(dueSoon, HrCompliance.dueSoon, HrCompliance.dueSoonOther),
-                          {'n': '$dueSoon'},
-                        ),
-                ),
-              TextButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute<void>(builder: (_) => TasksScreen(workspace: workspace))),
-                child: Text(context.t(HrCompliance.tasks)),
-              ),
-            ],
-          ),
-        if (focus && overdue == 0 && dueSoon == 0)
-          HrCard(children: [Quiet(context.t(HrCommon.focusNothing))]),
-        if (!focus) ...[
-          if (workspace.score?.score != null) ScoreCard(score: workspace.score),
-          if (empty)
-            HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
-          else
-            HrCard(
-              children: [
-                ListTile(
-                  key: const ValueKey('home-cases'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.heartHandshake),
-                  title: Text(
-                    words
-                        ? context.t(HrCommon.openCasesWords)
-                        : context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
-                            'n': '$open',
-                          }),
-                  ),
-                  onTap: openCases,
-                ),
-                ListTile(
-                  key: const ValueKey('home-people'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.users),
-                  title: Text(
-                    words
-                        ? context.t(HrCommon.people)
-                        : context.tf(
-                            plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther),
-                            {'n': '$people'},
-                          ),
-                  ),
-                  onTap: openPeople,
-                ),
-              ],
+        for (var i = 0; i < steps.length; i++)
+          ListTile(
+            key: ValueKey('setup-$i'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              steps[i].$2 ? LucideIcons.circleCheck : LucideIcons.circleDashed,
+              color: steps[i].$2 ? t.pos : t.text3,
             ),
-          HrCard(
-            title: context.t(HrCommon.setupTitle),
-            children: [
-              Quiet(context.t(HrCommon.setupPath)),
-              const SizedBox(height: Space.md),
-              FilledButton.icon(
-                onPressed: openAdvisor,
-                icon: const Icon(LucideIcons.calculator),
-                label: Text(context.t(HrEstimates.noticeTitle)),
-              ),
-            ],
+            title: Text(context.t(steps[i].$1)),
+            subtitle: steps[i].$2 ? Text(context.t(HrCommon.setupDone)) : null,
+            trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+            onTap: steps[i].$3,
           ),
-        ],
       ],
     );
   }
@@ -307,188 +381,245 @@ class AreasScreen extends StatelessWidget {
     (HrCommon.groupWhole, [HrCommon.analytics]),
   ];
 
-  /// The area's screen; every area in [groups] has one.
-  Widget _page(Msg area) => switch (area) {
-    HrCompliance.tasks => TasksScreen(workspace: workspace),
-    HrCalendar.title => CalendarScreen(workspace: workspace),
-    HrCompliance.notifications => NotificationsScreen(workspace: workspace),
-    HrCommon.policies => PoliciesScreen(workspace: workspace),
-    HrCommon.compliance => ComplianceScreen(workspace: workspace),
-    HrCommon.documents => DocumentsScreen(workspace: workspace),
-    HrCommon.workflows => WorkflowsScreen(workspace: workspace),
-    HrCommon.knowledge => KnowledgeScreen(workspace: workspace),
-    HrCommon.hiring => HiringScreen(workspace: workspace),
-    HrCommon.wellbeing => RecordsScreen(workspace: workspace, kind: 'wellbeing'),
-    HrCommon.messages => RecordsScreen(workspace: workspace, kind: 'communication'),
-    HrCommon.compensation => RecordsScreen(workspace: workspace, kind: 'compensation'),
-    HrCommon.analytics => AnalyticsScreen(workspace: workspace),
-    _ => throw ArgumentError.value(area.en, 'area', 'no screen'),
-  };
-
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    return HrPage(
-      title: context.t(HrCommon.allAreas),
-      children: [
-        for (final (group, areas) in groups)
-          HrCard(
-            title: context.t(group),
-            children: [
-              for (final area in areas)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.t(area)),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => _page(area))),
-                ),
-            ],
-          ),
+    final groupCards = [
+      for (final (group, areas) in groups)
         HrCard(
-          title: context.t(HrCommon.settings),
+          title: context.t(group),
           children: [
-            Text(context.t(HrCommon.language), style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: Space.sm),
-            ListenableBuilder(
-              listenable: prefs,
-              builder: (context, _) => SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 'system', label: Text(context.t(HrCommon.themeSystem))),
-                  const ButtonSegment(value: 'en', label: Text('English')),
-                  const ButtonSegment(value: 'fr', label: Text('Français')),
-                ],
-                selected: {prefs.locale?.languageCode ?? 'system'},
-                onSelectionChanged: (s) {
-                  Feel.selection();
-                  final v = s.single;
-                  prefs.setLocale(v == 'system' ? null : Locale(v, 'CA'));
-                },
+            for (final area in areas)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.t(area)),
+                trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                onTap: () => openArea(context, area, workspace),
               ),
-            ),
-            const SizedBox(height: Space.lg),
-            Text(context.t(HrCommon.theme), style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: Space.sm),
-            ListenableBuilder(
-              listenable: prefs,
-              builder: (context, _) => SegmentedButton<ThemeMode>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: Text(context.t(HrCommon.themeSystem)),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    label: Text(context.t(HrCommon.themeLight)),
-                  ),
-                  ButtonSegment(value: ThemeMode.dark, label: Text(context.t(HrCommon.themeDark))),
-                ],
-                selected: {prefs.themeMode},
-                onSelectionChanged: (s) {
-                  Feel.selection();
-                  prefs.setThemeMode(s.single);
-                },
-              ),
-            ),
-            const SizedBox(height: Space.md),
-            LockSwitch(prefs: prefs),
           ],
         ),
-        HrCard(
-          title: context.t(AccessText.title),
-          children: [
-            ListenableBuilder(
-              listenable: prefs,
-              builder: (context, _) => AccessPanel(
-                settings: prefs.access,
-                hints: const {
-                  AccessSetting.lowStimulation: HrCommon.lowStimulationHint,
-                  AccessSetting.reduceMotion: HrCommon.reduceMotionHint,
-                  AccessSetting.largerText: AccessText.largerTextHint,
-                  AccessSetting.readingType: AccessText.readingTypeHint,
-                  AccessSetting.hideCounts: HrCommon.hideCountsHint,
-                  AccessSetting.focusMode: HrCommon.focusModeHint,
-                },
-                onChanged: (s, on) {
-                  Feel.selection();
-                  prefs.setAccess(s, on);
-                },
-              ),
-            ),
-          ],
-        ),
-        ListenableBuilder(
-          listenable: workspace,
-          builder: (context, _) => HrCard(
-            title: context.t(HrAccess.organization),
-            children: [
-              if (workspace.active case final m?) Text(m.organizationName),
-              if (workspace.email case final e?) Quiet(e),
-              SettingsLinks(workspace: workspace),
-              for (final m in workspace.memberships)
-                if (m.organizationId != workspace.active?.organizationId)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(LucideIcons.arrowLeftRight),
-                    title: Text(m.organizationName),
-                    subtitle: Text(context.t(HrAccess.switchOrg)),
-                    onTap: () => workspace.switchTo(m.organizationId),
-                  ),
-              const SizedBox(height: Space.sm),
-              TextButton.icon(
-                onPressed: workspace.syncing ? null : workspace.sync,
-                icon: const Icon(LucideIcons.refreshCw),
-                label: Text(context.t(HrAccess.syncNow)),
-              ),
-              const SizedBox(height: Space.sm),
-              Quiet(context.t(HrAccess.signOutNote)),
-              TextButton.icon(
-                key: const ValueKey('sign-out'),
-                onPressed: workspace.signOut,
-                icon: const Icon(LucideIcons.logOut),
-                label: Text(context.t(HrAccess.signOut)),
-              ),
-            ],
-          ),
-        ),
-        ListenableBuilder(
-          listenable: workspace,
-          builder: (context, _) => HrCard(
-            title: hrLook.fill(context, AgentText.heading),
-            children: [
-              AgentSettingsSection(
-                host: workspace,
-                look: hrLook,
-                heading: false,
-                about: HrAgent.what,
-              ),
-              BackgroundLookSwitches(app: 'hr', assistant: hrLook.name),
-            ],
-          ),
-        ),
-        HrCard(
-          care: true,
-          children: [
-            Text(context.t(HrCommon.crisisLine)),
-            const SizedBox(height: Space.md),
-            FilledButton.icon(
+    ];
+    final crisis = [
+      HrCard(
+        care: true,
+        children: [
+          Text(context.t(HrCommon.crisisLine)),
+          const SizedBox(height: Space.md),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
               key: const ValueKey('call-988'),
               onPressed: () => launchUrl(Uri(scheme: 'tel', path: '988')),
               icon: const Icon(LucideIcons.phone),
               label: Text(context.t(HrCommon.crisisCall)),
             ),
-            const SizedBox(height: Space.md),
-            Quiet(context.t(HrCommon.notScreening)),
+          ),
+          const SizedBox(height: Space.md),
+          Quiet(context.t(HrCommon.notScreening)),
+        ],
+      ),
+      Quiet(context.t(HrCommon.disclaimer)),
+    ];
+    // A phone: every area, then the settings, as the prototype has them.
+    if (!isWideWindow(context)) {
+      return HrPage(
+        title: context.t(HrCommon.allAreas),
+        children: [
+          ...groupCards,
+          ...settingsCards(context, prefs: prefs, workspace: workspace),
+          ...crisis,
+        ],
+      );
+    }
+    // A wide window: the areas side by side; the settings have a place of
+    // their own, at the bottom of the rail and here.
+    return HrPage(
+      title: context.t(HrCommon.allAreas),
+      width: PageWidth.working,
+      children: [
+        CardGrid(
+          children: [
+            ...groupCards,
+            HrCard(
+              title: context.t(HrCommon.settings),
+              children: [
+                Quiet(context.t(HrCommon.settingsSummary)),
+                const SizedBox(height: Space.sm),
+                ListTile(
+                  key: const ValueKey('areas-settings'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.settings),
+                  title: Text(context.t(HrCommon.settings)),
+                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                  onTap: () => Navigator.of(context).push(settingsRoute(prefs, workspace)),
+                ),
+              ],
+            ),
           ],
         ),
-        Quiet(context.t(HrCommon.disclaimer)),
+        ...crisis,
       ],
     );
   }
 }
+
+/// Cards side by side on a wide window: three across from 1000 pixels, two
+/// below that, one on a phone.
+class CardGrid extends StatelessWidget {
+  const CardGrid({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final across = box.maxWidth >= 1000 ? 3 : (box.maxWidth >= 600 ? 2 : 1);
+      if (across == 1) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+      }
+      final width = (box.maxWidth - Space.md * (across - 1)) / across;
+      return Wrap(
+        spacing: Space.md,
+        children: [for (final c in children) SizedBox(width: width, child: c)],
+      );
+    },
+  );
+}
+
+/// The settings: on a phone they follow the areas; on a wide window they
+/// are a page of their own (the rail's gear).
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.prefs, required this.workspace});
+  final Prefs prefs;
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) => DutivaPage(
+    title: context.t(HrCommon.settings),
+    children: settingsCards(context, prefs: prefs, workspace: workspace, titled: false),
+  );
+}
+
+/// The settings' cards: language and theme, the lock, sensory and access,
+/// the organization, and the Advisor.
+List<Widget> settingsCards(
+  BuildContext context, {
+  required Prefs prefs,
+  required Workspace workspace,
+  bool titled = true,
+}) => [
+  HrCard(
+    title: titled ? context.t(HrCommon.settings) : null,
+    children: [
+      Text(context.t(HrCommon.language), style: Theme.of(context).textTheme.titleSmall),
+      const SizedBox(height: Space.sm),
+      ListenableBuilder(
+        listenable: prefs,
+        builder: (context, _) => SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: 'system', label: Text(context.t(HrCommon.themeSystem))),
+            const ButtonSegment(value: 'en', label: Text('English')),
+            const ButtonSegment(value: 'fr', label: Text('Français')),
+          ],
+          selected: {prefs.locale?.languageCode ?? 'system'},
+          onSelectionChanged: (s) {
+            Feel.selection();
+            final v = s.single;
+            prefs.setLocale(v == 'system' ? null : Locale(v, 'CA'));
+          },
+        ),
+      ),
+      const SizedBox(height: Space.lg),
+      Text(context.t(HrCommon.theme), style: Theme.of(context).textTheme.titleSmall),
+      const SizedBox(height: Space.sm),
+      ListenableBuilder(
+        listenable: prefs,
+        builder: (context, _) => SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: ThemeMode.system, label: Text(context.t(HrCommon.themeSystem))),
+            ButtonSegment(value: ThemeMode.light, label: Text(context.t(HrCommon.themeLight))),
+            ButtonSegment(value: ThemeMode.dark, label: Text(context.t(HrCommon.themeDark))),
+          ],
+          selected: {prefs.themeMode},
+          onSelectionChanged: (s) {
+            Feel.selection();
+            prefs.setThemeMode(s.single);
+          },
+        ),
+      ),
+      const SizedBox(height: Space.md),
+      LockSwitch(prefs: prefs),
+    ],
+  ),
+  HrCard(
+    title: context.t(AccessText.title),
+    children: [
+      ListenableBuilder(
+        listenable: prefs,
+        builder: (context, _) => AccessPanel(
+          settings: prefs.access,
+          hints: const {
+            AccessSetting.lowStimulation: HrCommon.lowStimulationHint,
+            AccessSetting.reduceMotion: HrCommon.reduceMotionHint,
+            AccessSetting.largerText: AccessText.largerTextHint,
+            AccessSetting.readingType: AccessText.readingTypeHint,
+            AccessSetting.hideCounts: HrCommon.hideCountsHint,
+            AccessSetting.focusMode: HrCommon.focusModeHint,
+          },
+          onChanged: (s, on) {
+            Feel.selection();
+            prefs.setAccess(s, on);
+          },
+        ),
+      ),
+    ],
+  ),
+  ListenableBuilder(
+    listenable: workspace,
+    builder: (context, _) => HrCard(
+      title: context.t(HrAccess.organization),
+      children: [
+        if (workspace.active case final m?) Text(m.organizationName),
+        if (workspace.email case final e?) Quiet(e),
+        SettingsLinks(workspace: workspace),
+        for (final m in workspace.memberships)
+          if (m.organizationId != workspace.active?.organizationId)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(LucideIcons.arrowLeftRight),
+              title: Text(m.organizationName),
+              subtitle: Text(context.t(HrAccess.switchOrg)),
+              onTap: () => workspace.switchTo(m.organizationId),
+            ),
+        const SizedBox(height: Space.sm),
+        TextButton.icon(
+          onPressed: workspace.syncing ? null : workspace.sync,
+          icon: const Icon(LucideIcons.refreshCw),
+          label: Text(context.t(HrAccess.syncNow)),
+        ),
+        const SizedBox(height: Space.sm),
+        Quiet(context.t(HrAccess.signOutNote)),
+        TextButton.icon(
+          key: const ValueKey('sign-out'),
+          onPressed: workspace.signOut,
+          icon: const Icon(LucideIcons.logOut),
+          label: Text(context.t(HrAccess.signOut)),
+        ),
+      ],
+    ),
+  ),
+  ListenableBuilder(
+    listenable: workspace,
+    builder: (context, _) => HrCard(
+      title: hrLook.fill(context, AgentText.heading),
+      children: [
+        AgentSettingsSection(host: workspace, look: hrLook, heading: false, about: HrAgent.what),
+        BackgroundLookSwitches(app: 'hr', assistant: hrLook.name),
+      ],
+    ),
+  ),
+];
 
 /// The app lock's switch: shown only where the device can verify the
 /// member (a passkey on this device in the browser). Turning it on asks
@@ -504,6 +635,41 @@ class LockSwitch extends StatefulWidget {
 class _LockSwitchState extends State<LockSwitch> {
   late final Future<bool> _supported = hrLockSupported();
 
+  /// A computer (a browser, or a desktop window) unlocks with its own
+  /// sign-in, not a phone's Face ID.
+  bool get _computer =>
+      kIsWeb ||
+      const {
+        TargetPlatform.windows,
+        TargetPlatform.macOS,
+        TargetPlatform.linux,
+      }.contains(defaultTargetPlatform);
+
+  /// Before the browser asks to save a passkey: what it is about to ask, so
+  /// its window is no surprise (the desktop audit, 2026-11-30).
+  Future<bool> _confirm(BuildContext context) async {
+    if (!_computer) return true;
+    final go = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        title: Text(context.t(LockText.beforeTitle)),
+        content: Text(context.t(LockText.beforeBody)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t(LockText.beforeNot)),
+          ),
+          TextButton(
+            key: const ValueKey('lock-go'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.t(LockText.beforeGo)),
+          ),
+        ],
+      ),
+    );
+    return go ?? false;
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
     future: _supported,
@@ -511,17 +677,23 @@ class _LockSwitchState extends State<LockSwitch> {
         ? const SizedBox.shrink()
         : ListenableBuilder(
             listenable: widget.prefs,
-            builder: (context, _) => SwitchListTile.adaptive(
-              key: const ValueKey('lock-switch'),
+            // Only the switch turns it on: a click elsewhere on the row
+            // never starts the device's sign-in.
+            builder: (context, _) => ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(context.t(HrCommon.lockSwitch)),
-              subtitle: Text(context.t(HrCommon.lockHint)),
-              value: widget.prefs.lock,
-              onChanged: (on) async {
-                if (on && !await hrEnroll(context.t(HrCommon.unlockReason))) return;
-                Feel.selection();
-                await widget.prefs.setLock(on);
-              },
+              title: Text(context.t(_computer ? LockText.switchComputer : HrCommon.lockSwitch)),
+              subtitle: Text(context.t(_computer ? LockText.hintComputer : HrCommon.lockHint)),
+              trailing: Switch.adaptive(
+                key: const ValueKey('lock-switch'),
+                value: widget.prefs.lock,
+                onChanged: (on) async {
+                  if (on && !await _confirm(context)) return;
+                  if (!context.mounted) return;
+                  if (on && !await hrEnroll(context.t(HrCommon.unlockReason))) return;
+                  Feel.selection();
+                  await widget.prefs.setLock(on);
+                },
+              ),
             ),
           ),
   );

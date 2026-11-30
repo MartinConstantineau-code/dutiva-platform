@@ -5,6 +5,7 @@
 // folded under Advanced. Plain words say whose model it is, what it sees,
 // and that a crisis message goes to no model.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -163,166 +164,140 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
     final french = context.isFrench;
     final gemma = widget.models.gemma;
     final t = DutivaTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(HrAdvisor.thinksTitle))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: context.t(HrAdvisor.thinksTitle),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(HrAdvisor.thinksIntro)),
+        const SizedBox(height: Space.md),
+        HrCard(
+          children: [
+            RadioGroup<String>(
+              groupValue: _brain,
+              onChanged: (v) => _choose(v!),
+              child: Column(
+                children: [
+                  _choice(context, 'dutiva', HrAdvisor.brainDutiva, HrAdvisor.brainDutivaNote),
+                  _choice(context, 'device', HrAdvisor.brainDevice, HrAdvisor.brainDeviceNote),
+                  _choice(context, 'own', HrAdvisor.brainOwn, HrAdvisor.brainOwnNote),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(HrAdvisor.safetyNote)),
+          ],
+        ),
+        if (_error != null) FormError(context.t(_error!)),
+        HrCard(
+          title: context.t(HrAdvisor.brainDevice),
+          children: [
+            if (_builtIn == 'available')
+              Text(context.tf(HrAdvisor.deviceReady, {'name': _builtInName}))
+            else if (_gemmaReady)
+              Text(context.tf(HrAdvisor.deviceReady, {'name': gemma.name}))
+            else if (_builtIn != 'downloadable' && !_gemmaHere)
+              Quiet(context.t(HrAdvisor.deviceNone)),
+            if (_builtIn == 'downloadable')
+              TextButton(
+                onPressed: () async {
+                  await widget.models.prepareBuiltIn();
+                  await _load();
+                },
+                child: Text(context.tf(HrAdvisor.getBuiltIn, {'name': _builtInName})),
+              ),
+            if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
+              _progress == null
+                  ? TextButton(
+                      key: const ValueKey('download-gemma'),
+                      onPressed: _download,
+                      child: Text(
+                        context.tf(HrAdvisor.downloadGemma, {
+                          'name': gemma.name,
+                          'size': _size(gemma.deviceBytes, french),
+                        }),
+                      ),
+                    )
+                  : LinearProgressIndicator(value: _progress),
+            if (_gemmaReady)
+              TextButton(
+                onPressed: () async {
+                  await widget.models.removeGemma();
+                  await _load();
+                },
+                child: Text(context.tf(HrAdvisor.removeGemma, {'name': gemma.name})),
+              ),
+          ],
+        ),
+        HrCard(
+          title: context.t(HrAdvisor.brainOwn),
+          children: [
+            if (_own case final own?) ...[
+              Text('${own.model} · ${own.url}'),
+              if (own.cloud) Text(context.t(HrAdvisor.cloudNote), style: TextStyle(color: t.warn)),
+              TextButton(onPressed: _forgetOwn, child: Text(context.t(HrAdvisor.forgetModel))),
+            ],
+            ExpansionTile(
+              key: const ValueKey('own-advanced'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(context.t(HrAdvisor.advanced)),
               children: [
-                Quiet(context.t(HrAdvisor.thinksIntro)),
-                const SizedBox(height: Space.md),
-                HrCard(
-                  children: [
-                    RadioGroup<String>(
-                      groupValue: _brain,
-                      onChanged: (v) => _choose(v!),
-                      child: Column(
-                        children: [
-                          _choice(
-                            context,
-                            'dutiva',
-                            HrAdvisor.brainDutiva,
-                            HrAdvisor.brainDutivaNote,
-                          ),
-                          _choice(
-                            context,
-                            'device',
-                            HrAdvisor.brainDevice,
-                            HrAdvisor.brainDeviceNote,
-                          ),
-                          _choice(context, 'own', HrAdvisor.brainOwn, HrAdvisor.brainOwnNote),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Space.sm),
-                    Quiet(context.t(HrAdvisor.safetyNote)),
-                  ],
+                TextField(
+                  key: const ValueKey('own-url'),
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(labelText: context.t(HrAdvisor.address)),
                 ),
-                if (_error != null) FormError(context.t(_error!)),
-                HrCard(
-                  title: context.t(HrAdvisor.brainDevice),
-                  children: [
-                    if (_builtIn == 'available')
-                      Text(context.tf(HrAdvisor.deviceReady, {'name': _builtInName}))
-                    else if (_gemmaReady)
-                      Text(context.tf(HrAdvisor.deviceReady, {'name': gemma.name}))
-                    else if (_builtIn != 'downloadable' && !_gemmaHere)
-                      Quiet(context.t(HrAdvisor.deviceNone)),
-                    if (_builtIn == 'downloadable')
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.prepareBuiltIn();
-                          await _load();
-                        },
-                        child: Text(context.tf(HrAdvisor.getBuiltIn, {'name': _builtInName})),
-                      ),
-                    if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
-                      _progress == null
-                          ? TextButton(
-                              key: const ValueKey('download-gemma'),
-                              onPressed: _download,
-                              child: Text(
-                                context.tf(HrAdvisor.downloadGemma, {
-                                  'name': gemma.name,
-                                  'size': _size(gemma.deviceBytes, french),
-                                }),
-                              ),
-                            )
-                          : LinearProgressIndicator(value: _progress),
-                    if (_gemmaReady)
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.removeGemma();
-                          await _load();
-                        },
-                        child: Text(context.tf(HrAdvisor.removeGemma, {'name': gemma.name})),
-                      ),
-                  ],
+                const SizedBox(height: Space.sm),
+                TextField(
+                  key: const ValueKey('own-key'),
+                  controller: _key,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: context.t(HrAdvisor.key),
+                    helperText: (_own?.hasKey ?? false) ? context.t(HrAdvisor.keyKept) : null,
+                  ),
                 ),
-                HrCard(
-                  title: context.t(HrAdvisor.brainOwn),
-                  children: [
-                    if (_own case final own?) ...[
-                      Text('${own.model} · ${own.url}'),
-                      if (own.cloud)
-                        Text(context.t(HrAdvisor.cloudNote), style: TextStyle(color: t.warn)),
-                      TextButton(
-                        onPressed: _forgetOwn,
-                        child: Text(context.t(HrAdvisor.forgetModel)),
-                      ),
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey('own-find'),
+                    onPressed: _find,
+                    child: Text(context.t(HrAdvisor.findIt)),
+                  ),
+                ),
+                if (_found.isNotEmpty)
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final m in _found)
+                        ChoiceChip(
+                          label: Text(m),
+                          selected: _model.text == m,
+                          onSelected: (_) => setState(() => _model.text = m),
+                        ),
                     ],
-                    ExpansionTile(
-                      key: const ValueKey('own-advanced'),
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(context.t(HrAdvisor.advanced)),
-                      children: [
-                        TextField(
-                          key: const ValueKey('own-url'),
-                          controller: _url,
-                          keyboardType: TextInputType.url,
-                          decoration: InputDecoration(labelText: context.t(HrAdvisor.address)),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        TextField(
-                          key: const ValueKey('own-key'),
-                          controller: _key,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: context.t(HrAdvisor.key),
-                            helperText: (_own?.hasKey ?? false)
-                                ? context.t(HrAdvisor.keyKept)
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            key: const ValueKey('own-find'),
-                            onPressed: _find,
-                            child: Text(context.t(HrAdvisor.findIt)),
-                          ),
-                        ),
-                        if (_found.isNotEmpty)
-                          Wrap(
-                            spacing: Space.sm,
-                            children: [
-                              for (final m in _found)
-                                ChoiceChip(
-                                  label: Text(m),
-                                  selected: _model.text == m,
-                                  onSelected: (_) => setState(() => _model.text = m),
-                                ),
-                            ],
-                          ),
-                        TextField(
-                          key: const ValueKey('own-model'),
-                          controller: _model,
-                          decoration: InputDecoration(labelText: context.t(HrAdvisor.modelName)),
-                        ),
-                        const SizedBox(height: Space.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton(
-                            key: const ValueKey('own-keep'),
-                            onPressed: _keep,
-                            child: Text(context.t(HrAdvisor.keep)),
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
-                    ),
-                  ],
+                  ),
+                TextField(
+                  key: const ValueKey('own-model'),
+                  controller: _model,
+                  decoration: InputDecoration(labelText: context.t(HrAdvisor.modelName)),
                 ),
+                const SizedBox(height: Space.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const ValueKey('own-keep'),
+                    onPressed: _keep,
+                    child: Text(context.t(HrAdvisor.keep)),
+                  ),
+                ),
+                const SizedBox(height: Space.md),
               ],
             ),
-          ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

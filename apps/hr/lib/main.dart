@@ -3,7 +3,9 @@ import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
+import 'package:dutiva_design/places.dart' show useAppPathUrls;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -31,6 +33,10 @@ const _keyName = 'dutiva.hr.db_key.v1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Each page its own address under /app, and the page's text readable by
+  // the browser from the first frame (the desktop audit, 2026-11-30).
+  useAppPathUrls();
+  keepSemanticsOn();
   // Edge to edge, as native apps draw; each screen keeps clear of the bars.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   registerHrFontLicenses();

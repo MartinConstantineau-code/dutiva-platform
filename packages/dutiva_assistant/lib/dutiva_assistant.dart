@@ -480,8 +480,20 @@ class AgentSettingsSection extends StatelessWidget {
               }),
             ),
           ),
+        // The level in force is always marked; before a choice, said so.
+        if (!s.chosen)
+          Padding(
+            key: const ValueKey('agent-not-chosen'),
+            padding: EdgeInsets.fromLTRB(
+              heading ? Space.lg : 0,
+              0,
+              heading ? Space.lg : 0,
+              Space.sm,
+            ),
+            child: _quiet(context, look.fill(context, AgentText.notChosen)),
+          ),
         RadioGroup<String>(
-          groupValue: s.chosen ? level : null,
+          groupValue: level,
           onChanged: (v) {
             if (v == null) return;
             HapticFeedback.selectionClick();

@@ -222,3 +222,18 @@ const wideBreakpoint = 840.0;
 
 /// Smallest touch target on narrative surfaces.
 const minTarget = 44.0;
+
+/// The one reading column: the widest a page of prose grows.
+const readingColumn = 720.0;
+
+/// The paper column: the widest a document drawn as its page grows.
+const paperColumn = 820.0;
+
+/// The working column: the widest a page of grids, tables or a list and its detail grows.
+const workingColumn = 1200.0;
+
+/// Width at which a list and what it opens sit side by side (a desktop window).
+const twoPanes = 1200.0;
+
+/// Width at which the navigation rail shows its labels beside the icons.
+const railExtended = 1280.0;

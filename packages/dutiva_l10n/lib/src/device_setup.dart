@@ -41,6 +41,10 @@ abstract final class DeviceSetupText {
         'Chrome sur un ordinateur le peut.',
   );
   static const checkAgain = Msg('Check again', 'Vérifier de nouveau');
+  // Folded to one line above a conversation already under way (the desktop
+  // audit, 2026-11-30) [FR self-authored].
+  static const show = Msg('Set it up', 'Le configurer');
+  static const hide = Msg('Later', 'Plus tard');
   static const failed = Msg(
     'That didn’t work. Try again in a moment.',
     'Ça n’a pas fonctionné. Réessayez dans un moment.',

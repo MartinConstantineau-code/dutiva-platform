@@ -134,11 +134,13 @@
     "xxl": 32
   },
   "layout": {
-    "$comment": "The rail from 840, 44 touch targets, the web's one reading column for every member surface (--col: 720px), and Talk's inbox beside its conversation from 1200 (the four places spec, Wide windows).",
+    "$comment": "The rail from 840, 44 touch targets, the web's one reading column for every member surface (--col: 720px), and Talk's inbox beside its conversation from 1200 (the four places spec, Wide windows); the working column and the rail's labels beside its icons as every app's (the desktop audit, 2026-11-30).",
     "wide": 840,
     "target": 44,
     "readingColumn": 720,
-    "twoPanes": 1200
+    "workingColumn": 1200,
+    "twoPanes": 1200,
+    "railExtended": 1280
   },
   "motion": {
     "$comment": "Fast for small state changes; settle is how content arrives (the web's .settle, 0.5 s). Reduced motion collapses both.",

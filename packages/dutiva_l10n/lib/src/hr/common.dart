@@ -46,7 +46,7 @@ abstract final class HrCommon {
 
   // Home, on a workspace that starts empty on purpose (no demo in any
   // app, in any build: ADR-0019, decision 5) [FR self-authored].
-  static const homeTitle = Msg('Today, in one calm page.', 'Aujourd’hui, en une page calme.');
+  static const homeTitle = Msg('Today, in one calm page', 'Aujourd’hui, en une page calme');
   static const homeEmpty = Msg(
     'Nothing needs you yet. A new workspace starts empty on purpose.',
     'Rien ne vous attend encore. Un nouvel espace commence vide, exprès.',
@@ -56,17 +56,17 @@ abstract final class HrCommon {
     'Company profile, then first-hire documents, then policies, then a guided process, then people when you are ready.',
     'Le profil de l’entreprise, puis les documents d’embauche, puis les politiques, puis un processus guidé, puis les personnes quand vous êtes prêt.',
   );
-  static const peopleTitle = Msg('Your people.', 'Vos employés.');
+  static const peopleTitle = Msg('Your people', 'Vos employés');
   static const peopleEmpty = Msg(
     'No one here yet. People you add show up here, name first.',
     'Personne pour l’instant. Les personnes que vous ajoutez paraissent ici, le nom d’abord.',
   );
-  static const casesTitle = Msg('What needs care.', 'Ce qui demande du soin.');
+  static const casesTitle = Msg('What needs care', 'Ce qui demande du soin');
   static const casesEmpty = Msg(
     'No open cases. Open ones come first; resolved ones stay visible, at the end.',
     'Aucun dossier ouvert. Les dossiers ouverts viennent d’abord; les dossiers réglés restent visibles, à la fin.',
   );
-  static const advisorTitle = Msg('Ask, in plain words.', 'Demandez, en mots simples.');
+  static const advisorTitle = Msg('Ask, in plain words', 'Demandez, en mots simples');
   static const advisorIntro = Msg(
     'The Advisor proposes; you approve. Until it is in the app, these estimates check the statutory minimums.',
     'Le Conseiller propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi.',
@@ -116,8 +116,8 @@ abstract final class HrCommon {
   // each setting does in HR.
   static const lowStimulationHint = Msg(
     // [FR self-authored]
-    'Taps leave no ripple and nothing casts a shadow.',
-    'Les touches ne laissent aucune onde et rien ne projette d’ombre.',
+    'Taps and clicks leave no ripple, and nothing casts a shadow.',
+    'Les touches et les clics ne laissent aucune onde, et rien ne projette d’ombre.',
   );
   static const reduceMotionHint = Msg(
     // [FR self-authored]
@@ -149,4 +149,48 @@ abstract final class HrCommon {
     'No task is due this week. The rest waits in its tabs.',
     'Aucune tâche n’est due cette semaine. Le reste attend dans ses onglets.',
   );
+
+  // A wide window (the desktop audit, 2026-11-30) [FR self-authored].
+  static const settingsSummary = Msg(
+    // [FR self-authored]
+    'Language, theme, sensory and access, your organization and the Advisor.',
+    'Langue, thème, sens et accès, votre organisation et le Conseiller.',
+  );
+  static const setupIntro = Msg(
+    // [FR self-authored]
+    'One step at a time, in this order, when you are ready.',
+    'Une étape à la fois, dans cet ordre, quand vous êtes prêt.',
+  );
+  static const setupProfile = Msg(
+    'Company profile',
+    'Profil de l’entreprise',
+  ); // [FR self-authored]
+  static const setupDocuments = Msg(
+    'First-hire documents',
+    'Documents de la première embauche',
+  ); // [FR self-authored]
+  static const setupPolicies = Msg('Policies', 'Politiques'); // [FR self-authored]
+  static const setupProcess = Msg('A guided process', 'Un processus guidé'); // [FR self-authored]
+  static const setupPeople = Msg('Your people', 'Vos employés'); // [FR self-authored]
+  static const setupDone = Msg('Done', 'Fait'); // [FR self-authored]
+  static const findHint = Msg(
+    // [FR self-authored]
+    'A place, a person, a case or a template',
+    'Un endroit, une personne, un dossier ou un modèle',
+  );
+  static const findPerson = Msg('Person', 'Personne'); // [FR self-authored]
+  static const findCase = Msg('Case', 'Dossier'); // [FR self-authored]
+  static const findTemplate = Msg('Template', 'Modèle'); // [FR self-authored]
+  static const pickPerson = Msg(
+    // [FR self-authored]
+    'Pick someone in the list to see their details here.',
+    'Choisissez une personne dans la liste pour voir sa fiche ici.',
+  );
+  static const pickCase = Msg(
+    // [FR self-authored]
+    'Pick a case in the list to read it here.',
+    'Choisissez un dossier dans la liste pour le lire ici.',
+  );
+  static const discard = Msg('Discard changes', 'Annuler les changements'); // [FR self-authored]
+  static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
 }

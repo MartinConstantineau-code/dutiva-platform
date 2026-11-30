@@ -258,8 +258,8 @@ abstract final class SentinelSettings {
     'Votre compte, vos adhésions, vos propres conversations et souvenirs sont supprimés, et cet appareil est déconnecté. Le parc de chaque organisation reste à l’organisation. C’est irréversible.',
   );
   static const lowStimulationHint = Msg(
-    'Taps leave no ripple and nothing casts a shadow.',
-    'Les touches ne laissent aucune onde et rien ne projette d’ombre.',
+    'Taps and clicks leave no ripple, and nothing casts a shadow.',
+    'Les touches et les clics ne laissent aucune onde, et rien ne projette d’ombre.',
   ); // [FR self-authored]
   static const reduceMotionHint = Msg(
     'Screens change at once, with no movement.',
