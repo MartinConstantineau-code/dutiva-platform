@@ -238,7 +238,9 @@ void main() {
           expect(src, matches(RegExp(r'^/assets/theme\.[0-9a-f]+\.js$')), reason: e.key);
         }
       }
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(28 * 1024));
+      // The one stylesheet, cached for every page: 32 KB since the plan
+      // comparisons gained their ⓘ boxes and the apps' quick views.
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(32 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -733,13 +735,26 @@ void main() {
             rowCount,
             reason: '${ladder.product.id} rows (${l.name})',
           );
-          // Folded like the product pages: closed until the reader opens it.
+          // A quick view: a card over the page, the whole table under See
+          // all details, closed until the reader opens it.
+          final id = 'plans-${ladder.product.id}';
+          expect(b, contains('popovertarget="$id"'), reason: '${ladder.product.id} opener');
           expect(
-            RegExp(r'<details class="everything fold">\s*<summary>').hasMatch(b),
-            isTrue,
-            reason: '${ladder.product.id} fold (${l.name})',
+            b,
+            contains('id="$id" popover class="quick"'),
+            reason: '${ladder.product.id} card',
           );
-          expect(b, isNot(contains('<details class="everything fold" open')));
+          expect(
+            b,
+            contains(ladder.product.oneLine.of(l)),
+            reason: '${ladder.product.id} in short',
+          );
+          expect(
+            RegExp(r'<details class="quick-all"><summary>').hasMatch(b),
+            isTrue,
+            reason: '${ladder.product.id} see all (${l.name})',
+          );
+          expect(b, isNot(contains('<details class="quick-all" open')));
         }
       }
     });
@@ -799,6 +814,20 @@ void main() {
           for (final id in targets) {
             expect(RegExp('id="$id" popover').allMatches(h).length, 1, reason: '$file: $id');
           }
+        }
+      }
+    });
+
+    test('every quick-view chip stands for a real comparison row', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        final hs = highlights(ladder.product.id);
+        expect(hs, isNotEmpty, reason: ladder.product.id);
+        for (final h in hs) {
+          expect(
+            highlightRow(ladder.product.id, h),
+            isNotNull,
+            reason: '${ladder.product.id}: ${h.row}',
+          );
         }
       }
     });

@@ -611,3 +611,142 @@ final _careers = [
     _help(3),
   ]),
 ]; // [FR self-authored]
+
+// ----------------------------------------------------------- highlights --
+
+/// A key feature shown as a chip on an app's quick view: a short name, and
+/// the comparison row it stands for, which says whether every plan has it.
+class Highlight {
+  const Highlight(this.chip, this.row);
+  final Msg chip;
+
+  /// The row's English label in [comparisonGroups].
+  final String row;
+}
+
+/// The comparison row a highlight stands for.
+CompareRow? highlightRow(String product, Highlight h) {
+  for (final g in comparisonGroups(product) ?? const <CompareGroup>[]) {
+    for (final r in g.rows) {
+      if (r.label.en == h.row) return r;
+    }
+  }
+  return null;
+}
+
+/// Whether every plan has a row's feature: no cell says "not included".
+bool onEveryPlan(CompareRow r) => !r.cells.contains(false);
+
+List<Highlight> highlights(String product) => switch (product) {
+  'press' => const [
+    Highlight(Msg('Public newsroom', 'Salle de presse publique'), 'Public newsroom'),
+    Highlight(Msg('Bilingual releases', 'Communiqués bilingues'), 'Bilingual releases'),
+    Highlight(
+      Msg('Pitches from your mail', 'Propositions de votre courriel'),
+      'Pitches handed to your own mail',
+    ),
+    Highlight(Msg('Coverage tracking', 'Suivi de la couverture'), 'Coverage log and feeds'),
+    Highlight(Msg('Period reports', 'Rapports de période'), 'Period reports and review roles'),
+    Highlight(Msg('Your own domain', 'Votre propre domaine'), 'Newsroom on your own domain'),
+  ],
+  'ops' => const [
+    Highlight(
+      Msg('Governance records', 'Registres de gouvernance'),
+      'Minutes, resolutions and registers',
+    ),
+    Highlight(Msg('Ownership tree', 'Arbre de détention'), 'Entity registry and ownership tree'),
+    Highlight(Msg('Filings due', 'Dépôts à venir'), 'Filings coming due, marked when filed'),
+    Highlight(Msg('Pipeline', 'Suivi des relations'), 'Relationships and work records'),
+    Highlight(Msg('Workflows', 'Flux'), 'Workflow runs and approvals'),
+    Highlight(
+      Msg('Consultant access', 'Accès consultant'),
+      'Consultant roles with granted modules',
+    ),
+  ],
+  'sentinel' => const [
+    Highlight(
+      Msg('Passive checks', 'Vérifications passives'),
+      'Passive DNS, certificate and header checks',
+    ),
+    Highlight(
+      Msg('Findings and triage', 'Constats et triage'),
+      'Findings, triage and review queue',
+    ),
+    Highlight(
+      Msg('Threat intel', 'Renseignements sur les menaces'),
+      'Threat intel tied to your findings',
+    ),
+    Highlight(Msg('Port scans', 'Balayage de ports'), 'Port scans on proven addresses'),
+    Highlight(Msg('Matched advisories', 'Avis correspondants'), 'Matched advisories'),
+    Highlight(
+      Msg('Compliance ledger', 'Registre de conformité'),
+      'Compliance ledger, attestations and exports',
+    ),
+  ],
+  'wellness' => const [
+    Highlight(Msg('Daily check-in', 'Bilan quotidien'), 'Check-ins, habits and journal'),
+    Highlight(Msg('Practices and pauses', 'Pratiques et pauses'), 'Exercises, pauses and paths'),
+    Highlight(Msg('Moderated community', 'Communauté modérée'), 'Moderated community'),
+    Highlight(Msg('9-8-8 always there', '9-8-8 toujours là'), 'Crisis check and the 9-8-8 card'),
+    Highlight(Msg('Deep knowledge', 'Connaissances approfondies'), 'Deep knowledge'),
+    Highlight(
+      Msg('Encrypted backup', 'Sauvegarde chiffrée'),
+      'Encrypted backup across your devices',
+    ),
+  ],
+  'invest' => const [
+    Highlight(Msg('Investment Charter', 'Charte de placement'), 'Investment Charter and goals'),
+    Highlight(Msg('Check-ups', 'Bilans'), 'Check-ups against your reasons'),
+    Highlight(
+      Msg('Business checks', 'Vérifications d’entreprise'),
+      'Business checks: deal-breakers and early warnings',
+    ),
+    Highlight(
+      Msg('Money check-in', 'Bilan d’argent'),
+      'A money check-in, with amounts hidden on hard days',
+    ),
+    Highlight(Msg('Daily headlines', 'Manchettes du jour'), 'Full daily headlines'),
+    Highlight(Msg('Alerts', 'Alertes'), 'Active alerts'),
+  ],
+  'library' => const [
+    Highlight(Msg('Any file', 'Tout fichier'), 'Documents, books, photos, audio and video'),
+    Highlight(
+      Msg('Search inside files', 'Recherche dans les fichiers'),
+      'Search, including the words inside files',
+    ),
+    Highlight(Msg('Encrypted sync', 'Synchronisation chiffrée'), 'End-to-end encrypted sync'),
+    Highlight(
+      Msg('Unlimited on your device', 'Illimité sur votre appareil'),
+      'Items on your device or own storage',
+    ),
+    Highlight(Msg('Recently deleted', 'Supprimés récemment'), 'A way back after deletion'),
+    Highlight(
+      Msg('Nothing deleted if you go over', 'Rien de supprimé au-delà'),
+      'Over the limit: uploads pause, nothing deleted',
+    ),
+  ],
+  'careers' => const [
+    Highlight(Msg('Job board', 'Offres d’emploi'), 'The public job board, with search and filters'),
+    Highlight(
+      Msg('Applying and tracking', 'Candidatures et suivi'),
+      'Applying and application tracking',
+    ),
+    Highlight(
+      Msg('Résumé read on your device', 'CV lu sur votre appareil'),
+      'Résumé read on your device',
+    ),
+    Highlight(
+      Msg('AI tools', 'Outils IA'),
+      'Tailor a résumé, draft a cover letter, score a match and prepare for an interview',
+    ),
+    Highlight(
+      Msg('Job-search agent', 'Agent de recherche d’emploi'),
+      'Prepared packages you send or skip',
+    ),
+    Highlight(
+      Msg('Applies for you, if you say so', 'Postule pour vous, si vous le voulez'),
+      'Approve each one, or let it apply for you',
+    ),
+  ],
+  _ => const [],
+}; // [FR self-authored]

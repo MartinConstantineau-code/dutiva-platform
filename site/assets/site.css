@@ -1771,22 +1771,194 @@ svg.fi {
   outline-offset: -3px;
 }
 
-/* The same fold inside an app's plans on /plans, sized to sit under its cards. */
-.everything.fold {
+/* An app's quick view on /plans (pages/pricing.dart, _quickView): the row
+   that opens it, then the card, the browser's own popover. */
+.quick-open {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--space-md);
+  align-items: center;
+  width: 100%;
+  margin-top: var(--space-lg);
+  padding: var(--space-md) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quick-open::after {
+  content: "";
+  grid-area: 1/2/3;
+  width: 9px;
+  height: 9px;
+  border: solid;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.quick-open:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.quick-open-title {
+  font-weight: 700;
+}
+
+.quick-open-hint {
+  color: var(--text2);
+  font-size: var(--size-body-small);
+}
+
+.quick {
+  width: min(34rem, calc(100vw - 2 * var(--space-md)));
+  max-height: calc(100dvh - 2 * var(--space-md));
+  margin: auto;
+  padding: var(--space-xl);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+  color: var(--text1);
+  box-shadow: 0 16px 40px var(--scrim);
+}
+
+/* Room for the whole table once See all details is open. */
+.quick:has(.quick-all[open]) {
+  width: min(64rem, calc(100vw - 2 * var(--space-md)));
+}
+
+.quick::backdrop {
+  background: var(--scrim);
+}
+
+.quick p {
+  margin: 0;
+}
+
+.quick-head {
+  display: flex;
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.quick-head img {
+  flex: none;
+  border-radius: var(--radius-control);
+}
+
+.quick-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.quick-price {
+  margin-top: var(--space-xs);
+  color: var(--text2);
+}
+
+.quick-panel {
+  padding: var(--space-lg);
+  border-radius: var(--radius-panel);
+  background: var(--signal-soft);
+}
+
+.quick-panel > p + p {
+  margin-top: var(--space-sm);
+}
+
+.quick-label {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.quick-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-sm) var(--space-lg);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-chips li,
+.quick-legend span {
+  position: relative;
+  padding-left: 24px;
+}
+
+/* ✓ on every plan, the table's own check; ◐ on some plans. */
+.q-all::before,
+.q-some::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25em;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+}
+
+.q-all::before {
+  left: 5px;
+  top: 0.2em;
+  width: 6px;
+  height: 12px;
+  border: solid var(--signal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.q-some::before {
+  border: 2px solid var(--text2);
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--text2) 50%, transparent 50%);
+}
+
+.quick-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-md) !important;
+  color: var(--text2);
+  font-size: var(--size-body-small);
+}
+
+.quick-all {
   margin-top: var(--space-lg);
 }
 
-.everything.fold > summary {
-  padding: var(--space-md) 0;
+.quick-all > summary {
+  display: block;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.everything.fold .everything-title {
-  font-size: var(--size-body);
+.quick-all > summary::-webkit-details-marker {
+  display: none;
 }
 
-.everything.fold .everything-hint {
+.quick-all > summary:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.quick-all[open] > summary {
+  border-color: var(--line);
   color: var(--text2);
-  font-size: var(--size-body-small);
+}
+
+.quick .about-close {
+  width: 100%;
 }
 
 /* A feature's ⓘ and the box it opens (pages/plan_abouts.dart): the
@@ -1875,7 +2047,9 @@ svg.fi {
 /* A browser without popovers shows neither the mark nor its words. */
 @supports not selector(:popover-open) {
   .about-btn,
-  .about {
+  .about,
+  .quick-open,
+  .quick {
     display: none;
   }
 }
