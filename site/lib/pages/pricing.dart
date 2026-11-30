@@ -486,10 +486,18 @@ String _appPlans(Lang l, Ladder ladder) {
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
   final notYet = '<p class="fine">${esc(previewNote.of(l))}</p>\n';
   final compare = comparisonGroups(p.id);
+  // Folded like the product pages' "See everything it does": the cards stay
+  // short, and the full comparison opens without a script (the founder,
+  // 2026-11-29).
   final table = compare == null
       ? ''
-      : '<h4>${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</h4>\n'
-            '${comparisonTable(l, ladder, compare)}';
+      : '<details class="everything fold">\n'
+            '<summary><span class="everything-row">'
+            '<span class="everything-title">${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</span>'
+            '<span class="everything-hint">${esc(const Msg('Every feature, plan by plan.', 'Chaque fonctionnalité, forfait par forfait.').of(l))}</span>'
+            '</span></summary>\n'
+            '${comparisonTable(l, ladder, compare)}\n'
+            '</details>'; // [FR self-authored]
   return '$head\n$notYet${planCards(l, plans)}\n'
       '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
 }
