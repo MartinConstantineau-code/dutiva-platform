@@ -87,6 +87,9 @@ Four places (`shell.dart`): **Library** (the shelf), **Collections**,
 **Search** and **Settings**. A bottom bar on phones (the Cupertino tab bar
 on Apple platforms), a navigation rail at 840 px and wider; each place
 keeps its own stack; Ctrl+1 to Ctrl+4 switch places (Alt in the browser).
+On a computer each place has an address and a tab title
+(`/app/collections`); the rail names its places beside their icons from
+1280 px; Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). `test/desktop_test.dart`.
 
 - **The shelf** (`shelf_screen.dart`): kind chips (All, Documents, Books,
   Videos, Audio, Images, Other), a sort menu (newest first, by title,

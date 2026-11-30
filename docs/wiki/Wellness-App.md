@@ -43,7 +43,7 @@ memories.
 | `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. The server is the build's or the member's own ([below](#own-server-at-boot)); a connect link in the web app's address is offered once. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
-| `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Listeners, Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. |
+| `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Listeners, Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. Each place and You have an address (`/app/journey`, `/app/you`, Mira's conversation `/app/mira/talk`) and a tab title; Escape goes back and Ctrl+K finds a place ([On a computer](Design-System.md#on-a-computer)). |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
 | `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
@@ -68,7 +68,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `mira_data_screen.dart`, `mira_thinks.dart`, `mira_device.dart`, `own_server_sheet.dart` | Mira & your data ([below](#mira--your-data)): where Mira thinks and where the words are kept; the shared "Where Mira thinks" screen in Wellness's words; a turn handed to the model on this device; the own-server sheet. `ChoiceCard`, `StateChip`, `SectionHeading` and `QuietNote` are its parts. |
 | `own_server.dart`, `restart.dart`, `page_address.dart` | A server of the member's own: the connect link's reading (`https` only), which server and which vault the core opens (`serverFor`, `vaultFileName`, `webVaultName`); `RestartHost` and `AppRestart`, which open the app again from a new boot (the page reloads on the web); and the web's address bar (`clearPageQuery`, `reloadPage`). |
-| `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
+| `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. `ReadingColumn` lets the wheel over its margins scroll it (`MarginWheel`). |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
 | `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
@@ -871,6 +871,12 @@ before memories, so a memory failure does not hold them back.
   reading, and a typed memory is readable by default.
 - You: sign-out asks first; theme and language apply at once.
 - A wide window gets a rail; back pops within the tab first.
+- On a computer (`desktop_test.dart`): each place has an address and a
+  tab title (`/app/journey`; You at `/app/you`, Mira's conversation at
+  `/app/mira/talk`, from wherever she is opened); the rail names its
+  places beside their icons from 1280 px; Ctrl+K finds a place; the wheel
+  over the reading column's margins scrolls it; the lock is worded for a
+  computer and asks first.
 - Mira & your data (`mira_data_test.dart`): "Find it for me" finding
   Ollama, a model chosen, tried and used, then back to the cloud (phone
   and laptop, English and French, light and dark); nothing found, and a

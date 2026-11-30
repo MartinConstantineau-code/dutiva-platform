@@ -213,131 +213,127 @@ class _StoryScreenState extends State<StoryScreen> {
                   label: Text(context.t(S.storyAdd)),
                 ),
           body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-                child: ListView(
-                  controller: _scroll,
-                  // Room under the last card for Add, so it never covers it.
-                  padding: EdgeInsets.fromLTRB(
-                    WellnessSpace.lg,
-                    WellnessSpace.lg,
-                    WellnessSpace.lg,
-                    vault.preview ? WellnessSpace.lg : _fabClearance,
-                  ),
-                  children: [
-                    BrandHeader(onYou: widget.onYou),
-                    const SizedBox(height: WellnessSpace.lg),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              context.t(S.journeyTitle),
-                              style: wellnessDisplay(
-                                size: WellnessTypeScale.titleLarge,
-                                color: t.text,
-                              ),
+            child: ReadingColumn(
+              ListView(
+                controller: _scroll,
+                // Room under the last card for Add, so it never covers it.
+                padding: EdgeInsets.fromLTRB(
+                  WellnessSpace.lg,
+                  WellnessSpace.lg,
+                  WellnessSpace.lg,
+                  vault.preview ? WellnessSpace.lg : _fabClearance,
+                ),
+                children: [
+                  BrandHeader(onYou: widget.onYou),
+                  const SizedBox(height: WellnessSpace.lg),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            context.t(S.journeyTitle),
+                            style: wellnessDisplay(
+                              size: WellnessTypeScale.titleLarge,
+                              color: t.text,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: WellnessSpace.sm),
-                    InkWell(
-                      key: const ValueKey('story-private'),
-                      borderRadius: BorderRadius.circular(WellnessRadii.control),
-                      onTap: () => open(YourDataScreen(vault: vault)),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: wellnessMinTarget),
-                        child: Row(
-                          children: [
-                            Icon(LucideIcons.eye, size: 16, color: t.text2),
-                            const SizedBox(width: WellnessSpace.sm),
-                            Expanded(
-                              child: Text(
-                                context.t(S.storyPrivate),
-                                style: TextStyle(color: t.text2, height: 1.5),
-                              ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: WellnessSpace.sm),
+                  InkWell(
+                    key: const ValueKey('story-private'),
+                    borderRadius: BorderRadius.circular(WellnessRadii.control),
+                    onTap: () => open(YourDataScreen(vault: vault)),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: wellnessMinTarget),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.eye, size: 16, color: t.text2),
+                          const SizedBox(width: WellnessSpace.sm),
+                          Expanded(
+                            child: Text(
+                              context.t(S.storyPrivate),
+                              style: TextStyle(color: t.text2, height: 1.5),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: WellnessSpace.md),
-                    if (!focus)
-                      LayoutBuilder(
-                        builder: (context, box) {
-                          // Two across on phones, three when there is room; the
-                          // shelves in a row share its height.
-                          final across = box.maxWidth >= 600 ? 3 : 2;
-                          const gap = WellnessSpace.sm;
-                          return Column(
-                            children: [
-                              for (var r = 0; r < shelves.length; r += across) ...[
-                                if (r > 0) const SizedBox(height: gap),
-                                IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      for (var c = 0; c < across; c++) ...[
-                                        if (c > 0) const SizedBox(width: gap),
-                                        Expanded(
-                                          child: r + c < shelves.length
-                                              ? shelves[r + c]
-                                              : const SizedBox.shrink(),
-                                        ),
-                                      ],
+                  ),
+                  const SizedBox(height: WellnessSpace.md),
+                  if (!focus)
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        // Two across on phones, three when there is room; the
+                        // shelves in a row share its height.
+                        final across = box.maxWidth >= 600 ? 3 : 2;
+                        const gap = WellnessSpace.sm;
+                        return Column(
+                          children: [
+                            for (var r = 0; r < shelves.length; r += across) ...[
+                              if (r > 0) const SizedBox(height: gap),
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (var c = 0; c < across; c++) ...[
+                                      if (c > 0) const SizedBox(width: gap),
+                                      Expanded(
+                                        child: r + c < shelves.length
+                                            ? shelves[r + c]
+                                            : const SizedBox.shrink(),
+                                      ),
                                     ],
-                                  ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ],
-                          );
-                        },
-                      ),
-                    if (!focus) ...[
-                      const SizedBox(height: WellnessSpace.lg),
-                      const ArtBanner('assets/art/journey_seedbed.webp', aspect: 2),
-                    ],
-                    // The concept's order (ADR-0010): who can see it first,
-                    // then the weeks, the patterns, the path and the days.
-                    if (!vault.preview && !focus) ...[
-                      const SizedBox(height: WellnessSpace.lg),
-                      JourneyPrivacyCard(vault: vault),
-                    ],
-                    if (!focus) const SizedBox(height: WellnessSpace.lg),
-                    if (!focus) GlanceCard(vault: vault),
-                    if (!focus) const SizedBox(height: WellnessSpace.lg),
-                    if (!focus) MoodChartCard(vault: vault),
-                    if (!vault.preview && !focus) ...[
-                      const SizedBox(height: WellnessSpace.lg),
-                      _Patterns(vault: vault),
-                      const SizedBox(height: WellnessSpace.lg),
-                      MilestonesCard(vault: vault, pathsChanged: _pathsChanged),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          key: const ValueKey('milestone-mark'),
-                          onPressed: () => openRecord(context, vault),
-                          icon: Icon(LucideIcons.leaf, size: 14, color: t.gold),
-                          label: Text(context.t(S.milestoneMark)),
-                        ),
-                      ),
-                      const SizedBox(height: WellnessSpace.lg),
-                      PathsCard(
-                        vault: vault,
-                        now: now ?? DateTime.now,
-                        onChanged: () => _pathsChanged.value++,
-                      ),
-                    ],
-                    const SizedBox(height: WellnessSpace.xl),
-                    YourDays(key: _daysKey, vault: vault, write: _write),
+                          ],
+                        );
+                      },
+                    ),
+                  if (!focus) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    const ArtBanner('assets/art/journey_seedbed.webp', aspect: 2),
                   ],
-                ),
+                  // The concept's order (ADR-0010): who can see it first,
+                  // then the weeks, the patterns, the path and the days.
+                  if (!vault.preview && !focus) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    JourneyPrivacyCard(vault: vault),
+                  ],
+                  if (!focus) const SizedBox(height: WellnessSpace.lg),
+                  if (!focus) GlanceCard(vault: vault),
+                  if (!focus) const SizedBox(height: WellnessSpace.lg),
+                  if (!focus) MoodChartCard(vault: vault),
+                  if (!vault.preview && !focus) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    _Patterns(vault: vault),
+                    const SizedBox(height: WellnessSpace.lg),
+                    MilestonesCard(vault: vault, pathsChanged: _pathsChanged),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const ValueKey('milestone-mark'),
+                        onPressed: () => openRecord(context, vault),
+                        icon: Icon(LucideIcons.leaf, size: 14, color: t.gold),
+                        label: Text(context.t(S.milestoneMark)),
+                      ),
+                    ),
+                    const SizedBox(height: WellnessSpace.lg),
+                    PathsCard(
+                      vault: vault,
+                      now: now ?? DateTime.now,
+                      onChanged: () => _pathsChanged.value++,
+                    ),
+                  ],
+                  const SizedBox(height: WellnessSpace.xl),
+                  YourDays(key: _daysKey, vault: vault, write: _write),
+                ],
               ),
             ),
           ),

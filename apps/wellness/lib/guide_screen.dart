@@ -93,29 +93,25 @@ class _GuideScreenState extends State<GuideScreen> {
           ],
         ),
         body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-              child: ListView(
-                padding: const EdgeInsets.all(WellnessSpace.lg),
-                children: [
-                  Text(context.t(WellnessGuide.intro), style: text.bodyLarge),
-                  const SizedBox(height: WellnessSpace.sm),
-                  Text(switch (guideCountLine(
-                    vault.guide.lines,
-                    hideCounts: PrefsScope.maybeOf(context)?.hideCounts ?? false,
-                  )) {
-                    null => context.t(WellnessGuide.private),
-                    final count => '${context.t(count)} · ${context.t(WellnessGuide.private)}',
-                  }, style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall)),
-                  const SizedBox(height: WellnessSpace.lg),
-                  for (final s in guideSections) ...[
-                    _SectionCard(vault: vault, section: s),
-                    const SizedBox(height: WellnessSpace.md),
-                  ],
+          child: ReadingColumn(
+            ListView(
+              padding: const EdgeInsets.all(WellnessSpace.lg),
+              children: [
+                Text(context.t(WellnessGuide.intro), style: text.bodyLarge),
+                const SizedBox(height: WellnessSpace.sm),
+                Text(switch (guideCountLine(
+                  vault.guide.lines,
+                  hideCounts: PrefsScope.maybeOf(context)?.hideCounts ?? false,
+                )) {
+                  null => context.t(WellnessGuide.private),
+                  final count => '${context.t(count)} · ${context.t(WellnessGuide.private)}',
+                }, style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall)),
+                const SizedBox(height: WellnessSpace.lg),
+                for (final s in guideSections) ...[
+                  _SectionCard(vault: vault, section: s),
+                  const SizedBox(height: WellnessSpace.md),
                 ],
-              ),
+              ],
             ),
           ),
         ),

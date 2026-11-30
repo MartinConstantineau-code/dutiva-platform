@@ -234,18 +234,14 @@ class _JuneScreenState extends State<JuneScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessJune.title))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              children: [
-                line(_w(_w(WellnessJune.intro, WellnessJune.introWeb), WellnessJune.introWeb)),
-                const SizedBox(height: WellnessSpace.sm),
-                if (_read) ...status else const Center(child: CircularProgressIndicator.adaptive()),
-              ],
-            ),
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              line(_w(_w(WellnessJune.intro, WellnessJune.introWeb), WellnessJune.introWeb)),
+              const SizedBox(height: WellnessSpace.sm),
+              if (_read) ...status else const Center(child: CircularProgressIndicator.adaptive()),
+            ],
           ),
         ),
       ),

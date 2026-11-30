@@ -4,6 +4,8 @@
 // purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/places.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_design/wellness.dart' show WellnessRadii, WellnessTokens, wellnessTextFamily;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -159,12 +161,33 @@ class NotConfigured implements Exception {
   const NotConfigured();
 }
 
-class CareersApp extends StatelessWidget {
-  const CareersApp({super.key, required this.boot, required this.prefs});
+class CareersApp extends StatefulWidget {
+  const CareersApp({super.key, required this.boot, required this.prefs, this.places});
 
   /// The candidate's records, once the core is open.
   final Future<Workspace> boot;
   final Prefs prefs;
+
+  /// Where the person is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
+
+  @override
+  State<CareersApp> createState() => _CareersAppState();
+}
+
+class _CareersAppState extends State<CareersApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Future<Workspace> get boot => widget.boot;
+  Prefs get prefs => widget.prefs;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   ThemeData _theme(Brightness b) {
     final base = accessTheme(careersTheme(b), prefs.access);
@@ -179,8 +202,11 @@ class CareersApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
-    builder: (context, _) => MaterialApp(
-      onGenerateTitle: (c) => c.t(CareersCommon.appName),
+    builder: (context, _) => MaterialApp.router(
+      onGenerateTitle: (c) {
+        _places.fallbackTitle = c.t(CareersCommon.appName);
+        return _places.title;
+      },
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
@@ -190,48 +216,53 @@ class CareersApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      builder: (context, child) => MediaQuery(
-        data: applyAccess(MediaQuery.of(context), prefs.access),
-        child: AccessScope(
-          settings: prefs.access,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: systemBarsFor(Theme.of(context).brightness),
-            child: child!,
+      builder: (context, child) => FocusRingLayer(
+        child: MediaQuery(
+          data: applyAccess(MediaQuery.of(context), prefs.access),
+          child: AccessScope(
+            settings: prefs.access,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsFor(Theme.of(context).brightness),
+              child: child!,
+            ),
           ),
         ),
       ),
-      home: FutureBuilder<Workspace>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return switch (snap.error) {
-              NotConfigured() => const _Message(CareersCommon.notConfigured),
-              // Another window has the copy: say so, and offer to take it.
-              VaultOpenElsewhere() => const _Message(
-                CareersCommon.openElsewhere,
-                action: CareersCommon.useHere,
-                onAction: _useHere,
-              ),
-              _ => const _Message(CareersCommon.storeError),
-            };
-          }
-          final w = snap.data;
-          if (w == null) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-          }
-          return ListenableBuilder(
-            listenable: w,
-            builder: (context, _) => switch (w.stage) {
-              Stage.opening => const Scaffold(
-                body: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-              Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
-              Stage.ready => Shell(prefs: prefs, workspace: w),
-            },
-          );
-        },
-      ),
+      routerDelegate: _delegate,
+      routeInformationParser: const PlacesParser(),
     ),
+  );
+
+  Widget _home(BuildContext context) => FutureBuilder<Workspace>(
+    future: boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return switch (snap.error) {
+          NotConfigured() => const _Message(CareersCommon.notConfigured),
+          // Another window has the copy: say so, and offer to take it.
+          VaultOpenElsewhere() => const _Message(
+            CareersCommon.openElsewhere,
+            action: CareersCommon.useHere,
+            onAction: _useHere,
+          ),
+          _ => const _Message(CareersCommon.storeError),
+        };
+      }
+      final w = snap.data;
+      if (w == null) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      }
+      return ListenableBuilder(
+        listenable: w,
+        builder: (context, _) => switch (w.stage) {
+          Stage.opening => const Scaffold(
+            body: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+          Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
+          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+        },
+      );
+    },
   );
 }
 

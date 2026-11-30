@@ -12,6 +12,8 @@
 // Helm opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
 
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -459,148 +461,139 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final lastHelm = _messages.lastIndexWhere((m) => m.role == 'assistant');
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(OpsHelm.name)),
-        actions: [
-          if (_thread != null)
-            PopupMenuButton<String>(
-              key: const ValueKey('helm-menu'),
-              tooltip: context.t(OpsHelm.more),
-              onSelected: (v) => switch (v) {
-                'rename' => _rename(),
-                'clear' => _clear(),
-                'memories' => _memories(),
-                _ => _delete(),
-              },
-              itemBuilder: (c) => [
+    return DutivaPage(
+      title: context.t(OpsHelm.name),
+      actions: [
+        if (_thread != null)
+          PopupMenuButton<String>(
+            key: const ValueKey('helm-menu'),
+            tooltip: context.t(OpsHelm.more),
+            onSelected: (v) => switch (v) {
+              'rename' => _rename(),
+              'clear' => _clear(),
+              'memories' => _memories(),
+              _ => _delete(),
+            },
+            itemBuilder: (c) => [
+              PopupMenuItem(
+                key: const ValueKey('helm-rename'),
+                value: 'rename',
+                child: Text(c.t(OpsHelm.rename)),
+              ),
+              if (!_local && (widget.workspace.active?.role ?? 'viewer') != 'viewer')
                 PopupMenuItem(
-                  key: const ValueKey('helm-rename'),
-                  value: 'rename',
-                  child: Text(c.t(OpsHelm.rename)),
+                  key: const ValueKey('helm-memories'),
+                  value: 'memories',
+                  child: Text(c.t(OpsHelm.reviewMemories)),
                 ),
-                if (!_local && (widget.workspace.active?.role ?? 'viewer') != 'viewer')
-                  PopupMenuItem(
-                    key: const ValueKey('helm-memories'),
-                    value: 'memories',
-                    child: Text(c.t(OpsHelm.reviewMemories)),
+              PopupMenuItem(
+                key: const ValueKey('helm-clear-item'),
+                value: 'clear',
+                child: Text(c.t(OpsHelm.clear)),
+              ),
+              PopupMenuItem(
+                key: const ValueKey('helm-delete-item'),
+                value: 'delete',
+                child: Text(c.t(OpsHelm.delete)),
+              ),
+            ],
+          ),
+      ],
+      selectable: false,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              controller: _scroll,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Space.lg),
+              children: [
+                DeviceSetupGate(
+                  brain: widget.workspace.core.helmBrain,
+                  port: widget.workspace.models,
+                  assistant: const Msg('Helm', 'Helm'),
+                  warmUp: warmUpOf(widget.workspace.models),
+                ),
+                if (_messages.isEmpty && _crisis == null) Quiet(context.t(OpsHelm.intro)),
+                for (final (i, m) in _messages.indexed)
+                  _Bubble(
+                    message: m,
+                    last: i == lastHelm,
+                    local: _local,
+                    busy: _busy,
+                    onUndo: _undo,
+                    onRate: _rate,
+                    onAgain: _again,
+                    onSettle: _settle,
                   ),
-                PopupMenuItem(
-                  key: const ValueKey('helm-clear-item'),
-                  value: 'clear',
-                  child: Text(c.t(OpsHelm.clear)),
-                ),
-                PopupMenuItem(
-                  key: const ValueKey('helm-delete-item'),
-                  value: 'delete',
-                  child: Text(c.t(OpsHelm.delete)),
-                ),
+                if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
+                if (_busy) Quiet(context.t(OpsHelm.thinking)),
+                if (_error != null) FormError(context.t(_error!)),
+                if (_suggests.isNotEmpty && !_busy)
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final s in _suggests)
+                        ActionChip(label: Text(s), onPressed: () => _send(s)),
+                    ],
+                  ),
               ],
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
+          ),
+          if (_files.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+              child: Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.xs,
+                children: [
+                  for (final (i, f) in _files.indexed)
+                    InputChip(
+                      key: ValueKey('file-${f.name}'),
+                      label: Text(f.name),
+                      deleteButtonTooltipMessage: context.tf(OpsHelmHelp.removeFile, {
+                        'name': f.name,
+                      }),
+                      onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
+                    ),
+                ],
+              ),
+            ),
+          Container(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tk.line)),
+            ),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
+            child: Row(
               children: [
+                IconButton(
+                  key: const ValueKey('helm-attach'),
+                  tooltip: '${context.t(OpsHelmHelp.attach)}. ${context.t(OpsHelmHelp.attachHint)}',
+                  icon: const Icon(LucideIcons.paperclip),
+                  onPressed: _busy ? null : _attach,
+                ),
                 Expanded(
-                  child: ListView(
-                    controller: _scroll,
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(Space.lg),
-                    children: [
-                      DeviceSetupGate(
-                        brain: widget.workspace.core.helmBrain,
-                        port: widget.workspace.models,
-                        assistant: const Msg('Helm', 'Helm'),
-                        warmUp: warmUpOf(widget.workspace.models),
-                      ),
-                      if (_messages.isEmpty && _crisis == null) Quiet(context.t(OpsHelm.intro)),
-                      for (final (i, m) in _messages.indexed)
-                        _Bubble(
-                          message: m,
-                          last: i == lastHelm,
-                          local: _local,
-                          busy: _busy,
-                          onUndo: _undo,
-                          onRate: _rate,
-                          onAgain: _again,
-                          onSettle: _settle,
-                        ),
-                      if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
-                      if (_busy) Quiet(context.t(OpsHelm.thinking)),
-                      if (_error != null) FormError(context.t(_error!)),
-                      if (_suggests.isNotEmpty && !_busy)
-                        Wrap(
-                          spacing: Space.sm,
-                          runSpacing: Space.sm,
-                          children: [
-                            for (final s in _suggests)
-                              ActionChip(label: Text(s), onPressed: () => _send(s)),
-                          ],
-                        ),
-                    ],
+                  child: TextField(
+                    key: const ValueKey('helm-text'),
+                    controller: _text,
+                    minLines: 1,
+                    maxLines: 5,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(hintText: context.t(OpsHelm.askHint)),
                   ),
                 ),
-                if (_files.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-                    child: Wrap(
-                      spacing: Space.sm,
-                      runSpacing: Space.xs,
-                      children: [
-                        for (final (i, f) in _files.indexed)
-                          InputChip(
-                            key: ValueKey('file-${f.name}'),
-                            label: Text(f.name),
-                            deleteButtonTooltipMessage: context.tf(OpsHelmHelp.removeFile, {
-                              'name': f.name,
-                            }),
-                            onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
-                          ),
-                      ],
-                    ),
-                  ),
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: tk.line)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        key: const ValueKey('helm-attach'),
-                        tooltip:
-                            '${context.t(OpsHelmHelp.attach)}. ${context.t(OpsHelmHelp.attachHint)}',
-                        icon: const Icon(LucideIcons.paperclip),
-                        onPressed: _busy ? null : _attach,
-                      ),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('helm-text'),
-                          controller: _text,
-                          minLines: 1,
-                          maxLines: 5,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(hintText: context.t(OpsHelm.askHint)),
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('helm-send'),
-                        tooltip: context.t(OpsHelm.send),
-                        icon: const Icon(LucideIcons.sendHorizontal),
-                        onPressed: _busy ? null : _send,
-                      ),
-                    ],
-                  ),
+                IconButton(
+                  key: const ValueKey('helm-send'),
+                  tooltip: context.t(OpsHelm.send),
+                  icon: const Icon(LucideIcons.sendHorizontal),
+                  onPressed: _busy ? null : _send,
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -702,7 +695,10 @@ class _Bubble extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(message.content),
+              if (mine)
+                SelectableText(message.content)
+              else
+                MarkdownText(message.content, onLink: (url) => openLink(Uri.parse(url))),
               for (final o in message.outcomes)
                 _Outcome(
                   outcome: o,

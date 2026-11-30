@@ -50,70 +50,66 @@ class MemoriesScreen extends StatelessWidget {
             label: Text(context.t(WellnessMemoryText.teach)),
           ),
           body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    WellnessSpace.lg,
-                    WellnessSpace.sm,
-                    WellnessSpace.lg,
-                    96,
-                  ),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.sm),
-                      child: Text(
-                        context.t(WellnessMemoryText.whatMiraRemembersHint),
-                        style: text.bodyLarge?.copyWith(color: t.text2),
-                      ),
+            child: ReadingColumn(
+              ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  WellnessSpace.lg,
+                  WellnessSpace.sm,
+                  WellnessSpace.lg,
+                  96,
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.sm),
+                    child: Text(
+                      context.t(WellnessMemoryText.whatMiraRemembersHint),
+                      style: text.bodyLarge?.copyWith(color: t.text2),
                     ),
-                    if (vault.due.isNotEmpty) ...[
-                      _Label(WellnessMemoryText.stillTrue),
-                      for (final m in vault.due)
-                        _Asking(
-                          memory: m,
-                          yes: WellnessMemoryText.yes,
-                          no: S.notAnymore,
-                          onYes: () => act(context, () => vault.answerReview(m.id, true)),
-                          onNo: () => act(context, () => vault.answerReview(m.id, false)),
-                        ),
-                    ],
-                    if (vault.drafts.isNotEmpty) ...[
-                      _Label(S.miraSuggested),
-                      for (final m in vault.drafts)
-                        _Asking(
-                          memory: m,
-                          yes: WellnessMemoryText.proposeRemember,
-                          no: WellnessMemoryText.noThanks,
-                          onYes: () => act(context, () => vault.confirm(m.id)),
-                          onNo: () => act(context, () => vault.decline(m.id)),
-                        ),
-                    ],
-                    _Label(WellnessMemoryText.whatMiraRemembers),
-                    if (kept.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(WellnessSpace.sm),
-                        child: Text(
-                          context.t(WellnessMemoryText.noneYet),
-                          style: TextStyle(color: t.text3),
-                        ),
-                      )
-                    else
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            for (final (i, m) in kept.indexed) ...[
-                              if (i > 0) Divider(height: 1, color: t.border),
-                              _Kept(memory: m, vault: vault),
-                            ],
-                          ],
-                        ),
+                  ),
+                  if (vault.due.isNotEmpty) ...[
+                    _Label(WellnessMemoryText.stillTrue),
+                    for (final m in vault.due)
+                      _Asking(
+                        memory: m,
+                        yes: WellnessMemoryText.yes,
+                        no: S.notAnymore,
+                        onYes: () => act(context, () => vault.answerReview(m.id, true)),
+                        onNo: () => act(context, () => vault.answerReview(m.id, false)),
                       ),
                   ],
-                ),
+                  if (vault.drafts.isNotEmpty) ...[
+                    _Label(S.miraSuggested),
+                    for (final m in vault.drafts)
+                      _Asking(
+                        memory: m,
+                        yes: WellnessMemoryText.proposeRemember,
+                        no: WellnessMemoryText.noThanks,
+                        onYes: () => act(context, () => vault.confirm(m.id)),
+                        onNo: () => act(context, () => vault.decline(m.id)),
+                      ),
+                  ],
+                  _Label(WellnessMemoryText.whatMiraRemembers),
+                  if (kept.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(WellnessSpace.sm),
+                      child: Text(
+                        context.t(WellnessMemoryText.noneYet),
+                        style: TextStyle(color: t.text3),
+                      ),
+                    )
+                  else
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          for (final (i, m) in kept.indexed) ...[
+                            if (i > 0) Divider(height: 1, color: t.border),
+                            _Kept(memory: m, vault: vault),
+                          ],
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

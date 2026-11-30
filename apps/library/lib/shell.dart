@@ -5,6 +5,8 @@
 // person drills in.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -22,22 +24,72 @@ import 'ui.dart';
 import 'workspace.dart';
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.prefs, required this.workspace, this.web = false});
+  const Shell({
+    super.key,
+    required this.prefs,
+    required this.workspace,
+    required this.places,
+    this.web = false,
+  });
 
   final Prefs prefs;
   final Workspace workspace;
+
+  /// Where the person is, in the browser's address bar and tab title.
+  final Places places;
   final bool web;
 
   @override
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, PlacesShell<Shell> {
   static const _tabs = 4;
+  static const _names = [
+    LibraryCommon.library,
+    LibraryCommon.collections,
+    LibraryCommon.search,
+    LibraryCommon.settings,
+  ];
   int _tab = 0;
   late final _fade = AnimationController(vsync: this, duration: Motion.fast, value: 1);
   final _keys = FocusScopeNode(debugLabel: 'places');
-  final _stacks = List.generate(_tabs, (_) => GlobalKey<NavigatorState>());
+  @override
+  Places get places => widget.places;
+
+  @override
+  List<String> get destinationPaths => const ['/', '/collections', '/search', '/settings'];
+
+  @override
+  List<PlaceLabel> get destinationLabels => [for (final m in _names) PlaceLabel((c) => c.t(m))];
+
+  @override
+  int get currentDestination => _tab;
+
+  @override
+  void showDestination(int index) => _select(index);
+
+  @override
+  String appName(BuildContext context) => context.t(LibraryCommon.appName);
+
+  /// Ctrl+K: a destination, by name.
+  Future<void> _find(List<IconData> icons, List<String> labels) => showQuickFind(
+    context,
+    entries: [
+      for (var i = 0; i < _tabs; i++)
+        QuickFindEntry(
+          label: labels[i],
+          detail: context.t(FrameText.findPlace),
+          icon: icons[i],
+          open: () => _select(i),
+        ),
+    ],
+    text: QuickFindText(
+      hint: context.t(FrameText.find),
+      empty: context.t(FrameText.findEmpty),
+      label: context.t(FrameText.findBox),
+    ),
+  );
 
   @override
   void dispose() {
@@ -49,21 +101,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   void _select(int i) {
     if (i == _tab) {
       // The current place returns to its first screen, as native apps do.
-      _stacks[i].currentState?.popUntil((r) => r.isFirst);
+      placeKeys[i].currentState?.popUntil((r) => r.isFirst);
       return;
     }
     Feel.selection();
     setState(() => _tab = i);
+    placesChanged();
+    focusCurrentPage();
     if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0);
   }
 
   Widget _stack(int i, Widget first) => NavigatorPopHandler(
     enabled: i == _tab,
-    onPopWithResult: (_) => _stacks[i].currentState?.maybePop(),
-    child: Navigator(
-      key: _stacks[i],
-      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => first),
-    ),
+    onPopWithResult: (_) => placeKeys[i].currentState?.maybePop(),
+    // Only the tab on screen takes the keyboard.
+    child: ExcludeFocus(excluding: i != _tab, child: placeNavigator(i, first)),
   );
 
   @override
@@ -103,7 +155,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           canPop: _tab == 0,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop || _tab == 0) return;
-            if (_stacks[_tab].currentState?.canPop() ?? false) return;
+            if (placeKeys[_tab].currentState?.canPop() ?? false) return;
             _select(0);
           },
           child: FadeTransition(opacity: _fade, child: stack),
@@ -116,13 +168,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       LucideIcons.search,
       LucideIcons.settings,
     ];
-    final labels = [
-      context.t(LibraryCommon.library),
-      context.t(LibraryCommon.collections),
-      context.t(LibraryCommon.search),
-      context.t(LibraryCommon.settings),
-    ];
+    final labels = [for (final m in _names) context.t(m)];
     final t = DutivaTokens.of(context);
+    // The place's own digit keys stay (above); these add Escape, Home and
+    // End, Page Up and Down, and Ctrl+K.
+    final keyed = DesktopKeys(
+      onBack: () => currentStack?.maybePop(),
+      onFind: () => _find(icons, labels),
+      child: pages,
+    );
 
     if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
       return Scaffold(
@@ -130,17 +184,19 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           right: false,
           child: Row(
             children: [
-              NavigationRail(
+              DutivaRail(
                 selectedIndex: _tab,
-                onDestinationSelected: _select,
-                labelType: NavigationRailLabelType.all,
-                destinations: [
-                  for (var i = 0; i < _tabs; i++)
-                    NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i])),
-                ],
+                onSelect: _select,
+                items: [for (var i = 0; i < _tabs; i++) RailItem(icon: icons[i], label: labels[i])],
+                leading: (extended) => RailBrand(
+                  extended: extended,
+                  name: context.t(LibraryCommon.appName),
+
+                  detail: null,
+                ),
               ),
               VerticalDivider(width: 1, color: t.line),
-              Expanded(child: pages),
+              Expanded(child: keyed),
             ],
           ),
         ),
@@ -148,7 +204,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     }
 
     return Scaffold(
-      body: pages,
+      body: keyed,
       bottomNavigationBar: isCupertino(context)
           ? CupertinoTabBar(
               currentIndex: _tab,

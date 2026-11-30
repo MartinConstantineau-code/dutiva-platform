@@ -137,7 +137,14 @@ Here is how the shell navigates:
 
 - **On a phone,** a bottom bar: Material 3's navigation bar on Android,
   the Cupertino tab bar on iOS.
-- **On a wide window** (840 px and up), a navigation rail at the side.
+- **On a wide window** (840 px and up), a navigation rail at the side,
+  naming its places beside their icons from 1280 px (Tally's count still
+  on its icon).
+- **On a computer,** each place has an address and a tab title
+  (`/app/portfolio`, `/app/tally`, "Portfolio · Dutiva Invest"), so Back,
+  Forward and a bookmark reach it. Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). Tally's replies are drawn
+  (lists, bold, links); the lock is worded for a computer and says first
+  what the browser will ask. `test/desktop_test.dart`.
 - **Each tab keeps its own stack,** so the bar stays while you drill
   in, and switching tabs keeps each tab's place.
 - **Back** pops within the current tab first (predictive back on

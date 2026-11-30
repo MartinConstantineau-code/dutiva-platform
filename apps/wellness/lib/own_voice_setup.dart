@@ -219,109 +219,105 @@ class _OwnVoiceScreenState extends State<OwnVoiceScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessOwnVoice.title))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              children: [
-                Text(
-                  context.t(WellnessOwnVoice.intro),
-                  style: TextStyle(color: t.text2, height: 1.6),
-                ),
-                const SizedBox(height: WellnessSpace.lg),
-                Wrap(
-                  spacing: WellnessSpace.sm,
-                  runSpacing: WellnessSpace.sm,
-                  children: [
-                    for (final (i, p) in ownVoicePresets.indexed)
-                      ChoiceChip(
-                        key: ValueKey('own-voice-preset-$i'),
-                        label: Text(context.t(p.label)),
-                        selected: _url.text == p.url,
-                        onSelected: _busy ? null : (_) => _fill(p),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: WellnessSpace.lg),
-                field(
-                  _url,
-                  WellnessOwnVoice.address,
-                  key: const ValueKey('own-voice-url'),
-                  type: TextInputType.url,
-                ),
-                field(
-                  _key,
-                  WellnessOwnVoice.key,
-                  key: const ValueKey('own-voice-key'),
-                  secret: true,
-                  help: kept?.hasKey == true ? WellnessOwnVoice.keyKept : WellnessOwnVoice.keyHint,
-                ),
-                field(_tts, WellnessOwnVoice.speakModel, key: const ValueKey('own-voice-tts')),
-                field(_voice, WellnessOwnVoice.voiceName, key: const ValueKey('own-voice-voice')),
-                field(
-                  _stt,
-                  WellnessOwnVoice.listenModel,
-                  key: const ValueKey('own-voice-stt'),
-                  help: WellnessOwnVoice.listenModelHint,
-                ),
-                if (_error case final e?) ...[
-                  Text(
-                    context.t(e),
-                    key: const ValueKey('own-voice-error'),
-                    style: TextStyle(color: t.danger),
-                  ),
-                  const SizedBox(height: WellnessSpace.md),
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(
+                context.t(WellnessOwnVoice.intro),
+                style: TextStyle(color: t.text2, height: 1.6),
+              ),
+              const SizedBox(height: WellnessSpace.lg),
+              Wrap(
+                spacing: WellnessSpace.sm,
+                runSpacing: WellnessSpace.sm,
+                children: [
+                  for (final (i, p) in ownVoicePresets.indexed)
+                    ChoiceChip(
+                      key: ValueKey('own-voice-preset-$i'),
+                      label: Text(context.t(p.label)),
+                      selected: _url.text == p.url,
+                      onSelected: _busy ? null : (_) => _fill(p),
+                    ),
                 ],
+              ),
+              const SizedBox(height: WellnessSpace.lg),
+              field(
+                _url,
+                WellnessOwnVoice.address,
+                key: const ValueKey('own-voice-url'),
+                type: TextInputType.url,
+              ),
+              field(
+                _key,
+                WellnessOwnVoice.key,
+                key: const ValueKey('own-voice-key'),
+                secret: true,
+                help: kept?.hasKey == true ? WellnessOwnVoice.keyKept : WellnessOwnVoice.keyHint,
+              ),
+              field(_tts, WellnessOwnVoice.speakModel, key: const ValueKey('own-voice-tts')),
+              field(_voice, WellnessOwnVoice.voiceName, key: const ValueKey('own-voice-voice')),
+              field(
+                _stt,
+                WellnessOwnVoice.listenModel,
+                key: const ValueKey('own-voice-stt'),
+                help: WellnessOwnVoice.listenModelHint,
+              ),
+              if (_error case final e?) ...[
+                Text(
+                  context.t(e),
+                  key: const ValueKey('own-voice-error'),
+                  style: TextStyle(color: t.danger),
+                ),
+                const SizedBox(height: WellnessSpace.md),
+              ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  key: const ValueKey('own-voice-save'),
+                  onPressed: _busy ? null : _save,
+                  child: Text(context.t(WellnessOwnVoice.save)),
+                ),
+              ),
+              if (kept != null) ...[
+                const SizedBox(height: WellnessSpace.xl),
+                QuietNote(
+                  key: const ValueKey('own-voice-where'),
+                  icon: LucideIcons.info,
+                  text: context.tf(WellnessOwnVoice.whereItGoes, {'host': kept.host}),
+                ),
+                const SizedBox(height: WellnessSpace.sm),
+                SwitchListTile.adaptive(
+                  key: const ValueKey('own-voice-speak'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t(WellnessOwnVoice.speakSwitch)),
+                  value: kept.speak,
+                  onChanged: _busy || kept.ttsModel.isEmpty
+                      ? null
+                      : (on) => _use(speak: on, listen: kept.listen),
+                ),
+                SwitchListTile.adaptive(
+                  key: const ValueKey('own-voice-listen'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t(WellnessOwnVoice.listenSwitch)),
+                  value: kept.listen,
+                  onChanged: _busy || kept.sttModel.isEmpty
+                      ? null
+                      : (on) => _use(speak: kept.speak, listen: on),
+                ),
+                const SizedBox(height: WellnessSpace.md),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton(
-                    key: const ValueKey('own-voice-save'),
-                    onPressed: _busy ? null : _save,
-                    child: Text(context.t(WellnessOwnVoice.save)),
+                  child: TextButton.icon(
+                    key: const ValueKey('own-voice-forget'),
+                    style: TextButton.styleFrom(foregroundColor: t.clay),
+                    onPressed: _busy ? null : _forget,
+                    icon: const Icon(LucideIcons.trash2, size: 16),
+                    label: Text(context.t(WellnessOwnVoice.forget)),
                   ),
                 ),
-                if (kept != null) ...[
-                  const SizedBox(height: WellnessSpace.xl),
-                  QuietNote(
-                    key: const ValueKey('own-voice-where'),
-                    icon: LucideIcons.info,
-                    text: context.tf(WellnessOwnVoice.whereItGoes, {'host': kept.host}),
-                  ),
-                  const SizedBox(height: WellnessSpace.sm),
-                  SwitchListTile.adaptive(
-                    key: const ValueKey('own-voice-speak'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.t(WellnessOwnVoice.speakSwitch)),
-                    value: kept.speak,
-                    onChanged: _busy || kept.ttsModel.isEmpty
-                        ? null
-                        : (on) => _use(speak: on, listen: kept.listen),
-                  ),
-                  SwitchListTile.adaptive(
-                    key: const ValueKey('own-voice-listen'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.t(WellnessOwnVoice.listenSwitch)),
-                    value: kept.listen,
-                    onChanged: _busy || kept.sttModel.isEmpty
-                        ? null
-                        : (on) => _use(speak: kept.speak, listen: on),
-                  ),
-                  const SizedBox(height: WellnessSpace.md),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      key: const ValueKey('own-voice-forget'),
-                      style: TextButton.styleFrom(foregroundColor: t.clay),
-                      onPressed: _busy ? null : _forget,
-                      icon: const Icon(LucideIcons.trash2, size: 16),
-                      label: Text(context.t(WellnessOwnVoice.forget)),
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),

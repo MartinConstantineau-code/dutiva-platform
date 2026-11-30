@@ -116,7 +116,7 @@ void main() {
       final (_, places) = await pump(tester);
       expect(find.byType(RailBrand), findsOneWidget);
       expect(find.text('Maple Bakery'), findsWidgets);
-      await tester.tap(find.byKey(const ValueKey('open-settings')));
+      await tester.tap(find.byKey(const ValueKey('rail-settings')));
       await tester.pumpAndSettle();
       expect(places.uri.path, '/settings');
       expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
@@ -343,7 +343,7 @@ void main() {
         return true;
       };
       await pump(tester);
-      await tester.tap(find.byKey(const ValueKey('open-settings')));
+      await tester.tap(find.byKey(const ValueKey('rail-settings')));
       await tester.pumpAndSettle();
       expect(find.text(LockText.switchComputer.en), findsOneWidget);
       // A click on the row's words does nothing.

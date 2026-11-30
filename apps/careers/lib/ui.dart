@@ -3,6 +3,7 @@
 // and native feel (Cupertino on Apple platforms, haptics on choices and
 // commits; AGENTS.md rule 8).
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_design/wellness.dart' show WellnessRadii;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -23,8 +24,6 @@ abstract final class Feel {
   static void commit() => HapticFeedback.mediumImpact();
 }
 
-const _column = 720.0;
-
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidCareers => CareersRules.codes[f.code] ?? CareersCommon.failed,
@@ -34,7 +33,8 @@ Msg failureWords(Failure f) => switch (f.kind) {
   _ => CareersCommon.failed,
 };
 
-/// A top-level page: a title, then a reading column that scrolls.
+/// A top-level page: a title, then a reading column (the shared frame:
+/// it scrolls from the whole window, its text selectable).
 class CareersPage extends StatelessWidget {
   const CareersPage({
     super.key,
@@ -52,38 +52,29 @@ class CareersPage extends StatelessWidget {
   final List<Widget> header;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _column),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
-            children: [
-              ...header,
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                    ),
-                  ),
-                  ...actions,
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              ...children,
-            ],
+  Widget build(BuildContext context) => DutivaPage(
+    appBar: false,
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
+    children: [
+      ...header,
+      Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            ),
           ),
-        ),
+          ...actions,
+        ],
       ),
-    ),
+      const SizedBox(height: Space.md),
+      ...children,
+    ],
   );
 }
 
-/// A pushed screen: an app bar, then a reading column.
+/// A pushed screen: an app bar over the column, then the column.
 class CareersScreen extends StatelessWidget {
   const CareersScreen({
     super.key,
@@ -97,20 +88,11 @@ class CareersScreen extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _column),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: children,
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    title: title,
+    actions: actions,
+    padding: const EdgeInsets.all(Space.lg),
+    children: children,
   );
 }
 

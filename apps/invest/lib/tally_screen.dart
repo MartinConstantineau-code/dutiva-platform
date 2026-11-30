@@ -6,6 +6,8 @@
 // instead. A turn that fails is never posted again on its own.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
     show DeviceAiSetup, DeviceAiWarmUp, DeviceSetupGate;
@@ -59,132 +61,120 @@ class TallyScreen extends StatelessWidget {
         final v = book.tallyIn(french: context.isFrench);
         final inbox = v?.suggestions.length ?? 0;
         final threads = v?.threads ?? const <TallyThread>[];
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(S.tallyTab))),
+        return DutivaPage(
+          title: context.t(S.tallyTab),
           floatingActionButton: FloatingActionButton.extended(
             key: const ValueKey('tally-new'),
             onPressed: () => openChat(context, book, null),
             icon: const Icon(LucideIcons.messageCirclePlus),
             label: Text(context.t(InvestTally.newChat)),
           ),
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: RefreshIndicator.adaptive(
-                  onRefresh: book.sync,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
+          selectable: false,
+          body: RefreshIndicator.adaptive(
+            onRefresh: book.sync,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
+              children: [
+                Text(context.t(S.tallyIntro), style: TextStyle(color: t.text2)),
+                const SizedBox(height: Space.lg),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
                     children: [
-                      Text(context.t(S.tallyIntro), style: TextStyle(color: t.text2)),
-                      const SizedBox(height: Space.lg),
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            ListTile(
-                              key: const ValueKey('tally-inbox'),
-                              minTileHeight: 64,
-                              leading: Icon(LucideIcons.inbox, color: t.signal),
-                              title: Text(context.t(InvestTally.inbox)),
-                              subtitle: inbox == 0
-                                  ? null
-                                  : Text(
-                                      context.tf(InvestTally.inboxCount, {'n': '$inbox'}),
-                                      style: TextStyle(color: t.status('pending')),
-                                    ),
-                              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(builder: (_) => InboxScreen(book: book)),
+                      ListTile(
+                        key: const ValueKey('tally-inbox'),
+                        minTileHeight: 64,
+                        leading: Icon(LucideIcons.inbox, color: t.signal),
+                        title: Text(context.t(InvestTally.inbox)),
+                        subtitle: inbox == 0
+                            ? null
+                            : Text(
+                                context.tf(InvestTally.inboxCount, {'n': '$inbox'}),
+                                style: TextStyle(color: t.status('pending')),
                               ),
-                            ),
-                            const Divider(height: 1),
-                            ListTile(
-                              key: const ValueKey('tally-brain'),
-                              minTileHeight: 64,
-                              leading: Icon(LucideIcons.cpu, color: t.signal),
-                              title: Text(context.t(S.brainTitle)),
-                              subtitle: Text(
-                                context.t(switch (book.tallyBrain) {
-                                  'device' => S.brainDevice,
-                                  'own' => S.brainOwn,
-                                  _ => S.brainDutiva,
-                                }),
-                                style: TextStyle(color: t.text2),
-                              ),
-                              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => TallyThinksScreen(book: book),
-                                ),
-                              ),
-                            ),
-                            const Divider(height: 1),
-                            ListTile(
-                              minTileHeight: 64,
-                              leading: Icon(LucideIcons.bookmark, color: t.signal),
-                              title: Text(context.t(S.memories)),
-                              subtitle: waiting == 0
-                                  ? null
-                                  : Text(
-                                      context.tf(S.memoriesWaitingCount, {'n': '$waiting'}),
-                                      style: TextStyle(color: t.status('pending')),
-                                    ),
-                              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(builder: (_) => MemoriesScreen(book: book)),
-                              ),
-                            ),
-                          ],
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: (_) => InboxScreen(book: book))),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        key: const ValueKey('tally-brain'),
+                        minTileHeight: 64,
+                        leading: Icon(LucideIcons.cpu, color: t.signal),
+                        title: Text(context.t(S.brainTitle)),
+                        subtitle: Text(
+                          context.t(switch (book.tallyBrain) {
+                            'device' => S.brainDevice,
+                            'own' => S.brainOwn,
+                            _ => S.brainDutiva,
+                          }),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => TallyThinksScreen(book: book)),
                         ),
                       ),
-                      const SizedBox(height: Space.lg),
-                      Text(
-                        context.t(InvestTally.conversations),
-                        style: TextStyle(fontWeight: FontWeight.w600, color: t.text2),
+                      const Divider(height: 1),
+                      ListTile(
+                        minTileHeight: 64,
+                        leading: Icon(LucideIcons.bookmark, color: t.signal),
+                        title: Text(context.t(S.memories)),
+                        subtitle: waiting == 0
+                            ? null
+                            : Text(
+                                context.tf(S.memoriesWaitingCount, {'n': '$waiting'}),
+                                style: TextStyle(color: t.status('pending')),
+                              ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => MemoriesScreen(book: book))),
                       ),
-                      const SizedBox(height: Space.sm),
-                      if (threads.isEmpty)
-                        Text(context.t(InvestTally.emptyChat), style: TextStyle(color: t.text2))
-                      else
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            children: [
-                              for (final (i, th) in threads.indexed) ...[
-                                if (i > 0) const Divider(height: 1),
-                                ListTile(
-                                  key: ValueKey('thread-${th.id}'),
-                                  leading: Icon(
-                                    th.onDevice
-                                        ? LucideIcons.smartphone
-                                        : LucideIcons.messageCircle,
-                                    color: t.text2,
-                                  ),
-                                  title: Text(
-                                    th.title.isEmpty ? context.t(InvestTally.untitled) : th.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  subtitle: Text(
-                                    [
-                                      formatWhen(th.updatedAt, french: context.isFrench),
-                                      if (th.onDevice) context.t(S.onDevice),
-                                      if (th.closed) context.t(InvestTally.closedChat),
-                                    ].join(' · '),
-                                    style: TextStyle(color: t.text3),
-                                  ),
-                                  onTap: () => openChat(context, book, th.id),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(height: Space.lg),
+                Text(
+                  context.t(InvestTally.conversations),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: t.text2),
+                ),
+                const SizedBox(height: Space.sm),
+                if (threads.isEmpty)
+                  Text(context.t(InvestTally.emptyChat), style: TextStyle(color: t.text2))
+                else
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (final (i, th) in threads.indexed) ...[
+                          if (i > 0) const Divider(height: 1),
+                          ListTile(
+                            key: ValueKey('thread-${th.id}'),
+                            leading: Icon(
+                              th.onDevice ? LucideIcons.smartphone : LucideIcons.messageCircle,
+                              color: t.text2,
+                            ),
+                            title: Text(
+                              th.title.isEmpty ? context.t(InvestTally.untitled) : th.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              [
+                                formatWhen(th.updatedAt, french: context.isFrench),
+                                if (th.onDevice) context.t(S.onDevice),
+                                if (th.closed) context.t(InvestTally.closedChat),
+                              ].join(' · '),
+                              style: TextStyle(color: t.text3),
+                            ),
+                            onTap: () => openChat(context, book, th.id),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
         );
@@ -388,145 +378,129 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(S.tallyTab)),
-        bottom: _local
-            ? PreferredSize(
-                preferredSize: const Size.fromHeight(24),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: Space.xs),
-                  child: Text(context.t(S.onDevice), style: TextStyle(color: t.text2)),
-                ),
-              )
-            : null,
-        actions: [
-          if (_local && _thread != null)
-            IconButton(
-              key: const ValueKey('chat-forget'),
-              tooltip: context.t(S.forgetConversation),
-              onPressed: _forget,
-              icon: const Icon(LucideIcons.trash2),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
+    return DutivaPage(
+      title: context.t(S.tallyTab),
+      bottom: _local
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(24),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: Text(context.t(S.onDevice), style: TextStyle(color: t.text2)),
+              ),
+            )
+          : null,
+      actions: [
+        if (_local && _thread != null)
+          IconButton(
+            key: const ValueKey('chat-forget'),
+            tooltip: context.t(S.forgetConversation),
+            onPressed: _forget,
+            icon: const Icon(LucideIcons.trash2),
+          ),
+      ],
+      selectable: false,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              key: const ValueKey('chat-list'),
+              controller: _scroll,
+              padding: const EdgeInsets.all(Space.lg),
               children: [
-                Expanded(
-                  child: ListView(
-                    key: const ValueKey('chat-list'),
-                    controller: _scroll,
-                    padding: const EdgeInsets.all(Space.lg),
-                    children: [
-                      // Tally thinks on this device while Dutiva's cloud AI
-                      // is off: until a model here can answer, the way to
-                      // get one (ADR-0018, amended).
-                      DeviceSetupGate(
-                        brain: () async => book.tallyBrain,
-                        port: DeviceAiSetup(book.deviceAi),
-                        assistant: const Msg('Tally', 'Tally'),
-                        warmUp: () => book.deviceAi.warmUp(),
-                      ),
-                      if (_messages.isEmpty && _crises.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Space.xl),
-                          child: Text(
-                            context.t(InvestTally.emptyChat),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: t.text2),
-                          ),
-                        ),
-                      for (final m in _messages) ...[
-                        _local
-                            ? _Bubble(message: m)
-                            : _Bubble(
-                                message: m,
-                                onReact: (e) => _react(m, e),
-                                onUndo: () => _undo(m),
-                              ),
-                        for (final p in _proposals.where((p) => p.messageId == m.id))
-                          _ProposalCard(
-                            proposal: p,
-                            onKeep: () => _settle(p, keep: true),
-                            onDismiss: () => _settle(p, keep: false),
-                          ),
-                      ],
-                      for (final c in _crises) ...[
-                        _Bubble.user(text: c.text),
-                        CrisisCard(others: c.others, kept: true),
-                      ],
-                      if (_sending && _streamed.isNotEmpty) ...[
-                        if (_asking case final asked?) _Bubble.user(text: asked),
-                        _Bubble.reply(text: _streamed),
-                      ] else if (_sending)
-                        Padding(
-                          padding: const EdgeInsets.all(Space.md),
-                          child: Row(
-                            children: [
-                              const SizedBox.square(
-                                dimension: 16,
-                                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
-                              ),
-                              const SizedBox(width: Space.sm),
-                              Text(
-                                context.t(InvestTally.thinking),
-                                style: TextStyle(color: t.text2),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+                // Tally thinks on this device while Dutiva's cloud AI
+                // is off: until a model here can answer, the way to
+                // get one (ADR-0018, amended).
+                DeviceSetupGate(
+                  brain: () async => book.tallyBrain,
+                  port: DeviceAiSetup(book.deviceAi),
+                  assistant: const Msg('Tally', 'Tally'),
+                  warmUp: () => book.deviceAi.warmUp(),
                 ),
-                const Divider(height: 1),
-                if (_readOnly)
+                if (_messages.isEmpty && _crises.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.all(Space.lg),
+                    padding: const EdgeInsets.symmetric(vertical: Space.xl),
                     child: Text(
-                      context.t(S.onDeviceReadOnly),
-                      key: const ValueKey('chat-read-only'),
+                      context.t(InvestTally.emptyChat),
+                      textAlign: TextAlign.center,
                       style: TextStyle(color: t.text2),
                     ),
-                  )
-                else
+                  ),
+                for (final m in _messages) ...[
+                  _local
+                      ? _Bubble(message: m)
+                      : _Bubble(message: m, onReact: (e) => _react(m, e), onUndo: () => _undo(m)),
+                  for (final p in _proposals.where((p) => p.messageId == m.id))
+                    _ProposalCard(
+                      proposal: p,
+                      onKeep: () => _settle(p, keep: true),
+                      onDismiss: () => _settle(p, keep: false),
+                    ),
+                ],
+                for (final c in _crises) ...[
+                  _Bubble.user(text: c.text),
+                  CrisisCard(others: c.others, kept: true),
+                ],
+                if (_sending && _streamed.isNotEmpty) ...[
+                  if (_asking case final asked?) _Bubble.user(text: asked),
+                  _Bubble.reply(text: _streamed),
+                ] else if (_sending)
                   Padding(
-                    padding: const EdgeInsets.all(Space.sm),
+                    padding: const EdgeInsets.all(Space.md),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Expanded(
-                          child: TextField(
-                            key: const ValueKey('chat-input'),
-                            controller: _text,
-                            minLines: 1,
-                            maxLines: 5,
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => _send(),
-                            decoration: InputDecoration(
-                              hintText: context.t(InvestTally.placeholder),
-                              border: const OutlineInputBorder(),
-                            ),
-                          ),
+                        const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator.adaptive(strokeWidth: 2),
                         ),
                         const SizedBox(width: Space.sm),
-                        IconButton.filled(
-                          key: const ValueKey('chat-send'),
-                          tooltip: context.t(InvestTally.send),
-                          onPressed: _sending ? null : _send,
-                          icon: const Icon(LucideIcons.send),
-                        ),
+                        Text(context.t(InvestTally.thinking), style: TextStyle(color: t.text2)),
                       ],
                     ),
                   ),
               ],
             ),
           ),
-        ),
+          const Divider(height: 1),
+          if (_readOnly)
+            Padding(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Text(
+                context.t(S.onDeviceReadOnly),
+                key: const ValueKey('chat-read-only'),
+                style: TextStyle(color: t.text2),
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.all(Space.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('chat-input'),
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
+                      decoration: InputDecoration(
+                        hintText: context.t(InvestTally.placeholder),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  IconButton.filled(
+                    key: const ValueKey('chat-send'),
+                    tooltip: context.t(InvestTally.send),
+                    onPressed: _sending ? null : _send,
+                    icon: const Icon(LucideIcons.send),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -628,7 +602,9 @@ class _Bubble extends StatelessWidget {
         color: mine ? t.signalSoft : t.raised,
         borderRadius: BorderRadius.circular(Radii.panel),
       ),
-      child: SelectableText(words),
+      child: mine
+          ? SelectableText(words)
+          : MarkdownText(words, onLink: (url) => launchUrl(Uri.parse(url))),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
@@ -799,76 +775,68 @@ class InboxScreen extends StatelessWidget {
       builder: (context, _) {
         final t = DutivaTokens.of(context);
         final list = book.tallyIn(french: context.isFrench)?.suggestions ?? const [];
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(InvestTally.inbox))),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(
-                padding: const EdgeInsets.all(Space.lg),
-                children: [
-                  Text(context.t(InvestTally.proposedHint), style: TextStyle(color: t.text2)),
-                  const SizedBox(height: Space.md),
-                  if (list.isEmpty)
-                    Text(context.t(InvestTally.inboxEmpty), style: TextStyle(color: t.text2)),
-                  for (final s in list)
-                    Dismissible(
-                      key: ValueKey('suggestion-${s.id}'),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: AlignmentDirectional.centerEnd,
-                        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                        child: Icon(LucideIcons.x, color: t.text2),
-                      ),
-                      onDismissed: (_) =>
-                          _do(context, () => book.dismissSuggestion(s.id), InvestTally.dismissed),
-                      child: Card(
-                        margin: const EdgeInsets.only(bottom: Space.md),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.t(InvestTally.kinds[s.kind] ?? Msg(s.kind, s.kind)),
-                                style: TextStyle(color: t.signal, fontSize: TypeScale.label),
-                              ),
-                              const SizedBox(height: Space.xs),
-                              Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                              const SizedBox(height: Space.md),
-                              Wrap(
-                                spacing: Space.sm,
-                                children: [
-                                  FilledButton(
-                                    key: ValueKey('accept-${s.id}'),
-                                    onPressed: () => _do(
-                                      context,
-                                      () => book.acceptSuggestion(s.id),
-                                      InvestTally.accepted,
-                                    ),
-                                    child: Text(context.t(InvestTally.accept)),
-                                  ),
-                                  TextButton(
-                                    key: ValueKey('dismiss-${s.id}'),
-                                    onPressed: () => _do(
-                                      context,
-                                      () => book.dismissSuggestion(s.id),
-                                      InvestTally.dismissed,
-                                    ),
-                                    child: Text(context.t(InvestTally.dismiss)),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+        return DutivaPage(
+          title: context.t(InvestTally.inbox),
+          padding: const EdgeInsets.all(Space.lg),
+          children: [
+            Text(context.t(InvestTally.proposedHint), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.md),
+            if (list.isEmpty)
+              Text(context.t(InvestTally.inboxEmpty), style: TextStyle(color: t.text2)),
+            for (final s in list)
+              Dismissible(
+                key: ValueKey('suggestion-${s.id}'),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  alignment: AlignmentDirectional.centerEnd,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                  child: Icon(LucideIcons.x, color: t.text2),
+                ),
+                onDismissed: (_) =>
+                    _do(context, () => book.dismissSuggestion(s.id), InvestTally.dismissed),
+                child: Card(
+                  margin: const EdgeInsets.only(bottom: Space.md),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.t(InvestTally.kinds[s.kind] ?? Msg(s.kind, s.kind)),
+                          style: TextStyle(color: t.signal, fontSize: TypeScale.label),
                         ),
-                      ),
+                        const SizedBox(height: Space.xs),
+                        Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: Space.md),
+                        Wrap(
+                          spacing: Space.sm,
+                          children: [
+                            FilledButton(
+                              key: ValueKey('accept-${s.id}'),
+                              onPressed: () => _do(
+                                context,
+                                () => book.acceptSuggestion(s.id),
+                                InvestTally.accepted,
+                              ),
+                              child: Text(context.t(InvestTally.accept)),
+                            ),
+                            TextButton(
+                              key: ValueKey('dismiss-${s.id}'),
+                              onPressed: () => _do(
+                                context,
+                                () => book.dismissSuggestion(s.id),
+                                InvestTally.dismissed,
+                              ),
+                              child: Text(context.t(InvestTally.dismiss)),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
-            ),
-          ),
+          ],
         );
       },
     );

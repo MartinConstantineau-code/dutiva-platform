@@ -50,6 +50,19 @@ statutory estimates.
   People, Cases and All areas. A Material navigation bar on phones, the
   Cupertino tab bar on iOS, a navigation rail from 840 px; each tab keeps
   its own stack, and tapping the current tab returns to its first screen.
+- **On a computer** (the desktop audit, 2026-11-30): every page has an
+  address and a tab title (`/app/people/<id>`, "Ada Lovelace · People ·
+  Dutiva HR"; `lib/hr_places.dart`), so Back, Forward, a bookmark and a
+  link reach it. The rail carries HR's mark and the organization at the
+  top, Settings at the bottom, and names its places beside their icons
+  from 1280 px. From 1200 px a person, a case or an Advisor conversation
+  opens beside its list; Home sets what waits beside Getting set up; All
+  areas is a grid; Analytics' cards sit in even rows; long forms take two
+  columns with Save in view. Ctrl+K finds a place, an area, a person, a
+  case or a template; Escape goes back; dates are typed (`YYYY-MM-DD`) or
+  picked; the lock is worded for a computer and says first what the
+  browser will ask. `test/desktop_test.dart` checks it at laptop and
+  phone sizes ([On a computer](Design-System.md#on-a-computer)).
 - **An empty workspace, on purpose.** Home, People and Cases say there
   is nothing yet. No sample person, case or number is in the app, in any
   build (ADR-0019, decision 5); a demo lives only on a separate test or

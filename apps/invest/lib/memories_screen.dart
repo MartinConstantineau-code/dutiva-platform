@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,72 +103,58 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
         final due = book.memoriesDue.where(shown).toList();
         final drafts = book.memoryDrafts.where(shown).toList();
         final kept = book.memoriesKept.where(shown).toList();
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(S.memories))),
+        return DutivaPage(
+          title: context.t(S.memories),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _edit(null),
             icon: const Icon(LucideIcons.plus),
             label: Text(context.t(S.addMemory)),
           ),
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 96),
-                  children: [
-                    Text(
-                      context.t(S.memoriesHint),
-                      style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-                    ),
-                    const SizedBox(height: Space.lg),
-                    if (due.isNotEmpty)
-                      _Section(
-                        title: S.stillTrueTitle,
-                        children: [for (final m in due) _ReviewCard(book: book, memory: m)],
-                      ),
-                    if (drafts.isNotEmpty)
-                      _Section(
-                        title: S.memoriesWaiting,
-                        children: [for (final m in drafts) _DraftCard(book: book, memory: m)],
-                      ),
-                    if (kept.isEmpty && drafts.isEmpty && due.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Space.xl),
-                        child: Text(context.t(S.noMemories), style: TextStyle(color: t.text2)),
-                      ),
-                    for (final m in kept)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.sm),
-                        // Swipe a memory away, as native lists allow; Undo
-                        // still follows.
-                        child: Dismissible(
-                          key: ValueKey('memory-${m.id}'),
-                          direction: DismissDirection.endToStart,
-                          background: _SwipeBackground(),
-                          onDismissed: (_) => _remove(m),
-                          child: _MemoryTile(
-                            memory: m,
-                            preview: book.preview,
-                            onTap: () => _edit(m),
-                          ),
-                        ),
-                      ),
-                    if (kept.any((m) => m.assistantMayRead))
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: _revokeAll,
-                          icon: const Icon(LucideIcons.eyeOff, size: 16),
-                          label: Text(context.t(S.revokeAll)),
-                        ),
-                      ),
-                  ],
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 96),
+          children: [
+            Text(
+              context.t(S.memoriesHint),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+            ),
+            const SizedBox(height: Space.lg),
+            if (due.isNotEmpty)
+              _Section(
+                title: S.stillTrueTitle,
+                children: [for (final m in due) _ReviewCard(book: book, memory: m)],
+              ),
+            if (drafts.isNotEmpty)
+              _Section(
+                title: S.memoriesWaiting,
+                children: [for (final m in drafts) _DraftCard(book: book, memory: m)],
+              ),
+            if (kept.isEmpty && drafts.isEmpty && due.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.xl),
+                child: Text(context.t(S.noMemories), style: TextStyle(color: t.text2)),
+              ),
+            for (final m in kept)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                // Swipe a memory away, as native lists allow; Undo
+                // still follows.
+                child: Dismissible(
+                  key: ValueKey('memory-${m.id}'),
+                  direction: DismissDirection.endToStart,
+                  background: _SwipeBackground(),
+                  onDismissed: (_) => _remove(m),
+                  child: _MemoryTile(memory: m, preview: book.preview, onTap: () => _edit(m)),
                 ),
               ),
-            ),
-          ),
+            if (kept.any((m) => m.assistantMayRead))
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _revokeAll,
+                  icon: const Icon(LucideIcons.eyeOff, size: 16),
+                  label: Text(context.t(S.revokeAll)),
+                ),
+              ),
+          ],
         );
       },
     );

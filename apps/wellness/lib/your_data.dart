@@ -242,123 +242,119 @@ class _YourDataScreenState extends State<YourDataScreen> {
                 : n == 1
                 ? context.t(WellnessData.sharedOne)
                 : context.tf(WellnessData.sharedMany, {'count': '$n'});
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-                child: ListView(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  children: [
-                    Text(
-                      context.t(WellnessData.intro),
-                      style: TextStyle(color: t.text2, height: 1.6),
-                    ),
-                    const SizedBox(height: WellnessSpace.lg),
-                    JourneyPrivacyCard(vault: vault),
-                    const SizedBox(height: WellnessSpace.lg),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(WellnessSpace.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              shared,
-                              key: const ValueKey('data-shared'),
-                              style: TextStyle(color: t.text),
-                            ),
-                            const SizedBox(height: WellnessSpace.sm),
-                            OutlinedButton.icon(
-                              key: const ValueKey('data-stop-sharing'),
-                              onPressed: n == 0 || busy ? null : _stopSharing,
-                              icon: spinner('stop', const Icon(LucideIcons.eyeOff, size: 16)),
-                              label: Text(context.t(WellnessData.stopSharing)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Card(
+            return ReadingColumn(
+              ListView(
+                padding: const EdgeInsets.all(WellnessSpace.lg),
+                children: [
+                  Text(
+                    context.t(WellnessData.intro),
+                    style: TextStyle(color: t.text2, height: 1.6),
+                  ),
+                  const SizedBox(height: WellnessSpace.lg),
+                  JourneyPrivacyCard(vault: vault),
+                  const SizedBox(height: WellnessSpace.lg),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(WellnessSpace.lg),
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SwitchListTile.adaptive(
-                            key: const ValueKey('data-cloud'),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: WellnessSpace.lg,
-                              vertical: WellnessSpace.sm,
-                            ),
-                            title: Text(context.t(WellnessData.cloudTitle)),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                              child: Text(
-                                context.t(WellnessData.cloudHint),
-                                style: TextStyle(color: t.text2, height: 1.5),
-                              ),
-                            ),
-                            value: _cloud ?? false,
-                            onChanged: _cloud == null || busy ? null : _setCloud,
+                          Text(
+                            shared,
+                            key: const ValueKey('data-shared'),
+                            style: TextStyle(color: t.text),
                           ),
-                          if (_cloud == null && !vault.preview) _cloudUnknown(t),
+                          const SizedBox(height: WellnessSpace.sm),
+                          OutlinedButton.icon(
+                            key: const ValueKey('data-stop-sharing'),
+                            onPressed: n == 0 || busy ? null : _stopSharing,
+                            icon: spinner('stop', const Icon(LucideIcons.eyeOff, size: 16)),
+                            label: Text(context.t(WellnessData.stopSharing)),
+                          ),
                         ],
                       ),
                     ),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(WellnessSpace.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.t(WellnessData.exportHint),
+                  ),
+                  Card(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SwitchListTile.adaptive(
+                          key: const ValueKey('data-cloud'),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: WellnessSpace.lg,
+                            vertical: WellnessSpace.sm,
+                          ),
+                          title: Text(context.t(WellnessData.cloudTitle)),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                            child: Text(
+                              context.t(WellnessData.cloudHint),
                               style: TextStyle(color: t.text2, height: 1.5),
                             ),
-                            const SizedBox(height: WellnessSpace.sm),
-                            FilledButton.tonalIcon(
-                              key: _exportButton,
-                              onPressed: busy || vault.preview ? null : _export,
-                              icon: spinner('export', const Icon(LucideIcons.download, size: 16)),
-                              label: Text(context.t(WellnessData.export)),
-                            ),
-                          ],
+                          ),
+                          value: _cloud ?? false,
+                          onChanged: _cloud == null || busy ? null : _setCloud,
                         ),
+                        if (_cloud == null && !vault.preview) _cloudUnknown(t),
+                      ],
+                    ),
+                  ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(WellnessSpace.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            context.t(WellnessData.exportHint),
+                            style: TextStyle(color: t.text2, height: 1.5),
+                          ),
+                          const SizedBox(height: WellnessSpace.sm),
+                          FilledButton.tonalIcon(
+                            key: _exportButton,
+                            onPressed: busy || vault.preview ? null : _export,
+                            icon: spinner('export', const Icon(LucideIcons.download, size: 16)),
+                            label: Text(context.t(WellnessData.export)),
+                          ),
+                        ],
                       ),
                     ),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(WellnessSpace.lg),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(LucideIcons.triangleAlert, size: 16, color: t.clay),
-                                const SizedBox(width: WellnessSpace.sm),
-                                Text(
-                                  context.t(WellnessData.deleteTitle),
-                                  style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: WellnessSpace.xs),
-                            Text(
-                              context.t(WellnessData.deleteBody),
-                              style: TextStyle(color: t.text2, height: 1.5),
-                            ),
-                            const SizedBox(height: WellnessSpace.sm),
-                            OutlinedButton.icon(
-                              key: const ValueKey('data-delete'),
-                              style: OutlinedButton.styleFrom(foregroundColor: t.clay),
-                              onPressed: busy || vault.preview ? null : _delete,
-                              icon: spinner('delete', const Icon(LucideIcons.trash2, size: 16)),
-                              label: Text(context.t(WellnessData.delete)),
-                            ),
-                          ],
-                        ),
+                  ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(WellnessSpace.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(LucideIcons.triangleAlert, size: 16, color: t.clay),
+                              const SizedBox(width: WellnessSpace.sm),
+                              Text(
+                                context.t(WellnessData.deleteTitle),
+                                style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: WellnessSpace.xs),
+                          Text(
+                            context.t(WellnessData.deleteBody),
+                            style: TextStyle(color: t.text2, height: 1.5),
+                          ),
+                          const SizedBox(height: WellnessSpace.sm),
+                          OutlinedButton.icon(
+                            key: const ValueKey('data-delete'),
+                            style: OutlinedButton.styleFrom(foregroundColor: t.clay),
+                            onPressed: busy || vault.preview ? null : _delete,
+                            icon: spinner('delete', const Icon(LucideIcons.trash2, size: 16)),
+                            label: Text(context.t(WellnessData.delete)),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },

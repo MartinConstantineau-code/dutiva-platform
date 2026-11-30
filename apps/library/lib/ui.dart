@@ -4,6 +4,9 @@
 // feel (Cupertino on Apple platforms, haptics on choices and commits;
 // AGENTS.md rule 8).
 
+import 'dart:math' as math;
+
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -143,40 +146,77 @@ class LibraryPage extends StatelessWidget {
     floatingActionButton: floating,
     body: SafeArea(
       bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: column),
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      const LibraryMark(size: 32),
-                      const SizedBox(width: Space.md),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                        ),
+      // The page scrolls from the whole window, its content in the column
+      // (the shared frame), its text selectable.
+      child: SelectionArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final inset = math.max(0.0, (box.maxWidth - column) / 2);
+            Widget side(Widget sliver) => SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              sliver: sliver,
+            );
+            return CustomScrollView(
+              primary: true,
+              slivers: [
+                side(
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.md),
+                    sliver: SliverToBoxAdapter(
+                      child: Row(
+                        children: [
+                          const LibraryMark(size: 32),
+                          const SizedBox(width: Space.md),
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                            ),
+                          ),
+                          ...actions,
+                        ],
                       ),
-                      ...actions,
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              ...slivers,
-              const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
-            ],
-          ),
+                for (final s in slivers) side(s),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
+              ],
+            );
+          },
         ),
       ),
     ),
   );
 }
 
-/// A pushed screen: an app bar, then a reading column.
+/// Slivers in the column, scrolling from the whole window (the shared
+/// frame's way, at the Library's own width).
+class ColumnSlivers extends StatelessWidget {
+  const ColumnSlivers({super.key, required this.slivers});
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => SelectionArea(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final inset = math.max(0.0, (box.maxWidth - column) / 2);
+        return CustomScrollView(
+          primary: true,
+          slivers: [
+            for (final s in slivers)
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                sliver: s,
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// A pushed screen: an app bar over the column, then the column.
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({
     super.key,
@@ -190,20 +230,11 @@ class LibraryScreen extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: children,
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    title: title,
+    actions: actions,
+    padding: const EdgeInsets.all(Space.lg),
+    children: children,
   );
 }
 

@@ -10,6 +10,8 @@ import 'dart:async';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -21,21 +23,31 @@ import 'applications.dart';
 import 'board.dart';
 import 'claire.dart';
 import 'profile.dart';
+import 'settings.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.prefs, required this.workspace});
+  const Shell({super.key, required this.prefs, required this.workspace, required this.places});
 
   final Prefs prefs;
   final Workspace workspace;
+
+  /// Where the person is, in the browser's address bar and tab title.
+  final Places places;
 
   @override
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, PlacesShell<Shell> {
   static const _tabs = 4;
+  static const _names = [
+    CareersCommon.jobs,
+    CareersCommon.applications,
+    CareersCommon.claire,
+    CareersCommon.profile,
+  ];
   int _tab = 0;
 
   /// The fade into a place, as Wellness's places fade (instant with
@@ -52,7 +64,63 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  final _stacks = List.generate(_tabs, (_) => GlobalKey<NavigatorState>());
+  @override
+  Places get places => widget.places;
+
+  @override
+  List<String> get destinationPaths => const ['/', '/applications', '/claire', '/profile'];
+
+  @override
+  List<PlaceLabel> get destinationLabels => [for (final m in _names) PlaceLabel((c) => c.t(m))];
+
+  @override
+  int get currentDestination => _tab;
+
+  @override
+  void showDestination(int index) => _select(index);
+
+  @override
+  String appName(BuildContext context) => context.t(CareersCommon.appName);
+
+  /// The settings, from the rail's gear or a link.
+  @override
+  PlaceTarget? resolvePlace(Uri uri) {
+    final w = widget.workspace;
+    return uri.path == '/settings'
+        ? PlaceTarget(3, [
+            placeRoute(
+              path: '/settings',
+              label: PlaceLabel((c) => c.t(CareersCommon.settings)),
+              builder: (_) => SettingsScreen(workspace: w, prefs: widget.prefs),
+            ),
+          ])
+        : null;
+  }
+
+  /// Ctrl+K: a destination or the settings, by name.
+  Future<void> _find(List<IconData> icons, List<String> labels) => showQuickFind(
+    context,
+    entries: [
+      for (var i = 0; i < _tabs; i++)
+        QuickFindEntry(
+          label: labels[i],
+          detail: context.t(FrameText.findPlace),
+          icon: icons[i],
+          open: () => _select(i),
+        ),
+      QuickFindEntry(
+        label: context.t(CareersCommon.settings),
+        detail: context.t(FrameText.findPlace),
+        icon: LucideIcons.settings,
+        open: () => goToPlace(Uri(path: '/settings')),
+      ),
+    ],
+    text: QuickFindText(
+      hint: context.t(FrameText.find),
+      empty: context.t(FrameText.findEmpty),
+      label: context.t(FrameText.findBox),
+    ),
+  );
 
   @override
   void initState() {
@@ -67,7 +135,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   Future<void> _open(({String postingId, bool apply}) link) async {
     final w = widget.workspace;
-    final nav = _stacks[0].currentState;
+    final nav = placeKeys[0].currentState;
     if (nav == null) return;
     unawaited(
       nav.push(
@@ -92,21 +160,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   void _select(int i) {
     if (i == _tab) {
       // The current tab returns to its first screen, as native apps do.
-      _stacks[i].currentState?.popUntil((r) => r.isFirst);
+      placeKeys[i].currentState?.popUntil((r) => r.isFirst);
       return;
     }
     Feel.selection();
     setState(() => _tab = i);
+    placesChanged();
+    focusCurrentPage();
     if (!MediaQuery.disableAnimationsOf(context)) _fade.forward(from: 0);
   }
 
   Widget _stack(int i, Widget first) => NavigatorPopHandler(
     enabled: i == _tab,
-    onPopWithResult: (_) => _stacks[i].currentState?.maybePop(),
-    child: Navigator(
-      key: _stacks[i],
-      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => first),
-    ),
+    onPopWithResult: (_) => placeKeys[i].currentState?.maybePop(),
+    // Only the tab on screen takes the keyboard.
+    child: ExcludeFocus(excluding: i != _tab, child: placeNavigator(i, first)),
   );
 
   @override
@@ -155,7 +223,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           canPop: _tab == 0,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop || _tab == 0) return;
-            if (_stacks[_tab].currentState?.canPop() ?? false) return;
+            if (placeKeys[_tab].currentState?.canPop() ?? false) return;
             _select(0);
           },
           child: FadeTransition(opacity: _fade, child: stack),
@@ -168,13 +236,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       LucideIcons.messageCircle,
       LucideIcons.userRound,
     ];
-    final labels = [
-      context.t(CareersCommon.jobs),
-      context.t(CareersCommon.applications),
-      context.t(CareersCommon.claire),
-      context.t(CareersCommon.profile),
-    ];
+    final labels = [for (final m in _names) context.t(m)];
     final t = DutivaTokens.of(context);
+    // The place's own digit keys stay (above); these add Escape, Home and
+    // End, Page Up and Down, and Ctrl+K.
+    final keyed = DesktopKeys(
+      onBack: () => currentStack?.maybePop(),
+      onFind: () => _find(icons, labels),
+      child: pages,
+    );
 
     if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
       return Scaffold(
@@ -182,17 +252,30 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           right: false,
           child: Row(
             children: [
-              NavigationRail(
+              DutivaRail(
                 selectedIndex: _tab,
-                onDestinationSelected: _select,
-                labelType: NavigationRailLabelType.all,
-                destinations: [
-                  for (var i = 0; i < _tabs; i++)
-                    NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i])),
-                ],
+                onSelect: _select,
+                items: [for (var i = 0; i < _tabs; i++) RailItem(icon: icons[i], label: labels[i])],
+                leading: (extended) => RailBrand(
+                  extended: extended,
+                  name: context.t(CareersCommon.appName),
+
+                  detail: null,
+                ),
+                trailing: (extended) => ListenableBuilder(
+                  listenable: widget.places,
+                  builder: (context, _) => RailAction(
+                    key: const ValueKey('rail-settings'),
+                    extended: extended,
+                    icon: LucideIcons.settings,
+                    label: context.t(CareersCommon.settings),
+                    selected: widget.places.uri.path == '/settings',
+                    onPressed: () => goToPlace(Uri(path: '/settings')),
+                  ),
+                ),
               ),
               VerticalDivider(width: 1, color: t.line),
-              Expanded(child: pages),
+              Expanded(child: keyed),
             ],
           ),
         ),
@@ -200,7 +283,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     }
 
     return Scaffold(
-      body: pages,
+      body: keyed,
       bottomNavigationBar: isCupertino(context)
           ? CupertinoTabBar(
               currentIndex: _tab,

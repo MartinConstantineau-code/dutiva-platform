@@ -12,6 +12,8 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, setGemmaMirror;
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
@@ -54,6 +56,10 @@ Future<void> main() async {
   // An emailed sign-in link's fragment is read before anything else: once
   // the app starts, its router rewrites the address and the tokens are gone.
   final link = signInLink();
+  // Each page its own address under /app, and the page's text readable by
+  // the browser from the first frame (the desktop audit, 2026-11-30).
+  useAppPathUrls();
+  keepSemanticsOn();
   // In the browser a mouse wheel glides, as on the pages around the app.
   GlideBinding.ensureInitialized();
   // Edge to edge, as native apps draw: the app paints behind the status and
@@ -154,14 +160,19 @@ class _NotConfigured implements Exception {
   const _NotConfigured();
 }
 
-class InvestApp extends StatelessWidget {
+class InvestApp extends StatefulWidget {
   const InvestApp({
     super.key,
     required this.boot,
     required this.prefs,
     this.unlock = deviceUnlock,
     this.links,
+    this.places,
   });
+
+  /// Where the holder is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
 
   /// Links the system opens the app with (the emailed sign-in link on a
   /// phone or tablet); null in the browser, which reads its own address.
@@ -171,6 +182,22 @@ class InvestApp extends StatelessWidget {
   final Unlocker unlock;
   final Future<Book> boot;
   final Prefs prefs;
+
+  @override
+  State<InvestApp> createState() => _InvestAppState();
+}
+
+class _InvestAppState extends State<InvestApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Prefs get prefs => widget.prefs;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -194,8 +221,11 @@ class InvestApp extends StatelessWidget {
   }
 
   Widget _app() {
-    return MaterialApp(
-      onGenerateTitle: (c) => c.t(S.appName),
+    return MaterialApp.router(
+      onGenerateTitle: (c) {
+        _places.fallbackTitle = c.t(S.appName);
+        return _places.title;
+      },
       debugShowCheckedModeBanner: false,
       theme: dutivaTheme(DutivaTokens.light, Brightness.light),
       darkTheme: dutivaTheme(DutivaTokens.dark, Brightness.dark),
@@ -206,31 +236,36 @@ class InvestApp extends StatelessWidget {
       // The system bars' icons follow the theme, light on dark, dark on light.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).brightness),
-        child: child!,
+        // On a computer the key in focus shows a ring.
+        child: FocusRingLayer(child: child!),
       ),
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      home: FutureBuilder<Book>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            // The failure's type and message only: never keys or book data.
-            debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-            return _BootError(error: snap.error!);
-          }
-          if (!snap.hasData) return const _Opening();
-          return _Root(book: snap.data!, unlock: unlock, links: links);
-        },
-      ),
+      routerDelegate: _delegate,
+      routeInformationParser: const PlacesParser(),
     );
   }
+
+  Widget _home(BuildContext context) => FutureBuilder<Book>(
+    future: widget.boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        // The failure's type and message only: never keys or book data.
+        debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+        return _BootError(error: snap.error!);
+      }
+      if (!snap.hasData) return const _Opening();
+      return _Root(book: snap.data!, unlock: widget.unlock, links: widget.links, places: _places);
+    },
+  );
 }
 
 /// Signed in → ledger; signed out → sign-in. Syncs when the app returns
 /// to the foreground. An emailed sign-in link that opens the app, at start
 /// or while it runs, goes to the core.
 class _Root extends StatefulWidget {
-  const _Root({required this.book, required this.unlock, this.links});
+  const _Root({required this.book, required this.unlock, required this.places, this.links});
+  final Places places;
   final Unlocker unlock;
   final Book book;
   final Stream<String>? links;
@@ -292,7 +327,7 @@ class _RootState extends State<_Root> {
           reason: context.t(S.unlockReason),
           unlock: widget.unlock,
           child: widget.book.signedIn
-              ? HomeShell(book: widget.book)
+              ? HomeShell(book: widget.book, places: widget.places)
               // Keyed by refusals, so a refused link reaches a screen already showing.
               : SignInScreen(key: ValueKey(widget.book.linkRefusals), book: widget.book),
         );

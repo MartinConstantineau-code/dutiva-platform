@@ -3,6 +3,8 @@
 // told their access ended, or at work (ADR-0023). An organization starts
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
+import 'package:dutiva_design/places.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/door_bar.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -91,8 +93,14 @@ class NotConfigured implements Exception {
   const NotConfigured();
 }
 
-class OpsApp extends StatelessWidget {
-  const OpsApp({super.key, required this.boot, required this.prefs, this.testing = false});
+class OpsApp extends StatefulWidget {
+  const OpsApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.testing = false,
+    this.places,
+  });
 
   /// The records, once the core is open.
   final Future<Workspace> boot;
@@ -101,6 +109,28 @@ class OpsApp extends StatelessWidget {
   /// The testing build, on the stand-in core: its notice stays on top of
   /// every screen.
   final bool testing;
+
+  /// Where the person is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
+
+  @override
+  State<OpsApp> createState() => _OpsAppState();
+}
+
+class _OpsAppState extends State<OpsApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Future<Workspace> get boot => widget.boot;
+  Prefs get prefs => widget.prefs;
+  bool get testing => widget.testing;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   ThemeData _theme(Brightness b) {
     final base = accessTheme(
@@ -144,8 +174,11 @@ class OpsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
-    builder: (context, _) => MaterialApp(
-      onGenerateTitle: (c) => c.t(OpsCommon.appName),
+    builder: (context, _) => MaterialApp.router(
+      onGenerateTitle: (c) {
+        _places.fallbackTitle = c.t(OpsCommon.appName);
+        return _places.title;
+      },
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
@@ -155,54 +188,59 @@ class OpsApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      builder: (context, child) => DoorBarScope(
-        bar: _doorBar,
-        child: MediaQuery(
-          data: applyAccess(MediaQuery.of(context), prefs.access),
-          child: AccessScope(
-            settings: prefs.access,
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: systemBarsFor(Theme.of(context).brightness),
-              child: testing ? TestingNotice(child: child!) : child!,
+      builder: (context, child) => FocusRingLayer(
+        child: DoorBarScope(
+          bar: _doorBar,
+          child: MediaQuery(
+            data: applyAccess(MediaQuery.of(context), prefs.access),
+            child: AccessScope(
+              settings: prefs.access,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: systemBarsFor(Theme.of(context).brightness),
+                child: testing ? TestingNotice(child: child!) : child!,
+              ),
             ),
           ),
         ),
       ),
-      home: FutureBuilder<Workspace>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return switch (snap.error) {
-              NotConfigured() => const _Message(OpsCommon.notConfigured),
-              // Another window has the copy: say so, and offer to take it.
-              VaultOpenElsewhere() => const _Message(
-                OpsCommon.openElsewhere,
-                action: OpsCommon.useHere,
-                onAction: _useHere,
-              ),
-              _ => const _Message(OpsCommon.storeError),
-            };
-          }
-          final w = snap.data;
-          if (w == null) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-          }
-          return ListenableBuilder(
-            listenable: w,
-            builder: (context, _) => switch (w.stage) {
-              Stage.opening => const Scaffold(
-                body: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-              Stage.signedOut => SignInScreen(workspace: w),
-              Stage.needsOrganization => OrganizationDoor(workspace: w),
-              Stage.expired => ExpiredDoor(workspace: w),
-              Stage.closing => ClosingDoor(workspace: w),
-              Stage.ready => Shell(prefs: prefs, workspace: w),
-            },
-          );
-        },
-      ),
+      routerDelegate: _delegate,
+      routeInformationParser: const PlacesParser(),
     ),
+  );
+
+  Widget _home(BuildContext context) => FutureBuilder<Workspace>(
+    future: boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return switch (snap.error) {
+          NotConfigured() => const _Message(OpsCommon.notConfigured),
+          // Another window has the copy: say so, and offer to take it.
+          VaultOpenElsewhere() => const _Message(
+            OpsCommon.openElsewhere,
+            action: OpsCommon.useHere,
+            onAction: _useHere,
+          ),
+          _ => const _Message(OpsCommon.storeError),
+        };
+      }
+      final w = snap.data;
+      if (w == null) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      }
+      return ListenableBuilder(
+        listenable: w,
+        builder: (context, _) => switch (w.stage) {
+          Stage.opening => const Scaffold(
+            body: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+          Stage.signedOut => SignInScreen(workspace: w),
+          Stage.needsOrganization => OrganizationDoor(workspace: w),
+          Stage.expired => ExpiredDoor(workspace: w),
+          Stage.closing => ClosingDoor(workspace: w),
+          Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
+        },
+      );
+    },
   );
 }
 

@@ -26,6 +26,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
     show DeviceAiSetup, DeviceAiWarmUp, DeviceSetupGate;
@@ -499,24 +500,17 @@ class _MiraScreenState extends State<MiraScreen> {
           ),
           body: SafeArea(
             top: false,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        label: context.t(WellnessMira.logLabel),
-                        child: _log(context),
-                      ),
-                    ),
-                    if (_call case final call?)
-                      CallStrip(call: call, onEnd: _endCall, onVideo: () => _openVideo(call))
-                    else
-                      _Composer(mira: mira, speech: widget.speech),
-                  ],
-                ),
+            child: ReadingColumn(
+              Column(
+                children: [
+                  Expanded(
+                    child: Semantics(label: context.t(WellnessMira.logLabel), child: _log(context)),
+                  ),
+                  if (_call case final call?)
+                    CallStrip(call: call, onEnd: _endCall, onVideo: () => _openVideo(call))
+                  else
+                    _Composer(mira: mira, speech: widget.speech),
+                ],
               ),
             ),
           ),
@@ -1442,7 +1436,14 @@ class _Bubble extends StatelessWidget {
             borderRadius: BorderRadius.circular(WellnessRadii.panel),
             border: mine ? null : Border.all(color: t.border),
           ),
-          child: SelectableText(text, style: TextStyle(color: t.text, height: 1.55)),
+          // Mira's words keep her lists and emphasis; the member's are as typed.
+          child: mine
+              ? SelectableText(text, style: TextStyle(color: t.text, height: 1.55))
+              : MarkdownText(
+                  text,
+                  style: TextStyle(color: t.text, height: 1.55),
+                  onLink: (url) => launchUrl(Uri.parse(url)),
+                ),
         ),
       ),
     );

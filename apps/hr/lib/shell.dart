@@ -235,7 +235,7 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
                     detail: widget.workspace.active?.organizationName,
                   ),
                   trailing: (extended) => RailAction(
-                    key: const ValueKey('open-settings'),
+                    key: const ValueKey('rail-settings'),
                     extended: extended,
                     icon: LucideIcons.settings,
                     label: context.t(HrCommon.settings),

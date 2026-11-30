@@ -158,31 +158,27 @@ class _RecordScreenState extends State<RecordScreen> {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: vault,
-          builder: (context, _) => Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-              child: ListView(
-                padding: const EdgeInsets.all(WellnessSpace.lg),
-                children: [
+          builder: (context, _) => ReadingColumn(
+            ListView(
+              padding: const EdgeInsets.all(WellnessSpace.lg),
+              children: [
+                Text(
+                  context.t(WellnessRecord.intro),
+                  style: TextStyle(color: WellnessTokens.of(context).text2, height: 1.6),
+                ),
+                const SizedBox(height: WellnessSpace.lg),
+                _form(context),
+                const SizedBox(height: WellnessSpace.lg),
+                if (vault.record.every((r) => _gone.contains(r.id)))
                   Text(
-                    context.t(WellnessRecord.intro),
-                    style: TextStyle(color: WellnessTokens.of(context).text2, height: 1.6),
-                  ),
-                  const SizedBox(height: WellnessSpace.lg),
-                  _form(context),
-                  const SizedBox(height: WellnessSpace.lg),
-                  if (vault.record.every((r) => _gone.contains(r.id)))
-                    Text(
-                      context.t(WellnessRecord.none),
-                      key: const ValueKey('record-none'),
-                      style: TextStyle(color: WellnessTokens.of(context).text2),
-                    )
-                  else
-                    for (final r in vault.record)
-                      if (!_gone.contains(r.id)) _item(context, r),
-                ],
-              ),
+                    context.t(WellnessRecord.none),
+                    key: const ValueKey('record-none'),
+                    style: TextStyle(color: WellnessTokens.of(context).text2),
+                  )
+                else
+                  for (final r in vault.record)
+                    if (!_gone.contains(r.id)) _item(context, r),
+              ],
             ),
           ),
         ),

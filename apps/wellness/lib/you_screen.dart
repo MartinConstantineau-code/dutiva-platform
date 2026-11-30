@@ -68,138 +68,134 @@ class YouScreen extends StatelessWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(title: Text(context.t(WellnessCommon.you))),
           body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-                child: ListView(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  children: [
-                    _Faces(vault: vault),
-                    InstallCard(offer: install ?? appInstallOffer),
-                    if (vault.hasHardDayCard) ...[
-                      const SizedBox(height: WellnessSpace.md),
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: const ValueKey('you-hard-day'),
-                          minTileHeight: 64,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                          leading: Icon(LucideIcons.heartHandshake, color: t.accentStrong),
-                          title: Text(context.t(WellnessGuide.hardDayLink)),
-                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => HardDayScreen(vault: vault)),
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: WellnessSpace.xl),
-                    PreferenceControls(prefs: prefs),
-                    const SizedBox(height: WellnessSpace.lg),
-                    SensoryAccessSection(prefs: prefs),
-                    if (!vault.preview) LetterSwitch(prefs: prefs),
-                    VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
-                    if (!vault.preview) LockSwitch(prefs: prefs),
-                    if (!vault.preview) RemindersCard(core: vault.core, offer: push),
-                    // How much Mira may do (ADR-0034).
-                    if (!vault.preview) ...[
-                      AgentSettingsSection(
-                        host: MiraHost(vault),
-                        look: wellnessLook(vault),
-                        about: WellnessAgent.what,
-                      ),
-                      // The browser has no look while closed to switch.
-                      BackgroundLookSwitches(
-                        app: 'wellness',
-                        assistant: wellnessLook(vault).name,
-                        task: backgroundTask,
-                      ),
-                    ],
-                    if (kDebugMode) ...[
-                      const SizedBox(height: WellnessSpace.lg),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.graphic_eq),
-                        label: const Text('June voice (debug)'),
-                        onPressed: () => Navigator.of(
-                          context,
-                          rootNavigator: true,
-                        ).push(MaterialPageRoute<void>(builder: (_) => const JuneDebugScreen())),
-                      ),
-                    ],
-                    const SizedBox(height: WellnessSpace.lg),
-                    // Where Mira thinks and where the words are kept
-                    // (ADR-0012): the preview has no server to choose.
-                    if (!vault.preview)
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: const ValueKey('you-mira-data'),
-                          minTileHeight: 72,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                          leading: Icon(LucideIcons.sparkles, color: t.accentStrong),
-                          title: Text(context.t(WellnessMind.title)),
-                          subtitle: Text(
-                            context.t(WellnessMind.youLine),
-                            style: TextStyle(color: t.text2),
-                          ),
-                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => MiraDataScreen(vault: vault)),
-                          ),
-                        ),
-                      ),
+            child: ReadingColumn(
+              ListView(
+                padding: const EdgeInsets.all(WellnessSpace.lg),
+                children: [
+                  _Faces(vault: vault),
+                  InstallCard(offer: install ?? appInstallOffer),
+                  if (vault.hasHardDayCard) ...[
+                    const SizedBox(height: WellnessSpace.md),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
-                        key: const ValueKey('you-data'),
+                        key: const ValueKey('you-hard-day'),
+                        minTileHeight: 64,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.heartHandshake, color: t.accentStrong),
+                        title: Text(context.t(WellnessGuide.hardDayLink)),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => HardDayScreen(vault: vault)),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: WellnessSpace.xl),
+                  PreferenceControls(prefs: prefs),
+                  const SizedBox(height: WellnessSpace.lg),
+                  SensoryAccessSection(prefs: prefs),
+                  if (!vault.preview) LetterSwitch(prefs: prefs),
+                  VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
+                  if (!vault.preview) LockSwitch(prefs: prefs),
+                  if (!vault.preview) RemindersCard(core: vault.core, offer: push),
+                  // How much Mira may do (ADR-0034).
+                  if (!vault.preview) ...[
+                    AgentSettingsSection(
+                      host: MiraHost(vault),
+                      look: wellnessLook(vault),
+                      about: WellnessAgent.what,
+                    ),
+                    // The browser has no look while closed to switch.
+                    BackgroundLookSwitches(
+                      app: 'wellness',
+                      assistant: wellnessLook(vault).name,
+                      task: backgroundTask,
+                    ),
+                  ],
+                  if (kDebugMode) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.graphic_eq),
+                      label: const Text('June voice (debug)'),
+                      onPressed: () => Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).push(MaterialPageRoute<void>(builder: (_) => const JuneDebugScreen())),
+                    ),
+                  ],
+                  const SizedBox(height: WellnessSpace.lg),
+                  // Where Mira thinks and where the words are kept
+                  // (ADR-0012): the preview has no server to choose.
+                  if (!vault.preview)
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: const ValueKey('you-mira-data'),
                         minTileHeight: 72,
                         contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.shieldCheck, color: t.accentStrong),
-                        title: Text(context.t(WellnessData.title)),
+                        leading: Icon(LucideIcons.sparkles, color: t.accentStrong),
+                        title: Text(context.t(WellnessMind.title)),
                         subtitle: Text(
-                          context.t(WellnessData.intro),
+                          context.t(WellnessMind.youLine),
                           style: TextStyle(color: t.text2),
                         ),
                         trailing: Icon(LucideIcons.chevronRight, color: t.text3),
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault)),
+                          MaterialPageRoute<void>(builder: (_) => MiraDataScreen(vault: vault)),
                         ),
                       ),
                     ),
-                    if (!vault.preview) ...[
-                      const SizedBox(height: WellnessSpace.xl),
-                      Text(context.t(S.account), style: TextStyle(color: t.text2)),
-                      const SizedBox(height: WellnessSpace.sm),
-                      if (vault.email != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-                          child: Text(context.tf(S.signedInAs, {'email': vault.email!})),
-                        ),
-                      OutlinedButton.icon(
-                        onPressed: () => _signOut(context),
-                        style: OutlinedButton.styleFrom(foregroundColor: t.clay),
-                        icon: const Icon(LucideIcons.logOut, size: 18),
-                        label: Text(context.t(WellnessCommon.signOut)),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      key: const ValueKey('you-data'),
+                      minTileHeight: 72,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                      leading: Icon(LucideIcons.shieldCheck, color: t.accentStrong),
+                      title: Text(context.t(WellnessData.title)),
+                      subtitle: Text(
+                        context.t(WellnessData.intro),
+                        style: TextStyle(color: t.text2),
                       ),
-                    ],
+                      trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).push(MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault))),
+                    ),
+                  ),
+                  if (!vault.preview) ...[
                     const SizedBox(height: WellnessSpace.xl),
-                    if (version.isNotEmpty)
-                      Text(
-                        context.tf(S.coreVersion, {'version': version}),
-                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                      ),
+                    Text(context.t(S.account), style: TextStyle(color: t.text2)),
                     const SizedBox(height: WellnessSpace.sm),
-                    Text(
-                      context.t(WellnessCommon.disclaimer),
-                      style: TextStyle(
-                        color: t.text3,
-                        fontSize: WellnessTypeScale.label,
-                        height: 1.6,
+                    if (vault.email != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                        child: Text(context.tf(S.signedInAs, {'email': vault.email!})),
                       ),
+                    OutlinedButton.icon(
+                      onPressed: () => _signOut(context),
+                      style: OutlinedButton.styleFrom(foregroundColor: t.clay),
+                      icon: const Icon(LucideIcons.logOut, size: 18),
+                      label: Text(context.t(WellnessCommon.signOut)),
                     ),
                   ],
-                ),
+                  const SizedBox(height: WellnessSpace.xl),
+                  if (version.isNotEmpty)
+                    Text(
+                      context.tf(S.coreVersion, {'version': version}),
+                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                    ),
+                  const SizedBox(height: WellnessSpace.sm),
+                  Text(
+                    context.t(WellnessCommon.disclaimer),
+                    style: TextStyle(
+                      color: t.text3,
+                      fontSize: WellnessTypeScale.label,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

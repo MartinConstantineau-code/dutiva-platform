@@ -9,6 +9,7 @@ import 'app_lock.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_design/frame.dart' show confirmComputerLock, onComputer;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/foundation.dart';
@@ -421,6 +422,14 @@ class LockSwitch extends StatefulWidget {
 class _LockSwitchState extends State<LockSwitch> {
   late final Future<bool> _supported = widget.supported();
 
+  Future<bool> _confirm(BuildContext context) => confirmComputerLock(
+    context,
+    title: context.t(LockText.beforeTitle),
+    body: context.t(LockText.beforeBody),
+    not: context.t(LockText.beforeNot),
+    go: context.t(LockText.beforeGo),
+  );
+
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
     future: _supported,
@@ -431,12 +440,14 @@ class _LockSwitchState extends State<LockSwitch> {
             builder: (context, _) => SwitchListTile.adaptive(
               key: const ValueKey('lock-switch'),
               contentPadding: EdgeInsets.zero,
-              title: Text(context.t(S.lockSwitch)),
-              subtitle: Text(context.t(S.lockHint)),
+              title: Text(context.t(onComputer ? LockText.switchComputer : S.lockSwitch)),
+              subtitle: Text(context.t(onComputer ? LockText.hintComputer : S.lockHint)),
               value: widget.prefs.lock,
               onChanged: (on) async {
                 // Turning it on asks once, so a device that cannot open
                 // the lock never locks the member out.
+                if (on && !await _confirm(context)) return;
+                if (!context.mounted) return;
                 if (on && !await deviceEnroll(context.t(S.unlockReason))) return;
                 await widget.prefs.setLock(on);
               },

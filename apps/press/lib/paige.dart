@@ -7,6 +7,8 @@
 // Paige opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
 
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
@@ -14,6 +16,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
 import 'device_model.dart';
@@ -305,114 +308,105 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final local = _thread?.startsWith('local-') ?? false;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(PressPaige.name)),
-        actions: [
-          if (local)
-            IconButton(
-              key: const ValueKey('paige-forget'),
-              tooltip: context.t(PressPaige.forget),
-              icon: const Icon(LucideIcons.trash2),
-              onPressed: _forget,
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
+    return DutivaPage(
+      title: context.t(PressPaige.name),
+      actions: [
+        if (local)
+          IconButton(
+            key: const ValueKey('paige-forget'),
+            tooltip: context.t(PressPaige.forget),
+            icon: const Icon(LucideIcons.trash2),
+            onPressed: _forget,
+          ),
+      ],
+      selectable: false,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Space.lg),
               children: [
-                Expanded(
-                  child: ListView(
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(Space.lg),
+                DeviceSetupGate(
+                  brain: widget.workspace.core.paigeBrain,
+                  port: widget.workspace.models,
+                  assistant: const Msg('Paige', 'Paige'),
+                  warmUp: warmUpOf(widget.workspace.models),
+                ),
+                if (_messages.isEmpty && _crisis == null) Quiet(context.t(PressPaige.intro)),
+                for (final m in _messages) _Bubble(message: m, onUndo: local ? null : _undo),
+                if (_sources.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.sm),
+                    child: Quiet('${context.t(PressPaige.sources)}: ${_sources.join(' · ')}'),
+                  ),
+                if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
+                if (_busy) Quiet(context.t(PressPaige.thinking)),
+                if (_error != null) FormError(context.t(_error!)),
+                if (_suggests.isNotEmpty && !_busy)
+                  Wrap(
+                    spacing: Space.sm,
                     children: [
-                      DeviceSetupGate(
-                        brain: widget.workspace.core.paigeBrain,
-                        port: widget.workspace.models,
-                        assistant: const Msg('Paige', 'Paige'),
-                        warmUp: warmUpOf(widget.workspace.models),
-                      ),
-                      if (_messages.isEmpty && _crisis == null) Quiet(context.t(PressPaige.intro)),
-                      for (final m in _messages) _Bubble(message: m, onUndo: local ? null : _undo),
-                      if (_sources.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: Space.sm),
-                          child: Quiet('${context.t(PressPaige.sources)}: ${_sources.join(' · ')}'),
-                        ),
-                      if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
-                      if (_busy) Quiet(context.t(PressPaige.thinking)),
-                      if (_error != null) FormError(context.t(_error!)),
-                      if (_suggests.isNotEmpty && !_busy)
-                        Wrap(
-                          spacing: Space.sm,
-                          children: [
-                            for (final s in _suggests)
-                              ActionChip(label: Text(s), onPressed: () => _send(s)),
-                          ],
-                        ),
+                      for (final s in _suggests)
+                        ActionChip(label: Text(s), onPressed: () => _send(s)),
                     ],
+                  ),
+              ],
+            ),
+          ),
+          if (_files.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+              child: Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.xs,
+                children: [
+                  for (final (i, f) in _files.indexed)
+                    InputChip(
+                      key: ValueKey('file-${f.name}'),
+                      label: Text(f.name),
+                      deleteButtonTooltipMessage: context.tf(PressHelp.removeFile, {
+                        'name': f.name,
+                      }),
+                      onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
+                    ),
+                ],
+              ),
+            ),
+          Container(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tk.line)),
+            ),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
+            child: Row(
+              children: [
+                IconButton(
+                  key: const ValueKey('paige-attach'),
+                  tooltip: '${context.t(PressHelp.attach)}. ${context.t(PressHelp.attachHint)}',
+                  icon: const Icon(LucideIcons.paperclip),
+                  onPressed: _busy ? null : _attach,
+                ),
+                Expanded(
+                  child: TextField(
+                    key: const ValueKey('paige-text'),
+                    controller: _text,
+                    minLines: 1,
+                    maxLines: 5,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(hintText: context.t(PressPaige.askHint)),
                   ),
                 ),
-                if (_files.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-                    child: Wrap(
-                      spacing: Space.sm,
-                      runSpacing: Space.xs,
-                      children: [
-                        for (final (i, f) in _files.indexed)
-                          InputChip(
-                            key: ValueKey('file-${f.name}'),
-                            label: Text(f.name),
-                            deleteButtonTooltipMessage: context.tf(PressHelp.removeFile, {
-                              'name': f.name,
-                            }),
-                            onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
-                          ),
-                      ],
-                    ),
-                  ),
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: tk.line)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        key: const ValueKey('paige-attach'),
-                        tooltip:
-                            '${context.t(PressHelp.attach)}. ${context.t(PressHelp.attachHint)}',
-                        icon: const Icon(LucideIcons.paperclip),
-                        onPressed: _busy ? null : _attach,
-                      ),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('paige-text'),
-                          controller: _text,
-                          minLines: 1,
-                          maxLines: 5,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(hintText: context.t(PressPaige.askHint)),
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('paige-send'),
-                        tooltip: context.t(PressPaige.send),
-                        icon: const Icon(LucideIcons.sendHorizontal),
-                        onPressed: _busy ? null : _send,
-                      ),
-                    ],
-                  ),
+                IconButton(
+                  key: const ValueKey('paige-send'),
+                  tooltip: context.t(PressPaige.send),
+                  icon: const Icon(LucideIcons.sendHorizontal),
+                  onPressed: _busy ? null : _send,
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -443,7 +437,10 @@ class _Bubble extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(message.content),
+              if (mine)
+                SelectableText(message.content)
+              else
+                MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
               if (a != null && a.ok) ...[
                 const SizedBox(height: Space.sm),
                 Row(

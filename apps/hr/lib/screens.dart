@@ -5,7 +5,6 @@
 // the app does not draw yet say so plainly.
 
 import 'package:dutiva_access/dutiva_access.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_design/places.dart';
@@ -635,40 +634,13 @@ class LockSwitch extends StatefulWidget {
 class _LockSwitchState extends State<LockSwitch> {
   late final Future<bool> _supported = hrLockSupported();
 
-  /// A computer (a browser, or a desktop window) unlocks with its own
-  /// sign-in, not a phone's Face ID.
-  bool get _computer =>
-      kIsWeb ||
-      const {
-        TargetPlatform.windows,
-        TargetPlatform.macOS,
-        TargetPlatform.linux,
-      }.contains(defaultTargetPlatform);
-
-  /// Before the browser asks to save a passkey: what it is about to ask, so
-  /// its window is no surprise (the desktop audit, 2026-11-30).
-  Future<bool> _confirm(BuildContext context) async {
-    if (!_computer) return true;
-    final go = await showAdaptiveDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(context.t(LockText.beforeTitle)),
-        content: Text(context.t(LockText.beforeBody)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.t(LockText.beforeNot)),
-          ),
-          TextButton(
-            key: const ValueKey('lock-go'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.t(LockText.beforeGo)),
-          ),
-        ],
-      ),
-    );
-    return go ?? false;
-  }
+  Future<bool> _confirm(BuildContext context) => confirmComputerLock(
+    context,
+    title: context.t(LockText.beforeTitle),
+    body: context.t(LockText.beforeBody),
+    not: context.t(LockText.beforeNot),
+    go: context.t(LockText.beforeGo),
+  );
 
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
@@ -681,8 +653,8 @@ class _LockSwitchState extends State<LockSwitch> {
             // never starts the device's sign-in.
             builder: (context, _) => ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(context.t(_computer ? LockText.switchComputer : HrCommon.lockSwitch)),
-              subtitle: Text(context.t(_computer ? LockText.hintComputer : HrCommon.lockHint)),
+              title: Text(context.t(onComputer ? LockText.switchComputer : HrCommon.lockSwitch)),
+              subtitle: Text(context.t(onComputer ? LockText.hintComputer : HrCommon.lockHint)),
               trailing: Switch.adaptive(
                 key: const ValueKey('lock-switch'),
                 value: widget.prefs.lock,

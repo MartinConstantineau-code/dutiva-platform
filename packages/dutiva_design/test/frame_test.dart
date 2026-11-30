@@ -6,6 +6,7 @@ import 'package:dutiva_design/date_input.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,5 +159,70 @@ void main() {
     expect(find.textContaining('**'), findsNothing);
     expect(find.textContaining('Important:'), findsOneWidget);
     expect(find.text('•'), findsOneWidget);
+  });
+
+  test('a reply still being written keeps the space after its last word', () {
+    final blocks = parseMarkdownBlocks('From ');
+    expect((blocks.single as MdParagraph).text, 'From ');
+    // Inside a paragraph, a line's end space is not doubled.
+    expect((parseMarkdownBlocks('one \ntwo').single as MdParagraph).text, 'one two');
+  });
+
+  testWidgets("a reply is drawn in the theme's own colours outside Dutiva's palette", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32))),
+        home: Scaffold(body: MarkdownText('[a link](https://dutiva.ca)', onLink: (_) {})),
+      ),
+    );
+    final rich = tester.widget<Text>(find.byType(Text).first);
+    TextSpan? link;
+    rich.textSpan!.visitChildren((span) {
+      if (span is TextSpan && span.text == 'a link') link = span;
+      return link == null;
+    });
+    final context = tester.element(find.byType(Scaffold));
+    expect(link!.style!.color, Theme.of(context).colorScheme.primary);
+  });
+
+  testWidgets("the wheel over a narrow column's margin scrolls it", (tester) async {
+    tester.view.physicalSize = const Size(1200, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: MarginWheel(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: 400,
+                child: ListView(children: [for (var i = 0; i < 80; i++) Text('Row $i')]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final position = tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(pointer.hover(const Offset(60, 300)));
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 120)));
+    await tester.pump();
+    expect(position.pixels, 120);
+    // Over the column, the column's own scroll view answers, once.
+    await tester.sendEventToBinding(pointer.hover(const Offset(600, 300)));
+    await tester.sendEventToBinding(pointer.scroll(const Offset(0, 80)));
+    await tester.pump();
+    expect(position.pixels, 200);
+  });
+
+  testWidgets("a phone turns the lock on without a computer's dialog", (tester) async {
+    await tester.pumpWidget(app(const Scaffold(body: SizedBox())));
+    expect(onComputer, isFalse);
+    final context = tester.element(find.byType(Scaffold));
+    expect(await confirmComputerLock(context, title: 't', body: 'b', not: 'n', go: 'g'), isTrue);
   });
 }

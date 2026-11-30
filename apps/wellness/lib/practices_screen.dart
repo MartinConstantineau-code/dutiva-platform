@@ -174,95 +174,91 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
         ],
       ),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.xl),
-              children: done
-                  ? [
-                      Text(
-                        context.t(WellnessExercise.complete),
-                        style: Theme.of(context).textTheme.titleMedium,
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.xl),
+            children: done
+                ? [
+                    Text(
+                      context.t(WellnessExercise.complete),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: WellnessSpace.md),
+                    TextField(
+                      key: const ValueKey('exercise-closing'),
+                      controller: _closing,
+                      decoration: InputDecoration(
+                        hintText: context.t(WellnessExercise.reflectPlaceholder),
                       ),
-                      const SizedBox(height: WellnessSpace.md),
+                    ),
+                    const SizedBox(height: WellnessSpace.lg),
+                    Row(
+                      children: [
+                        TextButton(
+                          onPressed: () => setState(() => _at = steps.length - 1),
+                          child: Text(context.t(WellnessExercise.back)),
+                        ),
+                        const Spacer(),
+                        FilledButton(
+                          key: const ValueKey('exercise-done'),
+                          onPressed: _finishing ? null : () => _finish(steps),
+                          child: Text(context.t(WellnessExercise.done)),
+                        ),
+                      ],
+                    ),
+                  ]
+                : [
+                    LinearProgressIndicator(value: (_at + 1) / steps.length),
+                    const SizedBox(height: WellnessSpace.sm),
+                    Text(
+                      context.tf(WellnessExercise.step, {
+                        'n': '${_at + 1}',
+                        'total': '${steps.length}',
+                      }),
+                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                    ),
+                    const SizedBox(height: WellnessSpace.lg),
+                    Text(
+                      steps[_at],
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.4),
+                    ),
+                    if (writing[_at]) ...[
+                      const SizedBox(height: WellnessSpace.lg),
                       TextField(
-                        key: const ValueKey('exercise-closing'),
-                        controller: _closing,
+                        key: ValueKey('exercise-note-$_at'),
+                        controller: _notes[_at],
+                        minLines: 3,
+                        maxLines: null,
                         decoration: InputDecoration(
-                          hintText: context.t(WellnessExercise.reflectPlaceholder),
+                          hintText: context.t(WellnessExercise.notePlaceholder),
                         ),
                       ),
-                      const SizedBox(height: WellnessSpace.lg),
-                      Row(
-                        children: [
+                    ],
+                    const SizedBox(height: WellnessSpace.lg),
+                    Row(
+                      children: [
+                        if (_at > 0)
                           TextButton(
-                            onPressed: () => setState(() => _at = steps.length - 1),
+                            onPressed: () => setState(() => _at--),
                             child: Text(context.t(WellnessExercise.back)),
                           ),
-                          const Spacer(),
-                          FilledButton(
-                            key: const ValueKey('exercise-done'),
-                            onPressed: _finishing ? null : () => _finish(steps),
-                            child: Text(context.t(WellnessExercise.done)),
-                          ),
-                        ],
-                      ),
-                    ]
-                  : [
-                      LinearProgressIndicator(value: (_at + 1) / steps.length),
-                      const SizedBox(height: WellnessSpace.sm),
-                      Text(
-                        context.tf(WellnessExercise.step, {
-                          'n': '${_at + 1}',
-                          'total': '${steps.length}',
-                        }),
-                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                      ),
-                      const SizedBox(height: WellnessSpace.lg),
-                      Text(
-                        steps[_at],
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.4),
-                      ),
-                      if (writing[_at]) ...[
-                        const SizedBox(height: WellnessSpace.lg),
-                        TextField(
-                          key: ValueKey('exercise-note-$_at'),
-                          controller: _notes[_at],
-                          minLines: 3,
-                          maxLines: null,
-                          decoration: InputDecoration(
-                            hintText: context.t(WellnessExercise.notePlaceholder),
+                        const Spacer(),
+                        FilledButton(
+                          onPressed: () {
+                            Feel.selection();
+                            setState(() => _at++);
+                          },
+                          child: Text(
+                            context.t(
+                              _at == steps.length - 1
+                                  ? WellnessExercise.last
+                                  : WellnessExercise.next,
+                            ),
                           ),
                         ),
                       ],
-                      const SizedBox(height: WellnessSpace.lg),
-                      Row(
-                        children: [
-                          if (_at > 0)
-                            TextButton(
-                              onPressed: () => setState(() => _at--),
-                              child: Text(context.t(WellnessExercise.back)),
-                            ),
-                          const Spacer(),
-                          FilledButton(
-                            onPressed: () {
-                              Feel.selection();
-                              setState(() => _at++);
-                            },
-                            child: Text(
-                              context.t(
-                                _at == steps.length - 1
-                                    ? WellnessExercise.last
-                                    : WellnessExercise.next,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-            ),
+                    ),
+                  ],
           ),
         ),
       ),

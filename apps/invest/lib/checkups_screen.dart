@@ -7,6 +7,7 @@
 // is a fine answer. Answers need a connection: they are never queued.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
@@ -94,42 +95,32 @@ class CheckupsScreen extends StatelessWidget {
       builder: (context, _) {
         final t = DutivaTokens.of(context);
         final v = book.checkupsIn(french: context.isFrench);
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(S.checkupsTab))),
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  key: const ValueKey('checkups-list'),
+        return DutivaPage(
+          title: context.t(S.checkupsTab),
+          listKey: const ValueKey('checkups-list'),
+          padding: const EdgeInsets.all(Space.lg),
+          children: [
+            Text(context.t(InvestCheckups.intro), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.lg),
+            if (v == null || v.checkups.isEmpty)
+              Card(
+                margin: const EdgeInsets.only(bottom: Space.lg),
+                child: Padding(
                   padding: const EdgeInsets.all(Space.lg),
-                  children: [
-                    Text(context.t(InvestCheckups.intro), style: TextStyle(color: t.text2)),
-                    const SizedBox(height: Space.lg),
-                    if (v == null || v.checkups.isEmpty)
-                      Card(
-                        margin: const EdgeInsets.only(bottom: Space.lg),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.lg),
-                          child: Text(
-                            context.t(InvestCheckups.none),
-                            key: const ValueKey('checkups-none'),
-                            style: TextStyle(color: t.text2),
-                          ),
-                        ),
-                      ),
-                    if (v != null) ...[
-                      for (final c in v.checkups) _CheckupCard(book: book, checkup: c),
-                      if (v.goals.isNotEmpty) _GoalsCard(book: book, goals: v.goals),
-                      if (v.topics.isNotEmpty) _TopicsCard(topics: v.topics),
-                      _AlertsCard(book: book, alerts: v.alerts, rules: v.rules),
-                    ],
-                  ],
+                  child: Text(
+                    context.t(InvestCheckups.none),
+                    key: const ValueKey('checkups-none'),
+                    style: TextStyle(color: t.text2),
+                  ),
                 ),
               ),
-            ),
-          ),
+            if (v != null) ...[
+              for (final c in v.checkups) _CheckupCard(book: book, checkup: c),
+              if (v.goals.isNotEmpty) _GoalsCard(book: book, goals: v.goals),
+              if (v.topics.isNotEmpty) _TopicsCard(topics: v.topics),
+              _AlertsCard(book: book, alerts: v.alerts, rules: v.rules),
+            ],
+          ],
         );
       },
     );

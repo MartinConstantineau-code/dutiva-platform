@@ -201,49 +201,45 @@ class _CarryReceiveScreenState extends State<CarryReceiveScreen> {
     return Scaffold(
       appBar: AppBar(leading: const CloseButton(), title: Text(context.t(CarryText.receiveTitle))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              children: [
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(
+                context.tf(CarryText.receiveBody, {'app': context.t(WellnessCommon.appName)}),
+                style: TextStyle(color: t.text2, height: 1.6),
+              ),
+              const SizedBox(height: WellnessSpace.lg),
+              TextField(
+                key: const ValueKey('carry-text'),
+                controller: _text,
+                enabled: !_busy,
+                minLines: 4,
+                maxLines: 14,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+              if (tooLong)
+                Padding(
+                  padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                  child: Text(
+                    context.t(CarryText.receiveTooLong),
+                    key: const ValueKey('carry-too-long'),
+                    style: TextStyle(color: t.clay),
+                  ),
+                ),
+              SwitchListTile.adaptive(
+                key: const ValueKey('carry-device-only'),
+                contentPadding: EdgeInsets.zero,
+                value: _deviceOnly,
+                onChanged: _busy ? null : (v) => setState(() => _deviceOnly = v),
+                title: Text(context.t(WellnessMemoryText.teachDeviceOnly)),
+              ),
+              if (!_deviceOnly)
                 Text(
-                  context.tf(CarryText.receiveBody, {'app': context.t(WellnessCommon.appName)}),
-                  style: TextStyle(color: t.text2, height: 1.6),
+                  context.tf(CarryText.receiveAssistant, {'assistant': 'Mira'}),
+                  style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
                 ),
-                const SizedBox(height: WellnessSpace.lg),
-                TextField(
-                  key: const ValueKey('carry-text'),
-                  controller: _text,
-                  enabled: !_busy,
-                  minLines: 4,
-                  maxLines: 14,
-                  textCapitalization: TextCapitalization.sentences,
-                ),
-                if (tooLong)
-                  Padding(
-                    padding: const EdgeInsets.only(top: WellnessSpace.sm),
-                    child: Text(
-                      context.t(CarryText.receiveTooLong),
-                      key: const ValueKey('carry-too-long'),
-                      style: TextStyle(color: t.clay),
-                    ),
-                  ),
-                SwitchListTile.adaptive(
-                  key: const ValueKey('carry-device-only'),
-                  contentPadding: EdgeInsets.zero,
-                  value: _deviceOnly,
-                  onChanged: _busy ? null : (v) => setState(() => _deviceOnly = v),
-                  title: Text(context.t(WellnessMemoryText.teachDeviceOnly)),
-                ),
-                if (!_deviceOnly)
-                  Text(
-                    context.tf(CarryText.receiveAssistant, {'assistant': 'Mira'}),
-                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

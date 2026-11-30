@@ -18,7 +18,8 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
 import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsHandle;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -254,10 +255,13 @@ class TwoPanes extends StatelessWidget {
 
 /// One destination on the rail or the bottom bar.
 class RailItem {
-  const RailItem({required this.icon, required this.label, this.key});
+  const RailItem({required this.icon, required this.label, this.key, this.iconWidget});
   final IconData icon;
   final String label;
   final Key? key;
+
+  /// The icon as drawn, when it carries more (a badge); else [icon].
+  final Widget? iconWidget;
 }
 
 /// The navigation rail every app draws on a wide window: the product's
@@ -303,7 +307,7 @@ class DutivaRail extends StatelessWidget {
       destinations: [
         for (final item in items)
           NavigationRailDestination(
-            icon: Icon(item.icon, key: item.key),
+            icon: item.iconWidget ?? Icon(item.icon, key: item.key),
             label: Text(item.label),
           ),
       ],
@@ -335,12 +339,11 @@ class RailBrand extends StatelessWidget {
             child: Image.asset(mark!, width: 36, height: 36, excludeFromSemantics: true),
           );
     if (!extended) {
+      // Without a mark, a compact rail keeps only its space at the top.
+      if (image == null) return const SizedBox(height: Space.md);
       return Padding(
         padding: const EdgeInsets.only(top: Space.sm, bottom: Space.md),
-        child: Tooltip(
-          message: detail == null ? name : '$name · $detail',
-          child: image ?? Text(name.characters.first, style: TextStyle(color: t.text1)),
-        ),
+        child: Tooltip(message: detail == null ? name : '$name · $detail', child: image),
       );
     }
     return Padding(
@@ -660,7 +663,7 @@ class _FocusRingLayerState extends State<FocusRingLayer> {
 
   @override
   Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
+    final t = _Ink.of(context);
     final ring = _ring;
     return NotificationListener<ScrollNotification>(
       onNotification: (_) {
@@ -800,7 +803,7 @@ class _QuickFindState extends State<_QuickFind> {
 
   @override
   Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
+    final t = _Ink.of(context);
     final hits = _hits;
     final at = hits.isEmpty ? 0 : _at.clamp(0, hits.length - 1);
     return Dialog(
@@ -882,4 +885,104 @@ SemanticsHandle? _semantics;
 void keepSemanticsOn() {
   if (!kIsWeb) return;
   _semantics ??= SemanticsBinding.instance.ensureSemantics();
+}
+
+/// A computer: a browser, or a desktop window. It unlocks with its own
+/// sign-in (Windows Hello, Touch ID, a passkey), not a phone's Face ID.
+bool get onComputer =>
+    kIsWeb ||
+    const {
+      TargetPlatform.windows,
+      TargetPlatform.macOS,
+      TargetPlatform.linux,
+    }.contains(defaultTargetPlatform);
+
+/// Before a computer's browser asks to save a passkey for the app lock:
+/// what it is about to ask, so its window is no surprise (the desktop
+/// audit, 2026-11-30). A phone goes straight on.
+Future<bool> confirmComputerLock(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String not,
+  required String go,
+}) async {
+  if (!onComputer) return true;
+  final yes = await showAdaptiveDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog.adaptive(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(not)),
+        TextButton(
+          key: const ValueKey('lock-go'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(go),
+        ),
+      ],
+    ),
+  );
+  return yes ?? false;
+}
+
+/// The focus ring's and the find box's colours: Dutiva's palette where it
+/// is installed, the theme's own elsewhere (Wellness draws its own).
+class _Ink {
+  const _Ink(this.signal, this.signalSoft, this.text1, this.text2);
+  final Color signal;
+  final Color signalSoft;
+  final Color text1;
+  final Color text2;
+
+  static _Ink of(BuildContext context) {
+    final theme = Theme.of(context);
+    if (theme.extension<DutivaTokens>() case final t?) {
+      return _Ink(t.signal, t.signalSoft, t.text1, t.text2);
+    }
+    final c = theme.colorScheme;
+    return _Ink(c.primary, c.primary.withValues(alpha: 0.12), c.onSurface, c.onSurfaceVariant);
+  }
+}
+
+/// A column narrower than the window, scrolled inside itself: the wheel
+/// over its margins scrolls it too, as on a web page, instead of doing
+/// nothing (the desktop audit, 2026-11-30). Over the column itself the
+/// column's own scroll view answers first, as ever.
+class MarginWheel extends StatefulWidget {
+  const MarginWheel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<MarginWheel> createState() => _MarginWheelState();
+}
+
+class _MarginWheelState extends State<MarginWheel> {
+  /// The page's own scroll view: the last one at the top level to lay out.
+  ScrollPosition? _position;
+
+  bool _metrics(ScrollMetricsNotification n) {
+    if (n.depth == 0) _position = Scrollable.maybeOf(n.context)?.position;
+    return false;
+  }
+
+  void _wheel(PointerSignalEvent event) {
+    final p = _position;
+    if (event is! PointerScrollEvent || p == null || !p.hasContentDimensions) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (e) {
+      final d = (e as PointerScrollEvent).scrollDelta;
+      final delta = p.axis == Axis.vertical ? d.dy : d.dx;
+      if (delta != 0) p.pointerScroll(delta);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerSignal: _wheel,
+    child: NotificationListener<ScrollMetricsNotification>(
+      onNotification: _metrics,
+      child: widget.child,
+    ),
+  );
 }

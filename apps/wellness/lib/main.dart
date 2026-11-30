@@ -16,6 +16,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
+import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -59,6 +61,10 @@ const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 Future<void> main() async {
   // In the browser a mouse wheel glides, as on the pages around the app.
   GlideBinding.ensureInitialized();
+  // Each page its own address under /app, and the page's text readable by
+  // the browser from the first frame (the desktop audit, 2026-11-30).
+  useAppPathUrls();
+  keepSemanticsOn();
   registerWellnessFontLicenses();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Text shared into the app waits here until the signed-in app shows it.
@@ -218,7 +224,7 @@ class _NotConfigured implements Exception {
   const _NotConfigured();
 }
 
-class WellnessApp extends StatelessWidget {
+class WellnessApp extends StatefulWidget {
   const WellnessApp({
     super.key,
     required this.boot,
@@ -226,7 +232,12 @@ class WellnessApp extends StatelessWidget {
     this.now,
     this.unlock = deviceUnlock,
     this.address,
+    this.places,
   });
+
+  /// Where the member is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
   final Future<Vault> boot;
   final Prefs prefs;
 
@@ -239,6 +250,22 @@ class WellnessApp extends StatelessWidget {
 
   /// The clock, for tests.
   final DateTime Function()? now;
+
+  @override
+  State<WellnessApp> createState() => _WellnessAppState();
+}
+
+class _WellnessAppState extends State<WellnessApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Prefs get prefs => widget.prefs;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -262,8 +289,11 @@ class WellnessApp extends StatelessWidget {
   }
 
   Widget _app() {
-    return MaterialApp(
-      onGenerateTitle: (c) => c.t(WellnessCommon.appName),
+    return MaterialApp.router(
+      onGenerateTitle: (c) {
+        _places.fallbackTitle = c.t(WellnessCommon.appName);
+        return _places.title;
+      },
       debugShowCheckedModeBanner: false,
       theme: _theme(WellnessTokens.light, Brightness.light),
       darkTheme: _theme(WellnessTokens.dark, Brightness.dark),
@@ -282,26 +312,35 @@ class WellnessApp extends StatelessWidget {
             value: systemBarsFor(Theme.of(context).brightness),
             // The lock wraps the root navigator: whatever is pushed over
             // the app (a sheet, a dialog, Pause, a call) is covered too.
-            child: _LockGate(boot: boot, prefs: prefs, unlock: unlock, child: child!),
+            // On a computer the key in focus shows a ring.
+            child: _LockGate(
+              boot: widget.boot,
+              prefs: prefs,
+              unlock: widget.unlock,
+              child: FocusRingLayer(child: child!),
+            ),
           ),
         );
       },
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      home: FutureBuilder<Vault>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            // The failure's type and message only: never keys or memories.
-            debugPrint('wellness: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-            return _BootError(error: snap.error!);
-          }
-          if (!snap.hasData) return const _Opening();
-          return _Root(vault: snap.data!, now: now, address: address);
-        },
-      ),
+      routerDelegate: _delegate,
+      routeInformationParser: const PlacesParser(),
     );
   }
+
+  Widget _home(BuildContext context) => FutureBuilder<Vault>(
+    future: widget.boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        // The failure's type and message only: never keys or memories.
+        debugPrint('wellness: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+        return _BootError(error: snap.error!);
+      }
+      if (!snap.hasData) return const _Opening();
+      return _Root(vault: snap.data!, now: widget.now, address: widget.address, places: _places);
+    },
+  );
 
   ThemeData _theme(WellnessTokens t, Brightness brightness) {
     return accessTheme(wellnessTheme(t, brightness), prefs.access);
@@ -312,7 +351,8 @@ class WellnessApp extends StatelessWidget {
 /// to the foreground. The app lock sits above, over the root navigator
 /// ([_LockGate]).
 class _Root extends StatefulWidget {
-  const _Root({required this.vault, this.now, this.address});
+  const _Root({required this.vault, required this.places, this.now, this.address});
+  final Places places;
   final Vault vault;
   final DateTime Function()? now;
   final Uri? address;
@@ -395,7 +435,7 @@ class _RootState extends State<_Root> {
           ? SignInScreen(vault: widget.vault, prefs: PrefsScope.maybeOf(context))
           : inBubble.value
           ? MiraBubbleView(vault: widget.vault)
-          : HomeShell(vault: widget.vault, now: widget.now),
+          : HomeShell(vault: widget.vault, now: widget.now, places: widget.places),
     );
   }
 }

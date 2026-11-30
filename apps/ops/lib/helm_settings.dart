@@ -6,6 +6,7 @@
 // and that a crisis message goes to no model. Below, what Helm is told of:
 // the server's choice of tools by the member's tier (online).
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
@@ -170,169 +171,155 @@ class _HelmSettingsState extends State<HelmSettings> {
     final french = context.isFrench;
     final gemma = widget.models.gemma;
     final t = DutivaTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(OpsHelm.thinksTitle))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: context.t(OpsHelm.thinksTitle),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(OpsHelm.thinksIntro)),
+        const SizedBox(height: Space.md),
+        OpsCard(
+          children: [
+            RadioGroup<String>(
+              groupValue: _brain,
+              onChanged: (v) => _choose(v!),
+              child: Column(
+                children: [
+                  _choice(context, 'dutiva', OpsHelm.brainDutiva, OpsHelm.brainDutivaNote),
+                  _choice(context, 'device', OpsHelm.brainDevice, OpsHelm.brainDeviceNote),
+                  _choice(context, 'own', OpsHelm.brainOwn, OpsHelm.brainOwnNote),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(OpsHelm.safetyNote)),
+          ],
+        ),
+        if (_error != null) FormError(context.t(_error!)),
+        OpsCard(
+          title: context.t(OpsHelm.brainDevice),
+          children: [
+            if (_builtIn == 'available')
+              Text(context.tf(OpsHelm.deviceReady, {'name': _builtInName}))
+            else if (_gemmaReady)
+              Text(context.tf(OpsHelm.deviceReady, {'name': gemma.name}))
+            else if (_builtIn != 'downloadable' && !_gemmaHere)
+              Quiet(context.t(OpsHelm.deviceNone)),
+            if (_builtIn == 'downloadable')
+              TextButton(
+                onPressed: () async {
+                  await widget.models.prepareBuiltIn();
+                  await _load();
+                },
+                child: Text(context.tf(OpsHelm.getBuiltIn, {'name': _builtInName})),
+              ),
+            if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
+              _progress == null
+                  ? TextButton(
+                      key: const ValueKey('download-gemma'),
+                      onPressed: _download,
+                      child: Text(
+                        context.tf(OpsHelm.downloadGemma, {
+                          'name': gemma.name,
+                          'size': _size(gemma.deviceBytes, french),
+                        }),
+                      ),
+                    )
+                  : LinearProgressIndicator(value: _progress),
+            if (_gemmaReady)
+              TextButton(
+                onPressed: () async {
+                  await widget.models.removeGemma();
+                  await _load();
+                },
+                child: Text(context.tf(OpsHelm.removeGemma, {'name': gemma.name})),
+              ),
+          ],
+        ),
+        OpsCard(
+          title: context.t(OpsHelm.brainOwn),
+          children: [
+            if (_own case final own?) ...[
+              Text('${own.model} · ${own.url}'),
+              if (own.cloud) Text(context.t(OpsHelm.cloudNote), style: TextStyle(color: t.warn)),
+              TextButton(onPressed: _forgetOwn, child: Text(context.t(OpsHelm.forgetModel))),
+            ],
+            ExpansionTile(
+              key: const ValueKey('own-advanced'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(context.t(OpsHelm.advanced)),
               children: [
-                Quiet(context.t(OpsHelm.thinksIntro)),
-                const SizedBox(height: Space.md),
-                OpsCard(
-                  children: [
-                    RadioGroup<String>(
-                      groupValue: _brain,
-                      onChanged: (v) => _choose(v!),
-                      child: Column(
-                        children: [
-                          _choice(context, 'dutiva', OpsHelm.brainDutiva, OpsHelm.brainDutivaNote),
-                          _choice(context, 'device', OpsHelm.brainDevice, OpsHelm.brainDeviceNote),
-                          _choice(context, 'own', OpsHelm.brainOwn, OpsHelm.brainOwnNote),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Space.sm),
-                    Quiet(context.t(OpsHelm.safetyNote)),
-                  ],
+                TextField(
+                  key: const ValueKey('own-url'),
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(labelText: context.t(OpsHelm.address)),
                 ),
-                if (_error != null) FormError(context.t(_error!)),
-                OpsCard(
-                  title: context.t(OpsHelm.brainDevice),
-                  children: [
-                    if (_builtIn == 'available')
-                      Text(context.tf(OpsHelm.deviceReady, {'name': _builtInName}))
-                    else if (_gemmaReady)
-                      Text(context.tf(OpsHelm.deviceReady, {'name': gemma.name}))
-                    else if (_builtIn != 'downloadable' && !_gemmaHere)
-                      Quiet(context.t(OpsHelm.deviceNone)),
-                    if (_builtIn == 'downloadable')
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.prepareBuiltIn();
-                          await _load();
-                        },
-                        child: Text(context.tf(OpsHelm.getBuiltIn, {'name': _builtInName})),
-                      ),
-                    if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
-                      _progress == null
-                          ? TextButton(
-                              key: const ValueKey('download-gemma'),
-                              onPressed: _download,
-                              child: Text(
-                                context.tf(OpsHelm.downloadGemma, {
-                                  'name': gemma.name,
-                                  'size': _size(gemma.deviceBytes, french),
-                                }),
-                              ),
-                            )
-                          : LinearProgressIndicator(value: _progress),
-                    if (_gemmaReady)
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.removeGemma();
-                          await _load();
-                        },
-                        child: Text(context.tf(OpsHelm.removeGemma, {'name': gemma.name})),
-                      ),
-                  ],
+                const SizedBox(height: Space.sm),
+                TextField(
+                  key: const ValueKey('own-key'),
+                  controller: _key,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: context.t(OpsHelm.key),
+                    helperText: (_own?.hasKey ?? false) ? context.t(OpsHelm.keyKept) : null,
+                  ),
                 ),
-                OpsCard(
-                  title: context.t(OpsHelm.brainOwn),
-                  children: [
-                    if (_own case final own?) ...[
-                      Text('${own.model} · ${own.url}'),
-                      if (own.cloud)
-                        Text(context.t(OpsHelm.cloudNote), style: TextStyle(color: t.warn)),
-                      TextButton(
-                        onPressed: _forgetOwn,
-                        child: Text(context.t(OpsHelm.forgetModel)),
-                      ),
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey('own-find'),
+                    onPressed: _find,
+                    child: Text(context.t(OpsHelm.findIt)),
+                  ),
+                ),
+                if (_found.isNotEmpty)
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final m in _found)
+                        ChoiceChip(
+                          label: Text(m),
+                          selected: _model.text == m,
+                          onSelected: (_) => setState(() => _model.text = m),
+                        ),
                     ],
-                    ExpansionTile(
-                      key: const ValueKey('own-advanced'),
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(context.t(OpsHelm.advanced)),
-                      children: [
-                        TextField(
-                          key: const ValueKey('own-url'),
-                          controller: _url,
-                          keyboardType: TextInputType.url,
-                          decoration: InputDecoration(labelText: context.t(OpsHelm.address)),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        TextField(
-                          key: const ValueKey('own-key'),
-                          controller: _key,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: context.t(OpsHelm.key),
-                            helperText: (_own?.hasKey ?? false) ? context.t(OpsHelm.keyKept) : null,
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            key: const ValueKey('own-find'),
-                            onPressed: _find,
-                            child: Text(context.t(OpsHelm.findIt)),
-                          ),
-                        ),
-                        if (_found.isNotEmpty)
-                          Wrap(
-                            spacing: Space.sm,
-                            children: [
-                              for (final m in _found)
-                                ChoiceChip(
-                                  label: Text(m),
-                                  selected: _model.text == m,
-                                  onSelected: (_) => setState(() => _model.text = m),
-                                ),
-                            ],
-                          ),
-                        TextField(
-                          key: const ValueKey('own-model'),
-                          controller: _model,
-                          decoration: InputDecoration(labelText: context.t(OpsHelm.modelName)),
-                        ),
-                        const SizedBox(height: Space.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton(
-                            key: const ValueKey('own-keep'),
-                            onPressed: _keep,
-                            child: Text(context.t(OpsHelm.keep)),
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
-                    ),
-                  ],
+                  ),
+                TextField(
+                  key: const ValueKey('own-model'),
+                  controller: _model,
+                  decoration: InputDecoration(labelText: context.t(OpsHelm.modelName)),
                 ),
-                OpsCard(
-                  key: const ValueKey('helm-tools'),
-                  title: context.t(OpsHelm.toolsTitle),
-                  children: [
-                    Quiet(context.t(OpsHelm.toolsIntro)),
-                    const SizedBox(height: Space.sm),
-                    if (_tools case final tools?) ...[
-                      Text(context.t(OpsHelm.tiers[tools.tier] ?? OpsHelm.tiers['viewer']!)),
-                      for (final risk in const ['read', 'draft', 'commit'])
-                        if (tools.tools.where((x) => x.risk == risk).length case final n when n > 0)
-                          Quiet('${context.t(OpsHelm.risks[risk]!)}: $n'),
-                    ] else
-                      Quiet(context.t(OpsHelm.toolsOffline)),
-                  ],
+                const SizedBox(height: Space.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const ValueKey('own-keep'),
+                    onPressed: _keep,
+                    child: Text(context.t(OpsHelm.keep)),
+                  ),
                 ),
+                const SizedBox(height: Space.md),
               ],
             ),
-          ),
+          ],
         ),
-      ),
+        OpsCard(
+          key: const ValueKey('helm-tools'),
+          title: context.t(OpsHelm.toolsTitle),
+          children: [
+            Quiet(context.t(OpsHelm.toolsIntro)),
+            const SizedBox(height: Space.sm),
+            if (_tools case final tools?) ...[
+              Text(context.t(OpsHelm.tiers[tools.tier] ?? OpsHelm.tiers['viewer']!)),
+              for (final risk in const ['read', 'draft', 'commit'])
+                if (tools.tools.where((x) => x.risk == risk).length case final n when n > 0)
+                  Quiet('${context.t(OpsHelm.risks[risk]!)}: $n'),
+            ] else
+              Quiet(context.t(OpsHelm.toolsOffline)),
+          ],
+        ),
+      ],
     );
   }
 }

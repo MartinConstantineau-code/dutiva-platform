@@ -218,8 +218,60 @@ emulator, 2026-11-10).
 | `Radii.pill` | 999: buttons (as `StadiumBorder`) and chips |
 | `Space.xs` … `Space.xxl` | 4, 8, 12, 16, 24, 32 |
 | `wideBreakpoint` | 840: at this width and above, layouts go two-pane |
+| `readingColumn` | 720: a page of reading and forms |
+| `paperColumn` | 820: a document, at about its paper width |
+| `workingColumn` | 1200: a list, a grid or a dashboard |
+| `twoPanes` | 1200: from here a list and the item opened from it sit side by side |
+| `railExtended` | 1280: from here the rail names its places beside their icons |
 | `minTarget` | 44: the smallest touch target on narrative surfaces |
 | `Motion.fast` | 150 ms |
+
+## On a computer
+
+The apps are phone first; on a laptop or a desktop browser they behave
+as pages on a computer do (the desktop audit, 2026-11-30, on HR, then
+every app). The pieces are shared, so an app takes them rather than
+drawing its own:
+
+- **`frame.dart`.** `DutivaPage` is a page: its content in a column
+  (`PageWidth.reading`, `paper`, `working` or `full`) while the page
+  scrolls from anywhere in the window, its scroll bar at the window's
+  edge; its app bar lined up with the column; its text selectable; an
+  optional footer that stays in view (Save on a long form). `TwoPanes`
+  sets a list and the item opened from it side by side from
+  `twoPanes`. `DutivaRail` is the rail every app draws: labels beside the
+  icons from `railExtended`, the product's mark and name at the top
+  (`RailBrand`), an action pinned to the bottom (`RailAction`: an app's
+  settings). `DesktopKeys` gives the keyboard Escape (back a page, or out
+  of a field), Home, End, Page Up and Page Down (the page in view),
+  Ctrl+K or ⌘K (the find box, `showQuickFind`: places and, in HR,
+  people, cases and templates) and Ctrl+1… (Alt+1… in the browser, whose
+  Ctrl+digits switch tabs). `FocusRingLayer` draws one ring around the
+  key in focus when the keyboard moves it. `MarginWheel` lets the wheel
+  over a narrow column's margins scroll it (Wellness's `ReadingColumn`).
+  `keepSemanticsOn` keeps the page's text readable by the browser (find
+  in page, screen readers, translation) from the first frame.
+  `confirmComputerLock` says, before the browser asks to save a passkey
+  for the app lock, what it is about to ask; `LockText` words the lock
+  for a computer (Windows Hello, Touch ID or a passkey, not Face ID).
+- **`places.dart`.** Every page has an address and a tab title: the app
+  is `/app`, a place `/app/people`, a record `/app/people/<id>`, the title
+  "Ada Lovelace · People · Dutiva HR". The browser's Back and Forward,
+  a bookmark and a link reach the page, on each app's own stacks (one per
+  place). `useAppPathUrls` (in `main`, before `runApp`) gives the apps
+  plain paths, without a trailing slash; `PlacesDelegate` and
+  `PlacesParser` go to `MaterialApp.router`; a shell mixes in
+  `PlacesShell` (its places' paths and names, `resolvePlace` for an
+  address no stack holds) and opens a record with `openPlace`. The
+  deploy serves every `/app/<path>` without a file extension from the
+  app's page (`deploy/vercel.dart`, `deploy/middleware.js`).
+- **`markdown.dart`.** `MarkdownText` draws an assistant's reply
+  (paragraphs, headings, lists, bold, italic, code, links) instead of
+  showing its asterisks; the person's own words stay as typed.
+- **`date_input.dart`.** `DateInput` takes a date typed as `YYYY-MM-DD`
+  or picked from the calendar, and reads it back in words.
+
+Each app's `test/desktop_test.dart` checks them at a wide window.
 
 ## Theme
 

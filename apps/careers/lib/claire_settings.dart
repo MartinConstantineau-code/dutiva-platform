@@ -5,6 +5,7 @@
 // folded under Advanced. Plain words say whose model it is, what it sees,
 // and that a crisis message goes to no model.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -164,179 +165,157 @@ class _ClaireSettingsState extends State<ClaireSettings> {
     final french = context.isFrench;
     final gemma = widget.models.gemma;
     final t = DutivaTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(CareersClaire.thinksTitle))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: context.t(CareersClaire.thinksTitle),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(CareersClaire.thinksIntro)),
+        const SizedBox(height: Space.md),
+        CareersCard(
+          children: [
+            RadioGroup<String>(
+              groupValue: _brain,
+              onChanged: (v) => _choose(v!),
+              child: Column(
+                children: [
+                  _choice(
+                    context,
+                    'dutiva',
+                    CareersClaire.brainDutiva,
+                    CareersClaire.brainDutivaNote,
+                  ),
+                  _choice(
+                    context,
+                    'device',
+                    CareersClaire.brainDevice,
+                    CareersClaire.brainDeviceNote,
+                  ),
+                  _choice(context, 'own', CareersClaire.brainOwn, CareersClaire.brainOwnNote),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(CareersClaire.safetyNote)),
+            const SizedBox(height: Space.sm),
+            Toggle('share-profile', CareersClaire.shareProfile, _share, (v) async {
+              await widget.core.setClaireSharesProfile(v);
+              setState(() => _share = v);
+            }),
+            Quiet(context.t(CareersClaire.shareProfileHint)),
+          ],
+        ),
+        if (_error != null) FormError(context.t(_error!)),
+        CareersCard(
+          title: context.t(CareersClaire.brainDevice),
+          children: [
+            if (_builtIn == 'available')
+              Text(context.tf(CareersClaire.deviceReady, {'name': _builtInName}))
+            else if (_gemmaReady)
+              Text(context.tf(CareersClaire.deviceReady, {'name': gemma.name}))
+            else if (_builtIn != 'downloadable' && !_gemmaHere)
+              Quiet(context.t(CareersClaire.deviceNone)),
+            if (_builtIn == 'downloadable')
+              TextButton(
+                onPressed: () async {
+                  await widget.models.prepareBuiltIn();
+                  await _load();
+                },
+                child: Text(context.tf(CareersClaire.getBuiltIn, {'name': _builtInName})),
+              ),
+            if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
+              _progress == null
+                  ? TextButton(
+                      key: const ValueKey('download-gemma'),
+                      onPressed: _download,
+                      child: Text(
+                        context.tf(CareersClaire.downloadGemma, {
+                          'name': gemma.name,
+                          'size': _size(gemma.deviceBytes, french),
+                        }),
+                      ),
+                    )
+                  : LinearProgressIndicator(value: _progress),
+            if (_gemmaReady)
+              TextButton(
+                onPressed: () async {
+                  await widget.models.removeGemma();
+                  await _load();
+                },
+                child: Text(context.tf(CareersClaire.removeGemma, {'name': gemma.name})),
+              ),
+          ],
+        ),
+        CareersCard(
+          title: context.t(CareersClaire.brainOwn),
+          children: [
+            if (_own case final own?) ...[
+              Text('${own.model} · ${own.url}'),
+              if (own.cloud)
+                Text(context.t(CareersClaire.cloudNote), style: TextStyle(color: t.warn)),
+              TextButton(onPressed: _forgetOwn, child: Text(context.t(CareersClaire.forgetModel))),
+            ],
+            ExpansionTile(
+              key: const ValueKey('own-advanced'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(context.t(CareersClaire.advanced)),
               children: [
-                Quiet(context.t(CareersClaire.thinksIntro)),
-                const SizedBox(height: Space.md),
-                CareersCard(
-                  children: [
-                    RadioGroup<String>(
-                      groupValue: _brain,
-                      onChanged: (v) => _choose(v!),
-                      child: Column(
-                        children: [
-                          _choice(
-                            context,
-                            'dutiva',
-                            CareersClaire.brainDutiva,
-                            CareersClaire.brainDutivaNote,
-                          ),
-                          _choice(
-                            context,
-                            'device',
-                            CareersClaire.brainDevice,
-                            CareersClaire.brainDeviceNote,
-                          ),
-                          _choice(
-                            context,
-                            'own',
-                            CareersClaire.brainOwn,
-                            CareersClaire.brainOwnNote,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Space.sm),
-                    Quiet(context.t(CareersClaire.safetyNote)),
-                    const SizedBox(height: Space.sm),
-                    Toggle('share-profile', CareersClaire.shareProfile, _share, (v) async {
-                      await widget.core.setClaireSharesProfile(v);
-                      setState(() => _share = v);
-                    }),
-                    Quiet(context.t(CareersClaire.shareProfileHint)),
-                  ],
+                TextField(
+                  key: const ValueKey('own-url'),
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(labelText: context.t(CareersClaire.address)),
                 ),
-                if (_error != null) FormError(context.t(_error!)),
-                CareersCard(
-                  title: context.t(CareersClaire.brainDevice),
-                  children: [
-                    if (_builtIn == 'available')
-                      Text(context.tf(CareersClaire.deviceReady, {'name': _builtInName}))
-                    else if (_gemmaReady)
-                      Text(context.tf(CareersClaire.deviceReady, {'name': gemma.name}))
-                    else if (_builtIn != 'downloadable' && !_gemmaHere)
-                      Quiet(context.t(CareersClaire.deviceNone)),
-                    if (_builtIn == 'downloadable')
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.prepareBuiltIn();
-                          await _load();
-                        },
-                        child: Text(context.tf(CareersClaire.getBuiltIn, {'name': _builtInName})),
-                      ),
-                    if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
-                      _progress == null
-                          ? TextButton(
-                              key: const ValueKey('download-gemma'),
-                              onPressed: _download,
-                              child: Text(
-                                context.tf(CareersClaire.downloadGemma, {
-                                  'name': gemma.name,
-                                  'size': _size(gemma.deviceBytes, french),
-                                }),
-                              ),
-                            )
-                          : LinearProgressIndicator(value: _progress),
-                    if (_gemmaReady)
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.removeGemma();
-                          await _load();
-                        },
-                        child: Text(context.tf(CareersClaire.removeGemma, {'name': gemma.name})),
-                      ),
-                  ],
+                const SizedBox(height: Space.sm),
+                TextField(
+                  key: const ValueKey('own-key'),
+                  controller: _key,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: context.t(CareersClaire.key),
+                    helperText: (_own?.hasKey ?? false) ? context.t(CareersClaire.keyKept) : null,
+                  ),
                 ),
-                CareersCard(
-                  title: context.t(CareersClaire.brainOwn),
-                  children: [
-                    if (_own case final own?) ...[
-                      Text('${own.model} · ${own.url}'),
-                      if (own.cloud)
-                        Text(context.t(CareersClaire.cloudNote), style: TextStyle(color: t.warn)),
-                      TextButton(
-                        onPressed: _forgetOwn,
-                        child: Text(context.t(CareersClaire.forgetModel)),
-                      ),
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey('own-find'),
+                    onPressed: _find,
+                    child: Text(context.t(CareersClaire.findIt)),
+                  ),
+                ),
+                if (_found.isNotEmpty)
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final m in _found)
+                        ChoiceChip(
+                          label: Text(m),
+                          selected: _model.text == m,
+                          onSelected: (_) => setState(() => _model.text = m),
+                        ),
                     ],
-                    ExpansionTile(
-                      key: const ValueKey('own-advanced'),
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(context.t(CareersClaire.advanced)),
-                      children: [
-                        TextField(
-                          key: const ValueKey('own-url'),
-                          controller: _url,
-                          keyboardType: TextInputType.url,
-                          decoration: InputDecoration(labelText: context.t(CareersClaire.address)),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        TextField(
-                          key: const ValueKey('own-key'),
-                          controller: _key,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: context.t(CareersClaire.key),
-                            helperText: (_own?.hasKey ?? false)
-                                ? context.t(CareersClaire.keyKept)
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            key: const ValueKey('own-find'),
-                            onPressed: _find,
-                            child: Text(context.t(CareersClaire.findIt)),
-                          ),
-                        ),
-                        if (_found.isNotEmpty)
-                          Wrap(
-                            spacing: Space.sm,
-                            children: [
-                              for (final m in _found)
-                                ChoiceChip(
-                                  label: Text(m),
-                                  selected: _model.text == m,
-                                  onSelected: (_) => setState(() => _model.text = m),
-                                ),
-                            ],
-                          ),
-                        TextField(
-                          key: const ValueKey('own-model'),
-                          controller: _model,
-                          decoration: InputDecoration(
-                            labelText: context.t(CareersClaire.modelName),
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton(
-                            key: const ValueKey('own-keep'),
-                            onPressed: _keep,
-                            child: Text(context.t(CareersClaire.keep)),
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
-                    ),
-                  ],
+                  ),
+                TextField(
+                  key: const ValueKey('own-model'),
+                  controller: _model,
+                  decoration: InputDecoration(labelText: context.t(CareersClaire.modelName)),
                 ),
+                const SizedBox(height: Space.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const ValueKey('own-keep'),
+                    onPressed: _keep,
+                    child: Text(context.t(CareersClaire.keep)),
+                  ),
+                ),
+                const SizedBox(height: Space.md),
               ],
             ),
-          ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

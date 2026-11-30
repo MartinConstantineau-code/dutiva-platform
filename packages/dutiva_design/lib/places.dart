@@ -14,9 +14,10 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'src/page_title_stub.dart' if (dart.library.js_interop) 'src/page_title_web.dart';
 
 /// A page's name in the tab's title and the browser's history, in the
 /// person's language.
@@ -70,10 +71,6 @@ class Places extends ChangeNotifier {
   /// The title before the shell is up (signing in): the app's name.
   String fallbackTitle;
 
-  /// The colour the browser's tab strip takes (`theme-color`), as
-  /// `MaterialApp` sets it.
-  Color color = const Color(0xFF000000);
-
   ValueChanged<Uri>? _onGo;
   Uri? _pending;
 
@@ -92,9 +89,8 @@ class Places extends ChangeNotifier {
     }
   }
 
-  void _describe() => SystemChrome.setApplicationSwitcherDescription(
-    ApplicationSwitcherDescription(label: title, primaryColor: color.toARGB32()),
-  );
+  /// The browser tab's title; the bar's colour is left to the app.
+  void _describe() => setPageTitle(title);
 
   /// The browser asks for [uri] (a link, Back, Forward, a reload): the shell
   /// takes the person there, or, before it is up, once it is.
@@ -269,6 +265,10 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
   /// Null for an address the app does not know (the person stays put).
   PlaceTarget? resolvePlace(Uri uri) => null;
 
+  /// Destination [index] is one this person reaches (a narrower grant can
+  /// take one away); an address on one they don't leaves them put.
+  bool reaches(int index) => true;
+
   late final List<GlobalKey<NavigatorState>> placeKeys = List.generate(
     destinationPaths.length,
     (_) => GlobalKey<NavigatorState>(),
@@ -362,12 +362,14 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
 
   /// Takes the person to [uri]: a page a stack already holds (Back), a
   /// destination, or the pages [resolvePlace] opens (a link, Forward).
-  void goToPlace(Uri uri) {
+  void goToPlace(Uri uri) => _goTo(uri, retried: false);
+
+  void _goTo(Uri uri, {required bool retried}) {
     final path = uri.path.isEmpty ? '/' : uri.path;
     final order = [
       currentDestination,
       for (var i = 0; i < destinationPaths.length; i++)
-        if (i != currentDestination) i,
+        if (i != currentDestination && reaches(i)) i,
     ];
     for (final i in order) {
       if (_watches[i].routes.any((r) => r.settings.name == path)) {
@@ -379,16 +381,20 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
     }
     final root = destinationPaths.indexOf(path);
     final target = root >= 0 ? PlaceTarget(root) : resolvePlace(uri);
-    if (target == null) {
+    if (target == null || !reaches(target.destination)) {
       placesChanged();
       return;
     }
     if (target.destination != currentDestination) showDestination(target.destination);
     final stack = placeKeys[target.destination].currentState;
     if (stack == null) {
-      // The stack is not built yet (the first frame): once it is.
+      // The stack is not built yet (the first frame): once it is, once.
+      if (retried) {
+        placesChanged();
+        return;
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) goToPlace(uri);
+        if (mounted) _goTo(uri, retried: true);
       });
       return;
     }

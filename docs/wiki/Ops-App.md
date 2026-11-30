@@ -127,6 +127,10 @@ and the log. The testing build's stand-in (`LocalCore`, with
   Cupertino tab bar on iOS), a navigation rail on wide windows; each tab
   keeps its own stack. A consultant granted Work alone has Home and
   Work; Entities shows for finance or governance.
+- **On a computer**: each place has an address and a tab title
+  (`/app/relationships`, Settings at `/app/settings`); the rail carries the mark at the
+  top and Settings at the bottom, and names its places beside their icons
+  from 1280 px; Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). Helm's replies are drawn (lists, bold, links). `test/desktop_test.dart`.
 - **Home** (`ops_home`, as of now with the member's own offset): their
   tasks due today and late, approvals waiting on their decision,
   filings coming due within 30 days, open opportunities, the documents

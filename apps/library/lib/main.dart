@@ -1,3 +1,6 @@
+import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
+import 'package:dutiva_design/places.dart' show useAppPathUrls;
+
 import 'dart:async';
 import 'dart:math';
 
@@ -27,6 +30,10 @@ const _libraryKeyName = 'dutiva.library.items_key.v1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Each page its own address under /app, and the page's text readable by
+  // the browser from the first frame (the desktop audit, 2026-11-30).
+  useAppPathUrls();
+  keepSemanticsOn();
   // Edge to edge, as native apps draw; each screen keeps clear of the bars.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Read before the first frame, so the app opens in the chosen theme and

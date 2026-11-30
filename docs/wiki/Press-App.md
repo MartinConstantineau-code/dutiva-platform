@@ -25,6 +25,10 @@ project exists, the app is built and tested over the in-memory fake
   windows; each tab keeps its own stack. **Paige** opens from the button
   at the top of every page (ADR-0022, decision 5 as amended), in the
   tab's own stack.
+- **On a computer**: each place has an address and a tab title
+  (`/app/plan`, Settings at `/app/settings`); the rail carries the mark at the
+  top and Settings at the bottom, and names its places beside their icons
+  from 1280 px; Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). Paige's replies are drawn (lists, bold, links). `test/desktop_test.dart`.
 - **Desk**: the core's counts as of today (`press_desk_counts`), what is
   coming up in the next two weeks (the calendar), the latest coverage.
   Its counts include AI answers citing the organization. Before the

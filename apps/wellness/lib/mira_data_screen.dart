@@ -253,135 +253,131 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessMind.title))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              children: [
-                Text(context.t(WellnessMind.intro), style: TextStyle(color: t.text2, height: 1.6)),
-                const SizedBox(height: WellnessSpace.xl),
-                SectionHeading(
-                  icon: LucideIcons.sparkles,
-                  title: context.t(WellnessMind.thinksTitle),
-                  line: context.t(WellnessMind.thinksIntro),
-                ),
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(context.t(WellnessMind.intro), style: TextStyle(color: t.text2, height: 1.6)),
+              const SizedBox(height: WellnessSpace.xl),
+              SectionHeading(
+                icon: LucideIcons.sparkles,
+                title: context.t(WellnessMind.thinksTitle),
+                line: context.t(WellnessMind.thinksIntro),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              where,
+              if (_access == false) ...[
                 const SizedBox(height: WellnessSpace.md),
-                where,
-                if (_access == false) ...[
-                  const SizedBox(height: WellnessSpace.md),
-                  QuietNote(
-                    key: const ValueKey('mind-not-invited'),
-                    icon: LucideIcons.info,
-                    text: context.t(WellnessMind.cloudNotInvited),
-                  ),
-                ],
-                const SizedBox(height: WellnessSpace.xxl),
-                SectionHeading(
-                  icon: LucideIcons.audioLines,
-                  title: context.t(WellnessOwnVoice.sectionTitle),
-                  line: context.t(WellnessOwnVoice.sectionIntro),
+                QuietNote(
+                  key: const ValueKey('mind-not-invited'),
+                  icon: LucideIcons.info,
+                  text: context.t(WellnessMind.cloudNotInvited),
                 ),
-                const SizedBox(height: WellnessSpace.md),
-                // Mira's own voice on this phone, where a store delivers
-                // it (or it is installed for testing).
-                if (_juneHere || (_june != null && _june!.state != 'unavailable')) ...[
-                  ChoiceCard(
-                    key: const ValueKey('voice-june'),
-                    icon: LucideIcons.audioWaveform,
-                    title: context.t(WellnessJune.title),
-                    line: context.t(onWeb ? WellnessJune.cardLineWeb : WellnessJune.cardLine),
-                    selected: _juneHere,
-                    chip: _juneHere
-                        ? context.t(onWeb ? WellnessJune.chipOnWeb : WellnessJune.chipOn)
-                        : null,
-                    onTap: busy ? null : _juneVoice,
-                  ),
-                  const SizedBox(height: WellnessSpace.md),
-                ],
-                ChoiceCard(
-                  key: const ValueKey('voice-own'),
-                  icon: LucideIcons.audioLines,
-                  title: context.t(WellnessOwnVoice.cardTitle),
-                  line: _voice == null
-                      ? context.t(WellnessOwnVoice.cardLine)
-                      : context.tf(WellnessOwnVoice.cardOn, {'host': _voice!.host}),
-                  selected: _voice?.speak == true || _voice?.listen == true,
-                  chip: _voice?.speak == true || _voice?.listen == true
-                      ? context.t(WellnessMind.chipOn)
-                      : _voice != null
-                      ? context.t(WellnessMind.chipReady)
-                      : null,
-                  onTap: busy ? null : _ownVoice,
-                ),
-                const SizedBox(height: WellnessSpace.xxl),
-                SectionHeading(
-                  icon: LucideIcons.hardDrive,
-                  title: context.t(WellnessMind.keptTitle),
-                  line: context.t(WellnessMind.keptIntro),
-                ),
-                const SizedBox(height: WellnessSpace.md),
-                ChoiceCard(
-                  key: const ValueKey('kept-synced'),
-                  icon: LucideIcons.refreshCw,
-                  title: context.t(WellnessMind.syncedTitle),
-                  line: context.t(WellnessMind.syncedLine),
-                  selected: storage == 'synced',
-                  chip: storage == 'synced' ? context.t(WellnessMind.chipOn) : null,
-                  onTap: busy || storage == 'synced' ? null : () => _keepSynced(prefs),
-                ),
-                const SizedBox(height: WellnessSpace.md),
-                ChoiceCard(
-                  key: const ValueKey('kept-device'),
-                  icon: LucideIcons.smartphone,
-                  title: context.t(WellnessMind.deviceTitle),
-                  line: context.t(WellnessMind.deviceLine),
-                  selected: storage == 'device',
-                  chip: storage == 'device' ? context.t(WellnessMind.chipOn) : null,
-                  onTap: busy || storage == 'device' ? null : _keepOnDevice,
-                  extra: widget.vault.preview
-                      ? null
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton.icon(
-                            key: const ValueKey('kept-download'),
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => YourDataScreen(vault: widget.vault),
-                              ),
-                            ),
-                            icon: const Icon(LucideIcons.download, size: 16),
-                            label: Text(context.t(WellnessMind.downloadCopy)),
-                          ),
-                        ),
-                ),
-                const SizedBox(height: WellnessSpace.md),
-                ChoiceCard(
-                  key: const ValueKey('kept-own'),
-                  icon: LucideIcons.server,
-                  title: context.t(WellnessMind.ownTitle),
-                  line: own == null
-                      ? context.t(WellnessMind.ownLine)
-                      : context.tf(WellnessMind.ownOn, {'host': own.host}),
-                  selected: storage == 'own',
-                  chip: storage == 'own' ? context.t(WellnessMind.chipOn) : null,
-                  onTap: busy || prefs == null ? null : () => _ownServer(prefs),
-                  extra: own == null
-                      ? null
-                      : Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: OutlinedButton.icon(
-                            key: const ValueKey('kept-own-back'),
-                            onPressed: busy ? null : () => _backToDutiva(prefs!),
-                            icon: const Icon(LucideIcons.house, size: 16),
-                            label: Text(context.t(WellnessMind.ownBack)),
-                          ),
-                        ),
-                ),
-                const SizedBox(height: WellnessSpace.xl),
               ],
-            ),
+              const SizedBox(height: WellnessSpace.xxl),
+              SectionHeading(
+                icon: LucideIcons.audioLines,
+                title: context.t(WellnessOwnVoice.sectionTitle),
+                line: context.t(WellnessOwnVoice.sectionIntro),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              // Mira's own voice on this phone, where a store delivers
+              // it (or it is installed for testing).
+              if (_juneHere || (_june != null && _june!.state != 'unavailable')) ...[
+                ChoiceCard(
+                  key: const ValueKey('voice-june'),
+                  icon: LucideIcons.audioWaveform,
+                  title: context.t(WellnessJune.title),
+                  line: context.t(onWeb ? WellnessJune.cardLineWeb : WellnessJune.cardLine),
+                  selected: _juneHere,
+                  chip: _juneHere
+                      ? context.t(onWeb ? WellnessJune.chipOnWeb : WellnessJune.chipOn)
+                      : null,
+                  onTap: busy ? null : _juneVoice,
+                ),
+                const SizedBox(height: WellnessSpace.md),
+              ],
+              ChoiceCard(
+                key: const ValueKey('voice-own'),
+                icon: LucideIcons.audioLines,
+                title: context.t(WellnessOwnVoice.cardTitle),
+                line: _voice == null
+                    ? context.t(WellnessOwnVoice.cardLine)
+                    : context.tf(WellnessOwnVoice.cardOn, {'host': _voice!.host}),
+                selected: _voice?.speak == true || _voice?.listen == true,
+                chip: _voice?.speak == true || _voice?.listen == true
+                    ? context.t(WellnessMind.chipOn)
+                    : _voice != null
+                    ? context.t(WellnessMind.chipReady)
+                    : null,
+                onTap: busy ? null : _ownVoice,
+              ),
+              const SizedBox(height: WellnessSpace.xxl),
+              SectionHeading(
+                icon: LucideIcons.hardDrive,
+                title: context.t(WellnessMind.keptTitle),
+                line: context.t(WellnessMind.keptIntro),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              ChoiceCard(
+                key: const ValueKey('kept-synced'),
+                icon: LucideIcons.refreshCw,
+                title: context.t(WellnessMind.syncedTitle),
+                line: context.t(WellnessMind.syncedLine),
+                selected: storage == 'synced',
+                chip: storage == 'synced' ? context.t(WellnessMind.chipOn) : null,
+                onTap: busy || storage == 'synced' ? null : () => _keepSynced(prefs),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              ChoiceCard(
+                key: const ValueKey('kept-device'),
+                icon: LucideIcons.smartphone,
+                title: context.t(WellnessMind.deviceTitle),
+                line: context.t(WellnessMind.deviceLine),
+                selected: storage == 'device',
+                chip: storage == 'device' ? context.t(WellnessMind.chipOn) : null,
+                onTap: busy || storage == 'device' ? null : _keepOnDevice,
+                extra: widget.vault.preview
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('kept-download'),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => YourDataScreen(vault: widget.vault),
+                            ),
+                          ),
+                          icon: const Icon(LucideIcons.download, size: 16),
+                          label: Text(context.t(WellnessMind.downloadCopy)),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              ChoiceCard(
+                key: const ValueKey('kept-own'),
+                icon: LucideIcons.server,
+                title: context.t(WellnessMind.ownTitle),
+                line: own == null
+                    ? context.t(WellnessMind.ownLine)
+                    : context.tf(WellnessMind.ownOn, {'host': own.host}),
+                selected: storage == 'own',
+                chip: storage == 'own' ? context.t(WellnessMind.chipOn) : null,
+                onTap: busy || prefs == null ? null : () => _ownServer(prefs),
+                extra: own == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('kept-own-back'),
+                          onPressed: busy ? null : () => _backToDutiva(prefs!),
+                          icon: const Icon(LucideIcons.house, size: 16),
+                          label: Text(context.t(WellnessMind.ownBack)),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: WellnessSpace.xl),
+            ],
           ),
         ),
       ),

@@ -6,6 +6,7 @@
 // and that a crisis message goes to no model.
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:material_ui/material_ui.dart';
@@ -161,166 +162,140 @@ class _PaigeSettingsState extends State<PaigeSettings> {
     final french = context.isFrench;
     final gemma = widget.models.gemma;
     final t = DutivaTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t(PressPaige.thinksTitle))),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(Space.lg),
+    return DutivaPage(
+      title: context.t(PressPaige.thinksTitle),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        Quiet(context.t(PressPaige.thinksIntro)),
+        const SizedBox(height: Space.md),
+        PressCard(
+          children: [
+            RadioGroup<String>(
+              groupValue: _brain,
+              onChanged: (v) => _choose(v!),
+              child: Column(
+                children: [
+                  _choice(context, 'dutiva', PressPaige.brainDutiva, PressPaige.brainDutivaNote),
+                  _choice(context, 'device', PressPaige.brainDevice, PressPaige.brainDeviceNote),
+                  _choice(context, 'own', PressPaige.brainOwn, PressPaige.brainOwnNote),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(PressPaige.safetyNote)),
+          ],
+        ),
+        if (_error != null) FormError(context.t(_error!)),
+        PressCard(
+          title: context.t(PressPaige.brainDevice),
+          children: [
+            if (_builtIn == 'available')
+              Text(context.tf(PressPaige.deviceReady, {'name': _builtInName}))
+            else if (_gemmaReady)
+              Text(context.tf(PressPaige.deviceReady, {'name': gemma.name}))
+            else if (_builtIn != 'downloadable' && !_gemmaHere)
+              Quiet(context.t(PressPaige.deviceNone)),
+            if (_builtIn == 'downloadable')
+              TextButton(
+                onPressed: () async {
+                  await widget.models.prepareBuiltIn();
+                  await _load();
+                },
+                child: Text(context.tf(PressPaige.getBuiltIn, {'name': _builtInName})),
+              ),
+            if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
+              _progress == null
+                  ? TextButton(
+                      key: const ValueKey('download-gemma'),
+                      onPressed: _download,
+                      child: Text(
+                        context.tf(PressPaige.downloadGemma, {
+                          'name': gemma.name,
+                          'size': _size(gemma.deviceBytes, french),
+                        }),
+                      ),
+                    )
+                  : LinearProgressIndicator(value: _progress),
+            if (_gemmaReady)
+              TextButton(
+                onPressed: () async {
+                  await widget.models.removeGemma();
+                  await _load();
+                },
+                child: Text(context.tf(PressPaige.removeGemma, {'name': gemma.name})),
+              ),
+          ],
+        ),
+        PressCard(
+          title: context.t(PressPaige.brainOwn),
+          children: [
+            if (_own case final own?) ...[
+              Text('${own.model} · ${own.url}'),
+              if (own.cloud) Text(context.t(PressPaige.cloudNote), style: TextStyle(color: t.warn)),
+              TextButton(onPressed: _forgetOwn, child: Text(context.t(PressPaige.forgetModel))),
+            ],
+            ExpansionTile(
+              key: const ValueKey('own-advanced'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(context.t(PressPaige.advanced)),
               children: [
-                Quiet(context.t(PressPaige.thinksIntro)),
-                const SizedBox(height: Space.md),
-                PressCard(
-                  children: [
-                    RadioGroup<String>(
-                      groupValue: _brain,
-                      onChanged: (v) => _choose(v!),
-                      child: Column(
-                        children: [
-                          _choice(
-                            context,
-                            'dutiva',
-                            PressPaige.brainDutiva,
-                            PressPaige.brainDutivaNote,
-                          ),
-                          _choice(
-                            context,
-                            'device',
-                            PressPaige.brainDevice,
-                            PressPaige.brainDeviceNote,
-                          ),
-                          _choice(context, 'own', PressPaige.brainOwn, PressPaige.brainOwnNote),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Space.sm),
-                    Quiet(context.t(PressPaige.safetyNote)),
-                  ],
+                TextField(
+                  key: const ValueKey('own-url'),
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(labelText: context.t(PressPaige.address)),
                 ),
-                if (_error != null) FormError(context.t(_error!)),
-                PressCard(
-                  title: context.t(PressPaige.brainDevice),
-                  children: [
-                    if (_builtIn == 'available')
-                      Text(context.tf(PressPaige.deviceReady, {'name': _builtInName}))
-                    else if (_gemmaReady)
-                      Text(context.tf(PressPaige.deviceReady, {'name': gemma.name}))
-                    else if (_builtIn != 'downloadable' && !_gemmaHere)
-                      Quiet(context.t(PressPaige.deviceNone)),
-                    if (_builtIn == 'downloadable')
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.prepareBuiltIn();
-                          await _load();
-                        },
-                        child: Text(context.tf(PressPaige.getBuiltIn, {'name': _builtInName})),
-                      ),
-                    if (_gemmaHere && !_gemmaReady && _builtIn != 'available')
-                      _progress == null
-                          ? TextButton(
-                              key: const ValueKey('download-gemma'),
-                              onPressed: _download,
-                              child: Text(
-                                context.tf(PressPaige.downloadGemma, {
-                                  'name': gemma.name,
-                                  'size': _size(gemma.deviceBytes, french),
-                                }),
-                              ),
-                            )
-                          : LinearProgressIndicator(value: _progress),
-                    if (_gemmaReady)
-                      TextButton(
-                        onPressed: () async {
-                          await widget.models.removeGemma();
-                          await _load();
-                        },
-                        child: Text(context.tf(PressPaige.removeGemma, {'name': gemma.name})),
-                      ),
-                  ],
+                const SizedBox(height: Space.sm),
+                TextField(
+                  key: const ValueKey('own-key'),
+                  controller: _key,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: context.t(PressPaige.key),
+                    helperText: (_own?.hasKey ?? false) ? context.t(PressPaige.keyKept) : null,
+                  ),
                 ),
-                PressCard(
-                  title: context.t(PressPaige.brainOwn),
-                  children: [
-                    if (_own case final own?) ...[
-                      Text('${own.model} · ${own.url}'),
-                      if (own.cloud)
-                        Text(context.t(PressPaige.cloudNote), style: TextStyle(color: t.warn)),
-                      TextButton(
-                        onPressed: _forgetOwn,
-                        child: Text(context.t(PressPaige.forgetModel)),
-                      ),
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const ValueKey('own-find'),
+                    onPressed: _find,
+                    child: Text(context.t(PressPaige.findIt)),
+                  ),
+                ),
+                if (_found.isNotEmpty)
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final m in _found)
+                        ChoiceChip(
+                          label: Text(m),
+                          selected: _model.text == m,
+                          onSelected: (_) => setState(() => _model.text = m),
+                        ),
                     ],
-                    ExpansionTile(
-                      key: const ValueKey('own-advanced'),
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(context.t(PressPaige.advanced)),
-                      children: [
-                        TextField(
-                          key: const ValueKey('own-url'),
-                          controller: _url,
-                          keyboardType: TextInputType.url,
-                          decoration: InputDecoration(labelText: context.t(PressPaige.address)),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        TextField(
-                          key: const ValueKey('own-key'),
-                          controller: _key,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: context.t(PressPaige.key),
-                            helperText: (_own?.hasKey ?? false)
-                                ? context.t(PressPaige.keyKept)
-                                : null,
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            key: const ValueKey('own-find'),
-                            onPressed: _find,
-                            child: Text(context.t(PressPaige.findIt)),
-                          ),
-                        ),
-                        if (_found.isNotEmpty)
-                          Wrap(
-                            spacing: Space.sm,
-                            children: [
-                              for (final m in _found)
-                                ChoiceChip(
-                                  label: Text(m),
-                                  selected: _model.text == m,
-                                  onSelected: (_) => setState(() => _model.text = m),
-                                ),
-                            ],
-                          ),
-                        TextField(
-                          key: const ValueKey('own-model'),
-                          controller: _model,
-                          decoration: InputDecoration(labelText: context.t(PressPaige.modelName)),
-                        ),
-                        const SizedBox(height: Space.md),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton(
-                            key: const ValueKey('own-keep'),
-                            onPressed: _keep,
-                            child: Text(context.t(PressPaige.keep)),
-                          ),
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
-                    ),
-                  ],
+                  ),
+                TextField(
+                  key: const ValueKey('own-model'),
+                  controller: _model,
+                  decoration: InputDecoration(labelText: context.t(PressPaige.modelName)),
                 ),
+                const SizedBox(height: Space.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton(
+                    key: const ValueKey('own-keep'),
+                    onPressed: _keep,
+                    child: Text(context.t(PressPaige.keep)),
+                  ),
+                ),
+                const SizedBox(height: Space.md),
               ],
             ),
-          ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

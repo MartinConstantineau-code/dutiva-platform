@@ -3,6 +3,7 @@
 // they run on. iOS and macOS get Cupertino; everything else gets Material 3.
 // And the one reading column every page keeps on a wide window.
 
+import 'package:dutiva_design/frame.dart' show MarginWheel;
 import 'package:dutiva_design/wellness.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,17 +71,20 @@ Widget adaptiveAction(
 
 /// A page's content in one reading column, centred: on a wide window,
 /// a laptop or a desktop browser the width goes to margins, never to
-/// longer lines (docs/specs/wellness-four-places.md, Wide windows).
+/// longer lines (docs/specs/wellness-four-places.md, Wide windows). The
+/// wheel over the margins scrolls the column too.
 class ReadingColumn extends StatelessWidget {
   const ReadingColumn(this.child, {super.key});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-      child: child,
+  Widget build(BuildContext context) => MarginWheel(
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+        child: child,
+      ),
     ),
   );
 }

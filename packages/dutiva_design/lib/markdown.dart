@@ -38,7 +38,15 @@ List<MdBlock> parseMarkdownBlocks(String source) {
   final blocks = <MdBlock>[];
   final para = <String>[];
   void flush() {
-    if (para.isNotEmpty) blocks.add(MdParagraph(para.join(' ')));
+    // A line's end space is kept on the last line only: a reply still
+    // being written shows its words as they come, space and all.
+    if (para.isNotEmpty) {
+      blocks.add(
+        MdParagraph(
+          [for (final l in para.take(para.length - 1)) l.trimRight(), para.last].join(' '),
+        ),
+      );
+    }
     para.clear();
   }
 
@@ -65,7 +73,7 @@ List<MdBlock> parseMarkdownBlocks(String source) {
       final last = blocks.removeLast() as MdItem;
       blocks.add(MdItem('${last.text} ${line.trim()}', number: last.number));
     } else {
-      para.add(line.trim());
+      para.add(line.trimLeft());
     }
   }
   flush();
@@ -143,7 +151,7 @@ class _MarkdownTextState extends State<MarkdownText> {
     super.dispose();
   }
 
-  TextSpan _line(String text, TextStyle base, DutivaTokens t) => TextSpan(
+  TextSpan _line(String text, TextStyle base, ({Color link, Color code}) t) => TextSpan(
     children: [
       for (final run in parseMarkdownInline(text))
         TextSpan(
@@ -153,8 +161,8 @@ class _MarkdownTextState extends State<MarkdownText> {
             fontStyle: run.italic ? FontStyle.italic : null,
             fontFamily: run.code ? 'monospace' : null,
             fontFamilyFallback: run.code ? const ['Courier New', 'Menlo'] : null,
-            backgroundColor: run.code ? t.raised : null,
-            color: run.link != null && widget.onLink != null ? t.signal : null,
+            backgroundColor: run.code ? t.code : null,
+            color: run.link != null && widget.onLink != null ? t.link : null,
             decoration: run.link != null && widget.onLink != null ? TextDecoration.underline : null,
           ),
           recognizer: run.link != null && widget.onLink != null ? _tap(run.link!) : null,
@@ -175,7 +183,13 @@ class _MarkdownTextState extends State<MarkdownText> {
       r.dispose();
     }
     _taps.clear();
-    final t = DutivaTokens.of(context);
+    // Dutiva's palette where it is installed, the theme's own elsewhere
+    // (Wellness draws its own).
+    final theme = Theme.of(context);
+    final d = theme.extension<DutivaTokens>();
+    final t = d != null
+        ? (link: d.signal, code: d.raised)
+        : (link: theme.colorScheme.primary, code: theme.colorScheme.surfaceContainerHighest);
     final base = widget.style ?? DefaultTextStyle.of(context).style;
     final blocks = parseMarkdownBlocks(widget.text);
     final children = <Widget>[];

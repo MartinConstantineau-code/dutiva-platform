@@ -61,7 +61,12 @@ the banner's colours (`WellnessTokens.hero*`).
 - **Four destinations**: Browse jobs, Applications, Claire, Profile. A
   bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
   on wide windows; each tab keeps its own stack. Settings, the AI tools and
-  the job-search agent open from Profile.
+  the job-search agent open from Profile, and Settings from the bottom of
+  the rail.
+- **On a computer**: each place has an address and a tab title
+  (`/app/applications`, Settings at `/app/settings`); the rail names its
+  places beside their icons from 1280 px; Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). Claire's replies
+  are drawn (lists, bold, links). `test/desktop_test.dart`.
 - **The board**: the postings open today, as the core last read them, with
   search, filters (location, work arrangement, employer, department,
   salary floor) and sort, the core's rules. Salaries are money

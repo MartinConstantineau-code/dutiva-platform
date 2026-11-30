@@ -2,6 +2,7 @@
 // and trend, the one next step, what changed overnight and the headlines
 // about what the holder owns. Finite: the list ends.
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart' show InvestTrades;
@@ -62,61 +63,51 @@ class _TodayScreenState extends State<TodayScreen> {
         final steady = book.steady;
         final ask = _changing || (steady?.ask ?? false);
         final feeling = steady?.feeling;
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(S.todayTab))),
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.all(Space.lg),
-                  children: [
-                    if (book.preview)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.md),
-                        child: Text(context.t(S.previewBanner), style: TextStyle(color: t.text2)),
-                      ),
-                    // Drop mode: the holder's plan first, before any number.
-                    DropCard(book: book),
-                    if (ask)
-                      _CheckIn(onFeel: _feel)
-                    else if (feeling != null)
-                      _Answered(
-                        feeling: feeling,
-                        canShow: book.amountsHidden && feeling == 'anxious',
-                        onShow: book.showAmountsToday,
-                        onChange: () => setState(() => _changing = true),
-                      ),
-                    // Tally's help (ADR-0034): asked once there is a
-                    // portfolio, never in drop mode; then what it prepared.
-                    if (!book.preview &&
-                        book.accounts.isNotEmpty &&
-                        book.charter?.state != 'stress' &&
-                        book.agent?.chosen == false) ...[
-                      AgentQuestion(host: book, look: investLook(book)),
-                      const SizedBox(height: Space.md),
-                    ],
-                    if (book.proposals.isNotEmpty) ...[
-                      AgentSuggestions(host: book, look: investLook(book)),
-                      const SizedBox(height: Space.md),
-                    ],
-                    TodayWorth(book: book),
-                    HeldByStateCard(book: book, openCheckups: widget.openCheckups),
-                    _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
-                    OvernightCard(book: book),
-                    // Hidden on an anxious day and in drop mode (the core's).
-                    HeadlinesCard(book: book, openPlan: widget.openPlan),
-                    const SizedBox(height: Space.lg),
-                    Text(
-                      context.t(S.disclaimer),
-                      style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-                    ),
-                  ],
-                ),
+        return DutivaPage(
+          title: context.t(S.todayTab),
+          padding: const EdgeInsets.all(Space.lg),
+          children: [
+            if (book.preview)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.md),
+                child: Text(context.t(S.previewBanner), style: TextStyle(color: t.text2)),
               ),
+            // Drop mode: the holder's plan first, before any number.
+            DropCard(book: book),
+            if (ask)
+              _CheckIn(onFeel: _feel)
+            else if (feeling != null)
+              _Answered(
+                feeling: feeling,
+                canShow: book.amountsHidden && feeling == 'anxious',
+                onShow: book.showAmountsToday,
+                onChange: () => setState(() => _changing = true),
+              ),
+            // Tally's help (ADR-0034): asked once there is a
+            // portfolio, never in drop mode; then what it prepared.
+            if (!book.preview &&
+                book.accounts.isNotEmpty &&
+                book.charter?.state != 'stress' &&
+                book.agent?.chosen == false) ...[
+              AgentQuestion(host: book, look: investLook(book)),
+              const SizedBox(height: Space.md),
+            ],
+            if (book.proposals.isNotEmpty) ...[
+              AgentSuggestions(host: book, look: investLook(book)),
+              const SizedBox(height: Space.md),
+            ],
+            TodayWorth(book: book),
+            HeldByStateCard(book: book, openCheckups: widget.openCheckups),
+            _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
+            OvernightCard(book: book),
+            // Hidden on an anxious day and in drop mode (the core's).
+            HeadlinesCard(book: book, openPlan: widget.openPlan),
+            const SizedBox(height: Space.lg),
+            Text(
+              context.t(S.disclaimer),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.label),
             ),
-          ),
+          ],
         );
       },
     );

@@ -31,6 +31,10 @@ is safe, and nothing in the app changes anything outside Sentinel.
   bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
   on wide windows; each tab keeps its own stack. **Vigil** opens from the
   button at the top of every page; Settings opens from Watch.
+- **On a computer**: each place has an address and a tab title
+  (`/app/estate`, Settings at `/app/settings`); the rail carries the mark at the
+  top and Settings at the bottom, and names its places beside their icons
+  from 1280 px; Escape goes back a page, Ctrl+K (⌘K) finds a place, and the wheel scrolls the page from anywhere in the window ([On a computer](Design-System.md#on-a-computer)). Vigil's replies are drawn (lists, bold, links). `test/desktop_test.dart`.
 - **Vigil**: its conversations (those kept on this device marked so, and
   forgettable), a conversation, and **Where Vigil thinks** (`dutiva`,
   this device, or the member's own model, with the shared widgets of

@@ -11,6 +11,8 @@ import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
+
 import 'assistant.dart';
 import 'brand_header.dart';
 import 'checkin_card.dart';
@@ -50,101 +52,93 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) => Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-              // A lazy list, so the stateful cards below keep themselves
-              // alive (AutomaticKeepAliveClientMixin): scrolling away never
-              // drops a half-made check-in or asks the network again.
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  WellnessSpace.lg,
-                  WellnessSpace.xl,
-                  WellnessSpace.lg,
-                  WellnessSpace.xl,
-                ),
-                children: [
-                  BrandHeader(onYou: onYou),
-                  const SizedBox(height: WellnessSpace.lg),
-                  _Welcome(vault: vault, today: (now ?? DateTime.now)()),
-                  const SizedBox(height: WellnessSpace.md),
-                  // Mira's corner: her line and the ways to her and to a
-                  // pause, on the warm panel.
-                  Container(
-                    key: const ValueKey('home-mira'),
-                    padding: const EdgeInsets.fromLTRB(
-                      WellnessSpace.lg,
-                      WellnessSpace.lg,
-                      WellnessSpace.lg,
-                      WellnessSpace.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: t.goldSoft.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(WellnessRadii.panel),
-                      border: Border.all(color: t.border),
-                    ),
-                    child: _Arrival(vault: vault),
-                  ),
-                  if (vault.preview) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    Text(context.t(S.preview), style: TextStyle(color: t.text3)),
-                  ],
-                  if (vault.syncFailure case final f?) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    SyncChip(failure: f),
-                  ],
-                  const SizedBox(height: WellnessSpace.xl),
-                  CheckinCard(vault: vault, now: now ?? DateTime.now),
-                  const SizedBox(height: WellnessSpace.lg),
-                  HabitsCard(vault: vault),
-                  // Mira's offers (ADR-0034): asked once the member has a
-                  // habit or a check-in, never in focus; then what she
-                  // offers this week, each theirs to take or leave.
-                  if (!vault.preview &&
-                      !focus &&
-                      (vault.habits.isNotEmpty || vault.history.isNotEmpty) &&
-                      vault.agent?.chosen == false) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    AgentQuestion(host: MiraHost(vault), look: wellnessLook(vault)),
-                  ],
-                  if (!focus && vault.proposals.isNotEmpty) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    AgentSuggestions(host: MiraHost(vault), look: wellnessLook(vault)),
-                  ],
-                  // What waits on the member: a quiet line, never a badge.
-                  // With counts hidden it says so in words, not numbers.
-                  if (vault.waiting > 0 && !focus)
-                    Padding(
-                      padding: const EdgeInsets.only(top: WellnessSpace.md),
-                      child: QuietLine(
-                        key: const ValueKey('home-waiting'),
-                        icon: LucideIcons.leaf,
-                        text: hideCounts
-                            ? context.t(S.waitingWords)
-                            : context.tf(S.waiting, {'n': '${vault.waiting}'}),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
-                        ),
-                      ),
-                    ),
-                  if (!focus) ...[
-                    const SizedBox(height: WellnessSpace.xxl),
-                    PauseTiles(vault: vault),
-                    if (!vault.preview) LibraryFromCard(vault: vault),
-                    LearnLinks(vault: vault, id: 'home-learn'),
-                  ],
-                  const SizedBox(height: WellnessSpace.xxl),
-                  Text(
-                    context.t(WellnessCommon.disclaimer),
-                    style: TextStyle(
-                      color: t.text3,
-                      fontSize: WellnessTypeScale.label,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
+          child: ReadingColumn(
+            // A lazy list, so the stateful cards below keep themselves
+            // alive (AutomaticKeepAliveClientMixin): scrolling away never
+            // drops a half-made check-in or asks the network again.
+            ListView(
+              padding: const EdgeInsets.fromLTRB(
+                WellnessSpace.lg,
+                WellnessSpace.xl,
+                WellnessSpace.lg,
+                WellnessSpace.xl,
               ),
+              children: [
+                BrandHeader(onYou: onYou),
+                const SizedBox(height: WellnessSpace.lg),
+                _Welcome(vault: vault, today: (now ?? DateTime.now)()),
+                const SizedBox(height: WellnessSpace.md),
+                // Mira's corner: her line and the ways to her and to a
+                // pause, on the warm panel.
+                Container(
+                  key: const ValueKey('home-mira'),
+                  padding: const EdgeInsets.fromLTRB(
+                    WellnessSpace.lg,
+                    WellnessSpace.lg,
+                    WellnessSpace.lg,
+                    WellnessSpace.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.goldSoft.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(WellnessRadii.panel),
+                    border: Border.all(color: t.border),
+                  ),
+                  child: _Arrival(vault: vault),
+                ),
+                if (vault.preview) ...[
+                  const SizedBox(height: WellnessSpace.lg),
+                  Text(context.t(S.preview), style: TextStyle(color: t.text3)),
+                ],
+                if (vault.syncFailure case final f?) ...[
+                  const SizedBox(height: WellnessSpace.lg),
+                  SyncChip(failure: f),
+                ],
+                const SizedBox(height: WellnessSpace.xl),
+                CheckinCard(vault: vault, now: now ?? DateTime.now),
+                const SizedBox(height: WellnessSpace.lg),
+                HabitsCard(vault: vault),
+                // Mira's offers (ADR-0034): asked once the member has a
+                // habit or a check-in, never in focus; then what she
+                // offers this week, each theirs to take or leave.
+                if (!vault.preview &&
+                    !focus &&
+                    (vault.habits.isNotEmpty || vault.history.isNotEmpty) &&
+                    vault.agent?.chosen == false) ...[
+                  const SizedBox(height: WellnessSpace.lg),
+                  AgentQuestion(host: MiraHost(vault), look: wellnessLook(vault)),
+                ],
+                if (!focus && vault.proposals.isNotEmpty) ...[
+                  const SizedBox(height: WellnessSpace.lg),
+                  AgentSuggestions(host: MiraHost(vault), look: wellnessLook(vault)),
+                ],
+                // What waits on the member: a quiet line, never a badge.
+                // With counts hidden it says so in words, not numbers.
+                if (vault.waiting > 0 && !focus)
+                  Padding(
+                    padding: const EdgeInsets.only(top: WellnessSpace.md),
+                    child: QuietLine(
+                      key: const ValueKey('home-waiting'),
+                      icon: LucideIcons.leaf,
+                      text: hideCounts
+                          ? context.t(S.waitingWords)
+                          : context.tf(S.waiting, {'n': '${vault.waiting}'}),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).push(MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault))),
+                    ),
+                  ),
+                if (!focus) ...[
+                  const SizedBox(height: WellnessSpace.xxl),
+                  PauseTiles(vault: vault),
+                  if (!vault.preview) LibraryFromCard(vault: vault),
+                  LearnLinks(vault: vault, id: 'home-learn'),
+                ],
+                const SizedBox(height: WellnessSpace.xxl),
+                Text(
+                  context.t(WellnessCommon.disclaimer),
+                  style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
+                ),
+              ],
             ),
           ),
         ),

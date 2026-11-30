@@ -150,31 +150,27 @@ class _PauseScreenState extends State<PauseScreen> {
           title: Text(context.t(p == null ? WellnessPause.title : WellnessPause.titles[p]!)),
         ),
         body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: switch (p) {
-                      null => _list(context),
-                      'breathe' => const _TimedBreath(key: ValueKey('breathe'), spec: _breatheSpec),
-                      'box' => const _TimedBreath(key: ValueKey('box'), spec: _boxSpec),
-                      _ => _Steps(key: ValueKey(p), practice: p),
-                    },
+          child: ReadingColumn(
+            Column(
+              children: [
+                Expanded(
+                  child: switch (p) {
+                    null => _list(context),
+                    'breathe' => const _TimedBreath(key: ValueKey('breathe'), spec: _breatheSpec),
+                    'box' => const _TimedBreath(key: ValueKey('box'), spec: _boxSpec),
+                    _ => _Steps(key: ValueKey(p), practice: p),
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  child: Text988(
+                    context.t(WellnessPause.safety),
+                    key: const ValueKey('pause-safety'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(WellnessSpace.lg),
-                    child: Text988(
-                      context.t(WellnessPause.safety),
-                      key: const ValueKey('pause-safety'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

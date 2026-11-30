@@ -5,6 +5,8 @@
 // every screen. It starts empty; no app ships a demo in any build.
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/places.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -96,8 +98,14 @@ class Prefs extends ChangeNotifier {
   }
 }
 
-class LibraryApp extends StatelessWidget {
-  const LibraryApp({super.key, required this.boot, required this.prefs, this.web = false});
+class LibraryApp extends StatefulWidget {
+  const LibraryApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.web = false,
+    this.places,
+  });
 
   /// The shelf, once the core is open.
   final Future<Workspace> boot;
@@ -105,6 +113,28 @@ class LibraryApp extends StatelessWidget {
 
   /// In a browser: the key's notice adds the browser's limits.
   final bool web;
+
+  /// Where the person is, in the browser's address bar and tab title; a
+  /// test may hand in its own.
+  final Places? places;
+
+  @override
+  State<LibraryApp> createState() => _LibraryAppState();
+}
+
+class _LibraryAppState extends State<LibraryApp> {
+  late final Places _places = widget.places ?? Places();
+  late final _delegate = PlacesDelegate(places: _places, builder: _home);
+
+  Future<Workspace> get boot => widget.boot;
+  Prefs get prefs => widget.prefs;
+  bool get web => widget.web;
+
+  @override
+  void dispose() {
+    _delegate.dispose();
+    super.dispose();
+  }
 
   ThemeData _theme(Brightness b) {
     final base = accessTheme(
@@ -122,8 +152,11 @@ class LibraryApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: prefs,
-    builder: (context, _) => MaterialApp(
-      onGenerateTitle: (c) => c.t(LibraryCommon.appName),
+    builder: (context, _) => MaterialApp.router(
+      onGenerateTitle: (c) {
+        _places.fallbackTitle = c.t(LibraryCommon.appName);
+        return _places.title;
+      },
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
@@ -133,54 +166,59 @@ class LibraryApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
-      builder: (context, child) => MediaQuery(
-        data: applyAccess(MediaQuery.of(context), prefs.access),
-        child: AccessScope(
-          settings: prefs.access,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: systemBarsFor(Theme.of(context).brightness),
-            child: TestingNotice(child: child!),
+      builder: (context, child) => FocusRingLayer(
+        child: MediaQuery(
+          data: applyAccess(MediaQuery.of(context), prefs.access),
+          child: AccessScope(
+            settings: prefs.access,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBarsFor(Theme.of(context).brightness),
+              child: TestingNotice(child: child!),
+            ),
           ),
         ),
       ),
-      home: FutureBuilder<Workspace>(
-        future: boot,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return switch (snap.error) {
-              VaultOpenElsewhere() => const _Message(
-                LibraryCommon.openElsewhere,
-                action: LibraryCommon.useHere,
-                onAction: _useHere,
-              ),
-              Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => const _Message(
-                LibraryCommon.wrongKey,
-              ),
-              _ => const _Message(LibraryCommon.storeError),
-            };
-          }
-          final w = snap.data;
-          if (w == null) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-          }
-          // Any input resets how long the app has been idle (recompaction
-          // waits for idle).
-          return Listener(
-            onPointerDown: (_) => w.touch(),
-            onPointerSignal: (_) => w.touch(),
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: (_, _) {
-                w.touch();
-                return KeyEventResult.ignored;
-              },
-              child: Shell(prefs: prefs, workspace: w, web: web),
-            ),
-          );
-        },
-      ),
+      routerDelegate: _delegate,
+      routeInformationParser: const PlacesParser(),
     ),
+  );
+
+  Widget _home(BuildContext context) => FutureBuilder<Workspace>(
+    future: boot,
+    builder: (context, snap) {
+      if (snap.hasError) {
+        return switch (snap.error) {
+          VaultOpenElsewhere() => const _Message(
+            LibraryCommon.openElsewhere,
+            action: LibraryCommon.useHere,
+            onAction: _useHere,
+          ),
+          Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => const _Message(
+            LibraryCommon.wrongKey,
+          ),
+          _ => const _Message(LibraryCommon.storeError),
+        };
+      }
+      final w = snap.data;
+      if (w == null) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      }
+      // Any input resets how long the app has been idle (recompaction
+      // waits for idle).
+      return Listener(
+        onPointerDown: (_) => w.touch(),
+        onPointerSignal: (_) => w.touch(),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: (_, _) {
+            w.touch();
+            return KeyEventResult.ignored;
+          },
+          child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
+        ),
+      );
+    },
   );
 }
 

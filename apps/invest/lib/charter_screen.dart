@@ -8,6 +8,7 @@
 // straight to the server.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
@@ -162,130 +163,125 @@ class CharterScreen extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w600, color: t.text2),
           ),
         );
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(InvestCharter.title))),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: RefreshIndicator.adaptive(
-                onRefresh: book.sync,
-                child: ListView(
-                  key: const ValueKey('charter-list'),
-                  padding: const EdgeInsets.all(Space.lg),
-                  children: [
-                    Text(context.t(InvestCharter.intro), style: TextStyle(color: t.text2)),
-                    const SizedBox(height: Space.lg),
-                    DropCard(book: book),
-                    Text(
-                      context.t(InvestCharter.states[state] ?? Msg(state, state)),
-                      key: const ValueKey('charter-state'),
-                      style: TextStyle(
-                        fontSize: TypeScale.title,
-                        fontWeight: FontWeight.w600,
-                        color: state == 'in_policy' ? t.text1 : t.warn,
-                      ),
-                    ),
-                    if (c != null && c.version != null && c.signedAt != null)
-                      Text(
-                        context.tf(InvestCharter.signedBy, {
-                          'v': '${c.version}',
-                          'date': _day(context, c.signedAt!),
-                          'name': c.signedName ?? '',
-                        }),
+        return DutivaPage(
+          title: context.t(InvestCharter.title),
+          selectable: false,
+          body: RefreshIndicator.adaptive(
+            onRefresh: book.sync,
+            child: ListView(
+              key: const ValueKey('charter-list'),
+              padding: const EdgeInsets.all(Space.lg),
+              children: [
+                Text(context.t(InvestCharter.intro), style: TextStyle(color: t.text2)),
+                const SizedBox(height: Space.lg),
+                DropCard(book: book),
+                Text(
+                  context.t(InvestCharter.states[state] ?? Msg(state, state)),
+                  key: const ValueKey('charter-state'),
+                  style: TextStyle(
+                    fontSize: TypeScale.title,
+                    fontWeight: FontWeight.w600,
+                    color: state == 'in_policy' ? t.text1 : t.warn,
+                  ),
+                ),
+                if (c != null && c.version != null && c.signedAt != null)
+                  Text(
+                    context.tf(InvestCharter.signedBy, {
+                      'v': '${c.version}',
+                      'date': _day(context, c.signedAt!),
+                      'name': c.signedName ?? '',
+                    }),
+                    style: TextStyle(color: t.text2),
+                  ),
+                if (c?.stale != null && InvestCharter.stale[c!.stale] != null)
+                  Text(context.t(InvestCharter.stale[c.stale]!)),
+                _Write(book: book, run: _do),
+                if (c?.waiting case final w?) _Waiting(book: book, waiting: w, run: _do),
+                if (c?.draftId case final draft? when c!.waiting == null)
+                  if (book.draft?.ready ?? true)
+                    _SignDraft(book: book, draftId: draft, needsReason: c.needsReason)
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.md),
+                      child: Text(
+                        context.t(InvestCharterBuilder.signBlocked),
+                        key: const ValueKey('charter-sign-blocked'),
                         style: TextStyle(color: t.text2),
                       ),
-                    if (c?.stale != null && InvestCharter.stale[c!.stale] != null)
-                      Text(context.t(InvestCharter.stale[c.stale]!)),
-                    _Write(book: book, run: _do),
-                    if (c?.waiting case final w?) _Waiting(book: book, waiting: w, run: _do),
-                    if (c?.draftId case final draft? when c!.waiting == null)
-                      if (book.draft?.ready ?? true)
-                        _SignDraft(book: book, draftId: draft, needsReason: c.needsReason)
-                      else
-                        Padding(
-                          padding: const EdgeInsets.only(top: Space.md),
-                          child: Text(
-                            context.t(InvestCharterBuilder.signBlocked),
-                            key: const ValueKey('charter-sign-blocked'),
-                            style: TextStyle(color: t.text2),
-                          ),
+                    ),
+                if (c != null && c.dropLines.isNotEmpty) ...[
+                  heading(InvestCharter.dropLines),
+                  for (final l in c.dropLines)
+                    Card(
+                      child: ListTile(
+                        title: Text(
+                          context.tf(InvestCharter.dropLineRow, {
+                            'pct': _pct(context, l.drawdownPct),
+                          }),
                         ),
-                    if (c != null && c.dropLines.isNotEmpty) ...[
-                      heading(InvestCharter.dropLines),
-                      for (final l in c.dropLines)
-                        Card(
-                          child: ListTile(
+                        subtitle: Text('“${l.words}”'),
+                      ),
+                    ),
+                  if (c.coolingOffHours case final h?)
+                    Text(
+                      context.tf(InvestCharter.coolingOff, {'h': '$h'}),
+                      style: TextStyle(color: t.text2),
+                    ),
+                ],
+                if (c != null && c.rules.isNotEmpty) ...[
+                  heading(InvestCharter.rules),
+                  Card(
+                    child: Column(
+                      children: [
+                        for (final r in c.rules)
+                          ListTile(
                             title: Text(
-                              context.tf(InvestCharter.dropLineRow, {
-                                'pct': _pct(context, l.drawdownPct),
+                              context.tf(InvestCharter.ruleKeys[r.key] ?? Msg(r.key, r.key), {
+                                'ref': r.subject ?? '',
                               }),
                             ),
-                            subtitle: Text('“${l.words}”'),
-                          ),
-                        ),
-                      if (c.coolingOffHours case final h?)
-                        Text(
-                          context.tf(InvestCharter.coolingOff, {'h': '$h'}),
-                          style: TextStyle(color: t.text2),
-                        ),
-                    ],
-                    if (c != null && c.rules.isNotEmpty) ...[
-                      heading(InvestCharter.rules),
-                      Card(
-                        child: Column(
-                          children: [
-                            for (final r in c.rules)
-                              ListTile(
-                                title: Text(
-                                  context.tf(InvestCharter.ruleKeys[r.key] ?? Msg(r.key, r.key), {
-                                    'ref': r.subject ?? '',
-                                  }),
-                                ),
-                                subtitle: Text(
-                                  r.now == null
-                                      ? context.tf(InvestCharter.ruleLimit, {'limit': r.limit})
-                                      : context.tf(InvestCharter.ruleNow, {
-                                          'now': r.now!,
-                                          'limit': r.limit,
-                                        }),
-                                  style: TextStyle(color: t.text2),
-                                ),
-                                trailing: Text(
-                                  context.t(
-                                    InvestCharter.ruleStatus[r.status] ?? Msg(r.status, r.status),
-                                  ),
-                                  style: TextStyle(color: t.status(r.status)),
-                                ),
+                            subtitle: Text(
+                              r.now == null
+                                  ? context.tf(InvestCharter.ruleLimit, {'limit': r.limit})
+                                  : context.tf(InvestCharter.ruleNow, {
+                                      'now': r.now!,
+                                      'limit': r.limit,
+                                    }),
+                              style: TextStyle(color: t.text2),
+                            ),
+                            trailing: Text(
+                              context.t(
+                                InvestCharter.ruleStatus[r.status] ?? Msg(r.status, r.status),
                               ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (c?.annualReview case final day?) ...[
-                      const SizedBox(height: Space.lg),
-                      Text(context.tf(InvestCharter.review, {'date': _day(context, day)})),
-                      if (c!.reviewDue && c.version != null) ...[
-                        Text(
-                          context.t(InvestCharterBuilder.reviewDueLine),
-                          style: TextStyle(color: t.warn),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        FilledButton.icon(
-                          key: const ValueKey('charter-review'),
-                          onPressed: () => openCharterReview(context, book),
-                          icon: const Icon(LucideIcons.listChecks, size: 18),
-                          label: Text(context.t(InvestCharterBuilder.reviewStart)),
-                        ),
+                              style: TextStyle(color: t.status(r.status)),
+                            ),
+                          ),
                       ],
-                    ],
-                    if (c != null && c.decisions.isNotEmpty) ...[
-                      heading(InvestCharter.decisions),
-                      for (final d in c.decisions) _Decision(book: book, decision: d, run: _do),
-                    ],
+                    ),
+                  ),
+                ],
+                if (c?.annualReview case final day?) ...[
+                  const SizedBox(height: Space.lg),
+                  Text(context.tf(InvestCharter.review, {'date': _day(context, day)})),
+                  if (c!.reviewDue && c.version != null) ...[
+                    Text(
+                      context.t(InvestCharterBuilder.reviewDueLine),
+                      style: TextStyle(color: t.warn),
+                    ),
+                    const SizedBox(height: Space.sm),
+                    FilledButton.icon(
+                      key: const ValueKey('charter-review'),
+                      onPressed: () => openCharterReview(context, book),
+                      icon: const Icon(LucideIcons.listChecks, size: 18),
+                      label: Text(context.t(InvestCharterBuilder.reviewStart)),
+                    ),
                   ],
-                ),
-              ),
+                ],
+                if (c != null && c.decisions.isNotEmpty) ...[
+                  heading(InvestCharter.decisions),
+                  for (final d in c.decisions) _Decision(book: book, decision: d, run: _do),
+                ],
+              ],
             ),
           ),
         );

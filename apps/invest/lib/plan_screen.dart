@@ -3,6 +3,7 @@
 // in phase 5 of the plan (docs/plans/invest-native.md). In a browser
 // that can install the web app, Your plan offers it (ADR-0008).
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart' show InvestAgent;
@@ -60,89 +61,79 @@ class PlanScreen extends StatelessWidget {
       listenable: book,
       builder: (context, _) {
         final t = DutivaTokens.of(context);
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(S.youTab))),
-          body: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  padding: const EdgeInsets.all(Space.lg),
-                  children: [
-                    CharterCard(book: book),
-                    const SizedBox(height: Space.md),
-                    _Steadying(book: book),
-                    const SizedBox(height: Space.md),
-                    InstallCard(offer: install ?? appInstallOffer),
-                    PreferenceControls(prefs: prefs),
-                    if (!book.preview) LockSwitch(prefs: prefs),
-                    // How much Tally may do (ADR-0034).
-                    if (!book.preview) ...[
-                      const SizedBox(height: Space.md),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Space.sm),
-                          child: Column(
-                            children: [
-                              AgentSettingsSection(
-                                host: book,
-                                look: investLook(book),
-                                about: InvestAgent.what,
-                              ),
-                              BackgroundLookSwitches(
-                                app: 'invest',
-                                assistant: investLook(book).name,
-                                task: backgroundTask,
-                              ),
-                            ],
-                          ),
-                        ),
+        return DutivaPage(
+          title: context.t(S.youTab),
+          padding: const EdgeInsets.all(Space.lg),
+          children: [
+            CharterCard(book: book),
+            const SizedBox(height: Space.md),
+            _Steadying(book: book),
+            const SizedBox(height: Space.md),
+            InstallCard(offer: install ?? appInstallOffer),
+            PreferenceControls(prefs: prefs),
+            if (!book.preview) LockSwitch(prefs: prefs),
+            // How much Tally may do (ADR-0034).
+            if (!book.preview) ...[
+              const SizedBox(height: Space.md),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Column(
+                    children: [
+                      AgentSettingsSection(
+                        host: book,
+                        look: investLook(book),
+                        about: InvestAgent.what,
+                      ),
+                      BackgroundLookSwitches(
+                        app: 'invest',
+                        assistant: investLook(book).name,
+                        task: backgroundTask,
                       ),
                     ],
-                    // Headlines: muted sources and the paywall choice.
-                    const SizedBox(height: Space.md),
-                    Card(
-                      margin: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.lg),
-                        child: MutedSources(book: book),
-                      ),
-                    ),
-                    if (!book.preview) ...[
-                      const SizedBox(height: Space.xl),
-                      Text(context.t(S.account), style: TextStyle(color: t.text2)),
-                      const SizedBox(height: Space.sm),
-                      if (book.email != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: Space.sm),
-                          child: Text(context.tf(S.signedInAs, {'email': book.email!})),
-                        ),
-                      OutlinedButton.icon(
-                        onPressed: () => _signOut(context),
-                        style: OutlinedButton.styleFrom(foregroundColor: t.neg),
-                        icon: const Icon(LucideIcons.logOut, size: 18),
-                        label: Text(context.t(S.signOut)),
-                      ),
-                      YourData(book: book),
-                    ],
-                    const SizedBox(height: Space.xl),
-                    if (version.isNotEmpty)
-                      Text(
-                        context.tf(S.coreVersion, {'version': version}),
-                        style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-                      ),
-                    const SizedBox(height: Space.sm),
-                    Text(
-                      context.t(S.disclaimer),
-                      style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-                    ),
-                  ],
+                  ),
                 ),
               ),
+            ],
+            // Headlines: muted sources and the paywall choice.
+            const SizedBox(height: Space.md),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(Space.lg),
+                child: MutedSources(book: book),
+              ),
             ),
-          ),
+            if (!book.preview) ...[
+              const SizedBox(height: Space.xl),
+              Text(context.t(S.account), style: TextStyle(color: t.text2)),
+              const SizedBox(height: Space.sm),
+              if (book.email != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.sm),
+                  child: Text(context.tf(S.signedInAs, {'email': book.email!})),
+                ),
+              OutlinedButton.icon(
+                onPressed: () => _signOut(context),
+                style: OutlinedButton.styleFrom(foregroundColor: t.neg),
+                icon: const Icon(LucideIcons.logOut, size: 18),
+                label: Text(context.t(S.signOut)),
+              ),
+              YourData(book: book),
+            ],
+            const SizedBox(height: Space.xl),
+            if (version.isNotEmpty)
+              Text(
+                context.tf(S.coreVersion, {'version': version}),
+                style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+              ),
+            const SizedBox(height: Space.sm),
+            Text(
+              context.t(S.disclaimer),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+            ),
+          ],
         );
       },
     );

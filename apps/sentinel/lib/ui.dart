@@ -3,6 +3,7 @@
 // and native feel (Cupertino on Apple platforms, haptics on choices and
 // commits; AGENTS.md rule 8).
 
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
@@ -24,8 +25,6 @@ abstract final class Feel {
   static void commit() => HapticFeedback.mediumImpact();
 }
 
-const _column = 720.0;
-
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   _ when f.code == testingBuildCode => SentinelCommon.testingUnavailable,
@@ -35,7 +34,8 @@ Msg failureWords(Failure f) => switch (f.kind) {
   _ => SentinelCommon.failed,
 };
 
-/// A top-level page: a title, then a reading column that scrolls.
+/// A top-level page: a title, then a reading column (the shared frame:
+/// it scrolls from the whole window, its text selectable).
 class SentinelPage extends StatelessWidget {
   const SentinelPage({
     super.key,
@@ -49,37 +49,28 @@ class SentinelPage extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _column),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-                    ),
-                  ),
-                  ...actions,
-                ],
-              ),
-              const SizedBox(height: Space.md),
-              ...children,
-            ],
+  Widget build(BuildContext context) => DutivaPage(
+    appBar: false,
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            ),
           ),
-        ),
+          ...actions,
+        ],
       ),
-    ),
+      const SizedBox(height: Space.md),
+      ...children,
+    ],
   );
 }
 
-/// A pushed screen: an app bar, then a reading column.
+/// A pushed screen: an app bar over the column, then the column.
 class SentinelScreen extends StatelessWidget {
   const SentinelScreen({
     super.key,
@@ -93,20 +84,11 @@ class SentinelScreen extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _column),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(Space.lg),
-            children: children,
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => DutivaPage(
+    title: title,
+    actions: actions,
+    padding: const EdgeInsets.all(Space.lg),
+    children: children,
   );
 }
 

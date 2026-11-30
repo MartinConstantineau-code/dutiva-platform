@@ -11,6 +11,8 @@
 import 'dart:async';
 
 import 'package:dutiva_carry/dutiva_carry.dart';
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show warmMiraArt;
@@ -39,8 +41,11 @@ import 'voice.dart';
 import 'you_screen.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.vault, this.now});
+  const HomeShell({super.key, required this.vault, required this.places, this.now});
   final Vault vault;
+
+  /// Where the member is, in the browser's address bar and tab title.
+  final Places places;
 
   /// The clock, for tests.
   final DateTime Function()? now;
@@ -49,8 +54,80 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
+class _HomeShellState extends State<HomeShell>
+    with SingleTickerProviderStateMixin, PlacesShell<HomeShell> {
   int _tab = 0;
+
+  @override
+  Places get places => widget.places;
+
+  @override
+  List<String> get destinationPaths => const ['/', '/journey', '/mira', '/listeners', '/circles'];
+
+  @override
+  List<PlaceLabel> get destinationLabels => [for (final m in _names) PlaceLabel((c) => c.t(m))];
+
+  @override
+  int get currentDestination => _tab;
+
+  @override
+  void showDestination(int index) => _show(index);
+
+  @override
+  String appName(BuildContext context) => context.t(WellnessCommon.appName);
+
+  static const _names = [S.placeHome, S.placeStory, S.placeMira, S.placeTalk, S.placeCircles];
+
+  /// You, from Home (or from wherever an address asks for it).
+  static const _youPath = '/you';
+
+  @override
+  PlaceTarget? resolvePlace(Uri uri) => switch (uri.path) {
+    _youPath => PlaceTarget(0, [_youRoute()]),
+    _miraRoute => PlaceTarget(_miraPlace, [_miraTalk()]),
+    _ => null,
+  };
+
+  Route<void> _youRoute() => placeRoute<void>(
+    path: _youPath,
+    label: PlaceLabel((c) => c.t(WellnessCommon.you)),
+    builder: (_) => YouScreen(vault: widget.vault),
+  );
+
+  Route<void> _miraTalk() {
+    final mira = widget.vault.mira;
+    if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
+    return placeRoute<void>(
+      path: _miraRoute,
+      label: PlaceLabel((c) => c.t(S.placeMira)),
+      builder: (_) => _mira(),
+    );
+  }
+
+  /// Ctrl+K: a place, or You, by name.
+  Future<void> _find(List<IconData> icons, List<String> labels) => showQuickFind(
+    context,
+    entries: [
+      for (var i = 0; i < _places; i++)
+        QuickFindEntry(
+          label: labels[i],
+          detail: context.t(FrameText.findPlace),
+          icon: icons[i],
+          open: () => _select(i),
+        ),
+      QuickFindEntry(
+        label: context.t(WellnessCommon.you),
+        detail: context.t(FrameText.findPlace),
+        icon: LucideIcons.userRound,
+        open: () => goToPlace(Uri(path: _youPath)),
+      ),
+    ],
+    text: QuickFindText(
+      hint: context.t(FrameText.find),
+      empty: context.t(FrameText.findEmpty),
+      label: context.t(FrameText.findBox),
+    ),
+  );
 
   /// The focus scope for Ctrl+1 to Ctrl+5. Hiding a place drops its focus
   /// to the nearest scope; this one keeps that inside the shortcuts.
@@ -58,14 +135,12 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   /// The fade into a place.
   late final _fade = AnimationController(vsync: this, duration: WellnessMotion.fast, value: 1);
-  final _stacks = [for (var i = 0; i < _places; i++) GlobalKey<NavigatorState>()];
-
   static const _places = 5;
 
   /// Mira's own place: her conversation is its first screen, and she
   /// opens there from anywhere.
   static const _miraPlace = 2;
-  static const _miraRoute = 'mira';
+  static const _miraRoute = '/mira/talk';
 
   /// The conversation open in Talk's second pane (null: Mira).
   final _talkPane = TalkPane(null);
@@ -107,7 +182,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     if (!mounted || CarryInbox.instance.waiting == null) return;
     final text = widget.vault.carriedText(CarryInbox.instance.claim()!);
     if (text == null) return;
-    _stacks[_tab].currentState?.push(
+    placeKeys[_tab].currentState?.push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
         builder: (_) => CarryReceiveScreen(vault: widget.vault, text: text),
@@ -120,7 +195,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   /// opened before that, it loads now.
   void _openMira() {
     if (_tab != _miraPlace) _show(_miraPlace);
-    final stack = _stacks[_miraPlace].currentState;
+    final stack = placeKeys[_miraPlace].currentState;
     if (stack == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openMira());
       return;
@@ -132,24 +207,18 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     });
     if (top != _miraRoute) {
       stack.popUntil((r) => r.isFirst);
-      stack.push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: _miraRoute),
-          builder: (_) => _mira(),
-        ),
-      );
+      stack.push(_miraTalk());
+    } else {
+      final mira = widget.vault.mira;
+      if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
     }
-    final mira = widget.vault.mira;
-    if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
   }
 
-  void _openYou(int place) => _stacks[place].currentState?.push(
-    MaterialPageRoute<void>(builder: (_) => YouScreen(vault: widget.vault)),
-  );
+  void _openYou(int place) => placeKeys[place].currentState?.push(_youRoute());
 
   Widget _mira() {
     final vault = widget.vault;
-    final stack = _stacks[_miraPlace];
+    final stack = placeKeys[_miraPlace];
     return MiraScreen(
       mira: vault.mira,
       vault: vault,
@@ -168,13 +237,15 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   void _show(int i) {
     setState(() => _tab = i);
+    placesChanged();
+    focusCurrentPage();
     if (MediaQuery.disableAnimationsOf(context)) return;
     _fade.forward(from: 0);
   }
 
   void _select(int i) {
     if (i == _tab) {
-      _stacks[i].currentState?.popUntil((r) => r.isFirst);
+      placeKeys[i].currentState?.popUntil((r) => r.isFirst);
       return;
     }
     Feel.selection();
@@ -183,11 +254,9 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   Widget _stack(int i, Widget first) => NavigatorPopHandler(
     enabled: i == _tab,
-    onPopWithResult: (_) => _stacks[i].currentState?.maybePop(),
-    child: Navigator(
-      key: _stacks[i],
-      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => first),
-    ),
+    onPopWithResult: (_) => placeKeys[i].currentState?.maybePop(),
+    // Only the place on screen takes the keyboard.
+    child: ExcludeFocus(excluding: i != _tab, child: placeNavigator(i, first)),
   );
 
   @override
@@ -227,7 +296,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
             // handler pops it); only at a place's root does Back go Home.
             onPopInvokedWithResult: (didPop, _) {
               if (didPop || _tab == 0) return;
-              if (_stacks[_tab].currentState?.canPop() ?? false) return;
+              if (placeKeys[_tab].currentState?.canPop() ?? false) return;
               _select(0);
             },
             child: ListenableBuilder(
@@ -242,23 +311,11 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                       children: [
                         _stack(
                           0,
-                          HomeScreen(
-                            vault: vault,
-                            now: widget.now,
-                            onYou: () => _stacks[0].currentState?.push(
-                              MaterialPageRoute<void>(builder: (_) => YouScreen(vault: vault)),
-                            ),
-                          ),
+                          HomeScreen(vault: vault, now: widget.now, onYou: () => _openYou(0)),
                         ),
                         _stack(
                           1,
-                          StoryScreen(
-                            vault: vault,
-                            now: widget.now,
-                            onYou: () => _stacks[1].currentState?.push(
-                              MaterialPageRoute<void>(builder: (_) => YouScreen(vault: vault)),
-                            ),
-                          ),
+                          StoryScreen(vault: vault, now: widget.now, onYou: () => _openYou(1)),
                         ),
                         _stack(
                           _miraPlace,
@@ -276,20 +333,22 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                     ),
                   ),
                 );
-                final labels = [
-                  context.t(S.placeHome),
-                  context.t(S.placeStory),
-                  context.t(S.placeMira),
-                  context.t(S.placeTalk),
-                  context.t(S.placeCircles),
+                final labels = [for (final m in _names) context.t(m)];
+                const glyphs = [
+                  LucideIcons.house,
+                  LucideIcons.sprout,
+                  LucideIcons.sparkles,
+                  LucideIcons.headphones,
+                  LucideIcons.usersRound,
                 ];
-                const icons = [
-                  Icon(LucideIcons.house),
-                  Icon(LucideIcons.sprout),
-                  Icon(LucideIcons.sparkles),
-                  Icon(LucideIcons.headphones),
-                  Icon(LucideIcons.usersRound),
-                ];
+                final icons = [for (final g in glyphs) Icon(g)];
+                // Escape goes back, Ctrl+K finds a place, Page Down and
+                // Home move the page (its own Ctrl/Alt+1 to 5 are above).
+                final keyed = DesktopKeys(
+                  onBack: () => currentStack?.maybePop(),
+                  onFind: () => _find(glyphs, labels),
+                  child: pages,
+                );
 
                 if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
                   return Scaffold(
@@ -297,17 +356,16 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                       right: false,
                       child: Row(
                         children: [
-                          NavigationRail(
+                          DutivaRail(
                             selectedIndex: _tab,
-                            onDestinationSelected: _select,
-                            labelType: NavigationRailLabelType.all,
-                            destinations: [
+                            onSelect: _select,
+                            items: [
                               for (var i = 0; i < _places; i++)
-                                NavigationRailDestination(icon: icons[i], label: Text(labels[i])),
+                                RailItem(icon: glyphs[i], label: labels[i]),
                             ],
                           ),
                           VerticalDivider(width: 1, color: t.border),
-                          Expanded(child: pages),
+                          Expanded(child: keyed),
                         ],
                       ),
                     ),
@@ -315,7 +373,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                 }
 
                 return Scaffold(
-                  body: pages,
+                  body: keyed,
                   bottomNavigationBar: isCupertino(context)
                       ? CupertinoTabBar(
                           currentIndex: _tab,

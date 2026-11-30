@@ -10,6 +10,8 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'adaptive.dart';
+
 import 'guide_screen.dart';
 import 'reach_988.dart';
 import 'vault.dart';
@@ -68,58 +70,55 @@ class _HardDayScreenState extends State<HardDayScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessGuide.hardDayTitle))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: ListView(
-              padding: const EdgeInsets.all(WellnessSpace.xl),
-              children: [
-                if (letters.isNotEmpty) ...[
-                  group(WellnessGuide.hardDayFromYou, [
-                    for (final l in _allLetters ? letters : letters.take(1)) l.body,
-                  ]),
-                  if (!_allLetters && letters.length > 1)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () => setState(() => _allLetters = true),
-                        child: Text(
-                          context.tf(WellnessGuide.hardDayMoreLetters, {
-                            'n': '${letters.length - 1}',
-                          }),
-                        ),
+        child: ReadingColumn(
+          ListView(
+            padding: const EdgeInsets.all(WellnessSpace.xl),
+            children: [
+              if (letters.isNotEmpty) ...[
+                group(WellnessGuide.hardDayFromYou, [
+                  for (final l in _allLetters ? letters : letters.take(1)) l.body,
+                ]),
+                if (!_allLetters && letters.length > 1)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => setState(() => _allLetters = true),
+                      child: Text(
+                        context.tf(WellnessGuide.hardDayMoreLetters, {
+                          'n': '${letters.length - 1}',
+                        }),
                       ),
                     ),
-                ],
-                if (helps.isNotEmpty)
-                  group(WellnessGuide.hardDayHelps, [for (final l in helps) l.body]),
-                if (notes.isNotEmpty)
-                  group(WellnessGuide.hardDayNotes, [for (final l in notes) l.body]),
-                if (people.isNotEmpty)
-                  group(WellnessGuide.hardDayPeople, [for (final l in people) l.body]),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context)
-                        .push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault))),
-                    child: Text(context.t(WellnessGuide.hardDayEdit)),
                   ),
-                ),
-                const SizedBox(height: WellnessSpace.xl),
-                // Fixed: the member cannot edit or hide these.
-                Text988(
-                  context.t(WellnessGuide.footerCare),
-                  key: const ValueKey('hard-day-care'),
-                  style: TextStyle(color: t.text, height: 1.6),
-                ),
-                const SizedBox(height: WellnessSpace.md),
-                Text(
-                  context.t(WellnessCommon.disclaimer),
-                  style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
-                ),
               ],
-            ),
+              if (helps.isNotEmpty)
+                group(WellnessGuide.hardDayHelps, [for (final l in helps) l.body]),
+              if (notes.isNotEmpty)
+                group(WellnessGuide.hardDayNotes, [for (final l in notes) l.body]),
+              if (people.isNotEmpty)
+                group(WellnessGuide.hardDayPeople, [for (final l in people) l.body]),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault))),
+                  child: Text(context.t(WellnessGuide.hardDayEdit)),
+                ),
+              ),
+              const SizedBox(height: WellnessSpace.xl),
+              // Fixed: the member cannot edit or hide these.
+              Text988(
+                context.t(WellnessGuide.footerCare),
+                key: const ValueKey('hard-day-care'),
+                style: TextStyle(color: t.text, height: 1.6),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              Text(
+                context.t(WellnessCommon.disclaimer),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
+              ),
+            ],
           ),
         ),
       ),

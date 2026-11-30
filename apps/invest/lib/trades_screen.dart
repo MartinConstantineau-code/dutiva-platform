@@ -9,6 +9,7 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
+import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
@@ -214,50 +215,42 @@ class TradesScreen extends StatelessWidget {
       builder: (context, _) {
         final t = DutivaTokens.of(context);
         final v = book.trades;
-        return Scaffold(
-          appBar: AppBar(title: Text(context.t(InvestTrades.title))),
+        return DutivaPage(
+          title: context.t(InvestTrades.title),
           floatingActionButton: FloatingActionButton.extended(
             key: const ValueKey('trade-draft'),
             onPressed: () => _showForm<void>(context, _DraftForm(book: book)),
             icon: const Icon(LucideIcons.plus),
             label: Text(context.t(InvestTrades.draftTrade)),
           ),
-          body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: RefreshIndicator.adaptive(
-                onRefresh: book.sync,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
-                  children: [
-                    Text(context.t(InvestTrades.subLine), style: TextStyle(color: t.text2)),
-                    const SizedBox(height: Space.md),
-                    if (v == null ||
-                        v.waiting.isEmpty &&
-                            v.approved.isEmpty &&
-                            v.done.isEmpty &&
-                            v.closed.isEmpty)
-                      _Empty()
-                    else ...[
-                      Text(
-                        tradesSummary(context, v),
-                        key: const ValueKey('trades-summary'),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      _Group(book: book, label: InvestTrades.waiting, list: v.waiting, all: true),
-                      _Group(book: book, label: InvestTrades.approved, list: v.approved, all: true),
-                      _Group(book: book, label: InvestTrades.done, list: v.done),
-                      _Group(book: book, label: InvestTrades.closed, list: v.closed),
-                    ],
-                    _RecordSomething(book: book),
-                    _Watchlist(book: book),
-                    _RecurringList(book: book),
-                    _WhatIf(book: book),
-                    _Gains(book: book),
-                  ],
-                ),
-              ),
+          selectable: false,
+          body: RefreshIndicator.adaptive(
+            onRefresh: book.sync,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
+              children: [
+                Text(context.t(InvestTrades.subLine), style: TextStyle(color: t.text2)),
+                const SizedBox(height: Space.md),
+                if (v == null ||
+                    v.waiting.isEmpty && v.approved.isEmpty && v.done.isEmpty && v.closed.isEmpty)
+                  _Empty()
+                else ...[
+                  Text(
+                    tradesSummary(context, v),
+                    key: const ValueKey('trades-summary'),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  _Group(book: book, label: InvestTrades.waiting, list: v.waiting, all: true),
+                  _Group(book: book, label: InvestTrades.approved, list: v.approved, all: true),
+                  _Group(book: book, label: InvestTrades.done, list: v.done),
+                  _Group(book: book, label: InvestTrades.closed, list: v.closed),
+                ],
+                _RecordSomething(book: book),
+                _Watchlist(book: book),
+                _RecurringList(book: book),
+                _WhatIf(book: book),
+                _Gains(book: book),
+              ],
             ),
           ),
         );

@@ -4,6 +4,8 @@
 // message reaches no model anywhere: the core gives the fixed reply, and the
 // card offers 988 (and 911 when someone else is in danger).
 
+import 'package:dutiva_design/frame.dart';
+import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceSetupGate;
@@ -233,96 +235,85 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final local = _thread?.startsWith('local-') ?? false;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t(CareersClaire.name)),
-        actions: [
-          if (local)
-            IconButton(
-              key: const ValueKey('claire-forget'),
-              tooltip: context.t(CareersClaire.forget),
-              icon: const Icon(LucideIcons.trash2),
-              onPressed: _forget,
+    return DutivaPage(
+      title: context.t(CareersClaire.name),
+      actions: [
+        if (local)
+          IconButton(
+            key: const ValueKey('claire-forget'),
+            tooltip: context.t(CareersClaire.forget),
+            icon: const Icon(LucideIcons.trash2),
+            onPressed: _forget,
+          ),
+      ],
+      selectable: false,
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(Space.lg),
+              children: [
+                DeviceSetupGate(
+                  brain: widget.workspace.core.claireBrain,
+                  port: widget.workspace.models,
+                  assistant: const Msg('Claire', 'Claire'),
+                  warmUp: warmUpOf(widget.workspace.models),
+                ),
+                if (_messages.isEmpty && _crisis == null) Quiet(context.t(CareersClaire.intro)),
+                for (final m in _messages) _Bubble(message: m),
+                if (_sources.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.sm),
+                    child: Quiet('${context.t(CareersClaire.sources)}: ${_sources.join(' · ')}'),
+                  ),
+                if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
+                if (_suggests.isNotEmpty && _crisis == null)
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.xs,
+                    children: [
+                      for (final s in _suggests)
+                        ActionChip(label: Text(s), onPressed: _busy ? null : () => _send(s)),
+                    ],
+                  ),
+                if (_busy) Quiet(context.t(CareersClaire.thinking)),
+                if (_error != null) FormError(context.t(_error!)),
+              ],
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
+          ),
+          Container(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: tk.line)),
+            ),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
+            child: Row(
               children: [
                 Expanded(
-                  child: ListView(
-                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.all(Space.lg),
-                    children: [
-                      DeviceSetupGate(
-                        brain: widget.workspace.core.claireBrain,
-                        port: widget.workspace.models,
-                        assistant: const Msg('Claire', 'Claire'),
-                        warmUp: warmUpOf(widget.workspace.models),
-                      ),
-                      if (_messages.isEmpty && _crisis == null)
-                        Quiet(context.t(CareersClaire.intro)),
-                      for (final m in _messages) _Bubble(message: m),
-                      if (_sources.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: Space.sm),
-                          child: Quiet(
-                            '${context.t(CareersClaire.sources)}: ${_sources.join(' · ')}',
-                          ),
-                        ),
-                      if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
-                      if (_suggests.isNotEmpty && _crisis == null)
-                        Wrap(
-                          spacing: Space.sm,
-                          runSpacing: Space.xs,
-                          children: [
-                            for (final s in _suggests)
-                              ActionChip(label: Text(s), onPressed: _busy ? null : () => _send(s)),
-                          ],
-                        ),
-                      if (_busy) Quiet(context.t(CareersClaire.thinking)),
-                      if (_error != null) FormError(context.t(_error!)),
-                    ],
+                  child: TextField(
+                    key: const ValueKey('claire-text'),
+                    controller: _text,
+                    minLines: 1,
+                    maxLines: 5,
+                    maxLength: 1200,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    decoration: InputDecoration(
+                      hintText: context.t(CareersClaire.askHint),
+                      counterText: '',
+                    ),
                   ),
                 ),
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: tk.line)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('claire-text'),
-                          controller: _text,
-                          minLines: 1,
-                          maxLines: 5,
-                          maxLength: 1200,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            hintText: context.t(CareersClaire.askHint),
-                            counterText: '',
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('claire-send'),
-                        tooltip: context.t(CareersClaire.send),
-                        icon: const Icon(LucideIcons.sendHorizontal),
-                        onPressed: _busy ? null : _send,
-                      ),
-                    ],
-                  ),
+                IconButton(
+                  key: const ValueKey('claire-send'),
+                  tooltip: context.t(CareersClaire.send),
+                  icon: const Icon(LucideIcons.sendHorizontal),
+                  onPressed: _busy ? null : _send,
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -348,7 +339,9 @@ class _Bubble extends StatelessWidget {
             border: Border.all(color: t.line),
             borderRadius: BorderRadius.circular(Radii.panel),
           ),
-          child: SelectableText(message.content),
+          child: mine
+              ? SelectableText(message.content)
+              : MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
         ),
       ),
     );

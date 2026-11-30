@@ -213,7 +213,6 @@ class _HrAppState extends State<HrApp> {
     listenable: prefs,
     builder: (context, _) {
       final light = _theme(Brightness.light);
-      _places.color = light.primaryColor;
       String title(BuildContext c) {
         _places.fallbackTitle = c.t(HrCommon.appName);
         return _places.title;

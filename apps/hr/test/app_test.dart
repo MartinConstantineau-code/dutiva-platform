@@ -107,7 +107,7 @@ Future<void> openTab(WidgetTester tester, Msg tab, {bool french = false}) async 
 /// The settings: on a wide window their own page, from the rail's gear;
 /// on a phone the end of All areas.
 Future<void> openSettings(WidgetTester tester, {bool french = false}) async {
-  final gear = find.byKey(const ValueKey('open-settings'));
+  final gear = find.byKey(const ValueKey('rail-settings'));
   if (gear.evaluate().isEmpty) {
     await openTab(tester, HrCommon.allAreasTab, french: french);
     return;

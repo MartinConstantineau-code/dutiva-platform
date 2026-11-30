@@ -199,24 +199,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: column),
-            child: CustomScrollView(
-              slivers: [
-                const SliverPadding(padding: EdgeInsets.only(top: Space.md)),
-                if (_items.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: EmptyState(
-                      icon: LucideIcons.folder,
-                      title: LibraryShelf.emptyCollection,
-                    ),
-                  )
-                else
-                  ItemGrid(workspace: w, items: _items),
-              ],
-            ),
-          ),
+        child: ColumnSlivers(
+          slivers: [
+            const SliverPadding(padding: EdgeInsets.only(top: Space.md)),
+            if (_items.isEmpty)
+              const SliverToBoxAdapter(
+                child: EmptyState(icon: LucideIcons.folder, title: LibraryShelf.emptyCollection),
+              )
+            else
+              ItemGrid(workspace: w, items: _items),
+          ],
         ),
       ),
     );
