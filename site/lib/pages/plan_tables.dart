@@ -5,6 +5,7 @@
 
 import '../pricing.dart';
 import '../site.dart';
+import 'plan_abouts.dart';
 
 class CompareRow {
   const CompareRow(this.label, this.cells);
@@ -100,6 +101,7 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
     final Msg m => esc(m.of(l)),
     _ => throw StateError('plan table: a cell is a bool or a Msg'),
   };
+  var n = 0;
   final body = groups
       .map((g) {
         final rows = g.rows
@@ -107,7 +109,9 @@ String comparisonTable(Lang l, Ladder ladder, List<CompareGroup> groups) {
               if (r.cells.length != ladder.plans.length) {
                 throw StateError('plan table: ${r.label.en} has the wrong number of cells');
               }
-              return '<tr><th scope="row">${esc(r.label.of(l))}</th>'
+              final id = 'about-${ladder.product.id}-${n++}';
+              final th = featureWithAbout(l, id, r.label, aboutFor(ladder.product.id, r.label));
+              return '<tr><th scope="row">$th</th>'
                   '${r.cells.map((c) => '<td>${cell(c)}</td>').join()}</tr>';
             })
             .join('\n');

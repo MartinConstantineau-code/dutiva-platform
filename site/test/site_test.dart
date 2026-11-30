@@ -221,9 +221,16 @@ void main() {
     final script = RegExp(r'<script src="([^"]+)"');
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
-        // The plans pages carry every app's folded comparison (about 9 KB
-        // compressed); every other page keeps the 40 KB budget.
-        final budget = e.key == 'plans.html' || e.key == 'fr/forfaits.html' ? 68 * 1024 : 40 * 1024;
+        // The plans pages carry every app's folded comparison, and they and
+        // HR's pricing page a box explaining each feature (about 21 KB and
+        // 12 KB compressed); every other page keeps the 40 KB budget.
+        const budgets = {
+          'plans.html': 168 * 1024,
+          'fr/forfaits.html': 168 * 1024,
+          'pricing.html': 72 * 1024,
+          'fr/tarifs.html': 72 * 1024,
+        };
+        final budget = budgets[e.key] ?? 40 * 1024;
         expect(e.value.length, lessThan(budget), reason: e.key);
         final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
         expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
@@ -772,6 +779,30 @@ void main() {
       }
     });
 
+    test('every feature in a plan comparison explains itself', () {
+      // Each row's ⓘ opens one box, by the browser's own popover: no script.
+      for (final l in Lang.values) {
+        for (final file in [fileFor(plansPath.of(l)), fileFor(pricingPath.of(l))]) {
+          final h = html[file]!;
+          final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+          expect(rows, isNotEmpty, reason: file);
+          for (final r in rows) {
+            expect(r[1], contains('class="about-btn"'), reason: '$file: ${r[1]!.split('<').first}');
+            expect(r[1], contains(const Msg('What it is.', 'Ce que c’est.').of(l)), reason: file);
+          }
+          final targets = RegExp(r'popovertarget="([^"]+)" aria-label')
+              .allMatches(h)
+              .map((m) => m[1]!)
+              .toList();
+          expect(targets.length, rows.length, reason: file);
+          expect(targets.toSet().length, targets.length, reason: '$file: ids are unique');
+          for (final id in targets) {
+            expect(RegExp('id="$id" popover').allMatches(h).length, 1, reason: '$file: $id');
+          }
+        }
+      }
+    });
+
     test('French comparison cells use French units', () {
       for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
         for (final g in comparisonGroups(ladder.product.id)!) {
@@ -817,7 +848,7 @@ void main() {
               reason: b.name.en,
             );
           }
-          expect(utf8.encode(body).length, lessThan(60 * 1024), reason: 'plans page (${l.name})');
+          expect(utf8.encode(body).length, lessThan(160 * 1024), reason: 'plans page (${l.name})');
         }
       } finally {
         showAllPrices = false;

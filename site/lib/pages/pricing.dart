@@ -7,6 +7,7 @@ import '../pricing.dart';
 import '../products.dart';
 import '../money.dart';
 import '../site.dart';
+import 'plan_abouts.dart';
 import 'plan_tables.dart';
 
 const pricingPath = Msg('/pricing', '/fr/tarifs');
@@ -242,12 +243,13 @@ String _hrTable(Lang l) {
           '${esc(formatMoneyCad(p.monthly, l))}<span class="per">${esc(_perMonthTh.of(l))}</span>'
           '</span></th>',
   ].join();
+  var n = 0;
   final body = _groups
       .map((g) {
         final rows = g.rows
             .map(
               (r) =>
-                  '<tr><th scope="row">${esc(r.th.of(l))}</th>'
+                  '<tr><th scope="row">${featureWithAbout(l, 'about-hr-${n++}', r.th, aboutFor('hr', r.th))}</th>'
                   '${r.cells.map((c) => '<td>${_cell(c, l)}</td>').join()}</tr>',
             )
             .join('\n');
