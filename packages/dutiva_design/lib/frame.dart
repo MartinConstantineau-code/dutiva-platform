@@ -882,6 +882,8 @@ SemanticsHandle? _semantics;
 /// the page's text is there for find in page, translation, password
 /// managers and screen readers without pressing Flutter's hidden
 /// "Enable accessibility" button. Elsewhere the platform turns it on.
+/// Call it after the app's binding is initialized: semantics are the
+/// binding's, and before it there is none.
 void keepSemanticsOn() {
   if (!kIsWeb) return;
   _semantics ??= SemanticsBinding.instance.ensureSemantics();

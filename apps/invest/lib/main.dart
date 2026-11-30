@@ -56,12 +56,13 @@ Future<void> main() async {
   // An emailed sign-in link's fragment is read before anything else: once
   // the app starts, its router rewrites the address and the tokens are gone.
   final link = signInLink();
-  // Each page its own address under /app, and the page's text readable by
-  // the browser from the first frame (the desktop audit, 2026-11-30).
-  useAppPathUrls();
-  keepSemanticsOn();
   // In the browser a mouse wheel glides, as on the pages around the app.
   GlideBinding.ensureInitialized();
+  // Each page its own address under /app, and the page's text readable by
+  // the browser from the first frame (the desktop audit, 2026-11-30). After
+  // the binding: semantics are the binding's.
+  useAppPathUrls();
+  keepSemanticsOn();
   // Edge to edge, as native apps draw: the app paints behind the status and
   // navigation bars, and each screen keeps its content clear of them.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
