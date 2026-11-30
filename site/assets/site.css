@@ -2153,3 +2153,80 @@ svg.fi {
   margin-top: -0.25rem;
   font-size: 0.9rem;
 }
+
+/* About (pages/about.dart): the apps' marks beside the opening, the two
+   families, how it's built and how to reach us. */
+.mark-cluster {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+  max-width: 250px;
+  margin-top: var(--space-xl);
+}
+
+.mark-cluster img,
+.family img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+.families,
+.built,
+.touch {
+  display: grid;
+  gap: var(--space-lg) var(--space-xxl);
+  margin: var(--space-lg) 0 0;
+}
+
+.family ul {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family li a {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.family img {
+  flex: none;
+  width: 40px;
+}
+
+.family li a span span,
+.built dd,
+.touch p {
+  display: block;
+  margin: var(--space-xs) 0 0;
+  color: var(--text2);
+}
+
+.family li a:hover strong {
+  text-decoration: underline;
+}
+
+.built dt {
+  font-weight: 700;
+}
+
+@media (min-width: 840px) {
+  .mark-cluster {
+    margin-top: 0;
+  }
+
+  .families,
+  .built {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .touch {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

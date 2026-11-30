@@ -83,6 +83,8 @@ final allowedExternal = [
   RegExp(r'^https://www\.facebook\.com/dutivacanada$'),
   RegExp(r'^https://www\.reddit\.com/user/Dutiva$'),
   RegExp(r'^https://www\.google\.com/maps/place/Dutiva\+Canada/'),
+  // The company's public record at Corporations Canada (pages/about.dart).
+  RegExp(r'^https://ised-isde\.canada\.ca/cc/lgcy/fdrlCrpDtls\.html\?corpId=17806795$'),
   // The statutes the jurisdiction tool names (pages/support.dart): the
   // Canada Labour Code, Ontario's Employment Standards Act, Québec's Act
   // respecting labour standards, at their official publishers.
