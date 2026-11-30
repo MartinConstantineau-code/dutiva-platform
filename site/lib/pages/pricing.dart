@@ -488,21 +488,55 @@ String _appPlans(Lang l, Ladder ladder) {
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
   final notYet = '<p class="fine">${esc(previewNote.of(l))}</p>\n';
   final compare = comparisonGroups(p.id);
-  // Folded like the product pages' "See everything it does": the cards stay
-  // short, and the full comparison opens without a script (the founder,
-  // 2026-11-29).
-  final table = compare == null
-      ? ''
-      : '<details class="everything fold">\n'
-            '<summary><span class="everything-row">'
-            '<span class="everything-title">${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</span>'
-            '<span class="everything-hint">${esc(const Msg('Every feature, plan by plan.', 'Chaque fonctionnalité, forfait par forfait.').of(l))}</span>'
-            '</span></summary>\n'
-            '${comparisonTable(l, ladder, compare)}\n'
-            '</details>'; // [FR self-authored]
+  final table = compare == null ? '' : _quickView(l, ladder, compare);
   return '$head\n$notYet${planCards(l, plans)}\n'
       '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
 }
+
+/// An app's quick view (the founder, 2026-11-29): a card over the page with
+/// the app's mark, its prices at a glance, what it does in short and its key
+/// features, and the whole comparison under See all details. The browser's
+/// own popover and a `<details>`: no script.
+String _quickView(Lang l, Ladder ladder, List<CompareGroup> groups) {
+  final p = ladder.product;
+  final id = 'plans-${p.id}';
+  final paid = ladder.plans.where((x) => !x.free).toList()
+    ..sort((a, b) => _toCents(a.monthly).compareTo(_toCents(b.monthly)));
+  final count = ladder.plans.length;
+  final prices = paid.isEmpty
+      ? const Msg('Free', 'Gratuit').of(l)
+      : (l.french
+            ? 'Gratuit, ou à partir de ${formatMoneyCad(paid.first.monthly, l)} par mois · $count\u00a0forfaits'
+            : 'Free, or from ${formatMoneyCad(paid.first.monthly, l)} a month · $count\u00a0plans');
+  const every = Msg('On every plan', 'Sur chaque forfait');
+  const some = Msg('On some plans', 'Sur certains forfaits');
+  final chips = highlights(p.id).map((h) {
+    final all = onEveryPlan(highlightRow(p.id, h)!);
+    return '<li class="${all ? 'q-all' : 'q-some'}">${esc(h.chip.of(l))}'
+        '<span class="sr"> (${esc((all ? every : some).of(l))})</span></li>';
+  }).join();
+  return '<button class="quick-open" popovertarget="$id">'
+      '<span class="quick-open-title">${esc(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l))}</span>'
+      '<span class="quick-open-hint">${esc(const Msg('An overview, then every feature, plan by plan.', 'Un aperçu, puis chaque fonctionnalité, forfait par forfait.').of(l))}</span>'
+      '</button>\n'
+      '<div id="$id" popover class="quick" role="dialog" aria-labelledby="$id-t">\n'
+      '<div class="quick-head"><img src="{asset:${p.mark}}" alt="" width="56" height="56" loading="lazy">'
+      '<div><p class="quick-title" id="$id-t">${esc(navLabel(p).of(l))}</p>'
+      '<p class="quick-price">${esc(prices)}</p></div></div>\n'
+      '<div class="quick-panel">'
+      '<p class="quick-label">${esc(const Msg('In short', 'En bref').of(l))}</p>'
+      '<p>${esc(p.oneLine.of(l))}</p>'
+      '<ul class="quick-chips">$chips</ul>'
+      '<p class="quick-legend"><span class="q-all">${esc(every.of(l))}</span>'
+      '<span class="q-some">${esc(some.of(l))}</span></p>'
+      '</div>\n'
+      '<details class="quick-all"><summary>${esc(const Msg('See all details', 'Voir tous les détails').of(l))}</summary>\n'
+      '${comparisonTable(l, ladder, groups)}\n'
+      '</details>\n'
+      '<button class="about-close" popovertarget="$id" popovertargetaction="hide">'
+      '${esc(const Msg('Close', 'Fermer').of(l))}</button>\n'
+      '</div>';
+} // [FR self-authored]
 
 String _cents(String amount) => amount.contains('.') ? amount : '$amount.00';
 
