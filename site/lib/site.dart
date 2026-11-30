@@ -50,6 +50,7 @@ class Page {
     required this.body,
     this.serifTitles = false,
     this.minimalFooter = false,
+    this.fillViewport = false,
     this.jsonLd,
     this.side,
     this.app,
@@ -68,6 +69,10 @@ class Page {
   /// Only the legal lines at the foot of the page (the home page); every
   /// other page keeps the company's full footer.
   final bool minimalFooter;
+
+  /// The page fills the viewport when its content is short enough (the
+  /// home portal); taller content still scrolls rather than clipping.
+  final bool fillViewport;
 
   /// Structured data for search engines, as a JSON string.
   final String Function(Lang)? jsonLd;
@@ -214,6 +219,7 @@ ${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
   final footerLanguage = page.minimalFooter
       ? ''
       : '<p class="copy foot-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
+  final bodyClasses = [if (page.serifTitles) 'serif', if (page.fillViewport) 'page-fill'].join(' ');
 
   return '''<!doctype html>
 <html lang="${l.htmlLang}">
@@ -245,7 +251,7 @@ ${alt(Lang.fr)}
 ${page.serifTitles ? '<link rel="preload" href="$font" as="font" type="font/woff2" crossorigin>\n' : ''}<link rel="stylesheet" href="$css">
 <script src="$theme"></script>
 ${ld == null ? '' : '<script type="application/ld+json">$ld</script>\n'}</head>
-<body${page.serifTitles ? ' class="serif"' : ''}>
+<body${bodyClasses.isEmpty ? '' : ' class="$bodyClasses"'}>
 <a class="skip" href="#main">${esc(Chrome.skip.of(l))}</a>
 <header class="top">
 <div class="wrap top-row">

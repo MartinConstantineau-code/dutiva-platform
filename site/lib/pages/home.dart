@@ -30,6 +30,7 @@ Page homePage(Map<String, String> assets) => Page(
   path: const Msg('/', '/fr'),
   serifTitles: true,
   minimalFooter: true,
+  fillViewport: true,
   title: const Msg(
     'Dutiva — Bilingual apps for work and life, made in Canada',
     // [FR self-authored]
