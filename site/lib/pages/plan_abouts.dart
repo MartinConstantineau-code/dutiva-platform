@@ -1335,9 +1335,9 @@ const _hr = <String, About>{
   ),
   'Document templates': About(
     Msg(
-      'Bilingual templates for HR documents, each saying whether it’s required for your organization.',
-      'Des modèles bilingues de documents RH, chacun indiquant s’il est requis pour votre organisation.',
-    ),
+      'Bilingual templates for HR documents, each saying whether it’s required for your organization. Free has the 10 core ones; each plan adds the ones that make sense for its size of team, up to all 50 on Scale and Partner.',
+      'Des modèles bilingues de documents RH, chacun indiquant s’il est requis pour votre organisation. Le forfait gratuit a les 10 modèles de base; chaque forfait ajoute ceux qui conviennent à la taille de son équipe, jusqu’aux 50 sur Scale et Partner.',
+    ), // [FR self-authored] (the second sentence)
     Msg(
       'Answer a template’s questions, and the document fills in as you go.',
       'Répondez aux questions d’un modèle, et le document se remplit au fur et à mesure.',

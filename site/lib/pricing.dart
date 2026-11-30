@@ -152,6 +152,9 @@ const hrFree = Plan(
   ),
   features: [
     Msg('1 user, 5 active employees', '1 utilisateur, 5 employés actifs'),
+    // The template counts follow lib/hr_templates.dart (the founder,
+    // 2026-11-30); the tests hold them equal.
+    Msg('10 core templates', '10 modèles de base'), // [FR self-authored]
     Msg('20 Advisor replies / month', '20 réponses du Conseiller / mois'),
     Msg('Help Centre and email (2 business days)', 'Centre d’aide et courriel (2 jours ouvrables)'),
     Msg('Open to everyone, with no time limit', 'Ouvert à tous, sans limite de durée'),
@@ -167,6 +170,10 @@ const hrStarter = Plan(
   ),
   features: [
     Msg('2 users, 10 active employees', '2 utilisateurs, 10 employés actifs'),
+    Msg(
+      '24 templates, for teams up to 10',
+      '24 modèles, pour les équipes de 10 personnes ou moins',
+    ), // [FR self-authored]
     Msg('80 Advisor replies / month', '80 réponses du Conseiller / mois'),
     Msg('Email support — paid tickets first', 'Soutien par courriel — billets payants en premier'),
   ],
@@ -182,6 +189,10 @@ const hrGrowth = Plan(
   ),
   features: [
     Msg('5 users, 50 active employees', '5 utilisateurs, 50 employés actifs'),
+    Msg(
+      '39 templates, for teams up to 50',
+      '39 modèles, pour les équipes de 50 personnes ou moins',
+    ), // [FR self-authored]
     Msg('200 Advisor replies / month', '200 réponses du Conseiller / mois'),
     Msg('Operational dashboard and analytics', 'Tableau de bord opérationnel et analytique'),
   ],
@@ -196,6 +207,10 @@ const hrProfessional = Plan(
   ),
   features: [
     Msg('10 users, 100 active employees', '10 utilisateurs, 100 employés actifs'),
+    Msg(
+      '47 templates, for teams up to 100',
+      '47 modèles, pour les équipes de 100 personnes ou moins',
+    ), // [FR self-authored]
     Msg('400 Advisor replies / month', '400 réponses du Conseiller / mois'),
     Msg('Scheduled onboarding call', 'Appel d’accueil planifié'),
   ],
@@ -210,6 +225,7 @@ const hrScale = Plan(
   ), // [FR self-authored]
   features: [
     Msg('25 users, 250 active employees', '25 utilisateurs, 250 employés actifs'),
+    Msg('All 50 templates', 'Les 50 modèles'), // [FR self-authored]
     Msg('1,000 Advisor replies / month', '1 000 réponses du Conseiller / mois'),
     Msg('Everything in Professional', 'Tout ce que comprend Professional'),
   ], // [FR self-authored]
@@ -227,6 +243,10 @@ const hrPartner = Plan(
       'Up to 10 client organizations, each at Starter limits',
       'Jusqu’à 10 organisations clientes, chacune aux limites de Starter',
     ),
+    Msg(
+      'All 50 templates for every client',
+      'Les 50 modèles pour chaque client',
+    ), // [FR self-authored]
     Msg(
       '{money:CAD:15} a month ({money:CAD:150} a year) for each extra client',
       '{money:CAD:15} par mois ({money:CAD:150} par année) par client de plus',

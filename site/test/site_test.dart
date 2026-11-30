@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:dutiva_website/build.dart';
 import 'package:dutiva_website/hr_pages.dart';
+import 'package:dutiva_website/hr_templates.dart';
 import 'package:dutiva_website/icons.dart';
 import 'package:dutiva_website/money.dart';
 import 'package:dutiva_website/pricing.dart';
@@ -891,6 +892,41 @@ void main() {
         }
       } finally {
         showAllPrices = false;
+      }
+    });
+  });
+
+  group('HR templates by plan (the founder, 2026-11-30)', () {
+    test('every template has one plan, and each plan includes the ones below it', () {
+      expect(hrTemplates.length, 50);
+      expect(hrTemplates.map((t) => t.name.en).toSet().length, 50);
+      expect(hrTemplates.map((t) => t.name.fr).toSet().length, 50);
+      expect([for (final t in TemplateTier.values) templatesUpTo(t)], [10, 24, 39, 47, 50]);
+    });
+
+    test('every template on the templates page says which plans include it', () {
+      for (final l in Lang.values) {
+        final h = html[fileFor(l.french ? '/fr/modeles' : '/templates')]!;
+        expect(RegExp('<span class="chip preview">').allMatches(h).length, 50, reason: l.name);
+      }
+    });
+
+    test('the plans say how many templates they include, as the tiers count them', () {
+      String words(Plan p) => p.features.map((m) => m.en).join(' | ');
+      expect(words(hrFree), contains('${templatesUpTo(TemplateTier.free)} core templates'));
+      expect(words(hrStarter), contains('${templatesUpTo(TemplateTier.starter)} templates'));
+      expect(words(hrGrowth), contains('${templatesUpTo(TemplateTier.growth)} templates'));
+      expect(
+        words(hrProfessional),
+        contains('${templatesUpTo(TemplateTier.professional)} templates'),
+      );
+      expect(words(hrScale), contains('All 50 templates'));
+      expect(words(hrPartner), contains('All 50 templates'));
+      for (final l in Lang.values) {
+        final t = mainText(fileFor(pricingPath.of(l)));
+        for (final x in hrTemplates) {
+          expect(t, contains(x.name.of(l)), reason: x.name.en);
+        }
       }
     });
   });

@@ -11,6 +11,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'hr_templates.dart';
 import 'money.dart';
 import 'site.dart';
 
@@ -215,7 +216,8 @@ String _cards(Map<String, dynamic> b, Lang l) {
           if (c['meta'] != null) '<p class="kicker">${_t(c['meta'], l)}</p>',
           '<h3>$title</h3>',
           if (c['tag'] != null)
-            '<p><span class="chip risk-$kind">${_t((c['tag'] as Map)['text'], l)}</span></p>',
+            '<p><span class="chip risk-$kind">${_t((c['tag'] as Map)['text'], l)}</span>'
+                '${_tierChip(c['title'], l)}</p>',
           '<p>${_t(c['body'], l)}</p>',
           if (c['chips'] != null)
             '<ul class="chips">${(c['chips'] as List).map((j) => '<li class="chip">${_t(j, l)}</li>').join()}</ul>',
@@ -232,6 +234,13 @@ String _cards(Map<String, dynamic> b, Lang l) {
   return b['band'] == true
       ? '<section class="band"><div class="wrap"><h2 class="sr">${esc(const Msg('Articles', 'Articles').of(l))}</h2>$list</div></section>'
       : list;
+}
+
+/// On the templates page, the plans a template comes with (lib/hr_templates.dart).
+String _tierChip(Object? title, Lang l) {
+  if (title is! String) return '';
+  final tier = tierOf(title);
+  return tier == null ? '' : ' <span class="chip preview">${esc(tier.label.of(l))}</span>';
 }
 
 String _chips(Map<String, dynamic> b, Lang l) {

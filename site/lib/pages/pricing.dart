@@ -3,6 +3,7 @@
 // every Dutiva app with the bundles (/plans). Each app's prices show only
 // once lib/pricing.dart switches it on.
 
+import '../hr_templates.dart';
 import '../pricing.dart';
 import '../products.dart';
 import '../money.dart';
@@ -124,10 +125,17 @@ final _groups = [
     _Row(Msg('Policy review reminders', 'Rappels de révision des politiques'), _all),
   ]),
   _Group(const Msg('Documents', 'Documents'), [
-    const _Row(Msg('Document templates', 'Modèles de documents'), [
-      Msg('All 50', 'Les 50'), Msg('All 50', 'Les 50'), Msg('All 50', 'Les 50'), //
-      Msg('All 50', 'Les 50'), Msg('All 50', 'Les 50'),
-    ]),
+    // By plan, from lib/hr_templates.dart (the founder, 2026-11-30).
+    _Row(const Msg('Document templates', 'Modèles de documents'), [
+      Msg(
+        '${templatesUpTo(TemplateTier.free)} core',
+        '${templatesUpTo(TemplateTier.free)} de base',
+      ),
+      Msg.same('${templatesUpTo(TemplateTier.starter)}'),
+      Msg.same('${templatesUpTo(TemplateTier.growth)}'),
+      Msg.same('${templatesUpTo(TemplateTier.professional)}'),
+      Msg('All ${hrTemplates.length}', 'Les ${hrTemplates.length}'),
+    ]), // [FR self-authored]
     _Row(const Msg('Saved documents', 'Documents enregistrés'), [
       const Msg('5 total', '5 au total'),
       _per('20', '20'),
@@ -348,6 +356,21 @@ const _hrFaq = [
   ),
 ]; // [FR self-authored]
 
+/// HR's templates by the plan they first come with (lib/hr_templates.dart).
+String _templateTiers(Lang l) {
+  final cards = TemplateTier.values
+      .map((tier) {
+        final names = hrTemplates.where((t) => t.tier == tier).map((t) => esc(t.name.of(l)));
+        final total = templatesUpTo(tier);
+        final count = l.french ? '$total modèles en tout' : '$total templates in all';
+        return '<li class="card"><h3>${esc(tier.heading.of(l))}</h3>'
+            '<p class="fine">$count</p>'
+            '<ul class="lines small">${names.map((n) => '<li>$n</li>').join()}</ul></li>';
+      })
+      .join('\n');
+  return '<ul class="cards template-tiers">\n$cards\n</ul>'; // [FR self-authored]
+}
+
 String _faqCards(Lang l, List<Card> items) =>
     '<ul class="cards">\n${items.map((c) => '<li class="card"><h3>${esc(c.title.of(l))}</h3><p>${moneyText(c.body, l)}</p></li>').join('\n')}\n</ul>';
 
@@ -419,7 +442,7 @@ final pricingPage = Page(
       l,
       const Msg('What each plan includes', 'Ce que comprend chaque forfait'), // [FR self-authored]
       '${_hrTable(l)}\n'
-      '<p class="fine">${moneyText(const Msg('Partner: each client organization gets Starter’s limits, or Growth’s for {money:CAD:25} more a month.', 'Partner : chaque organisation cliente a les limites de Starter, ou celles de Growth pour {money:CAD:25} de plus par mois.'), l)}</p>\n' // [FR self-authored]
+      '<p class="fine">${moneyText(const Msg('Partner: each client organization gets Starter’s limits, or Growth’s for {money:CAD:25} more a month, and all 50 templates.', 'Partner : chaque organisation cliente a les limites de Starter, ou celles de Growth pour {money:CAD:25} de plus par mois, et les 50 modèles.'), l)}</p>\n' // [FR self-authored]
       '<p class="fine">${esc(const Msg('Limits are per workspace. Here’s how we count:', 'Les limites s’appliquent à chaque espace de travail. Voici comment nous comptons :').of(l))}</p>\n' // [FR self-authored]
       '<ul class="lines small">${_footnotes.map((m) => '<li>${esc(m.of(l))}</li>').join()}</ul>',
       intro: const Msg(
@@ -427,6 +450,20 @@ final pricingPage = Page(
         'Sur un forfait payant, vos questions de soutien vont directement aux personnes qui '
             'conçoivent Dutiva.',
       ),
+    ),
+    section(
+      l,
+      const Msg('Which templates each plan includes', 'Les modèles de chaque forfait'),
+      _templateTiers(l),
+      intro: const Msg(
+        'Each plan includes everything in the plans before it. Free has the core templates; each '
+            'plan adds the ones that make sense for its size of team, and Scale and Partner have '
+            'all of them.',
+        'Chaque forfait comprend tout ce que comprennent les précédents. Le forfait gratuit a les '
+            'modèles de base; chaque forfait ajoute ceux qui conviennent à la taille de son équipe, '
+            'et Scale et Partner les ont tous.',
+      ), // [FR self-authored]
+      tint: true,
     ),
     section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
     _wrapBand(

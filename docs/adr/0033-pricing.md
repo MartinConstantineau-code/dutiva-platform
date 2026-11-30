@@ -90,6 +90,14 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    `/pricing`, not under every app, and HR's cards no longer each say
    "Not available yet".
 
+   **Amended 2026-11-30 (the founder): HR's templates by plan.** Free
+   has the core templates only (10); each plan adds the ones that make
+   sense for its size of team: Starter up to 10 employees (24 in all),
+   Growth up to 50 (39), Professional up to 100 (47); Scale and Partner
+   have all 50, and Partner gives every client all 50. Each plan includes
+   everything below it. The list is `site/lib/hr_templates.dart`; HR's
+   plan checks must hold to it before any plan is sold.
+
 7. **Price stability: no scheduled increases.** Prices change only when
    the margin guard says so (a plan's worst-case margin below 20%, or a
    change in a provider's price, the exchange rate or a store fee), never
