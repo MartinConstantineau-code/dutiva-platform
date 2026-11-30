@@ -1098,6 +1098,39 @@ img.tile {
   font-size: var(--size-body);
 }
 
+.table-wrap table.compare {
+  table-layout: fixed;
+  /* One surface under the sticky feature column, whatever band it sits on. */
+  background: var(--floor);
+}
+
+.table-wrap table.compare thead th:first-child {
+  width: 34%;
+}
+
+/* A long French word ("Hebdomadaire") breaks inside its column instead of
+   running into the next one on a phone. */
+.table-wrap table.compare th,
+.table-wrap table.compare td {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* The feature names stay in view while the plans scroll sideways. */
+.table-wrap table.compare thead th:first-child,
+.table-wrap table.compare tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--floor);
+}
+
+/* A group's heading spans the row; its words stay at the left edge too. */
+.table-wrap table.compare .group th > span {
+  position: sticky;
+  left: var(--space-lg);
+}
+
 .table-wrap th,
 .table-wrap td {
   padding: var(--space-md) var(--space-lg);
@@ -1728,6 +1761,24 @@ svg.fi {
 .everything > summary:focus-visible {
   outline: 3px solid var(--signal);
   outline-offset: -3px;
+}
+
+/* The same fold inside an app's plans on /plans, sized to sit under its cards. */
+.everything.fold {
+  margin-top: var(--space-lg);
+}
+
+.everything.fold > summary {
+  padding: var(--space-md) 0;
+}
+
+.everything.fold .everything-title {
+  font-size: var(--size-body);
+}
+
+.everything.fold .everything-hint {
+  color: var(--text2);
+  font-size: var(--size-body-small);
 }
 
 /* A page's opening with a drawing beside it (site.dart, hero's aside), and

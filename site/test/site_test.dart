@@ -18,6 +18,7 @@ import 'package:dutiva_website/pages/hr.dart';
 import 'package:dutiva_website/pages/invest.dart';
 import 'package:dutiva_website/pages/library.dart';
 import 'package:dutiva_website/pages/mocks.dart';
+import 'package:dutiva_website/pages/plan_tables.dart';
 import 'package:dutiva_website/pages/pricing.dart';
 import 'package:dutiva_website/pages/security.dart';
 import 'package:dutiva_website/pages/wellness.dart';
@@ -220,7 +221,10 @@ void main() {
     final script = RegExp(r'<script src="([^"]+)"');
     for (final e in site.entries) {
       if (e.key.endsWith('.html')) {
-        expect(e.value.length, lessThan(40 * 1024), reason: e.key);
+        // The plans pages carry every app's folded comparison (about 9 KB
+        // compressed); every other page keeps the 40 KB budget.
+        final budget = e.key == 'plans.html' || e.key == 'fr/forfaits.html' ? 68 * 1024 : 40 * 1024;
+        expect(e.value.length, lessThan(budget), reason: e.key);
         final srcs = script.allMatches(utf8.decode(e.value)).map((m) => m[1]!).toList();
         expect(srcs.length, lessThanOrEqualTo(1), reason: e.key);
         for (final src in srcs) {
@@ -652,7 +656,9 @@ void main() {
         for (final c in cards) {
           expect(c, contains(earlyPreview.of(l)), reason: c.substring(0, 80));
         }
-        final rows = RegExp(r'<tr><th scope="row">([\s\S]*?)</th>').allMatches(h).toList();
+        final rows = RegExp(r'<tr class="bundle-row"><th scope="row">([\s\S]*?)</th>')
+            .allMatches(h)
+            .toList();
         expect(rows.length, shownBundles.length);
         for (final r in rows) {
           expect(r[1], contains(earlyPreview.of(l)));
@@ -702,6 +708,82 @@ void main() {
       }
     });
 
+    test('every non-HR product has a detailed comparison table in both languages', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        final groups = comparisonGroups(ladder.product.id);
+        expect(groups, isNotNull, reason: ladder.product.id);
+        final rowCount = groups!.fold<int>(0, (n, g) => n + g.rows.length);
+        expect(rowCount, greaterThanOrEqualTo(9), reason: ladder.product.id);
+        for (final l in Lang.values) {
+          final b = block(fileFor(plansPath.of(l)), ladder.product, l);
+          expect(
+            b,
+            contains(const Msg('What each plan includes', 'Ce que comprend chaque forfait').of(l)),
+            reason: '${ladder.product.id} heading (${l.name})',
+          );
+          expect(
+            RegExp(r'<tr><th scope="row">').allMatches(b).length,
+            rowCount,
+            reason: '${ladder.product.id} rows (${l.name})',
+          );
+          // Folded like the product pages: closed until the reader opens it.
+          expect(
+            RegExp(r'<details class="everything fold">\s*<summary>').hasMatch(b),
+            isTrue,
+            reason: '${ladder.product.id} fold (${l.name})',
+          );
+          expect(b, isNot(contains('<details class="everything fold" open')));
+        }
+      }
+    });
+
+    test('a comparison table never states a limit its plan card does not', () {
+      // Every figure in a table cell must appear in that plan's own card
+      // (name, who it's for, features), or in the plan its card says it has
+      // everything of, so the table and the cards can't drift apart.
+      String text(Plan p) => [p.name.en, p.forWhom.en, ...p.features.map((m) => m.en)].join(' · ');
+      final number = RegExp(r'\d+');
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        String card(int i) {
+          final own = text(ladder.plans[i]);
+          final inherits = RegExp(r'Everything in (\w+)').firstMatch(own)?[1];
+          final parent = ladder.plans.where((p) => p.name.en == inherits);
+          return [own, ...parent.map(text)].join(' · ');
+        }
+
+        for (final g in comparisonGroups(ladder.product.id)!) {
+          for (final r in g.rows) {
+            for (var i = 0; i < r.cells.length; i++) {
+              final c = r.cells[i];
+              if (c is! Msg) continue;
+              for (final n in number.allMatches(c.en).map((m) => m[0]!)) {
+                if (n == '9' || n == '8') continue; // the 9-8-8 card's name
+                expect(
+                  RegExp('(^|[^0-9])$n([^0-9]|\$)').hasMatch(card(i)),
+                  isTrue,
+                  reason:
+                      '${ladder.product.id}: “${r.label.en}” says $n on '
+                      '${ladder.plans[i].name.en}, and its card does not',
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('French comparison cells use French units', () {
+      for (final ladder in ladders.where((x) => x.product.id != 'hr')) {
+        for (final g in comparisonGroups(ladder.product.id)!) {
+          for (final r in g.rows) {
+            for (final c in r.cells.whereType<Msg>()) {
+              expect(c.fr, isNot(matches(RegExp(r'\d\s*[GT]B\b'))), reason: c.fr);
+            }
+          }
+        }
+      }
+    });
+
     test('yearly is ten times monthly, exactly', () {
       expect(times10('7.99'), '79.90');
       expect(times10('24'), '240.00');
@@ -735,7 +817,7 @@ void main() {
               reason: b.name.en,
             );
           }
-          expect(utf8.encode(body).length, lessThan(36 * 1024), reason: 'plans page (${l.name})');
+          expect(utf8.encode(body).length, lessThan(60 * 1024), reason: 'plans page (${l.name})');
         }
       } finally {
         showAllPrices = false;
