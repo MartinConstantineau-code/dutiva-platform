@@ -21,12 +21,6 @@ const _perMonthTh = Msg('/mo', '/mois');
 String _wrapBand(String inner, {bool tint = false}) =>
     '<section class="band${tint ? ' tint' : ''}"><div class="wrap">\n$inner\n</div></section>';
 
-/// Where a plan's button goes once it is on sale: for now every plan is an
-/// early preview (the founder, 2026-11-26), so the card says so instead.
-String _hrAction(Lang l, Plan p) => '<p class="fine">${esc(_notYet.of(l))}</p>';
-
-const _notYet = Msg('Not available yet', 'Pas encore offert'); // [FR self-authored]
-
 /// Under every app's plans: they are shown early and can't be bought or
 /// switched to yet (the founder, 2026-11-26).
 const previewNote = Msg(
@@ -253,12 +247,14 @@ String _hrTable(Lang l) {
                   '${r.cells.map((c) => '<td>${_cell(c, l)}</td>').join()}</tr>',
             )
             .join('\n');
+        // The group's words in a span stay at the left edge while the
+        // plans scroll sideways on a phone (site.css, table.compare).
         return '<tbody><tr class="group"><th scope="rowgroup" colspan="6">'
-            '${esc(g.heading.of(l))}</th></tr>\n$rows\n</tbody>';
+            '<span>${esc(g.heading.of(l))}</span></th></tr>\n$rows\n</tbody>';
       })
       .join('\n');
   return '<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(caption.of(l))}">'
-      '<table><caption class="sr">${esc(caption.of(l))}</caption>'
+      '<table class="compare hr-compare"><caption class="sr">${esc(caption.of(l))}</caption>'
       '<thead><tr>$head</tr></thead>\n$body\n</table></div>';
 }
 
@@ -393,14 +389,19 @@ final pricingPage = Page(
       ), // [FR self-authored]
     ),
     '<div class="wrap">${notice(l, previewNote)}</div>',
+    // No plan card has a button while every plan is an early preview
+    // (the founder, 2026-11-26); the notice above says so once, and each
+    // card's chip, instead of a "Not available yet" line on every card
+    // (the 2026-11-30 audit).
     _wrapBand(
-      '${planCards(l, hrLadder.plans.take(4).toList(), action: (p) => _hrAction(l, p))}\n'
+      '<h2 class="sr">${esc(const Msg('HR plans', 'Forfaits RH').of(l))}</h2>\n' // [FR self-authored]
+      '${planCards(l, hrLadder.plans.take(4).toList())}\n'
       '${hrLadder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}',
     ),
     section(
       l,
       const Msg('More people, or more clients', 'Plus de personnes, ou plus de clients'),
-      planCards(l, [hrScale, hrPartner], action: (p) => _hrAction(l, p)),
+      planCards(l, [hrScale, hrPartner]),
       intro: const Msg(
         'Scale is for employers with 101 to 250 active employees. Partner is for HR consultants '
             'looking after several organizations, each in its own workspace.',
@@ -418,11 +419,13 @@ final pricingPage = Page(
       l,
       const Msg('What each plan includes', 'Ce que comprend chaque forfait'), // [FR self-authored]
       '${_hrTable(l)}\n'
+      '<p class="fine">${moneyText(const Msg('Partner: each client organization gets Starter’s limits, or Growth’s for {money:CAD:25} more a month.', 'Partner : chaque organisation cliente a les limites de Starter, ou celles de Growth pour {money:CAD:25} de plus par mois.'), l)}</p>\n' // [FR self-authored]
       '<p class="fine">${esc(const Msg('Limits are per workspace. Here’s how we count:', 'Les limites s’appliquent à chaque espace de travail. Voici comment nous comptons :').of(l))}</p>\n' // [FR self-authored]
       '<ul class="lines small">${_footnotes.map((m) => '<li>${esc(m.of(l))}</li>').join()}</ul>',
       intro: const Msg(
-        'On a paid plan, your support questions come straight to Dutiva’s founder.',
-        'Sur un forfait payant, vos questions de soutien vont directement au fondateur de Dutiva.',
+        'On a paid plan, your support questions come straight to the people who build Dutiva.',
+        'Sur un forfait payant, vos questions de soutien vont directement aux personnes qui '
+            'conçoivent Dutiva.',
       ),
     ),
     section(l, const Msg('Common questions', 'Questions fréquentes'), _faqCards(l, _hrFaq)),
@@ -486,10 +489,11 @@ String _appPlans(Lang l, Ladder ladder) {
       ? '<p class="links"><a href="${pricingPath.of(l)}">${esc(const Msg('Compare every HR plan, Scale and Partner', 'Comparer chaque forfait RH, Scale et Partner').of(l))}</a></p>'
       : ''; // [FR self-authored]
   final plans = p.id == 'hr' ? ladder.plans.take(4).toList() : ladder.plans;
-  final notYet = '<p class="fine">${esc(previewNote.of(l))}</p>\n';
   final compare = comparisonGroups(p.id);
   final table = compare == null ? '' : _quickView(l, ladder, compare);
-  return '$head\n$notYet${planCards(l, plans)}\n'
+  // The early-preview line is said once, at the top of the page, not under
+  // every app (the 2026-11-30 audit).
+  return '$head\n${planCards(l, plans)}\n'
       '${ladder.extras.map((m) => '<p class="fine">${moneyText(m, l)}</p>').join('\n')}\n$table\n$more';
 }
 
@@ -608,6 +612,8 @@ final plansPage = Page(
           ),
         ],
       ),
+      // Said once for every app's plans below (the 2026-11-30 audit).
+      '<div class="wrap">${notice(l, previewNote)}</div>',
       section(
         l,
         const Msg(

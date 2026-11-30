@@ -118,7 +118,23 @@ void _fits(String s, double room, {bool bold = false}) {
   }
 }
 
-String mockSvg(Lang l, Mock m) {
+String mockSvg(Lang l, Mock m) =>
+    '<figure class="mock-fig">${_svg(l, m)}<figcaption class="fine">${esc(_caption.of(l))}</figcaption></figure>';
+
+const _caption = Msg(
+  'A simplified drawing, not a screenshot.',
+  'Un dessin simplifié, pas une capture d’écran.',
+); // [FR self-authored]
+
+/// Two apps' drawings side by side, the second set lower, under one
+/// caption: the opening of the home page and the two sides (the 2026-11-30
+/// audit: a picture of the apps where the page had none). Decorative beside
+/// the words, so it is hidden on phones, where it would push them down.
+String mockPair(Lang l, Mock a, Mock b) =>
+    '<figure class="mock-pair">${_svg(l, a)}${_svg(l, b)}'
+    '<figcaption class="fine">${esc(const Msg('Simplified drawings, not screenshots.', 'Des dessins simplifiés, pas des captures d’écran.').of(l))}</figcaption></figure>'; // [FR self-authored]
+
+String _svg(Lang l, Mock m) {
   _misfits.clear();
   final out = StringBuffer();
   var y = 30.0;
@@ -217,9 +233,8 @@ String mockSvg(Lang l, Mock m) {
     'A simplified drawing of ${m.product.name.en}: ${m.screen.en}',
     'Un dessin simplifié de ${m.product.name.fr} : ${m.screen.fr}',
   ).of(l); // [FR self-authored]
-  return '<figure class="mock-fig"><svg class="mock" viewBox="0 0 ${_w.toInt()} ${h.toInt()}" '
-      'role="img" aria-label="${esc(label)}">${_r('f', 0, 0, _w, h, 30)}${_r('k', 8, 8, _w - 16, h - 16, 24)}$out</svg>'
-      '<figcaption class="fine">${esc(const Msg('A simplified drawing, not a screenshot.', 'Un dessin simplifié, pas une capture d’écran.').of(l))}</figcaption></figure>';
+  return '<svg class="mock" viewBox="0 0 ${_w.toInt()} ${h.toInt()}" '
+      'role="img" aria-label="${esc(label)}">${_r('f', 0, 0, _w, h, 30)}${_r('k', 8, 8, _w - 16, h - 16, 24)}$out</svg>';
 }
 
 // ------------------------------------------------------------ the screens --

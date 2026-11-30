@@ -30,12 +30,14 @@ String _contact(Lang l, Product p) {
       '<a href="mailto:support@dutiva.ca?subject=$subject">support@dutiva.ca</a>.</p>';
 }
 
-String _statusBlock(Lang l, Product p, Msg disclaimer) => section(
+String _statusBlock(Lang l, Product p) => section(
   l,
   const Msg('Where it stands', 'Où en est le projet'), // [FR self-authored]
   '${lines(l, [if (p.stage == Stage.development) _status, if (p.previewNote != null) p.previewNote!, _selfServe])}'
   '<div class="actions">${_tryButton(l, p, primary: false)}</div>'
-  '${notice(l, disclaimer)}${_contact(l, p)}',
+  // The standing disclaimer is said once, at the opening (the 2026-11-30
+  // audit), not again here.
+  '${_contact(l, p)}',
 );
 
 /// The way into the product's app (the founder, 2026-11-25).
@@ -281,7 +283,7 @@ final pressPage = Page(
       const Msg('On the desk', 'Sur le bureau'), // [FR self-authored]
       cards(l, _pressCards.take(3).toList()),
     ),
-    _statusBlock(l, press, pressDisclaimer),
+    _statusBlock(l, press),
     everything(l, [
       section(l, const Msg('And also', 'Et aussi'), cards(l, _pressCards.skip(3).toList())),
     ]), // [FR self-authored]
@@ -345,7 +347,7 @@ final opsPage = Page(
       const Msg('What it holds', 'Ce qu’elle contient'), // [FR self-authored]
       cards(l, _opsCards.take(3).toList()),
     ),
-    _statusBlock(l, ops, opsDisclaimer),
+    _statusBlock(l, ops),
     everything(l, [
       section(l, const Msg('And also', 'Et aussi'), cards(l, _opsCards.skip(3).toList())),
     ]), // [FR self-authored]
@@ -435,7 +437,7 @@ final sentinelPage = Page(
         ),
       ]),
     ),
-    _statusBlock(l, sentinel, sentinelDisclaimer),
+    _statusBlock(l, sentinel),
     everything(l, [
       section(l, const Msg('And also', 'Et aussi'), cards(l, _sentinelCards.skip(3).toList())),
     ]), // [FR self-authored]

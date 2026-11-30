@@ -1,6 +1,6 @@
-# The assistants' portraits (draft)
+# The assistants' portraits
 
-One set of seven, in Mira’s style, for the founder’s review (2026-11-29; fourth pass).
+One set of seven, in Mira’s style (2026-11-29; fourth pass; on the site since 2026-11-30).
 Made by `tool/assistant_portraits.py` from Mira's own head in
 `packages/dutiva_mira/art/figure.svg`, so every face shares her shapes.
 
@@ -14,7 +14,9 @@ Made by `tool/assistant_portraits.py` from Mira's own head in
 | Helm | Ops | Short black hair, light stubble, an ochre quarter-zip |
 | Vigil | Sentinel | Short silver hair swept to the side, a small stud, an indigo jacket |
 
-Each sits in a disc ringed in its app's colour. Nothing ships from here
-until the set is approved; the site and apps would then use these files.
+Each sits in a disc ringed in its app's colour. The founder approved the
+set for the site on 2026-11-30: `site/tool/portraits_webp.py` renders these
+files to `site/assets/assistants/` for the assistants page. The apps don't
+use them yet.
 
 `assistants-draft.png` is the review sheet; `assistants-closeups.png` shows the faces large.

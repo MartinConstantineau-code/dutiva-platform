@@ -19,6 +19,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The scrollbar's room is kept on every page, so the header doesn't
+     shift between a short page and a long one (the 2026-11-30 audit). */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -401,6 +404,17 @@ img.tile {
   box-shadow: 0 0 0 1px var(--line-strong);
 }
 
+/* The same edge wherever else a mark sits, so a dark tile (Invest,
+   Careers) never melts into a dark card (the 2026-11-30 audit). */
+.mark-cluster img:not(.tile),
+.family img:not(.tile),
+img.fi:not(.tile),
+.app-band-head img:not(.tile),
+.feature-head img:not(.tile),
+.quick-head img {
+  box-shadow: 0 0 0 1px light-dark(transparent, var(--line-strong));
+}
+
 /* Hero */
 
 .hero {
@@ -595,7 +609,7 @@ body.page-fill .hero-home {
 
 .hero-home h1 .accent {
   color: var(--gold);
-  margin-top: var(--space-md);
+  margin-top: calc(var(--space-md) + 0.14em);
 }
 
 .hero-home h1 .accent::before {
@@ -621,10 +635,10 @@ body.page-fill .hero-home {
   padding: 0;
   display: grid;
   gap: var(--space-md);
-  max-width: 680px;
 }
 
 .home-door a {
+  height: 100%;
   display: grid;
   grid-template-columns: 56px 1fr 24px;
   align-items: center;
@@ -643,26 +657,10 @@ body.page-fill .hero-home {
   border-color: var(--signal);
 }
 
-.home-door:not(.featured) a {
-  background: transparent;
-  box-shadow: none;
-}
-
-.home-door.featured .door-icon {
-  background: light-dark(var(--signal), var(--floor));
-  color: light-dark(var(--on-fill), var(--text1));
-}
-
-.home-door:not(.featured) .door-icon {
+/* The two doors weigh the same; only their pictograms differ. */
+.home-door.you .door-icon {
   background: var(--gold-soft);
   color: var(--gold);
-}
-
-.home-door.featured a {
-  --door-bg: light-dark(var(--panel), var(--text1));
-  --door-text: light-dark(var(--text1), var(--floor));
-  background: var(--door-bg);
-  color: var(--door-text);
 }
 
 .door-icon {
@@ -712,8 +710,53 @@ body.page-fill .hero-home {
 
 @media (min-width: 840px) {
   .home-doors {
-    max-width: none;
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Two apps' drawings beside an opening (mocks.dart, mockPair): only where
+   there is room beside the words. */
+.mock-pair {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .hero-home .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-areas: "text pair" "doors doors";
+    column-gap: var(--space-xxl);
+    align-items: center;
+  }
+
+  .home-text {
+    grid-area: text;
+  }
+
+  .hero-home .mock-pair {
+    grid-area: pair;
+  }
+
+  .home-doors {
+    grid-area: doors;
+  }
+
+  .mock-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    align-items: start;
+    margin: 0;
+  }
+
+  .mock-pair .mock:nth-of-type(2) {
+    margin-top: var(--space-xxl);
+  }
+
+  .mock-pair figcaption {
+    grid-column: 1 / -1;
+    margin: 0;
+    text-align: center;
   }
 }
 
@@ -748,8 +791,11 @@ body.page-fill .hero-home {
   font-size: var(--size-title);
 }
 
-.feature-head .chip-row {
-  margin-left: auto;
+/* Beside the name on a wide card; on a phone, under it at the left edge. */
+@media (min-width: 600px) {
+  .feature-head .chip-row {
+    margin-left: auto;
+  }
 }
 
 .feature-lead {
@@ -987,6 +1033,31 @@ body.page-fill .hero-home {
   padding: var(--space-lg) var(--space-xl);
   min-height: var(--layout-target);
   font-weight: 600;
+  /* The same chevron on the right as every other fold on the site. */
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0.4em 2px 0 0;
+  border: solid;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.faq details[open] summary::after {
+  margin-top: 0.7em;
+  transform: rotate(-135deg);
 }
 
 .faq summary:focus-visible {
@@ -1151,6 +1222,45 @@ body.page-fill .hero-home {
   left: 0;
   z-index: 1;
   background: var(--floor);
+}
+
+/* While the plans scroll sideways, a soft edge says more lies to the right. */
+@media (max-width: 1023px) {
+  .table-wrap table.compare thead th:first-child,
+  .table-wrap table.compare tbody th[scope="row"] {
+    box-shadow: 6px 0 8px -6px var(--scrim);
+  }
+
+  /* HR's six columns: room for whole words, scrolled rather than broken. */
+  .table-wrap table.hr-compare {
+    min-width: 800px;
+  }
+
+  .table-wrap table.hr-compare th,
+  .table-wrap table.hr-compare td {
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+
+  .table-wrap table.hr-compare thead th:first-child {
+    width: 24%;
+  }
+}
+
+/* HR's comparison is long: where it fits the window, its plan names stay
+   in view under the header as the rows go by. */
+@media (min-width: 1024px) {
+  .table-wrap:has(> .hr-compare) {
+    overflow: visible;
+  }
+
+  .table-wrap table.compare.hr-compare thead th {
+    position: sticky;
+    top: 64px;
+    z-index: 2;
+    background: var(--floor);
+    box-shadow: 0 1px 0 var(--line);
+  }
 }
 
 /* A group's heading spans the row; its words stay at the left edge too. */
@@ -1433,10 +1543,12 @@ body.page-fill .hero-home {
   align-items: center;
   min-height: 36px;
   color: var(--text2);
+  text-decoration: none;
 }
 
 .app-band-links a:not(.btn):hover {
   color: var(--text1);
+  text-decoration: underline;
 }
 
 .app-band .fine {
@@ -1459,6 +1571,28 @@ body.page-fill .hero-home {
 
 .foot-minimal .copy {
   margin-top: 0;
+}
+
+.foot-row ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+}
+
+.foot-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-target);
+  color: var(--text2);
+  text-decoration: none;
+}
+
+.foot-row a:hover {
+  color: var(--text1);
+  text-decoration: underline;
 }
 
 .foot-grid {
@@ -1707,9 +1841,39 @@ svg.fi {
     grid-template-columns: repeat(4, 1fr);
   }
 
+  /* Five cards read as three, then two wider ones: no row with a gap. */
+  .cards:has(> li:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .cards:has(> li:nth-child(5):last-child) > li {
+    grid-column: span 2;
+  }
+
+  .cards:has(> li:nth-child(5):last-child) > li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
 }
 
 @media (min-width: 1024px) {
+  /* Four plans side by side, so they compare at a glance. The popular
+     plan's label sits on its card's edge, so every plan's name lines up. */
+  .cards.plans:has(> li:nth-child(4):last-child) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .card.plan.popular {
+    position: relative;
+  }
+
+  .card.plan.popular .chip.open {
+    position: absolute;
+    top: -13px;
+    right: var(--space-lg);
+    background: linear-gradient(var(--signal-soft), var(--signal-soft)), var(--panel);
+    border: 1px solid var(--signal);
+  }
+
   /* The company on the left, then its four columns. */
   .foot-grid {
     grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
@@ -2146,6 +2310,25 @@ svg.fi {
   .hero-grid .mock-fig {
     margin-top: 0;
   }
+
+  .hero-grid:has(> .mock-pair) {
+    display: block;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero-grid {
+    grid-template-columns: 1fr 300px;
+  }
+
+  .hero-grid .mock-fig {
+    max-width: 300px;
+  }
+
+  .hero-grid:has(> .mock-pair) {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+  }
 }
 
 /* A card's line drawing (icons.dart): the signal colour on a soft disc. */
@@ -2164,9 +2347,11 @@ svg.fi {
   stroke-linejoin: round;
 }
 
-/* The assistants page: a name badge stands in for each portrait. */
-.crew .badge {
+/* The assistants page: each one's portrait from the drawn set. */
+.crew .portrait {
   display: block;
+  width: 112px;
+  height: 112px;
   margin-bottom: 0.75rem;
 }
 .crew .who-app {

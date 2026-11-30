@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Dutiva HR, draft C: a staff badge">
+  <rect width="128" height="128" rx="34" fill="#4E2A5A"/>
+  <g fill="none" stroke="#FBF3E4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="36" y="32" width="56" height="70" rx="9"/>
+    <path d="M56 22h16"/>
+    <circle cx="64" cy="58" r="9"/>
+    <path d="M50 84c0-9 6-13 14-13s14 4 14 13"/>
+  </g>
+  <path d="M52 94h24" fill="none" stroke="#E2B65A" stroke-width="8" stroke-linecap="round"/>
+</svg>

@@ -83,6 +83,13 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    that is not open yet states none. Using an app is unchanged: HR's
    workspace still opens on its free plan.
 
+   **Amended 2026-11-30 (the founder, after the site's visual audit):**
+   status is said once, quietly. Every plan and bundle still says
+   **Early preview** and no plan card has a button, but the line that
+   they aren't on sale appears once at the top of `/plans` and of HR's
+   `/pricing`, not under every app, and HR's cards no longer each say
+   "Not available yet".
+
 7. **Price stability: no scheduled increases.** Prices change only when
    the margin guard says so (a plan's worst-case margin below 20%, or a
    change in a provider's price, the exchange rate or a store fee), never

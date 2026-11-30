@@ -133,7 +133,7 @@ final investPage = Page(
           'ou les questions, écrivez à support@dutiva.ca.'), Msg('We let people in a few at a time, and a person reads each request. Asking doesn’t '
           'guarantee a spot.', 'Nous accueillons les gens quelques-uns à la fois, et une personne lit chaque '
           'demande. Demander ne garantit pas une place.')])}<div class="actions">${button('$_site/', const Msg('Ask for an invite', 'Demander une invitation').of(l), primary: true)}</div>'
-      '${notice(l, investDisclaimer)}'
+      // The disclaimer stands once, at the opening (the 2026-11-30 audit).
       '<p class="links">'
       '<a href="$_site/legal/privacy">${esc(const Msg('Privacy', 'Confidentialité').of(l))}</a> · '
       '<a href="$_site/legal/terms">${esc(const Msg('Terms', 'Conditions').of(l))}</a> · '

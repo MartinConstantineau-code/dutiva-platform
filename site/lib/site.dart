@@ -216,6 +216,13 @@ String renderPage(
 </div>
 ${footer.map((g) => _footerGroup(g, l, assets)).join('\n')}
 </div>''';
+  // The home portal keeps one screen, but not a dead end: the company's
+  // links in one short row above the legal lines (the 2026-11-30 audit).
+  final footerRow = !page.minimalFooter
+      ? ''
+      : '<nav class="wrap foot-row" aria-label="${esc(Chrome.company.of(l))}"><ul>'
+            '${footer.where((g) => g.title == Chrome.company).expand((g) => g.links).map((x) => '<li><a href="${esc(x.path.of(l))}">${esc(x.label.of(l))}</a></li>').join()}'
+            '</ul></nav>';
   final footerLanguage = page.minimalFooter
       ? ''
       : '<p class="copy foot-lang"><a href="$otherPath" hreflang="${l.other.htmlLang}" lang="${l.other.htmlLang}">${esc(Chrome.readIn.of(l))}</a></p>';
@@ -271,7 +278,7 @@ ${themeToggle(l)}
 ${page.body(l)}
 </main>
 ${band?.call(page.app, l) ?? ''}<footer class="foot${page.minimalFooter ? ' foot-minimal' : ''}">
-$footerTop
+$footerTop$footerRow
 <div class="wrap foot-base">
 <p class="copy">${esc(Chrome.copyright.of(l))}</p>
 <p class="copy">${esc(Chrome.siteNote.of(l))}${page.minimalFooter ? ' <a href="${Chrome.privacyPath.of(l)}">${esc(Chrome.privacy.of(l))}</a>' : ''}</p>
@@ -323,6 +330,16 @@ String button(String href, String label, {bool primary = false}) {
       '${external ? ' rel="noopener"' : ''}>${esc(label)}</a>';
 }
 
+/// A page's title reads as a line, not a sentence: one that is a single
+/// sentence drops its closing period; a title of two sentences ("Know why
+/// you own it. Know when that stops being true.") keeps its stops. One rule
+/// for the site's own pages and HR's carried ones (the 2026-11-30 audit).
+String headline(String s) {
+  if (!s.endsWith('.') || s.endsWith('..')) return s;
+  final body = s.substring(0, s.length - 1);
+  return RegExp(r'[.!?](\s|$)').hasMatch(body) ? s : body;
+}
+
 /// The opening of a page: a small line above, the title, the lead and the
 /// actions.
 String hero({
@@ -340,7 +357,7 @@ String hero({
       : '<img class="hero-mark" src="$mark" alt="${esc(markAlt?.of(l) ?? '')}" width="64" height="64">';
   final text =
       '''$img${eyebrow == null ? '' : '<p class="eyebrow">${esc(eyebrow.of(l))}</p>'}
-<h1>${esc(title.of(l))}</h1>
+<h1>${esc(headline(title.of(l)))}</h1>
 ${lead.map((p) => '<p class="lead">${esc(p.of(l))}</p>').join('\n')}
 ${actions.isEmpty ? '' : '<div class="actions">$actions</div>'}''';
   // With an aside, the text and the aside sit side by side on wide windows.

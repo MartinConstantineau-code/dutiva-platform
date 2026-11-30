@@ -1522,8 +1522,8 @@ const _hr = <String, About>{
   'Support': About(
     Msg('Help from Dutiva by email.', 'L’aide de Dutiva par courriel.'),
     Msg(
-      'We reply in writing, in English or French. On a paid plan, your questions come straight to Dutiva’s founder.',
-      'Nous répondons par écrit, en français ou en anglais. Sur un forfait payant, vos questions vont directement au fondateur de Dutiva.',
+      'We reply in writing, in English or French. On a paid plan, your questions come straight to the people who build Dutiva.',
+      'Nous répondons par écrit, en français ou en anglais. Sur un forfait payant, vos questions vont directement aux personnes qui conçoivent Dutiva.',
     ),
   ),
   'Support queue priority': About(

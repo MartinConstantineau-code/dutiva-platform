@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Dutiva HR, draft A: a person and a page">
+  <rect width="128" height="128" rx="34" fill="#4E2A5A"/>
+  <g fill="none" stroke="#FBF3E4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="62" y="26" width="40" height="54" rx="7"/>
+    <path d="M72 40h20M72 52h20"/>
+    <circle cx="44" cy="58" r="11"/>
+    <path d="M22 102c0-17 10-25 22-25s22 8 22 25"/>
+  </g>
+  <path d="M73 66l6 6 12-12" fill="none" stroke="#E2B65A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

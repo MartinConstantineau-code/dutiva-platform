@@ -4,18 +4,21 @@
 import 'dart:convert';
 
 import '../site.dart';
+import 'mocks.dart';
 
 /// One large door on the home page. The pictogram and chevron are SVG rather
-/// than type, keeping the site's no-emoji rule.
+/// than type, keeping the site's no-emoji rule. The two doors weigh the same
+/// (the founder, 2026-11-29: equal weight to organizations and people); only
+/// their pictograms' colours tell them apart.
 String _homeDoor({
   required Lang l,
   required Msg label,
   required Msg line,
   required Msg to,
   required String icon,
-  bool featured = false,
+  required String kind,
 }) =>
-    '''<li class="home-door${featured ? ' featured' : ''}"><a href="${to.of(l)}">
+    '''<li class="home-door $kind"><a href="${to.of(l)}">
 <span class="door-icon" aria-hidden="true">$icon</span>
 <span class="door-copy"><strong>${esc(label.of(l))}</strong><small>${esc(line.of(l))}</small></span>
 <svg class="door-chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -57,11 +60,14 @@ Page homePage(Map<String, String> assets) => Page(
   body: (l) => [
     '''<section class="hero hero-home">
 <div class="wrap">
+<div class="home-text">
 <h1><span>${esc(const Msg('Run your organization.', 'Gérez votre organisation.').of(l))}</span><span class="accent">${esc(const Msg('Look after yourself.', 'Prenez soin de vous.').of(l))}</span></h1>
 <p class="lead">${esc(const Msg('Canadian apps in English and French. Pick where to start.', 'Des applications canadiennes en français et en anglais. Choisissez où commencer.').of(l))}</p>
+</div>
+${mockPair(l, hrMock, wellnessMock)}
 <ul class="home-doors">
-${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules, and more to come', 'Conformité RH fédérale, ontarienne et québécoise, et plus à venir'), to: Side.organizations.path, icon: _briefcaseIcon, featured: true)}
-${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon)}
+${_homeDoor(l: l, label: const Msg('For your organization', 'Pour votre organisation'), line: const Msg('HR compliance for federal, Ontario and Québec rules, and more to come', 'Conformité RH fédérale, ontarienne et québécoise, et plus à venir'), to: Side.organizations.path, icon: _briefcaseIcon, kind: 'org')}
+${_homeDoor(l: l, label: const Msg('For you', 'Pour vous'), line: const Msg('Private apps for your health, money, career and files', 'Des applications privées pour votre santé, votre argent, votre carrière et vos fichiers'), to: Side.you.path, icon: _heartIcon, kind: 'you')}
 </ul>
 
 </div>
@@ -113,10 +119,12 @@ final privacyPage = Page(
         ),
         Msg(
           'No analytics, no advertising and no third-party scripts or fonts. The one script, '
-              'served from this site, only switches the theme.',
+              'served from this site, only switches the theme and lets the Escape key close the '
+              'menu.',
           // [FR self-authored]
           'Aucune analytique, aucune publicité, aucun script ni police de tiers. Le seul '
-              'script, servi par ce site, ne fait que changer le thème.',
+              'script, servi par ce site, ne fait que changer le thème et permettre de fermer le '
+              'menu avec la touche Échap.',
         ),
         Msg(
           'Like any web server, our hosting provider may keep standard request logs, such as '

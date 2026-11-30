@@ -1,23 +1,17 @@
 // The assistants page (the founder, 2026-11-29): the seven assistants
 // across Dutiva's apps, side by side, and the rules they share. Each one
-// is shown with a name badge in its app's colour. The badge stands in for
-// a portrait: the drawn set (docs/design/assistants/) is a draft and stays
-// off the site until it is ready, and it can replace the badge without
-// changing the page. Every line here repeats what the app's own page says.
+// is shown with its portrait from the drawn set in Mira's style
+// (docs/design/assistants/, approved for the site by the founder on
+// 2026-11-30), rendered to assets/assistants/ at 224 px by tool/portraits_webp.py. Every line here repeats what the app's own page says.
 
 import '../products.dart';
 import '../site.dart';
 
-/// One assistant: its name, its app, its badge colours and its line.
+/// One assistant: its name, its app and its line.
 class Assistant {
-  const Assistant(this.name, this.product, this.ring, this.ink, this.line);
+  const Assistant(this.name, this.product, this.line);
   final String name;
   final Product product;
-
-  /// The badge's fill (the portraits' ring colour) and its letter's colour,
-  /// chosen so the letter reads against the fill.
-  final String ring;
-  final String ink;
   final Msg line;
 }
 
@@ -25,8 +19,6 @@ const assistants = [
   Assistant(
     'Advisor',
     hr,
-    '#c39a3a',
-    '#1f1a10',
     Msg(
       'Answers HR questions. It names the statute, not just the province, and can draft the '
           'next step for your review.',
@@ -38,8 +30,6 @@ const assistants = [
   Assistant(
     'Claire',
     careers,
-    '#27573a',
-    '#ffffff',
     Msg(
       'Optional. Claire can tailor your resume, draft a cover letter and help you prepare for '
           'interviews.',
@@ -51,8 +41,6 @@ const assistants = [
   Assistant(
     'Mira',
     wellness,
-    '#4f7f57',
-    '#ffffff',
     Msg(
       'Keeps track with you. Mira remembers what you logged and points back at patterns, so '
           'the record doesn’t sit there unread.',
@@ -64,8 +52,6 @@ const assistants = [
   Assistant(
     'Tally',
     invest,
-    '#2e6f73',
-    '#ffffff',
     Msg(
       'Drafts the reason behind a holding, which you edit and accept. Every reply names the '
           'model that wrote it and where it ran.',
@@ -77,8 +63,6 @@ const assistants = [
   Assistant(
     'Paige',
     press,
-    '#a5532f',
-    '#ffffff',
     Msg(
       'Writes drafts and makes suggestions. You decide what to use.',
       'Rédige des ébauches et fait des suggestions. Vous décidez de ce que vous retenez.',
@@ -87,8 +71,6 @@ const assistants = [
   Assistant(
     'Helm',
     ops,
-    '#8a6a1f',
-    '#ffffff',
     Msg(
       'Suggests next steps. You decide which ones to take.',
       'Suggère les prochaines étapes. Vous choisissez celles à suivre.',
@@ -97,8 +79,6 @@ const assistants = [
   Assistant(
     'Vigil',
     sentinel,
-    '#2c3d6b',
-    '#ffffff',
     Msg(
       'Explains what the checks found, writes drafts and suggests next steps. A person makes '
           'the decision.',
@@ -109,17 +89,19 @@ const assistants = [
   ),
 ];
 
-/// The badge: the assistant's initial on its app's colour.
-String badge(Assistant a) =>
-    '<svg class="badge" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">'
-    '<circle cx="28" cy="28" r="28" fill="${a.ring}"/>'
-    '<text x="28" y="37" text-anchor="middle" font-size="26" font-family="Lora, Georgia, serif" '
-    'fill="${a.ink}">${a.name[0]}</text></svg>';
+/// The portrait's asset: the drawn set's file for this assistant.
+String portraitAsset(Assistant a) => 'assistants/${a.name.toLowerCase()}.webp';
+
+/// The portrait, ringed in its app's colour. Its name is the heading beside
+/// it, so the picture itself says nothing more to a screen reader.
+String portrait(Assistant a) =>
+    '<img class="portrait" src="{asset:${portraitAsset(a)}}" alt="" width="112" height="112" '
+    'loading="lazy">';
 
 String _card(Lang l, Assistant a) {
   final app = a.product.name.of(l);
   final where = l.french ? 'Dans $app' : 'In $app';
-  return '<li class="card who">${badge(a)}<h3>${esc(a.name)}</h3>'
+  return '<li class="card who">${portrait(a)}<h3>${esc(a.name)}</h3>'
       '<p class="who-app"><a href="${a.product.path.of(l)}">${esc(where)}</a></p>'
       '<p>${esc(a.line.of(l))}</p></li>';
 }

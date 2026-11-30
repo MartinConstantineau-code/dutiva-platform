@@ -120,7 +120,7 @@ String _block(Map<String, dynamic> b, Lang l) => switch (b['t']) {
   'hero' =>
     '<section class="hero"><div class="wrap">\n'
         '<p class="eyebrow">${_t(b['eyebrow'], l)}</p>\n'
-        '<h1>${_t(b['title'], l)}</h1>\n'
+        '<h1>${headline(_t(b['title'], l))}</h1>\n'
         '<p class="lead">${_t(b['intro'], l)}</p>\n'
         '</div></section>',
   'section' =>
@@ -226,7 +226,12 @@ String _cards(Map<String, dynamic> b, Lang l) {
       })
       .join('\n');
   final list = '<$tag class="cards${numbered ? ' steps' : ''}">\n$items\n</$tag>';
-  return b['band'] == true ? '<section class="band"><div class="wrap">$list</div></section>' : list;
+  // A band of cards straight under the opening (the blog's articles) gets
+  // a heading for readers that list them, so h3 never follows h1 (the
+  // 2026-11-30 audit).
+  return b['band'] == true
+      ? '<section class="band"><div class="wrap"><h2 class="sr">${esc(const Msg('Articles', 'Articles').of(l))}</h2>$list</div></section>'
+      : list;
 }
 
 String _chips(Map<String, dynamic> b, Lang l) {
@@ -323,7 +328,10 @@ String _timeline(Map<String, dynamic> b, Lang l) {
             '<h2>${_t(e['title'], l)}</h2><p>${_t(e['body'], l)}</p></li>',
       )
       .join('\n');
-  return '<section class="band"><div class="wrap narrow">\n<p class="fine">${_t(b['byline'], l)}</p>\n'
+  // HR's own log; every app's changes, HR's included, are in What's new.
+  final whatsNew = l.french ? '/fr/nouveautes' : '/whats-new';
+  return '<section class="band"><div class="wrap narrow">\n<p class="fine">${_t(b['byline'], l)} · '
+      '<a href="$whatsNew">${esc(const Msg('Every app’s changes are in What’s new', 'Les changements de chaque application sont dans Nouveautés').of(l))}</a></p>\n' // [FR self-authored]
       '<ol class="timeline">\n$items\n</ol>\n</div></section>';
 }
 
@@ -337,7 +345,7 @@ String _doc(Map<String, dynamic> b, Lang l) {
     if (b['note'] != null) '<p class="notice">${_t(b['note'], l)}</p>',
     '<div$lang>',
     if (b['kicker'] != null) '<p class="kicker">${_t(b['kicker'], l)}</p>',
-    '<h1>${_t(b['title'], l)}</h1>',
+    '<h1>${headline(_t(b['title'], l))}</h1>',
     if (b['byline'] != null) '<p class="fine">${_t(b['byline'], l)}</p>',
     if (meta.isNotEmpty)
       '<p class="fine">${meta.map((m) => '${_t(m['label'], l)}${m['iso'] == null ? _t(m['display'], l) : '<time datetime="${esc(m['iso'] as String)}">${_t(m['display'], l)}</time>'}').join(' · ')}</p>',

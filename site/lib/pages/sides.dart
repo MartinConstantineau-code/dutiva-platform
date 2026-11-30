@@ -6,6 +6,7 @@ import '../money.dart';
 import '../products.dart';
 import '../site.dart';
 import 'hr.dart';
+import 'mocks.dart';
 import 'parts.dart';
 
 final youPage = Page(
@@ -39,8 +40,10 @@ final youPage = Page(
           'Chacune est en français et en anglais, a son propre compte et garde pour elle ce '
               'que vous y mettez.',
         ),
-        ?stageLine(listedFor(Side.you)),
+        // Each app's card carries its stage, so the opening doesn't say it
+        // again (the 2026-11-30 audit: status shown once, quietly).
       ],
+      aside: mockPair(l, wellnessMock, investMock),
       actions: [
         button('#apps', const Msg('See the apps', 'Voir les applications').of(l), primary: true),
         button(
@@ -142,8 +145,9 @@ final organizationsPage = Page(
                 'et en anglais. Chacune a sa propre connexion pour votre équipe : commencez par '
                 'celle dont vous avez besoin maintenant, et ajoutez les autres plus tard.',
           ),
-          ?stageLine(listedFor(Side.organizations)),
+          // Each app's card carries its stage (the 2026-11-30 audit).
         ],
+        aside: mockPair(l, hrMock, pressMock),
         actions: [
           button(
             hrApp,
@@ -214,9 +218,11 @@ ${notice(l, hrDisclaimer)}
       section(
         l,
         const Msg('For your people', 'Pour votre personnel'), // [FR self-authored]
+        // Whole cards link, like every other card on the page (the
+        // 2026-11-30 audit).
         '''<ul class="cards">
-<li class="card"><h3>${esc(const Msg('Offer Dutiva Wellness', 'Offrir Dutiva Mieux-être').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="more"><a href="${wellness.path.of(l)}">${esc(navLabel(wellness).of(l))}</a></p></li>
-<li class="card"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="more"><a href="${careers.path.of(l)}">${esc(careers.name.of(l))}</a></p></li>
+<li class="card product"><a href="${wellness.path.of(l)}"><h3>${esc(const Msg('Offer Dutiva Wellness', 'Offrir Dutiva Mieux-être').of(l))}</h3><p>${esc(const Msg('Give your people a private space to keep track of how they’re doing. You never see their check-ins, habits or journal entries.', 'Offrez à votre personnel un espace privé pour suivre comment il va. Vous ne voyez jamais ses bilans, ses habitudes ni ses entrées de journal.').of(l))}</p><p class="product-area">${esc(navLabel(wellness).of(l))}</p></a></li>
+<li class="card product"><a href="${careers.path.of(l)}"><h3>${esc(const Msg('Hiring', 'Recrutement').of(l))}</h3><p>${esc(const Msg('Post your roles from the same workspace you use for the rest of your HR. People looking for work find them on Dutiva Careers.', 'Publiez vos postes depuis l’espace que vous utilisez pour le reste de vos RH. Les gens qui cherchent un emploi les trouvent sur Dutiva Carrières.').of(l))}</p><p class="product-area">${esc(careers.name.of(l))}</p></a></li>
 </ul>''', // [FR self-authored]
       ),
       _closing(

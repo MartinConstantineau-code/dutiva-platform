@@ -98,7 +98,7 @@ final _bands = {
   for (final p in [press, ops, sentinel])
     p.id: _Band(p, [
       _Link(
-        const Msg('Try the testing build', 'Essayer la version d’essai'),
+        const Msg('Open the app', 'Ouvrir l’application'),
         Msg.same(p.app!),
         primary: true,
       ), // [FR self-authored]
@@ -189,7 +189,7 @@ final _help = <Product, (List<_Link>, Msg?)>{
     p: (
       [
         _Link(
-          const Msg('Open the testing build', 'Ouvrir la version d’essai'),
+          const Msg('Open the app', 'Ouvrir l’application'),
           Msg.same(p.app!),
         ), // [FR self-authored]
         _Link(

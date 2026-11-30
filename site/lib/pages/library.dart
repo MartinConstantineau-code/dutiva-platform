@@ -144,7 +144,8 @@ final libraryPage = Page(
         'La connexion n’est pas encore construite. Nous n’avons pas de date à annoncer.',
       )])}'
       '<div class="actions">${_try(l, primary: false)}</div>'
-      '${notice(l, libraryKeyNotice)}${_contact(l)}',
+      // The key notice stands once, at the opening (the 2026-11-30 audit).
+      '${_contact(l)}',
     ),
     everything(l, [
       section(

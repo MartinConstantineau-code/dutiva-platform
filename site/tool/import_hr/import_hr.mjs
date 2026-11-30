@@ -201,6 +201,48 @@ const FIXES = [
     replace: "commencez avec le forfait gratuit, sans limite de durée. Les forfaits payants, avec plus d’espace et un soutien mené par le fondateur, sont présentés sur dutiva.ca/tarifs.",
     why: "The founder, 2026-11-29: every app is in development, and the words stay true either way",
   },
+  // The founder, 2026-11-29: the site speaks as the company, with no
+  // personal presence (About, guides' bylines, the changelog, the FAQ).
+  {
+    find: " Martin Constantineau is Founder and CEO and the sole director of record.",
+    replace: "",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: " Martin Constantineau est fondateur et chef de la direction et l’unique administrateur inscrit.",
+    replace: "",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "founder-led support",
+    replace: "support straight from the people who build Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "soutien mené par le fondateur",
+    replace: "soutien offert directement par les personnes qui conçoivent Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "Updates from Martin Constantineau, Founder & CEO",
+    replace: "Updates from Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "Mises à jour de Martin Constantineau, fondateur et chef de la direction",
+    replace: "Mises à jour de Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "Written by Martin Constantineau, Founder & CEO",
+    replace: "Written by Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
+  {
+    find: "Rédigé par Martin Constantineau, fondateur et chef de la direction",
+    replace: "Rédigé par Dutiva",
+    why: "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
+  },
 ]
 const fixHits = new Map(FIXES.map((f) => [f.find, 0]))
 

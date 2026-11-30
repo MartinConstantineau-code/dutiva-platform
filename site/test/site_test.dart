@@ -242,8 +242,10 @@ void main() {
         }
       }
       // The one stylesheet, cached for every page: 32 KB since the plan
-      // comparisons gained their ⓘ boxes and the apps' quick views.
-      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(32 * 1024));
+      // comparisons gained their ⓘ boxes and the apps' quick views; 36 KB
+      // since the 2026-11-30 audit (the openings' drawings, HR's sticky
+      // comparison, one fold style, rows without gaps).
+      if (e.key.endsWith('.css')) expect(e.value.length, lessThan(36 * 1024));
       if (e.key.endsWith('.js')) expect(e.value.length, lessThan(2 * 1024));
     }
   });
@@ -401,7 +403,7 @@ void main() {
       }
     });
 
-    test('every app in development is labelled so, and the side pages say it once', () {
+    test('every app in development is labelled so, once: by its chip on the side pages', () {
       final dev = Stage.development.label!;
       for (final l in Lang.values) {
         for (final side in Side.values) {
@@ -412,8 +414,10 @@ void main() {
             greaterThanOrEqualTo(inDev.length - (side == Side.organizations ? 1 : 0)),
             reason: side.name,
           );
+          // The cards' chips say it; the opening doesn't repeat it (the
+          // founder, 2026-11-30: status shown once, quietly).
           final line = stageLine(listedFor(side));
-          if (line != null) expect(t, contains(line.of(l)), reason: side.name);
+          if (line != null) expect(t, isNot(contains(line.of(l))), reason: side.name);
         }
         for (final p in products.where((p) => p.stage == Stage.development)) {
           expect(body(p, l), contains(dev.of(l)), reason: p.id);
@@ -677,12 +681,15 @@ void main() {
         }
       }
       expect(mainText('plans.html'), contains('you can’t buy one yet'));
-      for (final x in ladders) {
-        expect(
-          block('plans.html', x.product, Lang.en),
-          contains('you can’t buy or switch to any of them just yet'),
-          reason: x.product.id,
-        );
+      // Said once for every app, at the top (the 2026-11-30 audit), and
+      // never as a "Not available yet" line on a card.
+      expect(
+        'you can’t buy or switch to any of them just yet'.allMatches(mainText('plans.html')).length,
+        1,
+      );
+      for (final file in ['plans.html', 'pricing.html', 'fr/forfaits.html', 'fr/tarifs.html']) {
+        expect(mainText(file), isNot(contains('Not available yet')), reason: file);
+        expect(mainText(file), isNot(contains('Pas encore offert')), reason: file);
       }
       // Nothing to buy or switch to: no plan card holds a link, on any page.
       for (final file in [
@@ -900,6 +907,71 @@ void main() {
       }
     });
 
+    test('the site speaks as the company everywhere, not only on About', () {
+      for (final e in html.entries) {
+        for (final gone in [
+          'Martin Constantineau',
+          'founder-led',
+          'mené par le fondateur',
+          'Dutiva’s founder',
+          'fondateur de Dutiva',
+        ]) {
+          expect(e.value, isNot(contains(gone)), reason: '${e.key}: $gone');
+        }
+      }
+      expect(site.keys.where((k) => k.contains('martin')), isEmpty);
+    });
+
+    test('a one-sentence page title has no closing period (the 2026-11-30 audit)', () {
+      final h1 = RegExp(r'<h1>([^<]*)</h1>');
+      for (final e in html.entries) {
+        for (final m in h1.allMatches(e.value)) {
+          expect(headline(decode(m[1]!)), decode(m[1]!), reason: e.key);
+        }
+      }
+    });
+
+    test('the home portal stays one screen, with the company a click away', () {
+      for (final l in Lang.values) {
+        final h = html[fileFor(l.french ? '/fr' : '/')]!;
+        for (final to in [
+          Chrome.aboutPath,
+          Chrome.securityPath,
+          const Msg('/contact', '/fr/contact'),
+        ]) {
+          expect(h, contains('href="${to.of(l)}"'), reason: to.of(l));
+        }
+        expect(h, contains('class="mock-pair"'));
+        expect(h, isNot(contains('home-door featured')));
+      }
+    });
+
+    test('no page names a testing build; every app is opened the same way', () {
+      for (final file in html.keys) {
+        final h = html[file]!;
+        for (final gone in ['Try the testing build', 'Open the testing build', 'version d’essai']) {
+          expect(h, isNot(contains(gone)), reason: '$file: $gone');
+        }
+      }
+    });
+
+    test('a product page states its standing notice once', () {
+      for (final m in [
+        investDisclaimer,
+        libraryKeyNotice,
+        pressDisclaimer,
+        opsDisclaimer,
+        sentinelDisclaimer,
+      ]) {
+        for (final l in Lang.values) {
+          final count = html.values
+              .map((h) => esc(m.of(l)).allMatches(h).length)
+              .fold(0, (a, b) => a > b ? a : b);
+          expect(count, 1, reason: m.en);
+        }
+      }
+    });
+
     test('no page promises a coming province or offers a plan for sale', () {
       for (final e in html.entries) {
         for (final stale in ['are coming soon', 'suivront bientôt', 'pick a paid plan']) {
@@ -1026,7 +1098,7 @@ void main() {
       );
     });
 
-    test('the assistants page names every assistant, with a badge and no portrait', () {
+    test('the assistants page names every assistant, each with its portrait', () {
       final named = {for (final p in products) p.assistant, 'Claire'};
       expect(assistants.map((a) => a.name).toSet(), named);
       for (final l in Lang.values) {
@@ -1035,9 +1107,14 @@ void main() {
           expect(h, contains('<h3>${a.name}</h3>'), reason: a.name);
           expect(h, contains('href="${a.product.path.of(l)}"'), reason: a.name);
         }
-        expect(RegExp('<svg class="badge"').allMatches(h).length, assistants.length);
+        expect(
+          RegExp('<img class="portrait" src="/assets/assistants/').allMatches(h).length,
+          assistants.length,
+        );
         expect(h, isNot(contains('docs/design/assistants')));
-        expect(h, isNot(contains('<img class="portrait')));
+        for (final a in assistants) {
+          expect(File('assets/${portraitAsset(a)}').existsSync(), isTrue, reason: a.name);
+        }
         expect(html[fileFor(Chrome.aboutPath.of(l))], contains('href="${assistantsPath.of(l)}"'));
       }
     });
