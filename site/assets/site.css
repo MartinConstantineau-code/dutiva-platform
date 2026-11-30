@@ -1113,7 +1113,15 @@ img.tile {
 .table-wrap table.compare th,
 .table-wrap table.compare td {
   overflow-wrap: anywhere;
+}
+
+:lang(fr) .table-wrap table.compare th,
+:lang(fr) .table-wrap table.compare td {
   hyphens: auto;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 /* The feature names stay in view while the plans scroll sideways. */
@@ -1779,6 +1787,97 @@ svg.fi {
 .everything.fold .everything-hint {
   color: var(--text2);
   font-size: var(--size-body-small);
+}
+
+/* A feature's ⓘ and the box it opens (pages/plan_abouts.dart): the
+   browser's own popover, no script. The mark is small; its target is not. */
+.about-btn {
+  position: relative;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: var(--space-xs);
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: var(--text3);
+  font: italic 700 0.75em/1 "Lora", Georgia, "Times New Roman", serif;
+  text-align: center;
+  vertical-align: 0.1em;
+  cursor: pointer;
+}
+
+.about-btn::after {
+  content: "";
+  position: absolute;
+  inset: -16px;
+}
+
+.about-btn:hover {
+  color: var(--signal);
+}
+
+.about-btn:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.about {
+  width: min(30rem, calc(100vw - 2 * var(--space-lg)));
+  margin: auto;
+  max-height: calc(100dvh - 2 * var(--space-lg));
+  overflow: auto;
+  padding: var(--space-xl);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text1);
+  box-shadow: 0 16px 40px var(--scrim);
+  font-size: var(--size-body);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.about::backdrop {
+  background: var(--scrim);
+}
+
+.about p {
+  margin: 0 0 var(--space-md);
+}
+
+.about .about-title {
+  font-size: var(--size-title);
+  font-weight: 700;
+}
+
+.about-close {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.about-close:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* A browser without popovers shows neither the mark nor its words. */
+@supports not selector(:popover-open) {
+  .about-btn,
+  .about {
+    display: none;
+  }
 }
 
 /* A page's opening with a drawing beside it (site.dart, hero's aside), and
