@@ -93,10 +93,17 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    **Amended 2026-11-30 (the founder): HR's templates by plan.** Free
    has the core templates only (10); each plan adds the ones that make
    sense for its size of team: Starter up to 10 employees (24 in all),
-   Growth up to 50 (39), Professional up to 100 (47); Scale and Partner
+   Growth up to 50 (40), Professional up to 100 (47); Scale and Partner
    have all 50, and Partner gives every client all 50. Each plan includes
-   everything below it. The list is `site/lib/hr_templates.dart`; HR's
-   plan checks must hold to it before any plan is sold.
+   everything below it; Free holds only templates the library marks
+   `core`, and the group termination notice, which the library calls
+   required from 50 employees, comes with Growth. The list is
+   `site/lib/hr_templates.dart`. Not yet enforced: HR's
+   `src/config/planEntitlements.ts` still gives every plan, Free included,
+   `all_templates_visible`, and the platform core ships 46 of the 50
+   (`tool/hr_templates/export.mjs` reads `docTemplates` only, not the
+   catalogue's `customTemplates`, T17 to T20). Both must change before a
+   plan is sold.
 
 7. **Price stability: no scheduled increases.** Prices change only when
    the margin guard says so (a plan's worst-case margin below 20%, or a

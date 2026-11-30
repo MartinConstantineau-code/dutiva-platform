@@ -190,8 +190,8 @@ const hrGrowth = Plan(
   features: [
     Msg('5 users, 50 active employees', '5 utilisateurs, 50 employés actifs'),
     Msg(
-      '39 templates, for teams up to 50',
-      '39 modèles, pour les équipes de 50 personnes ou moins',
+      '40 templates, for teams up to 50',
+      '40 modèles, pour les équipes de 50 personnes ou moins',
     ), // [FR self-authored]
     Msg('200 Advisor replies / month', '200 réponses du Conseiller / mois'),
     Msg('Operational dashboard and analytics', 'Tableau de bord opérationnel et analytique'),

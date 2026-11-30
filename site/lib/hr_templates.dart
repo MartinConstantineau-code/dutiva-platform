@@ -6,8 +6,11 @@
 // 2026-11-30.
 //
 // The names are the templates page's own (content/hr/pricing.json, from the
-// HR repo); test/site_test.dart holds that every template there has a tier
-// here, in both languages, and that the plans' words match the counts.
+// HR repo's catalogue of 50: T01 to T50, T17 to T20 from its
+// customTemplates.ts) and the platform core's (data/hr_templates.json, which
+// has 46: its export leaves T17 to T20 out). test/site_test.dart holds that
+// every template in either has a tier here, in both languages, that Free
+// holds only core ones, and that the plans' words match the counts.
 
 import 'site.dart';
 
@@ -58,7 +61,9 @@ class HrTemplate {
 
 const hrTemplates = [
   // Free: what any employer needs to hire, set the terms, keep the rules
-  // the law asks of everyone, and end employment properly.
+  // the law asks of everyone, and end employment properly. Only templates
+  // the library marks core (`core: true` in core/dutiva-core's
+  // data/hr_templates.json); the tests hold it.
   HrTemplate(
     Msg('Offer of employment letter (Ontario)', 'Lettre d’offre d’emploi (Ontario)'),
     TemplateTier.free,
@@ -77,7 +82,10 @@ const hrTemplates = [
     Msg('Respectful workplace policy', 'Politique sur le respect en milieu de travail'),
     TemplateTier.free,
   ),
-  HrTemplate(Msg('Leave request form', 'Formulaire de demande de congé'), TemplateTier.free),
+  HrTemplate(
+    Msg('Probationary period review', 'Évaluation de la période de probation'),
+    TemplateTier.free,
+  ),
   HrTemplate(Msg('Resignation acceptance', 'Acceptation de démission'), TemplateTier.free),
   HrTemplate(
     Msg('Termination letter (without cause)', 'Lettre de cessation d’emploi (sans motif)'),
@@ -94,10 +102,7 @@ const hrTemplates = [
     Msg('Independent contractor agreement', 'Contrat de travailleur autonome'),
     TemplateTier.starter,
   ),
-  HrTemplate(
-    Msg('Probationary period review', 'Évaluation de la période de probation'),
-    TemplateTier.starter,
-  ),
+  HrTemplate(Msg('Leave request form', 'Formulaire de demande de congé'), TemplateTier.starter),
   HrTemplate(
     Msg('Candidate rejection letter', 'Lettre de refus de candidature'),
     TemplateTier.starter,
@@ -133,8 +138,10 @@ const hrTemplates = [
   HrTemplate(Msg('Offboarding checklist', 'Liste de vérification de départ'), TemplateTier.starter),
 
   // Growth, up to 50: a handbook and written policies (Ontario asks for some
-  // at 25 employees), managers' tools, the full accommodation file, and
-  // separations with a release or a layoff.
+  // at 25 employees), managers' tools, the full accommodation file,
+  // separations with a release or a layoff, and the group termination
+  // notice, which the library marks required from 50 employees, Growth's
+  // own limit.
   HrTemplate(
     Msg('Employee handbook (Ontario)', 'Manuel de l’employé (Ontario)'),
     TemplateTier.growth,
@@ -171,10 +178,13 @@ const hrTemplates = [
   HrTemplate(Msg('Temporary layoff notice', 'Avis de mise à pied temporaire'), TemplateTier.growth),
   HrTemplate(Msg('Salary review letter', 'Lettre de révision salariale'), TemplateTier.growth),
   HrTemplate(Msg('Departure announcement', 'Annonce de départ'), TemplateTier.growth),
+  HrTemplate(
+    Msg('Group termination notice', 'Avis de licenciement collectif'),
+    TemplateTier.growth,
+  ),
 
   // Professional, up to 100: investigations, undue hardship, total
-  // compensation, wellbeing plans, incidents, and group terminations
-  // (enhanced notice starts at 50 employees).
+  // compensation, wellbeing plans and incidents.
   HrTemplate(
     Msg('Workplace investigation report', 'Rapport d’enquête en milieu de travail'),
     TemplateTier.professional,
@@ -201,10 +211,6 @@ const hrTemplates = [
   ),
   HrTemplate(
     Msg('Incident communication', 'Communication à la suite d’un incident'),
-    TemplateTier.professional,
-  ),
-  HrTemplate(
-    Msg('Group termination notice', 'Avis de licenciement collectif'),
     TemplateTier.professional,
   ),
 

@@ -901,7 +901,35 @@ void main() {
       expect(hrTemplates.length, 50);
       expect(hrTemplates.map((t) => t.name.en).toSet().length, 50);
       expect(hrTemplates.map((t) => t.name.fr).toSet().length, 50);
-      expect([for (final t in TemplateTier.values) templatesUpTo(t)], [10, 24, 39, 47, 50]);
+      expect([for (final t in TemplateTier.values) templatesUpTo(t)], [10, 24, 40, 47, 50]);
+    });
+
+    test('the tiers hold to the template library the app ships', () {
+      // The platform core's library (exported from the HR repo): every one
+      // of its templates is tiered under its own names, Free holds only
+      // those it marks core, and a template it calls required from a
+      // headcount comes with the plan that first reaches that headcount.
+      final library =
+          (jsonDecode(File('../core/dutiva-core/src/data/hr_templates.json').readAsStringSync())
+                  as Map<String, dynamic>)['templates']
+              as List;
+      final byName = {for (final t in hrTemplates) t.name.en: t};
+      for (final raw in library.cast<Map<String, dynamic>>()) {
+        final name = raw['name'] as Map<String, dynamic>;
+        final t = byName[name['en']];
+        expect(t, isNotNull, reason: '${raw['tid']} ${name['en']} has no tier');
+        expect(t!.name.fr, name['fr'], reason: '${raw['tid']} French name');
+        if (t.tier == TemplateTier.free) {
+          expect(raw['core'], isTrue, reason: '${raw['tid']} on Free');
+        }
+      }
+      // The core's one size trigger (T15, required from 50): Growth's limit.
+      expect(
+        tierOf('Group termination notice')!.index,
+        lessThanOrEqualTo(TemplateTier.growth.index),
+      );
+      // The four the core's export leaves out (HR's customTemplates.ts).
+      expect(hrTemplates.length - library.length, 4);
     });
 
     test('every template on the templates page says which plans include it', () {
