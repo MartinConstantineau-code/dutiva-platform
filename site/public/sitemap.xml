@@ -392,21 +392,21 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/how-templates-work"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/fonctionnement-des-modeles"/>
 </url>
-<url><loc>https://dutiva.ca/help/using-the-advisor</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-the-advisor"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-le-conseiller"/>
+<url><loc>https://dutiva.ca/help/using-hart</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-hart"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-hart"/>
 </url>
-<url><loc>https://dutiva.ca/fr/aide/utiliser-le-conseiller</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-the-advisor"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-le-conseiller"/>
+<url><loc>https://dutiva.ca/fr/aide/utiliser-hart</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-hart"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-hart"/>
 </url>
-<url><loc>https://dutiva.ca/help/advisor-limits-and-review</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/advisor-limits-and-review"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-du-conseiller"/>
+<url><loc>https://dutiva.ca/help/hart-limits-and-review</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/hart-limits-and-review"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-hart"/>
 </url>
-<url><loc>https://dutiva.ca/fr/aide/limites-du-conseiller</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/advisor-limits-and-review"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-du-conseiller"/>
+<url><loc>https://dutiva.ca/fr/aide/limites-de-hart</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/hart-limits-and-review"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-hart"/>
 </url>
 <url><loc>https://dutiva.ca/help/plans-and-invoices</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/plans-and-invoices"/>

@@ -960,9 +960,16 @@ function helpPage(a) {
    apps' assistants). Every page says so, the legal texts included: the
    longer phrases first (French agreements with them), then the name alone.
    The legal texts' lowercase "le conseiller" for the product too, by its
-   phrases; "conseillers" (people) and "conseiller juridique" (legal
+   phrases, and the two help articles' addresses (the old ones redirect,
+   redirects.json); "conseillers" (people) and "conseiller juridique" (legal
    counsel) stay. */
 const HART = [
+  ["/help/using-the-advisor", "/help/using-hart"],
+  ["/help/advisor-limits-and-review", "/help/hart-limits-and-review"],
+  ["/fr/aide/utiliser-le-conseiller", "/fr/aide/utiliser-hart"],
+  ["/fr/aide/limites-du-conseiller", "/fr/aide/limites-de-hart"],
+  ["helpDoc:using-the-advisor", "helpDoc:using-hart"],
+  ["helpDoc:advisor-limits-and-review", "helpDoc:hart-limits-and-review"],
   ["Cross-record Advisor memory", "Hart’s memory across records"],
   ["AI Advisor processing", "processing by Hart (AI assistant)"],
   ["the Dutiva Advisor and document generator", "Hart and the document generator"],

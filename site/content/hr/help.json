@@ -94,12 +94,12 @@
         {
          "title": "Getting useful answers from Hart",
          "body": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance.",
-         "href": "/help/using-the-advisor"
+         "href": "/help/using-hart"
         },
         {
          "title": "Why Hart asks you to get human review",
          "body": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you.",
-         "href": "/help/advisor-limits-and-review"
+         "href": "/help/hart-limits-and-review"
         }
        ]
       },
@@ -268,12 +268,12 @@
         {
          "title": "Obtenir des réponses utiles de Hart",
          "body": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
-         "href": "/fr/aide/utiliser-le-conseiller"
+         "href": "/fr/aide/utiliser-hart"
         },
         {
          "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
          "body": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
-         "href": "/fr/aide/limites-du-conseiller"
+         "href": "/fr/aide/limites-de-hart"
         }
        ]
       },
@@ -1236,11 +1236,11 @@
   }
  },
  {
-  "id": "helpDoc:using-the-advisor",
+  "id": "helpDoc:using-hart",
   "section": "help",
   "path": {
-   "en": "/help/using-the-advisor",
-   "fr": "/fr/aide/utiliser-le-conseiller"
+   "en": "/help/using-hart",
+   "fr": "/fr/aide/utiliser-hart"
   },
   "title": {
    "en": "Getting useful answers from Hart | Dutiva Help",
@@ -1305,7 +1305,7 @@
       "items": [
        {
         "label": "Why Hart asks you to get human review",
-        "href": "/help/advisor-limits-and-review"
+        "href": "/help/hart-limits-and-review"
        }
       ]
      },
@@ -1377,7 +1377,7 @@
       "items": [
        {
         "label": "Pourquoi Hart vous invite à obtenir une révision humaine",
-        "href": "/fr/aide/limites-du-conseiller"
+        "href": "/fr/aide/limites-de-hart"
        }
       ]
      },
@@ -1398,11 +1398,11 @@
   }
  },
  {
-  "id": "helpDoc:advisor-limits-and-review",
+  "id": "helpDoc:hart-limits-and-review",
   "section": "help",
   "path": {
-   "en": "/help/advisor-limits-and-review",
-   "fr": "/fr/aide/limites-du-conseiller"
+   "en": "/help/hart-limits-and-review",
+   "fr": "/fr/aide/limites-de-hart"
   },
   "title": {
    "en": "Why Hart asks you to get human review | Dutiva Help",
@@ -1458,7 +1458,7 @@
       "items": [
        {
         "label": "Getting useful answers from Hart",
-        "href": "/help/using-the-advisor"
+        "href": "/help/using-hart"
        }
       ]
      },
@@ -1521,7 +1521,7 @@
       "items": [
        {
         "label": "Obtenir des réponses utiles de Hart",
-        "href": "/fr/aide/utiliser-le-conseiller"
+        "href": "/fr/aide/utiliser-hart"
        }
       ]
      },

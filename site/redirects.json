@@ -16,5 +16,21 @@
     "source": "/careers/portal/:path*",
     "destination": "https://careers.dutiva.ca/app",
     "permanent": true
+  },
+  { "source": "/help/using-the-advisor", "destination": "/help/using-hart", "permanent": true },
+  {
+    "source": "/help/advisor-limits-and-review",
+    "destination": "/help/hart-limits-and-review",
+    "permanent": true
+  },
+  {
+    "source": "/fr/aide/utiliser-le-conseiller",
+    "destination": "/fr/aide/utiliser-hart",
+    "permanent": true
+  },
+  {
+    "source": "/fr/aide/limites-du-conseiller",
+    "destination": "/fr/aide/limites-de-hart",
+    "permanent": true
   }
 ]
