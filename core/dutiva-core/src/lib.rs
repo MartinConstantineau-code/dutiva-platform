@@ -246,8 +246,8 @@ pub use charter_draft::{
 pub use checkin::CheckinView;
 #[cfg(feature = "checkups")]
 pub use checkups::{
-    AlertView, CheckView, CheckupReason, CheckupView, CheckupsView, GoalView, HeldState, RuleView,
-    TopicView,
+    AlertView, CheckView, CheckupInput, CheckupReason, CheckupView, CheckupsView, GoalView,
+    HeldState, RuleCondition, RuleConditionInput, RuleInput, RuleView, TopicView,
 };
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub use guide::{GuideLine, GuideView};

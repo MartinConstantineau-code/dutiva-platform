@@ -2632,6 +2632,62 @@ pub struct AlertRule {
     pub cadence: String,
     pub last_run_at: Option<String>,
     pub last_run_status: Option<String>,
+    /// The conditions that fire an alert, in order.
+    pub conditions: Vec<RuleCondition>,
+    /// Everything held and watched.
+    pub watchlist: bool,
+    /// Tickers it watches by name, beside those.
+    pub symbols: Vec<String>,
+    /// False for a rule that also drafts orders (the web's to change).
+    pub editable: bool,
+}
+
+/// One condition of an alert rule (Invest): a measure below, above or
+/// between its thresholds.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RuleCondition {
+    pub id: String,
+    pub metric: String,
+    /// `lt`, `gt` or `between`.
+    pub op: String,
+    pub value: String,
+    pub value2: Option<String>,
+    pub title: String,
+}
+
+/// A check-up to write (no `id`) or change (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckupInput {
+    pub id: Option<String>,
+    pub asset_class: String,
+    pub symbol: String,
+    pub thesis: String,
+    pub intent: String,
+    /// Why it changes, when it is off track.
+    pub reason: Option<String>,
+}
+
+/// One condition to write (no `id`) or change (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RuleConditionInput {
+    pub id: Option<String>,
+    pub metric: String,
+    pub op: String,
+    pub value: String,
+    pub value2: Option<String>,
+    pub title: String,
+}
+
+/// An alert rule to write (no `id`) or change (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RuleInput {
+    pub id: Option<String>,
+    pub name: String,
+    pub cadence: String,
+    pub enabled: bool,
+    pub watchlist: bool,
+    pub symbols: Vec<String>,
+    pub conditions: Vec<RuleConditionInput>,
 }
 
 /// A holding and its check-up's state, for Today (Invest).
@@ -2706,6 +2762,21 @@ fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
                 cadence: r.cadence,
                 last_run_at: r.last_run_at,
                 last_run_status: r.last_run_status,
+                conditions: r
+                    .conditions
+                    .into_iter()
+                    .map(|c| RuleCondition {
+                        id: c.id,
+                        metric: c.metric,
+                        op: c.op,
+                        value: c.value,
+                        value2: c.value2,
+                        title: c.title,
+                    })
+                    .collect(),
+                watchlist: r.watchlist,
+                symbols: r.symbols,
+                editable: r.editable,
             })
             .collect(),
         held: v
@@ -6633,6 +6704,95 @@ impl DutivaCore {
         Ok(self
             .0
             .remove_check(&thesis_id, &check_id, reason.as_deref())?)
+    }
+
+    /// Writes a check-up: a new one for a holding, or a change to its
+    /// reason or role; its id. One that is off track needs a reason.
+    ///
+    /// # Errors
+    /// `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+    /// `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+    /// `rewrite_reason_required`), the online errors.
+    pub fn save_checkup(&self, checkup: CheckupInput) -> Result<String> {
+        Ok(self.0.save_checkup(&dutiva_core::CheckupInput {
+            id: checkup.id,
+            asset_class: checkup.asset_class,
+            symbol: checkup.symbol,
+            thesis: checkup.thesis,
+            intent: checkup.intent,
+            reason: checkup.reason,
+        })?)
+    }
+
+    /// Deletes a check-up and its questions.
+    ///
+    /// # Errors
+    /// `Rejected("thesis_not_found")`, the online errors.
+    pub fn delete_checkup(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_checkup(&id)?)
+    }
+
+    /// Writes an alert rule: a new one, or a change to an editable one.
+    ///
+    /// # Errors
+    /// `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+    /// `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+    /// `invalid_symbol`, `rule_scope`, `rule_not_found`,
+    /// `rule_not_editable`), the online errors.
+    pub fn save_rule(&self, rule: RuleInput) -> Result<()> {
+        Ok(self.0.save_rule(&dutiva_core::RuleInput {
+            id: rule.id,
+            name: rule.name,
+            cadence: rule.cadence,
+            enabled: rule.enabled,
+            watchlist: rule.watchlist,
+            symbols: rule.symbols,
+            conditions: rule
+                .conditions
+                .into_iter()
+                .map(|c| dutiva_core::RuleConditionInput {
+                    id: c.id,
+                    metric: c.metric,
+                    op: c.op,
+                    value: c.value,
+                    value2: c.value2,
+                    title: c.title,
+                })
+                .collect(),
+        })?)
+    }
+
+    /// Turns an alert rule on or off.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`, the online errors.
+    pub fn set_rule_enabled(&self, id: String, enabled: bool) -> Result<()> {
+        Ok(self.0.set_rule_enabled(&id, enabled)?)
+    }
+
+    /// Deletes an alert rule.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`, the online errors.
+    pub fn delete_rule(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_rule(&id)?)
+    }
+
+    /// Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+    /// the online errors.
+    pub fn add_account(&self, name: String, kind: String, currency: String) -> Result<String> {
+        Ok(self.0.add_account(&name, &kind, &currency)?)
+    }
+
+    /// Renames an account.
+    ///
+    /// # Errors
+    /// `Rejected("account_name")`, `AccountNotFound`, the online errors.
+    pub fn rename_account(&self, id: String, name: String) -> Result<()> {
+        Ok(self.0.rename_account(&id, &name)?)
     }
 
     /// An alert's triage: `new`, `acknowledged` or `dismissed`.

@@ -79,7 +79,8 @@ each question and its shown status ported, the writes straight to the
 server (it takes no operation id for them, so none is queued offline).
 Left on the web for now: writing a check-up itself (its reason,
 drivers, the spec's lint and "To finish"), editing goals, topics and
-rules, and the check-up history (`invest_thesis_events`).
+rules, and the check-up history (`invest_thesis_events`). Phase 9
+brought writing a check-up's reason and role, and alert rules.
 
 **3. Trades (built).** `invest_orders`, `invest_order_fills`; drafts, queue,
 cancel, `execute-order` (human only, a calm confirm, never a
@@ -244,6 +245,37 @@ app being the native one from now on) the last two pieces: quiet hours
 keep the device's zone (`iana-time-zone`), and the guided annual review
 (`charter_review.dart`, `sign_charter_review`) signs with every test
 answered. Nothing of writing the Charter is left on the old web app.
+
+**9. Writing check-ups, alert rules and accounts (built, 2026-12-01).**
+The same self-serve gap as phase 8: every sign-in lands on `/app`, yet
+the app said a new check-up, a rule and an account "aren't in the app
+yet". The web wrote all three straight to their tables under owner RLS
+(`invest_theses`, `invest_strategies`, `invest_accounts`), and the
+server's guards keep what is the server's: a new check-up is
+`unscanned` and keeps its verdict on a change
+(`invest_guard_verdict`), an account's cash is the server's
+(`invest_guard_account`), the history trigger logs every change and a
+change to an off-track check-up as a rewrite with its reason
+(`last_rewrite`). So no server work is needed.
+
+- **Core.** `Remote::put_invest_row` and `delete_invest_row`, the row
+  the server kept landing on the device. `save_checkup` (one per
+  holding; its reason and role; an off-track one needs a reason) and
+  `delete_checkup`; `save_rule`, `set_rule_enabled`, `delete_rule`,
+  checked as `sanitizeRules` checks a draft (one to six conditions, the
+  seven measures of `rules.ts`, below, above or between, a number
+  either way, a title), a new condition an alert with its own id, a
+  changed one keeping its id; a rule that drafts orders stays the
+  web's to change, on, off and delete aside. Its conditions and scope
+  are read now (store migration 35). `add_account` (at a broker or
+  practice, CAD or USD) and `rename_account`.
+- **App.** **Write a check-up** and **Edit** on each card
+  (`checkup_forms.dart`), the alert rules with a switch each and their
+  form, **Add an account** and **Rename** in Portfolio
+  (`account_form.dart`). EN and FR, the French self-authored.
+
+Still left: a check-up's drivers, expected drop and next review, the
+spec's lint ("To finish"), goals and topics, and the check-up history.
 
 ## Server work this needs (Invest repo)
 

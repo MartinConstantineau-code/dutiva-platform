@@ -5,6 +5,7 @@ import 'package:dutiva_l10n/invest.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'account_form.dart';
 import 'book.dart';
 import 'portfolio_view.dart';
 import 'failures.dart';
@@ -290,6 +291,11 @@ class _AccountList extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              if (a.kind == 'paper')
+                                Text(
+                                  context.t(S.practice),
+                                  style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                                ),
                               if (a.pendingCount > 0)
                                 Text(
                                   context.tf(S.afterPending, {
@@ -317,6 +323,16 @@ class _AccountList extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+            ),
+          if (!book.preview)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('account-add'),
+                onPressed: () => showAccountForm(context, book),
+                icon: const Icon(LucideIcons.plus, size: 16),
+                label: Text(context.t(S.addAccount)),
               ),
             ),
           const SizedBox(height: Space.lg),
@@ -385,7 +401,20 @@ class _AccountLedger extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
                 children: [
-                  Text(context.t(S.balance), style: TextStyle(color: t.text2)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(context.t(S.balance), style: TextStyle(color: t.text2)),
+                      ),
+                      if (!book.preview)
+                        TextButton.icon(
+                          key: const ValueKey('account-rename'),
+                          onPressed: () => showAccountForm(context, book, existing: account),
+                          icon: const Icon(LucideIcons.pencil, size: 16),
+                          label: Text(context.t(S.renameAccount)),
+                        ),
+                    ],
+                  ),
                   Text(
                     shownMoney(context, book, account.syncedBalance, account.currency),
                     style: dataStyle(size: TypeScale.hero, weight: FontWeight.w600),

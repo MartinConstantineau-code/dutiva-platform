@@ -441,8 +441,8 @@ fn preview_portfolio() -> crate::portfolio::ServerPortfolio {
 #[cfg(feature = "checkups")]
 fn preview_checkups() -> crate::checkups::ServerCheckups {
     use crate::checkups::{
-        ServerAlert, ServerCheckAnswer, ServerCheckup, ServerCheckups, ServerGoal, ServerRule,
-        ServerRun, ServerTopic,
+        ServerAlert, ServerCheckAnswer, ServerCheckup, ServerCheckups, ServerGoal, ServerRun,
+        ServerTopic,
     };
     use serde_json::json;
     let checkup = |id: &str, symbol: &str, thesis: &str, checks| ServerCheckup {
@@ -526,18 +526,29 @@ fn preview_checkups() -> crate::checkups::ServerCheckups {
             status: "new".into(),
             created_at: "2026-11-20T07:45:00Z".into(),
         }],
-        rules: vec![ServerRule {
-            id: "preview-r1".into(),
-            name: "Weight limit (sample)".into(),
-            enabled: true,
-            cadence: "daily".into(),
-        }],
+        rules: vec![preview_rule()],
         runs: vec![ServerRun {
             id: "preview-run1".into(),
             strategy_id: Some("preview-r1".into()),
             status: "ok".into(),
             created_at: "2026-11-20T07:45:00Z".into(),
         }],
+    }
+}
+
+/// The sample alert rule: a weight limit the holder can change.
+fn preview_rule() -> crate::checkups::ServerRule {
+    crate::checkups::ServerRule {
+        id: "preview-r1".into(),
+        name: "Weight limit (sample)".into(),
+        enabled: true,
+        cadence: "daily".into(),
+        rules: serde_json::json!([{
+            "id": "preview-r1-c1", "type": "signal", "severity": "alert",
+            "metric": "weight_pct", "op": "gt", "value": 40,
+            "title": "Over 40% of the portfolio",
+        }]),
+        scope: serde_json::json!({ "watchlist": true, "symbols": [] }),
     }
 }
 

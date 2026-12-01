@@ -215,6 +215,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
 
   @protected
+  CheckupInput dco_decode_box_autoadd_checkup_input(dynamic raw);
+
+  @protected
   CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
 
   @protected
@@ -458,6 +461,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
 
   @protected
+  RuleInput dco_decode_box_autoadd_rule_input(dynamic raw);
+
+  @protected
   SentinelAsset dco_decode_box_autoadd_sentinel_asset(dynamic raw);
 
   @protected
@@ -618,6 +624,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkup dco_decode_checkup(dynamic raw);
+
+  @protected
+  CheckupInput dco_decode_checkup_input(dynamic raw);
 
   @protected
   CheckupReason dco_decode_checkup_reason(dynamic raw);
@@ -1655,6 +1664,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
 
   @protected
+  List<RuleCondition> dco_decode_list_rule_condition(dynamic raw);
+
+  @protected
+  List<RuleConditionInput> dco_decode_list_rule_condition_input(dynamic raw);
+
+  @protected
   List<ScanTopic> dco_decode_list_scan_topic(dynamic raw);
 
   @protected
@@ -2363,6 +2378,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RiskRead dco_decode_risk_read(dynamic raw);
 
   @protected
+  RuleCondition dco_decode_rule_condition(dynamic raw);
+
+  @protected
+  RuleConditionInput dco_decode_rule_condition_input(dynamic raw);
+
+  @protected
+  RuleInput dco_decode_rule_input(dynamic raw);
+
+  @protected
   RulesPack dco_decode_rules_pack(dynamic raw);
 
   @protected
@@ -2793,6 +2817,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
+  CheckupInput sse_decode_box_autoadd_checkup_input(SseDeserializer deserializer);
+
+  @protected
   CommunitySpace sse_decode_box_autoadd_community_space(SseDeserializer deserializer);
 
   @protected
@@ -3036,6 +3063,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(SseDeserializer deserializer);
 
   @protected
+  RuleInput sse_decode_box_autoadd_rule_input(SseDeserializer deserializer);
+
+  @protected
   SentinelAsset sse_decode_box_autoadd_sentinel_asset(SseDeserializer deserializer);
 
   @protected
@@ -3196,6 +3226,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkup sse_decode_checkup(SseDeserializer deserializer);
+
+  @protected
+  CheckupInput sse_decode_checkup_input(SseDeserializer deserializer);
 
   @protected
   CheckupReason sse_decode_checkup_reason(SseDeserializer deserializer);
@@ -4235,6 +4268,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
 
   @protected
+  List<RuleCondition> sse_decode_list_rule_condition(SseDeserializer deserializer);
+
+  @protected
+  List<RuleConditionInput> sse_decode_list_rule_condition_input(SseDeserializer deserializer);
+
+  @protected
   List<ScanTopic> sse_decode_list_scan_topic(SseDeserializer deserializer);
 
   @protected
@@ -4945,6 +4984,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RiskRead sse_decode_risk_read(SseDeserializer deserializer);
 
   @protected
+  RuleCondition sse_decode_rule_condition(SseDeserializer deserializer);
+
+  @protected
+  RuleConditionInput sse_decode_rule_condition_input(SseDeserializer deserializer);
+
+  @protected
+  RuleInput sse_decode_rule_input(SseDeserializer deserializer);
+
+  @protected
   RulesPack sse_decode_rules_pack(SseDeserializer deserializer);
 
   @protected
@@ -5402,6 +5450,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_checkup_input(CheckupInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_community_space(CommunitySpace self, SseSerializer serializer);
 
   @protected
@@ -5648,6 +5699,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_rule_input(RuleInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_sentinel_asset(SentinelAsset self, SseSerializer serializer);
 
   @protected
@@ -5817,6 +5871,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_checkup(Checkup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup_input(CheckupInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_checkup_reason(CheckupReason self, SseSerializer serializer);
@@ -6881,6 +6938,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_review_topic(List<ReviewTopic> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_rule_condition(List<RuleCondition> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_rule_condition_input(
+    List<RuleConditionInput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scan_topic(List<ScanTopic> self, SseSerializer serializer);
 
   @protected
@@ -7632,6 +7698,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_risk_read(RiskRead self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_condition(RuleCondition self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_condition_input(RuleConditionInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_input(RuleInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_rules_pack(RulesPack self, SseSerializer serializer);

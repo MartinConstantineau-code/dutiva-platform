@@ -173,6 +173,38 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Inserts one of the holder's own rows in an Invest table the holder
+    /// writes directly under its row rules (`invest_accounts`,
+    /// `invest_theses`, `invest_strategies`), or changes it when `row`
+    /// carries its `id`; the row as the server kept it, its columns as
+    /// `select` names them. The server's guards keep what is the server's
+    /// (a balance, a verdict).
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected("not_found")` when no
+    /// row came back.
+    #[cfg(feature = "portfolio")]
+    fn put_invest_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        select: &str,
+        row: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let _ = (access_token, table, select, row);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Deletes one of the holder's own rows in such a table.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "portfolio")]
+    fn delete_invest_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
+        let _ = (access_token, table, id);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Everything the trades read (Invest): orders (newest first), their
     /// fills (newest first), the watchlist, recurring contributions and
     /// saved scenarios.

@@ -61,6 +61,15 @@ abstract interface class CorePort {
   Future<void> addCheck(String thesisId, String question, String bucket);
   Future<void> removeCheck(String thesisId, String checkId, String? reason);
   Future<void> setAlertStatus(String id, String status);
+  Future<String> saveCheckup(CheckupInput checkup);
+  Future<void> deleteCheckup(String id);
+  Future<void> saveRule(RuleInput rule);
+  Future<void> setRuleEnabled(String id, bool enabled);
+  Future<void> deleteRule(String id);
+
+  // Accounts (written straight to the server; the server keeps balances).
+  Future<String> addAccount(String name, String kind, String currency);
+  Future<void> renameAccount(String id, String name);
 
   // Trades (Invest; every settlement is the server's, never queued).
   Future<Trades> trades(String now);
@@ -297,6 +306,22 @@ class RustCore implements CorePort {
   @override
   Future<void> setAlertStatus(String id, String status) =>
       _core.setAlertStatus(id: id, status: status);
+  @override
+  Future<String> saveCheckup(CheckupInput checkup) => _core.saveCheckup(checkup: checkup);
+  @override
+  Future<void> deleteCheckup(String id) => _core.deleteCheckup(id: id);
+  @override
+  Future<void> saveRule(RuleInput rule) => _core.saveRule(rule: rule);
+  @override
+  Future<void> setRuleEnabled(String id, bool enabled) =>
+      _core.setRuleEnabled(id: id, enabled: enabled);
+  @override
+  Future<void> deleteRule(String id) => _core.deleteRule(id: id);
+  @override
+  Future<String> addAccount(String name, String kind, String currency) =>
+      _core.addAccount(name: name, kind: kind, currency: currency);
+  @override
+  Future<void> renameAccount(String id, String name) => _core.renameAccount(id: id, name: name);
 
   @override
   Future<Trades> trades(String now) => _core.trades(now: now);

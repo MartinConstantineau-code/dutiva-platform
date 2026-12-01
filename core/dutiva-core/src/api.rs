@@ -890,6 +890,12 @@ mod tests {
         checkups: Mutex<crate::checkups::ServerCheckups>,
         #[cfg(feature = "checkups")]
         checkup_writes: Mutex<Vec<serde_json::Value>>,
+        /// Accounts added through the app, and every direct write to the
+        /// holder's own tables (table, body).
+        #[cfg(feature = "portfolio")]
+        added_accounts: Mutex<Vec<ServerAccount>>,
+        #[cfg(feature = "portfolio")]
+        own_writes: Mutex<Vec<(String, serde_json::Value)>>,
         /// The trades the server holds, every trades write (table or
         /// action, and its body), and what `invest-bot` answers next.
         #[cfg(feature = "trades")]
@@ -1065,14 +1071,18 @@ mod tests {
         }
         fn fetch_accounts(&self, _: &str) -> Result<Vec<ServerAccount>> {
             *self.0.ledger_reads.lock().unwrap() += 1;
-            Ok(vec![ServerAccount {
+            #[allow(unused_mut)]
+            let mut all = vec![ServerAccount {
                 id: "a1".into(),
                 name: "TFSA".into(),
                 kind: "external".into(),
                 base_currency: "CAD".into(),
                 cash_balance: self.0.balance.lock().unwrap().clone(),
                 status: "active".into(),
-            }])
+            }];
+            #[cfg(feature = "portfolio")]
+            all.extend(self.0.added_accounts.lock().unwrap().iter().cloned());
+            Ok(all)
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
@@ -1148,6 +1158,170 @@ mod tests {
                 .push(serde_json::json!({
                     "signal": id, "status": status,
                 }));
+            Ok(())
+        }
+
+        #[cfg(feature = "portfolio")]
+        #[allow(clippy::too_many_lines)]
+        fn put_invest_row(
+            &self,
+            token: &str,
+            table: &str,
+            _: &str,
+            row: &serde_json::Value,
+        ) -> Result<serde_json::Value> {
+            use serde_json::json;
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            self.0
+                .own_writes
+                .lock()
+                .unwrap()
+                .push((table.into(), row.clone()));
+            let id = row.get("id").and_then(serde_json::Value::as_str);
+            let n = self.0.own_writes.lock().unwrap().len();
+            match table {
+                "invest_accounts" => {
+                    let mut added = self.0.added_accounts.lock().unwrap();
+                    let a = if let Some(id) = id {
+                        let a = added
+                            .iter_mut()
+                            .find(|a| a.id == id)
+                            .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
+                        a.name = row["name"].as_str().unwrap().into();
+                        a.clone()
+                    } else {
+                        // The server's guard: a new account has no cash.
+                        let a = ServerAccount {
+                            id: format!("new-a{n}"),
+                            name: row["name"].as_str().unwrap().into(),
+                            kind: row["kind"].as_str().unwrap().into(),
+                            base_currency: row["base_currency"].as_str().unwrap().into(),
+                            cash_balance: "0".into(),
+                            status: "active".into(),
+                        };
+                        added.push(a.clone());
+                        a
+                    };
+                    Ok(json!({
+                        "id": a.id, "name": a.name, "kind": a.kind,
+                        "base_currency": a.base_currency, "cash_balance": a.cash_balance,
+                        "status": a.status,
+                    }))
+                }
+                #[cfg(feature = "checkups")]
+                "invest_theses" => {
+                    let mut s = self.0.checkups.lock().unwrap();
+                    let c = if let Some(id) = id {
+                        let c = s
+                            .checkups
+                            .iter_mut()
+                            .find(|c| c.id == id)
+                            .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
+                        let thesis = row["thesis"].as_str().unwrap();
+                        // The French follows the English: a new reason clears it.
+                        if c.thesis != thesis {
+                            c.thesis_fr = None;
+                        }
+                        thesis.clone_into(&mut c.thesis);
+                        row["intent"].as_str().unwrap().clone_into(&mut c.intent);
+                        c.clone()
+                    } else {
+                        let class = row["asset_class"].as_str().unwrap();
+                        let symbol = row["symbol"].as_str().unwrap();
+                        if s.checkups
+                            .iter()
+                            .any(|c| c.asset_class == class && c.symbol == symbol)
+                        {
+                            return Err(CoreError::Rejected("23505".into()));
+                        }
+                        // The server's guard: nothing is checked yet.
+                        let c = crate::checkups::ServerCheckup {
+                            id: format!("new-t{n}"),
+                            asset_class: class.into(),
+                            symbol: symbol.into(),
+                            thesis: row["thesis"].as_str().unwrap().into(),
+                            thesis_fr: None,
+                            intent: row["intent"].as_str().unwrap().into(),
+                            checks: json!([]),
+                            status: "unscanned".into(),
+                            eval_detail: None,
+                            last_evaluated_at: None,
+                            reaffirmed_at: None,
+                            broken_since: None,
+                            next_review: None,
+                        };
+                        s.checkups.push(c.clone());
+                        c
+                    };
+                    Ok(json!({
+                        "id": c.id, "asset_class": c.asset_class, "symbol": c.symbol,
+                        "thesis": c.thesis, "thesis_fr": c.thesis_fr, "intent": c.intent,
+                        "checks": c.checks, "status": c.status, "eval_detail": c.eval_detail,
+                        "last_evaluated_at": c.last_evaluated_at,
+                        "reaffirmed_at": c.reaffirmed_at, "broken_since": c.broken_since,
+                        "next_review": c.next_review,
+                    }))
+                }
+                #[cfg(feature = "checkups")]
+                "invest_strategies" => {
+                    let mut s = self.0.checkups.lock().unwrap();
+                    let r = if let Some(id) = id {
+                        let r = s
+                            .rules
+                            .iter_mut()
+                            .find(|r| r.id == id)
+                            .ok_or_else(|| CoreError::Rejected("not_found".into()))?;
+                        if let Some(v) = row.get("name").and_then(serde_json::Value::as_str) {
+                            v.clone_into(&mut r.name);
+                        }
+                        if let Some(v) = row.get("cadence").and_then(serde_json::Value::as_str) {
+                            v.clone_into(&mut r.cadence);
+                        }
+                        if let Some(v) = row.get("enabled").and_then(serde_json::Value::as_bool) {
+                            r.enabled = v;
+                        }
+                        if let Some(v) = row.get("rules") {
+                            r.rules = v.clone();
+                        }
+                        if let Some(v) = row.get("scope") {
+                            r.scope = v.clone();
+                        }
+                        r.clone()
+                    } else {
+                        let r = crate::checkups::ServerRule {
+                            id: format!("new-r{n}"),
+                            name: row["name"].as_str().unwrap().into(),
+                            enabled: row["enabled"].as_bool().unwrap(),
+                            cadence: row["cadence"].as_str().unwrap().into(),
+                            rules: row["rules"].clone(),
+                            scope: row["scope"].clone(),
+                        };
+                        s.rules.push(r.clone());
+                        r
+                    };
+                    Ok(json!({
+                        "id": r.id, "name": r.name, "enabled": r.enabled, "cadence": r.cadence,
+                        "rules": r.rules, "scope": r.scope,
+                    }))
+                }
+                _ => Err(CoreError::Rejected("42501".into())),
+            }
+        }
+        #[cfg(feature = "portfolio")]
+        fn delete_invest_row(&self, _: &str, table: &str, id: &str) -> Result<()> {
+            self.0
+                .own_writes
+                .lock()
+                .unwrap()
+                .push((format!("delete {table}"), serde_json::json!(id)));
+            #[cfg(feature = "checkups")]
+            {
+                let mut s = self.0.checkups.lock().unwrap();
+                s.checkups.retain(|c| c.id != id);
+                s.rules.retain(|r| r.id != id);
+            }
             Ok(())
         }
 
@@ -4990,6 +5164,12 @@ mod tests {
                 name: "Big daily drop".into(),
                 enabled: true,
                 cadence: "daily".into(),
+                rules: serde_json::json!([{
+                    "id": "c1", "type": "signal", "severity": "alert",
+                    "metric": "day_change_pct", "op": "lt", "value": -5,
+                    "title": "Fell more than 5% today",
+                }]),
+                scope: serde_json::json!({ "watchlist": true, "symbols": [] }),
             }],
             runs: vec![ServerRun {
                 id: "run1".into(),
@@ -5064,6 +5244,347 @@ mod tests {
         let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
         assert!(matches!(
             wellness.checkups("en", now),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "checkups")]
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn the_holder_writes_check_ups_accounts_and_alert_rules() {
+        use crate::checkups::{
+            CheckupInput, RuleConditionInput, RuleInput, ServerCheckup, ServerCheckups, ServerRule,
+        };
+        let refused = |r: Result<String>, code: &str| {
+            assert!(
+                matches!(&r, Err(CoreError::Rejected(c)) if c == code),
+                "expected {code}, got {r:?}"
+            );
+        };
+        let fake = Fake::new();
+        *fake.checkups.lock().unwrap() = ServerCheckups {
+            checkups: vec![ServerCheckup {
+                id: "t1".into(),
+                asset_class: "equity".into(),
+                symbol: "SHOP.TO".into(),
+                thesis: "Merchants keep moving online.".into(),
+                thesis_fr: Some("Les marchands passent en ligne.".into()),
+                intent: "growth".into(),
+                checks: serde_json::json!([]),
+                status: "broken".into(),
+                eval_detail: None,
+                last_evaluated_at: Some("2026-11-19T06:00:00Z".into()),
+                reaffirmed_at: None,
+                broken_since: Some("2026-11-19T06:00:00Z".into()),
+                next_review: None,
+            }],
+            rules: vec![ServerRule {
+                id: "r1".into(),
+                name: "Trim winners".into(),
+                enabled: true,
+                cadence: "weekly".into(),
+                rules: serde_json::json!([{
+                    "id": "o1", "type": "order_proposal", "side": "sell", "qty": 10,
+                    "qtyUnit": "percent_of_position", "metric": "weight_pct", "op": "gt",
+                    "value": 30, "title": "Over 30%",
+                }]),
+                scope: serde_json::json!({ "watchlist": true, "symbols": [] }),
+            }],
+            ..ServerCheckups::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-20T12:00:00Z";
+
+        // A new check-up: the holder's words, a role, one per holding.
+        let new = |symbol: &str, thesis: &str, intent: &str| CheckupInput {
+            id: None,
+            asset_class: "etf".into(),
+            symbol: symbol.into(),
+            thesis: thesis.into(),
+            intent: intent.into(),
+            reason: None,
+        };
+        refused(
+            core.save_checkup(&new("XEQT.TO", "  ", "core")),
+            "checkup_text",
+        );
+        refused(
+            core.save_checkup(&new("XEQT.TO", &"x".repeat(4001), "core")),
+            "checkup_text",
+        );
+        refused(
+            core.save_checkup(&new("XEQT.TO", "Whole world.", "moonshot")),
+            "invalid_intent",
+        );
+        refused(
+            core.save_checkup(&new("XE QT", "Whole world.", "core")),
+            "invalid_symbol",
+        );
+        let id = core
+            .save_checkup(&new(" xeqt.to ", " Whole world, one fund. ", "core"))
+            .unwrap();
+        let v = core.checkups("en", now).unwrap();
+        let c = v.checkups.iter().find(|c| c.id == id).unwrap();
+        assert_eq!(
+            (c.symbol.as_str(), c.thesis.as_str(), c.shown.as_str()),
+            ("XEQT.TO", "Whole world, one fund.", "unscanned")
+        );
+        refused(
+            core.save_checkup(&new("XEQT.TO", "Again.", "core")),
+            "checkup_exists",
+        );
+        // The device didn't know: the server's one-per-holding still says so.
+        let first = fake.checkups.lock().unwrap().checkups[0].clone();
+        fake.checkups.lock().unwrap().checkups.push(ServerCheckup {
+            id: "t9".into(),
+            asset_class: "etf".into(),
+            symbol: "VFV.TO".into(),
+            ..first
+        });
+        refused(
+            core.save_checkup(&new("VFV.TO", "S&P 500.", "core")),
+            "checkup_exists",
+        );
+
+        // Changing one that is off track is a rewrite: it needs a reason.
+        let rewrite = |reason: Option<&str>| CheckupInput {
+            id: Some("t1".into()),
+            asset_class: String::new(),
+            symbol: String::new(),
+            thesis: "Merchants keep moving online, and margins grow.".into(),
+            intent: "growth".into(),
+            reason: reason.map(str::to_owned),
+        };
+        refused(core.save_checkup(&rewrite(None)), "rewrite_reason_required");
+        refused(
+            core.save_checkup(&rewrite(Some("  "))),
+            "rewrite_reason_required",
+        );
+        core.save_checkup(&rewrite(Some("Margins matter more now.")))
+            .unwrap();
+        let (table, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        assert_eq!(table, "invest_theses");
+        assert_eq!(sent["last_rewrite"]["reason"], "Margins matter more now.");
+        let c = core.checkups("fr", now).unwrap();
+        let c = c.checkups.iter().find(|c| c.id == "t1").unwrap();
+        // The French followed the English away.
+        assert_eq!(c.thesis, "Merchants keep moving online, and margins grow.");
+        // Nothing changed: nothing sent.
+        let writes = fake.own_writes.lock().unwrap().len();
+        core.save_checkup(&rewrite(None)).unwrap();
+        assert_eq!(fake.own_writes.lock().unwrap().len(), writes);
+        // Deleted, with its questions.
+        core.delete_checkup(&id).unwrap();
+        assert!(
+            !core
+                .checkups("en", now)
+                .unwrap()
+                .checkups
+                .iter()
+                .any(|c| c.id == id)
+        );
+        assert!(matches!(
+            core.delete_checkup(&id),
+            Err(CoreError::Rejected(c)) if c == "thesis_not_found"
+        ));
+
+        // Accounts: kept elsewhere or practice, in CAD or USD, no cash yet.
+        refused(core.add_account("  ", "external", "CAD"), "account_name");
+        refused(
+            core.add_account(&"n".repeat(81), "external", "CAD"),
+            "account_name",
+        );
+        refused(core.add_account("Margin", "live", "CAD"), "invalid_kind");
+        refused(
+            core.add_account("Euro", "external", "EUR"),
+            "invalid_currency",
+        );
+        let a = core.add_account(" US cash ", "paper", "usd").unwrap();
+        let added = core.accounts().unwrap();
+        let added = added.iter().find(|x| x.id == a).unwrap();
+        assert_eq!(
+            (
+                added.name.as_str(),
+                added.kind.as_str(),
+                added.currency.as_str()
+            ),
+            ("US cash", "paper", "USD")
+        );
+        core.rename_account(&a, "US practice").unwrap();
+        core.sync().unwrap();
+        assert!(
+            core.accounts()
+                .unwrap()
+                .iter()
+                .any(|x| x.id == a && x.name == "US practice")
+        );
+        assert!(matches!(
+            core.rename_account("nope", "X"),
+            Err(CoreError::AccountNotFound)
+        ));
+
+        // Alert rules: conditions on the holdings it watches.
+        let cond = |metric: &str, op: &str, value: &str, value2: Option<&str>| RuleConditionInput {
+            id: None,
+            metric: metric.into(),
+            op: op.into(),
+            value: value.into(),
+            value2: value2.map(str::to_owned),
+            title: format!("{metric} {op} {value}"),
+        };
+        let rule = RuleInput {
+            id: None,
+            name: " SHOP swings ".into(),
+            cadence: "daily".into(),
+            enabled: true,
+            watchlist: false,
+            symbols: vec!["shop.to".into(), "SHOP.TO".into(), " ".into()],
+            conditions: vec![
+                cond("day_change_pct", "lt", "−5", None),
+                cond("price", "between", "150", Some("200,5")),
+            ],
+        };
+        let save = |r: &RuleInput| core.save_rule(r).map(|()| String::new());
+        let with = |f: &dyn Fn(&mut RuleInput)| {
+            let mut r = rule.clone();
+            f(&mut r);
+            r
+        };
+        refused(save(&with(&|r| r.name = " ".into())), "rule_name");
+        refused(
+            save(&with(&|r| r.cadence = "hourly".into())),
+            "invalid_cadence",
+        );
+        refused(save(&with(&|r| r.conditions.clear())), "rule_conditions");
+        refused(
+            save(&with(&|r| {
+                r.conditions = vec![cond("price", "gt", "1", None); 7];
+            })),
+            "rule_conditions",
+        );
+        refused(
+            save(&with(&|r| r.conditions[0].metric = "pe_ratio".into())),
+            "rule_metric",
+        );
+        refused(
+            save(&with(&|r| r.conditions[0].op = "eq".into())),
+            "rule_op",
+        );
+        refused(
+            save(&with(&|r| r.conditions[0].value = "abc".into())),
+            "rule_value",
+        );
+        refused(
+            save(&with(&|r| r.conditions[1].value2 = None)),
+            "rule_value",
+        );
+        refused(
+            save(&with(&|r| r.conditions[0].title = " ".into())),
+            "rule_title",
+        );
+        refused(
+            save(&with(&|r| r.symbols = vec!["SH OP".into()])),
+            "invalid_symbol",
+        );
+        refused(save(&with(&|r| r.symbols.clear())), "rule_scope");
+        // Cash is the whole book's: it needs no holding to watch.
+        core.save_rule(&with(&|r| {
+            r.name = "Idle cash".into();
+            r.symbols.clear();
+            r.conditions = vec![cond("cash_above", "gt", "5000", None)];
+        }))
+        .unwrap();
+        core.save_rule(&rule).unwrap();
+        let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        assert_eq!(sent["rules"][0]["type"], "signal");
+        assert_eq!(sent["rules"][0]["severity"], "alert");
+        assert_eq!(sent["rules"][0]["value"], -5);
+        assert_eq!(sent["rules"][1]["value2"], 200.5);
+        assert!(sent["rules"][0].get("value2").is_none());
+        assert_eq!(
+            sent["scope"],
+            serde_json::json!({ "watchlist": false, "symbols": ["SHOP.TO"] })
+        );
+        let v = core.checkups("en", now).unwrap();
+        let r = v.rules.iter().find(|r| r.name == "SHOP swings").unwrap();
+        assert!(r.editable && r.enabled && !r.watchlist);
+        assert_eq!(r.symbols, ["SHOP.TO"]);
+        assert_eq!(
+            (
+                r.conditions[0].value.as_str(),
+                r.conditions[1].value2.as_deref()
+            ),
+            ("-5", Some("200.5"))
+        );
+
+        // A change keeps a condition's id, so its alerts don't fire again.
+        let kept = r.conditions[0].id.clone();
+        core.save_rule(&RuleInput {
+            id: Some(r.id.clone()),
+            conditions: vec![RuleConditionInput {
+                id: Some(kept.clone()),
+                value: "-7".into(),
+                title: "Fell more than 7% today".into(),
+                ..cond("day_change_pct", "lt", "", None)
+            }],
+            ..rule.clone()
+        })
+        .unwrap();
+        let v = core.checkups("en", now).unwrap();
+        let r = v.rules.iter().find(|r| r.name == "SHOP swings").unwrap();
+        assert_eq!(r.conditions.len(), 1);
+        assert_eq!(
+            (r.conditions[0].id.as_str(), r.conditions[0].value.as_str()),
+            (kept.as_str(), "-7")
+        );
+        core.set_rule_enabled(&r.id, false).unwrap();
+        assert!(
+            !core
+                .checkups("en", now)
+                .unwrap()
+                .rules
+                .iter()
+                .any(|x| x.id == r.id && x.enabled)
+        );
+
+        // A rule that drafts orders stays the web's to change; on, off and
+        // delete work on any rule.
+        let web = v.rules.iter().find(|r| r.id == "r1").unwrap();
+        assert!(!web.editable);
+        refused(
+            save(&RuleInput {
+                id: Some("r1".into()),
+                ..rule.clone()
+            }),
+            "rule_not_editable",
+        );
+        core.set_rule_enabled("r1", false).unwrap();
+        core.delete_rule("r1").unwrap();
+        assert!(
+            !core
+                .checkups("en", now)
+                .unwrap()
+                .rules
+                .iter()
+                .any(|r| r.id == "r1")
+        );
+        assert!(matches!(
+            core.delete_rule("r1"),
+            Err(CoreError::Rejected(c)) if c == "rule_not_found"
+        ));
+
+        // Wellness writes none of these.
+        let wellness_fake = Fake::new();
+        *wellness_fake.wellness.lock().unwrap() = true;
+        let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
+        assert!(matches!(
+            wellness.save_checkup(&new("XEQT.TO", "Whole world.", "core")),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            wellness.add_account("TFSA", "external", "CAD"),
             Err(CoreError::InvalidMessage)
         ));
     }

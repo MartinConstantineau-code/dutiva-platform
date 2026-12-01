@@ -900,6 +900,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func accounts() throws  -> [Account]
     
     /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+    func addAccount(name: String, kind: String, currency: String) throws  -> String
+    
+    /**
      * Adds a question (`break` or `drift`) to a check-up.
      *
      * # Errors
@@ -1524,6 +1533,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func deleteAccount() throws 
     
     /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+    func deleteCheckup(id: String) throws 
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -1554,6 +1571,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func deleteRecurring(id: String) throws 
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    func deleteRule(id: String) throws 
     
     /**
      * Forgets a saved "what if".
@@ -3826,6 +3851,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func removeRecordItem(id: String) throws 
     
     /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+    func renameAccount(id: String, name: String) throws 
+    
+    /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
@@ -3921,6 +3954,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?, miraReads: Bool) throws  -> Checkin
     
     /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+    func saveCheckup(checkup: CheckupInput) throws  -> String
+    
+    /**
      * Keeps a native device's push address (`apns` or `fcm`), saved
      * again whenever the OS rotates the token.
      *
@@ -3965,6 +4009,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * the online errors.
      */
     func saveReminderPrefs(prefs: ReminderPrefs) throws 
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+    func saveRule(rule: RuleInput) throws 
     
     /**
      * Keeps a "what if" by name.
@@ -4553,6 +4608,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Keeps the member's own model (its key, if typed, stays in the vault).
      */
     func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    func setRuleEnabled(id: String, enabled: Bool) throws 
     
     /**
      * Works in another of the member's organizations.
@@ -5467,6 +5530,25 @@ open func accounts()throws  -> [Account]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+open func addAccount(name: String, kind: String, currency: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_add_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(currency),uniffiCallStatus
     )
 })
 }
@@ -6828,6 +6910,21 @@ open func deleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaE
 }
     
     /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+open func deleteCheckup(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_delete_checkup(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -6881,6 +6978,21 @@ open func deletePost(postId: String)throws   {try rustCallWithError(FfiConverter
 open func deleteRecurring(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_delete_recurring(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+open func deleteRule(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_delete_rule(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
     )
@@ -12286,6 +12398,22 @@ open func removeRecordItem(id: String)throws   {try rustCallWithError(FfiConvert
 }
     
     /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+open func renameAccount(id: String, name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_rename_account(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
@@ -12483,6 +12611,25 @@ open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, 
 }
     
     /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+open func saveCheckup(checkup: CheckupInput)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkup(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeCheckupInput_lower(checkup),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Keeps a native device's push address (`apns` or `fcm`), saved
      * again whenever the OS rotates the token.
      *
@@ -12561,6 +12708,24 @@ open func saveReminderPrefs(prefs: ReminderPrefs)throws   {try rustCallWithError
     uniffi_dutiva_uniffi_fn_method_dutivacore_save_reminder_prefs(
             self.uniffiCloneHandle(),
         FfiConverterTypeReminderPrefs_lower(prefs),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+open func saveRule(rule: RuleInput)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_rule(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeRuleInput_lower(rule),uniffiCallStatus
     )
 }
 }
@@ -13957,6 +14122,22 @@ open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws 
         FfiConverterString.lower(url),
         FfiConverterString.lower(model),
         FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+open func setRuleEnabled(id: String, enabled: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_rule_enabled(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(enabled),uniffiCallStatus
     )
 }
 }
@@ -17845,16 +18026,48 @@ public struct AlertRule: Equatable, Hashable {
     public var cadence: String
     public var lastRunAt: String?
     public var lastRunStatus: String?
+    /**
+     * The conditions that fire an alert, in order.
+     */
+    public var conditions: [RuleCondition]
+    /**
+     * Everything held and watched.
+     */
+    public var watchlist: Bool
+    /**
+     * Tickers it watches by name, beside those.
+     */
+    public var symbols: [String]
+    /**
+     * False for a rule that also drafts orders (the web's to change).
+     */
+    public var editable: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, name: String, enabled: Bool, cadence: String, lastRunAt: String?, lastRunStatus: String?) {
+    public init(id: String, name: String, enabled: Bool, cadence: String, lastRunAt: String?, lastRunStatus: String?, 
+        /**
+         * The conditions that fire an alert, in order.
+         */conditions: [RuleCondition], 
+        /**
+         * Everything held and watched.
+         */watchlist: Bool, 
+        /**
+         * Tickers it watches by name, beside those.
+         */symbols: [String], 
+        /**
+         * False for a rule that also drafts orders (the web's to change).
+         */editable: Bool) {
         self.id = id
         self.name = name
         self.enabled = enabled
         self.cadence = cadence
         self.lastRunAt = lastRunAt
         self.lastRunStatus = lastRunStatus
+        self.conditions = conditions
+        self.watchlist = watchlist
+        self.symbols = symbols
+        self.editable = editable
     }
 
     
@@ -17878,7 +18091,11 @@ public struct FfiConverterTypeAlertRule: FfiConverterRustBuffer {
                 enabled: FfiConverterBool.read(from: &buf), 
                 cadence: FfiConverterString.read(from: &buf), 
                 lastRunAt: FfiConverterOptionString.read(from: &buf), 
-                lastRunStatus: FfiConverterOptionString.read(from: &buf)
+                lastRunStatus: FfiConverterOptionString.read(from: &buf), 
+                conditions: FfiConverterSequenceTypeRuleCondition.read(from: &buf), 
+                watchlist: FfiConverterBool.read(from: &buf), 
+                symbols: FfiConverterSequenceString.read(from: &buf), 
+                editable: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -17889,6 +18106,10 @@ public struct FfiConverterTypeAlertRule: FfiConverterRustBuffer {
         FfiConverterString.write(value.cadence, into: &buf)
         FfiConverterOptionString.write(value.lastRunAt, into: &buf)
         FfiConverterOptionString.write(value.lastRunStatus, into: &buf)
+        FfiConverterSequenceTypeRuleCondition.write(value.conditions, into: &buf)
+        FfiConverterBool.write(value.watchlist, into: &buf)
+        FfiConverterSequenceString.write(value.symbols, into: &buf)
+        FfiConverterBool.write(value.editable, into: &buf)
     }
 }
 
@@ -21851,6 +22072,85 @@ public func FfiConverterTypeCheckup_lift(_ buf: RustBuffer) throws -> Checkup {
 #endif
 public func FfiConverterTypeCheckup_lower(_ value: Checkup) -> RustBuffer {
     return FfiConverterTypeCheckup.lower(value)
+}
+
+
+/**
+ * A check-up to write (no `id`) or change (Invest).
+ */
+public struct CheckupInput: Equatable, Hashable {
+    public var id: String?
+    public var assetClass: String
+    public var symbol: String
+    public var thesis: String
+    public var intent: String
+    /**
+     * Why it changes, when it is off track.
+     */
+    public var reason: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String?, assetClass: String, symbol: String, thesis: String, intent: String, 
+        /**
+         * Why it changes, when it is off track.
+         */reason: String?) {
+        self.id = id
+        self.assetClass = assetClass
+        self.symbol = symbol
+        self.thesis = thesis
+        self.intent = intent
+        self.reason = reason
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CheckupInput: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCheckupInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CheckupInput {
+        return
+            try CheckupInput(
+                id: FfiConverterOptionString.read(from: &buf), 
+                assetClass: FfiConverterString.read(from: &buf), 
+                symbol: FfiConverterString.read(from: &buf), 
+                thesis: FfiConverterString.read(from: &buf), 
+                intent: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CheckupInput, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.assetClass, into: &buf)
+        FfiConverterString.write(value.symbol, into: &buf)
+        FfiConverterString.write(value.thesis, into: &buf)
+        FfiConverterString.write(value.intent, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCheckupInput_lift(_ buf: RustBuffer) throws -> CheckupInput {
+    return try FfiConverterTypeCheckupInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCheckupInput_lower(_ value: CheckupInput) -> RustBuffer {
+    return FfiConverterTypeCheckupInput.lower(value)
 }
 
 
@@ -50705,6 +51005,236 @@ public func FfiConverterTypeRiskRead_lower(_ value: RiskRead) -> RustBuffer {
 
 
 /**
+ * One condition of an alert rule (Invest): a measure below, above or
+ * between its thresholds.
+ */
+public struct RuleCondition: Equatable, Hashable {
+    public var id: String
+    public var metric: String
+    /**
+     * `lt`, `gt` or `between`.
+     */
+    public var op: String
+    public var value: String
+    public var value2: String?
+    public var title: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, metric: String, 
+        /**
+         * `lt`, `gt` or `between`.
+         */op: String, value: String, value2: String?, title: String) {
+        self.id = id
+        self.metric = metric
+        self.op = op
+        self.value = value
+        self.value2 = value2
+        self.title = title
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RuleCondition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleCondition: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleCondition {
+        return
+            try RuleCondition(
+                id: FfiConverterString.read(from: &buf), 
+                metric: FfiConverterString.read(from: &buf), 
+                op: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                value2: FfiConverterOptionString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RuleCondition, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.metric, into: &buf)
+        FfiConverterString.write(value.op, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.value2, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleCondition_lift(_ buf: RustBuffer) throws -> RuleCondition {
+    return try FfiConverterTypeRuleCondition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleCondition_lower(_ value: RuleCondition) -> RustBuffer {
+    return FfiConverterTypeRuleCondition.lower(value)
+}
+
+
+/**
+ * One condition to write (no `id`) or change (Invest).
+ */
+public struct RuleConditionInput: Equatable, Hashable {
+    public var id: String?
+    public var metric: String
+    public var op: String
+    public var value: String
+    public var value2: String?
+    public var title: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String?, metric: String, op: String, value: String, value2: String?, title: String) {
+        self.id = id
+        self.metric = metric
+        self.op = op
+        self.value = value
+        self.value2 = value2
+        self.title = title
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RuleConditionInput: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleConditionInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleConditionInput {
+        return
+            try RuleConditionInput(
+                id: FfiConverterOptionString.read(from: &buf), 
+                metric: FfiConverterString.read(from: &buf), 
+                op: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                value2: FfiConverterOptionString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RuleConditionInput, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.metric, into: &buf)
+        FfiConverterString.write(value.op, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.value2, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleConditionInput_lift(_ buf: RustBuffer) throws -> RuleConditionInput {
+    return try FfiConverterTypeRuleConditionInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleConditionInput_lower(_ value: RuleConditionInput) -> RustBuffer {
+    return FfiConverterTypeRuleConditionInput.lower(value)
+}
+
+
+/**
+ * An alert rule to write (no `id`) or change (Invest).
+ */
+public struct RuleInput: Equatable, Hashable {
+    public var id: String?
+    public var name: String
+    public var cadence: String
+    public var enabled: Bool
+    public var watchlist: Bool
+    public var symbols: [String]
+    public var conditions: [RuleConditionInput]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String?, name: String, cadence: String, enabled: Bool, watchlist: Bool, symbols: [String], conditions: [RuleConditionInput]) {
+        self.id = id
+        self.name = name
+        self.cadence = cadence
+        self.enabled = enabled
+        self.watchlist = watchlist
+        self.symbols = symbols
+        self.conditions = conditions
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RuleInput: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRuleInput: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RuleInput {
+        return
+            try RuleInput(
+                id: FfiConverterOptionString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                cadence: FfiConverterString.read(from: &buf), 
+                enabled: FfiConverterBool.read(from: &buf), 
+                watchlist: FfiConverterBool.read(from: &buf), 
+                symbols: FfiConverterSequenceString.read(from: &buf), 
+                conditions: FfiConverterSequenceTypeRuleConditionInput.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RuleInput, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.cadence, into: &buf)
+        FfiConverterBool.write(value.enabled, into: &buf)
+        FfiConverterBool.write(value.watchlist, into: &buf)
+        FfiConverterSequenceString.write(value.symbols, into: &buf)
+        FfiConverterSequenceTypeRuleConditionInput.write(value.conditions, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleInput_lift(_ buf: RustBuffer) throws -> RuleInput {
+    return try FfiConverterTypeRuleInput.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRuleInput_lower(_ value: RuleInput) -> RustBuffer {
+    return FfiConverterTypeRuleInput.lower(value)
+}
+
+
+/**
  * The rules pack's tax figures (Invest).
  */
 public struct RulesPack: Equatable, Hashable {
@@ -66159,6 +66689,56 @@ fileprivate struct FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeRuleCondition: FfiConverterRustBuffer {
+    typealias SwiftType = [RuleCondition]
+
+    public static func write(_ value: [RuleCondition], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRuleCondition.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RuleCondition] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RuleCondition]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRuleCondition.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRuleConditionInput: FfiConverterRustBuffer {
+    typealias SwiftType = [RuleConditionInput]
+
+    public static func write(_ value: [RuleConditionInput], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRuleConditionInput.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RuleConditionInput] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RuleConditionInput]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRuleConditionInput.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeScanTopic: FfiConverterRustBuffer {
     typealias SwiftType = [ScanTopic]
 
@@ -67947,6 +68527,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_account() != 47470) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check() != 18291) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68226,6 +68809,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account() != 2545) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup() != 6974) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() != 15680) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -68236,6 +68822,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_recurring() != 13230) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_rule() != 34849) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() != 24972) {
@@ -69414,6 +70003,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() != 34177) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account() != 29106) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread() != 7956) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -69450,6 +70042,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 54233) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkup() != 29677) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token() != 29755) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -69463,6 +70058,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs() != 14043) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_rule() != 60664) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario() != 37445) {
@@ -69772,6 +70370,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled() != 55459) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization() != 29110) {

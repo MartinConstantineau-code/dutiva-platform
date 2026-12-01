@@ -839,10 +839,7 @@ void main() {
       core.agent.setLevel('prepare');
       await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
       await reach(tester, find.byKey(const ValueKey('agent-suggestions')));
-      expect(
-        find.textContaining('Relancer « Notre nouvelle boulangerie »'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Relancer « Notre nouvelle boulangerie »'), findsOneWidget);
       final p = (await core.agentProposals()).firstWhere((p) => p.action == 'press.follow_up');
       await tap(tester, 'decline-${p.id}');
       await core.agentRun();

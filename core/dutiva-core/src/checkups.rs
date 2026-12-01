@@ -28,12 +28,19 @@
 //! has answered: an answer through `answer-check` (the server evaluates
 //! again and says the new status), the questions through `save-checks`
 //! (removing one that was reached needs a reason), and an alert's triage.
-//! None of them takes an operation id on the server, so none is queued
-//! offline: the holder answers again once connected.
+//! The holder's own check-ups and alert rules are written to their tables
+//! as the web app writes them, under their row rules: the server's guard
+//! keeps every verdict (a new check-up is "Not checked yet" until the
+//! daily check), and changing one that is off track is a rewrite, so it
+//! needs a reason, kept in its history. A rule's conditions are the
+//! server's rule model (`src/data/rules.ts`): seven measures, below,
+//! above or between, each one firing an alert. None of these takes an
+//! operation id on the server, so none is queued offline: the holder
+//! writes again once connected.
 
 use std::collections::HashMap;
 
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
@@ -70,6 +77,48 @@ pub(crate) const ALERTS_KEPT: u32 = 50;
 pub(crate) const RUNS_KEPT: u32 = 100;
 
 const READ_AT: &str = "checkups.read_at";
+
+/// The columns a check-up is read with, and comes back with once written.
+pub(crate) const CHECKUP_SELECT: &str = "select=id,asset_class,symbol,thesis,thesis_fr,intent,\
+     checks,status,eval_detail,last_evaluated_at,reaffirmed_at,broken_since,next_review";
+/// The columns an alert rule is read with, and comes back with.
+pub(crate) const RULE_SELECT: &str = "select=id,name,enabled,cadence,rules,scope";
+/// The longest reason the server keeps (`accept-suggestion`'s cap).
+pub const THESIS_MAX: usize = 4000;
+/// The longest rewrite reason the server keeps.
+pub const REWRITE_REASON_MAX: usize = 500;
+/// The longest rule name the server keeps.
+pub const RULE_NAME_MAX: usize = 200;
+/// The longest condition title the server keeps.
+pub const RULE_TITLE_MAX: usize = 120;
+/// The most conditions one rule holds.
+pub const RULE_CONDITIONS_MAX: usize = 6;
+/// The most tickers one rule watches by name.
+pub const RULE_SYMBOLS_MAX: usize = 50;
+/// The largest threshold a condition takes, either way.
+const RULE_VALUE_MAX: f64 = 1e12;
+/// The longest ticker the device sends.
+pub(crate) const SYMBOL_MAX: usize = 32;
+const ASSET_CLASSES: &[&str] = &["equity", "etf", "crypto", "bond", "cash", "other"];
+const INTENTS: &[&str] = &["core", "growth", "income", "speculative", "hedge"];
+/// What a condition measures (`RuleMetric`): today's move, the price
+/// against its 50-day average (both in percent), the price in its own
+/// currency, the holding's value, its share of the book, its gain since
+/// bought (percent), and the cash across accounts.
+pub const RULE_METRICS: &[&str] = &[
+    "day_change_pct",
+    "vs_ma50",
+    "price",
+    "value_floor",
+    "weight_pct",
+    "unrealized_gain_pct",
+    "cash_above",
+];
+/// Measures of the whole book: which holdings a rule watches doesn't
+/// matter to them.
+const BOOK_METRICS: &[&str] = &["cash_above"];
+const RULE_OPS: &[&str] = &["lt", "gt", "between"];
+const CADENCES: &[&str] = &["manual", "daily", "weekly", "monthly"];
 
 // ── what the server sends ─────────────────────────────────────────────
 
@@ -193,6 +242,12 @@ pub struct ServerRule {
     pub enabled: bool,
     /// `manual`, `daily`, `weekly` or `monthly`.
     pub cadence: String,
+    /// Its conditions, as stored (`StrategyRule[]`).
+    #[serde(default)]
+    pub rules: Value,
+    /// What it watches (`{watchlist, symbols}`).
+    #[serde(default)]
+    pub scope: Value,
 }
 
 /// One run of a rule (`invest_bot_runs`).
@@ -370,6 +425,87 @@ pub struct RuleView {
     pub last_run_at: Option<String>,
     /// `ok`, `partial` or `failed`.
     pub last_run_status: Option<String>,
+    /// The conditions that fire an alert, in order.
+    pub conditions: Vec<RuleCondition>,
+    /// Everything held and watched.
+    pub watchlist: bool,
+    /// Tickers it watches by name, beside those.
+    pub symbols: Vec<String>,
+    /// Whether the app can change its conditions: false for a rule that
+    /// also drafts orders (made on the web), which can still be turned on
+    /// or off and deleted.
+    pub editable: bool,
+}
+
+/// One condition of an alert rule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleCondition {
+    /// Its id within the rule (alerts follow it, so a renamed condition
+    /// doesn't fire again).
+    pub id: String,
+    /// One of [`RULE_METRICS`].
+    pub metric: String,
+    /// `lt` (below), `gt` (above) or `between`.
+    pub op: String,
+    /// The threshold, as a plain number (`5.5`, `-3`).
+    pub value: String,
+    /// The other end, for `between`.
+    pub value2: Option<String>,
+    /// What the alert says when it fires.
+    pub title: String,
+}
+
+/// A check-up as the holder writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckupInput {
+    /// The check-up being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// As on the server (a new one only; a check-up's holding stays).
+    pub asset_class: String,
+    /// Ticker (a new one only).
+    pub symbol: String,
+    /// Why the holder owns it, in their words.
+    pub thesis: String,
+    /// `core`, `growth`, `income`, `speculative` or `hedge`.
+    pub intent: String,
+    /// Why it changes, when it is off track (kept in its history).
+    pub reason: Option<String>,
+}
+
+/// One condition as the holder writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleConditionInput {
+    /// The condition being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// One of [`RULE_METRICS`].
+    pub metric: String,
+    /// `lt`, `gt` or `between`.
+    pub op: String,
+    /// The threshold, as typed (`5,5` reads as 5.5).
+    pub value: String,
+    /// The other end, for `between`.
+    pub value2: Option<String>,
+    /// What the alert says when it fires.
+    pub title: String,
+}
+
+/// An alert rule as the holder writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleInput {
+    /// The rule being changed; `None` for a new one.
+    pub id: Option<String>,
+    /// The holder's name for it.
+    pub name: String,
+    /// `manual`, `daily`, `weekly` or `monthly`.
+    pub cadence: String,
+    /// Whether it runs.
+    pub enabled: bool,
+    /// Everything held and watched.
+    pub watchlist: bool,
+    /// Tickers it watches by name.
+    pub symbols: Vec<String>,
+    /// Its conditions, one to six.
+    pub conditions: Vec<RuleConditionInput>,
 }
 
 /// A holding and the state of its check-up, for Today.
@@ -742,6 +878,235 @@ fn checked_question(question: &str, bucket: &str) -> Result<String> {
     Ok(q.to_owned())
 }
 
+/// A ticker as the server keys it: upper case, bounded, nothing but its
+/// own marks.
+pub(crate) fn checked_symbol(input: &str) -> Result<String> {
+    let s = input.trim().to_uppercase();
+    let ok = !s.is_empty()
+        && s.len() <= SYMBOL_MAX
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || ".-^=:/".contains(c));
+    if ok {
+        Ok(s)
+    } else {
+        Err(CoreError::Rejected("invalid_symbol".into()))
+    }
+}
+
+pub(crate) fn checked_class(input: &str) -> Result<&str> {
+    ASSET_CLASSES
+        .iter()
+        .find(|c| **c == input)
+        .copied()
+        .ok_or_else(|| CoreError::Rejected("invalid_asset_class".into()))
+}
+
+fn checked_thesis(thesis: &str) -> Result<String> {
+    let t = thesis.trim();
+    if t.is_empty() || t.chars().count() > THESIS_MAX {
+        return Err(CoreError::Rejected("checkup_text".into()));
+    }
+    Ok(t.to_owned())
+}
+
+fn checked_intent(intent: &str) -> Result<&str> {
+    INTENTS
+        .iter()
+        .find(|i| **i == intent)
+        .copied()
+        .ok_or_else(|| CoreError::Rejected("invalid_intent".into()))
+}
+
+/// A threshold as typed, read as Trades reads a number (a `.` or a lone
+/// `,` as the decimal mark, spaces between thousands), but signed (`−3`)
+/// and with a `%` allowed: a finite number within bounds.
+fn typed_threshold(input: &str) -> Option<f64> {
+    let s: String = input
+        .chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{202f}' | '%'))
+        .map(|c| if c == '\u{2212}' { '-' } else { c })
+        .collect();
+    let s = if s.contains('.') {
+        s.replace(',', "")
+    } else {
+        s.replace(',', ".")
+    };
+    if s.is_empty() || s.chars().filter(|c| *c == '.').count() > 1 {
+        return None;
+    }
+    let ok = s
+        .char_indices()
+        .all(|(i, c)| c.is_ascii_digit() || c == '.' || (c == '-' && i == 0));
+    let v: f64 = if ok { s.parse().ok()? } else { return None };
+    (v.is_finite() && v.abs() <= RULE_VALUE_MAX).then_some(v)
+}
+
+/// A threshold as the web stores it: a whole number stays whole.
+#[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
+fn number_json(v: f64) -> Value {
+    if v.fract() == 0.0 && v.abs() < 9e15 {
+        json!(v as i64)
+    } else {
+        json!(v)
+    }
+}
+
+/// A stored threshold as plain text (`150`, `5.5`, `-3`).
+#[allow(clippy::cast_possible_truncation, clippy::float_cmp)]
+fn number_text(v: &Value) -> Option<String> {
+    let n = v.as_f64()?;
+    Some(if n.fract() == 0.0 && n.abs() < 9e15 {
+        format!("{}", n as i64)
+    } else {
+        format!("{n}")
+    })
+}
+
+/// A rule's conditions the app shows, and whether it can change them: a
+/// rule that drafts orders (or holds anything but alert conditions the
+/// device reads) stays the web's to edit.
+fn conditions_of(rules: &Value) -> (Vec<RuleCondition>, bool) {
+    let mut out = Vec::new();
+    let mut editable = true;
+    for r in rules.as_array().map_or(&[][..], Vec::as_slice) {
+        let signal = r.get("type").and_then(Value::as_str) == Some("signal");
+        let metric = text(r, "metric").filter(|m| RULE_METRICS.contains(&m.as_str()));
+        let op = text(r, "op").filter(|o| RULE_OPS.contains(&o.as_str()));
+        let value = r.get("value").and_then(number_text);
+        match (signal, metric, op, value) {
+            (true, Some(metric), Some(op), Some(value)) => out.push(RuleCondition {
+                id: text(r, "id")
+                    .or_else(|| text(r, "title"))
+                    .unwrap_or_default(),
+                value2: if op == "between" {
+                    r.get("value2").and_then(number_text)
+                } else {
+                    None
+                },
+                metric,
+                op,
+                value,
+                title: text(r, "title").unwrap_or_default(),
+            }),
+            _ => editable = false,
+        }
+    }
+    let editable = editable && !out.is_empty();
+    (out, editable)
+}
+
+fn scope_of(scope: &Value) -> (bool, Vec<String>) {
+    let watchlist = scope
+        .get("watchlist")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let symbols = scope
+        .get("symbols")
+        .and_then(Value::as_array)
+        .map_or_else(Vec::new, |a| {
+            a.iter()
+                .filter_map(|s| s.as_str().map(str::to_uppercase))
+                .collect()
+        });
+    (watchlist, symbols)
+}
+
+/// The rule's conditions as the server keeps them. A condition the holder
+/// changed keeps its id and anything else it carried; a new one is an
+/// alert with its own id (`withRuleId`, `sanitizeRules`).
+fn rules_json(input: &[RuleConditionInput], before: &Value) -> Result<Value> {
+    if input.is_empty() || input.len() > RULE_CONDITIONS_MAX {
+        return Err(CoreError::Rejected("rule_conditions".into()));
+    }
+    let prior = before.as_array().map_or(&[][..], Vec::as_slice);
+    let mut out = Vec::with_capacity(input.len());
+    for c in input {
+        if !RULE_METRICS.contains(&c.metric.as_str()) {
+            return Err(CoreError::Rejected("rule_metric".into()));
+        }
+        if !RULE_OPS.contains(&c.op.as_str()) {
+            return Err(CoreError::Rejected("rule_op".into()));
+        }
+        let value =
+            typed_threshold(&c.value).ok_or_else(|| CoreError::Rejected("rule_value".into()))?;
+        let value2 = if c.op == "between" {
+            Some(
+                c.value2
+                    .as_deref()
+                    .and_then(typed_threshold)
+                    .ok_or_else(|| CoreError::Rejected("rule_value".into()))?,
+            )
+        } else {
+            None
+        };
+        let title = c.title.trim();
+        if title.is_empty() || title.chars().count() > RULE_TITLE_MAX {
+            return Err(CoreError::Rejected("rule_title".into()));
+        }
+        let kept = c.id.as_deref().and_then(|id| {
+            prior
+                .iter()
+                .find(|r| r.get("id").and_then(Value::as_str) == Some(id))
+        });
+        let mut r = kept.cloned().unwrap_or_else(|| {
+            json!({
+                "id": uuid::Uuid::new_v4().to_string(),
+                "type": "signal",
+                "severity": "alert",
+            })
+        });
+        r["metric"] = json!(c.metric);
+        r["op"] = json!(c.op);
+        r["value"] = number_json(value);
+        r["title"] = json!(title);
+        if let Some(o) = r.as_object_mut() {
+            match value2 {
+                Some(v2) => {
+                    o.insert("value2".into(), number_json(v2));
+                }
+                None => {
+                    o.remove("value2");
+                }
+            }
+        }
+        out.push(r);
+    }
+    Ok(Value::Array(out))
+}
+
+/// What a rule watches as the server keeps it, anything else the scope
+/// carried kept.
+fn scope_json(r: &RuleInput, before: &Value) -> Result<Value> {
+    let mut symbols: Vec<String> = Vec::new();
+    for s in &r.symbols {
+        if s.trim().is_empty() {
+            continue;
+        }
+        let s = checked_symbol(s)?;
+        if !symbols.contains(&s) {
+            symbols.push(s);
+        }
+    }
+    if symbols.len() > RULE_SYMBOLS_MAX {
+        return Err(CoreError::Rejected("rule_scope".into()));
+    }
+    let whole_book = r
+        .conditions
+        .iter()
+        .all(|c| BOOK_METRICS.contains(&c.metric.as_str()));
+    if !r.watchlist && symbols.is_empty() && !whole_book {
+        return Err(CoreError::Rejected("rule_scope".into()));
+    }
+    let mut scope = before.as_object().cloned().unwrap_or_default();
+    scope.insert("watchlist".into(), json!(r.watchlist));
+    scope.insert("symbols".into(), json!(symbols));
+    Ok(Value::Object(scope))
+}
+
+fn parsed<T: serde::de::DeserializeOwned>(row: Value) -> Result<T> {
+    serde_json::from_value(row).map_err(|_| CoreError::Server("bad_answer".into()))
+}
+
 // ── the store ─────────────────────────────────────────────────────────
 
 fn now_iso() -> String {
@@ -856,8 +1221,8 @@ impl Store {
                 ])?;
             }
             let mut ins = tx.prepare(
-                "INSERT INTO alert_rules (id, name, enabled, cadence, seq)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                "INSERT INTO alert_rules (id, name, enabled, cadence, rules, scope, seq)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             )?;
             for (i, x) in s.rules.iter().enumerate() {
                 ins.execute(params![
@@ -865,6 +1230,8 @@ impl Store {
                     x.name,
                     x.enabled,
                     x.cadence,
+                    json_text(&x.rules),
+                    json_text(&x.scope),
                     i64::try_from(i).unwrap_or(i64::MAX),
                 ])?;
             }
@@ -972,6 +1339,101 @@ impl Store {
             params![id, json_text(checks)],
         )?;
         self.set_checkup_status(id, status)
+    }
+
+    /// A check-up the server just wrote, kept where it was (a new one
+    /// last).
+    fn put_checkup(&self, x: &ServerCheckup) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO checkups (id, asset_class, symbol, thesis, thesis_fr, intent,
+               checks, status, eval_detail, last_evaluated_at, reaffirmed_at, broken_since,
+               next_review, seq)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13,
+               COALESCE((SELECT seq FROM checkups WHERE id = ?1),
+                        (SELECT COALESCE(MAX(seq), -1) + 1 FROM checkups)))",
+            params![
+                x.id,
+                x.asset_class,
+                x.symbol,
+                x.thesis,
+                x.thesis_fr,
+                x.intent,
+                json_text(&x.checks),
+                x.status,
+                x.eval_detail.as_ref().map(json_text),
+                x.last_evaluated_at,
+                x.reaffirmed_at,
+                x.broken_since,
+                x.next_review.as_ref().map(json_text),
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// A check-up deleted on the server, with its answers.
+    fn drop_checkup(&self, id: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM checkups WHERE id = ?1", params![id])?;
+        self.conn.execute(
+            "DELETE FROM check_answers WHERE thesis_id = ?1",
+            params![id],
+        )?;
+        Ok(())
+    }
+
+    /// The check-up kept for a holding, if there is one.
+    fn checkup_for(&self, asset_class: &str, symbol: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT id FROM checkups WHERE asset_class = ?1 AND symbol = ?2",
+                params![asset_class, symbol],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
+    /// An alert rule the server just wrote, kept where it was.
+    fn put_rule(&self, x: &ServerRule) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO alert_rules (id, name, enabled, cadence, rules, scope, seq)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6,
+               COALESCE((SELECT seq FROM alert_rules WHERE id = ?1),
+                        (SELECT COALESCE(MAX(seq), -1) + 1 FROM alert_rules)))",
+            params![
+                x.id,
+                x.name,
+                x.enabled,
+                x.cadence,
+                json_text(&x.rules),
+                json_text(&x.scope)
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn drop_rule(&self, id: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM alert_rules WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    /// A kept rule's conditions and scope, as stored.
+    fn stored_rule(&self, id: &str) -> Result<Option<(Value, Value)>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT rules, scope FROM alert_rules WHERE id = ?1",
+                params![id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+            )
+            .optional()?
+            .map(|(rules, scope)| {
+                (
+                    json_of(Some(rules)).unwrap_or(Value::Array(Vec::new())),
+                    json_of(Some(scope)).unwrap_or(Value::Object(serde_json::Map::new())),
+                )
+            }))
     }
 
     fn set_alert_status(&self, id: &str, status: &str) -> Result<()> {
@@ -1130,19 +1592,26 @@ impl Store {
         }
         let rules = self
             .conn
-            .prepare("SELECT id, name, enabled, cadence FROM alert_rules ORDER BY seq")?
+            .prepare(
+                "SELECT id, name, enabled, cadence, rules, scope FROM alert_rules ORDER BY seq",
+            )?
             .query_map([], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
                     r.get::<_, String>(1)?,
                     r.get::<_, bool>(2)?,
                     r.get::<_, String>(3)?,
+                    r.get::<_, String>(4)?,
+                    r.get::<_, String>(5)?,
                 ))
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?
             .into_iter()
-            .map(|(id, name, enabled, cadence)| {
+            .map(|(id, name, enabled, cadence, rules, scope)| {
                 let run = last_runs.get(&id);
+                let (conditions, editable) =
+                    conditions_of(&json_of(Some(rules)).unwrap_or(Value::Null));
+                let (watchlist, symbols) = scope_of(&json_of(Some(scope)).unwrap_or(Value::Null));
                 RuleView {
                     last_run_at: run.map(|r| r.1.clone()),
                     last_run_status: run.map(|r| r.0.clone()),
@@ -1150,6 +1619,10 @@ impl Store {
                     name,
                     enabled,
                     cadence,
+                    conditions,
+                    watchlist,
+                    symbols,
+                    editable,
                 }
             })
             .collect();
@@ -1337,6 +1810,202 @@ impl Core {
         self.checkups_online(|token| self.remote.set_signal_status(token, id, status))?;
         self.db().set_alert_status(id, status)
     }
+
+    /// Runs `call` with a fresh access token and the holder's id, renewing
+    /// the token once if the server says it expired.
+    fn own_online<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
+        let session = self.fresh_session()?;
+        match call(&session.access_token, &session.user_id) {
+            Err(CoreError::SignedOut) => {
+                let s = self.renew(&session)?;
+                call(&s.access_token, &s.user_id)
+            }
+            other => other,
+        }
+    }
+
+    /// Writes a check-up: a new one for a holding (or a ticker the holder
+    /// watches), or a change to its reason or role. A new one reads "Not
+    /// checked yet" until the daily check looks at it; its questions are
+    /// added after. Changing one that is off track is a rewrite: it needs
+    /// `reason`, kept in its history. Its id comes back.
+    ///
+    /// # Errors
+    /// `Rejected`: `checkup_text` (blank or over 4,000 characters),
+    /// `invalid_intent`, `invalid_symbol`, `invalid_asset_class`,
+    /// `checkup_exists` (that holding has one), `thesis_not_found`,
+    /// `rewrite_reason_required`; the online errors.
+    pub fn save_checkup(&self, c: &CheckupInput) -> Result<String> {
+        self.invest_only()?;
+        let thesis = checked_thesis(&c.thesis)?;
+        let intent = checked_intent(&c.intent)?;
+        let row = if let Some(id) = &c.id {
+            let before = self
+                .db()
+                .stored_checkup(id)?
+                .ok_or_else(|| CoreError::Rejected("thesis_not_found".into()))?;
+            if before.thesis == thesis && before.intent == intent {
+                return Ok(id.clone());
+            }
+            let mut row = json!({ "id": id, "thesis": thesis, "intent": intent });
+            if before.status == "broken" {
+                let reason: String = c
+                    .reason
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|r| !r.is_empty())
+                    .ok_or_else(|| CoreError::Rejected("rewrite_reason_required".into()))?
+                    .chars()
+                    .take(REWRITE_REASON_MAX)
+                    .collect();
+                row["last_rewrite"] = json!({ "reason": reason, "at": now_iso() });
+            }
+            self.own_online(|token, _| {
+                self.remote
+                    .put_invest_row(token, "invest_theses", CHECKUP_SELECT, &row)
+            })?
+        } else {
+            let symbol = checked_symbol(&c.symbol)?;
+            let class = checked_class(&c.asset_class)?;
+            if self.db().checkup_for(class, &symbol)?.is_some() {
+                return Err(CoreError::Rejected("checkup_exists".into()));
+            }
+            self.own_online(|token, user| {
+                self.remote.put_invest_row(
+                    token,
+                    "invest_theses",
+                    CHECKUP_SELECT,
+                    &json!({
+                        "user_id": user,
+                        "asset_class": class,
+                        "symbol": symbol,
+                        "thesis": thesis,
+                        "intent": intent,
+                    }),
+                )
+            })
+            .map_err(|e| match e {
+                // The table keeps one check-up per holding.
+                CoreError::Rejected(code) if code == "23505" => {
+                    CoreError::Rejected("checkup_exists".into())
+                }
+                e => e,
+            })?
+        };
+        let saved: ServerCheckup = parsed(row)?;
+        check_status(&saved.status)?;
+        self.db().put_checkup(&saved)?;
+        Ok(saved.id)
+    }
+
+    /// Deletes a check-up and its questions. Its history stays on the
+    /// server.
+    ///
+    /// # Errors
+    /// `Rejected("thesis_not_found")`; the online errors.
+    pub fn delete_checkup(&self, id: &str) -> Result<()> {
+        self.invest_only()?;
+        if self.db().stored_checkup(id)?.is_none() {
+            return Err(CoreError::Rejected("thesis_not_found".into()));
+        }
+        self.own_online(|token, _| self.remote.delete_invest_row(token, "invest_theses", id))?;
+        self.db().drop_checkup(id)
+    }
+
+    /// Writes an alert rule: a new one, or a change to one the app can
+    /// change ([`RuleView::editable`]). Each condition fires an alert
+    /// when its measure is below, above or between its thresholds, on
+    /// the holdings it watches; the server runs it on its cadence.
+    ///
+    /// # Errors
+    /// `Rejected`: `rule_name` (blank or over 200 characters),
+    /// `invalid_cadence`, `rule_conditions` (none, or over six),
+    /// `rule_metric`, `rule_op`, `rule_value`, `rule_title` (blank or
+    /// over 120 characters), `invalid_symbol`, `rule_scope` (nothing to
+    /// watch, or over 50 tickers), `rule_not_found`,
+    /// `rule_not_editable`; the online errors.
+    pub fn save_rule(&self, r: &RuleInput) -> Result<()> {
+        self.invest_only()?;
+        let name = r.name.trim();
+        if name.is_empty() || name.chars().count() > RULE_NAME_MAX {
+            return Err(CoreError::Rejected("rule_name".into()));
+        }
+        if !CADENCES.contains(&r.cadence.as_str()) {
+            return Err(CoreError::Rejected("invalid_cadence".into()));
+        }
+        let (rules_before, scope_before) = match &r.id {
+            Some(id) => {
+                let (rules, scope) = self
+                    .db()
+                    .stored_rule(id)?
+                    .ok_or_else(|| CoreError::Rejected("rule_not_found".into()))?;
+                if !conditions_of(&rules).1 {
+                    return Err(CoreError::Rejected("rule_not_editable".into()));
+                }
+                (rules, scope)
+            }
+            None => (
+                Value::Array(Vec::new()),
+                Value::Object(serde_json::Map::new()),
+            ),
+        };
+        let rules = rules_json(&r.conditions, &rules_before)?;
+        let scope = scope_json(r, &scope_before)?;
+        let row = self.own_online(|token, user| {
+            let mut row = json!({
+                "name": name,
+                "cadence": r.cadence,
+                "enabled": r.enabled,
+                "rules": rules,
+                "scope": scope,
+            });
+            match &r.id {
+                Some(id) => row["id"] = json!(id),
+                None => row["user_id"] = json!(user),
+            }
+            self.remote
+                .put_invest_row(token, "invest_strategies", RULE_SELECT, &row)
+        })?;
+        let saved: ServerRule = parsed(row)?;
+        self.db().put_rule(&saved)
+    }
+
+    /// Turns an alert rule on or off; any rule, the web's too.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`; the online errors.
+    pub fn set_rule_enabled(&self, id: &str, enabled: bool) -> Result<()> {
+        self.invest_only()?;
+        if self.db().stored_rule(id)?.is_none() {
+            return Err(CoreError::Rejected("rule_not_found".into()));
+        }
+        let row = self.own_online(|token, _| {
+            self.remote.put_invest_row(
+                token,
+                "invest_strategies",
+                RULE_SELECT,
+                &json!({ "id": id, "enabled": enabled }),
+            )
+        })?;
+        let saved: ServerRule = parsed(row)?;
+        self.db().put_rule(&saved)
+    }
+
+    /// Deletes an alert rule. The alerts it already raised stay.
+    ///
+    /// # Errors
+    /// `Rejected("rule_not_found")`; the online errors.
+    pub fn delete_rule(&self, id: &str) -> Result<()> {
+        self.invest_only()?;
+        if self.db().stored_rule(id)?.is_none() {
+            return Err(CoreError::Rejected("rule_not_found".into()));
+        }
+        self.own_online(|token, _| {
+            self.remote
+                .delete_invest_row(token, "invest_strategies", id)
+        })?;
+        self.db().drop_rule(id)
+    }
 }
 
 #[cfg(test)]
@@ -1515,5 +2184,47 @@ mod tests {
             checked_question(" Still growing? ", "drift").unwrap(),
             "Still growing?"
         );
+    }
+
+    #[test]
+    fn a_threshold_reads_as_typed_in_either_language() {
+        assert_eq!(typed_threshold("150"), Some(150.0));
+        assert_eq!(typed_threshold("-5"), Some(-5.0));
+        assert_eq!(typed_threshold("\u{2212}5"), Some(-5.0));
+        assert_eq!(typed_threshold("1\u{202f}234,5"), Some(1234.5));
+        assert_eq!(typed_threshold("12 %"), Some(12.0));
+        assert_eq!(typed_threshold("1,234.5"), Some(1234.5));
+        assert_eq!(typed_threshold("$20"), None);
+        assert_eq!(typed_threshold("1.2.3"), None);
+        assert_eq!(typed_threshold("5-"), None);
+        assert_eq!(typed_threshold(""), None);
+        assert_eq!(typed_threshold("1e3"), None);
+        assert_eq!(typed_threshold("2000000000000"), None);
+        // Stored as the web stores them, shown back plainly.
+        assert_eq!(number_json(150.0), json!(150));
+        assert_eq!(number_json(5.5), json!(5.5));
+        assert_eq!(number_text(&json!(150)).as_deref(), Some("150"));
+        assert_eq!(number_text(&json!(150.0)).as_deref(), Some("150"));
+        assert_eq!(number_text(&json!(-0.25)).as_deref(), Some("-0.25"));
+        assert_eq!(number_text(&json!("150")), None);
+    }
+
+    #[test]
+    fn a_rule_the_app_cannot_read_whole_stays_the_web_s() {
+        let (c, editable) = conditions_of(&json!([
+            { "id": "a", "type": "signal", "severity": "insight", "metric": "vs_ma50",
+              "op": "between", "value": -2, "value2": 2, "title": "Near its average" },
+        ]));
+        assert!(editable);
+        assert_eq!(c[0].value2.as_deref(), Some("2"));
+        // An order draft, an unknown measure, or nothing at all.
+        for rules in [
+            json!([{ "type": "order_proposal", "metric": "price", "op": "gt", "value": 1, "title": "x" }]),
+            json!([{ "type": "signal", "metric": "pe_ratio", "op": "gt", "value": 1, "title": "x" }]),
+            json!([]),
+            json!(null),
+        ] {
+            assert!(!conditions_of(&rules).1, "{rules}");
+        }
     }
 }

@@ -29,13 +29,15 @@ memories and sync.
 | `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
-| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role; an off-track one asks why it changes) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
+| `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed sign-in link. |
 | `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
-| `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions). |
+| `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions, adding and renaming an account). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
 | `lib/carry_screens.dart` | Sending a memory to another Dutiva app, and the screen for one that arrived ([Carrying memories](Carrying-Memories.md)). |
@@ -87,7 +89,9 @@ memory record and carrying; steadying (`steady`, `setMoneyFeeling`,
 `showAmountsToday`, `setSteadySettings`, `forgetMoneyFeelings`); and the
 portfolio (`portfolio`, `valueTrend`, `overnight`); and check-ups
 (`checkups`, `answerCheck`, `addCheck`, `removeCheck`,
-`setAlertStatus`).
+`setAlertStatus`, `saveCheckup`, `deleteCheckup`, `saveRule`,
+`setRuleEnabled`, `deleteRule`); and accounts (`addAccount`,
+`renameAccount`).
 `RustCore` forwards each to the bridge. Tests use `FakeCore`, an
 in-memory implementation, so every screen can be checked in both
 languages and themes without the native library ([Testing](Testing.md)).
@@ -264,14 +268,20 @@ The account list shows:
   banner instead: sample accounts, on this device only, nothing syncs.
 - **Cash per currency** across accounts, shown only with two or more
   accounts, with the projected total when entries are pending.
-- **Each account** with its balance.
+- **Each account** with its balance; a practice one says so.
+- **Add an account** (hidden in preview) opens a sheet on phones and a
+  dialog when wide: its name (80 characters at most), **At a broker**
+  or **Practice**, and CAD or USD. It starts with no cash (the server
+  keeps every balance); a deposit brings its balance in. Adding one
+  needs a connection: offline, the form stays open and says so.
 - **Two standing lines:** this records cash moved elsewhere, and Dutiva
   does not move money; then Invest's disclaimer: informational and
   educational tooling, not investment advice, and Dutiva is not a
   registered dealer or adviser (Invest `docs/FACTS.md` requires those
   phrases).
 
-An account's ledger shows the synced balance, the projected one when
+An account's ledger has **Rename** beside its balance (hidden in
+preview) and shows the synced balance, the projected one when
 entries are pending, and entries grouped under month headers ("November
 2026", "novembre 2026"). Each amount carries its sign (`+` in, `−` out).
 A pending entry, in the `signal` colour, says it is waiting to sync and,
@@ -341,6 +351,15 @@ question comes back ([Core](Core.md#check-ups)).
   still true**, **No** and **Not sure yet**; "Not sure yet" is a fine
   answer. Answers need a connection and are never queued: offline, a
   calm line says so and nothing changes.
+- **Write a check-up,** at the top, opens a sheet on phones and a
+  dialog on wide windows: the holdings without one first (the first
+  chosen), or any ticker and its kind; why the holder owns it (4,000
+  characters at most); and its role. A new one reads "Not checked yet"
+  until the next daily check, and its questions are added on its card.
+  A holding has one check-up: a second says to edit the first.
+- **Edit** on each card changes the reason and the role. One that is
+  off track asks why first (a rewrite, kept in its history); **Delete
+  the check-up** asks first, and its questions go with it.
 - **Add a question** opens a sheet on phones and a dialog on wide
   windows: the question (200 characters at most) and what a "no"
   means. **Remove** asks first; a reached one then asks why, and the
@@ -353,9 +372,20 @@ question comes back ([Core](Core.md#check-ups)).
 - **Goals** show the server's status and the web's sentence ("Now
   11.8%. Target: at least 10%."); a portfolio-value goal hides its
   amounts on an anxious day. **Topics** say their theme, effect and
-  symbols. **Alerts** can be marked **Seen** or **Dismiss**ed; the
-  alert rules list how often each runs and when it last ran, and are
-  changed on the web app for now.
+  symbols. **Alerts** can be marked **Seen** or **Dismiss**ed.
+- **Alert rules** list what each watches for, how often it runs and
+  when it last ran, with a switch to turn it on or off. **Add an alert
+  rule**, or a tap on one, opens its form: a name; up to six conditions,
+  each a measure (today's move, the price against its 50-day average,
+  the price, the holding's value, its share of the portfolio, its gain
+  since bought, the cash across accounts) below, above or between its
+  values, percent ones saying so; everything held and watched, or only
+  the tickers named (cash needs neither); how often it runs; on or off;
+  and **Delete the rule**. What an alert says is written from the
+  condition in the holder's language, and kept while the condition
+  stays as it was. A rule that also drafts orders keeps its conditions:
+  its form only turns it on or off, or deletes it. Every write needs a
+  connection; offline, the form stays open and says so.
 - **Today** lists every holding by its check-up's state (needs a look,
   waiting for your answers, not checked yet, on track; a holding with
   no check-up says so), how many questions wait, and **Open Check-ups**.
@@ -712,7 +742,8 @@ line; every amount it labels is the core's exact text.
 `flutter build`) opens the core's preview book: two sample CAD accounts
 and a sample portfolio in memory, nobody signed in, no Supabase settings
 needed. The app says
-so on screen, hides Sync and sign-out, and never syncs. Everything else
+so on screen, hides Sync, sign-out, and adding or renaming an account,
+and never syncs. Everything else
 runs the real core: recording, overdraft, pending, cancelling, totals.
 It is for demos and device checks; nothing persists.
 

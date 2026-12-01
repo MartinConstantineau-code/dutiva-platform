@@ -16,8 +16,8 @@ abstract final class InvestCheckups {
     'Une raison durable par placement, écrite avant que le marché la mette à l’épreuve, pour qu’une journée inquiétante se compare à une journée calme.',
   ); // [FR self-authored]
   static const none = Msg(
-    'No check-ups yet. Writing a new check-up isn’t in the app yet.',
-    'Aucun suivi pour l’instant. La rédaction d’un nouveau suivi n’est pas encore offerte dans l’application.',
+    'No check-ups yet. Write the first one: why you own a holding, in your words.',
+    'Aucun suivi pour l’instant. Rédigez le premier : pourquoi vous détenez un placement, dans vos mots.',
   ); // [FR self-authored]
   static const offline = Msg(
     'Answers go to the daily check right away, so they need a connection. Try again once you’re online.',
@@ -48,9 +48,13 @@ abstract final class InvestCheckups {
     'Dernière exécution le {day}',
   ); // [FR self-authored]
   static const ruleNeverRan = Msg('Hasn’t run yet', 'Pas encore exécutée'); // [FR self-authored]
-  static const rulesWhere = Msg(
-    'Rules can’t be made or changed in the app yet.',
-    'Les règles ne peuvent pas encore être créées ni modifiées dans l’application.',
+  static const rulesNote = Msg(
+    'Each rule runs on its schedule and raises an alert here when one of its conditions is met.',
+    'Chaque règle s’exécute à son rythme et crée une alerte ici quand l’une de ses conditions est remplie.',
+  ); // [FR self-authored]
+  static const rulesNone = Msg(
+    'No alert rules yet.',
+    'Aucune règle d’alerte pour l’instant.',
   ); // [FR self-authored]
   static const cadence = <String, Msg>{
     'manual': Msg('When you run it', 'Quand vous l’exécutez'), // [FR self-authored]
@@ -64,6 +68,127 @@ abstract final class InvestCheckups {
   ); // [FR self-authored]
   static const noCheckup = Msg('No check-ups yet', 'Pas encore de suivi'); // [FR self-authored]
   static const openCheckups = Msg('Open Check-ups', 'Ouvrir le suivi'); // [FR self-authored]
+
+  // ── writing a check-up [FR self-authored] ──────────────────────────
+  static const write = Msg('Write a check-up', 'Rédiger un suivi');
+  static const edit = Msg('Edit', 'Modifier');
+  static const editTitle = Msg('Edit the check-up for {symbol}', 'Modifier le suivi de {symbol}');
+  static const withoutOne = Msg('Holdings without a check-up', 'Placements sans suivi');
+  static const thesisLabel = Msg('Why you own it', 'Pourquoi vous le détenez');
+  static const thesisHint = Msg(
+    'What has to stay true for you to keep it, in a few sentences.',
+    'Ce qui doit rester vrai pour que vous le gardiez, en quelques phrases.',
+  );
+  static const roleLabel = Msg('Its role in the portfolio', 'Son rôle dans le portefeuille');
+  static const thesisInvalid = Msg(
+    'Write why you own it, in 4,000 characters or fewer.',
+    'Écrivez pourquoi vous le détenez, en 4 000 caractères ou moins.',
+  );
+  static const exists = Msg(
+    'That holding already has a check-up. Edit that one instead.',
+    'Ce placement a déjà un suivi. Modifiez plutôt celui-là.',
+  );
+  static const newNote = Msg(
+    'It reads “Not checked yet” until the next daily check. Add its questions once it’s saved.',
+    'Il indique « Pas encore vérifié » jusqu’à la prochaine vérification quotidienne. Ajoutez ses questions une fois qu’il est enregistré.',
+  );
+  static const saveIt = Msg('Save', 'Enregistrer');
+  static const saved = Msg('Check-up saved.', 'Suivi enregistré.');
+  static const deleteCheckup = Msg('Delete the check-up', 'Supprimer le suivi');
+  static const deleteAsk = Msg(
+    'Delete the check-up for {symbol}?',
+    'Supprimer le suivi de {symbol}?',
+  );
+  static const deleteBody = Msg(
+    'Its questions go with it. What it said stays in its history.',
+    'Ses questions partent avec lui. Ce qu’il disait reste dans son historique.',
+  );
+  static const deleted = Msg('Check-up deleted.', 'Suivi supprimé.');
+  static const writeOffline = Msg(
+    'Saving needs a connection. Try again once you’re online.',
+    'Il faut une connexion pour enregistrer. Réessayez une fois en ligne.',
+  );
+  static const reasonSave = Msg('Save with this reason', 'Enregistrer avec cette raison');
+
+  // ── alert rules [FR self-authored] ─────────────────────────────────
+  static const ruleAdd = Msg('Add an alert rule', 'Ajouter une règle d’alerte');
+  static const ruleEdit = Msg('Edit the alert rule', 'Modifier la règle d’alerte');
+  static const ruleName = Msg('Name', 'Nom');
+  static const ruleNameHint = Msg(
+    'For example: Big daily drop',
+    'Par exemple : Forte baisse du jour',
+  );
+  static const ruleNameInvalid = Msg(
+    'Name it in 200 characters or fewer.',
+    'Nommez-la en 200 caractères ou moins.',
+  );
+  static const ruleWhen = Msg('Alert me when', 'M’alerter quand');
+
+  /// What a condition measures, as the server's rule model names them.
+  static const ruleWhat = <String, Msg>{
+    'day_change_pct': Msg('Today’s move', 'Variation du jour'),
+    'vs_ma50': Msg(
+      'Price against its 50-day average',
+      'Prix par rapport à sa moyenne sur 50 jours',
+    ),
+    'price': Msg('Price', 'Prix'),
+    'value_floor': Msg('Holding’s value', 'Valeur du placement'),
+    'weight_pct': Msg('Share of the portfolio', 'Part du portefeuille'),
+    'unrealized_gain_pct': Msg('Gain since you bought', 'Gain depuis l’achat'),
+    'cash_above': Msg('Cash across accounts', 'Encaisse de tous les comptes'),
+  };
+  static const ruleOp = <String, Msg>{
+    'lt': Msg('is below', 'est sous'),
+    'gt': Msg('is above', 'dépasse'),
+    'between': Msg('is between', 'est entre'),
+  };
+  static const ruleValue = Msg('Value', 'Valeur');
+  static const ruleValue2 = Msg('And', 'Et');
+  static const rulePctNote = Msg('In percent: 5 means 5%.', 'En pourcentage : 5 veut dire 5 %.');
+  static const ruleValueInvalid = Msg(
+    'Write each value as a number, like 5 or −2.5.',
+    'Écrivez chaque valeur en chiffres, comme 5 ou −2,5.',
+  );
+  static const ruleTitleLt = Msg('{what} below {x}', '{what} sous {x}');
+  static const ruleTitleGt = Msg('{what} above {x}', '{what} au-dessus de {x}');
+  static const ruleTitleBetween = Msg('{what} between {x} and {y}', '{what} entre {x} et {y}');
+  static const ruleConditionAdd = Msg('Add a condition', 'Ajouter une condition');
+  static const ruleConditionRemove = Msg('Remove this condition', 'Retirer cette condition');
+  static const ruleConditionsMax = Msg(
+    'A rule holds up to {n} conditions.',
+    'Une règle contient jusqu’à {n} conditions.',
+  );
+  static const ruleWatch = Msg('Holdings it watches', 'Placements surveillés');
+  static const ruleWatchAll = Msg(
+    'Everything you hold and watch',
+    'Tout ce que vous détenez et surveillez',
+  );
+  static const ruleSymbols = Msg(
+    'Tickers, separated by commas',
+    'Symboles, séparés par des virgules',
+  );
+  static const ruleSymbolsMore = Msg(
+    'More tickers (leave blank for none)',
+    'Autres symboles (laissez vide pour aucun)',
+  );
+  static const ruleScopeInvalid = Msg(
+    'Name at least one ticker, or watch everything you hold.',
+    'Indiquez au moins un symbole, ou surveillez tout ce que vous détenez.',
+  );
+  static const ruleHowOften = Msg('How often it runs', 'Fréquence d’exécution');
+  static const ruleOn = Msg('On', 'Activée');
+  static const ruleSaved = Msg('Alert rule saved.', 'Règle d’alerte enregistrée.');
+  static const ruleDelete = Msg('Delete the rule', 'Supprimer la règle');
+  static const ruleDeleteAsk = Msg('Delete “{name}”?', 'Supprimer « {name} »?');
+  static const ruleDeleteBody = Msg(
+    'The alerts it already raised stay.',
+    'Les alertes qu’elle a déjà créées restent.',
+  );
+  static const ruleDeleted = Msg('Alert rule deleted.', 'Règle d’alerte supprimée.');
+  static const ruleLocked = Msg(
+    'This rule also drafts orders, so its conditions can’t be changed here. You can turn it on or off, or delete it.',
+    'Cette règle prépare aussi des ordres : ses conditions ne se modifient pas ici. Vous pouvez l’activer, la désactiver ou la supprimer.',
+  );
 
   // ── roles ──────────────────────────────────────────────────────────
   static const intent = <String, Msg>{

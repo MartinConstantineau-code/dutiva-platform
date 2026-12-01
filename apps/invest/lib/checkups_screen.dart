@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'checkup_forms.dart';
 import 'failures.dart';
 import 'headlines.dart';
 import 'strings.dart';
@@ -101,6 +102,19 @@ class CheckupsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(Space.lg),
           children: [
             Text(context.t(InvestCheckups.intro), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.tonalIcon(
+                key: const ValueKey('checkup-write'),
+                onPressed: () => showInvestForm<void>(
+                  context,
+                  CheckupForm(book: book, without: [...?v?.held.where((h) => h.checkupId == null)]),
+                ),
+                icon: const Icon(LucideIcons.penLine, size: 16),
+                label: Text(context.t(InvestCheckups.write)),
+              ),
+            ),
             const SizedBox(height: Space.lg),
             if (v == null || v.checkups.isEmpty)
               Card(
@@ -220,6 +234,13 @@ class _CheckupCard extends StatelessWidget {
                   label: Text(context.t(InvestCheckups.add)),
                 ),
                 TextButton.icon(
+                  key: ValueKey('edit-checkup-${c.id}'),
+                  onPressed: () =>
+                      showInvestForm<void>(context, CheckupForm(book: book, existing: c)),
+                  icon: const Icon(LucideIcons.pencil, size: 16),
+                  label: Text(context.t(InvestCheckups.edit)),
+                ),
+                TextButton.icon(
                   key: ValueKey('news-${c.id}'),
                   onPressed: () => showHoldingNews(context, book, c.symbol),
                   icon: const Icon(LucideIcons.newspaper, size: 16),
@@ -290,7 +311,7 @@ class _CheckRowState extends State<_CheckRow> {
         if (!mounted) return;
         // A reached one: removing it is a rewrite, and its reason is kept.
         if (f.kind == FailureKind.rejected && f.code == 'rewrite_reason_required') {
-          reason = await _askReason(context);
+          reason = await askRewriteReason(context, confirm: InvestCheckups.remove);
           if (reason == null) return;
           continue;
         }
@@ -380,66 +401,6 @@ class _CheckRowState extends State<_CheckRow> {
       ),
     );
   }
-}
-
-/// Asks why a reached question is being changed; null when the holder
-/// steps back.
-Future<String?> _askReason(BuildContext context) =>
-    showAdaptiveDialog<String>(context: context, builder: (_) => const _ReasonDialog());
-
-/// Owns its field, so the field outlives the dialog's closing animation.
-class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog();
-
-  @override
-  State<_ReasonDialog> createState() => _ReasonDialogState();
-}
-
-class _ReasonDialogState extends State<_ReasonDialog> {
-  final _field = TextEditingController();
-
-  @override
-  void dispose() {
-    _field.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.t(InvestCheckups.reasonLabel)),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.t(InvestCheckups.reasonHint)),
-          const SizedBox(height: Space.md),
-          TextField(
-            key: const ValueKey('rewrite-reason'),
-            controller: _field,
-            maxLength: 500,
-            minLines: 2,
-            maxLines: 4,
-            autofocus: true,
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(context.t(InvestCheckups.cancel)),
-      ),
-      FilledButton(
-        key: const ValueKey('rewrite-reason-save'),
-        onPressed: () {
-          final r = _field.text.trim();
-          if (r.isNotEmpty) Navigator.pop(context, r);
-        },
-        child: Text(context.t(InvestCheckups.remove)),
-      ),
-    ],
-  );
 }
 
 /// The form for a new question: a sheet on phones, a dialog when wide.
@@ -759,36 +720,107 @@ class _AlertsCard extends StatelessWidget {
                 ],
               ),
             ],
-            if (rules.isNotEmpty) ...[
-              const SizedBox(height: Space.lg),
-              Text(
-                context.t(InvestCheckups.rules),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+            const SizedBox(height: Space.lg),
+            Text(
+              context.t(InvestCheckups.rules),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (rules.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(context.t(InvestCheckups.rulesNone), style: TextStyle(color: t.text2)),
               ),
-              for (final r in rules) ...[
-                const SizedBox(height: Space.sm),
-                Text(r.name),
-                Text(
-                  [
-                    if (r.enabled)
-                      context.t(InvestCheckups.cadence[r.cadence] ?? Msg(r.cadence, r.cadence))
-                    else
-                      context.t(InvestCheckups.ruleOff),
-                    if (r.lastRunAt case final at?)
-                      context.tf(InvestCheckups.ruleLastRun, {'day': _day(context, at)})
-                    else
-                      context.t(InvestCheckups.ruleNeverRan),
-                    if (r.lastRunStatus case final s? when s != 'ok') context.t(statusLabel(s)),
-                  ].join(' · '),
-                  style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-                ),
-              ],
-              const SizedBox(height: Space.sm),
-              Text(
-                context.t(InvestCheckups.rulesWhere),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            for (final r in rules) _RuleRow(book: book, rule: r),
+            const SizedBox(height: Space.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('rule-add'),
+                onPressed: () => showInvestForm<void>(context, RuleForm(book: book)),
+                icon: const Icon(LucideIcons.plus, size: 16),
+                label: Text(context.t(InvestCheckups.ruleAdd)),
               ),
-            ],
+            ),
+            Text(
+              context.t(InvestCheckups.rulesNote),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One alert rule: what it watches for, when it last ran, a switch to
+/// turn it on or off, and the way to change it.
+class _RuleRow extends StatefulWidget {
+  const _RuleRow({required this.book, required this.rule});
+  final Book book;
+  final AlertRule rule;
+
+  @override
+  State<_RuleRow> createState() => _RuleRowState();
+}
+
+class _RuleRowState extends State<_RuleRow> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool on) async {
+    setState(() => _busy = true);
+    try {
+      await widget.book.setRuleEnabled(widget.rule.id, on);
+      Feel.selection();
+    } on Failure catch (f) {
+      if (mounted) {
+        final msg = f.kind == FailureKind.offline ? InvestCheckups.writeOffline : failureMessage(f);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t(msg))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final r = widget.rule;
+    final when = r.conditions.map((c) => c.title).where((x) => x.isNotEmpty).join(' · ');
+    return InkWell(
+      key: ValueKey('rule-${r.id}'),
+      onTap: () => showInvestForm<void>(context, RuleForm(book: widget.book, existing: r)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.name),
+                  if (when.isNotEmpty) Text(when, style: TextStyle(color: t.text2)),
+                  Text(
+                    [
+                      if (r.enabled)
+                        context.t(InvestCheckups.cadence[r.cadence] ?? Msg(r.cadence, r.cadence))
+                      else
+                        context.t(InvestCheckups.ruleOff),
+                      if (r.lastRunAt case final at?)
+                        context.tf(InvestCheckups.ruleLastRun, {'day': _day(context, at)})
+                      else
+                        context.t(InvestCheckups.ruleNeverRan),
+                      if (r.lastRunStatus case final s? when s != 'ok') context.t(statusLabel(s)),
+                    ].join(' · '),
+                    style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                  ),
+                ],
+              ),
+            ),
+            Switch.adaptive(
+              key: ValueKey('rule-switch-${r.id}'),
+              value: r.enabled,
+              onChanged: _busy ? null : _toggle,
+            ),
           ],
         ),
       ),

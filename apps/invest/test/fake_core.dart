@@ -14,8 +14,48 @@ class FakeCore implements CorePort {
 
   bool get _pending => !cancelled.contains('op-1');
 
+  /// Accounts added through the app (name, kind, currency), and renames.
+  final addedAccounts = <(String, String, String)>[];
+  final renamedAccounts = <String, String>{};
+
+  @override
+  Future<String> addAccount(String name, String kind, String currency) async {
+    await _online();
+    addedAccounts.add((name.trim(), kind, currency));
+    return 'new-a${addedAccounts.length}';
+  }
+
+  @override
+  Future<void> renameAccount(String id, String name) async {
+    await _online();
+    renamedAccounts[id] = name.trim();
+  }
+
   @override
   Future<List<Account>> accounts() async => [
+    for (final a in await _accounts())
+      Account(
+        id: a.id,
+        name: renamedAccounts[a.id] ?? a.name,
+        kind: a.kind,
+        currency: a.currency,
+        syncedBalance: a.syncedBalance,
+        projectedBalance: a.projectedBalance,
+        pendingCount: a.pendingCount,
+      ),
+    for (final (i, (name, kind, currency)) in addedAccounts.indexed)
+      Account(
+        id: 'new-a${i + 1}',
+        name: renamedAccounts['new-a${i + 1}'] ?? name,
+        kind: kind,
+        currency: currency,
+        syncedBalance: '0.00',
+        projectedBalance: '0.00',
+        pendingCount: 0,
+      ),
+  ];
+
+  Future<List<Account>> _accounts() async => [
     Account(
       id: 'a1',
       name: 'RRSP',
@@ -596,6 +636,48 @@ class FakeCore implements CorePort {
   /// Alert triage (id, status).
   final triaged = <(String, String)>[];
 
+  /// Check-ups written (new or changed), and deleted.
+  final savedCheckups = <CheckupInput>[];
+  final deletedCheckups = <String>{};
+
+  /// The holder's alert rules as the "server" keeps them: one the app can
+  /// change, and one that drafts orders (the web's to change).
+  final rules = <AlertRule>[
+    const AlertRule(
+      id: 'r1',
+      name: 'Weight limit',
+      enabled: true,
+      cadence: 'daily',
+      lastRunAt: '2026-11-20T07:45:00Z',
+      lastRunStatus: 'ok',
+      conditions: [
+        RuleCondition(
+          id: 'r1c1',
+          metric: 'weight_pct',
+          op: 'gt',
+          value: '40',
+          title: 'Over 40% of the portfolio',
+        ),
+      ],
+      watchlist: true,
+      symbols: [],
+      editable: true,
+    ),
+    const AlertRule(
+      id: 'r2',
+      name: 'Trim winners',
+      enabled: false,
+      cadence: 'weekly',
+      conditions: [],
+      watchlist: true,
+      symbols: [],
+      editable: false,
+    ),
+  ];
+
+  /// Every rule write, in order.
+  final savedRules = <RuleInput>[];
+
   /// The next online write fails with this.
   Failure? onlineFailure;
 
@@ -651,6 +733,38 @@ class FakeCore implements CorePort {
       ].where((k) => !removed.any((r) => r.$2 == k.id)).toList(),
       held: true,
     );
+    Checkup edited(Checkup c) {
+      final e = savedCheckups.where((x) => x.id == c.id).lastOrNull;
+      if (e == null) return c;
+      return Checkup(
+        id: c.id,
+        assetClass: c.assetClass,
+        symbol: c.symbol,
+        thesis: e.thesis.trim(),
+        intent: e.intent,
+        shown: c.shown,
+        reason: c.reason,
+        decideBy: c.decideBy,
+        checks: c.checks,
+        held: c.held,
+        lastEvaluatedAt: c.lastEvaluatedAt,
+      );
+    }
+
+    final fresh = [
+      for (final (i, c) in savedCheckups.where((c) => c.id == null).indexed)
+        Checkup(
+          id: 'new-t$i',
+          assetClass: c.assetClass,
+          symbol: c.symbol.trim().toUpperCase(),
+          thesis: c.thesis.trim(),
+          intent: c.intent,
+          shown: 'unscanned',
+          reason: const CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
+          checks: const [],
+          held: c.symbol.trim().toUpperCase() == 'VTI',
+        ),
+    ];
     const xeqt = Checkup(
       id: 't2',
       assetClass: 'etf',
@@ -664,7 +778,11 @@ class FakeCore implements CorePort {
       lastEvaluatedAt: '2026-11-20T07:45:00Z',
     );
     return Checkups(
-      checkups: [shop, xeqt],
+      checkups: [
+        shop,
+        xeqt,
+        ...fresh,
+      ].map(edited).where((c) => !deletedCheckups.contains(c.id)).toList(),
       goals: const [
         InvestGoal(
           id: 'g1',
@@ -695,16 +813,7 @@ class FakeCore implements CorePort {
             createdAt: '2026-11-20T07:45:00Z',
           ),
       ],
-      rules: const [
-        AlertRule(
-          id: 'r1',
-          name: 'Weight limit',
-          enabled: true,
-          cadence: 'daily',
-          lastRunAt: '2026-11-20T07:45:00Z',
-          lastRunStatus: 'ok',
-        ),
-      ],
+      rules: List.of(rules),
       held: [
         if (!answered || _shopStatus != 'healthy')
           HeldState(
@@ -713,7 +822,12 @@ class FakeCore implements CorePort {
             state: answered ? _shopStatus : 'awaiting',
             checkupId: 't1',
           ),
-        const HeldState(symbol: 'VTI', assetClass: 'etf', state: 'unscanned'),
+        HeldState(
+          symbol: 'VTI',
+          assetClass: 'etf',
+          state: 'unscanned',
+          checkupId: fresh.where((c) => c.symbol == 'VTI').firstOrNull?.id,
+        ),
         const HeldState(symbol: 'XEQT.TO', assetClass: 'etf', state: 'healthy', checkupId: 't2'),
         if (answered && _shopStatus == 'healthy')
           const HeldState(
@@ -755,6 +869,84 @@ class FakeCore implements CorePort {
   Future<void> setAlertStatus(String id, String status) async {
     await _online();
     triaged.add((id, status));
+  }
+
+  @override
+  Future<String> saveCheckup(CheckupInput checkup) async {
+    await _online();
+    // SHOP.TO off track: changing it is a rewrite, and needs a reason.
+    if (checkup.id == 't1' && _shopStatus == 'broken' && checkup.reason == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'rewrite_reason_required');
+    }
+    final symbol = checkup.symbol.trim().toUpperCase();
+    if (checkup.id == null && const ['SHOP.TO', 'XEQT.TO'].contains(symbol)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'checkup_exists');
+    }
+    savedCheckups.add(checkup);
+    return checkup.id ?? 'new-t${savedCheckups.where((c) => c.id == null).length - 1}';
+  }
+
+  @override
+  Future<void> deleteCheckup(String id) async {
+    await _online();
+    deletedCheckups.add(id);
+  }
+
+  @override
+  Future<void> saveRule(RuleInput rule) async {
+    await _online();
+    savedRules.add(rule);
+    final i = rules.indexWhere((r) => r.id == rule.id);
+    final saved = AlertRule(
+      id: rule.id ?? 'new-r${savedRules.length}',
+      name: rule.name.trim(),
+      enabled: rule.enabled,
+      cadence: rule.cadence,
+      conditions: [
+        for (final (n, c) in rule.conditions.indexed)
+          RuleCondition(
+            id: c.id ?? 'new-c$n',
+            metric: c.metric,
+            op: c.op,
+            value: c.value,
+            value2: c.value2,
+            title: c.title,
+          ),
+      ],
+      watchlist: rule.watchlist,
+      symbols: [for (final s in rule.symbols) s.trim().toUpperCase()],
+      editable: true,
+    );
+    if (i < 0) {
+      rules.add(saved);
+    } else {
+      rules[i] = saved;
+    }
+  }
+
+  @override
+  Future<void> setRuleEnabled(String id, bool enabled) async {
+    await _online();
+    final i = rules.indexWhere((r) => r.id == id);
+    final r = rules[i];
+    rules[i] = AlertRule(
+      id: r.id,
+      name: r.name,
+      enabled: enabled,
+      cadence: r.cadence,
+      lastRunAt: r.lastRunAt,
+      lastRunStatus: r.lastRunStatus,
+      conditions: r.conditions,
+      watchlist: r.watchlist,
+      symbols: r.symbols,
+      editable: r.editable,
+    );
+  }
+
+  @override
+  Future<void> deleteRule(String id) async {
+    await _online();
+    rules.removeWhere((r) => r.id == id);
   }
 
   // ── trades ───────────────────────────────────────────────────────────

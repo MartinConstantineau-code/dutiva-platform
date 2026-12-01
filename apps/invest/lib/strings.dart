@@ -370,8 +370,35 @@ abstract final class S {
     'Ceci consigne l’argent que vous avez déplacé ailleurs. Dutiva ne déplace pas d’argent.',
   );
   static const noAccounts = Msg(
-    'No accounts on this device yet. Adding an account isn’t in the app yet; sync to bring in the ones you have.',
-    'Aucun compte sur cet appareil pour l’instant. L’ajout d’un compte n’est pas encore offert dans l’application; synchronisez pour voir ceux que vous avez.',
+    'No accounts yet. Add the ones you keep at your broker to record their cash and trades here.',
+    'Aucun compte pour l’instant. Ajoutez ceux que vous avez chez votre courtier pour y consigner l’argent et les opérations.',
+  );
+  static const addAccount = Msg('Add an account', 'Ajouter un compte');
+  static const accountName = Msg('Name', 'Nom');
+  static const accountNameHint = Msg(
+    'For example: TFSA at my bank',
+    'Par exemple : CELI à ma banque',
+  );
+  static const accountNameInvalid = Msg(
+    'Name it in 80 characters or fewer.',
+    'Nommez-le en 80 caractères ou moins.',
+  );
+  static const accountKind = Msg('Kind', 'Type');
+  static const kindExternal = Msg('At a broker', 'Chez un courtier');
+  static const practice = Msg('Practice', 'Pour s’exercer');
+  static const accountCurrency = Msg('Currency', 'Devise');
+  static const accountNote = Msg(
+    'It starts with no cash. Record a deposit to bring in its balance. A practice account holds no real money.',
+    'Il commence sans argent. Inscrivez un dépôt pour y reporter son solde. Un compte pour s’exercer ne contient pas d’argent réel.',
+  );
+  static const accountAdded = Msg('Account added.', 'Compte ajouté.');
+  static const renameAccount = Msg('Rename', 'Renommer');
+  static const renameTitle = Msg('Rename the account', 'Renommer le compte');
+  static const accountRenamed = Msg('Account renamed.', 'Compte renommé.');
+  static const accountSave = Msg('Save', 'Enregistrer');
+  static const accountOffline = Msg(
+    'Saving an account needs a connection. Try again once you’re online.',
+    'Il faut une connexion pour enregistrer un compte. Réessayez une fois en ligne.',
   );
   static const pickAccount = Msg('Choose an account', 'Choisissez un compte');
   static const balance = Msg('Balance', 'Solde');

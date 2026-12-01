@@ -1,10 +1,14 @@
 // Check-ups (phase 2), over the fake core: each holding's reason with the
 // server's status, a question answered (an unanswered one never reads as
 // fine), one added, a reached one removed only with its reason, alerts
-// triaged, and Today's holdings by check-up state. Phone and laptop,
-// English and French, light and dark.
+// triaged, and Today's holdings by check-up state. A check-up written
+// for a holding without one, changed (off track: with its reason) and
+// deleted; alert rules made, changed, switched off and deleted, and one
+// that drafts orders kept as it is. Phone and laptop, English and French,
+// light and dark.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_invest/checkup_forms.dart';
 import 'package:dutiva_invest/checkups_screen.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_l10n/invest.dart';
@@ -19,16 +23,31 @@ Future<void> openCheckups(WidgetTester tester, {bool french = false}) async {
   expect(find.byType(CheckupsScreen), findsOneWidget);
 }
 
-Future<void> tapKey(WidgetTester tester, String key) async {
+/// Scrolls Check-ups (down, then up) until [key] is built.
+Future<Finder> seeKey(WidgetTester tester, String key) async {
   final f = find.byKey(ValueKey(key));
   final list = find.byKey(const ValueKey('checkups-list'));
   if (f.evaluate().isEmpty && list.evaluate().isNotEmpty) {
-    await tester.scrollUntilVisible(
-      f,
-      200,
-      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first,
-    );
+    final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+    try {
+      await tester.scrollUntilVisible(f, 200, scrollable: scrollable, maxScrolls: 30);
+    } on StateError {
+      await tester.scrollUntilVisible(f, -200, scrollable: scrollable, maxScrolls: 60);
+    }
   }
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  return f;
+}
+
+Future<void> tapKey(WidgetTester tester, String key) async {
+  await tester.tap(await seeKey(tester, key));
+  await tester.pumpAndSettle();
+}
+
+/// Taps a control in an open form, scrolled into view first.
+Future<void> tapIn(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);
@@ -154,5 +173,146 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('open-checkups')));
     await tester.pumpAndSettle();
     expect(find.byType(CheckupsScreen), findsOneWidget);
+  });
+
+  testWidgets('a check-up written for a holding without one, in French, on a laptop', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, size: laptop, language: 'fr');
+    await openCheckups(tester, french: true);
+    await tapKey(tester, 'checkup-write');
+    expect(find.byType(CheckupForm), findsOneWidget);
+    // The holding without one is offered first.
+    expect(
+      tester.widget<ChoiceChip>(find.byKey(const ValueKey('checkup-pick-VTI'))).selected,
+      isTrue,
+    );
+    await tapIn(tester, 'checkup-save');
+    expect(find.text(InvestCheckups.thesisInvalid.fr), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('checkup-thesis')),
+      'Le marché américain entier, à faible coût.',
+    );
+    await tester.tap(find.byKey(const ValueKey('checkup-role')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(InvestCheckups.intent['income']!.fr).last);
+    await tester.pumpAndSettle();
+    await tapIn(tester, 'checkup-save');
+    final saved = core.savedCheckups.single;
+    expect(
+      (saved.id, saved.symbol, saved.assetClass, saved.intent),
+      (null, 'VTI', 'etf', 'income'),
+    );
+    expect(find.byType(CheckupForm), findsNothing);
+    expect(find.text(InvestCheckups.saved.fr), findsOneWidget);
+    expect(await seeKey(tester, 'checkup-new-t0'), findsOneWidget);
+    expect(find.text('“Le marché américain entier, à faible coût.”'), findsOneWidget);
+  });
+
+  testWidgets('one already written says so', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core);
+    await openCheckups(tester);
+    await tapKey(tester, 'checkup-write');
+    await tester.enterText(find.byKey(const ValueKey('checkup-symbol')), 'shop.to');
+    await tester.enterText(find.byKey(const ValueKey('checkup-thesis')), 'Merchants.');
+    await tapIn(tester, 'checkup-save');
+    expect(find.text(InvestCheckups.exists.en), findsOneWidget);
+    expect(core.savedCheckups, isEmpty);
+  });
+
+  testWidgets('changing an off-track check-up asks why; deleting one asks first', (tester) async {
+    final core = FakeCore();
+    await core.answerCheck('t1', 'c1', 'no');
+    await pumpApp(tester, core: core, theme: ThemeMode.dark);
+    await openCheckups(tester);
+    await tapKey(tester, 'edit-checkup-t1');
+    await tester.enterText(
+      find.byKey(const ValueKey('checkup-thesis')),
+      'Merchants keep moving online, and margins grow.',
+    );
+    await tapIn(tester, 'checkup-save');
+    expect(find.text(InvestCheckups.reasonHint.en), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('rewrite-reason')),
+      'Margins matter more now.',
+    );
+    await tester.tap(find.byKey(const ValueKey('rewrite-reason-save')));
+    await tester.pumpAndSettle();
+    expect(core.savedCheckups.single.reason, 'Margins matter more now.');
+    expect(find.text('“Merchants keep moving online, and margins grow.”'), findsOneWidget);
+
+    await tapKey(tester, 'edit-checkup-t2');
+    await tapIn(tester, 'checkup-delete');
+    expect(find.text(InvestCheckups.deleteBody.en), findsOneWidget);
+    await tester.tap(find.text(InvestCheckups.deleteCheckup.en).last);
+    await tester.pumpAndSettle();
+    expect(core.deletedCheckups, {'t2'});
+    expect(find.byKey(const ValueKey('checkup-t2')), findsNothing);
+    expect(find.text(InvestCheckups.deleted.en), findsOneWidget);
+  });
+
+  testWidgets('alert rules: one made, one changed, one off; one that drafts orders stays', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core);
+    await openCheckups(tester);
+    await tapKey(tester, 'rule-add');
+    expect(find.byType(RuleForm), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('rule-name')), 'Big drop');
+    await tester.enterText(find.byKey(const ValueKey('rule-value-0')), '-5');
+    await tapIn(tester, 'rule-save');
+    final made = core.savedRules.single;
+    expect(
+      (made.id, made.name, made.cadence, made.enabled, made.watchlist),
+      (null, 'Big drop', 'daily', true, true),
+    );
+    final c = made.conditions.single;
+    expect(
+      (c.metric, c.op, c.value, c.title),
+      ('day_change_pct', 'lt', '-5', 'Today’s move below -5%'),
+    );
+    expect(find.text(InvestCheckups.ruleSaved.en), findsOneWidget);
+    expect(find.text('Today’s move below -5%'), findsOneWidget);
+
+    // A change keeps the condition's id; new thresholds get new words.
+    await tapKey(tester, 'rule-r1');
+    await tester.enterText(find.byKey(const ValueKey('rule-value-0')), '35');
+    await tapIn(tester, 'rule-save');
+    final changed = core.savedRules.last;
+    expect(changed.id, 'r1');
+    expect(
+      (changed.conditions.single.id, changed.conditions.single.title),
+      ('r1c1', 'Share of the portfolio above 35%'),
+    );
+
+    await tapKey(tester, 'rule-switch-r1');
+    expect(core.rules.firstWhere((r) => r.id == 'r1').enabled, isFalse);
+
+    // The one that drafts orders: on, off or deleted, nothing else.
+    await tapKey(tester, 'rule-r2');
+    expect(find.byKey(const ValueKey('rule-locked')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rule-save')), findsNothing);
+    await tapIn(tester, 'rule-delete');
+    await tester.tap(find.text(InvestCheckups.ruleDelete.en).last);
+    await tester.pumpAndSettle();
+    expect(core.rules.map((r) => r.id), ['r1', 'new-r1']);
+    expect(find.byKey(const ValueKey('rule-r2')), findsNothing);
+  });
+
+  testWidgets('a rule saved offline says it needs a connection and stays open', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openCheckups(tester, french: true);
+    await tapKey(tester, 'rule-add');
+    await tester.enterText(find.byKey(const ValueKey('rule-name')), 'Forte baisse');
+    await tester.enterText(find.byKey(const ValueKey('rule-value-0')), '-5');
+    core.onlineFailure = const Failure(kind: FailureKind.offline, code: '');
+    await tapIn(tester, 'rule-save');
+    expect(find.text(InvestCheckups.writeOffline.fr), findsOneWidget);
+    expect(find.byType(RuleForm), findsOneWidget);
+    expect(core.savedRules, isEmpty);
   });
 }

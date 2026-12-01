@@ -39,6 +39,7 @@ use time::macros::format_description;
 use time::{Date, Duration, OffsetDateTime};
 
 use crate::api::Core;
+use crate::checkups::{checked_class, checked_symbol};
 use crate::error::{CoreError, Result};
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
@@ -53,8 +54,6 @@ const DRAFT_EXPIRY_DAYS: i64 = 7;
 /// The fewest words a reason for an out-of-plan trade takes
 /// (`OVERRIDE_MIN_WORDS`); the server's answer says it too.
 pub const REASON_MIN_WORDS: u32 = 20;
-/// The longest ticker the device sends.
-const SYMBOL_MAX: usize = 32;
 /// The longest scenario name.
 const SCENARIO_NAME_MAX: usize = 80;
 /// The most shocks one scenario holds.
@@ -63,7 +62,6 @@ const SHOCKS_MAX: usize = 20;
 const MAX_NUMBER: i64 = 1_000_000_000_000;
 
 const READ_AT: &str = "trades.read_at";
-const ASSET_CLASSES: &[&str] = &["equity", "etf", "crypto", "bond", "cash", "other"];
 
 // ── what the server sends ─────────────────────────────────────────────
 
@@ -573,27 +571,6 @@ fn checked_number(input: &str, code: &str) -> Result<String> {
     typed_number(input)
         .map(|v| v.to_string())
         .ok_or_else(|| CoreError::Rejected(code.into()))
-}
-
-fn checked_symbol(input: &str) -> Result<String> {
-    let s = input.trim().to_uppercase();
-    let ok = !s.is_empty()
-        && s.len() <= SYMBOL_MAX
-        && s.chars()
-            .all(|c| c.is_ascii_alphanumeric() || ".-^=:/".contains(c));
-    if ok {
-        Ok(s)
-    } else {
-        Err(CoreError::Rejected("invalid_symbol".into()))
-    }
-}
-
-fn checked_class(input: &str) -> Result<&str> {
-    ASSET_CLASSES
-        .iter()
-        .find(|c| **c == input)
-        .copied()
-        .ok_or_else(|| CoreError::Rejected("invalid_asset_class".into()))
 }
 
 fn checked_side(side: &str) -> Result<&str> {
@@ -2309,8 +2286,8 @@ mod tests {
             Err(CoreError::Rejected(c)) if c == "invalid_quantity"
         ));
         // A symbol is bounded and upper-cased; nothing but its own marks.
-        assert!(checked_symbol(&"A".repeat(SYMBOL_MAX)).is_ok());
-        assert!(checked_symbol(&"A".repeat(SYMBOL_MAX + 1)).is_err());
+        assert!(checked_symbol(&"A".repeat(crate::checkups::SYMBOL_MAX)).is_ok());
+        assert!(checked_symbol(&"A".repeat(crate::checkups::SYMBOL_MAX + 1)).is_err());
         assert!(checked_symbol("  ").is_err());
         assert!(checked_symbol("brk.b").is_ok_and(|s| s == "BRK.B"));
     }

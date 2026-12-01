@@ -188,6 +188,7 @@ impl Supabase {
         feature = "guide",
         feature = "practice",
         feature = "community",
+        feature = "portfolio",
         feature = "checkups",
         feature = "press_workspace",
         feature = "ops_workspace",
@@ -624,12 +625,12 @@ impl Remote for Supabase {
     // 0020, read as its web app reads them (src/data/provider.ts).
     #[cfg(feature = "checkups")]
     fn fetch_checkups(&self, access_token: &str) -> Result<crate::checkups::ServerCheckups> {
-        use crate::checkups::{ALERTS_KEPT, ANSWERS_KEPT, RUNS_KEPT, ServerCheckups};
+        use crate::checkups::{
+            ALERTS_KEPT, ANSWERS_KEPT, CHECKUP_SELECT, RULE_SELECT, RUNS_KEPT, ServerCheckups,
+        };
         Ok(ServerCheckups {
             checkups: self.get(
-                "/rest/v1/invest_theses?select=id,asset_class,symbol,thesis,thesis_fr,intent,\
-                 checks,status,eval_detail,last_evaluated_at,reaffirmed_at,broken_since,\
-                 next_review&order=created_at.asc",
+                &format!("/rest/v1/invest_theses?{CHECKUP_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             answers: self.get(
@@ -657,7 +658,7 @@ impl Remote for Supabase {
                 access_token,
             )?,
             rules: self.get(
-                "/rest/v1/invest_strategies?select=id,name,enabled,cadence&order=created_at.asc",
+                &format!("/rest/v1/invest_strategies?{RULE_SELECT}&order=created_at.asc"),
                 access_token,
             )?,
             runs: self.get(
@@ -752,6 +753,58 @@ impl Remote for Supabase {
             Some("return=minimal"),
         )?;
         write_status_any(code, &body)
+    }
+
+    // The holder's own accounts, check-ups and alert rules, written as the
+    // web app writes them: straight to the table, under its row rules.
+    #[cfg(feature = "portfolio")]
+    fn put_invest_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        select: &str,
+        row: &Value,
+    ) -> Result<Value> {
+        let id = row.get("id").and_then(Value::as_str);
+        let path = id.map_or_else(
+            || format!("/rest/v1/{table}?{select}"),
+            |id| format!("/rest/v1/{table}?id=eq.{}&{select}", query_value(id)),
+        );
+        let mut body = row.clone();
+        if let Some(o) = body.as_object_mut() {
+            o.remove("id");
+        }
+        let (status, answer) = self.write(
+            id.is_some(),
+            &path,
+            access_token,
+            &body,
+            Some("return=representation"),
+        )?;
+        write_status_any(status, &answer)?;
+        answer
+            .as_array()
+            .and_then(|a| a.first())
+            .cloned()
+            .ok_or_else(|| CoreError::Rejected("not_found".into()))
+    }
+
+    #[cfg(feature = "portfolio")]
+    fn delete_invest_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
+        let resp = self
+            .agent
+            .send(
+                Request::new(
+                    Method::Delete,
+                    format!("{}/rest/v1/{table}?id=eq.{}", self.base, query_value(id)),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        let body = resp.json_value();
+        write_status_any(status, &body)
     }
 
     // Trades: the tables of the Invest repo's supabase/migrations
@@ -2318,6 +2371,7 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "practice",
     feature = "community",
     feature = "mira",
+    feature = "portfolio",
     feature = "checkups",
     feature = "hr_workspace",
     feature = "press_workspace",
@@ -2369,6 +2423,9 @@ mod tests {
             RECURRING_SELECT,
             MARKET_PRICE_SELECT,
             GOALS_SELECT,
+            crate::checkups::CHECKUP_SELECT,
+            crate::checkups::RULE_SELECT,
+            crate::ledger::ACCOUNT_ROW_SELECT,
         ] {
             assert!(
                 !select

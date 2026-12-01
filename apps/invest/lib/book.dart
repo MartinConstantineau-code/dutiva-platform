@@ -251,6 +251,16 @@ class Book extends ChangeNotifier implements AssistantHost {
       _online(() => _core.removeCheck(thesisId, checkId, reason));
   Future<void> setAlertStatus(String id, String status) =>
       _online(() => _core.setAlertStatus(id, status));
+  Future<String> saveCheckup(CheckupInput checkup) => _online(() => _core.saveCheckup(checkup));
+  Future<void> deleteCheckup(String id) => _online(() => _core.deleteCheckup(id));
+  Future<void> saveRule(RuleInput rule) => _online(() => _core.saveRule(rule));
+  Future<void> setRuleEnabled(String id, bool enabled) =>
+      _online(() => _core.setRuleEnabled(id, enabled));
+  Future<void> deleteRule(String id) => _online(() => _core.deleteRule(id));
+  Future<String> addAccount(String name, String kind, String currency) =>
+      _online(() => _core.addAccount(name, kind, currency));
+  Future<void> renameAccount(String id, String name) =>
+      _online(() => _core.renameAccount(id, name));
 
   // ── trades (straight to the server; never queued) ────────────────────
   // Only the holder makes a trade, at their broker; the server records it

@@ -497,6 +497,144 @@ pub struct ServerCashEvent {
     pub created_at: String,
 }
 
+/// The columns a written account comes back with (`cash_balance` as
+/// text, so no digit is lost).
+#[cfg(feature = "portfolio")]
+pub(crate) const ACCOUNT_ROW_SELECT: &str =
+    "select=id,name,kind,base_currency,cash_balance::text,status";
+
+/// The longest account name the app keeps.
+#[cfg(feature = "portfolio")]
+pub const ACCOUNT_NAME_MAX: usize = 80;
+
+/// The kinds an account added on the device can be: one kept at a broker
+/// (`external`), whose moves the holder records here, or a practice one
+/// (`paper`). A `live` one is a broker link, never made here: Dutiva
+/// doesn't move money.
+#[cfg(feature = "portfolio")]
+const ACCOUNT_KINDS: &[&str] = &["external", "paper"];
+
+/// The currencies an account can keep: those the book converts between.
+#[cfg(feature = "portfolio")]
+const ACCOUNT_CURRENCIES: &[&str] = &["CAD", "USD"];
+
+#[cfg(feature = "portfolio")]
+fn checked_account_name(name: &str) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > ACCOUNT_NAME_MAX {
+        return Err(CoreError::Rejected("account_name".into()));
+    }
+    Ok(name.to_owned())
+}
+
+#[cfg(feature = "portfolio")]
+impl Store {
+    /// An account the server just wrote, kept as it answered.
+    fn put_account(&self, a: &ServerAccount) -> Result<()> {
+        parse_server_decimal(&a.cash_balance)?;
+        self.conn.execute(
+            "INSERT INTO accounts (id, name, kind, base_currency, cash_balance, status)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (id) DO UPDATE SET name = excluded.name, kind = excluded.kind,
+               base_currency = excluded.base_currency, cash_balance = excluded.cash_balance,
+               status = excluded.status",
+            params![
+                a.id,
+                a.name,
+                a.kind,
+                a.base_currency,
+                a.cash_balance,
+                a.status
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn has_account(&self, id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row("SELECT 1 FROM accounts WHERE id = ?1", [id], |_| Ok(()))
+            .optional()?
+            .is_some())
+    }
+}
+
+#[cfg(feature = "portfolio")]
+impl crate::api::Core {
+    fn accounts_online<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
+        if self.remote.domain() != "invest" {
+            return Err(CoreError::InvalidMessage);
+        }
+        let session = self.fresh_session()?;
+        match call(&session.access_token, &session.user_id) {
+            Err(CoreError::SignedOut) => {
+                let s = self.renew(&session)?;
+                call(&s.access_token, &s.user_id)
+            }
+            other => other,
+        }
+    }
+
+    /// Adds an account (Invest): one kept at a broker (`external`), whose
+    /// moves the holder records here, or a practice one (`paper`), in
+    /// `CAD` or `USD`. It starts with no cash: the server keeps every
+    /// balance. Needs a connection; its id comes back.
+    ///
+    /// # Errors
+    /// `Rejected`: `account_name` (blank or over 80 characters),
+    /// `invalid_kind`, `invalid_currency`; the online errors.
+    pub fn add_account(&self, name: &str, kind: &str, currency: &str) -> Result<String> {
+        let name = checked_account_name(name)?;
+        if !ACCOUNT_KINDS.contains(&kind) {
+            return Err(CoreError::Rejected("invalid_kind".into()));
+        }
+        let currency = currency.trim().to_uppercase();
+        if !ACCOUNT_CURRENCIES.contains(&currency.as_str()) {
+            return Err(CoreError::Rejected("invalid_currency".into()));
+        }
+        let row = self.accounts_online(|token, user| {
+            self.remote.put_invest_row(
+                token,
+                "invest_accounts",
+                ACCOUNT_ROW_SELECT,
+                &serde_json::json!({
+                    "user_id": user,
+                    "name": name,
+                    "kind": kind,
+                    "base_currency": currency,
+                }),
+            )
+        })?;
+        let a: ServerAccount =
+            serde_json::from_value(row).map_err(|_| CoreError::Server("bad_answer".into()))?;
+        self.db().put_account(&a)?;
+        Ok(a.id)
+    }
+
+    /// Renames an account.
+    ///
+    /// # Errors
+    /// `Rejected`: `account_name`; [`CoreError::AccountNotFound`]; the
+    /// online errors.
+    pub fn rename_account(&self, id: &str, name: &str) -> Result<()> {
+        let name = checked_account_name(name)?;
+        if !self.db().has_account(id)? {
+            return Err(CoreError::AccountNotFound);
+        }
+        let row = self.accounts_online(|token, _| {
+            self.remote.put_invest_row(
+                token,
+                "invest_accounts",
+                ACCOUNT_ROW_SELECT,
+                &serde_json::json!({ "id": id, "name": name }),
+            )
+        })?;
+        let a: ServerAccount =
+            serde_json::from_value(row).map_err(|_| CoreError::Server("bad_answer".into()))?;
+        self.db().put_account(&a)
+    }
+}
+
 fn now_rfc3339() -> String {
     OffsetDateTime::now_utc()
         .format(&Rfc3339)

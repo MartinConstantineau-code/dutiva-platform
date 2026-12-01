@@ -12,7 +12,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
 | `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migrations 33 and 34): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log; Library's proposals (exact copies by the original's BLAKE3 hash, an author's items); HR's (a renewal, a policy review, a performance review, an overdue task's new date, all `record`); Sentinel's, Invest's and Careers' (below). See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
-| `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
+| `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses; with `portfolio`, adding an account (at a broker or for practice, CAD or USD, no cash until a deposit) and renaming one, straight to the server. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
 | `remote.rs` | `sync` | The `Remote` trait (what the core needs from a backend) and `Session`. |
 | `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). Every request goes through `http.rs`. |
@@ -94,7 +94,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `news.rs` | `news` (with `charter`, `steady`) | Invest's headlines: the shared feed for what the holder holds and watches plus the general market, and their muted sources, read on every sync; the web's `newsDedupe` ported (one copy per canonical link, junk and muted sources dropped, same-day clusters with the free copy winning, a symbol recovered from a ticker or the company's name, the day sort), the hard-paywall list, and when Today hides them (an anxious day, drop mode). See [Headlines](#headlines). |
 | `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's save path (on the device at once, sent after). See [Writing the Charter](#writing-the-charter). |
-| `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
+| `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server, and the holder's own check-ups and alert rules written to their tables. Store migrations 16 and 35. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
@@ -998,6 +998,33 @@ it has answered: `answer-check` (its new status is kept),
 reached one's removal without a reason, `rewrite_reason_required`),
 and an alert's triage by `PATCH` of `invest_signals.status`. None takes
 an operation id on the server, so none is queued offline.
+
+The holder's own rows go to their tables as the web app writes them,
+under their row rules (`Remote::put_invest_row`, `delete_invest_row`),
+and the row the server kept is what lands on the device:
+
+- **A check-up** (`save_checkup`, `delete_checkup`): a new one for a
+  holding (`invest_theses`; one per holding, `checkup_exists`), its
+  reason (4,000 characters at most) and role; or a change to those two.
+  The server's guard keeps every verdict, so a new one is `unscanned`
+  until the daily check; a new reason clears its French. Changing one
+  that is off track is a rewrite: without a reason the core refuses
+  (`rewrite_reason_required`) before anything is sent, and the reason
+  goes to `last_rewrite`, which the history trigger logs. Nothing
+  changed sends nothing.
+- **An alert rule** (`save_rule`, `set_rule_enabled`, `delete_rule`;
+  `invest_strategies`): a name, how often it runs, on or off, what it
+  watches (`{watchlist, symbols}`) and one to six conditions, each the
+  server's rule model (`src/data/rules.ts`): one of seven measures,
+  `lt`, `gt` or `between`, a number typed either way (`5,5`, `−3`,
+  `12 %`), and what the alert says (120 characters). A new condition is
+  a `signal` of severity `alert`, so it reaches Alerts, with its own id
+  (`withRuleId`); a changed one keeps its id, so it doesn't fire again.
+  Watching nothing is refused (`rule_scope`), unless every condition is
+  the book's cash. The view carries each rule's conditions and scope
+  (store migration 35) and says whether the app can change them: a rule
+  that also drafts orders (`order_proposal`) can only be turned on or
+  off, or deleted (`rule_not_editable`).
 
 ## The Charter
 

@@ -831,6 +831,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_account(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(
@@ -1017,6 +1019,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread(
@@ -1024,6 +1028,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_post(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_recurring(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_rule(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(
     ): Int
@@ -1809,6 +1815,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread(
@@ -1833,6 +1841,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkup(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
@@ -1842,6 +1852,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_recurring(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_rule(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario(
     ): Int
@@ -2048,6 +2060,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization(
     ): Int
@@ -2412,6 +2426,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_account(`ptr`: Long,`name`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`currency`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`question`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_guide_line(`ptr`: Long,`section`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2598,6 +2614,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_checkup(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2605,6 +2623,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_post(`ptr`: Long,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_recurring(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_rule(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3390,6 +3410,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_account(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3414,6 +3436,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkup(`ptr`: Long,`checkup`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_device_token(`ptr`: Long,`platform`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3423,6 +3447,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_recurring(`ptr`: Long,`recurring`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_reminder_prefs(`ptr`: Long,`prefs`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_rule(`ptr`: Long,`rule`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_scenario(`ptr`: Long,`name`: RustBuffer.ByValue,`shocks`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -3629,6 +3655,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_rule_enabled(`ptr`: Long,`id`: RustBuffer.ByValue,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_sentinel_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4276,6 +4304,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_account() and 0xFFFF) != 47470) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check() and 0xFFFF) != 18291) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4555,6 +4586,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account() and 0xFFFF) != 2545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_checkup() and 0xFFFF) != 6974) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() and 0xFFFF) != 15680) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4565,6 +4599,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_recurring() and 0xFFFF) != 13230) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_rule() and 0xFFFF) != 34849) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario() and 0xFFFF) != 24972) {
@@ -5743,6 +5780,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() and 0xFFFF) != 34177) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_account() and 0xFFFF) != 29106) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread() and 0xFFFF) != 7956) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5779,6 +5819,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkup() and 0xFFFF) != 29677) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_device_token() and 0xFFFF) != 29755) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5792,6 +5835,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs() and 0xFFFF) != 14043) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_rule() and 0xFFFF) != 60664) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_scenario() and 0xFFFF) != 37445) {
@@ -6101,6 +6147,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() and 0xFFFF) != 50118) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_rule_enabled() and 0xFFFF) != 55459) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_sentinel_active_organization() and 0xFFFF) != 29110) {
@@ -7439,6 +7488,15 @@ public interface DutivaCoreInterface {
     fun `accounts`(): List<Account>
     
     /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+    fun `addAccount`(`name`: kotlin.String, `kind`: kotlin.String, `currency`: kotlin.String): kotlin.String
+    
+    /**
      * Adds a question (`break` or `drift`) to a check-up.
      *
      * # Errors
@@ -8063,6 +8121,14 @@ public interface DutivaCoreInterface {
     fun `deleteAccount`()
     
     /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+    fun `deleteCheckup`(`id`: kotlin.String)
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -8093,6 +8159,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `deleteRecurring`(`id`: kotlin.String)
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    fun `deleteRule`(`id`: kotlin.String)
     
     /**
      * Forgets a saved "what if".
@@ -10365,6 +10439,14 @@ public interface DutivaCoreInterface {
     fun `removeRecordItem`(`id`: kotlin.String)
     
     /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+    fun `renameAccount`(`id`: kotlin.String, `name`: kotlin.String)
+    
+    /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
@@ -10460,6 +10542,17 @@ public interface DutivaCoreInterface {
     fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?, `miraReads`: kotlin.Boolean): Checkin
     
     /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+    fun `saveCheckup`(`checkup`: CheckupInput): kotlin.String
+    
+    /**
      * Keeps a native device's push address (`apns` or `fcm`), saved
      * again whenever the OS rotates the token.
      *
@@ -10504,6 +10597,17 @@ public interface DutivaCoreInterface {
      * the online errors.
      */
     fun `saveReminderPrefs`(`prefs`: ReminderPrefs)
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+    fun `saveRule`(`rule`: RuleInput)
     
     /**
      * Keeps a "what if" by name.
@@ -11092,6 +11196,14 @@ public interface DutivaCoreInterface {
      * Keeps the member's own model (its key, if typed, stays in the vault).
      */
     fun `setPressPaigeOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    fun `setRuleEnabled`(`id`: kotlin.String, `enabled`: kotlin.Boolean)
     
     /**
      * Works in another of the member's organizations.
@@ -11902,6 +12014,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds an account (`external` or `paper`, in `CAD` or `USD`); its id.
+     *
+     * # Errors
+     * `Rejected` (`account_name`, `invalid_kind`, `invalid_currency`),
+     * the online errors.
+     */
+    @Throws(DutivaException::class)override fun `addAccount`(`name`: kotlin.String, `kind`: kotlin.String, `currency`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_add_account(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`currency`),_status)
 }
     }
     )
@@ -13731,6 +13867,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Deletes a check-up and its questions.
+     *
+     * # Errors
+     * `Rejected("thesis_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `deleteCheckup`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_checkup(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Deletes an entry.
      *
      * # Errors
@@ -13801,6 +13957,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_recurring(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes an alert rule.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `deleteRule`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_rule(
         it,
         
         FfiConverterString.lower(`id`),_status)
@@ -21165,6 +21341,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Renames an account.
+     *
+     * # Errors
+     * `Rejected("account_name")`, `AccountNotFound`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `renameAccount`(`id`: kotlin.String, `name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_rename_account(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
@@ -21422,6 +21619,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Writes a check-up: a new one for a holding, or a change to its
+     * reason or role; its id. One that is off track needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`checkup_text`, `invalid_intent`, `invalid_symbol`,
+     * `invalid_asset_class`, `checkup_exists`, `thesis_not_found`,
+     * `rewrite_reason_required`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveCheckup`(`checkup`: CheckupInput): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkup(
+        it,
+        
+        FfiConverterTypeCheckupInput.lower(`checkup`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Keeps a native device's push address (`apns` or `fcm`), saved
      * again whenever the OS rotates the token.
      *
@@ -21523,6 +21744,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterTypeReminderPrefs.lower(`prefs`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Writes an alert rule: a new one, or a change to an editable one.
+     *
+     * # Errors
+     * `Rejected` (`rule_name`, `invalid_cadence`, `rule_conditions`,
+     * `rule_metric`, `rule_op`, `rule_value`, `rule_title`,
+     * `invalid_symbol`, `rule_scope`, `rule_not_found`,
+     * `rule_not_editable`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveRule`(`rule`: RuleInput)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_rule(
+        it,
+        
+        FfiConverterTypeRuleInput.lower(`rule`),_status)
 }
     }
     
@@ -23434,6 +23678,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`url`),
         FfiConverterString.lower(`model`),
         FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Turns an alert rule on or off.
+     *
+     * # Errors
+     * `Rejected("rule_not_found")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `setRuleEnabled`(`id`: kotlin.String, `enabled`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_rule_enabled(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`enabled`),_status)
 }
     }
     
@@ -28750,6 +29015,26 @@ data class AlertRule (
     var `lastRunAt`: kotlin.String?
     , 
     var `lastRunStatus`: kotlin.String?
+    , 
+    /**
+     * The conditions that fire an alert, in order.
+     */
+    var `conditions`: List<RuleCondition>
+    , 
+    /**
+     * Everything held and watched.
+     */
+    var `watchlist`: kotlin.Boolean
+    , 
+    /**
+     * Tickers it watches by name, beside those.
+     */
+    var `symbols`: List<kotlin.String>
+    , 
+    /**
+     * False for a rule that also drafts orders (the web's to change).
+     */
+    var `editable`: kotlin.Boolean
     
 ){
     
@@ -28772,6 +29057,10 @@ public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeRuleCondition.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -28781,7 +29070,11 @@ public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
             FfiConverterBoolean.allocationSize(value.`enabled`) +
             FfiConverterString.allocationSize(value.`cadence`) +
             FfiConverterOptionalString.allocationSize(value.`lastRunAt`) +
-            FfiConverterOptionalString.allocationSize(value.`lastRunStatus`)
+            FfiConverterOptionalString.allocationSize(value.`lastRunStatus`) +
+            FfiConverterSequenceTypeRuleCondition.allocationSize(value.`conditions`) +
+            FfiConverterBoolean.allocationSize(value.`watchlist`) +
+            FfiConverterSequenceString.allocationSize(value.`symbols`) +
+            FfiConverterBoolean.allocationSize(value.`editable`)
     )
 
     override fun write(value: AlertRule, buf: ByteBuffer) {
@@ -28791,6 +29084,10 @@ public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
             FfiConverterString.write(value.`cadence`, buf)
             FfiConverterOptionalString.write(value.`lastRunAt`, buf)
             FfiConverterOptionalString.write(value.`lastRunStatus`, buf)
+            FfiConverterSequenceTypeRuleCondition.write(value.`conditions`, buf)
+            FfiConverterBoolean.write(value.`watchlist`, buf)
+            FfiConverterSequenceString.write(value.`symbols`, buf)
+            FfiConverterBoolean.write(value.`editable`, buf)
     }
 }
 
@@ -31877,6 +32174,70 @@ public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
             FfiConverterSequenceTypeBusinessCheck.write(value.`checks`, buf)
             FfiConverterBoolean.write(value.`held`, buf)
             FfiConverterOptionalString.write(value.`lastEvaluatedAt`, buf)
+    }
+}
+
+
+
+/**
+ * A check-up to write (no `id`) or change (Invest).
+ */
+data class CheckupInput (
+    var `id`: kotlin.String?
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `symbol`: kotlin.String
+    , 
+    var `thesis`: kotlin.String
+    , 
+    var `intent`: kotlin.String
+    , 
+    /**
+     * Why it changes, when it is off track.
+     */
+    var `reason`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckupInput: FfiConverterRustBuffer<CheckupInput> {
+    override fun read(buf: ByteBuffer): CheckupInput {
+        return CheckupInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckupInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`thesis`) +
+            FfiConverterString.allocationSize(value.`intent`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`)
+    )
+
+    override fun write(value: CheckupInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`thesis`, buf)
+            FfiConverterString.write(value.`intent`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
     }
 }
 
@@ -53533,6 +53894,198 @@ public object FfiConverterTypeRiskRead: FfiConverterRustBuffer<RiskRead> {
 
 
 /**
+ * One condition of an alert rule (Invest): a measure below, above or
+ * between its thresholds.
+ */
+data class RuleCondition (
+    var `id`: kotlin.String
+    , 
+    var `metric`: kotlin.String
+    , 
+    /**
+     * `lt`, `gt` or `between`.
+     */
+    var `op`: kotlin.String
+    , 
+    var `value`: kotlin.String
+    , 
+    var `value2`: kotlin.String?
+    , 
+    var `title`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleCondition: FfiConverterRustBuffer<RuleCondition> {
+    override fun read(buf: ByteBuffer): RuleCondition {
+        return RuleCondition(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RuleCondition) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`metric`) +
+            FfiConverterString.allocationSize(value.`op`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`value2`) +
+            FfiConverterString.allocationSize(value.`title`)
+    )
+
+    override fun write(value: RuleCondition, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`metric`, buf)
+            FfiConverterString.write(value.`op`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`value2`, buf)
+            FfiConverterString.write(value.`title`, buf)
+    }
+}
+
+
+
+/**
+ * One condition to write (no `id`) or change (Invest).
+ */
+data class RuleConditionInput (
+    var `id`: kotlin.String?
+    , 
+    var `metric`: kotlin.String
+    , 
+    var `op`: kotlin.String
+    , 
+    var `value`: kotlin.String
+    , 
+    var `value2`: kotlin.String?
+    , 
+    var `title`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleConditionInput: FfiConverterRustBuffer<RuleConditionInput> {
+    override fun read(buf: ByteBuffer): RuleConditionInput {
+        return RuleConditionInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RuleConditionInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`metric`) +
+            FfiConverterString.allocationSize(value.`op`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`value2`) +
+            FfiConverterString.allocationSize(value.`title`)
+    )
+
+    override fun write(value: RuleConditionInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`metric`, buf)
+            FfiConverterString.write(value.`op`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`value2`, buf)
+            FfiConverterString.write(value.`title`, buf)
+    }
+}
+
+
+
+/**
+ * An alert rule to write (no `id`) or change (Invest).
+ */
+data class RuleInput (
+    var `id`: kotlin.String?
+    , 
+    var `name`: kotlin.String
+    , 
+    var `cadence`: kotlin.String
+    , 
+    var `enabled`: kotlin.Boolean
+    , 
+    var `watchlist`: kotlin.Boolean
+    , 
+    var `symbols`: List<kotlin.String>
+    , 
+    var `conditions`: List<RuleConditionInput>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRuleInput: FfiConverterRustBuffer<RuleInput> {
+    override fun read(buf: ByteBuffer): RuleInput {
+        return RuleInput(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeRuleConditionInput.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RuleInput) = (
+            FfiConverterOptionalString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`cadence`) +
+            FfiConverterBoolean.allocationSize(value.`enabled`) +
+            FfiConverterBoolean.allocationSize(value.`watchlist`) +
+            FfiConverterSequenceString.allocationSize(value.`symbols`) +
+            FfiConverterSequenceTypeRuleConditionInput.allocationSize(value.`conditions`)
+    )
+
+    override fun write(value: RuleInput, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`cadence`, buf)
+            FfiConverterBoolean.write(value.`enabled`, buf)
+            FfiConverterBoolean.write(value.`watchlist`, buf)
+            FfiConverterSequenceString.write(value.`symbols`, buf)
+            FfiConverterSequenceTypeRuleConditionInput.write(value.`conditions`, buf)
+    }
+}
+
+
+
+/**
  * The rules pack's tax figures (Invest).
  */
 data class RulesPack (
@@ -67929,6 +68482,62 @@ public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<R
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeReviewTopic.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRuleCondition: FfiConverterRustBuffer<List<RuleCondition>> {
+    override fun read(buf: ByteBuffer): List<RuleCondition> {
+        val len = buf.getInt()
+        return List<RuleCondition>(len) {
+            FfiConverterTypeRuleCondition.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RuleCondition>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRuleCondition.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RuleCondition>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRuleCondition.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeRuleConditionInput: FfiConverterRustBuffer<List<RuleConditionInput>> {
+    override fun read(buf: ByteBuffer): List<RuleConditionInput> {
+        val len = buf.getInt()
+        return List<RuleConditionInput>(len) {
+            FfiConverterTypeRuleConditionInput.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RuleConditionInput>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRuleConditionInput.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RuleConditionInput>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRuleConditionInput.write(it, buf)
         }
     }
 }
