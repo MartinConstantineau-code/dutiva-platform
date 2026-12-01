@@ -9818,7 +9818,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Chaque forfait comprend des limites d’utilisation mensuelles définies pour les messages du conseiller, les générations de documents, les documents enregistrés, les exportations, les révisions de conformité et d’autres fonctionnalités tels qu’indiqués sur la page de tarification. L’utilisation est réinitialisée au début de chaque cycle de facturation. Les droits non utilisés ne sont pas reportés."
+         "text": "Chaque forfait comprend des limites d’utilisation mensuelles définies pour les messages à Hart, les générations de documents, les documents enregistrés, les exportations, les révisions de conformité et d’autres fonctionnalités tels qu’indiqués sur la page de tarification. L’utilisation est réinitialisée au début de chaque cycle de facturation. Les droits non utilisés ne sont pas reportés."
         },
         {
          "t": "p",
@@ -10791,7 +10791,7 @@
       }
      ],
      "callout": [
-      "La présente politique d’utilisation acceptable (« PUA ») régit votre utilisation de la plateforme, des services, des modèles, du conseiller et des contenus générés de Dutiva. En accédant à Dutiva ou en l’utilisant, vous acceptez de vous conformer à cette PUA. Toute violation peut entraîner la suspension ou la résiliation de l’accès."
+      "La présente politique d’utilisation acceptable (« PUA ») régit votre utilisation de la plateforme, des services, des modèles, de Hart et des contenus générés de Dutiva. En accédant à Dutiva ou en l’utilisant, vous acceptez de vous conformer à cette PUA. Toute violation peut entraîner la suspension ou la résiliation de l’accès."
      ],
      "sections": [
       {
@@ -10819,8 +10819,8 @@
          "items": [
           "Générer des documents discriminatoires à l’égard de salariés ou de candidats en raison d’un motif protégé en vertu de la Loi canadienne sur les droits de la personne, du Code des droits de la personne de l’Ontario, de la Charte des droits et libertés de la personne du Québec ou de toute autre loi applicable sur les droits de la personne.",
           "Produire, distribuer ou utiliser des documents conçus pour contourner ou violer les normes du travail applicables, notamment les obligations relatives au salaire minimum, aux heures supplémentaires, aux congés statutaires, aux délais de préavis de licenciement ou à l’équité salariale.",
-          "Présenter ou laisser entendre que les résultats générés par l’IA, les réponses du conseiller ou les modèles de documents constituent des conseils juridiques, des avis juridiques ou une relation avocat-client.",
-          "Utiliser le conseiller ou toute fonctionnalité d’IA pour solliciter ou fabriquer des positions juridiques, des avis réglementaires ou des déterminations contraignantes en milieu de travail.",
+          "Présenter ou laisser entendre que les résultats générés par l’IA, les réponses de Hart ou les modèles de documents constituent des conseils juridiques, des avis juridiques ou une relation avocat-client.",
+          "Utiliser Hart ou toute fonctionnalité d’IA pour solliciter ou fabriquer des positions juridiques, des avis réglementaires ou des déterminations contraignantes en milieu de travail.",
           "Saisir des numéros d’assurance sociale, des identifiants de comptes financiers complets, des dossiers médicaux, des renseignements médicaux protégés ou d’autres données personnelles très sensibles dans des invites IA ou des champs de modèles là où Dutiva ne prend pas expressément en charge ce type de données.",
           "Tenter de désosser, de récupérer, d’extraire ou de reproduire le contenu des modèles, les modèles IA, les bases de données d’orientation ou l’infrastructure de la plateforme de Dutiva pour une utilisation en dehors de Dutiva.",
           "Utiliser Dutiva pour faciliter le harcèlement, l’intimidation ou des représailles à l’encontre de salariés, d’anciens salariés ou de toute autre personne.",
@@ -10850,7 +10850,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Vous êtes responsable de l’exactitude et du caractère approprié de toutes les informations que vous saisissez dans Dutiva, notamment les noms, les rôles, la rémunération, les dates, les choix de politiques et le contenu des messages au conseiller. Ne saisissez pas de fausses informations, fabriquées ou trompeuses en lien avec une relation de travail réelle."
+         "text": "Vous êtes responsable de l’exactitude et du caractère approprié de toutes les informations que vous saisissez dans Dutiva, notamment les noms, les rôles, la rémunération, les dates, les choix de politiques et le contenu des messages à Hart. Ne saisissez pas de fausses informations, fabriquées ou trompeuses en lien avec une relation de travail réelle."
         },
         {
          "t": "p",

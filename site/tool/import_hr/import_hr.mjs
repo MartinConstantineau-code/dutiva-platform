@@ -959,7 +959,9 @@ function helpPage(a) {
    2026-11-30; the founder's name and pronoun, in the pattern of the other
    apps' assistants). Every page says so, the legal texts included: the
    longer phrases first (French agreements with them), then the name alone.
-   "Conseillers" (people) and "Conseiller juridique" (legal counsel) stay. */
+   The legal texts' lowercase "le conseiller" for the product too, by its
+   phrases; "conseillers" (people) and "conseiller juridique" (legal
+   counsel) stay. */
 const HART = [
   ["Cross-record Advisor memory", "Hart’s memory across records"],
   ["AI Advisor processing", "processing by Hart (AI assistant)"],
@@ -1012,6 +1014,11 @@ const HART = [
   ["It draws on Dutiva’s HR guidance to ground its answers", "She draws on Dutiva’s HR guidance to ground her answers"],
   ["Il fonctionne mieux lorsque vous précisez", "Elle fonctionne mieux lorsque vous précisez"],
   ["Il s’appuie sur les directives RH de Dutiva", "Elle s’appuie sur les directives RH de Dutiva"],
+  ["Utiliser le conseiller ou toute fonctionnalité d’IA", "Utiliser Hart ou toute fonctionnalité d’IA"],
+  ["les réponses du conseiller ou les modèles", "les réponses de Hart ou les modèles"],
+  ["les messages du conseiller, les générations de documents", "les messages à Hart, les générations de documents"],
+  ["le contenu des messages au conseiller", "le contenu des messages à Hart"],
+  ["des modèles, du conseiller et des contenus générés", "des modèles, de Hart et des contenus générés"],
 ]
 
 function hart(v) {
