@@ -235,7 +235,14 @@ abstract interface class CorePort {
   );
   Future<void> setModelProviderActive(String providerId, bool active);
   Future<List<HrAdvisorThread>> advisorThreads();
-  Future<List<HrAdvisorMessage>> advisorMessages(String threadId);
+
+  /// One conversation's messages; each reply keeps what it showed when it
+  /// came (the last one, synced elsewhere, is read in [lang]).
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId, String lang);
+
+  /// Names a conversation on this device; an empty title gives back the
+  /// one from its first question. Refused past 80 characters.
+  Future<void> renameAdvisorThread(String threadId, String title);
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang);
 
   /// Attaches a file to the next Advisor message; the core reads it.
@@ -253,7 +260,14 @@ abstract interface class CorePort {
   Future<HrActionOutcome> runAction(String tool, String params, String lang, String today);
   Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang);
   Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply);
+
+  /// Deletes a conversation: on Dutiva first (online) for a server one,
+  /// then here.
   Future<void> forgetAdvisorThread(String threadId);
+
+  /// Whether Dutiva's own model may answer on this build (the cloud is off
+  /// until it is offered).
+  Future<bool> cloudAiAccess();
 
   // Documents (ADR-0020, decision 8): the library and its engine are the
   // core's pure rules; the documents are the organization's records.
@@ -542,8 +556,11 @@ class BridgeCore implements CorePort {
   @override
   Future<List<HrAdvisorThread>> advisorThreads() => _core.hrAdvisorThreads();
   @override
-  Future<List<HrAdvisorMessage>> advisorMessages(String threadId) =>
-      _core.hrAdvisorMessages(threadId: threadId);
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId, String lang) =>
+      _core.hrAdvisorMessages(threadId: threadId, lang: lang);
+  @override
+  Future<void> renameAdvisorThread(String threadId, String title) =>
+      _core.renameHrAdvisorThread(threadId: threadId, title: title);
   @override
   Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) =>
       _core.hrAdvisorSend(threadId: threadId, text: text, lang: lang);
@@ -568,6 +585,8 @@ class BridgeCore implements CorePort {
   @override
   Future<void> forgetAdvisorThread(String threadId) =>
       _core.forgetHrAdvisorThread(threadId: threadId);
+  @override
+  Future<bool> cloudAiAccess() => _core.cloudAiAccess();
 
   @override
   List<HrTemplateSummary> templates(String lang, int headcount, bool unionized) =>

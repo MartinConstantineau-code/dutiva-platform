@@ -34,7 +34,7 @@
        },
        "features": [
         "1 user, 5 active employees",
-        "20 Advisor replies / month",
+        "20 Hart replies / month",
         "Help Centre and email (2 business days)"
        ],
        "action": "Join the waitlist",
@@ -50,7 +50,7 @@
        "currency": "CAD",
        "features": [
         "2 users, 10 active employees",
-        "80 Advisor replies / month",
+        "80 Hart replies / month",
         "Email support — paid tickets first"
        ],
        "action": "Sign in to continue",
@@ -66,7 +66,7 @@
        "currency": "CAD",
        "features": [
         "5 users, 50 active employees",
-        "200 Advisor replies / month",
+        "200 Hart replies / month",
         "Operational dashboard and analytics"
        ],
        "action": "Sign in to continue",
@@ -84,7 +84,7 @@
        "currency": "CAD",
        "features": [
         "10 users, 100 active employees",
-        "400 Advisor replies / month",
+        "400 Hart replies / month",
         "Scheduled onboarding call"
        ],
        "action": "Sign in to continue",
@@ -237,10 +237,10 @@
          ]
         },
         {
-         "heading": "AI Advisor",
+         "heading": "Hart (AI assistant)",
          "rows": [
           {
-           "th": "Advisor replies / month",
+           "th": "Hart replies / month",
            "cells": [
             {
              "text": "20 / month"
@@ -257,7 +257,7 @@
            ]
           },
           {
-           "th": "Advisor reply rollover",
+           "th": "Hart reply rollover",
            "cells": [
             {
              "check": false,
@@ -317,7 +317,7 @@
            ]
           },
           {
-           "th": "Cross-record Advisor memory",
+           "th": "Hart’s memory across records",
            "cells": [
             {
              "check": false,
@@ -1123,14 +1123,14 @@
       {
        "t": "p",
        "small": true,
-       "text": "Limits apply to your active workspace. Footnotes explain how employees, documents, signatures, and Advisor rollover are counted. Initial-reply times are targets, not resolution promises."
+       "text": "Limits apply to your active workspace. Footnotes explain how employees, documents, signatures, and Hart rollover are counted. Initial-reply times are targets, not resolution promises."
       },
       {
        "t": "list",
        "small": true,
        "items": [
         "Active employees only — terminated or archived profiles do not count.",
-        "Unused included Advisor replies on paid plans may roll over for 90 days, up to one month of your current plan. Pack and overage replies do not roll over.",
+        "Unused included Hart replies on paid plans may roll over for 90 days, up to one month of your current plan. Pack and overage replies do not roll over.",
         "A document counts on first save to the repository. Free is a total during free access; paid plans reset each calendar month (UTC).",
         "A signature envelope counts on first send. Free is a total during free access; paid plans reset each calendar month (UTC).",
         "Initial reply times are targets for a first response, not promises that the issue will be resolved in that window.",
@@ -1176,8 +1176,8 @@
          "body": "Each Dutiva account is for one organization. HR consultants managing several clients can use the Partner plan: up to 10 client organizations on one invoice."
         },
         {
-         "title": "Are extra Advisor replies part of a paid plan?",
-         "body": "Each plan includes Advisor replies each month (Free 20, Starter 80, Growth 200, Professional 400). On paid plans you can buy prepaid packs (50 for {money:CAD:5}, 200 for {money:CAD:15}) and, in Settings, opt in to bill extra replies at {money:CAD:0.12} each (cap 500/month)."
+         "title": "Are extra Hart replies part of a paid plan?",
+         "body": "Each plan includes Hart replies each month (Free 20, Starter 80, Growth 200, Professional 400). On paid plans you can buy prepaid packs (50 for {money:CAD:5}, 200 for {money:CAD:15}) and, in Settings, opt in to bill extra replies at {money:CAD:0.12} each (cap 500/month)."
         }
        ]
       }
@@ -1214,7 +1214,7 @@
        },
        "features": [
         "1 utilisateur, 5 employés actifs",
-        "20 réponses du Conseiller / mois",
+        "20 réponses de Hart / mois",
         "Centre d’aide et courriel (2 jours ouvrables)"
        ],
        "action": "Joindre la liste d’attente",
@@ -1230,7 +1230,7 @@
        "currency": "CAD",
        "features": [
         "2 utilisateurs, 10 employés actifs",
-        "80 réponses du Conseiller / mois",
+        "80 réponses de Hart / mois",
         "Soutien par courriel — billets payants en premier"
        ],
        "action": "Connectez-vous pour continuer",
@@ -1246,7 +1246,7 @@
        "currency": "CAD",
        "features": [
         "5 utilisateurs, 50 employés actifs",
-        "200 réponses du Conseiller / mois",
+        "200 réponses de Hart / mois",
         "Tableau de bord opérationnel et analytique"
        ],
        "action": "Connectez-vous pour continuer",
@@ -1264,7 +1264,7 @@
        "currency": "CAD",
        "features": [
         "10 utilisateurs, 100 employés actifs",
-        "400 réponses du Conseiller / mois",
+        "400 réponses de Hart / mois",
         "Appel d’accueil planifié"
        ],
        "action": "Connectez-vous pour continuer",
@@ -1417,10 +1417,10 @@
          ]
         },
         {
-         "heading": "Conseiller IA",
+         "heading": "Hart (assistant IA)",
          "rows": [
           {
-           "th": "Réponses du Conseiller / mois",
+           "th": "Réponses de Hart / mois",
            "cells": [
             {
              "text": "20 / mois"
@@ -1437,7 +1437,7 @@
            ]
           },
           {
-           "th": "Report des réponses du Conseiller",
+           "th": "Report des réponses de Hart",
            "cells": [
             {
              "check": false,
@@ -1497,7 +1497,7 @@
            ]
           },
           {
-           "th": "Mémoire du Conseiller entre dossiers",
+           "th": "Mémoire de Hart entre dossiers",
            "cells": [
             {
              "check": false,
@@ -2303,14 +2303,14 @@
       {
        "t": "p",
        "small": true,
-       "text": "Les limites s’appliquent à votre espace de travail actif. Les notes de bas de page expliquent le décompte des employés, documents, signatures et reports du Conseiller. Les délais de première réponse sont des cibles, pas des promesses de résolution."
+       "text": "Les limites s’appliquent à votre espace de travail actif. Les notes de bas de page expliquent le décompte des employés, documents, signatures et reports de Hart. Les délais de première réponse sont des cibles, pas des promesses de résolution."
       },
       {
        "t": "list",
        "small": true,
        "items": [
         "Employés actifs seulement — les profils résiliés ou archivés ne comptent pas.",
-        "Les réponses du Conseiller incluses et inutilisées sur les forfaits payants peuvent être reportées 90 jours, jusqu’à un mois de votre forfait actuel. Les réponses des forfaits prépayés et du dépassement ne se reportent pas.",
+        "Les réponses de Hart incluses et inutilisées sur les forfaits payants peuvent être reportées 90 jours, jusqu’à un mois de votre forfait actuel. Les réponses des forfaits prépayés et du dépassement ne se reportent pas.",
         "Un document compte à la première sauvegarde dans le dépôt. Le forfait gratuit est un total pendant l’accès gratuit ; les forfaits payants se réinitialisent chaque mois civil (UTC).",
         "Une enveloppe de signature compte au premier envoi. Le forfait gratuit est un total pendant l’accès gratuit ; les forfaits payants se réinitialisent chaque mois civil (UTC).",
         "Les délais de première réponse sont des cibles pour un premier avis, pas des promesses que le dossier sera résolu dans ce délai.",
@@ -2356,8 +2356,8 @@
          "body": "Chaque compte Dutiva est destiné à une organisation. Les conseillers RH qui gèrent plusieurs clients peuvent utiliser le forfait Partner : jusqu’à 10 organisations clientes sur une seule facture."
         },
         {
-         "title": "Les réponses supplémentaires du Conseiller font-elles partie d’un forfait payant ?",
-         "body": "Chaque forfait inclut des réponses du Conseiller chaque mois (Gratuit 20, Starter 80, Growth 200, Professional 400). Sur les forfaits payants, vous pouvez acheter des forfaits prépayés (50 pour {money:CAD:5}, 200 pour {money:CAD:15}) et, dans les paramètres, activer la facturation des réponses en trop à {money:CAD:0.12} chacune (plafond 500/mois)."
+         "title": "Les réponses supplémentaires de Hart font-elles partie d’un forfait payant ?",
+         "body": "Chaque forfait inclut des réponses de Hart chaque mois (Gratuit 20, Starter 80, Growth 200, Professional 400). Sur les forfaits payants, vous pouvez acheter des forfaits prépayés (50 pour {money:CAD:5}, 200 pour {money:CAD:15}) et, dans les paramètres, activer la facturation des réponses en trop à {money:CAD:0.12} chacune (plafond 500/mois)."
         }
        ]
       }
@@ -2712,7 +2712,7 @@
         },
         {
          "title": "Policy template",
-         "body": "A generic policy shell — purpose, scope, and detail sections the Advisor tailors once you describe what the policy should cover. Start here when no specific template fits.",
+         "body": "A generic policy shell — purpose, scope, and detail sections Hart tailors once you describe what the policy should cover. Start here when no specific template fits.",
          "tag": {
           "text": "Low risk",
           "kind": "low"
@@ -3511,7 +3511,7 @@
         },
         {
          "title": "Modèle de politique",
-         "body": "Un modèle de politique générique — objet, portée et sections de détail que le Conseiller adaptera une fois que vous aurez décrit ce que la politique doit couvrir. Commencez ici lorsqu’aucun modèle spécifique ne convient.",
+         "body": "Un modèle de politique générique — objet, portée et sections de détail que Hart adaptera une fois que vous aurez décrit ce que la politique doit couvrir. Commencez ici lorsqu’aucun modèle spécifique ne convient.",
          "tag": {
           "text": "Risque faible",
           "kind": "low"

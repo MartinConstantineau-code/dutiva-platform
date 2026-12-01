@@ -24,9 +24,9 @@ import 'screens.dart';
 import 'settings.dart';
 import 'workspace.dart';
 
-/// HR's destinations, in the rail's order: Home, Advisor, People, Cases,
-/// All areas.
-const hrDestinationPaths = ['/', '/advisor', '/people', '/cases', '/areas'];
+/// HR's destinations, in the rail's order: Home, Hart, People, Cases,
+/// All areas. (Hart was the Advisor at `/advisor`; those links still land.)
+const hrDestinationPaths = ['/', '/hart', '/people', '/cases', '/areas'];
 const hrDestinationNames = [
   HrCommon.home,
   HrCommon.advisor,

@@ -57,10 +57,10 @@
            "th": "AI risk flagging",
            "cells": [
             {
-             "text": "Advisor returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
+             "text": "Hart returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
             },
             {
-             "text": "Live HR and OHS advisors, compliance alerts, and workplace safety risk tools — not an AI Advisor that returns Medium/High risk levels before you act on an HR decision."
+             "text": "Live HR and OHS advisors, compliance alerts, and workplace safety risk tools — not an AI assistant like Hart that returns Medium/High risk levels before you act on an HR decision."
             }
            ]
           },
@@ -117,7 +117,7 @@
         },
         {
          "title": "Does Dutiva name the statute like Citation Canada templates for Ontario or Quebec?",
-         "body": "Dutiva names the applicable statute — for example Employment Standards Act, 2000 or Act respecting labour standards — in Advisor guidance and document workflows. Citation Canada tracks legislation across Canadian jurisdictions through expert-drafted templates; verify citation style for your use case."
+         "body": "Dutiva names the applicable statute — for example Employment Standards Act, 2000 or Act respecting labour standards — in Hart guidance and document workflows. Citation Canada tracks legislation across Canadian jurisdictions through expert-drafted templates; verify citation style for your use case."
         },
         {
          "title": "How does Dutiva pricing compare with Citation Canada?",
@@ -185,10 +185,10 @@
            "th": "Signalement des risques par l’IA",
            "cells": [
             {
-             "text": "Le Conseiller indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
+             "text": "Hart indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
             },
             {
-             "text": "Conseillers RH et SST en direct, alertes de conformité et outils de risque en milieu de travail — pas de Conseiller IA qui indique les niveaux de risque moyen/élevé avant que vous agissiez sur une décision RH."
+             "text": "Conseillers RH et SST en direct, alertes de conformité et outils de risque en milieu de travail — pas d’assistant IA comme Hart qui indique les niveaux de risque moyen/élevé avant que vous agissiez sur une décision RH."
             }
            ]
           },
@@ -245,7 +245,7 @@
         },
         {
          "title": "Dutiva nomme-t-il la loi comme les modèles de Citation Canada pour l’Ontario ou le Québec ?",
-         "body": "Dutiva nomme la loi applicable — par exemple la Loi de 2000 sur les normes d’emploi ou la Loi sur les normes du travail — dans les conseils du Conseiller et les processus documentaires. Citation Canada suit la législation dans les compétences canadiennes via des modèles d’experts ; vérifiez le style de citation pour votre cas d’usage."
+         "body": "Dutiva nomme la loi applicable — par exemple la Loi de 2000 sur les normes d’emploi ou la Loi sur les normes du travail — dans les conseils de Hart et les processus documentaires. Citation Canada suit la législation dans les compétences canadiennes via des modèles d’experts ; vérifiez le style de citation pour votre cas d’usage."
         },
         {
          "title": "Comment les tarifs de Dutiva se comparent-ils à Citation Canada ?",
@@ -331,7 +331,7 @@
            "th": "AI risk flagging",
            "cells": [
             {
-             "text": "Advisor returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
+             "text": "Hart returns Medium and High risk levels with reasoning you can expand, plus escalation cues on high-risk guidance."
             },
             {
              "text": "SixFifty AI answers US employment law questions and the platform sends legal-update alerts — not Medium/High risk flagging before you act on a specific HR decision."
@@ -391,7 +391,7 @@
         },
         {
          "title": "Does Dutiva flag compliance risk before I act?",
-         "body": "Advisor returns Medium and High risk levels with reasoning and escalation cues. SixFifty AI answers US law questions and sends legal-update alerts — a different model from pre-action risk levels on a specific HR decision."
+         "body": "Hart returns Medium and High risk levels with reasoning and escalation cues. SixFifty AI answers US law questions and sends legal-update alerts — a different model from pre-action risk levels on a specific HR decision."
         },
         {
          "title": "How transparent is Dutiva pricing compared with SixFifty?",
@@ -455,7 +455,7 @@
            "th": "Signalement des risques par l’IA",
            "cells": [
             {
-             "text": "Le Conseiller indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
+             "text": "Hart indique les niveaux de risque moyen et élevé avec un raisonnement consultable, ainsi que des indications d’escalade sur les conseils à risque élevé."
             },
             {
              "text": "SixFifty AI répond à des questions sur le droit du travail américain et la plateforme envoie des alertes de mises à jour juridiques — pas de signalement moyen/élevé avant d’agir sur une décision RH précise."
@@ -515,7 +515,7 @@
         },
         {
          "title": "Dutiva signale-t-il les risques de conformité avant que j’agisse ?",
-         "body": "Le Conseiller indique les niveaux de risque moyen et élevé avec raisonnement et indications d’escalade. SixFifty AI répond à des questions de droit américain et envoie des alertes de mises à jour — un modèle différent des niveaux de risque avant action sur une décision RH précise."
+         "body": "Hart indique les niveaux de risque moyen et élevé avec raisonnement et indications d’escalade. SixFifty AI répond à des questions de droit américain et envoie des alertes de mises à jour — un modèle différent des niveaux de risque avant action sur une décision RH précise."
         },
         {
          "title": "Quelle est la transparence tarifaire de Dutiva comparée à SixFifty ?",

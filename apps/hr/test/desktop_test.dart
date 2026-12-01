@@ -2,7 +2,8 @@
 // anywhere in the window and keeps to its column; each page has an address
 // and a title; the rail carries the mark and the settings; the keyboard goes
 // back, scrolls and finds; a person, a case or a conversation opens beside
-// its list; Analytics' cards sit in even rows; the library finds a template;
+// its list; Hart's conversations are named, renamed and deleted there, and
+// Enter sends (the Advisor audit, 2026-11-30); Analytics' cards sit in even rows; the library finds a template;
 // dates are typed; the lock asks first and only its switch turns it on. A
 // phone keeps its layout.
 
@@ -13,6 +14,7 @@ import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/core_port.dart' show HrCase, HrPerson;
 import 'package:dutiva_hr/screens.dart' show CardGrid;
 import 'package:dutiva_hr/workspace.dart';
+import 'package:dutiva_hr/core_port.dart' show HrAdvisorMessage;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, debugDefaultTargetPlatformOverride;
@@ -363,6 +365,110 @@ void main() {
       await tester.pumpAndSettle();
       expect(enrolled, 1);
       debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
+  group('Hart on a computer', () {
+    HrAdvisorMessage said(String role, String content) => HrAdvisorMessage(
+      role: role,
+      content: content,
+      legalBasis: const [],
+      notes: const [],
+      professionalReview: false,
+      cutShort: false,
+    );
+
+    testWidgets('Enter sends, Shift+Enter adds a line, and the reply sits beside the list', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      final (core, places) = await pump(tester);
+      await tab(tester, HrCommon.advisor);
+      expect(places.uri.path, '/hart');
+      await tester.tap(find.byKey(const ValueKey('new-conversation')));
+      await tester.pumpAndSettle();
+      expect(places.uri.path, '/hart/new');
+      await tester.tap(find.byKey(const ValueKey('advisor-input')));
+      await tester.enterText(find.byKey(const ValueKey('advisor-input')), 'Notice in Ontario?');
+      await keys(tester, const [LogicalKeyboardKey.shiftLeft], LogicalKeyboardKey.enter);
+      expect(core.sentToServer, isEmpty);
+      await keys(tester, const [], LogicalKeyboardKey.enter);
+      expect(core.sentToServer, ['Notice in Ontario?']);
+      // The conversation takes its address and its name; the list keeps it.
+      expect(places.uri.path, startsWith('/hart/conv-'));
+      expect(find.byKey(const ValueKey('conversation-title')), findsOneWidget);
+      expect(find.text('Eight weeks for eight years.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reply-copy')), findsOneWidget);
+      expect(find.text('Notice in Ontario?'), findsWidgets);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('a conversation is renamed and deleted from its menu', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      core.threads['conv-1'] = [
+        said('user', 'Notice in Ontario?'),
+        said('assistant', 'Eight weeks.'),
+      ];
+      final (_, places) = await pump(tester, core: core);
+      places.go(Uri(path: '/hart/conv-1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Eight weeks.'), findsOneWidget);
+      // Rename from the conversation's own menu.
+      await tester.tap(find.byKey(const ValueKey('conversation-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(HrAdvisor.rename.en).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('rename-field')), 'x' * 81);
+      await tester.tap(find.byKey(const ValueKey('rename-save')));
+      await tester.pumpAndSettle();
+      expect(find.text(HrAdvisor.titleTooLong.en), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('rename-field')), 'Notice periods');
+      await tester.tap(find.byKey(const ValueKey('rename-save')));
+      await tester.pumpAndSettle();
+      expect(core.titles['conv-1'], 'Notice periods');
+      expect(find.text('Notice periods'), findsWidgets);
+      // Delete from the list's menu: asked first, then gone, and the
+      // conversation beside it closes.
+      await tester.tap(find.byKey(const ValueKey('thread-more-conv-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('thread-delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete “Notice periods”?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(core.threads, isEmpty);
+      expect(places.uri.path, '/hart');
+      expect(find.text(HrAdvisor.noConversations.en), findsOneWidget);
+    });
+
+    testWidgets('past ten conversations, a box finds one', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      for (var i = 0; i < 12; i++) {
+        core.threads['conv-$i'] = [said('user', i == 7 ? 'Overtime in Quebec' : 'Question $i')];
+      }
+      await pump(tester, core: core);
+      await tab(tester, HrCommon.advisor);
+      await tester.enterText(find.byKey(const ValueKey('find-conversation')), 'overtime');
+      await tester.pumpAndSettle();
+      expect(find.text('Overtime in Quebec'), findsOneWidget);
+      expect(find.text('Question 1'), findsNothing);
+      await tester.enterText(find.byKey(const ValueKey('find-conversation')), 'nothing like it');
+      await tester.pumpAndSettle();
+      expect(find.text(HrAdvisor.noneFound.en), findsOneWidget);
+    });
+
+    testWidgets('Hart has addresses, and an old Advisor link still lands', (tester) async {
+      final (_, places) = await pump(tester);
+      places.go(Uri(path: '/advisor'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('new-conversation')), findsOneWidget);
+      places.go(Uri(path: '/hart/estimates'));
+      await tester.pumpAndSettle();
+      expect(places.uri.path, '/hart/estimates');
+      expect(places.title, '${HrAdvisor.estimates.en} · Hart · Dutiva HR');
+      places.go(Uri(path: '/hart/device'));
+      await tester.pumpAndSettle();
+      expect(find.text(HrAdvisor.safetyNote.en), findsOneWidget);
     });
   });
 }

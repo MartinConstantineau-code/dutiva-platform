@@ -43,9 +43,14 @@ class _Engine implements DeviceEngine {
   @override
   Future<bool> available() async => true;
   @override
-  Future<String> answer(List<HrChatLine> lines, {required String lang}) async {
+  Future<String> answer(List<HrChatLine> lines, {required String lang}) =>
+      stream(lines, lang: lang).join();
+
+  @override
+  Stream<String> stream(List<HrChatLine> lines, {required String lang}) async* {
     models.asked.add(lines);
-    return 'Write it down, dated, and keep a copy.';
+    yield 'Write it down, ';
+    yield 'dated, and keep a copy.';
   }
 }
 
@@ -466,6 +471,11 @@ class FakeCore implements CorePort {
   String brain = 'dutiva';
   HrOwnModel? own;
   final threads = <String, List<HrAdvisorMessage>>{};
+  final titles = <String, String>{};
+  bool cloud = true;
+
+  /// The next reply stops before it is finished (the core decides that).
+  bool cutNext = false;
   final sentToServer = <String>[];
   final sentFiles = <List<String>>[];
   String? sendRefusal;
@@ -500,18 +510,57 @@ class FakeCore implements CorePort {
   @override
   Future<List<HrAdvisorThread>> advisorThreads() async => [
     for (final e in threads.entries)
-      HrAdvisorThread(id: e.key, title: e.value.first.content, local: e.key.startsWith('local-')),
+      HrAdvisorThread(
+        id: e.key,
+        title: titles[e.key] ?? e.value.first.content,
+        local: e.key.startsWith('local-'),
+        updatedAt: '2026-11-20T15:00:00Z',
+      ),
   ];
 
   @override
-  Future<List<HrAdvisorMessage>> advisorMessages(String threadId) async =>
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId, String lang) async =>
       threads[threadId] ?? const [];
+
+  @override
+  Future<void> renameAdvisorThread(String threadId, String title) async {
+    if (!threads.containsKey(threadId)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'thread_not_found');
+    }
+    final t = title.trim();
+    if (t.length > 80) throw const Failure(kind: FailureKind.rejected, code: 'title_too_long');
+    if (t.isEmpty) {
+      titles.remove(threadId);
+    } else {
+      titles[threadId] = t;
+    }
+  }
+
+  @override
+  Future<bool> cloudAiAccess() async => cloud;
 
   HrAdvisorReply _file(String? thread, String text, String reply, {required bool local}) {
     final id = thread ?? (local ? 'local-${_id()}' : 'conv-${_id()}');
+    final cut = cutNext;
+    cutNext = false;
     threads.putIfAbsent(id, () => []).addAll([
-      HrAdvisorMessage(role: 'user', content: text),
-      HrAdvisorMessage(role: 'assistant', content: reply),
+      HrAdvisorMessage(
+        role: 'user',
+        content: text,
+        legalBasis: const [],
+        notes: const [],
+        professionalReview: false,
+        cutShort: false,
+      ),
+      HrAdvisorMessage(
+        role: 'assistant',
+        content: reply,
+        jurisdiction: local ? null : 'Ontario',
+        legalBasis: local ? const [] : const ['ESA s. 57'],
+        notes: const [],
+        professionalReview: false,
+        cutShort: cut,
+      ),
     ]);
     return HrAdvisorReply(
       kind: 'reply',
@@ -523,6 +572,7 @@ class FakeCore implements CorePort {
       notes: const [],
       professionalReview: false,
       actions: local ? const [] : proposals,
+      cutShort: cut,
     );
   }
 
@@ -688,6 +738,7 @@ class FakeCore implements CorePort {
         notes: const [],
         professionalReview: false,
         actions: const [],
+        cutShort: false,
       );
     }
     if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');
@@ -724,7 +775,13 @@ class FakeCore implements CorePort {
       _file(threadId, text, reply, local: true);
 
   @override
-  Future<void> forgetAdvisorThread(String threadId) async => threads.remove(threadId);
+  Future<void> forgetAdvisorThread(String threadId) async {
+    if (offline && !threadId.startsWith('local-')) {
+      throw const Failure(kind: FailureKind.offline, code: 'offline');
+    }
+    threads.remove(threadId);
+    titles.remove(threadId);
+  }
 
   // Documents: a two-template library standing for the core's 46; the
   // engine itself is tested in Rust.

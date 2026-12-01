@@ -14,6 +14,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDialogAction;
 import 'package:dutiva_design/dutiva_design.dart' show Space;
+import 'package:dutiva_design/frame.dart' show MarginWheel;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -202,6 +203,7 @@ class WhereItThinks extends StatefulWidget {
     required this.errorWords,
     this.onChanged,
     this.askForget,
+    this.cloudAccess,
   });
 
   final ThinksPort port;
@@ -218,6 +220,11 @@ class WhereItThinks extends StatefulWidget {
   /// conversations kept.
   final Future<bool?> Function(BuildContext context)? askForget;
 
+  /// Whether Dutiva's own model answers on this build: while it does not,
+  /// its choice shows off, in words (the Advisor audit, 2026-11-30). None:
+  /// always offered.
+  final Future<bool> Function()? cloudAccess;
+
   @override
   State<WhereItThinks> createState() => _WhereItThinksState();
 }
@@ -228,6 +235,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
   final _key = TextEditingController();
   final _hfToken = TextEditingController();
   String _brain = 'dutiva';
+  bool _cloud = true;
   ThinksOwn? _own;
   DeviceAiStatus _device = DeviceAiStatus.none;
   GemmaState _gemma = GemmaState.unsupported;
@@ -271,8 +279,10 @@ class _WhereItThinksState extends State<WhereItThinks> {
 
   Future<void> _load() async {
     final now = await port.read();
+    final cloud = await widget.cloudAccess?.call() ?? true;
     if (!mounted) return;
     setState(() {
+      _cloud = cloud;
       _brain = now.brain;
       _own = now.own;
       _ownOpen = now.brain == 'own';
@@ -509,64 +519,73 @@ class _WhereItThinksState extends State<WhereItThinks> {
     return Scaffold(
       appBar: AppBar(title: Text(context.t(w.title))),
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
-              padding: const EdgeInsets.all(Space.lg),
-              children: [
-                Text(context.t(w.intro), style: quiet),
-                const SizedBox(height: Space.lg),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      choice('dutiva', w.dutiva, w.dutivaHint, LucideIcons.cloud),
-                      const Divider(height: 1),
-                      choice(
-                        'device',
-                        w.device,
-                        offers ? w.deviceHint : w.deviceNone,
-                        LucideIcons.smartphone,
-                        enabled: offers,
-                      ),
-                      const Divider(height: 1),
-                      choice('own', w.own, w.ownHint, LucideIcons.server),
-                    ],
+        // On a computer the wheel scrolls the page from its margins too.
+        child: MarginWheel(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.all(Space.lg),
+                children: [
+                  Text(context.t(w.intro), style: quiet),
+                  const SizedBox(height: Space.lg),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        choice(
+                          'dutiva',
+                          w.dutiva,
+                          _cloud ? w.dutivaHint : ConversationText.cloudOff,
+                          LucideIcons.cloud,
+                          enabled: _cloud,
+                        ),
+                        const Divider(height: 1),
+                        choice(
+                          'device',
+                          w.device,
+                          offers ? w.deviceHint : w.deviceNone,
+                          LucideIcons.smartphone,
+                          enabled: offers,
+                        ),
+                        const Divider(height: 1),
+                        choice('own', w.own, w.ownHint, LucideIcons.server),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: Space.md),
-                Text(context.t(w.keptHere), style: quiet),
-                if (offers)
-                  SwitchListTile.adaptive(
-                    key: const ValueKey('device-share-models'),
-                    contentPadding: EdgeInsets.zero,
-                    value: _sharing,
-                    onChanged: _busy ? null : _setSharing,
-                    title: Text(context.t(w.shareModels)),
-                    subtitle: Text(context.t(w.shareModelsHint), style: quiet),
-                  ),
-                if ((_deviceOpen || _brain == 'device') && offers)
-                  ..._deviceSection(context, quiet),
-                if (_ownOpen || _own != null) ..._ownSection(context, quiet),
-                if (_note != null) ...[
                   const SizedBox(height: Space.md),
-                  Text(
-                    context.tf(_note!, _noteArgs),
-                    key: const ValueKey('thinks-note'),
-                    style: quiet,
-                  ),
+                  Text(context.t(w.keptHere), style: quiet),
+                  if (offers)
+                    SwitchListTile.adaptive(
+                      key: const ValueKey('device-share-models'),
+                      contentPadding: EdgeInsets.zero,
+                      value: _sharing,
+                      onChanged: _busy ? null : _setSharing,
+                      title: Text(context.t(w.shareModels)),
+                      subtitle: Text(context.t(w.shareModelsHint), style: quiet),
+                    ),
+                  if ((_deviceOpen || _brain == 'device') && offers)
+                    ..._deviceSection(context, quiet),
+                  if (_ownOpen || _own != null) ..._ownSection(context, quiet),
+                  if (_note != null) ...[
+                    const SizedBox(height: Space.md),
+                    Text(
+                      context.tf(_note!, _noteArgs),
+                      key: const ValueKey('thinks-note'),
+                      style: quiet,
+                    ),
+                  ],
+                  if (_error != null) ...[
+                    const SizedBox(height: Space.md),
+                    Text(
+                      context.t(_error!),
+                      key: const ValueKey('thinks-error'),
+                      style: TextStyle(color: scheme.error),
+                    ),
+                  ],
                 ],
-                if (_error != null) ...[
-                  const SizedBox(height: Space.md),
-                  Text(
-                    context.t(_error!),
-                    key: const ValueKey('thinks-error'),
-                    style: TextStyle(color: scheme.error),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),

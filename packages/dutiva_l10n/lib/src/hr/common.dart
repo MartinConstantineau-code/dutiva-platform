@@ -15,7 +15,7 @@ abstract final class HrCommon {
   // Advisor, Employees and Policies are ported (advisorCore.ts); the rest
   // [FR self-authored].
   static const home = Msg('Home', 'Accueil');
-  static const advisor = Msg('Advisor', 'Conseiller');
+  static const advisor = Msg('Hart', 'Hart');
   static const people = Msg('People', 'Employés');
   static const cases = Msg('Cases', 'Dossiers');
   static const allAreas = Msg('All areas', 'Toutes les sections');
@@ -68,8 +68,8 @@ abstract final class HrCommon {
   );
   static const advisorTitle = Msg('Ask, in plain words', 'Demandez, en mots simples');
   static const advisorIntro = Msg(
-    'The Advisor proposes; you approve. Until it is in the app, these estimates check the statutory minimums.',
-    'Le Conseiller propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi.',
+    'Hart proposes; you approve. Until it is in the app, these estimates check the statutory minimums.',
+    'Hart propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi.',
   );
 
   // Settings [FR self-authored].
@@ -153,8 +153,8 @@ abstract final class HrCommon {
   // A wide window (the desktop audit, 2026-11-30) [FR self-authored].
   static const settingsSummary = Msg(
     // [FR self-authored]
-    'Language, theme, sensory and access, your organization and the Advisor.',
-    'Langue, thème, sens et accès, votre organisation et le Conseiller.',
+    'Language, theme, sensory and access, your organization and Hart.',
+    'Langue, thème, sens et accès, votre organisation et Hart.',
   );
   static const setupIntro = Msg(
     // [FR self-authored]

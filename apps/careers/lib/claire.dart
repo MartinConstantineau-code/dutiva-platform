@@ -2,8 +2,14 @@
 // conversation. The core builds every turn and files every reply; the app
 // only runs a turn on this device's model when Claire thinks here. A crisis
 // message reaches no model anywhere: the core gives the fixed reply, and the
-// card offers 988 (and 911 when someone else is in danger).
+// card offers 988 (and 911 when someone else is in danger). A conversation
+// opens at its newest message, follows a new reply to its start, keeps an
+// answer to a readable width, copies it, asks for the rest of one that
+// stopped too soon, and on a computer Enter sends (the Advisor audit,
+// 2026-11-30, for every assistant).
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -165,6 +171,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _sources = const [];
   CareersClaireReply? _crisis;
   final _text = TextEditingController();
+  final _follow = ConversationFollow();
   bool _busy = false;
   Msg? _error;
 
@@ -179,14 +186,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     _text.dispose();
+    _follow.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Reads the conversation; it opens at its newest message, and a new
+  /// reply shows from its start.
+  Future<void> _load({bool reply = false}) async {
     final t = _thread;
     if (t == null) return;
     final m = await _core.claireMessages(t);
-    if (mounted) setState(() => _messages = m);
+    if (!mounted) return;
+    setState(() => _messages = m);
+    reply ? _follow.toNewest() : _follow.toEnd();
   }
 
   Future<void> _send([String? said]) async {
@@ -198,6 +210,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _error = null;
       _crisis = null;
     });
+    _follow.toEnd();
     try {
       final r = await askClaire(
         _core,
@@ -214,7 +227,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _thread = r.threadId ?? _thread;
         _suggests = r.suggests;
         _sources = r.sources;
-        await _load();
+        await _load(reply: true);
       }
     } on Failure catch (f) {
       setState(() => _error = claireTrouble(f));
@@ -235,6 +248,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final local = _thread?.startsWith('local-') ?? false;
+    final newest = _messages.lastIndexWhere((m) => m.role != 'user');
     return DutivaPage(
       title: context.t(CareersClaire.name),
       actions: [
@@ -251,6 +265,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           Expanded(
             child: ListView(
+              controller: _follow.scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(Space.lg),
               children: [
@@ -261,7 +276,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   warmUp: warmUpOf(widget.workspace.models),
                 ),
                 if (_messages.isEmpty && _crisis == null) Quiet(context.t(CareersClaire.intro)),
-                for (final m in _messages) _Bubble(message: m),
+                for (final (i, m) in _messages.indexed)
+                  if (m.role == 'user')
+                    _Bubble(message: m)
+                  else
+                    Column(
+                      key: i == newest ? _follow.newest : null,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Bubble(message: m),
+                        ReplyTools(
+                          text: m.content,
+                          newest: i == newest,
+                          enabled: !_busy,
+                          onContinue: () => _send(context.t(ConversationText.keepGoingAsk)),
+                        ),
+                      ],
+                    ),
                 if (_sources.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.sm),
@@ -290,17 +321,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    key: const ValueKey('claire-text'),
+                  child: SendOnEnter(
                     controller: _text,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: 1200,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(
-                      hintText: context.t(CareersClaire.askHint),
-                      counterText: '',
+                    enabled: !_busy,
+                    onSend: _send,
+                    child: TextField(
+                      key: const ValueKey('claire-text'),
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      maxLength: 1200,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: onComputer
+                            ? '${context.t(CareersClaire.askHint)} · ${context.t(ConversationText.enterSends)}'
+                            : context.t(CareersClaire.askHint),
+                        counterText: '',
+                      ),
                     ),
                   ),
                 ),
@@ -327,22 +364,19 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final mine = message.role == 'user';
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: Space.sm),
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
-            color: mine ? t.raised : t.panel,
-            border: Border.all(color: t.line),
-            borderRadius: BorderRadius.circular(Radii.panel),
-          ),
-          child: mine
-              ? SelectableText(message.content)
-              : MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
+    return AnswerWidth(
+      mine: mine,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: Space.sm),
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: mine ? t.raised : t.panel,
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(Radii.panel),
         ),
+        child: mine
+            ? SelectableText(message.content)
+            : MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
       ),
     );
   }

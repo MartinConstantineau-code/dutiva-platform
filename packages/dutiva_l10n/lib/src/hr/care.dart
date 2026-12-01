@@ -40,10 +40,10 @@ abstract final class HrCare {
   static const topicComplaint = Msg('A complaint', 'Une plainte');
   static const topicOther = Msg('Something else', 'Autre chose');
 
-  static const memory = Msg('What the Advisor remembers', 'Ce que le Conseiller retient');
+  static const memory = Msg('What Hart remembers', 'Ce que Hart retient');
   static const memoryNote = Msg(
-    'Facts the Advisor keeps to answer better. One it inferred waits for a person to confirm it; forget anything that should not be kept.',
-    'Les faits que le Conseiller garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé.',
+    'Facts Hart keeps to answer better. One it inferred waits for a person to confirm it; forget anything that should not be kept.',
+    'Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé.',
   );
   static const memoryEmpty = Msg('Nothing kept yet.', 'Rien de gardé pour l’instant.');
   static const inferred = Msg('Inferred, not confirmed', 'Déduit, non confirmé');

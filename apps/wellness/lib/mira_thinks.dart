@@ -134,5 +134,6 @@ class MiraThinksScreen extends StatelessWidget {
     errorWords: miraThinksError,
     onChanged: onChanged,
     askForget: askForgetModel,
+    cloudAccess: vault.core.cloudAiAccess,
   );
 }

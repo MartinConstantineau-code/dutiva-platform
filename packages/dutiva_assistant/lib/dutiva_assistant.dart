@@ -6,6 +6,7 @@
 // (`AssistantLook`).
 
 export 'ceiling.dart';
+export 'conversation.dart';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart'
     show AgentProposal, AgentRun, AgentSettings, AgentStep, Failure;

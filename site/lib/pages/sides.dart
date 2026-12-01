@@ -181,10 +181,10 @@ ${lines(l, const [Msg(
           'Pour les employeurs de l’Ontario, du Québec et des milieux de travail sous '
               'réglementation fédérale.',
         ), Msg(
-          'The Advisor names the statute, not just the province, and drafts the next step '
+          'Hart names the statute, not just the province, and drafts the next step '
               'for your review.',
           // [FR self-authored]
-          'Le Conseiller nomme la loi, pas seulement la province, et rédige la prochaine '
+          'Hart nomme la loi, pas seulement la province, et rédige la prochaine '
               'étape pour que vous la révisiez.',
         ), Msg(
           'Bilingual templates filled from your records, exported to Word or PDF and signed '

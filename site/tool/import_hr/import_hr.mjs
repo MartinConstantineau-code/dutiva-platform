@@ -9,8 +9,9 @@
 // templates) through the HR repo's own `jiti` (node_modules), mirrors what
 // each React page renders, and writes content/hr/*.json. Nothing is
 // rewritten except the few lines in FIXES below, where a newer accepted ADR
-// wins over the old copy, and the links that ADR-0027 moved (HR's app is at
-// https://hr.dutiva.ca/app). The JSON is committed; the HR repo is only read.
+// wins over the old copy, the links that ADR-0027 moved (HR's app is at
+// https://hr.dutiva.ca/app), and the assistant's name, Hart (HART, every
+// page but the legal texts). The JSON is committed; the HR repo is only read.
 //
 // Strings are resolved per language: the policy documents' English and French
 // editions are not parallel, so every page carries `body.en` and `body.fr`.
@@ -952,6 +953,55 @@ function helpPage(a) {
   })
 }
 
+// ------------------------------------------------------------- Hart --
+
+/* HR's assistant is Hart (ADR-0021, amended 2026-11-30; the founder's
+   name, in the pattern of the other apps' assistants). Every page but the
+   legal texts, which wait for the founder's review, says so: the longer
+   phrases first, then the name alone. "Conseillers" (people) is left. */
+const HART = [
+  ["Cross-record Advisor memory", "Hart’s memory across records"],
+  ["The Dutiva Advisor", "Hart"],
+  ["Dutiva Advisor", "Hart"],
+  ["the AI Advisor’s", "Hart’s"],
+  ["the AI Advisor", "Hart"],
+  ["The AI Advisor", "Hart"],
+  ["our AI Advisor", "Hart, our AI assistant,"],
+  ["an AI Advisor", "an AI assistant like Hart"],
+  ["AI Advisor", "Hart (AI assistant)"],
+  ["the Advisor’s", "Hart’s"],
+  ["The Advisor’s", "Hart’s"],
+  ["the Advisor's", "Hart's"],
+  ["The Advisor's", "Hart's"],
+  ["the Advisor", "Hart"],
+  ["The Advisor", "Hart"],
+  ["Le Conseiller Dutiva", "Hart"],
+  ["notre Conseiller IA", "notre assistant IA, Hart,"],
+  ["pas de Conseiller IA", "pas d’assistant IA comme Hart"],
+  ["du Conseiller IA", "de Hart"],
+  ["au Conseiller IA", "à Hart"],
+  ["le Conseiller IA", "Hart"],
+  ["Le Conseiller IA", "Hart"],
+  ["Conseiller IA", "Hart (assistant IA)"],
+  ["du Conseiller", "de Hart"],
+  ["au Conseiller", "à Hart"],
+  ["le Conseiller", "Hart"],
+  ["Le Conseiller", "Hart"],
+]
+
+function hart(v) {
+  if (typeof v === 'string') {
+    let s = v
+    for (const [a, b] of HART) s = s.split(a).join(b)
+    return s
+      .replace(/(?<![A-Za-z_])Advisor(?![A-Za-z_])/g, 'Hart')
+      .replace(/(?<![A-Za-zÀ-ÿ_])Conseiller(?![A-Za-zÀ-ÿ_])/g, 'Hart')
+  }
+  if (Array.isArray(v)) return v.map(hart)
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hart(x)]))
+  return v
+}
+
 // ----------------------------------------------------------------- write --
 
 const files = {
@@ -975,7 +1025,7 @@ for (const f of FIXES) {
 mkdirSync(OUT, { recursive: true })
 const json = (v) => `${JSON.stringify(v, null, 1)}\n`
 for (const [name, pages] of Object.entries(files)) {
-  writeFileSync(path.join(OUT, name), json(pages))
+  writeFileSync(path.join(OUT, name), json(name === 'legal.json' ? pages : hart(pages)))
 }
 writeFileSync(
   path.join(OUT, 'fixes.json'),

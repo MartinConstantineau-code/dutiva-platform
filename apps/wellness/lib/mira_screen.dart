@@ -6,7 +6,10 @@
 //
 // Her conversations open from the app bar (a new one keeps the old); the
 // member's newest message can be taken back to edit and resend; her
-// replies take "Helpful" or "Not helpful".
+// replies take "Helpful" or "Not helpful", and Copy. Her newest reply,
+// stopped before it was finished, asks for the rest in one tap; an answer
+// keeps a readable width; on a computer Enter sends (the Advisor audit,
+// 2026-11-30, for every assistant).
 //
 // Voice (ADR-0003): a mic in the composer, "Read aloud" under her replies,
 // voice replies (a preference), and the voice call, which takes the
@@ -25,7 +28,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, CopyReply, CutShortNotice, SendOnEnter, endsMidSentence;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/frame.dart' show onComputer;
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
@@ -628,6 +634,25 @@ class _MiraScreenState extends State<MiraScreen> {
           ),
         if (m.role != 'member')
           _Thumbs(mira: mira, message: m, speech: widget.speech, latest: identical(m, latestReply)),
+        // Her newest reply stopped before it was finished: one tap asks for
+        // the rest (into the box instead, when the member is writing).
+        if (m.role != 'member' &&
+            identical(m, latestReply) &&
+            mira.pendingText == null &&
+            endsMidSentence(m.content))
+          CutShortNotice(
+            enabled: mira.canSendNow,
+            onContinue: () {
+              final ask = context.t(ConversationText.keepGoingAsk);
+              if (mira.draft.text.trim().isEmpty && mira.photos.isEmpty) {
+                Feel.commit();
+                mira.draft.text = ask;
+                unawaited(mira.send(context.isFrench ? 'fr' : 'en'));
+              } else {
+                mira.open(ask);
+              }
+            },
+          ),
         if (m.role == 'mira' && m.sources.isNotEmpty)
           _Sources(
             vault: widget.vault,
@@ -796,6 +821,7 @@ class _Thumbs extends StatelessWidget {
     final reading = speech?.reading == message.id;
     return Row(
       children: [
+        if (message.content.isNotEmpty) CopyReply(message.content),
         if (latest || now != null) ...[
           thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
           thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
@@ -1422,29 +1448,26 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: WellnessSpace.lg,
-            vertical: WellnessSpace.md,
-          ),
-          decoration: BoxDecoration(
-            color: mine ? t.accentSoft : t.surface,
-            borderRadius: BorderRadius.circular(WellnessRadii.panel),
-            border: mine ? null : Border.all(color: t.border),
-          ),
-          // Mira's words keep her lists and emphasis; the member's are as typed.
-          child: mine
-              ? SelectableText(text, style: TextStyle(color: t.text, height: 1.55))
-              : MarkdownText(
-                  text,
-                  style: TextStyle(color: t.text, height: 1.55),
-                  onLink: (url) => launchUrl(Uri.parse(url)),
-                ),
+    return AnswerWidth(
+      mine: mine,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WellnessSpace.lg,
+          vertical: WellnessSpace.md,
         ),
+        decoration: BoxDecoration(
+          color: mine ? t.accentSoft : t.surface,
+          borderRadius: BorderRadius.circular(WellnessRadii.panel),
+          border: mine ? null : Border.all(color: t.border),
+        ),
+        // Mira's words keep her lists and emphasis; the member's are as typed.
+        child: mine
+            ? SelectableText(text, style: TextStyle(color: t.text, height: 1.55))
+            : MarkdownText(
+                text,
+                style: TextStyle(color: t.text, height: 1.55),
+                onLink: (url) => launchUrl(Uri.parse(url)),
+              ),
       ),
     );
   }
@@ -1814,22 +1837,36 @@ class _Composer extends StatelessWidget {
                   id: 'mira-mic',
                 ),
               Expanded(
-                child: TextField(
-                  key: const ValueKey('mira-composer'),
+                child: SendOnEnter(
                   controller: mira.draft,
-                  enabled: !mira.preview,
-                  minLines: 1,
-                  maxLines: 6,
-                  maxLength: _max,
-                  buildCounter: (
-                    _, {
-                    required currentLength,
-                    required isFocused,
-                    required maxLength,
-                  }) => null,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(hintText: context.t(WellnessMira.composer)),
+                  enabled: !sending && !mira.preview,
+                  onSend: () {
+                    if (!mira.canSend) return;
+                    Feel.commit();
+                    mira.send(lang);
+                  },
+                  child: TextField(
+                    key: const ValueKey('mira-composer'),
+                    controller: mira.draft,
+                    enabled: !mira.preview,
+                    minLines: 1,
+                    maxLines: 6,
+                    maxLength: _max,
+                    buildCounter: (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      required maxLength,
+                    }) => null,
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: onComputer
+                          ? '${context.t(WellnessMira.composer)} · ${context.t(ConversationText.enterSends)}'
+                          : context.t(WellnessMira.composer),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: WellnessSpace.sm),

@@ -30,6 +30,8 @@ const BRAIN_KEY: &str = "hr_advisor_brain";
 const URL_KEY: &str = "hr_advisor_own_url";
 const MODEL_KEY: &str = "hr_advisor_own_model";
 const KEY_KEY: &str = "hr_advisor_own_key";
+/// Conversation names the member chose, on this device (id → name).
+const TITLES_KEY: &str = "hr_advisor_titles";
 
 /// Where this assistant thinks, kept in the shared brain's rules.
 const SLOT: BrainSlot = BrainSlot {
@@ -45,6 +47,8 @@ pub const HR_ADVISOR_BRAINS: &[&str] = &["dutiva", "device", "own"];
 pub const HR_LOCAL_PREFIX: &str = "local-";
 /// The longest message the Advisor takes.
 pub const HR_MESSAGE_MAX: usize = 4000;
+/// The longest name a conversation takes.
+pub const HR_TITLE_MAX: usize = 80;
 const HISTORY: usize = 16;
 const REPLY_MAX: usize = 12_000;
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(180);
@@ -52,7 +56,7 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(8);
 
 /// The Advisor's rules for a model that is not Dutiva's (ADR-0021,
 /// decision 7).
-pub const HR_LOCAL_PROMPT_EN: &str = "You are the Advisor inside Dutiva HR, workplace support software for Canadian employers. You are software, not a lawyer, not a person. You run on the organization's own device or model, and you see only this conversation: no records from the workspace.
+pub const HR_LOCAL_PROMPT_EN: &str = "You are Hart, the assistant inside Dutiva HR, workplace support software for Canadian employers. You are software, not a lawyer, not a person. You run on the organization's own device or model, and you see only this conversation: no records from the workspace.
 Rules:
 - Give practical HR workflow support and compliance-oriented guidance for Canadian workplaces. Never give legal advice, never say something is compliant, and suggest qualified employment counsel for terminations, accommodations, investigations and anything with legal risk.
 - Never assume a jurisdiction. If the province or federal status is unknown, ask for it before any figure.
@@ -61,7 +65,7 @@ Rules:
 - Be short and plain. Answer in the language you are written to.";
 
 /// The same rules, in French, with the same hedges.
-pub const HR_LOCAL_PROMPT_FR: &str = "Vous êtes le Conseiller de Dutiva RH, un logiciel de soutien en milieu de travail pour les employeurs canadiens. Vous êtes un logiciel, pas un avocat, pas une personne. Vous fonctionnez sur l’appareil ou le modèle de l’organisation, et vous ne voyez que cette conversation : aucun dossier de l’espace de travail.
+pub const HR_LOCAL_PROMPT_FR: &str = "Vous êtes Hart, l’assistant de Dutiva RH, un logiciel de soutien en milieu de travail pour les employeurs canadiens. Vous êtes un logiciel, pas un avocat, pas une personne. Vous fonctionnez sur l’appareil ou le modèle de l’organisation, et vous ne voyez que cette conversation : aucun dossier de l’espace de travail.
 Règles :
 - Offrez un soutien pratique aux processus RH et des conseils axés sur la conformité pour les milieux de travail canadiens. Ne donnez jamais d’avis juridique, ne dites jamais que quelque chose est conforme, et suggérez un conseiller juridique qualifié en droit du travail pour les cessations d’emploi, les mesures d’adaptation, les enquêtes et tout ce qui comporte un risque juridique.
 - Ne supposez jamais une juridiction. Si la province ou le statut fédéral est inconnu, demandez-le avant tout chiffre.
@@ -107,7 +111,7 @@ pub struct HrAdvisorThread {
 }
 
 /// One message in a conversation.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HrAdvisorMessage {
     /// `user` or `assistant`.
     pub role: String,
@@ -115,6 +119,18 @@ pub struct HrAdvisorMessage {
     pub content: String,
     /// When (RFC 3339), if known.
     pub at: Option<String>,
+    /// The jurisdiction the server read for this reply, as shown when it
+    /// came (Dutiva's server only).
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named for this reply.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices for this reply.
+    pub notes: Vec<String>,
+    /// The server said a professional should review this reply.
+    pub professional_review: bool,
+    /// The reply stopped before it was finished (the model's length
+    /// limit, or it ends mid-sentence): the app offers to continue.
+    pub cut_short: bool,
 }
 
 /// What a send gave back.
@@ -144,6 +160,9 @@ pub struct HrAdvisorReply {
     /// (`hr_actions`); never on a crisis turn or in support mode, never
     /// kept with the conversation.
     pub actions: Vec<crate::hr_actions::HrProposedAction>,
+    /// The reply stopped before it was finished: the app offers to
+    /// continue.
+    pub cut_short: bool,
 }
 
 /// One line of a turn for a device model.
@@ -176,6 +195,67 @@ struct StoredMessage {
     content: Value,
     #[serde(default)]
     at: Option<String>,
+    /// What the reply showed when it came, kept with it on this device.
+    #[serde(default)]
+    meta: Option<Value>,
+}
+
+/// Words that never end a finished sentence.
+const OPEN_ENDINGS: &[&str] = &[
+    "and", "or", "the", "of", "to", "a", "an", "with", "for", "in", "et", "ou", "le", "la", "les",
+    "de", "des", "du", "à", "pour", "avec", "un", "une", "dans",
+];
+
+/// A reply that stops mid-sentence: it ends on a comma, a colon or an
+/// open bracket, or on a word no sentence ends with. A list or a heading
+/// that ends without a period is finished.
+pub(crate) fn ends_mid_sentence(text: &str) -> bool {
+    let t = text.trim_end().trim_end_matches(['*', '_', '`']).trim_end();
+    let Some(last) = t.chars().last() else {
+        return false;
+    };
+    if matches!(last, ',' | ';' | ':' | '(' | '[' | '-' | '–' | '—' | '/') {
+        return true;
+    }
+    let tail: String = {
+        let n = t.chars().count();
+        t.chars().skip(n.saturating_sub(300)).collect()
+    };
+    if tail.matches('(').count() > tail.matches(')').count() {
+        return true;
+    }
+    let word = t
+        .rsplit(|c: char| c.is_whitespace())
+        .next()
+        .unwrap_or_default()
+        .to_lowercase();
+    OPEN_ENDINGS.contains(&word.as_str())
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array().map_or_else(Vec::new, |a| {
+        a.iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    })
+}
+
+/// What a reply showed when it came, kept with the message.
+fn meta_of(
+    jurisdiction: Option<&String>,
+    legal: &[String],
+    notes: &[String],
+    review: bool,
+    cut: bool,
+) -> Value {
+    json!({
+        "jurisdiction": jurisdiction,
+        "legal_basis": legal,
+        "notes": notes,
+        "professional_review": review,
+        "cut_short": cut,
+    })
 }
 
 fn message_text(v: &Value) -> String {
@@ -190,19 +270,49 @@ fn message_text(v: &Value) -> String {
     }
 }
 
-fn messages_of(body: &Value) -> Vec<HrAdvisorMessage> {
-    body.get("messages")
+/// A conversation's messages, oldest first, each reply with what it showed
+/// when it came: kept with it on this device, or (a copy the server synced)
+/// the server's last response for its last reply, in `lang`.
+fn messages_of(body: &Value, lang: &str) -> Vec<HrAdvisorMessage> {
+    let mut out: Vec<HrAdvisorMessage> = body
+        .get("messages")
         .and_then(|m| serde_json::from_value::<Vec<StoredMessage>>(m.clone()).ok())
         .unwrap_or_default()
         .into_iter()
         .filter(|m| matches!(m.role.as_str(), "user" | "assistant"))
-        .map(|m| HrAdvisorMessage {
-            content: message_text(&m.content),
-            role: m.role,
-            at: m.at,
+        .map(|m| {
+            let content = message_text(&m.content);
+            let meta = m.meta.unwrap_or(Value::Null);
+            let reply = m.role == "assistant";
+            HrAdvisorMessage {
+                cut_short: reply
+                    && (meta["cut_short"].as_bool().unwrap_or(false)
+                        || ends_mid_sentence(&content)),
+                jurisdiction: meta["jurisdiction"].as_str().map(str::to_owned),
+                legal_basis: strings(&meta["legal_basis"]),
+                notes: strings(&meta["notes"]),
+                professional_review: meta["professional_review"].as_bool().unwrap_or(false),
+                content,
+                role: m.role,
+                at: m.at,
+            }
         })
         .filter(|m| !m.content.trim().is_empty())
-        .collect()
+        .collect();
+    let last_response = &body["last_advisor_response"];
+    if last_response.is_object()
+        && let Some(last) = out.iter_mut().rev().find(|m| m.role == "assistant")
+        && last.jurisdiction.is_none()
+        && last.legal_basis.is_empty()
+        && last.notes.is_empty()
+    {
+        let (_, jurisdiction, legal, notes, review) = read_response(last_response, lang);
+        last.jurisdiction = jurisdiction;
+        last.legal_basis = legal;
+        last.notes = notes;
+        last.professional_review = last.professional_review || review;
+    }
+    out
 }
 
 fn title_of(messages: &[HrAdvisorMessage]) -> String {
@@ -405,6 +515,8 @@ impl Core {
         let Ok(m) = self.advisor_here() else {
             return Ok(Vec::new());
         };
+        // The names first: the vault is held once at a time.
+        let names = self.advisor_titles()?;
         let db = self.db();
         let mut all = Vec::new();
         for (kind, local) in [(Kind::Conversation, false), (Kind::AdvisorLocal, true)] {
@@ -412,13 +524,16 @@ impl Core {
                 let Some(id) = body.get("id").and_then(Value::as_str) else {
                     continue;
                 };
-                let messages = messages_of(&body);
+                let messages = messages_of(&body, "en");
                 if messages.is_empty() {
                     continue;
                 }
                 all.push(HrAdvisorThread {
                     id: id.to_owned(),
-                    title: title_of(&messages),
+                    title: names
+                        .get(id)
+                        .and_then(Value::as_str)
+                        .map_or_else(|| title_of(&messages), str::to_owned),
                     updated_at: body
                         .get("updated_at")
                         .and_then(Value::as_str)
@@ -435,11 +550,19 @@ impl Core {
         Ok(all)
     }
 
-    /// One conversation's messages, oldest first.
+    /// One conversation's messages, oldest first, each reply with what it
+    /// showed when it came (in `lang`, `en` or `fr`, for a copy the server
+    /// synced).
     ///
     /// # Errors
-    /// `Rejected` `thread_not_found`; a store failure.
-    pub fn hr_advisor_messages(&self, thread_id: &str) -> Result<Vec<HrAdvisorMessage>> {
+    /// `Rejected` `thread_not_found`; `InvalidHr` `bad_language`; a store
+    /// failure.
+    pub fn hr_advisor_messages(
+        &self,
+        thread_id: &str,
+        lang: &str,
+    ) -> Result<Vec<HrAdvisorMessage>> {
+        lang_ok(lang)?;
         let m = self.advisor_here()?;
         let kind = if thread_id.starts_with(HR_LOCAL_PREFIX) {
             Kind::AdvisorLocal
@@ -450,7 +573,58 @@ impl Core {
             .db()
             .record(kind, &m.organization_id, thread_id)?
             .ok_or_else(|| CoreError::Rejected("thread_not_found".into()))?;
-        Ok(messages_of(&body))
+        Ok(messages_of(&body, lang))
+    }
+
+    /// The names the member gave conversations on this device.
+    fn advisor_titles(&self) -> Result<serde_json::Map<String, Value>> {
+        Ok(self
+            .db()
+            .meta_get(TITLES_KEY)?
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .and_then(|v| v.as_object().cloned())
+            .unwrap_or_default())
+    }
+
+    fn set_advisor_title(&self, thread_id: &str, title: Option<&str>) -> Result<()> {
+        let mut names = self.advisor_titles()?;
+        match title {
+            Some(t) => {
+                names.insert(thread_id.to_owned(), Value::String(t.to_owned()));
+            }
+            None => {
+                names.remove(thread_id);
+            }
+        }
+        let text = (!names.is_empty()).then(|| Value::Object(names).to_string());
+        self.db().meta_set(TITLES_KEY, text.as_deref())
+    }
+
+    /// Names a conversation, on this device; an empty name goes back to
+    /// its first words.
+    ///
+    /// # Errors
+    /// `Rejected` `thread_not_found` or `title_too_long`; `InvalidHr`
+    /// `not_allowed`; a vault write.
+    pub fn rename_hr_advisor_thread(&self, thread_id: &str, title: &str) -> Result<()> {
+        let m = self.advisor_here()?;
+        let kind = if thread_id.starts_with(HR_LOCAL_PREFIX) {
+            Kind::AdvisorLocal
+        } else {
+            Kind::Conversation
+        };
+        if self
+            .db()
+            .record(kind, &m.organization_id, thread_id)?
+            .is_none()
+        {
+            return Err(CoreError::Rejected("thread_not_found".into()));
+        }
+        let t = title.trim();
+        if t.chars().count() > HR_TITLE_MAX {
+            return Err(CoreError::Rejected("title_too_long".into()));
+        }
+        self.set_advisor_title(thread_id, (!t.is_empty()).then_some(t))
     }
 
     fn crisis(text: &str, history: &[HrAdvisorMessage], lang: &str) -> Option<(bool, String)> {
@@ -485,7 +659,7 @@ impl Core {
         Ok(self
             .db()
             .record(kind, org, t)?
-            .map_or_else(Vec::new, |b| messages_of(&b)))
+            .map_or_else(Vec::new, |b| messages_of(&b, "en")))
     }
 
     /// Sends the member's words to wherever the Advisor thinks: `dutiva`
@@ -563,6 +737,9 @@ impl Core {
         };
         let (mode, jurisdiction, legal_basis, notes, professional_review) =
             read_response(&data["advisor_response"], lang);
+        let cut_short = data["finish_reason"].as_str() == Some("length")
+            || data["advisor_response"]["finishReason"].as_str() == Some("length")
+            || ends_mid_sentence(&reply);
         let actions = self.hr_proposals(&data["advisor_response"], lang)?;
         #[cfg(feature = "agent")]
         self.hr_file_advisor_actions(&actions, lang, &now_rfc3339()[..10])?;
@@ -576,7 +753,18 @@ impl Core {
         let said = with_manifest(text, &files);
         if let Some(list) = kept.get_mut("messages").and_then(Value::as_array_mut) {
             list.push(json!({ "role": "user", "content": said, "at": now }));
-            list.push(json!({ "role": "assistant", "content": reply, "at": now }));
+            list.push(json!({
+                "role": "assistant",
+                "content": reply,
+                "at": now,
+                "meta": meta_of(
+                    jurisdiction.as_ref(),
+                    &legal_basis,
+                    &notes,
+                    professional_review,
+                    cut_short,
+                ),
+            }));
         }
         kept["updated_at"] = Value::String(now);
         self.db()
@@ -594,6 +782,7 @@ impl Core {
             notes,
             professional_review,
             actions,
+            cut_short,
         })
     }
 
@@ -681,11 +870,26 @@ impl Core {
         text: &str,
         reply: &str,
     ) -> Result<HrAdvisorReply> {
+        self.local_answer(thread_id, text, reply, false)
+    }
+
+    /// [`Self::hr_advisor_local_answer`], told whether the model stopped at
+    /// its length limit.
+    fn local_answer(
+        &self,
+        thread_id: Option<&str>,
+        text: &str,
+        reply: &str,
+        at_limit: bool,
+    ) -> Result<HrAdvisorReply> {
         let m = self.advisor_here()?;
         let files = self.hr_staged();
         let text = checked_with(text, !files.is_empty())?;
-        let reply: String = strip_thinking(reply).chars().take(REPLY_MAX).collect();
+        let thought = strip_thinking(reply);
+        let over = thought.chars().count() > REPLY_MAX;
+        let reply: String = thought.chars().take(REPLY_MAX).collect();
         let reply = reply.trim().to_owned();
+        let cut_short = at_limit || over || ends_mid_sentence(&reply);
         if reply.is_empty() {
             return Err(CoreError::Server("local_empty".into()));
         }
@@ -706,7 +910,12 @@ impl Core {
         let said = with_manifest(text, &files);
         if let Some(list) = body.get_mut("messages").and_then(Value::as_array_mut) {
             list.push(json!({ "role": "user", "content": said, "at": now }));
-            list.push(json!({ "role": "assistant", "content": reply, "at": now }));
+            list.push(json!({
+                "role": "assistant",
+                "content": reply,
+                "at": now,
+                "meta": meta_of(None, &[], &[], false, cut_short),
+            }));
         }
         body["updated_at"] = Value::String(now);
         self.db().put_quiet(Kind::AdvisorLocal, org, &id, &body)?;
@@ -715,19 +924,41 @@ impl Core {
             kind: "reply".into(),
             thread_id: Some(id),
             reply,
+            cut_short,
             ..HrAdvisorReply::default()
         })
     }
 
-    /// Forgets one conversation kept on this device.
+    /// Deletes one conversation: one kept on this device here; one on
+    /// Dutiva's server there first (online), then its copy here.
     ///
     /// # Errors
-    /// `Rejected` `thread_not_found` for a server conversation.
+    /// `Rejected` `thread_not_found` or the server's refusal; `Offline`,
+    /// `SignedOut` for a server conversation; a vault write.
     pub fn forget_hr_advisor_thread(&self, thread_id: &str) -> Result<()> {
-        if !thread_id.starts_with(HR_LOCAL_PREFIX) {
+        if thread_id.starts_with(HR_LOCAL_PREFIX) {
+            self.db().forget_record(Kind::AdvisorLocal, thread_id)?;
+            return self.set_advisor_title(thread_id, None);
+        }
+        let m = self.advisor_here()?;
+        let id = Uuid::parse_str(thread_id)
+            .map_err(|_| CoreError::Rejected("thread_not_found".into()))?;
+        if self
+            .db()
+            .record(Kind::Conversation, &m.organization_id, thread_id)?
+            .is_none()
+        {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
-        self.db().forget_record(Kind::AdvisorLocal, thread_id)
+        let mut session = self.fresh_session()?;
+        let path = format!("/rest/v1/conversations?id=eq.{id}");
+        if let Some(code) =
+            self.with_renewal(&mut session, |t| self.remote.delete_rows(t, &path))?
+        {
+            return Err(CoreError::Rejected(code));
+        }
+        self.db().forget_record(Kind::Conversation, thread_id)?;
+        self.set_advisor_title(thread_id, None)
     }
 
     fn hr_own_turn(
@@ -777,7 +1008,9 @@ impl Core {
             .or_else(|| body["message"]["content"].as_str())
             .unwrap_or_default()
             .to_owned();
-        self.hr_advisor_local_answer(thread_id, text, &reply)
+        let at_limit = body["choices"][0]["finish_reason"].as_str() == Some("length")
+            || body["done_reason"].as_str() == Some("length");
+        self.local_answer(thread_id, text, &reply, at_limit)
     }
 }
 
@@ -793,7 +1026,7 @@ mod tests {
             {"role": "system", "content": "hidden"},
             {"role": "assistant", "content": "   "}
         ]});
-        let m = messages_of(&body);
+        let m = messages_of(&body, "en");
         assert_eq!(m.len(), 2);
         assert_eq!(m[1].content, "Six weeks.");
         assert_eq!(title_of(&m), "Notice for 6 years in Ontario?");
@@ -805,7 +1038,7 @@ mod tests {
         let m = vec![HrAdvisorMessage {
             role: "user".into(),
             content: long,
-            at: None,
+            ..HrAdvisorMessage::default()
         }];
         assert!(title_of(&m).chars().count() <= 81);
         assert!(title_of(&m).ends_with('…'));
@@ -826,6 +1059,52 @@ mod tests {
         assert_eq!(legal, vec!["LNE art. 57"]);
         assert_eq!(notes, vec!["Consultez un conseiller."]);
         assert!(review);
+    }
+
+    #[test]
+    fn a_reply_that_stops_mid_sentence_is_cut_short() {
+        assert!(ends_mid_sentence(
+            "The official government websites (Ontario.ca, CNESST,"
+        ));
+        assert!(ends_mid_sentence("Here are the steps:"));
+        assert!(ends_mid_sentence("Talk to them and"));
+        assert!(ends_mid_sentence("Consultez la loi et"));
+        assert!(!ends_mid_sentence("Six weeks, under ESA s. 57."));
+        assert!(!ends_mid_sentence(
+            "- Ask for the province\n- **Keep a record**"
+        ));
+        assert!(!ends_mid_sentence("## Next steps"));
+        assert!(!ends_mid_sentence(""));
+    }
+
+    #[test]
+    fn a_reply_keeps_what_it_showed_and_a_synced_copy_reads_the_last_response() {
+        let kept = json!({"messages": [
+            {"role": "user", "content": "Notice?"},
+            {"role": "assistant", "content": "Six weeks.", "meta": {
+                "jurisdiction": "Ontario", "legal_basis": ["ESA s. 57"],
+                "notes": ["Get counsel."], "professional_review": true, "cut_short": false
+            }}
+        ]});
+        let m = messages_of(&kept, "en");
+        assert_eq!(m[1].jurisdiction.as_deref(), Some("Ontario"));
+        assert_eq!(m[1].legal_basis, vec!["ESA s. 57"]);
+        assert!(m[1].professional_review && !m[1].cut_short);
+        assert_eq!(m[0].legal_basis, Vec::<String>::new());
+
+        let synced = json!({
+            "messages": [
+                {"role": "user", "content": "Notice?"},
+                {"role": "assistant", "content": "Check the websites (Ontario.ca,"}
+            ],
+            "last_advisor_response": {
+                "jurisdiction": {"value": {"en": "Ontario", "fr": "Ontario"}},
+                "legalBasis": {"items": [{"label": {"en": "ESA s. 57", "fr": "LNE art. 57"}}]}
+            }
+        });
+        let m = messages_of(&synced, "fr");
+        assert_eq!(m[1].legal_basis, vec!["LNE art. 57"]);
+        assert!(m[1].cut_short);
     }
 
     #[test]

@@ -13,6 +13,7 @@ dependencies:
   cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
+  lucide_icons_flutter: ^4.0.2
   # Addresses without the `#` in the browser (places.dart, useAppPathUrls):
   # Flutter's own, from the SDK.
   flutter_web_plugins:

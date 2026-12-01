@@ -225,4 +225,21 @@ void main() {
     final context = tester.element(find.byType(Scaffold));
     expect(await confirmComputerLock(context, title: 't', body: 'b', not: 'n', go: 'g'), isTrue);
   });
+
+  test('an emoji is its icon or nothing, and a sub-point sits under its item', () {
+    expect(splitSymbols('⚠️ High-risk warning: ask counsel'), [
+      isA<IconData>(),
+      ' High-risk warning: ask counsel',
+    ]);
+    expect(splitSymbols('Done 🎉 today'), ['Done today']);
+    expect(splitSymbols('🎉 Done'), ['Done']);
+    final blocks = parseMarkdownBlocks('1. Health and safety\n   - A written policy\n- Next');
+    expect([for (final b in blocks) (b as MdItem).depth], [0, 1, 0]);
+    expect(
+      markdownPlain(
+        '## Steps\n\n**Quick note:** ⚠️ ask first.\n\n1. One\n  - [Ontario](https://ontario.ca)',
+      ),
+      'Steps\n\nQuick note: ask first.\n1. One\n  • Ontario',
+    );
+  });
 }

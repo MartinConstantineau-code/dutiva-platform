@@ -2210,7 +2210,35 @@ mod tests {
         let threads = core.hr_advisor_threads().unwrap();
         assert_eq!(threads.len(), 1);
         assert!(!threads[0].local);
-        assert_eq!(core.hr_advisor_messages(&thread).unwrap().len(), 2);
+        // Reopened, the reply keeps what it showed when it came.
+        let kept = core.hr_advisor_messages(&thread, "fr").unwrap();
+        assert_eq!(kept.len(), 2);
+        assert_eq!(kept[1].legal_basis, vec!["LNE art. 57"]);
+        assert_eq!(kept[1].jurisdiction.as_deref(), Some("Ontario"));
+        assert!(!kept[1].cut_short);
+        // Named on this device, then back to its first words.
+        core.rename_hr_advisor_thread(&thread, "  Notice periods  ")
+            .unwrap();
+        assert_eq!(
+            core.hr_advisor_threads().unwrap()[0].title,
+            "Notice periods"
+        );
+        assert!(matches!(
+            core.rename_hr_advisor_thread(&thread, &"x".repeat(81)),
+            Err(CoreError::Rejected(c)) if c == "title_too_long"
+        ));
+        core.rename_hr_advisor_thread(&thread, "").unwrap();
+        assert_eq!(
+            core.hr_advisor_threads().unwrap()[0].title,
+            "Notice for 8 years in Ontario?"
+        );
+        // Deleted on the server, then here.
+        core.forget_hr_advisor_thread(&thread).unwrap();
+        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        assert!(matches!(
+            core.forget_hr_advisor_thread(&thread),
+            Err(CoreError::Rejected(c)) if c == "thread_not_found"
+        ));
     }
 
     #[test]
@@ -2769,7 +2797,9 @@ mod tests {
             );
         }
         assert_eq!(core.hr_advisor_attachments(), []);
-        let kept = core.hr_advisor_messages(&r.thread_id.unwrap()).unwrap();
+        let kept = core
+            .hr_advisor_messages(&r.thread_id.unwrap(), "en")
+            .unwrap();
         assert_eq!(
             kept[0].content,
             "[Attached document: policy.txt]

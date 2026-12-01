@@ -66,7 +66,7 @@ Future<FakeCore> pumpApp(
   FakeCore? core,
   FakeDeviceModels? models,
   String? signToken,
-  // The Advisor's first-use question (ADR-0034) answered already, so the
+  // Hart's first-use question (ADR-0034) answered already, so the
   // home screen is the one every other test reads.
   bool agentAsked = true,
 }) async {
@@ -683,7 +683,7 @@ void main() {
     });
   });
 
-  group('the Advisor’s suggestions (ADR-0034)', () {
+  group('Hart’s suggestions (ADR-0034)', () {
     Future<FakeCore> seeded() async {
       final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
       await core.savePerson(
@@ -712,7 +712,7 @@ void main() {
     testWidgets('asked once on home, with the three levels worded alike', (tester) async {
       final core = await pumpApp(tester, core: await seeded(), agentAsked: false);
       expect(find.byKey(const ValueKey('agent-question')), findsOneWidget);
-      expect(find.text('How much should Advisor do for you?'), findsOneWidget);
+      expect(find.text('How much should Hart do for you?'), findsOneWidget);
       await press(tester, 'agent-choose-off');
       expect(core.agentLevel, 'off');
       expect(find.byKey(const ValueKey('agent-question')), findsNothing);
@@ -735,7 +735,7 @@ void main() {
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
     });
 
-    testWidgets('one grouped Advisor plan is approved once', (tester) async {
+    testWidgets('one grouped Hart plan is approved once', (tester) async {
       final core = await seeded()
         ..agentLevel = 'prepare'
         ..addAdvisorPlan(const [
@@ -756,7 +756,7 @@ void main() {
         ]);
       await pumpApp(tester, core: core);
       expect(
-        find.text('From a conversation with the Advisor: run these 2 changes together?'),
+        find.text('From a conversation with Hart: run these 2 changes together?'),
         findsOneWidget,
       );
       expect(find.textContaining('Mark payroll preparation done'), findsOneWidget);
@@ -821,7 +821,7 @@ void main() {
     });
   });
 
-  group('where the Advisor runs (Dutiva staff)', () {
+  group('where Hart runs (Dutiva staff)', () {
     Future<void> openModels(WidgetTester tester) async {
       await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-models')));
@@ -835,7 +835,7 @@ void main() {
       expect(find.byKey(const ValueKey('open-models')), findsNothing);
     });
 
-    testWidgets('staff register a provider and point the Advisor at it', (tester) async {
+    testWidgets('staff register a provider and point Hart at it', (tester) async {
       final core = FakeCore(signedIn: 'staff@dutiva.ca', organization: 'Maple Bakery')
         ..staff = true;
       await pumpApp(tester, core: core);
@@ -1083,7 +1083,7 @@ void main() {
     });
   });
 
-  group('the Advisor', () {
+  group('Hart', () {
     tearDown(() => advisorFilePicker = pickAdvisorFiles);
 
     const create = HrProposedAction(
@@ -1206,6 +1206,8 @@ void main() {
           allowed: true,
         ),
       ]);
+      // A reply opens at its start; the cards are below it.
+      await reach(tester, find.byKey(const ValueKey('action-confirm')).first);
       await tester.tap(find.byKey(const ValueKey('action-confirm')).first);
       await tester.pumpAndSettle();
       expect(find.text('7 tasks:'), findsOneWidget);
@@ -1246,6 +1248,61 @@ void main() {
       expect(find.text('Notice for 8 years in Ontario?'), findsOneWidget);
     });
 
+    testWidgets('an empty conversation offers what to ask, from the workspace', (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      expect(find.text(HrAdvisor.emptyIntro.en), findsOneWidget);
+      await press(tester, 'starter-0');
+      final box = tester.widget<TextField>(find.byKey(const ValueKey('advisor-input')));
+      expect(box.controller!.text, isNotEmpty);
+      // A starter fills the box; the person sends it.
+      expect(box.textInputAction, TextInputAction.newline);
+    });
+
+    testWidgets('a reply that stopped too soon asks for the rest in one tap', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..cutNext = true;
+      await pumpApp(tester, core: core);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'Notice for 8 years in Ontario?');
+      await press(tester, 'advisor-send');
+      expect(find.byKey(const ValueKey('reply-cut-short')), findsOneWidget);
+      await reach(tester, find.byKey(const ValueKey('reply-continue')));
+      await press(tester, 'reply-continue');
+      expect(core.sentToServer.last, ConversationText.keepGoingAsk.en);
+      // The answer that finished asks for nothing.
+      expect(find.byKey(const ValueKey('reply-continue')), findsNothing);
+    });
+
+    testWidgets('a reopened reply keeps its jurisdiction and legal basis', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'Notice for 8 years in Ontario?');
+      await press(tester, 'advisor-send');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('thread-${core.threads.keys.single}')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ESA s. 57'), findsOneWidget);
+      expect(find.textContaining('Ontario'), findsWidgets);
+    });
+
+    testWidgets('Dutiva’s own model shows off while its cloud AI is', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..cloud = false;
+      await pumpApp(tester, core: core);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'advisor-settings');
+      expect(find.text(HrAdvisor.dutivaOff.en), findsOneWidget);
+      final dutiva = tester.widget<RadioListTile<String>>(
+        find.byKey(const ValueKey('brain-dutiva')),
+      );
+      expect(dutiva.enabled, isFalse);
+    });
+
     testWidgets('a crisis message shows the fixed reply and 988, and is sent nowhere', (
       tester,
     ) async {
@@ -1273,9 +1330,9 @@ void main() {
       expect(models.asked.single.first.role, 'system');
       expect(find.text('Write it down, dated, and keep a copy.'), findsOneWidget);
       expect(core.sentToServer, isEmpty);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text(HrAdvisor.onDevice.en), findsOneWidget);
+      // Beside the list, the conversation closes in place.
+      await press(tester, 'conversation-close');
+      expect(find.textContaining(HrAdvisor.onDevice.en), findsOneWidget);
     });
 
     testWidgets('no model on this device says where to set one up', (tester) async {
@@ -1289,7 +1346,7 @@ void main() {
       expect(find.text(HrAdvisor.errNoDeviceModel.en), findsOneWidget);
     });
 
-    testWidgets('where the Advisor thinks: choose this device, keep an own model', (tester) async {
+    testWidgets('where Hart thinks: choose this device, keep an own model', (tester) async {
       final core = await pumpApp(tester);
       await openTab(tester, HrCommon.advisor);
       await press(tester, 'advisor-settings');
@@ -1586,7 +1643,7 @@ void main() {
       expect(core.asked, contains('save organization Maple Bakery Co. off=hiring'));
     });
 
-    testWidgets('the organization lowers the Advisor for everyone, said in each one’s settings', (
+    testWidgets('the organization lowers Hart for everyone, said in each one’s settings', (
       tester,
     ) async {
       final core = await pumpApp(tester);

@@ -1,11 +1,12 @@
-// "Where the Advisor thinks" (ADR-0018, decision 8; ADR-0021): the three
-// choices for this device, the device's model (the platform's own, or Gemma
+// "Where Hart thinks" (ADR-0018, decision 8; ADR-0021): the three
+// choices for this device (Dutiva's own shown off while its cloud AI is), the device's model (the platform's own, or Gemma
 // downloaded on the member's say with its size shown first), and the
 // member's own model with "Find it for me" and the address, model and key
 // folded under Advanced. Plain words say whose model it is, what it sees,
 // and that a crisis message goes to no model.
 
 import 'package:dutiva_design/frame.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -38,6 +39,7 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
   String _builtInName = '';
   bool _gemmaHere = false;
   bool _gemmaReady = false;
+  bool _cloud = true;
   double? _progress;
   final _url = TextEditingController();
   final _model = TextEditingController();
@@ -64,8 +66,10 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
     final own = await widget.core.advisorOwnModel();
     final status = await widget.models.status();
     final ready = await widget.models.gemmaReady();
+    final cloud = await widget.core.cloudAiAccess();
     if (!mounted) return;
     setState(() {
+      _cloud = cloud;
       _brain = brain;
       _own = own;
       _builtIn = status.builtIn;
@@ -151,13 +155,15 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
     }
   }
 
-  Widget _choice(BuildContext context, String brain, Msg name, Msg note) => RadioListTile.adaptive(
-    key: ValueKey('brain-$brain'),
-    contentPadding: EdgeInsets.zero,
-    value: brain,
-    title: Text(context.t(name)),
-    subtitle: Quiet(context.t(note)),
-  );
+  Widget _choice(BuildContext context, String brain, Msg name, Msg note, {bool enabled = true}) =>
+      RadioListTile.adaptive(
+        key: ValueKey('brain-$brain'),
+        contentPadding: EdgeInsets.zero,
+        value: brain,
+        enabled: enabled,
+        title: Text(context.t(name)),
+        subtitle: Quiet(context.t(note)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +183,14 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
               onChanged: (v) => _choose(v!),
               child: Column(
                 children: [
-                  _choice(context, 'dutiva', HrAdvisor.brainDutiva, HrAdvisor.brainDutivaNote),
+                  // Dutiva's own answers only once its cloud AI does.
+                  _choice(
+                    context,
+                    'dutiva',
+                    HrAdvisor.brainDutiva,
+                    _cloud ? HrAdvisor.brainDutivaNote : HrAdvisor.dutivaOff,
+                    enabled: _cloud,
+                  ),
                   _choice(context, 'device', HrAdvisor.brainDevice, HrAdvisor.brainDeviceNote),
                   _choice(context, 'own', HrAdvisor.brainOwn, HrAdvisor.brainOwnNote),
                 ],
@@ -199,6 +212,7 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
               Quiet(context.t(HrAdvisor.deviceNone)),
             if (_builtIn == 'downloadable')
               TextButton(
+                key: const ValueKey('get-built-in'),
                 onPressed: () async {
                   await widget.models.prepareBuiltIn();
                   await _load();
@@ -213,7 +227,8 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
                       child: Text(
                         context.tf(HrAdvisor.downloadGemma, {
                           'name': gemma.name,
-                          'size': _size(gemma.deviceBytes, french),
+                          // The browser keeps its own, smaller build.
+                          'size': _size(kIsWeb ? gemma.webBytes : gemma.deviceBytes, french),
                         }),
                       ),
                     )

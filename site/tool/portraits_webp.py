@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / 'docs' / 'design' / 'assistants'
 OUT = ROOT / 'site' / 'assets' / 'assistants'
-NAMES = ['advisor', 'claire', 'mira', 'tally', 'paige', 'helm', 'vigil']
+NAMES = ['hart', 'claire', 'mira', 'tally', 'paige', 'helm', 'vigil']
 S = 224
 
 with sync_playwright() as p:

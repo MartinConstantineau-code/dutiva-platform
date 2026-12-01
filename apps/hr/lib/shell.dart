@@ -71,18 +71,29 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
   @override
   PlaceTarget? resolvePlace(Uri uri) {
     final segments = uri.pathSegments;
-    // A conversation: its thread, read when the page opens.
-    if (segments.length == 2 && segments.first == 'advisor') {
+    // Hart (the Advisor's old addresses read the same): a conversation,
+    // where it thinks, the estimates, a new conversation.
+    if (segments.isNotEmpty && (segments.first == 'hart' || segments.first == 'advisor')) {
+      final core = widget.core;
+      final models = widget.workspace.models;
+      if (segments.length == 1) return const PlaceTarget(1);
+      if (segments.length != 2) return null;
       return PlaceTarget(1, [
-        placeRoute(
-          path: uri.path,
-          label: hrLabel(HrAdvisor.ask),
-          builder: (_) => ConversationScreen(
-            core: widget.core,
-            models: widget.workspace.models,
-            threadId: segments.last,
+        switch (segments.last) {
+          'device' => thinksRoute(core, models),
+          'estimates' => estimatesRoute(core),
+          'new' => conversationRoute(core, models, null, workspace: widget.workspace),
+          final id => placeRoute(
+            path: '$hartPath/${Uri.encodeComponent(id)}',
+            label: hrLabel(HrAdvisor.ask),
+            builder: (_) => ConversationScreen(
+              core: core,
+              models: models,
+              workspace: widget.workspace,
+              threadId: id,
+            ),
           ),
-        ),
+        },
       ]);
     }
     return hrPlace(
@@ -204,7 +215,14 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
               openCases: () => _select(3),
             ),
           ),
-          _stack(1, AdvisorScreen(core: widget.core, models: widget.workspace.models)),
+          _stack(
+            1,
+            AdvisorScreen(
+              core: widget.core,
+              models: widget.workspace.models,
+              workspace: widget.workspace,
+            ),
+          ),
           _stack(2, PeopleScreen(workspace: widget.workspace)),
           _stack(3, CasesScreen(workspace: widget.workspace)),
           _stack(4, AreasScreen(prefs: widget.prefs, workspace: widget.workspace)),

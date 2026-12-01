@@ -17,7 +17,7 @@ class Assistant {
 
 const assistants = [
   Assistant(
-    'Advisor',
+    'Hart',
     hr,
     Msg(
       'Answers HR questions. It names the statute, not just the province, and can draft the '

@@ -11,7 +11,14 @@
 //
 // Helm opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
+//
+// A conversation opens at its newest message and follows a new reply to
+// its start; an answer keeps a readable width, copies, and asks for the
+// rest when it stopped too soon; on a computer Enter sends (the Advisor
+// audit, 2026-11-30, for every assistant).
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -241,17 +248,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _suggests = const [];
   OpsHelmReply? _crisis;
   final _text = TextEditingController();
-  final _scroll = ScrollController();
+  final _follow = ConversationFollow();
   List<OpsAttachment> _files = const [];
   bool _busy = false;
   Msg? _error;
 
   CorePort get _core => widget.workspace.core;
 
-  /// The newest words stay in view, as a messaging app keeps them.
-  void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-  });
   bool get _local => _thread?.startsWith('local-') ?? false;
 
   @override
@@ -263,16 +266,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     _text.dispose();
-    _scroll.dispose();
+    _follow.dispose();
     super.dispose();
   }
 
-  Future<void> _load({bool fromServer = false}) async {
+  /// Reads the conversation: it opens at its newest message, and a new
+  /// reply shows from its start.
+  Future<void> _load({bool fromServer = false, bool reply = false}) async {
     final t = _thread;
     if (t == null) return;
     final m = await _core.helmMessages(t);
-    if (mounted) setState(() => _messages = m);
-    _toEnd();
+    if (!mounted) return;
+    setState(() => _messages = m);
+    reply ? _follow.toNewest() : _follow.toEnd();
     if (!fromServer || _local) return;
     try {
       final fresh = await _core.helmHistory(t);
@@ -301,7 +307,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     Feel.commit();
     _thread = r.threadId ?? _thread;
     _suggests = r.suggests;
-    await _load();
+    await _load(reply: true);
     // A draft or a proposal shows on its own surface at once.
     if (r.outcomes.isNotEmpty) await widget.workspace.changed();
   }
@@ -312,13 +318,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _error = null;
       _crisis = null;
     });
+    _follow.toEnd();
     try {
       await act();
     } on Failure catch (f) {
       if (mounted) setState(() => _error = helmTrouble(f));
+      _follow.toEnd();
     } finally {
       if (mounted) setState(() => _busy = false);
-      _toEnd();
     }
   }
 
@@ -335,8 +342,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
         lang: _lang,
         files: files,
       );
-      _text.clear();
-      _files = const [];
+      // Words sent from elsewhere (a suggestion, Continue) leave the box
+      // and its files as they were.
+      if (said == null) {
+        _text.clear();
+        _files = const [];
+      }
       await _after(r);
     });
   }
@@ -504,7 +515,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           Expanded(
             child: ListView(
-              controller: _scroll,
+              controller: _follow.scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(Space.lg),
               children: [
@@ -517,8 +528,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 if (_messages.isEmpty && _crisis == null) Quiet(context.t(OpsHelm.intro)),
                 for (final (i, m) in _messages.indexed)
                   _Bubble(
+                    key: i == lastHelm ? _follow.newest : null,
                     message: m,
                     last: i == lastHelm,
+                    onContinue: () => _send(context.t(ConversationText.keepGoingAsk)),
                     local: _local,
                     busy: _busy,
                     onUndo: _undo,
@@ -574,14 +587,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   onPressed: _busy ? null : _attach,
                 ),
                 Expanded(
-                  child: TextField(
-                    key: const ValueKey('helm-text'),
+                  child: SendOnEnter(
                     controller: _text,
-                    minLines: 1,
-                    maxLines: 5,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: context.t(OpsHelm.askHint)),
+                    enabled: !_busy,
+                    onSend: _send,
+                    child: TextField(
+                      key: const ValueKey('helm-text'),
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: onComputer
+                            ? '${context.t(OpsHelm.askHint)} · ${context.t(ConversationText.enterSends)}'
+                            : context.t(OpsHelm.askHint),
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -650,8 +671,10 @@ String _whyIn(String? code, {required bool french}) {
 
 class _Bubble extends StatelessWidget {
   const _Bubble({
+    super.key,
     required this.message,
     required this.last,
+    required this.onContinue,
     required this.local,
     required this.busy,
     required this.onUndo,
@@ -668,6 +691,9 @@ class _Bubble extends StatelessWidget {
   final Future<void> Function() onAgain;
   final Future<void> Function(OpsHelmOutcome, {required bool confirmIt}) onSettle;
 
+  /// Asks for the rest of his newest answer, when it stopped too soon.
+  final VoidCallback onContinue;
+
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
@@ -680,45 +706,47 @@ class _Bubble extends StatelessWidget {
     final looked = message.sources
         .where((s) => s.kind == 'read')
         .fold<int>(0, (n, s) => n + s.count);
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: Space.sm),
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
-            color: mine ? t.raised : t.panel,
-            border: Border.all(color: t.line),
-            borderRadius: BorderRadius.circular(Radii.panel),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (mine)
-                SelectableText(message.content)
-              else
-                MarkdownText(message.content, onLink: (url) => openLink(Uri.parse(url))),
-              for (final o in message.outcomes)
-                _Outcome(
-                  outcome: o,
-                  canUndo: server && !busy,
-                  onUndo: () => onUndo(message),
-                  onSettle: busy ? null : onSettle,
-                ),
-              if (records.isNotEmpty || looked > 0) ...[
-                const SizedBox(height: Space.sm),
-                Quiet(
-                  [
-                    if (records.isNotEmpty) '${context.t(OpsHelm.sources)}: ${records.join(' · ')}',
-                    if (looked > 0) context.tf(OpsHelm.looked, {'n': '$looked'}),
-                  ].join('\n'),
-                ),
-              ],
-              if (!mine && server)
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
+    return AnswerWidth(
+      mine: mine,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: Space.sm),
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: mine ? t.raised : t.panel,
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(Radii.panel),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (mine)
+              SelectableText(message.content)
+            else
+              MarkdownText(message.content, onLink: (url) => openLink(Uri.parse(url))),
+            for (final o in message.outcomes)
+              _Outcome(
+                outcome: o,
+                canUndo: server && !busy,
+                onUndo: () => onUndo(message),
+                onSettle: busy ? null : onSettle,
+              ),
+            if (records.isNotEmpty || looked > 0) ...[
+              const SizedBox(height: Space.sm),
+              Quiet(
+                [
+                  if (records.isNotEmpty) '${context.t(OpsHelm.sources)}: ${records.join(' · ')}',
+                  if (looked > 0) context.tf(OpsHelm.looked, {'n': '$looked'}),
+                ].join('\n'),
+              ),
+            ],
+            if (!mine)
+              ReplyTools(
+                text: message.content,
+                newest: last,
+                enabled: !busy,
+                onContinue: onContinue,
+                beside: [
+                  if (server) ...[
                     IconButton(
                       key: ValueKey('good-${message.messageId}'),
                       tooltip: context.t(OpsHelm.helpful),
@@ -740,9 +768,9 @@ class _Bubble extends StatelessWidget {
                         child: Text(context.t(OpsHelm.again)),
                       ),
                   ],
-                ),
-            ],
-          ),
+                ],
+              ),
+          ],
         ),
       ),
     );

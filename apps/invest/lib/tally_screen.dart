@@ -3,8 +3,14 @@
 // for a yes, and the memories she may read. Every message goes through
 // the core's crisis check before it leaves the device: a crisis turn is
 // never sent, and the screen shows fixed words and the 9-8-8 route
-// instead. A turn that fails is never posted again on its own.
+// instead. A turn that fails is never posted again on its own. A
+// conversation opens at its newest message and follows a new reply to its
+// start; an answer keeps a readable width, copies, and asks for the rest
+// when it stopped too soon; on a computer Enter sends (the Advisor audit,
+// 2026-11-30, for every assistant).
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
@@ -219,7 +225,7 @@ typedef _Crisis = ({String text, bool others});
 
 class _ChatScreenState extends State<ChatScreen> {
   late final _text = TextEditingController(text: widget.opening);
-  final _scroll = ScrollController();
+  final _follow = ConversationFollow();
   late String? _thread = widget.threadId;
   List<TallyMessage> _messages = const [];
   List<LocalProposal> _proposals = const [];
@@ -283,13 +289,16 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void dispose() {
     _text.dispose();
-    _scroll.dispose();
+    _follow.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Reads the conversation; it opens at its newest message, and a new
+  /// reply shows from its start.
+  Future<void> _load({bool follow = false, bool reply = false}) async {
     final id = _thread;
     if (id == null) return;
+    final first = _messages.isEmpty;
     final list = await book.tallyMessages(id, french: _french ?? false);
     final proposals = book.isOnDevice(id) ? await book.tallyProposals(id) : const <LocalProposal>[];
     if (mounted) {
@@ -297,17 +306,24 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages = list;
         _proposals = proposals;
       });
+      if (reply) {
+        _follow.toNewest();
+      } else if (first || follow) {
+        _follow.toEnd();
+      }
     }
   }
 
-  Future<void> _send() async {
-    final text = _text.text.trim();
+  /// Sends the box's words, or [words] (the way to ask for the rest).
+  Future<void> _send([String? words]) async {
+    final text = (words ?? _text.text).trim();
     if (text.isEmpty || _sending) return;
     setState(() {
       _sending = true;
       _asking = text;
       _streamed = '';
     });
+    _follow.toEnd();
     try {
       final interview = widget.interview;
       final sent = interview != null && _thread == null
@@ -320,22 +336,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (mounted) setState(() => _streamed = soFar);
               },
             );
-      _text.clear();
+      if (words == null) _text.clear();
       if (sent.kind == 'crisis' && sent.threadId == null) {
         Feel.warning();
         setState(() => _crises.add((text: text, others: sent.others)));
+        _follow.toEnd();
       } else {
         Feel.commit();
         _thread = sent.threadId ?? _thread;
-        await _load();
-      }
-      await Future<void>.delayed(Duration.zero);
-      if (_scroll.hasClients) {
-        _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
-          duration: Motion.fast,
-          curve: Curves.easeOut,
-        );
+        await _load(reply: true);
       }
     } on Failure catch (f) {
       // The words stay in the composer; nothing is sent again on its own.
@@ -378,6 +387,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final newest = _messages.lastIndexWhere((m) => m.role != 'user');
     return DutivaPage(
       title: context.t(S.tallyTab),
       bottom: _local
@@ -404,7 +414,7 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: ListView(
               key: const ValueKey('chat-list'),
-              controller: _scroll,
+              controller: _follow.scroll,
               padding: const EdgeInsets.all(Space.lg),
               children: [
                 // Tally thinks on this device while Dutiva's cloud AI
@@ -425,10 +435,18 @@ class _ChatScreenState extends State<ChatScreen> {
                       style: TextStyle(color: t.text2),
                     ),
                   ),
-                for (final m in _messages) ...[
-                  _local
-                      ? _Bubble(message: m)
-                      : _Bubble(message: m, onReact: (e) => _react(m, e), onUndo: () => _undo(m)),
+                for (final (i, m) in _messages.indexed) ...[
+                  _Bubble(
+                    key: i == newest ? _follow.newest : null,
+                    message: m,
+                    onReact: _local ? null : (e) => _react(m, e),
+                    onUndo: _local ? null : () => _undo(m),
+                    newest: i == newest,
+                    busy: _sending,
+                    onContinue: _readOnly
+                        ? null
+                        : () => _send(context.t(ConversationText.keepGoingAsk)),
+                  ),
                   for (final p in _proposals.where((p) => p.messageId == m.id))
                     _ProposalCard(
                       proposal: p,
@@ -477,16 +495,22 @@ class _ChatScreenState extends State<ChatScreen> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
-                    child: TextField(
-                      key: const ValueKey('chat-input'),
+                    child: SendOnEnter(
                       controller: _text,
-                      minLines: 1,
-                      maxLines: 5,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: context.t(InvestTally.placeholder),
-                        border: const OutlineInputBorder(),
+                      enabled: !_sending,
+                      onSend: _send,
+                      child: TextField(
+                        key: const ValueKey('chat-input'),
+                        controller: _text,
+                        minLines: 1,
+                        maxLines: 5,
+                        textInputAction: TextInputAction.newline,
+                        decoration: InputDecoration(
+                          hintText: onComputer
+                              ? '${context.t(InvestTally.placeholder)} · ${context.t(ConversationText.enterSends)}'
+                              : context.t(InvestTally.placeholder),
+                          border: const OutlineInputBorder(),
+                        ),
                       ),
                     ),
                   ),
@@ -567,27 +591,46 @@ class _ProposalCard extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required TallyMessage this.message, this.onReact, this.onUndo})
-    : text = null,
-      fromTally = false;
+  const _Bubble({
+    super.key,
+    required TallyMessage this.message,
+    this.onReact,
+    this.onUndo,
+    this.newest = false,
+    this.busy = false,
+    this.onContinue,
+  }) : text = null,
+       fromTally = false;
   const _Bubble.user({required this.text})
     : message = null,
       onReact = null,
       onUndo = null,
-      fromTally = false;
+      fromTally = false,
+      newest = false,
+      busy = false,
+      onContinue = null;
 
   /// Tally's words as a model on this device writes them.
   const _Bubble.reply({required this.text})
     : message = null,
       onReact = null,
       onUndo = null,
-      fromTally = true;
+      fromTally = true,
+      newest = false,
+      busy = false,
+      onContinue = null;
 
   final TallyMessage? message;
   final String? text;
   final ValueChanged<String>? onReact;
   final VoidCallback? onUndo;
   final bool fromTally;
+
+  /// The newest of Tally's answers: if it stopped too soon, [onContinue]
+  /// asks for the rest.
+  final bool newest;
+  final bool busy;
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -596,7 +639,6 @@ class _Bubble extends StatelessWidget {
     final mine = m == null ? !fromTally : m.role == 'user';
     final words = m?.text ?? text ?? '';
     final bubble = Container(
-      constraints: const BoxConstraints(maxWidth: 560),
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       decoration: BoxDecoration(
         color: mine ? t.signalSoft : t.raised,
@@ -608,68 +650,73 @@ class _Bubble extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
-      child: Column(
-        crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-        children: [
-          bubble,
-          if (m != null && m.crisis) const CrisisCard(others: false),
-          if (m != null && !mine) ...[
-            for (final w in m.warnings)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.xs),
-                child: Text(
-                  w,
-                  style: TextStyle(color: t.warn, fontSize: TypeScale.bodySmall),
+      child: AnswerWidth(
+        mine: mine,
+        child: Column(
+          crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            bubble,
+            if (m != null && m.crisis) const CrisisCard(others: false),
+            if (m != null && !mine) ...[
+              for (final w in m.warnings)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: Text(
+                    w,
+                    style: TextStyle(color: t.warn, fontSize: TypeScale.bodySmall),
+                  ),
                 ),
+              ReplyTools(
+                text: words,
+                newest: newest && !m.crisis,
+                enabled: !busy,
+                onContinue: onContinue,
+                beside: [
+                  if (m.proposed > 0)
+                    Tooltip(
+                      message: context.t(InvestTally.proposedHint),
+                      child: Chip(
+                        label: Text('${m.proposed} ${context.t(InvestTally.proposed)}'),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  if (m.undone)
+                    Text(context.t(InvestTally.undone), style: TextStyle(color: t.text3))
+                  else if (m.canUndo)
+                    TextButton(
+                      key: ValueKey('undo-${m.id}'),
+                      onPressed: onUndo,
+                      child: Text(context.t(InvestTally.undo)),
+                    ),
+                  if (!m.crisis && onReact != null)
+                    PopupMenuButton<String>(
+                      key: ValueKey('react-${m.id}'),
+                      tooltip: context.t(InvestTally.helpful),
+                      icon: Icon(
+                        m.feedback == 'up'
+                            ? LucideIcons.thumbsUp
+                            : m.feedback == 'down'
+                            ? LucideIcons.thumbsDown
+                            : LucideIcons.ellipsis,
+                        size: 18,
+                        color: t.text3,
+                      ),
+                      onSelected: onReact,
+                      itemBuilder: (_) => [
+                        for (final (e, label) in [
+                          ('helpful', InvestTally.helpful),
+                          ('incorrect', InvestTally.incorrect),
+                          ('unclear', InvestTally.unclear),
+                          ('risky', InvestTally.risky),
+                        ])
+                          PopupMenuItem(value: e, child: Text(context.t(label))),
+                      ],
+                    ),
+                ],
               ),
-            Wrap(
-              spacing: Space.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (m.proposed > 0)
-                  Tooltip(
-                    message: context.t(InvestTally.proposedHint),
-                    child: Chip(
-                      label: Text('${m.proposed} ${context.t(InvestTally.proposed)}'),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                if (m.undone)
-                  Text(context.t(InvestTally.undone), style: TextStyle(color: t.text3))
-                else if (m.canUndo)
-                  TextButton(
-                    key: ValueKey('undo-${m.id}'),
-                    onPressed: onUndo,
-                    child: Text(context.t(InvestTally.undo)),
-                  ),
-                if (!m.crisis && onReact != null)
-                  PopupMenuButton<String>(
-                    key: ValueKey('react-${m.id}'),
-                    tooltip: context.t(InvestTally.helpful),
-                    icon: Icon(
-                      m.feedback == 'up'
-                          ? LucideIcons.thumbsUp
-                          : m.feedback == 'down'
-                          ? LucideIcons.thumbsDown
-                          : LucideIcons.ellipsis,
-                      size: 18,
-                      color: t.text3,
-                    ),
-                    onSelected: onReact,
-                    itemBuilder: (_) => [
-                      for (final (e, label) in [
-                        ('helpful', InvestTally.helpful),
-                        ('incorrect', InvestTally.incorrect),
-                        ('unclear', InvestTally.unclear),
-                        ('risky', InvestTally.risky),
-                      ])
-                        PopupMenuItem(value: e, child: Text(context.t(label))),
-                    ],
-                  ),
-              ],
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

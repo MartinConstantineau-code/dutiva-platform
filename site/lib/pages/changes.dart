@@ -43,6 +43,27 @@ String _when(String iso, Lang l) {
 /// Newest first. Add to the top; never rewrite an entry once published.
 const changes = [
   _Change(
+    '2026-11-30',
+    [hr, careers, wellness, invest, press, ops, sentinel],
+    Msg('Meet Hart, and steadier conversations', 'Voici Hart, et des conversations plus stables'),
+    Msg(
+      'HR’s assistant now has a name, Hart, like the other apps’ assistants. In every app, a '
+          'conversation opens at its newest message, a new answer shows from its first line, and '
+          'answers keep a comfortable width on a computer, where Enter sends and Shift+Enter adds '
+          'a line. Each answer can be copied, and one that stopped before it was finished says so, '
+          'with Continue to ask for the rest. In HR, conversations can be renamed and deleted, and '
+          'an empty one suggests what to ask from your own workspace.',
+      // [FR self-authored]
+      'L’assistant de RH porte désormais un nom, Hart, comme ceux des autres applications. Dans '
+          'chaque application, une conversation s’ouvre à son message le plus récent, une nouvelle '
+          'réponse s’affiche à partir de sa première ligne, et les réponses gardent une largeur '
+          'confortable sur un ordinateur, où Entrée envoie et Maj+Entrée ajoute une ligne. Chaque '
+          'réponse peut être copiée, et celle qui s’est arrêtée avant la fin le dit, avec '
+          'Continuer pour demander la suite. Dans RH, on peut renommer et supprimer une '
+          'conversation, et une conversation vide suggère quoi demander à partir de votre espace.',
+    ),
+  ),
+  _Change(
     '2026-11-29',
     [],
     Msg('Official names in English and French', 'Des noms officiels en français et en anglais'),

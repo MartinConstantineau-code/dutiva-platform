@@ -118,6 +118,10 @@ class TallyThinksScreen extends StatelessWidget {
   final Book book;
 
   @override
-  Widget build(BuildContext context) =>
-      WhereItThinks(port: BookThinks(book), words: tallyThinksWords, errorWords: ownModelMessage);
+  Widget build(BuildContext context) => WhereItThinks(
+    port: BookThinks(book),
+    words: tallyThinksWords,
+    errorWords: ownModelMessage,
+    cloudAccess: book.cloudAiAccess,
+  );
 }

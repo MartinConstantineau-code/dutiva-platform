@@ -6,7 +6,14 @@
 //
 // Paige opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
+//
+// A conversation opens at its newest message and follows a new reply to
+// its start; an answer keeps a readable width, copies, and asks for the
+// rest when it stopped too soon; on a computer Enter sends (the Advisor
+// audit, 2026-11-30, for every assistant).
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -209,6 +216,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _suggests = const [];
   PressPaigeReply? _crisis;
   final _text = TextEditingController();
+  final _follow = ConversationFollow();
   List<PressAttachment> _files = const [];
   bool _busy = false;
   Msg? _error;
@@ -233,14 +241,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     _text.dispose();
+    _follow.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Reads the conversation; it opens at its newest message, and a new
+  /// reply shows from its start.
+  Future<void> _load({bool reply = false}) async {
     final t = _thread;
     if (t == null) return;
     final m = await _core.paigeMessages(t);
-    if (mounted) setState(() => _messages = m);
+    if (!mounted) return;
+    setState(() => _messages = m);
+    reply ? _follow.toNewest() : _follow.toEnd();
   }
 
   Future<void> _send([String? said]) async {
@@ -253,6 +266,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _error = null;
       _crisis = null;
     });
+    _follow.toEnd();
     try {
       final r = await askPaige(
         _core,
@@ -262,8 +276,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
         lang: lang,
         files: files,
       );
-      _text.clear();
-      _files = const [];
+      // Words sent from elsewhere (a suggestion, Continue) leave the box
+      // and its files as they were.
+      if (said == null) {
+        _text.clear();
+        _files = const [];
+      }
       if (r.kind == 'crisis') {
         setState(() => _crisis = r);
       } else {
@@ -271,7 +289,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _thread = r.threadId ?? _thread;
         _sources = r.sources;
         _suggests = r.suggests;
-        await _load();
+        await _load(reply: true);
         // What she did on the desk shows on its own surface at once.
         if (r.action != null) await widget.workspace.changed();
       }
@@ -308,6 +326,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final local = _thread?.startsWith('local-') ?? false;
+    final newest = _messages.lastIndexWhere((m) => m.role != 'user');
     return DutivaPage(
       title: context.t(PressPaige.name),
       actions: [
@@ -324,6 +343,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           Expanded(
             child: ListView(
+              controller: _follow.scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(Space.lg),
               children: [
@@ -334,7 +354,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   warmUp: warmUpOf(widget.workspace.models),
                 ),
                 if (_messages.isEmpty && _crisis == null) Quiet(context.t(PressPaige.intro)),
-                for (final m in _messages) _Bubble(message: m, onUndo: local ? null : _undo),
+                for (final (i, m) in _messages.indexed)
+                  if (m.role == 'user')
+                    _Bubble(message: m, onUndo: null)
+                  else
+                    Column(
+                      key: i == newest ? _follow.newest : null,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Bubble(message: m, onUndo: local ? null : _undo),
+                        ReplyTools(
+                          text: m.content,
+                          newest: i == newest,
+                          enabled: !_busy,
+                          onContinue: () => _send(context.t(ConversationText.keepGoingAsk)),
+                        ),
+                      ],
+                    ),
                 if (_sources.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.sm),
@@ -387,14 +423,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   onPressed: _busy ? null : _attach,
                 ),
                 Expanded(
-                  child: TextField(
-                    key: const ValueKey('paige-text'),
+                  child: SendOnEnter(
                     controller: _text,
-                    minLines: 1,
-                    maxLines: 5,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: context.t(PressPaige.askHint)),
+                    enabled: !_busy,
+                    onSend: _send,
+                    child: TextField(
+                      key: const ValueKey('paige-text'),
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: onComputer
+                            ? '${context.t(PressPaige.askHint)} · ${context.t(ConversationText.enterSends)}'
+                            : context.t(PressPaige.askHint),
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -422,47 +466,44 @@ class _Bubble extends StatelessWidget {
     final t = DutivaTokens.of(context);
     final mine = message.role == 'user';
     final a = message.action;
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: Space.sm),
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
-            color: mine ? t.raised : t.panel,
-            border: Border.all(color: t.line),
-            borderRadius: BorderRadius.circular(Radii.panel),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (mine)
-                SelectableText(message.content)
-              else
-                MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
-              if (a != null && a.ok) ...[
-                const SizedBox(height: Space.sm),
-                Row(
-                  children: [
-                    Icon(LucideIcons.check, size: 16, color: t.text2),
-                    const SizedBox(width: Space.xs),
-                    Expanded(
-                      child: Quiet(
-                        '${context.t(a.undone ? PressPaige.undone : PressPaige.did)}: ${a.detail}',
-                      ),
+    return AnswerWidth(
+      mine: mine,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: Space.sm),
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: mine ? t.raised : t.panel,
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(Radii.panel),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (mine)
+              SelectableText(message.content)
+            else
+              MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
+            if (a != null && a.ok) ...[
+              const SizedBox(height: Space.sm),
+              Row(
+                children: [
+                  Icon(LucideIcons.check, size: 16, color: t.text2),
+                  const SizedBox(width: Space.xs),
+                  Expanded(
+                    child: Quiet(
+                      '${context.t(a.undone ? PressPaige.undone : PressPaige.did)}: ${a.detail}',
                     ),
-                    if (!a.undone && onUndo != null && message.messageId != null)
-                      TextButton(
-                        key: ValueKey('undo-${message.messageId}'),
-                        onPressed: () => onUndo!(message),
-                        child: Text(context.t(PressPaige.undo)),
-                      ),
-                  ],
-                ),
-              ],
+                  ),
+                  if (!a.undone && onUndo != null && message.messageId != null)
+                    TextButton(
+                      key: ValueKey('undo-${message.messageId}'),
+                      onPressed: () => onUndo!(message),
+                      child: Text(context.t(PressPaige.undo)),
+                    ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

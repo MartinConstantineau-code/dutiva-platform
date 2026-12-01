@@ -1099,14 +1099,14 @@ const _careers = <String, About>{
 // ------------------------------------------------------------------- HR --
 
 const _hr = <String, About>{
-  'Advisor on your device or your own model': About(
+  'Hart on your device or your own model': About(
     Msg(
-      'Use the Advisor with a model that runs on your own device, or with a model you connect yourself.',
-      'Utilisez le Conseiller avec un modèle qui roule sur votre appareil, ou avec un modèle que vous branchez vous-même.',
+      'Use Hart with a model that runs on your own device, or with a model you connect yourself.',
+      'Utilisez Hart avec un modèle qui roule sur votre appareil, ou avec un modèle que vous branchez vous-même.',
     ),
     Msg(
-      'Choose where the Advisor thinks: Dutiva, this device, or your own model. On your device or your own model, nothing goes through Dutiva’s servers.',
-      'Choisissez où le Conseiller réfléchit : Dutiva, cet appareil ou votre propre modèle. Sur votre appareil ou votre modèle, rien ne passe par les serveurs de Dutiva.',
+      'Choose where Hart thinks: Dutiva, this device, or your own model. On your device or your own model, nothing goes through Dutiva’s servers.',
+      'Choisissez où Hart réfléchit : Dutiva, cet appareil ou votre propre modèle. Sur votre appareil ou votre modèle, rien ne passe par les serveurs de Dutiva.',
     ),
     Msg(
       'It costs us nothing, so it’s never counted, on any plan.',
@@ -1147,11 +1147,8 @@ const _hr = <String, About>{
     Msg('Tasks that aren’t done yet.', 'Les tâches qui ne sont pas encore faites.'),
     Msg('Ticking a task done frees its place.', 'Cocher une tâche comme faite libère sa place.'),
   ),
-  'Advisor replies / month': About(
-    Msg(
-      'Answers from the AI Advisor on Dutiva’s server.',
-      'Les réponses du Conseiller IA sur le serveur de Dutiva.',
-    ),
+  'Hart replies / month': About(
+    Msg('Answers from Hart on Dutiva’s server.', 'Les réponses de Hart sur le serveur de Dutiva.'),
     Msg(
       'Each reply names the jurisdiction and legal basis it rests on. The count starts fresh each month.',
       'Chaque réponse indique la juridiction et le fondement juridique sur lesquels elle repose. Le compte repart à zéro chaque mois.',
@@ -1161,10 +1158,10 @@ const _hr = <String, About>{
       'Ce sont des orientations générales, pas un avis juridique.',
     ),
   ),
-  'Advisor reply rollover': About(
+  'Hart reply rollover': About(
     Msg(
-      'Advisor replies you don’t use, kept for later.',
-      'Les réponses du Conseiller que vous n’utilisez pas, gardées pour plus tard.',
+      'Hart replies you don’t use, kept for later.',
+      'Les réponses de Hart que vous n’utilisez pas, gardées pour plus tard.',
     ),
     Msg(
       'On a paid plan, unused replies carry over for 90 days, up to one month’s worth.',
@@ -1177,8 +1174,8 @@ const _hr = <String, About>{
   ),
   'Prepaid reply packs': About(
     Msg(
-      'Extra Advisor replies you buy ahead, in packs.',
-      'Des réponses du Conseiller supplémentaires achetées d’avance, en forfaits.',
+      'Extra Hart replies you buy ahead, in packs.',
+      'Des réponses de Hart supplémentaires achetées d’avance, en forfaits.',
     ),
     Msg(
       'On a paid plan, add a pack of 50 or 200 when you need more. Prices are in Common questions below.',
@@ -1187,18 +1184,18 @@ const _hr = <String, About>{
   ),
   'Opt-in metered overage': About(
     Msg(
-      'Extra Advisor replies, billed one by one, only if you turn it on.',
-      'Des réponses du Conseiller supplémentaires, facturées à l’unité, seulement si vous l’activez.',
+      'Extra Hart replies, billed one by one, only if you turn it on.',
+      'Des réponses de Hart supplémentaires, facturées à l’unité, seulement si vous l’activez.',
     ),
     Msg(
       'Turn it on in Settings, on a paid plan. It stops at 500 a month.',
       'Activez-le dans les paramètres, sur un forfait payant. Il s’arrête à 500 par mois.',
     ),
   ),
-  'Cross-record Advisor memory': About(
+  'Hart’s memory across records': About(
     Msg(
-      'The Advisor keeps facts about your organization and its people from one conversation to the next.',
-      'Le Conseiller garde des faits sur votre organisation et ses personnes d’une conversation à l’autre.',
+      'Hart keeps facts about your organization and its people from one conversation to the next.',
+      'Hart garde des faits sur votre organisation et ses personnes d’une conversation à l’autre.',
     ),
     Msg(
       'See what it keeps for the organization or for one person, then confirm, correct or forget each fact.',
@@ -1329,8 +1326,8 @@ const _hr = <String, About>{
       'Un rappel quand une politique doit être révisée.',
     ),
     Msg(
-      'The Advisor can suggest the review as a task. Nothing changes until someone accepts it.',
-      'Le Conseiller peut suggérer la révision comme tâche. Rien ne change tant que personne ne l’accepte.',
+      'Hart can suggest the review as a task. Nothing changes until someone accepts it.',
+      'Hart peut suggérer la révision comme tâche. Rien ne change tant que personne ne l’accepte.',
     ),
   ),
   'Document templates': About(
@@ -1485,8 +1482,8 @@ const _hr = <String, About>{
       'Un registre des messages en milieu de travail.',
     ),
     Msg(
-      'Find it in All areas, as the Message log. The Advisor can propose an entry; nothing is added until you confirm.',
-      'Il se trouve dans Toutes les sections, sous Journal des messages. Le Conseiller peut proposer une entrée; rien n’est ajouté avant votre confirmation.',
+      'Find it in All areas, as the Message log. Hart can propose an entry; nothing is added until you confirm.',
+      'Il se trouve dans Toutes les sections, sous Journal des messages. Hart peut proposer une entrée; rien n’est ajouté avant votre confirmation.',
     ),
   ),
   'Compensation register': About(

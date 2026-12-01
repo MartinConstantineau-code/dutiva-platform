@@ -61,23 +61,23 @@ abstract final class HrAgent {
   // `hr.advisor_action`: a change the Advisor proposed in a conversation,
   // {summary} in its own words, waiting here too.
   static const advisorAction = Msg(
-    'From a conversation with the Advisor: {summary}',
-    'D’une conversation avec le Conseiller : {summary}',
+    'From a conversation with Hart: {summary}',
+    'D’une conversation avec Hart : {summary}',
   );
   static const advisorActionDone = Msg(
-    'Done, from a conversation with the Advisor: {summary}',
-    'Fait, d’une conversation avec le Conseiller : {summary}',
+    'Done, from a conversation with Hart: {summary}',
+    'Fait, d’une conversation avec Hart : {summary}',
   );
 
   // `hr.advisor_plan`: one answer's {n} allowed writes, approved once;
   // each step is `hr.advisor_action`, its {summary} in the Advisor's words.
   static const advisorPlan = Msg(
-    'From a conversation with the Advisor: run these {n} changes together?',
-    'D’une conversation avec le Conseiller : faire ces {n} changements ensemble ?',
+    'From a conversation with Hart: run these {n} changes together?',
+    'D’une conversation avec Hart : faire ces {n} changements ensemble ?',
   );
   static const advisorPlanDone = Msg(
-    'Ran {n} changes from a conversation with the Advisor',
-    'A fait {n} changements d’une conversation avec le Conseiller',
+    'Ran {n} changes from a conversation with Hart',
+    'A fait {n} changements d’une conversation avec Hart',
   );
 
   // `hr.onboarding`: {name} starts {date}; {n} tasks, approved together,
@@ -94,10 +94,7 @@ abstract final class HrAgent {
 
   // The organization's ceiling (admins): how far every member's Advisor
   // may go, kind by kind, on the organization's screen.
-  static const orgTitle = Msg(
-    'How far the Advisor may go here',
-    'Jusqu’où le Conseiller peut aller ici',
-  );
+  static const orgTitle = Msg('How far Hart may go here', 'Jusqu’où Hart peut aller ici');
   static const orgNote = Msg(
     'For everyone in this organization. Each person still chooses their own level, and the lower of the two holds.',
     'Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique.',
@@ -107,7 +104,7 @@ abstract final class HrAgent {
   /// Under the settings: what the Advisor looks at, and that every
   /// suggestion waits.
   static const what = Msg(
-    'The Advisor looks at expiring certifications, policies due for review, upcoming performance reviews and overdue tasks, on this device. Every suggestion is a task your team will see, so each one waits for you.',
-    'Le Conseiller regarde les certifications qui expirent, les politiques à réviser, les évaluations du rendement à venir et les tâches en retard, sur cet appareil. Chaque suggestion est une tâche que votre équipe verra : chacune attend votre accord.',
+    'Hart looks at expiring certifications, policies due for review, upcoming performance reviews and overdue tasks, on this device. Every suggestion is a task your team will see, so each one waits for you.',
+    'Hart regarde les certifications qui expirent, les politiques à réviser, les évaluations du rendement à venir et les tâches en retard, sur cet appareil. Chaque suggestion est une tâche que votre équipe verra : chacune attend votre accord.',
   );
 }

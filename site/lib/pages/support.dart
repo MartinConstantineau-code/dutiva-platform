@@ -160,7 +160,7 @@ const statusAsOf = '2026-11-26';
 
 const _services = [
   Msg('Platform', 'Plateforme'),
-  Msg('AI Advisor', 'Conseiller IA'),
+  Msg('Hart (AI assistant)', 'Hart (assistant IA)'),
   Msg('HR documents', 'Documents RH'),
   Msg('Support', 'Soutien'),
 ];
@@ -174,10 +174,10 @@ final statusPage = Page(
   title: const Msg('Service status | Dutiva', 'État des services | Dutiva'),
   description: const Msg(
     'The current status of Dutiva’s HR services, self-reported by our team: the platform, '
-        'the AI Advisor, HR documents and support.',
+        'Hart, HR documents and support.',
     // [FR self-authored]
     'L’état actuel des services RH de Dutiva, déclaré par notre équipe : la plateforme, le '
-        'Conseiller IA, les documents RH et le soutien.',
+        'Hart (assistant IA), les documents RH et le soutien.',
   ),
   body: (l) {
     final rows = _services
@@ -383,11 +383,11 @@ ${_again(l)}
       intro: const Msg(
         'Once you know which law applies, Dutiva can help with the rest: templates for your '
             'jurisdiction, filled from your records, tasks and a calendar for your HR work, and '
-            'the Advisor for your questions. You review everything, and none of it is legal '
+            'Hart for your questions. You review everything, and none of it is legal '
             'advice.',
         'Une fois la loi applicable connue, Dutiva peut vous aider pour la suite : des modèles '
             'propres à votre juridiction, remplis à partir de vos dossiers, des tâches et un '
-            'calendrier pour votre travail RH, et le Conseiller pour vos questions. Vous révisez '
+            'calendrier pour votre travail RH, et Hart pour vos questions. Vous révisez '
             'tout, et rien de cela n’est un avis juridique.',
       ),
       tint: true,

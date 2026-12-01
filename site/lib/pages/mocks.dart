@@ -239,7 +239,7 @@ String _svg(Lang l, Mock m) {
 
 // ------------------------------------------------------------ the screens --
 
-const hrMock = Mock(hr, Msg('Advisor', 'Conseiller'), [
+const hrMock = Mock(hr, Msg('Hart', 'Hart'), [
   Bubble(Msg('Notice after 3 years?', 'Préavis après 3 ans?'), mine: true),
   Bubble(Msg('ESA 2000, s. 57', 'LNE 2000, art. 57'), lines: 4),
   Row(

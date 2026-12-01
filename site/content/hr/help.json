@@ -11,8 +11,8 @@
    "fr": "Centre d’aide — guides et soutien pour Dutiva"
   },
   "description": {
-   "en": "Self-service Help Centre for Dutiva — sign-in, HR documents, AI Advisor, billing, privacy, security, and how digital-first support works. Bilingual EN/FR.",
-   "fr": "Centre d’aide Dutiva — connexion, documents RH, Conseiller IA, facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
+   "en": "Self-service Help Centre for Dutiva — sign-in, HR documents, Hart (AI assistant), billing, privacy, security, and how digital-first support works. Bilingual EN/FR.",
+   "fr": "Centre d’aide Dutiva — connexion, documents RH, Hart (assistant IA), facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
   },
   "body": {
    "en": [
@@ -81,23 +81,23 @@
       },
       {
        "t": "h3",
-       "text": "AI Advisor"
+       "text": "Hart (AI assistant)"
       },
       {
        "t": "p",
-       "text": "Getting useful, grounded answers — and knowing the Advisor’s limits.",
+       "text": "Getting useful, grounded answers — and knowing Hart’s limits.",
        "small": true
       },
       {
        "t": "cards",
        "items": [
         {
-         "title": "Getting useful answers from the AI Advisor",
-         "body": "Ask clear questions, set your jurisdiction, and the Advisor grounds answers in HR guidance.",
+         "title": "Getting useful answers from Hart",
+         "body": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance.",
          "href": "/help/using-the-advisor"
         },
         {
-         "title": "Why the Advisor asks you to get human review",
+         "title": "Why Hart asks you to get human review",
          "body": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you.",
          "href": "/help/advisor-limits-and-review"
         }
@@ -255,23 +255,23 @@
       },
       {
        "t": "h3",
-       "text": "Conseiller IA"
+       "text": "Hart (assistant IA)"
       },
       {
        "t": "p",
-       "text": "Obtenir des réponses utiles et fondées — et connaître les limites du Conseiller.",
+       "text": "Obtenir des réponses utiles et fondées — et connaître les limites de Hart.",
        "small": true
       },
       {
        "t": "cards",
        "items": [
         {
-         "title": "Obtenir des réponses utiles du Conseiller IA",
-         "body": "Posez des questions claires, précisez votre régime, et le Conseiller fonde ses réponses sur des directives RH.",
+         "title": "Obtenir des réponses utiles de Hart",
+         "body": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
          "href": "/fr/aide/utiliser-le-conseiller"
         },
         {
-         "title": "Pourquoi le Conseiller vous invite à obtenir une révision humaine",
+         "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
          "body": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
          "href": "/fr/aide/limites-du-conseiller"
         }
@@ -789,7 +789,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Two suggestion chips under the composer on Home send a starter question to the Advisor — for example, what to set up first when you’re on your own. It’s a way in, not a script."
+         "text": "Two suggestion chips under the composer on Home send a starter question to Hart — for example, what to set up first when you’re on your own. It’s a way in, not a script."
         },
         {
          "t": "p",
@@ -893,7 +893,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Deux suggestions sous le champ de rédaction sur Accueil envoient une question de départ au Conseiller — par exemple, quoi configurer en premier quand on est seul. C’est un point d’entrée, pas un script."
+         "text": "Deux suggestions sous le champ de rédaction sur Accueil envoient une question de départ à Hart — par exemple, quoi configurer en premier quand on est seul. C’est un point d’entrée, pas un script."
         },
         {
          "t": "p",
@@ -1243,12 +1243,12 @@
    "fr": "/fr/aide/utiliser-le-conseiller"
   },
   "title": {
-   "en": "Getting useful answers from the AI Advisor | Dutiva Help",
-   "fr": "Obtenir des réponses utiles du Conseiller IA | Aide Dutiva"
+   "en": "Getting useful answers from Hart | Dutiva Help",
+   "fr": "Obtenir des réponses utiles de Hart | Aide Dutiva"
   },
   "description": {
-   "en": "Ask clear questions, set your jurisdiction, and the Advisor grounds answers in HR guidance. — Dutiva, Canadian HR compliance for employers.",
-   "fr": "Posez des questions claires, précisez votre régime, et le Conseiller fonde ses réponses sur des directives RH. — Dutiva, conformité RH canadienne pour"
+   "en": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance. — Dutiva, Canadian HR compliance for employers.",
+   "fr": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH. — Dutiva, conformité RH canadienne pour"
   },
   "body": {
    "en": [
@@ -1264,7 +1264,7 @@
        "href": "/help"
       },
       {
-       "name": "Getting useful answers from the AI Advisor"
+       "name": "Getting useful answers from Hart"
       }
      ]
     },
@@ -1274,15 +1274,15 @@
       "label": "Back to Help Centre",
       "href": "/help"
      },
-     "kicker": "AI Advisor",
-     "title": "Getting useful answers from the AI Advisor",
-     "lead": "Ask clear questions, set your jurisdiction, and the Advisor grounds answers in HR guidance.",
+     "kicker": "Hart (AI assistant)",
+     "title": "Getting useful answers from Hart",
+     "lead": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance.",
      "sections": [
       {
        "blocks": [
         {
          "t": "p",
-         "text": "The Dutiva Advisor is an AI assistant for HR workflow questions. It works best when you set the relevant province, territory, or federal regime and describe your situation plainly. It draws on Dutiva’s HR guidance to ground its answers and flags where a matter should go to a professional."
+         "text": "Hart is an AI assistant for HR workflow questions. It works best when you set the relevant province, territory, or federal regime and describe your situation plainly. It draws on Dutiva’s HR guidance to ground its answers and flags where a matter should go to a professional."
         }
        ]
       },
@@ -1304,7 +1304,7 @@
       "title": "More in this topic",
       "items": [
        {
-        "label": "Why the Advisor asks you to get human review",
+        "label": "Why Hart asks you to get human review",
         "href": "/help/advisor-limits-and-review"
        }
       ]
@@ -1336,7 +1336,7 @@
        "href": "/fr/aide"
       },
       {
-       "name": "Obtenir des réponses utiles du Conseiller IA"
+       "name": "Obtenir des réponses utiles de Hart"
       }
      ]
     },
@@ -1346,15 +1346,15 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Conseiller IA",
-     "title": "Obtenir des réponses utiles du Conseiller IA",
-     "lead": "Posez des questions claires, précisez votre régime, et le Conseiller fonde ses réponses sur des directives RH.",
+     "kicker": "Hart (assistant IA)",
+     "title": "Obtenir des réponses utiles de Hart",
+     "lead": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
      "sections": [
       {
        "blocks": [
         {
          "t": "p",
-         "text": "Le Conseiller Dutiva est un assistant IA pour les questions de flux de travail RH. Il fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Il s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
+         "text": "Hart est un assistant IA pour les questions de flux de travail RH. Il fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Il s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
         }
        ]
       },
@@ -1376,7 +1376,7 @@
       "title": "Plus dans ce sujet",
       "items": [
        {
-        "label": "Pourquoi le Conseiller vous invite à obtenir une révision humaine",
+        "label": "Pourquoi Hart vous invite à obtenir une révision humaine",
         "href": "/fr/aide/limites-du-conseiller"
        }
       ]
@@ -1405,8 +1405,8 @@
    "fr": "/fr/aide/limites-du-conseiller"
   },
   "title": {
-   "en": "Why the Advisor asks you to get human review | Dutiva Help",
-   "fr": "Pourquoi le Conseiller vous invite à obtenir une révision humaine | Aide Dutiva"
+   "en": "Why Hart asks you to get human review | Dutiva Help",
+   "fr": "Pourquoi Hart vous invite à obtenir une révision humaine | Aide Dutiva"
   },
   "description": {
    "en": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you. — Dutiva, Canadian HR compliance for employers.",
@@ -1426,7 +1426,7 @@
        "href": "/help"
       },
       {
-       "name": "Why the Advisor asks you to get human review"
+       "name": "Why Hart asks you to get human review"
       }
      ]
     },
@@ -1436,8 +1436,8 @@
       "label": "Back to Help Centre",
       "href": "/help"
      },
-     "kicker": "AI Advisor",
-     "title": "Why the Advisor asks you to get human review",
+     "kicker": "Hart (AI assistant)",
+     "title": "Why Hart asks you to get human review",
      "lead": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you.",
      "sections": [
       {
@@ -1448,7 +1448,7 @@
         },
         {
          "t": "p",
-         "text": "For higher-risk matters — terminations, layoffs, accommodations, investigations, privacy incidents, pay equity, or unionized-workplace issues — the Advisor will point you toward qualified legal or professional review. That’s by design: you remain responsible for reviewing outputs, confirming facts, and applying current law."
+         "text": "For higher-risk matters — terminations, layoffs, accommodations, investigations, privacy incidents, pay equity, or unionized-workplace issues — Hart will point you toward qualified legal or professional review. That’s by design: you remain responsible for reviewing outputs, confirming facts, and applying current law."
         }
        ]
       }
@@ -1457,7 +1457,7 @@
       "title": "More in this topic",
       "items": [
        {
-        "label": "Getting useful answers from the AI Advisor",
+        "label": "Getting useful answers from Hart",
         "href": "/help/using-the-advisor"
        }
       ]
@@ -1489,7 +1489,7 @@
        "href": "/fr/aide"
       },
       {
-       "name": "Pourquoi le Conseiller vous invite à obtenir une révision humaine"
+       "name": "Pourquoi Hart vous invite à obtenir une révision humaine"
       }
      ]
     },
@@ -1499,8 +1499,8 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Conseiller IA",
-     "title": "Pourquoi le Conseiller vous invite à obtenir une révision humaine",
+     "kicker": "Hart (assistant IA)",
+     "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
      "lead": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
      "sections": [
       {
@@ -1511,7 +1511,7 @@
         },
         {
          "t": "p",
-         "text": "Pour les situations à risque plus élevé — congédiements, mises à pied, mesures d’adaptation, enquêtes, incidents de confidentialité, équité salariale ou questions liées à un milieu syndiqué — le Conseiller vous orientera vers une révision juridique ou professionnelle qualifiée. C’est voulu : vous demeurez responsable de relire les résultats, de confirmer les faits et d’appliquer le droit en vigueur."
+         "text": "Pour les situations à risque plus élevé — congédiements, mises à pied, mesures d’adaptation, enquêtes, incidents de confidentialité, équité salariale ou questions liées à un milieu syndiqué — Hart vous orientera vers une révision juridique ou professionnelle qualifiée. C’est voulu : vous demeurez responsable de relire les résultats, de confirmer les faits et d’appliquer le droit en vigueur."
         }
        ]
       }
@@ -1520,7 +1520,7 @@
       "title": "Plus dans ce sujet",
       "items": [
        {
-        "label": "Obtenir des réponses utiles du Conseiller IA",
+        "label": "Obtenir des réponses utiles de Hart",
         "href": "/fr/aide/utiliser-le-conseiller"
        }
       ]

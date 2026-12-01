@@ -1,6 +1,7 @@
 part of '../../hr.dart';
 
-/// The Advisor's conversation and "Where the Advisor thinks" (ADR-0021).
+/// Hart's conversations and "Where Hart thinks" (ADR-0021; Hart was
+/// the Advisor until 2026-11-30).
 /// All [FR self-authored]; the same hedges in both languages.
 abstract final class HrAdvisor {
   static const newConversation = Msg('New conversation', 'Nouvelle conversation');
@@ -14,13 +15,13 @@ abstract final class HrAdvisor {
     'No conversations yet. Ask anything about HR at work in Canada.',
     'Aucune conversation pour l’instant. Posez toute question sur les RH au travail au Canada.',
   );
-  static const ask = Msg('Ask the Advisor', 'Demandez au Conseiller');
+  static const ask = Msg('Ask Hart', 'Demandez à Hart');
   static const askHint = Msg(
     'Say the province, or federal, for any figure.',
     'Précisez la province, ou le fédéral, pour tout chiffre.',
   );
   static const send = Msg('Send', 'Envoyer');
-  static const thinking = Msg('The Advisor is thinking…', 'Le Conseiller réfléchit…');
+  static const thinking = Msg('Hart is thinking…', 'Hart réfléchit…');
   static const you = Msg('You', 'Vous');
   static const onDevice = Msg('On this device', 'Sur cet appareil');
   static const legalBasis = Msg('Legal basis', 'Fondement juridique');
@@ -30,7 +31,63 @@ abstract final class HrAdvisor {
     'Faites réviser ceci par un conseiller juridique qualifié en droit du travail avant d’agir.',
   );
   static const estimates = Msg('Statutory estimates', 'Estimations prévues par la loi');
-  static const forget = Msg('Forget this conversation', 'Oublier cette conversation');
+  static const forget = Msg('Delete this conversation', 'Supprimer cette conversation');
+
+  // A conversation in the list and at its top (the Advisor audit,
+  // 2026-11-30).
+  static const rename = Msg('Rename', 'Renommer');
+  static const delete = Msg('Delete', 'Supprimer');
+  static const more = Msg('More for {title}', 'Plus pour {title}');
+  static const close = Msg('Close the conversation', 'Fermer la conversation');
+  static const renameTitle = Msg('Rename the conversation', 'Renommer la conversation');
+  static const renameHint = Msg(
+    'Kept on this device. Leave it empty to go back to its first words.',
+    'Gardé sur cet appareil. Laissez vide pour revenir à ses premiers mots.',
+  );
+  static const deleteAsk = Msg('Delete “{title}”?', 'Supprimer « {title} » ?');
+  static const deleteBody = Msg(
+    'The conversation and its replies are gone for good, here and on Dutiva.',
+    'La conversation et ses réponses disparaissent pour de bon, ici et sur Dutiva.',
+  );
+  static const deleteLocalBody = Msg(
+    'The conversation and its replies are gone for good from this device.',
+    'La conversation et ses réponses disparaissent pour de bon de cet appareil.',
+  );
+  static const findConversation = Msg('Find a conversation', 'Trouver une conversation');
+  static const noneFound = Msg('No conversation matches.', 'Aucune conversation ne correspond.');
+  static const titleTooLong = Msg(
+    'Keep the name to 80 characters.',
+    'Gardez le nom sous 80 caractères.',
+  );
+  static const today = Msg('Today', 'Aujourd’hui');
+
+  // An empty conversation: what Hart can help with, and the hint that used
+  // to sit under the box.
+  static const emptyIntro = Msg(
+    'Ask about HR at work in Canada, in plain words. Say the province, or federal, for any figure.',
+    'Posez vos questions sur les RH au travail au Canada, en mots simples. Précisez la province, ou le fédéral, pour tout chiffre.',
+  );
+  static const starterNotice = Msg(
+    'How much notice does an employee get after {years} years in {place}?',
+    'Quel préavis reçoit un employé après {years} ans en {place}?',
+  );
+  static const starterPolicies = Msg(
+    'Which policies does an employer with {n} people need in {place}?',
+    'De quelles politiques un employeur de {n} personnes a-t-il besoin en {place}?',
+  );
+  static const starterFirstHire = Msg(
+    'What do I need ready before a first hire in {place}?',
+    'Que dois-je préparer avant une première embauche en {place}?',
+  );
+  static const starterOverdue = Msg(
+    'Help me plan this overdue task: {task}',
+    'Aidez-moi à planifier cette tâche en retard : {task}',
+  );
+  static const starterAccommodation = Msg(
+    'How do I handle a request for accommodation, step by step?',
+    'Comment traiter une demande de mesure d’adaptation, étape par étape?',
+  );
+  static const somewhere = Msg('my province', 'ma province');
 
   // The crisis card: the same fixed resource every Dutiva app shows.
   static const crisisTitle = Msg('Help is here, right now', 'De l’aide, dès maintenant');
@@ -38,40 +95,40 @@ abstract final class HrAdvisor {
 
   // Failures, by the core's codes.
   static const errOffline = Msg(
-    'The Advisor on Dutiva needs a connection. Your words are still here.',
-    'Le Conseiller sur Dutiva a besoin d’une connexion. Vos mots sont toujours là.',
+    'Hart on Dutiva needs a connection. Your words are still here.',
+    'Hart sur Dutiva a besoin d’une connexion. Vos mots sont toujours là.',
   );
   static const errLimit = Msg(
-    'You have reached the Advisor’s limit for now. Try again later.',
-    'Vous avez atteint la limite du Conseiller pour le moment. Réessayez plus tard.',
+    'You have reached Hart’s limit for now. Try again later.',
+    'Vous avez atteint la limite de Hart pour le moment. Réessayez plus tard.',
   );
   static const errTooLong = Msg(
     'That is too long for one message (4,000 characters at most).',
     'C’est trop long pour un message (4 000 caractères au plus).',
   );
   static const errNoDeviceModel = Msg(
-    'No model is ready on this device. Set one up in Where the Advisor thinks.',
-    'Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où le Conseiller réfléchit.',
+    'No model is ready on this device. Set one up in Where Hart thinks.',
+    'Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Hart réfléchit.',
   );
   static const errOwn = Msg(
     'Your own model did not answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   );
   static const errGeneric = Msg(
-    'The Advisor could not answer this time. Try again.',
-    'Le Conseiller n’a pas pu répondre cette fois. Réessayez.',
+    'Hart could not answer this time. Try again.',
+    'Hart n’a pas pu répondre cette fois. Réessayez.',
   );
 
-  // Where the Advisor thinks (ADR-0018, decision 8).
-  static const thinksTitle = Msg('Where the Advisor thinks', 'Où le Conseiller réfléchit');
+  // Where Hart thinks (ADR-0018, decision 8).
+  static const thinksTitle = Msg('Where Hart thinks', 'Où Hart réfléchit');
   static const thinksIntro = Msg(
     'This choice is for this device only.',
     'Ce choix vaut pour cet appareil seulement.',
   );
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
-    'Dutiva’s server answers, grounded on HR guidance and what your organization keeps for the Advisor.',
-    'Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour le Conseiller.',
+    'Dutiva’s server answers, grounded on HR guidance and what your organization keeps for Hart.',
+    'Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Hart.',
   );
   static const brainDevice = Msg('This device', 'Cet appareil');
   static const brainDeviceNote = Msg(
@@ -96,7 +153,14 @@ abstract final class HrAdvisor {
     'This device has no model of its own.',
     'Cet appareil n’a pas de modèle à lui.',
   );
-  static const getBuiltIn = Msg('Get {name}', 'Obtenir {name}');
+  static const getBuiltIn = Msg(
+    'Turn on the built-in model ({name})',
+    'Activer le modèle intégré ({name})',
+  );
+  static const dutivaOff = Msg(
+    'Off for now: Dutiva’s cloud AI is not answering yet.',
+    'Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore.',
+  );
   static const downloadGemma = Msg('Download {name} ({size})', 'Télécharger {name} ({size})');
   static const removeGemma = Msg('Remove {name}', 'Retirer {name}');
   static const address = Msg('Address', 'Adresse');
@@ -157,8 +221,8 @@ abstract final class HrAdvisor {
   );
   static const attachImageDutiva = Msg(
     // [FR self-authored]
-    'Images go to the Advisor on Dutiva only. Remove the image, or choose Dutiva in Where the Advisor thinks.',
-    'Les images ne vont qu’au Conseiller sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où le Conseiller réfléchit.',
+    'Images go to Hart on Dutiva only. Remove the image, or choose Dutiva in Where Hart thinks.',
+    'Les images ne vont qu’à Hart sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où Hart réfléchit.',
   );
   static const attachRefused = Msg(
     // [FR self-authored]

@@ -280,7 +280,7 @@ Device results:
   permission, WorkManager registered `hr.look`, and forced closed-app workers
   ran in fresh processes to `SUCCESS`. Two tasks created offline through the
   UI were absent server-side before the closed worker and present after it.
-  The Advisor posted exactly one quiet low-importance private notification
+  Hart posted exactly one quiet low-importance private notification
   (“A suggestion is waiting for you.”), with no suggestion content; a second
   look neither duplicated nor updated it. After malformed embedded selects
   were fixed, foreground and closed-background sync proceeded through every

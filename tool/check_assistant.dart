@@ -1,6 +1,9 @@
 // Keeps the assistant one product across the apps (ADR-0034): every app
-// draws the same shared pieces, and every action the core can propose is
-// worded by the app that shows it. Fails with what is missing, so an app
+// draws the same shared pieces, every conversation behaves the same way
+// (the Advisor audit, 2026-11-30: Enter sends on a computer, an answer
+// keeps a readable width, copies, and asks for the rest when it stopped
+// too soon), and every action the core can propose is worded by the app
+// that shows it. Fails with what is missing, so an app
 // can't drift from the others unnoticed.
 //
 //   dart run tool/check_assistant.dart
@@ -24,6 +27,26 @@ const apps = {
 /// An action only some of its prefix's apps propose.
 const only = {
   'chat.watch': ['invest'],
+};
+
+/// Each assistant's conversation, by app (the Library has none).
+const assistants = {
+  'hr': 'Hart',
+  'ops': 'Helm',
+  'press': 'Paige',
+  'sentinel': 'Vigil',
+  'careers': 'Claire',
+  'invest': 'Tally',
+  'wellness': 'Mira',
+};
+
+/// The conversation pieces each assistant's screen draws.
+const conversation = {
+  'SendOnEnter(': 'Enter sends on a computer (SendOnEnter)',
+  'TextInputAction.newline': 'a return key that adds a line',
+  'AnswerWidth(': 'answers as wide as the pane allows (AnswerWidth)',
+  'CopyReply(': 'Copy under an answer (CopyReply or ReplyTools)',
+  'CutShortNotice(': 'the way to ask for the rest (CutShortNotice or ReplyTools)',
 };
 
 /// The shared pieces each app must draw.
@@ -58,6 +81,16 @@ void main() {
     for (final MapEntry(key: needle, value: what) in shared.entries) {
       if (!source.contains(needle)) problems.add('$app: no $what ($needle)');
     }
+    if (assistants[app] case final name?) {
+      for (final MapEntry(key: needle, value: what) in conversation.entries) {
+        // ReplyTools draws Copy and the notice together.
+        final drawn =
+            source.contains(needle) ||
+            (needle == 'CopyReply(' || needle == 'CutShortNotice(') &&
+                source.contains('ReplyTools(');
+        if (!drawn) problems.add('$app: $name has no $what');
+      }
+    }
     // Where the app is built for Android, its look while closed too.
     if (Directory('apps/$app/android').existsSync() &&
         !source.contains('BackgroundLookSwitches(')) {
@@ -70,7 +103,10 @@ void main() {
     }
   }
   if (problems.isEmpty) {
-    stdout.writeln('check_assistant: ${apps.length} apps, ${actions.length} actions, all worded');
+    stdout.writeln(
+      'check_assistant: ${apps.length} apps, ${assistants.length} conversations, '
+      '${actions.length} actions, all worded',
+    );
     return;
   }
   for (final p in problems) {

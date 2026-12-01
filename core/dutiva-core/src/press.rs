@@ -2767,7 +2767,12 @@ mod tests {
         );
         assert_eq!(r.top_outlets[0].name, "Toronto Star");
         assert_eq!(r.top_outlets[0].count, 2);
-        assert_eq!(r.months[..2], ["2026-11".to_owned(), "2026-10".to_owned()]);
+        // Months with data and the current one, newest first: the keyword
+        // checks are today's, so the list starts with whatever month the
+        // test runs in (it failed on 2026-12-01 when it named November).
+        assert!(r.months.windows(2).all(|w| w[0] > w[1]));
+        let nov = r.months.iter().position(|m| m == "2026-11").unwrap();
+        assert_eq!(r.months[nov + 1], "2026-10");
         let oct = core.press_report("2026-10", "2026-11-23").unwrap();
         assert_eq!(oct.coverage, 1);
         // The keyword was checked today, in whatever month the test runs.

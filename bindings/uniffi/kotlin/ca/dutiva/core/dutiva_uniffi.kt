@@ -1807,6 +1807,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note(
@@ -2676,7 +2678,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3383,6 +3385,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -4610,7 +4614,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread() and 0xFFFF) != 23291) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 22334) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 61983) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run() and 0xFFFF) != 8278) {
@@ -4670,7 +4674,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn() and 0xFFFF) != 11221) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() and 0xFFFF) != 60822) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() and 0xFFFF) != 46867) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model() and 0xFFFF) != 39289) {
@@ -5730,6 +5734,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() and 0xFFFF) != 34177) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread() and 0xFFFF) != 7956) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread() and 0xFFFF) != 10368) {
@@ -8219,7 +8226,7 @@ public interface DutivaCoreInterface {
     fun `forgetCareersClaireThread`(`threadId`: kotlin.String)
     
     /**
-     * Forgets one conversation kept on this device.
+     * Deletes one conversation: here, or on the server first (online).
      */
     fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
     
@@ -8340,9 +8347,10 @@ public interface DutivaCoreInterface {
     fun `hrAdvisorLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): HrAdvisorTurn
     
     /**
-     * One conversation's messages, oldest first.
+     * One conversation's messages, oldest first, each reply with what it
+     * showed when it came.
      */
-    fun `hrAdvisorMessages`(`threadId`: kotlin.String): List<HrAdvisorMessage>
+    fun `hrAdvisorMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<HrAdvisorMessage>
     
     /**
      * The member's own model, if one is kept.
@@ -10342,6 +10350,12 @@ public interface DutivaCoreInterface {
      * `InvalidCheckin` for an item that is gone.
      */
     fun `removeRecordItem`(`id`: kotlin.String)
+    
+    /**
+     * Names a conversation on this device; an empty name goes back to
+     * its first words.
+     */
+    fun `renameHrAdvisorThread`(`threadId`: kotlin.String, `title`: kotlin.String)
     
     /**
      * Gives a conversation the member's own title; empty resets it.
@@ -14140,7 +14154,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Forgets one conversation kept on this device.
+     * Deletes one conversation: here, or on the server first (online).
      */
     @Throws(DutivaException::class)override fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
         = 
@@ -14508,16 +14522,18 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * One conversation's messages, oldest first.
+     * One conversation's messages, oldest first, each reply with what it
+     * showed when it came.
      */
-    @Throws(DutivaException::class)override fun `hrAdvisorMessages`(`threadId`: kotlin.String): List<HrAdvisorMessage> {
+    @Throws(DutivaException::class)override fun `hrAdvisorMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<HrAdvisorMessage> {
             return FfiConverterSequenceTypeHrAdvisorMessage.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(
         it,
         
-        FfiConverterString.lower(`threadId`),_status)
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -21111,6 +21127,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Names a conversation on this device; an empty name goes back to
+     * its first words.
+     */
+    @Throws(DutivaException::class)override fun `renameHrAdvisorThread`(`threadId`: kotlin.String, `title`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_rename_hr_advisor_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`title`),_status)
 }
     }
     
@@ -33829,6 +33864,31 @@ data class HrAdvisorMessage (
      * When (RFC 3339), if known.
      */
     var `at`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction the server read for this reply.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * The legal basis the server named for this reply.
+     */
+    var `legalBasis`: List<kotlin.String>
+    , 
+    /**
+     * The server's warnings and notices for this reply.
+     */
+    var `notes`: List<kotlin.String>
+    , 
+    /**
+     * A professional should review this reply.
+     */
+    var `professionalReview`: kotlin.Boolean
+    , 
+    /**
+     * The reply stopped before it was finished.
+     */
+    var `cutShort`: kotlin.Boolean
     
 ){
     
@@ -33848,19 +33908,34 @@ public object FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer<HrAdvisor
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
     override fun allocationSize(value: HrAdvisorMessage) = (
             FfiConverterString.allocationSize(value.`role`) +
             FfiConverterString.allocationSize(value.`content`) +
-            FfiConverterOptionalString.allocationSize(value.`at`)
+            FfiConverterOptionalString.allocationSize(value.`at`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterSequenceString.allocationSize(value.`legalBasis`) +
+            FfiConverterSequenceString.allocationSize(value.`notes`) +
+            FfiConverterBoolean.allocationSize(value.`professionalReview`) +
+            FfiConverterBoolean.allocationSize(value.`cutShort`)
     )
 
     override fun write(value: HrAdvisorMessage, buf: ByteBuffer) {
             FfiConverterString.write(value.`role`, buf)
             FfiConverterString.write(value.`content`, buf)
             FfiConverterOptionalString.write(value.`at`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterSequenceString.write(value.`legalBasis`, buf)
+            FfiConverterSequenceString.write(value.`notes`, buf)
+            FfiConverterBoolean.write(value.`professionalReview`, buf)
+            FfiConverterBoolean.write(value.`cutShort`, buf)
     }
 }
 
@@ -33919,6 +33994,11 @@ data class HrAdvisorReply (
      * Actions the server proposes this turn, for the member to confirm.
      */
     var `actions`: List<HrProposedAction>
+    , 
+    /**
+     * The reply stopped before it was finished.
+     */
+    var `cutShort`: kotlin.Boolean
     
 ){
     
@@ -33945,6 +34025,7 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceTypeHrProposedAction.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -33958,7 +34039,8 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterSequenceString.allocationSize(value.`legalBasis`) +
             FfiConverterSequenceString.allocationSize(value.`notes`) +
             FfiConverterBoolean.allocationSize(value.`professionalReview`) +
-            FfiConverterSequenceTypeHrProposedAction.allocationSize(value.`actions`)
+            FfiConverterSequenceTypeHrProposedAction.allocationSize(value.`actions`) +
+            FfiConverterBoolean.allocationSize(value.`cutShort`)
     )
 
     override fun write(value: HrAdvisorReply, buf: ByteBuffer) {
@@ -33972,6 +34054,7 @@ public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorRe
             FfiConverterSequenceString.write(value.`notes`, buf)
             FfiConverterBoolean.write(value.`professionalReview`, buf)
             FfiConverterSequenceTypeHrProposedAction.write(value.`actions`, buf)
+            FfiConverterBoolean.write(value.`cutShort`, buf)
     }
 }
 

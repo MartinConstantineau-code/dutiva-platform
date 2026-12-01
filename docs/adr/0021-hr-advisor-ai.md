@@ -1,6 +1,7 @@
 # ADR-0021: HR's Advisor on the one AI pattern
 
-**Status:** Accepted (2026-11-22). Built in step 3 of ADR-0020.
+**Status:** Accepted (2026-11-22). Built in step 3 of ADR-0020. Amended
+2026-11-30: the assistant is named **Hart** (decision 1, below).
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** the Advisor in `apps/hr` and `dutiva-core`'s HR domain.
@@ -27,7 +28,9 @@ decision 10 asks each product to adopt it in an ADR of its own),
 ## Decision
 
 1. **The assistant is "the Advisor"** (`Conseiller` in French), in HR
-   only.
+   only. *Amended 2026-11-30: it is **Hart**, in both languages, named in
+   the pattern of the other apps' assistants (Claire, Helm, Mira, Paige,
+   Tally, Vigil). See the amendment at the end.*
 2. **All three places to think.** `dutiva` is `advisor-chat` and the
    default; `device` is the device's own model through
    `dutiva_device_ai`; `own` is the organization's or member's own
@@ -66,3 +69,43 @@ decision 10 asks each product to adopt it in an ADR of its own),
   from this ADR's acceptance.
 - The organization's data never reaches a model the server cannot see
   through the app: a member who wants grounded answers uses `dutiva`.
+
+## Amendment (2026-11-30): Hart, and one way to converse
+
+The founder named HR's assistant **Hart** after the Advisor audit
+(2026-11-30), in the pattern of the other apps' assistants. The name is
+the same in French ("Demandez à Hart", "Où Hart réfléchit").
+
+- **What changed.** Every string the person sees (the rail, the tab,
+  the page titles, "Ask Hart", "Where Hart thinks"), the local prompt
+  ("You are Hart, the assistant inside Dutiva HR…" / "Vous êtes Hart,
+  l’assistant de Dutiva RH…"), the site's assistants page and HR's
+  product pages. The app's addresses moved to `/hart`, `/hart/<id>`,
+  `/hart/new`, `/hart/device` and `/hart/estimates`; an old `/advisor`
+  link still lands.
+- **What did not.** Internal identifiers keep their names: the module
+  `advisor` (the server's), `advisor-chat`, the `conversations` table,
+  the core's `hr_advisor_*` calls. Legal texts that name "the Advisor"
+  wait for the founder's review before they change.
+- **One way to converse, in every app.** The audit's findings became
+  shared pieces in `dutiva_assistant` that every assistant draws, and
+  `tool/check_assistant.dart` checks it: Enter sends on a computer
+  (Shift+Enter adds a line; a phone's return key adds a line); a
+  conversation opens at its newest message and a new reply shows from
+  its start; an answer is as wide as the pane allows, up to a
+  comfortable line; Copy under each answer copies plain text; and an
+  answer that stopped before it was finished says so, with Continue to
+  ask for the rest.
+- **HR's conversations.** The core keeps what each reply showed
+  (jurisdiction, legal basis, notes, professional review) and whether it
+  stopped too soon (the server's `finish_reason`, a model's
+  `finish_reason`/`done_reason`, or a reply ending mid-sentence). A
+  conversation is renamed on the device (80 characters at most; empty
+  gives back its first question) and deleted for good: a server one on
+  the server first, online, then here. On a computer the conversation
+  sits beside the list with its own title, menu and close; past ten
+  conversations, a box finds one. An empty conversation offers what to
+  ask, from the workspace (an overdue task, the policies an employer
+  this size needs, notice in its province). A model on the device shows
+  its words as they come. "Dutiva" in "Where Hart thinks" shows off
+  while Dutiva's cloud AI is off.

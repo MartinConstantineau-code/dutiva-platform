@@ -10,7 +10,14 @@
 //
 // Vigil opens from the button at the top of every page rather than a sixth
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
+//
+// A conversation opens at its newest message and follows a new reply to
+// its start; an answer keeps a readable width, copies, and asks for the
+// rest when it stopped too soon; on a computer Enter sends (the Advisor
+// audit, 2026-11-30, for every assistant).
 
+import 'package:dutiva_assistant/dutiva_assistant.dart'
+    show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/markdown.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -216,6 +223,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _sources = const [];
   SentinelVigilReply? _crisis;
   final _text = TextEditingController();
+  final _follow = ConversationFollow();
   List<SentinelAttachment> _files = const [];
   bool _busy = false;
   Msg? _error;
@@ -240,19 +248,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void dispose() {
     _text.dispose();
+    _follow.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Reads the conversation; it opens at its newest message, and a new
+  /// reply shows from its start.
+  Future<void> _load({bool reply = false}) async {
     final t = _thread;
     if (t == null) return;
     final m = await _core.vigilMessages(t);
-    if (mounted) setState(() => _messages = m);
+    if (!mounted) return;
+    setState(() => _messages = m);
+    reply ? _follow.toNewest() : _follow.toEnd();
   }
 
-  Future<void> _send() async {
-    final text = _text.text.trim();
-    final files = _files;
+  /// Sends the box's words and files, or [said] alone (Continue).
+  Future<void> _send([String? said]) async {
+    final text = (said ?? _text.text).trim();
+    final files = said == null ? _files : const <SentinelAttachment>[];
     if (text.isEmpty && files.isEmpty || _busy) return;
     final lang = context.isFrench ? 'fr' : 'en';
     setState(() {
@@ -260,6 +274,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _error = null;
       _crisis = null;
     });
+    _follow.toEnd();
     try {
       final r = await askVigil(
         _core,
@@ -269,15 +284,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
         lang: lang,
         files: files,
       );
-      _text.clear();
-      _files = const [];
+      // Words sent from elsewhere (a suggestion, Continue) leave the box
+      // and its files as they were.
+      if (said == null) {
+        _text.clear();
+        _files = const [];
+      }
       if (r.kind == 'crisis') {
         setState(() => _crisis = r);
       } else {
         Feel.commit();
         _thread = r.threadId ?? _thread;
         _sources = r.sources;
-        await _load();
+        await _load(reply: true);
         // A proposal waits on Watch: the review inbox shows it at once.
         if (r.suggestionId != null) await widget.workspace.changed();
       }
@@ -300,6 +319,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
     final local = _thread?.startsWith('local-') ?? false;
+    final newest = _messages.lastIndexWhere((m) => m.role != 'user');
     return DutivaPage(
       title: context.t(SentinelVigil.name),
       actions: [
@@ -316,6 +336,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           Expanded(
             child: ListView(
+              controller: _follow.scroll,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(Space.lg),
               children: [
@@ -326,7 +347,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   warmUp: warmUpOf(widget.workspace.models),
                 ),
                 if (_messages.isEmpty && _crisis == null) Quiet(context.t(SentinelVigil.intro)),
-                for (final m in _messages) _Bubble(message: m),
+                for (final (i, m) in _messages.indexed)
+                  if (m.role == 'user')
+                    _Bubble(message: m)
+                  else
+                    Column(
+                      key: i == newest ? _follow.newest : null,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Bubble(message: m),
+                        ReplyTools(
+                          text: m.content,
+                          newest: i == newest,
+                          enabled: !_busy,
+                          onContinue: () => _send(context.t(ConversationText.keepGoingAsk)),
+                        ),
+                      ],
+                    ),
                 if (_sources.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.sm),
@@ -372,14 +409,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   onPressed: _busy ? null : _attach,
                 ),
                 Expanded(
-                  child: TextField(
-                    key: const ValueKey('vigil-text'),
+                  child: SendOnEnter(
                     controller: _text,
-                    minLines: 1,
-                    maxLines: 5,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: context.t(SentinelVigil.askHint)),
+                    enabled: !_busy,
+                    onSend: _send,
+                    child: TextField(
+                      key: const ValueKey('vigil-text'),
+                      controller: _text,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: onComputer
+                            ? '${context.t(SentinelVigil.askHint)} · ${context.t(ConversationText.enterSends)}'
+                            : context.t(SentinelVigil.askHint),
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -405,38 +450,35 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final mine = message.role == 'user';
-    return Align(
-      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: Space.sm),
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
-            color: mine ? t.raised : t.panel,
-            border: Border.all(color: t.line),
-            borderRadius: BorderRadius.circular(Radii.panel),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (mine)
-                SelectableText(message.content)
-              else
-                MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
-              if (message.suggestionId != null) ...[
-                const SizedBox(height: Space.sm),
-                Row(
-                  key: ValueKey('proposed-${message.suggestionId}'),
-                  children: [
-                    Icon(LucideIcons.inbox, size: 16, color: t.text2),
-                    const SizedBox(width: Space.xs),
-                    Expanded(child: Quiet(context.t(SentinelVigil.proposed))),
-                  ],
-                ),
-              ],
+    return AnswerWidth(
+      mine: mine,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: Space.sm),
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: mine ? t.raised : t.panel,
+          border: Border.all(color: t.line),
+          borderRadius: BorderRadius.circular(Radii.panel),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (mine)
+              SelectableText(message.content)
+            else
+              MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
+            if (message.suggestionId != null) ...[
+              const SizedBox(height: Space.sm),
+              Row(
+                key: ValueKey('proposed-${message.suggestionId}'),
+                children: [
+                  Icon(LucideIcons.inbox, size: 16, color: t.text2),
+                  const SizedBox(width: Space.xs),
+                  Expanded(child: Quiet(context.t(SentinelVigil.proposed))),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

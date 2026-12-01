@@ -5731,11 +5731,16 @@ impl DutivaCore {
             .collect())
     }
 
-    /// One conversation's messages, oldest first.
-    pub fn hr_advisor_messages(&self, thread_id: String) -> Result<Vec<HrAdvisorMessage>, Failure> {
+    /// One conversation's messages, oldest first, each reply with what it
+    /// showed when it came.
+    pub fn hr_advisor_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<HrAdvisorMessage>, Failure> {
         Ok(self
             .0
-            .hr_advisor_messages(&thread_id)?
+            .hr_advisor_messages(&thread_id, &lang)?
             .into_iter()
             .map(hr_advisor_message_out)
             .collect())
@@ -5784,9 +5789,19 @@ impl DutivaCore {
         )?))
     }
 
-    /// Forgets one conversation kept on this device.
+    /// Deletes one conversation: here, or on the server first (online).
     pub fn forget_hr_advisor_thread(&self, thread_id: String) -> Result<(), Failure> {
         Ok(self.0.forget_hr_advisor_thread(&thread_id)?)
+    }
+
+    /// Names a conversation on this device; an empty name goes back to
+    /// its first words.
+    pub fn rename_hr_advisor_thread(
+        &self,
+        thread_id: String,
+        title: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.rename_hr_advisor_thread(&thread_id, &title)?)
     }
 
     /// The organization's documents.
@@ -10441,6 +10456,16 @@ pub struct HrAdvisorMessage {
     pub content: String,
     /// When (RFC 3339), if known.
     pub at: Option<String>,
+    /// The jurisdiction the server read for this reply.
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named for this reply.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices for this reply.
+    pub notes: Vec<String>,
+    /// A professional should review this reply.
+    pub professional_review: bool,
+    /// The reply stopped before it was finished.
+    pub cut_short: bool,
 }
 
 /// What a send gave back.
@@ -10466,6 +10491,8 @@ pub struct HrAdvisorReply {
     pub professional_review: bool,
     /// Actions the server proposes this turn, for the member to confirm.
     pub actions: Vec<HrProposedAction>,
+    /// The reply stopped before it was finished.
+    pub cut_short: bool,
 }
 
 /// One line of a turn for a device model.
@@ -10513,6 +10540,11 @@ fn hr_advisor_message_out(x: dutiva_core::hr_advisor::HrAdvisorMessage) -> HrAdv
         role: x.role,
         content: x.content,
         at: x.at,
+        jurisdiction: x.jurisdiction,
+        legal_basis: x.legal_basis,
+        notes: x.notes,
+        professional_review: x.professional_review,
+        cut_short: x.cut_short,
     }
 }
 
@@ -10528,6 +10560,7 @@ fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisor
         notes: x.notes,
         professional_review: x.professional_review,
         actions: x.actions.into_iter().map(hr_proposed_action_out).collect(),
+        cut_short: x.cut_short,
     }
 }
 

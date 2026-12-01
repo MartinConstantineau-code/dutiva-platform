@@ -20,6 +20,9 @@ abstract interface class DeviceEngine {
 
   /// The model's reply to [lines] (`system` first, the words last).
   Future<String> answer(List<HrChatLine> lines, {required String lang});
+
+  /// The same answer, piece by piece as the model writes it.
+  Stream<String> stream(List<HrChatLine> lines, {required String lang});
 }
 
 /// The device's model, whichever answers here: the platform's own when it
@@ -37,7 +40,11 @@ class DeviceAiEngine implements DeviceEngine {
 
   @override
   Future<String> answer(List<HrChatLine> lines, {required String lang}) =>
-      _ai.reply([for (final l in lines) (role: l.role, content: l.content)], lang: lang).join();
+      stream(lines, lang: lang).join();
+
+  @override
+  Stream<String> stream(List<HrChatLine> lines, {required String lang}) =>
+      _ai.reply([for (final l in lines) (role: l.role, content: l.content)], lang: lang);
 }
 
 /// What this device can do, for the settings screen and the chat.

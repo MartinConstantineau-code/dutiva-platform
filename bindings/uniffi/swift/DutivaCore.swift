@@ -1694,7 +1694,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func forgetCareersClaireThread(threadId: String) throws 
     
     /**
-     * Forgets one conversation kept on this device.
+     * Deletes one conversation: here, or on the server first (online).
      */
     func forgetHrAdvisorThread(threadId: String) throws 
     
@@ -1815,9 +1815,10 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrAdvisorLocalTurn(threadId: String?, text: String, lang: String) throws  -> HrAdvisorTurn
     
     /**
-     * One conversation's messages, oldest first.
+     * One conversation's messages, oldest first, each reply with what it
+     * showed when it came.
      */
-    func hrAdvisorMessages(threadId: String) throws  -> [HrAdvisorMessage]
+    func hrAdvisorMessages(threadId: String, lang: String) throws  -> [HrAdvisorMessage]
     
     /**
      * The member's own model, if one is kept.
@@ -3817,6 +3818,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidCheckin` for an item that is gone.
      */
     func removeRecordItem(id: String) throws 
+    
+    /**
+     * Names a conversation on this device; an empty name goes back to
+     * its first words.
+     */
+    func renameHrAdvisorThread(threadId: String, title: String) throws 
     
     /**
      * Gives a conversation the member's own title; empty resets it.
@@ -7146,7 +7153,7 @@ open func forgetCareersClaireThread(threadId: String)throws   {try rustCallWithE
 }
     
     /**
-     * Forgets one conversation kept on this device.
+     * Deletes one conversation: here, or on the server first (online).
      */
 open func forgetHrAdvisorThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -7417,14 +7424,16 @@ open func hrAdvisorLocalTurn(threadId: String?, text: String, lang: String)throw
 }
     
     /**
-     * One conversation's messages, oldest first.
+     * One conversation's messages, oldest first, each reply with what it
+     * showed when it came.
      */
-open func hrAdvisorMessages(threadId: String)throws  -> [HrAdvisorMessage]  {
+open func hrAdvisorMessages(threadId: String, lang: String)throws  -> [HrAdvisorMessage]  {
     return try  FfiConverterSequenceTypeHrAdvisorMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(
             self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -12253,6 +12262,20 @@ open func removeRecordItem(id: String)throws   {try rustCallWithError(FfiConvert
     uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Names a conversation on this device; an empty name goes back to
+     * its first words.
+     */
+open func renameHrAdvisorThread(threadId: String, title: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_rename_hr_advisor_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(title),uniffiCallStatus
     )
 }
 }
@@ -24331,6 +24354,26 @@ public struct HrAdvisorMessage: Equatable, Hashable {
      * When (RFC 3339), if known.
      */
     public var at: String?
+    /**
+     * The jurisdiction the server read for this reply.
+     */
+    public var jurisdiction: String?
+    /**
+     * The legal basis the server named for this reply.
+     */
+    public var legalBasis: [String]
+    /**
+     * The server's warnings and notices for this reply.
+     */
+    public var notes: [String]
+    /**
+     * A professional should review this reply.
+     */
+    public var professionalReview: Bool
+    /**
+     * The reply stopped before it was finished.
+     */
+    public var cutShort: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -24343,10 +24386,30 @@ public struct HrAdvisorMessage: Equatable, Hashable {
          */content: String, 
         /**
          * When (RFC 3339), if known.
-         */at: String?) {
+         */at: String?, 
+        /**
+         * The jurisdiction the server read for this reply.
+         */jurisdiction: String?, 
+        /**
+         * The legal basis the server named for this reply.
+         */legalBasis: [String], 
+        /**
+         * The server's warnings and notices for this reply.
+         */notes: [String], 
+        /**
+         * A professional should review this reply.
+         */professionalReview: Bool, 
+        /**
+         * The reply stopped before it was finished.
+         */cutShort: Bool) {
         self.role = role
         self.content = content
         self.at = at
+        self.jurisdiction = jurisdiction
+        self.legalBasis = legalBasis
+        self.notes = notes
+        self.professionalReview = professionalReview
+        self.cutShort = cutShort
     }
 
     
@@ -24367,7 +24430,12 @@ public struct FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer {
             try HrAdvisorMessage(
                 role: FfiConverterString.read(from: &buf), 
                 content: FfiConverterString.read(from: &buf), 
-                at: FfiConverterOptionString.read(from: &buf)
+                at: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                legalBasis: FfiConverterSequenceString.read(from: &buf), 
+                notes: FfiConverterSequenceString.read(from: &buf), 
+                professionalReview: FfiConverterBool.read(from: &buf), 
+                cutShort: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -24375,6 +24443,11 @@ public struct FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer {
         FfiConverterString.write(value.role, into: &buf)
         FfiConverterString.write(value.content, into: &buf)
         FfiConverterOptionString.write(value.at, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterSequenceString.write(value.legalBasis, into: &buf)
+        FfiConverterSequenceString.write(value.notes, into: &buf)
+        FfiConverterBool.write(value.professionalReview, into: &buf)
+        FfiConverterBool.write(value.cutShort, into: &buf)
     }
 }
 
@@ -24438,6 +24511,10 @@ public struct HrAdvisorReply: Equatable, Hashable {
      * Actions the server proposes this turn, for the member to confirm.
      */
     public var actions: [HrProposedAction]
+    /**
+     * The reply stopped before it was finished.
+     */
+    public var cutShort: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -24471,7 +24548,10 @@ public struct HrAdvisorReply: Equatable, Hashable {
          */professionalReview: Bool, 
         /**
          * Actions the server proposes this turn, for the member to confirm.
-         */actions: [HrProposedAction]) {
+         */actions: [HrProposedAction], 
+        /**
+         * The reply stopped before it was finished.
+         */cutShort: Bool) {
         self.kind = kind
         self.threadId = threadId
         self.reply = reply
@@ -24482,6 +24562,7 @@ public struct HrAdvisorReply: Equatable, Hashable {
         self.notes = notes
         self.professionalReview = professionalReview
         self.actions = actions
+        self.cutShort = cutShort
     }
 
     
@@ -24509,7 +24590,8 @@ public struct FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer {
                 legalBasis: FfiConverterSequenceString.read(from: &buf), 
                 notes: FfiConverterSequenceString.read(from: &buf), 
                 professionalReview: FfiConverterBool.read(from: &buf), 
-                actions: FfiConverterSequenceTypeHrProposedAction.read(from: &buf)
+                actions: FfiConverterSequenceTypeHrProposedAction.read(from: &buf), 
+                cutShort: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -24524,6 +24606,7 @@ public struct FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.notes, into: &buf)
         FfiConverterBool.write(value.professionalReview, into: &buf)
         FfiConverterSequenceTypeHrProposedAction.write(value.actions, into: &buf)
+        FfiConverterBool.write(value.cutShort, into: &buf)
     }
 }
 
@@ -68187,7 +68270,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_careers_claire_thread() != 23291) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() != 22334) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() != 61983) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run() != 8278) {
@@ -68247,7 +68330,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn() != 11221) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() != 60822) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() != 46867) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model() != 39289) {
@@ -69307,6 +69390,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() != 34177) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_hr_advisor_thread() != 7956) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread() != 10368) {

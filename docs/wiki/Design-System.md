@@ -266,8 +266,32 @@ drawing its own:
   deploy serves every `/app/<path>` without a file extension from the
   app's page (`deploy/vercel.dart`, `deploy/middleware.js`).
 - **`markdown.dart`.** `MarkdownText` draws an assistant's reply
-  (paragraphs, headings, lists, bold, italic, code, links) instead of
-  showing its asterisks; the person's own words stay as typed.
+  (paragraphs, headings, lists nested by their indent, bold, italic,
+  code, links) instead of showing its asterisks; the person's own words
+  stay as typed. A symbol a model writes (⚠, ✅, ❌, 📌, 💡…) is drawn as
+  the matching Lucide icon in the text's colour, and any other emoji is
+  left out rather than drawn in a font the page may not have;
+  `markdownPlain` gives the words without marks, for Copy.
+
+### A conversation (`dutiva_assistant`, the Advisor audit, 2026-11-30)
+
+Every assistant's conversation draws the same pieces from
+`packages/dutiva_assistant/lib/conversation.dart`, with the app's own
+look (`tool/check_assistant.dart` checks each app):
+
+- **`SendOnEnter`** wraps the box (`TextInputAction.newline`): on a
+  computer Enter sends and Shift+Enter adds a line, a word being
+  composed never sent; a phone's return key adds a line. The hint says
+  so on a computer (`ConversationText.enterSends`).
+- **`ConversationFollow`**: the list opens at its newest message
+  (`toEnd`) and a new reply shows from its first line (`toNewest`, on
+  the reply's key).
+- **`AnswerWidth`**: a message as wide as `answerMaxWidth` allows
+  (most of a phone's pane, never past a comfortable line).
+- **`CopyReply`**, **`CutShortNotice`** and **`ReplyTools`** (both, with
+  what the app adds beside Copy): Copy gives plain text; an answer that
+  stopped before it was finished (the core's mark, or `endsMidSentence`)
+  says so, with Continue sending `ConversationText.keepGoingAsk`.
 - **`date_input.dart`.** `DateInput` takes a date typed as `YYYY-MM-DD`
   or picked from the calendar, and reads it back in words.
 
