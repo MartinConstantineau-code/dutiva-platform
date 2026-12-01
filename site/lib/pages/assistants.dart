@@ -20,10 +20,10 @@ const assistants = [
     'Hart',
     hr,
     Msg(
-      'Answers HR questions. It names the statute, not just the province, and can draft the '
+      'Answers HR questions. She names the statute, not just the province, and can draft the '
           'next step for your review.',
       // [FR self-authored]
-      'Répond aux questions RH. Il nomme la loi, pas seulement la province, et peut rédiger la '
+      'Répond aux questions RH. Elle nomme la loi, pas seulement la province, et peut rédiger la '
           'prochaine étape pour que vous la révisiez.',
     ),
   ),

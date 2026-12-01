@@ -74,7 +74,9 @@ decision 10 asks each product to adopt it in an ADR of its own),
 
 The founder named HR's assistant **Hart** after the Advisor audit
 (2026-11-30), in the pattern of the other apps' assistants. The name is
-the same in French ("Demandez à Hart", "Où Hart réfléchit").
+the same in French ("Demandez à Hart", "Où Hart réfléchit"). Hart is
+"she" / "elle", as her portrait shows ("Hart est une assistante IA";
+the local prompt: "Vous êtes Hart, l’assistante de Dutiva RH").
 
 - **What changed.** Every string the person sees (the rail, the tab,
   the page titles, "Ask Hart", "Where Hart thinks"), the local prompt
@@ -85,8 +87,9 @@ the same in French ("Demandez à Hart", "Où Hart réfléchit").
   link still lands.
 - **What did not.** Internal identifiers keep their names: the module
   `advisor` (the server's), `advisor-chat`, the `conversations` table,
-  the core's `hr_advisor_*` calls. Legal texts that name "the Advisor"
-  wait for the founder's review before they change.
+  the core's `hr_advisor_*` calls. The site's legal texts name Hart too
+  (the founder, 2026-11-30); "Conseiller juridique" (legal counsel)
+  stays.
 - **One way to converse, in every app.** The audit's findings became
   shared pieces in `dutiva_assistant` that every assistant draws, and
   `tool/check_assistant.dart` checks it: Enter sends on a computer

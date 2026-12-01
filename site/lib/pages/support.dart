@@ -160,7 +160,7 @@ const statusAsOf = '2026-11-26';
 
 const _services = [
   Msg('Platform', 'Plateforme'),
-  Msg('Hart (AI assistant)', 'Hart (assistant IA)'),
+  Msg('Hart (AI assistant)', 'Hart (assistante IA)'),
   Msg('HR documents', 'Documents RH'),
   Msg('Support', 'Soutien'),
 ];
@@ -176,8 +176,8 @@ final statusPage = Page(
     'The current status of Dutiva’s HR services, self-reported by our team: the platform, '
         'Hart, HR documents and support.',
     // [FR self-authored]
-    'L’état actuel des services RH de Dutiva, déclaré par notre équipe : la plateforme, le '
-        'Hart (assistant IA), les documents RH et le soutien.',
+    'L’état actuel des services RH de Dutiva, déclaré par notre équipe : la plateforme, '
+        'Hart (assistante IA), les documents RH et le soutien.',
   ),
   body: (l) {
     final rows = _services

@@ -1224,7 +1224,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `AgentText.suggest` | Help when I ask | Aidez-moi quand je le demande | _not shown yet_ |
 | `AgentText.suggestBody` | {assistant} looks only when you ask, and every suggestion waits for you. | {assistant} ne regarde que lorsque vous le demandez, et chaque suggestion vous attend. | _not shown yet_ |
 | `AgentText.prepare` | Do the legwork for me | Préparez le travail pour moi | _not shown yet_ |
-| `AgentText.prepareBody` | {assistant} looks on its own and prepares suggestions. Nothing changes until you approve. | {assistant} regarde sans que vous le demandiez et prépare des suggestions. Rien ne change sans votre accord. | _not shown yet_ |
+| `AgentText.prepareBody` | {assistant} looks without being asked and prepares suggestions. Nothing changes until you approve. | {assistant} regarde sans que vous le demandiez et prépare des suggestions. Rien ne change sans votre accord. | _not shown yet_ |
 | `AgentText.heading` | Help from {assistant} | Aide de {assistant} | HR: Home, All areas |
 | `AgentText.oneDutiva` | {assistant} is part of Dutiva: the same help, working the same way, in every Dutiva app. What you choose here is for this app only, and what {assistant} sees stays here. | {assistant} fait partie de Dutiva : la même aide, de la même façon, dans chaque app Dutiva. Ce que vous choisissez ici ne vaut que pour cette app, et ce que {assistant} voit y reste. | _not shown yet_ |
 | `AgentText.notChosen` | Not chosen yet: {assistant} works as marked below until you pick a level. | Pas encore choisi : {assistant} fonctionne comme indiqué ci-dessous jusqu’à ce que vous choisissiez un niveau. | _not shown yet_ |
@@ -1998,7 +1998,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCommon.casesTitle` | What needs care | Ce qui demande du soin | HR: People and Cases |
 | `HrCommon.casesEmpty` | No open cases. Open ones come first; resolved ones stay visible, at the end. | Aucun dossier ouvert. Les dossiers ouverts viennent d’abord; les dossiers réglés restent visibles, à la fin. | HR: People and Cases |
 | `HrCommon.advisorTitle` | Ask, in plain words | Demandez, en mots simples | HR: Hart |
-| `HrCommon.advisorIntro` | Hart proposes; you approve. Until it is in the app, these estimates check the statutory minimums. | Hart propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi. | HR: Hart |
+| `HrCommon.advisorIntro` | Hart proposes; you approve. These estimates check the statutory minimums. | Hart propose; vous approuvez. Ces estimations vérifient les minimums prévus par la loi. | HR: Hart |
 | `HrCommon.language` | Language | Langue | HR: Home, All areas |
 | `HrCommon.theme` | Theme | Thème | HR: Home, All areas |
 | `HrCommon.themeSystem` | System | Système | HR: Home, All areas |
@@ -2630,7 +2630,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCare.topicComplaint` | A complaint | Une plainte | HR: Export, help, Hart's memory |
 | `HrCare.topicOther` | Something else | Autre chose | HR: Export, help, Hart's memory |
 | `HrCare.memory` | What Hart remembers | Ce que Hart retient | HR: Export, help, Hart's memory; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: hr_places |
-| `HrCare.memoryNote` | Facts Hart keeps to answer better. One it inferred waits for a person to confirm it; forget anything that should not be kept. | Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé. | HR: Export, help, Hart's memory |
+| `HrCare.memoryNote` | Facts Hart keeps to answer better. One she inferred waits for a person to confirm it; forget anything that should not be kept. | Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé. | HR: Export, help, Hart's memory |
 | `HrCare.memoryEmpty` | Nothing kept yet. | Rien de gardé pour l’instant. | HR: Export, help, Hart's memory |
 | `HrCare.inferred` | Inferred, not confirmed | Déduit, non confirmé | HR: Export, help, Hart's memory |
 | `HrCare.confirmed` | Confirmed | Confirmé | HR: Export, help, Hart's memory |

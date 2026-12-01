@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI &amp; Technology Policy | Dutiva</title>
-<meta name="description" content="AI &amp; Technology Policy: How Advisor and generation features are built and used. Official Dutiva Canada Inc. policy document.">
+<meta name="description" content="AI &amp; Technology Policy: How Hart and generation features are built and used. Official Dutiva Canada Inc. policy document.">
 <link rel="canonical" href="https://dutiva.ca/legal/ai-technology">
 <link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/legal/ai-technology">
 <link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/juridique/politique-ia-technologie">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dutiva">
 <meta property="og:title" content="AI &amp; Technology Policy | Dutiva">
-<meta property="og:description" content="AI &amp; Technology Policy: How Advisor and generation features are built and used. Official Dutiva Canada Inc. policy document.">
+<meta property="og:description" content="AI &amp; Technology Policy: How Hart and generation features are built and used. Official Dutiva Canada Inc. policy document.">
 <meta property="og:url" content="https://dutiva.ca/legal/ai-technology">
 <meta property="og:locale" content="en_CA">
 <meta property="og:locale:alternate" content="fr_CA">
@@ -51,21 +51,21 @@
 <div>
 <h1>AI &amp; Technology Policy</h1>
 <p class="fine">Last updated: <time datetime="2026-08-26">August 26, 2026</time> · Effective date: <time datetime="2026-06-01">June 1, 2026</time></p>
-<div class="callout"><p>This Policy explains the technology used to operate Dutiva, including the current Advisor model flow, technology providers, data-handling boundaries, retrieval controls, and safeguards around AI-assisted HR workflows.</p><p>This Policy should be read together with the Privacy Policy, Terms of Service, Legal Disclaimer, AI Usage Disclosure, Data Processing Agreement, and Data Retention and Deletion Policy.</p></div>
+<div class="callout"><p>This Policy explains the technology used to operate Dutiva, including the current Hart model flow, technology providers, data-handling boundaries, retrieval controls, and safeguards around AI-assisted HR workflows.</p><p>This Policy should be read together with the Privacy Policy, Terms of Service, Legal Disclaimer, AI Usage Disclosure, Data Processing Agreement, and Data Retention and Deletion Policy.</p></div>
 <section><h2>1. Purpose and Scope</h2>
 <p>Dutiva is a Canadian HR compliance software-as-a-service platform for employers, HR professionals, and business operators. Some features use artificial intelligence, retrieval, automation, and third-party technology providers to support HR workflows.</p>
 <p>This Policy is intended to provide practical transparency about how these technologies are currently used. It does not create service commitments beyond the Terms of Service and does not replace product-specific notices shown in the application.</p></section>
-<section><h2>2. Current Advisor Model Flow</h2>
-<p>Dutiva Advisor is served through Dutiva’s server-side advisor-chat edge function. The current production configuration routes Advisor messages to DigitalOcean Gradient AI and uses DeepSeek 3.2 (`deepseek-3.2`) to generate responses. The provider and model are resolved at request time from Dutiva’s routing table and can change without a software deploy.</p>
+<section><h2>2. Current Hart Model Flow</h2>
+<p>Hart is served through Dutiva’s server-side advisor-chat edge function. The current production configuration routes Hart messages to DigitalOcean Gradient AI and uses DeepSeek 3.2 (`deepseek-3.2`) to generate responses. The provider and model are resolved at request time from Dutiva’s routing table and can change without a software deploy.</p>
 <p>Dutiva may update models, providers, retrieval methods, system instructions, safety controls, and routing logic over time to improve reliability, bilingual performance, latency, cost, security, or responsible-use controls. Material public-facing changes will be reflected in this Policy, the AI Usage Disclosure, or in-product notices where appropriate.</p></section>
 <section><h2>3. What May Be Sent to AI Providers</h2>
-<p>Advisor requests may include:</p>
+<p>Hart requests may include:</p>
 <ul class="lines"><li>the user’s message;</li><li>limited recent conversation turns;</li><li>the selected province, territory, or federal regime;</li><li>retrieved HR guidance context;</li><li>the active workflow ID or template context; and</li><li>limited workspace context such as organization name, selected jurisdiction or coverage context, role, employer size, language preference, plan, and workflow state.</li></ul>
 <p>Dutiva limits context sent to AI providers to what is reasonably needed to generate a useful response. Dutiva does not intentionally include payment card numbers, banking credentials, full account identifiers, or billing portal credentials in AI requests.</p>
-<p>Users should not submit social insurance numbers, medical records, personal health information, banking details, protected employee records, collective agreement files, or other highly sensitive employee information to the Advisor unless Dutiva expressly provides a controlled workflow for that information and the customer has a lawful basis to use it.</p></section>
+<p>Users should not submit social insurance numbers, medical records, personal health information, banking details, protected employee records, collective agreement files, or other highly sensitive employee information to Hart unless Dutiva expressly provides a controlled workflow for that information and the customer has a lawful basis to use it.</p></section>
 <section><h2>4. Retrieval and Guidance Context</h2>
 <p>Dutiva may provide the model with internal HR guidance context from Dutiva’s compliance knowledge pipeline, including jurisdiction-specific notes, workflow checklists, template context, and structured guidance.</p>
-<p>The Advisor is instructed to use retrieved guidance where available, avoid inventing citations or statutory references, identify assumptions and uncertainty, and flag high-risk matters for qualified HR, legal, payroll, privacy, or other professional review.</p>
+<p>Hart is instructed to use retrieved guidance where available, avoid inventing citations or statutory references, identify assumptions and uncertainty, and flag high-risk matters for qualified HR, legal, payroll, privacy, or other professional review.</p>
 <p>Retrieved guidance improves grounding, but it does not guarantee that a response is complete, current, or suitable for the customer’s facts, workplace, contracts, policies, collective agreements, or industry.</p></section>
 <section><h2>5. Output Controls and Safety Measures</h2>
 <p>Dutiva applies practical controls around AI-assisted responses, including:</p>
@@ -73,15 +73,15 @@
 <p>These controls reduce risk, but they cannot eliminate AI errors or inappropriate outputs.</p></section>
 <section><h2>6. Technology Providers</h2>
 <p>Dutiva currently relies on the following core provider categories:</p>
-<ul class="lines"><li>Supabase: authentication, database, storage, edge functions, and app data infrastructure.</li><li>Vercel: hosting, serverless functions, deployment, and operational logs.</li><li>DigitalOcean Gradient AI: AI model routing and inference for Advisor-related features.</li><li>Stripe: subscription billing, checkout, invoices, tax, and payment processing.</li><li>Cloudflare: DNS, traffic routing, performance, availability, and network protection.</li><li>Google Analytics, if enabled: product or website analytics.</li><li>React and Vite: frontend application framework and build tooling.</li></ul>
+<ul class="lines"><li>Supabase: authentication, database, storage, edge functions, and app data infrastructure.</li><li>Vercel: hosting, serverless functions, deployment, and operational logs.</li><li>DigitalOcean Gradient AI: AI model routing and inference for Hart-related features.</li><li>Stripe: subscription billing, checkout, invoices, tax, and payment processing.</li><li>Cloudflare: DNS, traffic routing, performance, availability, and network protection.</li><li>Google Analytics, if enabled: product or website analytics.</li><li>React and Vite: frontend application framework and build tooling.</li></ul>
 <p>Not every provider receives every category of information. Provider access depends on the feature, configuration, and data required to operate that part of the service.</p></section>
 <section><h2>7. AI Limits and Professional Review</h2>
 <p>AI systems can produce inaccurate, incomplete, outdated, fabricated, biased, or internally inconsistent content. Dutiva does not guarantee that AI responses reflect all current statutes, regulations, case law, collective agreements, employment contracts, workplace policies, agency guidance, payroll requirements, human rights obligations, or workplace facts.</p>
 <p>Dutiva does not make final workplace decisions for customers. Employers, HR professionals, and authorized users remain responsible for reviewing outputs, confirming facts, applying current law and workplace context, documenting decisions, and obtaining qualified professional review where appropriate.</p>
 <p>Before acting on terminations, layoffs, accommodations, investigations, privacy incidents, pay equity, unionized workplace issues, executive compensation, cross-border employment arrangements, or other high-risk matters, customers should obtain qualified legal or professional review.</p></section>
 <section><h2>8. Data Retention, Training, and Product Improvement</h2>
-<p>Dutiva’s current browser workflow may keep Advisor conversation state in-session for user experience and workflow continuity. Dutiva may also process limited operational records, logs, usage signals, and security events to provide, troubleshoot, secure, monitor, and improve the service as described in the Privacy Policy and Data Retention and Deletion Policy.</p>
-<p>Dutiva does not use customer Advisor prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise.</p>
+<p>Dutiva’s current browser workflow may keep Hart conversation state in-session for user experience and workflow continuity. Dutiva may also process limited operational records, logs, usage signals, and security events to provide, troubleshoot, secure, monitor, and improve the service as described in the Privacy Policy and Data Retention and Deletion Policy.</p>
+<p>Dutiva does not use customer Hart prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise.</p>
 <p>Provider-side processing and retention are governed by provider terms, configurations, and Dutiva’s agreements with those providers. Where available, Dutiva uses configuration, contractual, and operational controls intended to limit unnecessary retention and use of customer content.</p></section>
 <section><h2>9. Automated Systems and Human Review</h2>
 <p>Dutiva uses automation to support draft generation, guidance retrieval, rate limits, security monitoring, and workflow status. Dutiva is designed to assist employer and HR workflows; it is not designed to make final hiring, discipline, accommodation, termination, compensation, or other employment decisions on behalf of customers.</p>

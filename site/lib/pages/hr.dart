@@ -184,7 +184,7 @@ final hrPage = Page(
           const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
           cards(l, const [
             Card(
-              Msg('Hart (AI assistant)', 'Hart (assistant IA)'),
+              Msg('Hart (AI assistant)', 'Hart (assistante IA)'),
               Msg(
                 'Ask an HR question. Hart names the statute, not just the province, and '
                     'can draft the next step for your review.',

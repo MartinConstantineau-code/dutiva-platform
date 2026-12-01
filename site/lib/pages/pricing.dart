@@ -79,7 +79,7 @@ final _groups = [
       _unlimited,
     ]),
   ]),
-  _Group(const Msg('Hart (AI assistant)', 'Hart (assistant IA)'), [
+  _Group(const Msg('Hart (AI assistant)', 'Hart (assistante IA)'), [
     _Row(const Msg('Hart replies / month', 'Réponses de Hart / mois'), [
       _per('20', '20'),
       _per('80', '80'),

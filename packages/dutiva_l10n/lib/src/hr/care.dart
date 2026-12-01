@@ -42,7 +42,7 @@ abstract final class HrCare {
 
   static const memory = Msg('What Hart remembers', 'Ce que Hart retient');
   static const memoryNote = Msg(
-    'Facts Hart keeps to answer better. One it inferred waits for a person to confirm it; forget anything that should not be kept.',
+    'Facts Hart keeps to answer better. One she inferred waits for a person to confirm it; forget anything that should not be kept.',
     'Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé.',
   );
   static const memoryEmpty = Msg('Nothing kept yet.', 'Rien de gardé pour l’instant.');

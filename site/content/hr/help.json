@@ -12,7 +12,7 @@
   },
   "description": {
    "en": "Self-service Help Centre for Dutiva — sign-in, HR documents, Hart (AI assistant), billing, privacy, security, and how digital-first support works. Bilingual EN/FR.",
-   "fr": "Centre d’aide Dutiva — connexion, documents RH, Hart (assistant IA), facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
+   "fr": "Centre d’aide Dutiva — connexion, documents RH, Hart (assistante IA), facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
   },
   "body": {
    "en": [
@@ -255,7 +255,7 @@
       },
       {
        "t": "h3",
-       "text": "Hart (assistant IA)"
+       "text": "Hart (assistante IA)"
       },
       {
        "t": "p",
@@ -1282,7 +1282,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Hart is an AI assistant for HR workflow questions. It works best when you set the relevant province, territory, or federal regime and describe your situation plainly. It draws on Dutiva’s HR guidance to ground its answers and flags where a matter should go to a professional."
+         "text": "Hart is an AI assistant for HR workflow questions. She works best when you set the relevant province, territory, or federal regime and describe your situation plainly. She draws on Dutiva’s HR guidance to ground her answers and flags where a matter should go to a professional."
         }
        ]
       },
@@ -1346,7 +1346,7 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Hart (assistant IA)",
+     "kicker": "Hart (assistante IA)",
      "title": "Obtenir des réponses utiles de Hart",
      "lead": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
      "sections": [
@@ -1354,7 +1354,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Hart est un assistant IA pour les questions de flux de travail RH. Il fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Il s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
+         "text": "Hart est une assistante IA pour les questions de flux de travail RH. Elle fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Elle s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
         }
        ]
       },
@@ -1499,7 +1499,7 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Hart (assistant IA)",
+     "kicker": "Hart (assistante IA)",
      "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
      "lead": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
      "sections": [

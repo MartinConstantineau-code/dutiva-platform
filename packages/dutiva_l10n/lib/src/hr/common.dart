@@ -68,8 +68,8 @@ abstract final class HrCommon {
   );
   static const advisorTitle = Msg('Ask, in plain words', 'Demandez, en mots simples');
   static const advisorIntro = Msg(
-    'Hart proposes; you approve. Until it is in the app, these estimates check the statutory minimums.',
-    'Hart propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi.',
+    'Hart proposes; you approve. These estimates check the statutory minimums.',
+    'Hart propose; vous approuvez. Ces estimations vérifient les minimums prévus par la loi.',
   );
 
   // Settings [FR self-authored].

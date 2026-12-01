@@ -31,7 +31,7 @@ abstract final class AgentText {
   );
   static const prepare = Msg('Do the legwork for me', 'Préparez le travail pour moi');
   static const prepareBody = Msg(
-    '{assistant} looks on its own and prepares suggestions. Nothing changes until you approve.',
+    '{assistant} looks without being asked and prepares suggestions. Nothing changes until you approve.',
     '{assistant} regarde sans que vous le demandiez et prépare des suggestions. Rien ne change sans votre accord.',
   );
 
